@@ -213,6 +213,7 @@ export function placeBuildingAt(state, type, tx, ty) {
     }
     const removed = state.placedBuildings[idx];
     state.placedBuildings.splice(idx, 1);
+    if (state.movingBuildingId === removed.id) state.movingBuildingId = null;
     if (state.selectedBuildingId === removed.id) state.selectedBuildingId = null;
     const refund = Math.max(5, Math.floor((BUILDINGS[removed.type]?.cost || 10) * 0.7));
     state.credits += refund;
@@ -246,6 +247,7 @@ export function placeBuildingAt(state, type, tx, ty) {
     x: tx,
     y: ty,
     dir: { ...dir },
+    enabled: true,
     timer: 0,
     items: [],
     itemOnBelt: null,
@@ -268,7 +270,6 @@ export function triggerPlayerAction(state, dt = 0.016) {
   syncLegacyCarry(p);
   const totalCarried = getTotalCarried(p);
 
-  // 1. Ak stojíme priamo na odomknutom ložisku rudy -> vykonáme čisto ŤAŽBU do batohu
   const nearDeposit = state.deposits.find(
     (d) => isTileUnlocked(state, d.x, d.y) && Math.hypot(p.x - (d.x + 0.5), p.y - (d.y + 0.5)) < 1.35
   );
@@ -291,7 +292,6 @@ export function triggerPlayerAction(state, dt = 0.016) {
     return;
   }
 
-  // 2. Podložka odomykania zóny
   for (const z of state.zones) {
     if (!z.unlocked && z.padX !== null && z.padY !== null) {
       const d = Math.hypot(p.x - (z.padX + 0.5), p.y - (z.padY + 0.5));
@@ -308,7 +308,6 @@ export function triggerPlayerAction(state, dt = 0.016) {
     }
   }
 
-  // 3. Bod Štartovacieho modulu
   const lp = state.launchPad;
   if (lp && !lp.completed && distToRect(p.x, p.y, lp.x, lp.y, lp.w, lp.h) < 1.2) {
     const { missing } = getActiveLaunchRequirement(state);
@@ -334,7 +333,6 @@ export function triggerPlayerAction(state, dt = 0.016) {
     return;
   }
 
-  // 4. Bod Lisu
   const nearAssembler = state.placedBuildings.find(
     (b) => b.type === "assembler" && Math.hypot(p.x - (b.x + 0.5), p.y - (b.y + 0.5)) < 1.2
   );
@@ -364,7 +362,6 @@ export function triggerPlayerAction(state, dt = 0.016) {
     return;
   }
 
-  // 5. Bod Centrálnej pece / staveniska
   const f = state.furnaceSite;
   const distFurnace = distToRect(p.x, p.y, f.x, f.y, f.w, f.h);
   if (!f.completed && distFurnace < 1.2) {
@@ -423,7 +420,6 @@ export function triggerPlayerAction(state, dt = 0.016) {
     return;
   }
 
-  // 6. Bod HUB-u — jasný prehľad „čo a koľko“ pri vkladaní aj vyberaní
   const distHub = distToRect(p.x, p.y, state.hub.x, state.hub.y, state.hub.w, state.hub.h);
   if (distHub < 1.2) {
     state.hub.storage = state.hub.storage || {};
@@ -476,7 +472,6 @@ export function triggerPlayerAction(state, dt = 0.016) {
     return;
   }
 
-  // 7. Predajná sekcia (EXPEDÍCIA) — predáva sa len tu, keď stojíš na tomto bode
   const exp = state.expeditionPad;
   const distExp = distToRect(p.x, p.y, exp.x, exp.y, exp.w, exp.h);
   if (distExp < 1.2) {
@@ -536,10 +531,10 @@ export function updateSimulation(state, dt) {
     p.mineProgress = 0;
   }
 
-  // Energetická bilancia
   let gen = 0;
   let used = 0;
   for (const b of state.placedBuildings) {
+    if (b.enabled === false) continue;
     const def = BUILDINGS[b.type];
     if (!def) continue;
     gen += def.powerGen || 0;
@@ -550,7 +545,6 @@ export function updateSimulation(state, dt) {
   const eff = used <= 0 ? 1 : gen >= used ? 1 : Math.max(0.2, gen / used);
   state.powerEfficiency = eff;
 
-  // Tavenie v centrálnej peci
   const f = state.furnaceSite;
   if (f.completed) {
     const activeOreKey =
@@ -582,8 +576,8 @@ export function updateSimulation(state, dt) {
     }
   }
 
-  // Vrtáky, tavné pece a lisy
   for (const b of state.placedBuildings) {
+    if (b.enabled === false) continue;
     const dir = b.dir || { dx: 1, dy: 0 };
 
     if (b.type === "miner") {
@@ -660,10 +654,8 @@ export function updateSimulation(state, dt) {
     }
   }
 
-  // Pásy
   updateBelts(state, dt);
 
-  // Kamera
   state.camera.x += (p.x - state.camera.x) * Math.min(1, dt * 8);
   state.camera.y += (p.y - state.camera.y) * Math.min(1, dt * 8);
   syncLegacyCarry(p);

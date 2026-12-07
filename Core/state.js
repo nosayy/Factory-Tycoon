@@ -2,7 +2,7 @@ import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 
 export const MAP_SIZE = 34;
 export const BASE_TILE = 44;
-export const SAVE_KEY = "factory_tycoon_aethel4_v2";
+export const SAVE_KEY = "factory_tycoon_aethel4_v3";
 
 export function getTotalCarried(player) {
   if (!player) return 0;
@@ -17,8 +17,9 @@ export function createInitialState() {
 
   return {
     planetName: "AETHEL-4",
+    mapSize: MAP_SIZE,
     planetCompleted: false,
-    credits: 220,
+    credits: 300,
     powerGenerated: 0,
     powerUsed: 0,
     powerEfficiency: 1,
@@ -34,9 +35,9 @@ export function createInitialState() {
     camera: { x: 11, y: 12 },
 
     upgrades: {
-      backpackTier: 1, // zvyšuje carryMax
-      exosuitTier: 1,  // zvyšuje rýchlosť pohybu a ťažby
-      logisticsTier: 1 // zvyšuje rýchlosť pásov
+      backpackTier: 1,
+      exosuitTier: 1,
+      logisticsTier: 1
     },
 
     player: {
@@ -56,7 +57,6 @@ export function createInitialState() {
         iron_plate: 0,
         power_coil: 0
       },
-      // spätná kompatibilita pre staršie volania
       carryItem: null,
       carryCount: 0,
       mineProgress: 0
@@ -72,6 +72,8 @@ export function createInitialState() {
       carryCount: 0
     },
 
+    // Podložky odomykania zón sú na hranici odomknutej oblasti (x6..17, y6..18),
+    // aby sa k nim hráč vždy vedel dostať.
     zones: [
       {
         id: "start_zone",
@@ -93,8 +95,8 @@ export function createInitialState() {
         x2: 26,
         y2: 18,
         unlocked: false,
-        cost: 240,
-        padX: 18,
+        cost: 220,
+        padX: 17,
         padY: 11
       },
       {
@@ -105,9 +107,9 @@ export function createInitialState() {
         x2: 26,
         y2: 5,
         unlocked: false,
-        cost: 420,
+        cost: 360,
         padX: 12,
-        padY: 5
+        padY: 6
       },
       {
         id: "south_industrial_zone",
@@ -117,9 +119,9 @@ export function createInitialState() {
         x2: 28,
         y2: 29,
         unlocked: false,
-        cost: 650,
+        cost: 520,
         padX: 12,
-        padY: 19
+        padY: 18
       }
     ],
 
@@ -128,7 +130,7 @@ export function createInitialState() {
       { id: "dep_fe_1", item: "iron_ore", x: 8, y: 10, richness: 1 },
       { id: "dep_fe_2", item: "iron_ore", x: 9, y: 10, richness: 1 },
       { id: "dep_fe_3", item: "iron_ore", x: 8, y: 11, richness: 1 },
-      { id: "dep_cu_early", item: "copper_ore", x: 15, y: 14, richness: 1 },
+      { id: "dep_cu_early", item: "copper_ore", x: 15, y: 13, richness: 1 },
 
       // Východná medená pláň — bohatá meď + železo
       { id: "dep_cu_1", item: "copper_ore", x: 20, y: 9, richness: 2 },
@@ -190,8 +192,9 @@ export function createInitialState() {
       h: 2
     },
 
+    // Štartovací modul umiestnený v odomknutej začiatočnej zóne, aby bol hneď prístupný
     launchPad: {
-      x: 20,
+      x: 9,
       y: 15,
       w: 3,
       h: 2,
@@ -201,7 +204,6 @@ export function createInitialState() {
         Object.keys(firstPhase.requirements).map((k) => [k, 0])
       ),
       totalDelivered: {},
-      // spätná kompatibilita
       ironIngot: 0,
       copperIngot: 0,
       wireCoil: 0,
@@ -228,6 +230,7 @@ function normalizeState(raw) {
   const merged = {
     ...base,
     ...raw,
+    mapSize: MAP_SIZE,
     upgrades: { ...base.upgrades, ...(raw.upgrades || {}) },
     player: {
       ...base.player,
@@ -263,7 +266,6 @@ function normalizeState(raw) {
     }
   };
 
-  // Migruj starý carryItem/carryCount do inventory, ak existuje
   if (raw.player?.carryItem && raw.player?.carryCount > 0 && ITEMS[raw.player.carryItem]) {
     const cur = merged.player.inventory[raw.player.carryItem] || 0;
     if (cur === 0) {
@@ -279,6 +281,7 @@ export function saveGame(state) {
   try {
     const payload = {
       planetName: state.planetName,
+      mapSize: MAP_SIZE,
       planetCompleted: state.planetCompleted,
       credits: state.credits,
       upgrades: state.upgrades,

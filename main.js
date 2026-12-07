@@ -4,6 +4,7 @@ import { renderGame } from "./Render/renderer.js";
 import { setupControls } from "./Ui/controls.js";
 import { setupMainMenu } from "./Ui/menu.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
+import { setupManagementUi } from "./Ui/management.js";
 import { CoopManager } from "./Coop/coopManager.js";
 
 const canvas = document.getElementById("gameCanvas");
@@ -43,21 +44,15 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
 
-function applyRemoteCoopAction(payload) {
-  if (!payload || typeof payload !== "object") return;
-  if (payload.kind === "build" && typeof payload.tool === "string") {
-    const prevDir = state.buildDir;
-    if (payload.dir) state.buildDir = payload.dir;
-    placeBuildingAt(state, payload.tool, payload.x, payload.y);
-    state.buildDir = prevDir;
-  }
-}
-
-const coopManager = new CoopManager(state, applyRemoteCoopAction);
-window.coopManager = coopManager;
-
 let menuApi = null;
 let inventoryApi = null;
+let managementApi = null;
+
+try {
+  managementApi = setupManagementUi(state);
+} catch (err) {
+  fatalError = `Management: ${err?.message || err}`;
+}
 
 try {
   menuApi = setupMainMenu(state, resetGame);
@@ -77,6 +72,24 @@ try {
   }
 } catch (err) {
   fatalError = `Controls: ${err?.message || err}`;
+}
+
+function applyRemoteCoopAction(payload) {
+  if (!payload || typeof payload !== "object") return;
+  if (payload.kind === "build" && typeof payload.tool === "string") {
+    const prevDir = state.buildDir;
+    if (payload.dir) state.buildDir = payload.dir;
+    placeBuildingAt(state, payload.tool, payload.x, payload.y);
+    state.buildDir = prevDir;
+  }
+}
+
+let coopManager = null;
+try {
+  coopManager = new CoopManager(state, applyRemoteCoopAction);
+  window.coopManager = coopManager;
+} catch (err) {
+  fatalError = `Coop: ${err?.message || err}`;
 }
 
 const elPlanet = document.getElementById("hud-planet");
@@ -132,7 +145,9 @@ function loop(now) {
 
   try {
     updateSimulation(state, dt);
-    coopManager.update(dt);
+    if (coopManager && typeof coopManager.update === "function") {
+      coopManager.update(dt);
+    }
     if (ctx) {
       renderGame(ctx, state, window.innerWidth, window.innerHeight);
     }
@@ -158,6 +173,10 @@ function loop(now) {
     const invPanel = document.getElementById("satisfactory-drawer");
     if (invPanel && !invPanel.classList.contains("hidden") && inventoryApi?.refreshDrawer) {
       inventoryApi.refreshDrawer();
+    }
+    const mgmtPanel = document.getElementById("management-drawer");
+    if (mgmtPanel && !mgmtPanel.classList.contains("hidden") && managementApi?.refreshDrawer) {
+      managementApi.refreshDrawer();
     }
   }
 
