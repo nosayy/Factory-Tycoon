@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Factory Tycoon — Aethel-4</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="hud-top">
+    <div class="hud-pill"><strong>PLANÉTA:</strong> <span id="hud-planet">AETHEL-4</span></div>
+    <div class="hud-pill"><strong>KREDITY:</strong> <span id="hud-credits">150</span> CR</div>
+    <div class="hud-pill"><strong>BATOH:</strong> <span id="hud-inv">0 / 10</span></div>
+    <div class="hud-pill"><strong>HUB RUDA:</strong> <span id="hud-hub-ore">0</span> | <strong>INGOTY:</strong> <span id="hud-hub-ingot">0</span></div>
+    <div class="hud-pill"><strong>ENERGIA:</strong> <span id="hud-power">0 / 0 MW</span></div>
+  </div>
+
+  <div id="tutorial-box">
+    <div id="tutorial-step">CIEĽ</div>
+    <div id="tutorial-text">Choď k železnej rude, nazbieraj ju a odnes na rozostavanú Pec (alebo do HUB-u).</div>
+  </div>
+
+  <div id="hud-controls">
+    <button id="btn-rotate" type="button">OTOČIŤ (R)</button>
+    <button id="btn-place" type="button">POLOŽIŤ</button>
+    <button id="btn-zoom-in" type="button">+</button>
+    <button id="btn-zoom-out" type="button">−</button>
+    <button id="btn-reset-save" type="button">NOVÁ HRA</button>
+  </div>
+
+  <div id="joystick-zone">
+    <div id="joystick-base">
+      <div id="joystick-stick"></div>
+    </div>
+  </div>
+
+  <button id="btn-action" type="button">AKCIA (E)</button>
+
+  <div id="hud-bottom">
+    <button class="build-btn active" data-tool="move" type="button">POHYB</button>
+    <button class="build-btn" data-tool="miner" type="button">VRTÁK (120 CR)</button>
+    <button class="build-btn" data-tool="belt" type="button">PÁS (15 CR)</button>
+    <button class="build-btn" data-tool="generator" type="button">GENERÁTOR (140 CR)</button>
+    <button class="build-btn" data-tool="demolish" type="button">ZBÚRAŤ</button>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
