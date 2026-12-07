@@ -1,413 +1,412 @@
 import { MAP_SIZE, BASE_TILE } from "../Core/state.js";
-import { isTileUnlocked, canPlaceBuilding } from "../Core/simulation.js";
-import { ITEMS } from "../Data/items.js";
+import { BUILDINGS } from "../Data/buildings.js";
+import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
+import { isTileUnlocked, getBuildingAt, canPlaceBuilding } from "../Core/simulation.js";
+import { getActiveLaunchRequirement } from "../Core/logistics.js";
 
-const spriteCache = new Map();
 export const floatingActionButtons = [];
 
-export function registerSprite(key, img) {
-  spriteCache.set(key, img);
-}
+const SHORT_LABELS = {
+  iron_ore: "FeRuda",
+  copper_ore: "CuRuda",
+  silicon_ore: "SiRuda",
+  iron_ingot: "FeIng",
+  copper_ingot: "CuIng",
+  silicon_wafer: "SiBlok",
+  wire_coil: "Drôt",
+  iron_plate: "Plát",
+  power_coil: "Cievka"
+};
 
-function drawSpriteOrFallback(ctx, key, x, y, w, h, fallbackDraw) {
-  const img = spriteCache.get(key);
-  if (img && img.complete && img.naturalWidth > 0) {
-    ctx.drawImage(img, x, y, w, h);
-  } else {
-    fallbackDraw();
-  }
-}
-
-function drawDirectionArrow(ctx, cx, cy, size, dir, color = "#38bdf8") {
+function drawDirArrow(ctx, cx, cy, dir, size, color = "#ffffff") {
   const d = dir || { dx: 1, dy: 0 };
   const angle = Math.atan2(d.dy, d.dx);
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(angle);
-
-  ctx.strokeStyle = color;
   ctx.fillStyle = color;
-  ctx.lineWidth = Math.max(2, size * 0.08);
-
   ctx.beginPath();
-  ctx.moveTo(-size * 0.24, 0);
-  ctx.lineTo(size * 0.22, 0);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(size * 0.3, 0);
-  ctx.lineTo(size * 0.08, -size * 0.16);
-  ctx.lineTo(size * 0.08, size * 0.16);
+  ctx.moveTo(size, 0);
+  ctx.lineTo(-size * 0.65, -size * 0.55);
+  ctx.lineTo(-size * 0.65, size * 0.55);
   ctx.closePath();
   ctx.fill();
-
   ctx.restore();
 }
 
-function drawFloatingIconsAbove(ctx, centerX, topY, actions) {
-  const r = 16;
-  const gap = 8;
-  const totalW = actions.length * (r * 2) + (actions.length - 1) * gap;
-  let startX = centerX - totalW / 2 + r;
-  const y = topY - r - 10;
+function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subtitleLines = []) {
+  const px = rect.x * tile;
+  const py = rect.y * tile;
+  const pw = rect.w * tile;
+  const ph = rect.h * tile;
 
-  actions.forEach((act) => {
-    const x = startX;
-    startX += r * 2 + gap;
+  ctx.fillStyle = fillColor;
+  ctx.fillRect(px + 2, py + 2, pw - 4, ph - 4);
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth = Math.max(1.5, tile * 0.05);
+  ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
 
-    ctx.fillStyle = act.bg;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = `700 ${Math.max(10, Math.floor(tile * 0.25))}px system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.fillText(title, px + pw / 2, py + tile * 0.36);
 
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 12px system-ui";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(act.label, x, y + 0.5);
-
-    floatingActionButtons.push({
-      id: act.id,
-      x,
-      y,
-      r: r + 4
-    });
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = `600 ${Math.max(8.5, Math.floor(tile * 0.19))}px system-ui, sans-serif`;
+  const stepY = tile * 0.24;
+  const startY = py + tile * 0.64;
+  subtitleLines.forEach((line, idx) => {
+    const yPos = startY + idx * stepY;
+    if (yPos < py + ph - 4) {
+      ctx.fillText(line, px + pw / 2, yPos);
+    }
   });
+}
 
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
+function formatHubStorageLines(storage) {
+  const st = storage || {};
+  const entries = Object.entries(st)
+    .filter(([, qty]) => (Number(qty) || 0) > 0)
+    .map(([id, qty]) => `${SHORT_LABELS[id] || ITEMS[id]?.name || id}:${qty}`);
+
+  if (entries.length === 0) {
+    return ["Prázdny sklad"];
+  }
+
+  const lines = [];
+  for (let i = 0; i < entries.length; i += 2) {
+    lines.push(entries.slice(i, i + 2).join("  "));
+  }
+  return lines.slice(0, 5);
 }
 
 export function renderGame(ctx, state, vw, vh) {
   floatingActionButtons.length = 0;
+  const tile = BASE_TILE * (state.zoom || 1);
+  const ox = vw / 2 - (state.camera?.x || 0) * tile;
+  const oy = vh / 2 - (state.camera?.y || 0) * tile;
 
-  const tile = BASE_TILE * state.zoom;
-  ctx.fillStyle = "#0e1218";
+  ctx.fillStyle = "#0b0f17";
   ctx.fillRect(0, 0, vw, vh);
 
-  const ox = vw / 2 - state.camera.x * tile;
-  const oy = vh / 2 - state.camera.y * tile;
+  const minTx = Math.max(0, Math.floor(-ox / tile) - 1);
+  const maxTx = Math.min(MAP_SIZE - 1, Math.ceil((vw - ox) / tile) + 1);
+  const minTy = Math.max(0, Math.floor(-oy / tile) - 1);
+  const maxTy = Math.min(MAP_SIZE - 1, Math.ceil((vh - oy) / tile) + 1);
 
-  const c0 = Math.max(0, Math.floor(-ox / tile));
-  const c1 = Math.min(MAP_SIZE - 1, Math.ceil((vw - ox) / tile));
-  const r0 = Math.max(0, Math.floor(-oy / tile));
-  const r1 = Math.min(MAP_SIZE - 1, Math.ceil((vh - oy) / tile));
+  for (let ty = minTy; ty <= maxTy; ty++) {
+    for (let tx = minTx; tx <= maxTx; tx++) {
+      const unlocked = isTileUnlocked(state, tx, ty);
+      const px = ox + tx * tile;
+      const py = oy + ty * tile;
 
-  // 1. Terén a mriežka
-  for (let y = r0; y <= r1; y++) {
-    for (let x = c0; x <= c1; x++) {
-      const unlocked = isTileUnlocked(state, x, y);
-      const sx = ox + x * tile;
-      const sy = oy + y * tile;
-      ctx.fillStyle = unlocked ? ((x + y) % 2 === 0 ? "#33251e" : "#2d201a") : "#161b23";
-      ctx.fillRect(sx, sy, tile + 0.5, tile + 0.5);
-      ctx.strokeStyle = unlocked ? "rgba(255,220,180,0.07)" : "rgba(148,163,184,0.05)";
+      ctx.fillStyle = unlocked ? "#172030" : "#0e131d";
+      ctx.fillRect(px, py, tile, tile);
+
+      ctx.strokeStyle = unlocked ? "rgba(148, 163, 184, 0.14)" : "rgba(71, 85, 105, 0.12)";
       ctx.lineWidth = 1;
-      ctx.strokeRect(sx + 0.5, sy + 0.5, tile, tile);
+      ctx.strokeRect(px, py, tile, tile);
     }
   }
 
-  // 2. Odomykacie kruhy zón
-  for (const z of state.zones) {
+  ctx.save();
+  ctx.translate(ox, oy);
+
+  for (const z of state.zones || []) {
     if (!z.unlocked && z.padX !== null && z.padY !== null) {
-      const px = ox + (z.padX + 0.5) * tile;
-      const py = oy + (z.padY + 0.5) * tile;
-      ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
-      ctx.beginPath();
-      ctx.arc(px, py, tile * 0.55, 0, Math.PI * 2);
-      ctx.fill();
+      const px = z.padX * tile;
+      const py = z.padY * tile;
+      ctx.fillStyle = "rgba(234, 179, 8, 0.22)";
+      ctx.fillRect(px + 2, py + 2, tile - 4, tile - 4);
       ctx.strokeStyle = "#facc15";
       ctx.lineWidth = 2;
-      ctx.stroke();
+      ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
 
-      ctx.fillStyle = "#fde047";
-      ctx.font = `bold ${Math.max(10, Math.floor(tile * 0.25))}px system-ui`;
+      ctx.fillStyle = "#fef08a";
+      ctx.font = `700 ${Math.max(9, Math.floor(tile * 0.22))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
-      ctx.fillText(`${z.name} (${z.cost} CR)`, px, py - tile * 0.65);
-      ctx.textAlign = "left";
+      ctx.fillText(`ZÓNA`, px + tile / 2, py + tile * 0.42);
+      ctx.fillText(`${z.cost} CR`, px + tile / 2, py + tile * 0.72);
     }
   }
 
-  // 3. Ložiská rudy
-  for (const d of state.deposits) {
-    if (!isTileUnlocked(state, d.x, d.y)) continue;
-    const cx = ox + (d.x + 0.5) * tile;
-    const cy = oy + (d.y + 0.5) * tile;
-    const itemDef = ITEMS[d.item];
-    drawSpriteOrFallback(ctx, `deposit_${d.item}`, ox + d.x * tile, oy + d.y * tile, tile, tile, () => {
-      ctx.fillStyle = "rgba(0,0,0,0.35)";
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + tile * 0.14, tile * 0.34, tile * 0.18, 0, 0, Math.PI * 2);
-      ctx.fill();
+  for (const dep of state.deposits || []) {
+    if (dep.x < minTx || dep.x > maxTx || dep.y < minTy || dep.y > maxTy) continue;
+    if (!isTileUnlocked(state, dep.x, dep.y)) continue;
+    const itemMeta = ITEMS[dep.item] || { color: "#94a3b8" };
+    const cx = (dep.x + 0.5) * tile;
+    const cy = (dep.y + 0.5) * tile;
+    const r = tile * (dep.richness === 2 ? 0.34 : 0.28);
 
-      ctx.fillStyle = itemDef?.color || "#38bdf8";
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - tile * 0.34);
-      ctx.lineTo(cx + tile * 0.32, cy + tile * 0.1);
-      ctx.lineTo(cx - tile * 0.32, cy + tile * 0.1);
-      ctx.closePath();
-      ctx.fill();
-    });
+    ctx.fillStyle = itemMeta.color;
+    ctx.globalAlpha = 0.38;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
   }
 
-  // 4. HUB
-  const hx = ox + state.hub.x * tile;
-  const hy = oy + state.hub.y * tile;
-  const hw = state.hub.w * tile;
-  const hh = state.hub.h * tile;
-  drawSpriteOrFallback(ctx, "b_hub", hx, hy, hw, hh, () => {
-    ctx.fillStyle = "rgba(0,0,0,0.38)";
-    ctx.fillRect(hx + 4, hy + 8, hw - 4, hh - 4);
-    ctx.fillStyle = "#334155";
-    ctx.fillRect(hx + 2, hy + 2, hw - 4, hh - 8);
-    ctx.strokeStyle = "#94a3b8";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(hx + 2, hy + 2, hw - 4, hh - 8);
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = `bold ${Math.max(11, Math.floor(tile * 0.32))}px system-ui`;
-    ctx.textAlign = "center";
-    ctx.fillText("HUB", hx + hw / 2, hy + hh / 2 + 4);
-    ctx.textAlign = "left";
-  });
+  // HUB — zobrazuje všetky nenulové položky v sklade
+  drawWorldStructure(
+    ctx,
+    tile,
+    state.hub,
+    "rgba(14, 116, 144, 0.35)",
+    "#38bdf8",
+    "HUB",
+    formatHubStorageLines(state.hub?.storage)
+  );
 
-  // 5. Expedičná plocha
-  const ex = ox + state.expeditionPad.x * tile;
-  const ey = oy + state.expeditionPad.y * tile;
-  const ew = state.expeditionPad.w * tile;
-  const eh = state.expeditionPad.h * tile;
-  ctx.fillStyle = "#1e3a2f";
-  ctx.fillRect(ex + 2, ey + 2, ew - 4, eh - 4);
-  ctx.strokeStyle = "#34d399";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(ex + 2, ey + 2, ew - 4, eh - 4);
-  ctx.fillStyle = "#a7f3d0";
-  ctx.font = `bold ${Math.max(10, Math.floor(tile * 0.24))}px system-ui`;
-  ctx.textAlign = "center";
-  ctx.fillText("PREDAJ", ex + ew / 2, ey + eh / 2 + 4);
-  ctx.textAlign = "left";
+  // Centrálna pec / stavenisko
+  const f = state.furnaceSite;
+  if (!f.completed) {
+    drawWorldStructure(
+      ctx,
+      tile,
+      f,
+      "rgba(234, 88, 12, 0.22)",
+      "#fb923c",
+      "STAVBA PECE",
+      [`Ruda: ${f.deliveredOre} / ${f.requiredOre}`]
+    );
+  } else {
+    drawWorldStructure(
+      ctx,
+      tile,
+      f,
+      "rgba(194, 65, 12, 0.35)",
+      "#fdba74",
+      "CENTRÁLNA PEC",
+      [
+        `In: ${(f.inputOre || 0) + (f.inputCopperOre || 0) + (f.inputSiliconOre || 0)}`,
+        `Out: ${(f.outputIngot || 0) + (f.outputCopperIngot || 0) + (f.outputSiliconWafer || 0)}`
+      ]
+    );
+  }
 
-  // 6. Štartovací modul (cieľ Aethel-4)
+  // Expedičná plocha
+  drawWorldStructure(
+    ctx,
+    tile,
+    state.expeditionPad,
+    "rgba(21, 128, 61, 0.32)",
+    "#4ade80",
+    "EXPEDÍCIA",
+    ["PREDAJ (E)"]
+  );
+
+  // Štartovací modul
   const lp = state.launchPad;
   if (lp) {
-    const lx = ox + lp.x * tile;
-    const ly = oy + lp.y * tile;
-    const lw = lp.w * tile;
-    const lh = lp.h * tile;
+    const { phase } = getActiveLaunchRequirement(state);
+    const reqEntries = Object.entries(phase.requirements).slice(0, 2);
+    const line1 = lp.completed
+      ? "MODUL PRIPRAVENÝ"
+      : `FÁZA ${lp.phaseIndex + 1}/${LAUNCH_PHASES.length}`;
+    const line2 = lp.completed
+      ? "Aethel-4 splnená"
+      : reqEntries
+          .map(([k, r]) => `${k.split("_")[0].toUpperCase()}:${lp.delivered?.[k] || 0}/${r}`)
+          .join(" ");
 
-    ctx.fillStyle = lp.completed ? "#14532d" : "#1e293b";
-    ctx.fillRect(lx + 2, ly + 2, lw - 4, lh - 4);
-    ctx.strokeStyle = lp.completed ? "#4ade80" : "#38bdf8";
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(lx + 2, ly + 2, lw - 4, lh - 4);
-
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = `bold ${Math.max(9.5, Math.floor(tile * 0.2))}px system-ui`;
-    ctx.textAlign = "center";
-    ctx.fillText(lp.completed ? "MODUL HOTOVÝ" : "ŠTART MODUL", lx + lw / 2, ly - 5);
-    ctx.font = `${Math.max(9, Math.floor(tile * 0.17))}px system-ui`;
-    ctx.fillText(
-      `Fe:${lp.ironIngot}/${lp.reqIronIngot} Cu:${lp.copperIngot}/${lp.reqCopperIngot} W:${lp.wireCoil}/${lp.reqWireCoil}`,
-      lx + lw / 2,
-      ly + lh / 2 + 3
+    drawWorldStructure(
+      ctx,
+      tile,
+      lp,
+      lp.completed ? "rgba(22, 163, 74, 0.42)" : "rgba(126, 34, 206, 0.35)",
+      lp.completed ? "#86efac" : "#d8b4fe",
+      "ŠTARTOVACÍ MODUL",
+      [line1, line2]
     );
-    ctx.textAlign = "left";
   }
 
-  // 7. Predpripravená Pec
-  const f = state.furnaceSite;
-  const fx = ox + f.x * tile;
-  const fy = oy + f.y * tile;
-  const fw = f.w * tile;
-  const fh = f.h * tile;
-  const progress = Math.min(1, f.deliveredOre / f.requiredOre);
-
-  if (!f.completed) {
-    ctx.strokeStyle = "#fbbf24";
-    ctx.setLineDash([6, 4]);
-    ctx.lineWidth = 2;
-    ctx.strokeRect(fx + 3, fy + 3, fw - 6, fh - 6);
-    ctx.setLineDash([]);
-
-    const builtH = Math.max(6, (fh - 10) * progress);
-    ctx.fillStyle = "rgba(180, 83, 9, 0.55)";
-    ctx.fillRect(fx + 5, fy + fh - 5 - builtH, fw - 10, builtH);
-  } else {
-    ctx.fillStyle = "#451a03";
-    ctx.fillRect(fx + 2, fy + 2, fw - 4, fh - 4);
-    ctx.strokeStyle = "#f97316";
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(fx + 2, fy + 2, fw - 4, fh - 4);
-
-    const totalIng = (f.outputIngot || 0) + (f.outputCopperIngot || 0);
-    ctx.fillStyle = totalIng > 0 ? "#fbbf24" : f.inputOre > 0 ? "#fb923c" : "#9a3412";
-    ctx.beginPath();
-    ctx.arc(fx + fw / 2, fy + fh / 2, tile * 0.32, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `bold ${Math.max(10, Math.floor(tile * 0.22))}px system-ui`;
-  ctx.textAlign = "center";
-  ctx.fillText(
-    f.completed
-      ? `PEC (Fe:${f.outputIngot || 0} | Cu:${f.outputCopperIngot || 0})`
-      : `PEC ${f.deliveredOre}/${f.requiredOre}`,
-    fx + fw / 2,
-    fy - 4
-  );
-  ctx.textAlign = "left";
-
-  // 8. Postavené stroje a pásy
-  let selectedBuildingObj = null;
-  for (const b of state.placedBuildings) {
-    if (b.id === state.selectedBuildingId) selectedBuildingObj = b;
-    const bx = ox + b.x * tile;
-    const by = oy + b.y * tile;
-    const cx = bx + tile / 2;
-    const cy = by + tile / 2;
+  // Postavené budovy a pásy
+  for (const b of state.placedBuildings || []) {
+    if (b.x < minTx || b.x > maxTx || b.y < minTy || b.y > maxTy) continue;
+    const def = BUILDINGS[b.type] || { color: "#64748b", name: b.type };
+    const px = b.x * tile;
+    const py = b.y * tile;
+    const cx = px + tile / 2;
+    const cy = py + tile / 2;
+    const isSelected = state.selectedBuildingId === b.id;
 
     if (b.type === "belt") {
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(bx + 4, by + 4, tile - 8, tile - 8);
-      drawDirectionArrow(ctx, cx, cy, tile * 0.72, b.dir, "#38bdf8");
+      ctx.fillStyle = "rgba(51, 65, 85, 0.85)";
+      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.strokeStyle = isSelected ? "#ffffff" : "#fbbf24";
+      ctx.lineWidth = isSelected ? 2.5 : 1.3;
+      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+      drawDirArrow(ctx, cx, cy, b.dir, tile * 0.24, "#fde047");
 
-      if (b.itemOnBelt) {
-        const dir = b.dir || { dx: 1, dy: 0 };
-        const ix = bx + tile * 0.5 + dir.dx * tile * (b.beltProgress - 0.5);
-        const iy = by + tile * 0.5 + dir.dy * tile * (b.beltProgress - 0.5);
-        ctx.fillStyle = ITEMS[b.itemOnBelt]?.color || "#38bdf8";
+      const beltItems = b.items || (b.itemOnBelt ? [{ id: b.itemOnBelt, progress: b.beltProgress || 0 }] : []);
+      const dir = b.dir || { dx: 1, dy: 0 };
+      for (const it of beltItems) {
+        const meta = ITEMS[it.id] || { color: "#facc15" };
+        const offset = (it.progress - 0.5) * tile;
+        const ix = cx + dir.dx * offset;
+        const iy = cy + dir.dy * offset;
+        ctx.fillStyle = meta.color;
         ctx.beginPath();
-        ctx.arc(ix, iy, tile * 0.16, 0, Math.PI * 2);
+        ctx.arc(ix, iy, tile * 0.14, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1;
+        ctx.stroke();
       }
-    } else if (b.type === "miner") {
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(bx + 5, by + 5, tile - 10, tile - 10);
-      ctx.fillStyle = "#38bdf8";
-      ctx.beginPath();
-      ctx.arc(cx, cy, tile * 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      drawDirectionArrow(ctx, cx, cy, tile * 0.78, b.dir, "#fde047");
-    } else if (b.type === "generator") {
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(bx + 4, by + 4, tile - 8, tile - 8);
-      ctx.strokeStyle = "#4ade80";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(bx + 4, by + 4, tile - 8, tile - 8);
-      ctx.fillStyle = "#86efac";
-      ctx.font = `bold ${Math.max(9, Math.floor(tile * 0.22))}px system-ui`;
-      ctx.textAlign = "center";
-      ctx.fillText("PWR", cx, cy + 3);
-      ctx.textAlign = "left";
-    } else if (b.type === "assembler") {
-      ctx.fillStyle = "#3b2f63";
-      ctx.fillRect(bx + 4, by + 4, tile - 8, tile - 8);
-      ctx.strokeStyle = "#c084fc";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(bx + 4, by + 4, tile - 8, tile - 8);
-      ctx.fillStyle = "#f3e8ff";
-      ctx.font = `bold ${Math.max(9, Math.floor(tile * 0.2))}px system-ui`;
-      ctx.textAlign = "center";
-      ctx.fillText(`LIS:${b.outputCount || 0}`, cx, cy + 3);
-      ctx.textAlign = "left";
-    }
-
-    if (b.id === state.selectedBuildingId) {
-      ctx.strokeStyle = state.movingBuildingId === b.id ? "#facc15" : "#38bdf8";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(bx + 1, by + 1, tile - 2, tile - 2);
-    }
-  }
-
-  // 9. Predbežný náhľad stavby / presunu + plávajúce ikonky
-  const hover = state.hoverTile;
-  if (hover && (state.selectedTool !== "move" || state.movingBuildingId)) {
-    const sx = ox + hover.x * tile;
-    const sy = oy + hover.y * tile;
-    const cx = sx + tile / 2;
-    const cy = sy + tile / 2;
-
-    let valid = false;
-    if (state.movingBuildingId) {
-      const movingObj = state.placedBuildings.find((b) => b.id === state.movingBuildingId);
-      valid = movingObj ? canPlaceBuilding(state, movingObj.type, hover.x, hover.y, movingObj.id) : false;
-    } else if (state.selectedTool === "demolish") {
-      valid = state.placedBuildings.some((b) => b.x === hover.x && b.y === hover.y);
     } else {
-      valid = canPlaceBuilding(state, state.selectedTool, hover.x, hover.y);
+      ctx.fillStyle = def.color;
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = isSelected ? "#ffffff" : "#e2e8f0";
+      ctx.lineWidth = isSelected ? 2.8 : 1.5;
+      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+
+      if (b.type !== "generator") {
+        drawDirArrow(ctx, cx, cy, b.dir, tile * 0.22, "#0f172a");
+      }
+
+      const tag =
+        b.type === "miner"
+          ? "VRT"
+          : b.type === "generator"
+          ? "GEN"
+          : b.type === "smelter"
+          ? "PEC"
+          : b.type === "assembler"
+          ? "LIS"
+          : b.type.toUpperCase();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.2))}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(tag, cx, py + tile * 0.24);
     }
-
-    ctx.fillStyle = valid ? "rgba(34, 197, 94, 0.24)" : "rgba(239, 68, 68, 0.24)";
-    ctx.fillRect(sx + 2, sy + 2, tile - 4, tile - 4);
-
-    ctx.strokeStyle = valid ? "#4ade80" : "#f87171";
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(sx + 2, sy + 2, tile - 4, tile - 4);
-
-    if (state.selectedTool === "belt" || state.selectedTool === "miner" || state.movingBuildingId) {
-      drawDirectionArrow(ctx, cx, cy, tile * 0.85, state.buildDir || state.beltDir, valid ? "#bbf7d0" : "#fecaca");
-    }
-
-    drawFloatingIconsAbove(ctx, cx, sy, [
-      { id: "rotate", label: "↻", bg: "#0284c7" },
-      { id: "confirm", label: "✓", bg: "#16a34a" }
-    ]);
-  } else if (selectedBuildingObj && !state.movingBuildingId) {
-    const bx = ox + selectedBuildingObj.x * tile;
-    const by = oy + selectedBuildingObj.y * tile;
-    drawFloatingIconsAbove(ctx, bx + tile / 2, by, [
-      { id: "rotate", label: "↻", bg: "#0284c7" },
-      { id: "move_b", label: "✥", bg: "#d97706" },
-      { id: "sell_b", label: "$", bg: "#dc2626" }
-    ]);
   }
 
-  // 10. Druhý hráč v co-ope
+  // Náhľad stavby / presunu
+  const previewTile = state.hoverTile;
+  const previewType = state.movingBuildingId
+    ? state.placedBuildings.find((b) => b.id === state.movingBuildingId)?.type
+    : state.selectedTool && state.selectedTool !== "move" && state.selectedTool !== "demolish"
+    ? state.selectedTool
+    : null;
+
+  if (previewTile && previewType) {
+    const valid = canPlaceBuilding(state, previewType, previewTile.x, previewTile.y, state.movingBuildingId);
+    const px = previewTile.x * tile;
+    const py = previewTile.y * tile;
+    ctx.fillStyle = valid ? "rgba(34, 197, 94, 0.28)" : "rgba(239, 68, 68, 0.28)";
+    ctx.fillRect(px + 2, py + 2, tile - 4, tile - 4);
+    ctx.strokeStyle = valid ? "#4ade80" : "#f87171";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+    drawDirArrow(ctx, px + tile / 2, py + tile / 2, state.buildDir || state.beltDir, tile * 0.25, "#ffffff");
+  } else if (previewTile && state.selectedTool === "demolish") {
+    const targetB = getBuildingAt(state, previewTile.x, previewTile.y);
+    const px = previewTile.x * tile;
+    const py = previewTile.y * tile;
+    ctx.fillStyle = targetB && typeof targetB === "object" ? "rgba(239, 68, 68, 0.3)" : "rgba(148, 163, 184, 0.15)";
+    ctx.fillRect(px + 2, py + 2, tile - 4, tile - 4);
+    ctx.strokeStyle = "#f87171";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+  }
+
   const rp = state.remotePlayer;
   if (rp && rp.active) {
-    const rpx = ox + rp.x * tile;
-    const rpy = oy + rp.y * tile;
-
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    const rpx = rp.x * tile;
+    const rpy = rp.y * tile;
+    ctx.fillStyle = "#f472b6";
     ctx.beginPath();
-    ctx.ellipse(rpx, rpy + rp.radius * tile * 0.8, rp.radius * tile * 0.9, rp.radius * tile * 0.45, 0, 0, Math.PI * 2);
+    ctx.arc(rpx, rpy, tile * 0.34, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.fillStyle = "#f59e0b";
-    ctx.beginPath();
-    ctx.arc(rpx, rpy, rp.radius * tile, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#fef3c7";
+    ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 2;
     ctx.stroke();
   }
 
-  // 11. Aktívny hráč
   const p = state.player;
-  const px = ox + p.x * tile;
-  const py = oy + p.y * tile;
-
-  ctx.fillStyle = "rgba(0,0,0,0.35)";
-  ctx.beginPath();
-  ctx.ellipse(px, py + p.radius * tile * 0.8, p.radius * tile * 0.9, p.radius * tile * 0.45, 0, 0, Math.PI * 2);
-  ctx.fill();
-
+  const ppx = p.x * tile;
+  const ppy = p.y * tile;
   ctx.fillStyle = "#38bdf8";
   ctx.beginPath();
-  ctx.arc(px, py, p.radius * tile, 0, Math.PI * 2);
+  ctx.arc(ppx, ppy, tile * 0.36, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#f8fafc";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.2;
   ctx.stroke();
 
-  if (p.carryItem && p.carryCount > 0) {
-    ctx.fillStyle = ITEMS[p.carryItem]?.color || "#38bdf8";
+  if ((p.mineProgress || 0) > 0) {
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(px, py - p.radius * tile - 6, tile * 0.14, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(ppx, ppy, tile * 0.46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.mineProgress);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+
+  const activeId = state.movingBuildingId || state.selectedBuildingId;
+  if (activeId) {
+    const b = state.placedBuildings.find((item) => item.id === activeId);
+    if (b) {
+      const bx = ox + (b.x + 0.5) * tile;
+      const by = oy + b.y * tile - 14;
+      const buttons = [
+        { id: "rotate", label: "↻", x: bx - 44, y: by, r: 15, bg: "#0284c7" },
+        { id: "move_b", label: "✥", x: bx - 15, y: by, r: 15, bg: "#0369a1" },
+        { id: "sell_b", label: "🗑", x: bx + 14, y: by, r: 15, bg: "#b91c1c" },
+        { id: "confirm", label: "✓", x: bx + 43, y: by, r: 15, bg: "#15803d" }
+      ];
+      for (const btn of buttons) {
+        floatingActionButtons.push(btn);
+        ctx.fillStyle = btn.bg;
+        ctx.beginPath();
+        ctx.arc(btn.x, btn.y, btn.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(btn.label, btn.x, btn.y + 0.5);
+      }
+      ctx.textBaseline = "alphabetic";
+    }
+  } else if (previewTile && previewType) {
+    const bx = ox + (previewTile.x + 0.5) * tile;
+    const by = oy + previewTile.y * tile - 14;
+    const buttons = [
+      { id: "rotate", label: "↻", x: bx - 18, y: by, r: 15, bg: "#0284c7" },
+      { id: "confirm", label: "✓", x: bx + 18, y: by, r: 15, bg: "#15803d" }
+    ];
+    for (const btn of buttons) {
+      floatingActionButtons.push(btn);
+      ctx.fillStyle = btn.bg;
+      ctx.beginPath();
+      ctx.arc(btn.x, btn.y, btn.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 12px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(btn.label, btn.x, btn.y + 0.5);
+    }
+    ctx.textBaseline = "alphabetic";
   }
 }

@@ -1,6 +1,15 @@
-import { MAP_SIZE } from "./state.js";
+import { MAP_SIZE, getTotalCarried } from "./state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { ITEMS } from "../Data/items.js";
+import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES, LAUNCH_PHASES } from "../Data/items.js";
+import {
+  syncLegacyCarry,
+  addToInventory,
+  removeFromInventory,
+  getActiveLaunchRequirement,
+  deliverToLaunchPad,
+  deliverItemToTarget,
+  updateBelts
+} from "./logistics.js";
 
 const DIRS = [
   { dx: 1, dy: 0 },
@@ -8,6 +17,8 @@ const DIRS = [
   { dx: -1, dy: 0 },
   { dx: 0, dy: -1 }
 ];
+
+const ASSEMBLER_ORDER = ["wire_coil", "iron_plate", "power_coil"];
 
 function nextDir(dir) {
   const cur = dir || { dx: 1, dy: 0 };
@@ -33,6 +44,20 @@ export function rotateBuildDirection(state) {
   state.statusMessage = `Smer stavby: ${label}`;
 }
 
+export function cycleAssemblerRecipe(state, buildingId = null) {
+  const targetId = buildingId || state.selectedBuildingId;
+  const b = state.placedBuildings.find((item) => item.id === targetId && item.type === "assembler");
+  if (!b) return;
+
+  const cur = b.recipeId || "wire_coil";
+  const idx = ASSEMBLER_ORDER.indexOf(cur);
+  const nextId = ASSEMBLER_ORDER[(idx + 1) % ASSEMBLER_ORDER.length];
+  b.recipeId = nextId;
+  b.timer = 0;
+  const rec = ASSEMBLER_RECIPES[nextId];
+  state.statusMessage = `Receptúra Lisu: ${rec?.name || nextId}`;
+}
+
 export function startMoveSelectedBuilding(state) {
   if (!state.selectedBuildingId) return;
   const b = state.placedBuildings.find((item) => item.id === state.selectedBuildingId);
@@ -54,6 +79,52 @@ export function sellSelectedBuilding(state) {
   const refund = Math.max(5, Math.floor((BUILDINGS[removed.type]?.cost || 10) * 0.7));
   state.credits += refund;
   state.statusMessage = `Predané za +${refund} CR`;
+}
+
+export function buyUpgrade(state, kind) {
+  const up = state.upgrades;
+  if (kind === "backpack") {
+    const tier = up.backpackTier || 1;
+    const cost = tier * 160;
+    if (state.credits < cost) {
+      state.statusMessage = `Batoh vylepšenie stojí ${cost} CR`;
+      return false;
+    }
+    state.credits -= cost;
+    up.backpackTier = tier + 1;
+    state.player.carryMax = 24 + (up.backpackTier - 1) * 16;
+    state.statusMessage = `Batoh vylepšený (kapacita ${state.player.carryMax})`;
+    return true;
+  }
+
+  if (kind === "exosuit") {
+    const tier = up.exosuitTier || 1;
+    const cost = tier * 180;
+    if (state.credits < cost) {
+      state.statusMessage = `Exoskelet vylepšenie stojí ${cost} CR`;
+      return false;
+    }
+    state.credits -= cost;
+    up.exosuitTier = tier + 1;
+    state.player.speed = 4.5 + (up.exosuitTier - 1) * 0.6;
+    state.statusMessage = `Exoskelet vylepšený (rýchlosť ${state.player.speed.toFixed(1)})`;
+    return true;
+  }
+
+  if (kind === "logistics") {
+    const tier = up.logisticsTier || 1;
+    const cost = tier * 200;
+    if (state.credits < cost) {
+      state.statusMessage = `Logistika vylepšenie stojí ${cost} CR`;
+      return false;
+    }
+    state.credits -= cost;
+    up.logisticsTier = tier + 1;
+    state.statusMessage = `Pásy zrýchlené (úroveň ${up.logisticsTier})`;
+    return true;
+  }
+
+  return false;
 }
 
 export function isTileUnlocked(state, tx, ty) {
@@ -103,7 +174,7 @@ export function canPlaceBuilding(state, type, tx, ty, ignoreId = null) {
   if (!isTileUnlocked(state, tx, ty)) return false;
   if (getBuildingAt(state, tx, ty, ignoreId)) return false;
 
-  if (!state.furnaceSite.completed && (type === "miner" || type === "belt" || type === "generator" || type === "assembler")) {
+  if (!state.furnaceSite.completed && type !== "belt") {
     return false;
   }
 
@@ -122,7 +193,8 @@ export function placeBuildingAt(state, type, tx, ty) {
       return false;
     }
     if (!canPlaceBuilding(state, b.type, tx, ty, b.id)) {
-      state.statusMessage = b.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť";
+      state.statusMessage =
+        b.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť";
       return false;
     }
     b.x = tx;
@@ -152,7 +224,7 @@ export function placeBuildingAt(state, type, tx, ty) {
   if (!def) return false;
 
   if (!state.furnaceSite.completed) {
-    state.statusMessage = "Najprv ručne dostavaj Pec!";
+    state.statusMessage = "Najprv ručne dostavaj Pec na centrálnej plošine!";
     return false;
   }
 
@@ -175,10 +247,13 @@ export function placeBuildingAt(state, type, tx, ty) {
     y: ty,
     dir: { ...dir },
     timer: 0,
+    items: [],
     itemOnBelt: null,
     beltProgress: 0,
-    inputCount: 0,
-    outputCount: 0
+    bufferOut: 0,
+    inputs: {},
+    outputs: {},
+    recipeId: type === "assembler" ? "wire_coil" : null
   };
   state.placedBuildings.push(created);
   state.selectedBuildingId = created.id;
@@ -186,260 +261,251 @@ export function placeBuildingAt(state, type, tx, ty) {
   return true;
 }
 
-function checkLaunchPadCompletion(state) {
-  const lp = state.launchPad;
-  if (!lp || lp.completed) return;
-  if (
-    lp.ironIngot >= lp.reqIronIngot &&
-    lp.copperIngot >= lp.reqCopperIngot &&
-    lp.wireCoil >= lp.reqWireCoil
-  ) {
-    lp.completed = true;
-    state.planetCompleted = true;
-    state.credits += 300;
-    state.statusMessage = "AETHEL-4 DOKONČENÁ! Štartovací modul je pripravený (+300 CR bonus).";
-  }
-}
-
 export function triggerPlayerAction(state, dt = 0.016) {
   const p = state.player;
+  p.inventory = p.inventory || {};
+  p.carryMax = p.carryMax || 24;
+  syncLegacyCarry(p);
+  const totalCarried = getTotalCarried(p);
 
-  // 1. Odomykanie zóny
+  // 1. Ak stojíme priamo na odomknutom ložisku rudy -> vykonáme čisto ŤAŽBU do batohu
+  const nearDeposit = state.deposits.find(
+    (d) => isTileUnlocked(state, d.x, d.y) && Math.hypot(p.x - (d.x + 0.5), p.y - (d.y + 0.5)) < 1.35
+  );
+  if (nearDeposit) {
+    if (totalCarried >= p.carryMax) {
+      state.statusMessage = "Batoh je plný! Choď vyložiť alebo predať na príslušný bod.";
+      p.mineProgress = 0;
+      return;
+    }
+    const exoBonus = 1 + ((state.upgrades?.exosuitTier || 1) - 1) * 0.25;
+    p.mineProgress = (p.mineProgress || 0) + dt * 2.6 * exoBonus;
+    if (p.mineProgress >= 1) {
+      p.mineProgress = 0;
+      const added = addToInventory(p, nearDeposit.item, 1);
+      if (added > 0) {
+        p.activeItem = nearDeposit.item;
+        state.statusMessage = `Vyťažené: +1× ${ITEMS[nearDeposit.item]?.name} (Batoh: ${getTotalCarried(p)}/${p.carryMax})`;
+      }
+    }
+    return;
+  }
+
+  // 2. Podložka odomykania zóny
   for (const z of state.zones) {
     if (!z.unlocked && z.padX !== null && z.padY !== null) {
       const d = Math.hypot(p.x - (z.padX + 0.5), p.y - (z.padY + 0.5));
-      if (d < 1.35) {
+      if (d < 1.25) {
         if (state.credits >= z.cost) {
           state.credits -= z.cost;
           z.unlocked = true;
           state.statusMessage = `Odomknutá zóna: ${z.name}`;
-          return;
         } else {
-          state.statusMessage = `Zóna stojí ${z.cost} CR`;
+          state.statusMessage = `Odomknutie zóny ${z.name} stojí ${z.cost} CR`;
+        }
+        return;
+      }
+    }
+  }
+
+  // 3. Bod Štartovacieho modulu
+  const lp = state.launchPad;
+  if (lp && !lp.completed && distToRect(p.x, p.y, lp.x, lp.y, lp.w, lp.h) < 1.2) {
+    const { missing } = getActiveLaunchRequirement(state);
+    const candidateOrder = [p.activeItem, ...Object.keys(missing)].filter(Boolean);
+
+    for (const itemId of candidateOrder) {
+      const need = missing[itemId] || 0;
+      const have = p.inventory[itemId] || 0;
+      if (need > 0 && have > 0) {
+        const removed = removeFromInventory(p, itemId, Math.min(need, have));
+        const acc = deliverToLaunchPad(state, itemId, removed);
+        if (acc > 0) {
+          state.statusMessage = `Dodané do modulu: ${acc}× ${ITEMS[itemId]?.name || itemId}`;
           return;
         }
       }
     }
+
+    const neededNames = Object.entries(missing)
+      .map(([id, n]) => `${n}× ${ITEMS[id]?.name || id}`)
+      .join(", ");
+    state.statusMessage = `Modul potrebuje: ${neededNames || "nič"}`;
+    return;
   }
 
-  // 2. Štartovací modul (cieľ Aethel-4)
-  const lp = state.launchPad;
-  if (lp && !lp.completed && distToRect(p.x, p.y, lp.x, lp.y, lp.w, lp.h) < 1.7) {
-    if (p.carryCount > 0) {
-      if (p.carryItem === "iron_ingot" && lp.ironIngot < lp.reqIronIngot) {
-        const take = Math.min(p.carryCount, lp.reqIronIngot - lp.ironIngot);
-        lp.ironIngot += take;
-        p.carryCount -= take;
-        if (p.carryCount === 0) p.carryItem = null;
-        state.statusMessage = `Dodané do modulu: ${take}× Železný ingot`;
-        checkLaunchPadCompletion(state);
-        return;
-      }
-      if (p.carryItem === "copper_ingot" && lp.copperIngot < lp.reqCopperIngot) {
-        const take = Math.min(p.carryCount, lp.reqCopperIngot - lp.copperIngot);
-        lp.copperIngot += take;
-        p.carryCount -= take;
-        if (p.carryCount === 0) p.carryItem = null;
-        state.statusMessage = `Dodané do modulu: ${take}× Medený ingot`;
-        checkLaunchPadCompletion(state);
-        return;
-      }
-      if (p.carryItem === "wire_coil" && lp.wireCoil < lp.reqWireCoil) {
-        const take = Math.min(p.carryCount, lp.reqWireCoil - lp.wireCoil);
-        lp.wireCoil += take;
-        p.carryCount -= take;
-        if (p.carryCount === 0) p.carryItem = null;
-        state.statusMessage = `Dodané do modulu: ${take}× Medený drôt`;
-        checkLaunchPadCompletion(state);
-        return;
-      }
-      state.statusMessage = "Modul potrebuje Železný ingot, Medený ingot alebo Medený drôt";
-      return;
-    }
-  }
-
-  // 3. Lis / Montáž na spracovanie medeného ingotu -> medený drôt
+  // 4. Bod Lisu
   const nearAssembler = state.placedBuildings.find(
-    (b) => b.type === "assembler" && Math.hypot(p.x - (b.x + 0.5), p.y - (b.y + 0.5)) < 1.45
+    (b) => b.type === "assembler" && Math.hypot(p.x - (b.x + 0.5), p.y - (b.y + 0.5)) < 1.2
   );
   if (nearAssembler) {
-    if ((nearAssembler.outputCount || 0) > 0 && p.carryCount < p.carryMax && (!p.carryItem || p.carryItem === "wire_coil")) {
-      const space = p.carryMax - p.carryCount;
-      const take = Math.min(space, nearAssembler.outputCount);
-      nearAssembler.outputCount -= take;
-      p.carryItem = "wire_coil";
-      p.carryCount += take;
-      state.statusMessage = `Zobrané: ${take}× Medený drôt`;
-      return;
-    }
-    if (p.carryItem === "copper_ingot" && p.carryCount > 0) {
-      const moveCount = Math.min(p.carryCount, 5);
-      nearAssembler.inputCount = (nearAssembler.inputCount || 0) + moveCount;
-      p.carryCount -= moveCount;
-      if (p.carryCount === 0) p.carryItem = null;
-      state.statusMessage = `Vložené do Lisu: ${moveCount}× Medený ingot`;
-      return;
-    }
-  }
+    nearAssembler.outputs = nearAssembler.outputs || {};
+    nearAssembler.inputs = nearAssembler.inputs || {};
+    const recipe = ASSEMBLER_RECIPES[nearAssembler.recipeId || "wire_coil"];
 
-  // 4. Rozostavaná alebo hotová Pec (železo aj meď)
-  const f = state.furnaceSite;
-  const distFurnace = distToRect(p.x, p.y, f.x, f.y, f.w, f.h);
-  if (!f.completed && distFurnace < 1.6 && (p.carryItem === "iron_ore" || p.carryItem === "copper_ore") && p.carryCount > 0) {
-    const need = f.requiredOre - f.deliveredOre;
-    const take = Math.min(need, p.carryCount);
-    f.deliveredOre += take;
-    p.carryCount -= take;
-    if (p.carryCount === 0) p.carryItem = null;
-    if (f.deliveredOre >= f.requiredOre) {
-      f.completed = true;
-      state.statusMessage = "Pec je postavená! Odomkli sa stroje.";
-    } else {
-      state.statusMessage = `Stavba pece: ${f.deliveredOre} / ${f.requiredOre}`;
+    if ((nearAssembler.outputs[recipe.output] || 0) > 0 && totalCarried < p.carryMax) {
+      const taken = Math.min(nearAssembler.outputs[recipe.output], p.carryMax - totalCarried);
+      const added = addToInventory(p, recipe.output, taken);
+      nearAssembler.outputs[recipe.output] -= added;
+      state.statusMessage = `Zobrané z Lisu: ${added}× ${ITEMS[recipe.output]?.name}`;
+      return;
+    }
+
+    for (const [reqItem, reqQty] of Object.entries(recipe.inputs)) {
+      const have = p.inventory[reqItem] || 0;
+      if (have > 0) {
+        const moveQty = Math.min(have, reqQty * 3);
+        const rem = removeFromInventory(p, reqItem, moveQty);
+        nearAssembler.inputs[reqItem] = (nearAssembler.inputs[reqItem] || 0) + rem;
+        state.statusMessage = `Vložené do Lisu: ${rem}× ${ITEMS[reqItem]?.name}`;
+        return;
+      }
     }
     return;
   }
 
-  if (f.completed && distFurnace < 1.6) {
-    if (f.outputIngot > 0 && p.carryCount < p.carryMax && (!p.carryItem || p.carryItem === "iron_ingot")) {
-      const space = p.carryMax - p.carryCount;
-      const take = Math.min(space, f.outputIngot);
-      f.outputIngot -= take;
-      p.carryItem = "iron_ingot";
-      p.carryCount += take;
-      state.statusMessage = `Zobrané: ${take}× Železný ingot`;
-      return;
+  // 5. Bod Centrálnej pece / staveniska
+  const f = state.furnaceSite;
+  const distFurnace = distToRect(p.x, p.y, f.x, f.y, f.w, f.h);
+  if (!f.completed && distFurnace < 1.2) {
+    const oreKeys = ["iron_ore", "copper_ore", "silicon_ore"];
+    for (const k of oreKeys) {
+      const have = p.inventory[k] || 0;
+      if (have > 0) {
+        const need = Math.max(0, f.requiredOre - f.deliveredOre);
+        const take = removeFromInventory(p, k, Math.min(need, have));
+        f.deliveredOre += take;
+        if (f.deliveredOre >= f.requiredOre) {
+          f.completed = true;
+          state.statusMessage = "Pec je postavená! Odomkla sa výroba strojov.";
+        } else {
+          state.statusMessage = `Stavba pece: ${f.deliveredOre} / ${f.requiredOre}`;
+        }
+        return;
+      }
     }
-    if ((f.outputCopperIngot || 0) > 0 && p.carryCount < p.carryMax && (!p.carryItem || p.carryItem === "copper_ingot")) {
-      const space = p.carryMax - p.carryCount;
-      const take = Math.min(space, f.outputCopperIngot);
-      f.outputCopperIngot -= take;
-      p.carryItem = "copper_ingot";
-      p.carryCount += take;
-      state.statusMessage = `Zobrané: ${take}× Medený ingot`;
-      return;
-    }
-    if (p.carryItem === "iron_ore" && p.carryCount > 0) {
-      const moveCount = Math.min(p.carryCount, 5);
-      f.inputOre += moveCount;
-      p.carryCount -= moveCount;
-      if (p.carryCount === 0) p.carryItem = null;
-      state.statusMessage = `Vložené do pece: ${moveCount}× Železná ruda`;
-      return;
-    }
-    if (p.carryItem === "copper_ore" && p.carryCount > 0) {
-      const moveCount = Math.min(p.carryCount, 5);
-      f.inputCopperOre = (f.inputCopperOre || 0) + moveCount;
-      p.carryCount -= moveCount;
-      if (p.carryCount === 0) p.carryItem = null;
-      state.statusMessage = `Vložené do pece: ${moveCount}× Medená ruda`;
-      return;
-    }
+    state.statusMessage = `Stavba pece (${f.deliveredOre}/${f.requiredOre}) — najskôr vyťaž rudu pri ložisku.`;
+    return;
   }
 
-  // 5. HUB (vloženie aj vybratie uložených položiek pri prázdnom batohu)
-  const distHub = distToRect(p.x, p.y, state.hub.x, state.hub.y, state.hub.w, state.hub.h);
-  if (distHub < 1.6) {
-    if (p.carryItem && p.carryCount > 0) {
-      state.hub.storage[p.carryItem] = (state.hub.storage[p.carryItem] || 0) + p.carryCount;
-      state.statusMessage = `Uložené do HUB-u: ${p.carryCount}× ${ITEMS[p.carryItem]?.name || p.carryItem}`;
-      p.carryCount = 0;
-      p.carryItem = null;
-      return;
-    }
-    if (!p.carryItem || p.carryCount === 0) {
-      const priority = ["wire_coil", "copper_ingot", "iron_ingot", "copper_ore", "iron_ore"];
-      for (const key of priority) {
-        if ((state.hub.storage[key] || 0) > 0) {
-          const take = Math.min(p.carryMax, state.hub.storage[key]);
-          state.hub.storage[key] -= take;
-          p.carryItem = key;
-          p.carryCount = take;
-          state.statusMessage = `Zobrané z HUB-u: ${take}× ${ITEMS[key]?.name || key}`;
+  if (f.completed && distFurnace < 1.2) {
+    const outMap = [
+      ["iron_ingot", "outputIngot"],
+      ["copper_ingot", "outputCopperIngot"],
+      ["silicon_wafer", "outputSiliconWafer"]
+    ];
+    for (const [itemId, prop] of outMap) {
+      const avail = f[prop] || 0;
+      if (avail > 0 && totalCarried < p.carryMax) {
+        const added = addToInventory(p, itemId, avail);
+        f[prop] -= added;
+        if (added > 0) {
+          state.statusMessage = `Zobrané z pece: ${added}× ${ITEMS[itemId]?.name}`;
           return;
         }
       }
     }
-  }
 
-  // 6. Expedičná plocha (predaj)
-  const exp = state.expeditionPad;
-  const distExp = distToRect(p.x, p.y, exp.x, exp.y, exp.w, exp.h);
-  if (distExp < 1.6 && p.carryItem && p.carryCount > 0) {
-    const unitPrice = ITEMS[p.carryItem]?.sellPrice || 10;
-    const earned = p.carryCount * unitPrice;
-    state.credits += earned;
-    state.statusMessage = `Predané: ${p.carryCount}× ${ITEMS[p.carryItem]?.name} za +${earned} CR`;
-    p.carryCount = 0;
-    p.carryItem = null;
+    const inMap = [
+      ["iron_ore", "inputOre"],
+      ["copper_ore", "inputCopperOre"],
+      ["silicon_ore", "inputSiliconOre"]
+    ];
+    for (const [itemId, prop] of inMap) {
+      const have = p.inventory[itemId] || 0;
+      if (have > 0) {
+        const rem = removeFromInventory(p, itemId, Math.min(have, 8));
+        f[prop] = (f[prop] || 0) + rem;
+        state.statusMessage = `Vložené do pece: ${rem}× ${ITEMS[itemId]?.name}`;
+        return;
+      }
+    }
     return;
   }
 
-  // 7. Ručná ťažba
-  const nearDeposit = state.deposits.find(
-    (d) => isTileUnlocked(state, d.x, d.y) && Math.hypot(p.x - (d.x + 0.5), p.y - (d.y + 0.5)) < 1.45
-  );
-  if (nearDeposit) {
-    if (p.carryItem && p.carryItem !== nearDeposit.item && p.carryCount > 0) {
-      state.statusMessage = "Najprv vylož aktuálny náklad!";
+  // 6. Bod HUB-u — jasný prehľad „čo a koľko“ pri vkladaní aj vyberaní
+  const distHub = distToRect(p.x, p.y, state.hub.x, state.hub.y, state.hub.w, state.hub.h);
+  if (distHub < 1.2) {
+    state.hub.storage = state.hub.storage || {};
+    const hubEntries = Object.entries(state.hub.storage).filter(([, q]) => (Number(q) || 0) > 0);
+    const hubSummary =
+      hubEntries.length > 0
+        ? hubEntries.map(([k, q]) => `${ITEMS[k]?.name || k}: ${q}`).join(", ")
+        : "prázdny";
+
+    if (totalCarried > 0) {
+      const targetKey =
+        p.activeItem && (p.inventory[p.activeItem] || 0) > 0
+          ? p.activeItem
+          : Object.keys(p.inventory).find((k) => (p.inventory[k] || 0) > 0);
+      if (targetKey) {
+        const count = removeFromInventory(p, targetKey, p.inventory[targetKey]);
+        state.hub.storage[targetKey] = (state.hub.storage[targetKey] || 0) + count;
+        const leftInHub = state.hub.storage[targetKey];
+        state.statusMessage = `HUB: vložené +${count}× ${ITEMS[targetKey]?.name || targetKey} (v HUB-e teraz: ${leftInHub})`;
+        return;
+      }
+    } else {
+      const priority = [
+        "power_coil",
+        "wire_coil",
+        "iron_plate",
+        "silicon_wafer",
+        "copper_ingot",
+        "iron_ingot",
+        "silicon_ore",
+        "copper_ore",
+        "iron_ore"
+      ];
+      for (const key of priority) {
+        const avail = state.hub.storage[key] || 0;
+        if (avail > 0) {
+          const take = Math.min(p.carryMax, avail);
+          const added = addToInventory(p, key, take);
+          state.hub.storage[key] -= added;
+          const remInHub = state.hub.storage[key];
+          state.statusMessage = `HUB: vybraté ${added}× ${ITEMS[key]?.name || key} (v HUB-e ostáva: ${remInHub})`;
+          return;
+        }
+      }
+      state.statusMessage = `HUB je prázdny (Batoh: ${totalCarried}/${p.carryMax})`;
       return;
     }
-    if (p.carryCount >= p.carryMax) {
-      state.statusMessage = "Batoh je plný!";
+
+    state.statusMessage = `HUB (${hubSummary})`;
+    return;
+  }
+
+  // 7. Predajná sekcia (EXPEDÍCIA) — predáva sa len tu, keď stojíš na tomto bode
+  const exp = state.expeditionPad;
+  const distExp = distToRect(p.x, p.y, exp.x, exp.y, exp.w, exp.h);
+  if (distExp < 1.2) {
+    if (totalCarried <= 0) {
+      state.statusMessage = "Predajná sekcia: v batohu nemáš nič na predaj.";
       return;
     }
-    p.mineProgress += dt * 1.9;
-    if (p.mineProgress >= 1) {
-      p.mineProgress = 0;
-      p.carryItem = nearDeposit.item;
-      p.carryCount += 1;
+    const sellKey =
+      p.activeItem && (p.inventory[p.activeItem] || 0) > 0
+        ? p.activeItem
+        : Object.keys(p.inventory).find((k) => (p.inventory[k] || 0) > 0);
+    if (sellKey) {
+      const qty = removeFromInventory(p, sellKey, p.inventory[sellKey]);
+      const unitPrice = ITEMS[sellKey]?.sellPrice || 10;
+      const earned = qty * unitPrice;
+      state.credits += earned;
+      state.statusMessage = `Predané na expedícii: ${qty}× ${ITEMS[sellKey]?.name} za +${earned} CR`;
     }
   }
-}
-
-function deliverItemToTarget(state, itemId, tx, ty) {
-  const f = state.furnaceSite;
-  const belt = state.placedBuildings.find((b) => b.type === "belt" && b.x === tx && b.y === ty);
-  if (belt && !belt.itemOnBelt) {
-    belt.itemOnBelt = itemId;
-    belt.beltProgress = 0;
-    return true;
-  }
-
-  const assembler = state.placedBuildings.find((b) => b.type === "assembler" && b.x === tx && b.y === ty);
-  if (assembler && itemId === "copper_ingot") {
-    assembler.inputCount = (assembler.inputCount || 0) + 1;
-    return true;
-  }
-
-  if (f.completed && tx >= f.x && tx < f.x + f.w && ty >= f.y && ty < f.y + f.h) {
-    if (itemId === "iron_ore") {
-      f.inputOre += 1;
-      return true;
-    }
-    if (itemId === "copper_ore") {
-      f.inputCopperOre = (f.inputCopperOre || 0) + 1;
-      return true;
-    }
-  }
-
-  if (
-    tx >= state.hub.x &&
-    tx < state.hub.x + state.hub.w &&
-    ty >= state.hub.y &&
-    ty < state.hub.y + state.hub.h
-  ) {
-    state.hub.storage[itemId] = (state.hub.storage[itemId] || 0) + 1;
-    return true;
-  }
-
-  return false;
 }
 
 export function updateSimulation(state, dt) {
   const p = state.player;
-  let mx = state.input.joyX;
-  let my = state.input.joyY;
+  if (!state.input.keys || typeof state.input.keys.has !== "function") {
+    state.input.keys = new Set();
+  }
+
+  let mx = state.input.joyX || 0;
+  let my = state.input.joyY || 0;
 
   if (state.input.keys.has("w") || state.input.keys.has("arrowup")) my -= 1;
   if (state.input.keys.has("s") || state.input.keys.has("arrowdown")) my += 1;
@@ -463,7 +529,14 @@ export function updateSimulation(state, dt) {
     triggerPlayerAction(state, dt);
   }
 
-  // Energia
+  const nearAnyDeposit = state.deposits.some(
+    (d) => isTileUnlocked(state, d.x, d.y) && Math.hypot(p.x - (d.x + 0.5), p.y - (d.y + 0.5)) < 1.35
+  );
+  if (!state.input.actionHeld || !nearAnyDeposit) {
+    p.mineProgress = 0;
+  }
+
+  // Energetická bilancia
   let gen = 0;
   let used = 0;
   for (const b of state.placedBuildings) {
@@ -474,111 +547,158 @@ export function updateSimulation(state, dt) {
   }
   state.powerGenerated = gen;
   state.powerUsed = used;
-  const hasPower = used <= gen;
+  const eff = used <= 0 ? 1 : gen >= used ? 1 : Math.max(0.2, gen / used);
+  state.powerEfficiency = eff;
 
-  // Tavenie železa a medi v peci
+  // Tavenie v centrálnej peci
   const f = state.furnaceSite;
-  if (f.completed && (f.inputOre > 0 || (f.inputCopperOre || 0) > 0)) {
-    f.smeltTimer += dt;
-    if (f.smeltTimer >= f.smeltDuration) {
-      f.smeltTimer = 0;
-      if (f.inputOre > 0) {
-        f.inputOre -= 1;
-        f.outputIngot += 1;
-      } else if ((f.inputCopperOre || 0) > 0) {
-        f.inputCopperOre -= 1;
-        f.outputCopperIngot = (f.outputCopperIngot || 0) + 1;
+  if (f.completed) {
+    const activeOreKey =
+      (f.inputOre || 0) > 0
+        ? "iron_ore"
+        : (f.inputCopperOre || 0) > 0
+        ? "copper_ore"
+        : (f.inputSiliconOre || 0) > 0
+        ? "silicon_ore"
+        : null;
+    const recipe = activeOreKey ? SMELTER_RECIPES[activeOreKey] : null;
+    if (recipe) {
+      f.smeltTimer = (f.smeltTimer || 0) + dt * eff;
+      if (f.smeltTimer >= recipe.time) {
+        f.smeltTimer = 0;
+        if (activeOreKey === "iron_ore") {
+          f.inputOre -= 1;
+          f.outputIngot = (f.outputIngot || 0) + 1;
+        } else if (activeOreKey === "copper_ore") {
+          f.inputCopperOre -= 1;
+          f.outputCopperIngot = (f.outputCopperIngot || 0) + 1;
+        } else if (activeOreKey === "silicon_ore") {
+          f.inputSiliconOre -= 1;
+          f.outputSiliconWafer = (f.outputSiliconWafer || 0) + 1;
+        }
       }
+    } else {
+      f.smeltTimer = 0;
     }
-  } else {
-    f.smeltTimer = 0;
   }
 
-  // Vrtáky, pásy a lis
+  // Vrtáky, tavné pece a lisy
   for (const b of state.placedBuildings) {
     const dir = b.dir || { dx: 1, dy: 0 };
 
-    if (b.type === "miner" && hasPower) {
+    if (b.type === "miner") {
       const deposit = state.deposits.find((d) => d.x === b.x && d.y === b.y);
       const itemType = deposit?.item || "iron_ore";
-      b.timer += dt;
-      if (b.timer >= BUILDINGS.miner.cycleSec) {
-        const outX = b.x + dir.dx;
-        const outY = b.y + dir.dy;
-        if (deliverItemToTarget(state, itemType, outX, outY)) {
+      const richMult = deposit?.richness === 2 ? 1.25 : 1;
+      b.bufferOut = b.bufferOut || 0;
+
+      if (b.bufferOut < (BUILDINGS.miner.bufferMax || 12)) {
+        b.timer = (b.timer || 0) + dt * eff * richMult;
+        if (b.timer >= BUILDINGS.miner.cycleSec) {
           b.timer = 0;
-        } else {
-          b.timer = BUILDINGS.miner.cycleSec;
+          b.bufferOut += 1;
+        }
+      }
+
+      if (b.bufferOut > 0) {
+        if (deliverItemToTarget(state, itemType, b.x + dir.dx, b.y + dir.dy)) {
+          b.bufferOut -= 1;
         }
       }
     }
 
-    if (b.type === "assembler" && hasPower) {
-      if ((b.inputCount || 0) > 0) {
-        b.timer += dt;
-        if (b.timer >= BUILDINGS.assembler.cycleSec) {
-          b.timer = 0;
-          b.inputCount -= 1;
-          b.outputCount = (b.outputCount || 0) + 1;
+    if (b.type === "smelter") {
+      b.inputs = b.inputs || {};
+      b.outputs = b.outputs || {};
+      const oreKey = Object.keys(SMELTER_RECIPES).find((k) => (b.inputs[k] || 0) > 0);
+      if (oreKey) {
+        const rec = SMELTER_RECIPES[oreKey];
+        if ((b.outputs[rec.output] || 0) < (BUILDINGS.smelter.bufferMax || 20)) {
+          b.timer = (b.timer || 0) + dt * eff;
+          if (b.timer >= rec.time) {
+            b.timer = 0;
+            b.inputs[oreKey] -= 1;
+            b.outputs[rec.output] = (b.outputs[rec.output] || 0) + 1;
+          }
         }
       } else {
         b.timer = 0;
       }
+
+      const outKey = Object.keys(b.outputs || {}).find((k) => (b.outputs[k] || 0) > 0);
+      if (outKey && deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy)) {
+        b.outputs[outKey] -= 1;
+      }
     }
 
-    if (b.type === "belt" && b.itemOnBelt) {
-      b.beltProgress += dt * BUILDINGS.belt.speedTilesPerSec;
-      if (b.beltProgress >= 1) {
-        const nx = b.x + dir.dx;
-        const ny = b.y + dir.dy;
-        if (deliverItemToTarget(state, b.itemOnBelt, nx, ny)) {
-          b.itemOnBelt = null;
-          b.beltProgress = 0;
+    if (b.type === "assembler") {
+      b.inputs = b.inputs || {};
+      b.outputs = b.outputs || {};
+      const rec = ASSEMBLER_RECIPES[b.recipeId || "wire_coil"];
+      if (rec) {
+        const canCraft =
+          (b.outputs[rec.output] || 0) < (BUILDINGS.assembler.bufferMax || 24) &&
+          Object.entries(rec.inputs).every(([inKey, req]) => (b.inputs[inKey] || 0) >= req);
+
+        if (canCraft) {
+          b.timer = (b.timer || 0) + dt * eff;
+          if (b.timer >= rec.time) {
+            b.timer = 0;
+            for (const [inKey, req] of Object.entries(rec.inputs)) {
+              b.inputs[inKey] -= req;
+            }
+            b.outputs[rec.output] = (b.outputs[rec.output] || 0) + (rec.outputQty || 1);
+          }
         } else {
-          b.beltProgress = 1;
+          b.timer = 0;
+        }
+
+        if ((b.outputs[rec.output] || 0) > 0 && deliverItemToTarget(state, rec.output, b.x + dir.dx, b.y + dir.dy)) {
+          b.outputs[rec.output] -= 1;
         }
       }
     }
   }
 
+  // Pásy
+  updateBelts(state, dt);
+
   // Kamera
   state.camera.x += (p.x - state.camera.x) * Math.min(1, dt * 8);
   state.camera.y += (p.y - state.camera.y) * Math.min(1, dt * 8);
+  syncLegacyCarry(p);
 }
 
 export function getTutorialPrompt(state) {
   const f = state.furnaceSite;
-  const p = state.player;
   const lp = state.launchPad;
 
   if (!f.completed) {
-    if ((p.carryCount || 0) === 0 && f.deliveredOre === 0) {
-      return {
-        step: "KROK 1 / 5 — RUČNÁ ŤAŽBA",
-        text: "Choď k ložisku rudy a podrž AKCIA (E) na vyťaženie."
-      };
-    }
-    if ((p.carryCount || 0) > 0) {
-      return {
-        step: "KROK 2 / 5 — STAVBA PECE",
-        text: `Odnes rudu na Pec a stlač AKCIA (E). Stavba: ${f.deliveredOre}/${f.requiredOre}.`
-      };
-    }
     return {
-      step: "KROK 2 / 5 — POKRAČUJ V STAVBE PECE",
-      text: `Nazbieraj ďalšiu rudu a dones ju na Pec (${f.deliveredOre}/${f.requiredOre}).`
+      step: "FÁZA 0 — PEC NA AETHEL-4",
+      text: `Vyťaž rudu (AKCIA) a dostavaj Pec (${f.deliveredOre}/${f.requiredOre}), aby sa odomkla výroba a energia.`
     };
   }
 
   if (lp && !lp.completed) {
+    const { phase, missing } = getActiveLaunchRequirement(state);
+    const reqText = Object.entries(phase.requirements)
+      .map(([k, r]) => `${ITEMS[k]?.name || k}:${lp.delivered?.[k] || 0}/${r}`)
+      .join(" | ");
+    if (Object.keys(missing).length === 0) {
+      return {
+        step: phase.title.toUpperCase(),
+        text: "Požiadavky fázy splnené."
+      };
+    }
     return {
-      step: "CIEĽ AETHEL-4 — ŠTARTOVACÍ MODUL",
-      text: `Fe:${lp.ironIngot}/${lp.reqIronIngot} | Cu:${lp.copperIngot}/${lp.reqCopperIngot} | Drôt:${lp.wireCoil}/${lp.reqWireCoil}. Odomkni Východnú pláň (300 CR) a dodaj suroviny.`
+      step: `${phase.title.toUpperCase()} (${lp.phaseIndex + 1}/${LAUNCH_PHASES.length})`,
+      text: `${reqText} — Odomykaj zóny (Východná meď, Severný kremík, Juh) a stavaj linky.`
     };
   }
 
   return {
     step: "AETHEL-4 DOKONČENÁ",
-    text: "Štartovací modul na Aethel-4 je pripravený! Môžeš pokračovať v rozvoji továrne."
+    text: "Štartovací modul je pripravený na štart! Môžeš ďalej rozširovať továreň alebo skúsiť Co-op."
   };
 }

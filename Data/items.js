@@ -2,36 +2,142 @@ export const ITEMS = {
   iron_ore: {
     id: "iron_ore",
     name: "Železná ruda",
-    color: "#38bdf8",
-    sellPrice: 12,
-    spriteKey: "item_iron_ore"
-  },
-  iron_ingot: {
-    id: "iron_ingot",
-    name: "Železný ingot",
-    color: "#f97316",
-    sellPrice: 35,
-    spriteKey: "item_iron_ingot"
+    category: "ore",
+    color: "#94a3b8",
+    stackSize: 50,
+    sellPrice: 8,
+    desc: "Surová železná ruda z kôry Aethel-4. Vhodná na tavenie v peci."
   },
   copper_ore: {
     id: "copper_ore",
     name: "Medená ruda",
-    color: "#fb923c",
+    category: "ore",
+    color: "#f97316",
+    stackSize: 50,
+    sellPrice: 10,
+    desc: "Surová medená ruda. Po roztavení slúži na výrobu drôtov a cievok."
+  },
+  silicon_ore: {
+    id: "silicon_ore",
+    name: "Kremíková ruda",
+    category: "ore",
+    color: "#38bdf8",
+    stackSize: 50,
+    sellPrice: 14,
+    desc: "Kremík pre pokročilé konštrukčné a elektronické zostavy modulu."
+  },
+  iron_ingot: {
+    id: "iron_ingot",
+    name: "Železný ingot",
+    category: "ingot",
+    color: "#cbd5e1",
+    stackSize: 50,
     sellPrice: 18,
-    spriteKey: "item_copper_ore"
+    desc: "Vytavený železný blok. Základ pre konštrukčné pláty a rámy."
   },
   copper_ingot: {
     id: "copper_ingot",
     name: "Medený ingot",
-    color: "#ea580c",
-    sellPrice: 48,
-    spriteKey: "item_copper_ingot"
+    category: "ingot",
+    color: "#fb923c",
+    stackSize: 50,
+    sellPrice: 22,
+    desc: "Vytavený medený blok. Používa sa na ťahanie drôtov a zostavy."
+  },
+  silicon_wafer: {
+    id: "silicon_wafer",
+    name: "Kremíkový blok",
+    category: "ingot",
+    color: "#7dd3fc",
+    stackSize: 50,
+    sellPrice: 28,
+    desc: "Čistý kremíkový blok pre pokročilé fázy Štartovacieho modulu."
   },
   wire_coil: {
     id: "wire_coil",
     name: "Medený drôt",
+    category: "component",
     color: "#facc15",
-    sellPrice: 85,
-    spriteKey: "item_wire_coil"
+    stackSize: 50,
+    sellPrice: 32,
+    desc: "Navinutý medený drôt vyrobený v lise z medeného ingotu."
+  },
+  iron_plate: {
+    id: "iron_plate",
+    name: "Konštrukčný plát",
+    category: "component",
+    color: "#e2e8f0",
+    stackSize: 50,
+    sellPrice: 36,
+    desc: "Lisovaný železný plát pre trupy, držiaky a rozvodné konštrukcie."
+  },
+  power_coil: {
+    id: "power_coil",
+    name: "Indukčná cievka",
+    category: "component",
+    color: "#c084fc",
+    stackSize: 50,
+    sellPrice: 65,
+    desc: "Pokročilá cievka kombinujúca medený drôt a kremíkový blok."
   }
 };
+
+export const SMELTER_RECIPES = {
+  iron_ore: { input: "iron_ore", output: "iron_ingot", time: 1.6 },
+  copper_ore: { input: "copper_ore", output: "copper_ingot", time: 1.8 },
+  silicon_ore: { input: "silicon_ore", output: "silicon_wafer", time: 2.2 }
+};
+
+export const ASSEMBLER_RECIPES = {
+  wire_coil: {
+    id: "wire_coil",
+    name: "Drôt (2× Cu ingot)",
+    inputs: { copper_ingot: 2 },
+    output: "wire_coil",
+    outputQty: 2,
+    time: 2.0
+  },
+  iron_plate: {
+    id: "iron_plate",
+    name: "Plát (2× Fe ingot)",
+    inputs: { iron_ingot: 2 },
+    output: "iron_plate",
+    outputQty: 2,
+    time: 2.0
+  },
+  power_coil: {
+    id: "power_coil",
+    name: "Cievka (2× Drôt + 1× Si blok)",
+    inputs: { wire_coil: 2, silicon_wafer: 1 },
+    output: "power_coil",
+    outputQty: 1,
+    time: 3.0
+  }
+};
+
+export const LAUNCH_PHASES = [
+  {
+    phase: 1,
+    title: "Fáza 1: Základný trup",
+    requirements: { iron_ingot: 12, copper_ingot: 8 },
+    rewardCredits: 250
+  },
+  {
+    phase: 2,
+    title: "Fáza 2: Rozvody a konštrukcia",
+    requirements: { iron_plate: 10, wire_coil: 10 },
+    rewardCredits: 400
+  },
+  {
+    phase: 3,
+    title: "Fáza 3: Energetické jadro",
+    requirements: { power_coil: 8, silicon_wafer: 8 },
+    rewardCredits: 600
+  },
+  {
+    phase: 4,
+    title: "Fáza 4: Príprava štartu",
+    requirements: { iron_plate: 16, wire_coil: 14, power_coil: 10 },
+    rewardCredits: 1000
+  }
+];

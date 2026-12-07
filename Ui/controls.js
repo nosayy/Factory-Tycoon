@@ -11,8 +11,9 @@ import { floatingActionButtons } from "../Render/renderer.js";
 const SUBMENU_ITEMS = {
   buildings: [
     { tool: "miner", label: "VRTÁK (120 CR)" },
-    { tool: "generator", label: "GENERÁTOR (140 CR)" },
-    { tool: "assembler", label: "LIS (220 CR)" }
+    { tool: "generator", label: "GENERÁTOR (150 CR)" },
+    { tool: "smelter", label: "TAVNÁ PEC (180 CR)" },
+    { tool: "assembler", label: "LIS (240 CR)" }
   ],
   logistics: [
     { tool: "belt", label: "PÁS (15 CR)" }

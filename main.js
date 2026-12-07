@@ -1,8 +1,10 @@
-import { createInitialState, loadGame, saveGame, clearSave } from "./Core/state.js";
-import { updateSimulation, getTutorialPrompt } from "./Core/simulation.js";
+import { createInitialState, loadGame, saveGame, clearSave, getTotalCarried } from "./Core/state.js";
+import { updateSimulation, getTutorialPrompt, placeBuildingAt } from "./Core/simulation.js";
 import { renderGame } from "./Render/renderer.js";
 import { setupControls } from "./Ui/controls.js";
 import { setupMainMenu } from "./Ui/menu.js";
+import { setupInventoryUi } from "./Ui/inventory.js";
+import { CoopManager } from "./Coop/coopManager.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
@@ -41,12 +43,32 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
 
+function applyRemoteCoopAction(payload) {
+  if (!payload || typeof payload !== "object") return;
+  if (payload.kind === "build" && typeof payload.tool === "string") {
+    const prevDir = state.buildDir;
+    if (payload.dir) state.buildDir = payload.dir;
+    placeBuildingAt(state, payload.tool, payload.x, payload.y);
+    state.buildDir = prevDir;
+  }
+}
+
+const coopManager = new CoopManager(state, applyRemoteCoopAction);
+window.coopManager = coopManager;
+
 let menuApi = null;
+let inventoryApi = null;
 
 try {
   menuApi = setupMainMenu(state, resetGame);
 } catch (err) {
   fatalError = `Menu: ${err?.message || err}`;
+}
+
+try {
+  inventoryApi = setupInventoryUi(state);
+} catch (err) {
+  fatalError = `Inventory: ${err?.message || err}`;
 }
 
 try {
@@ -69,11 +91,20 @@ const elTutText = document.getElementById("tutorial-text");
 function updateHud() {
   if (elPlanet) elPlanet.textContent = state.planetName || "AETHEL-4";
   if (elCredits) elCredits.textContent = String(state.credits ?? 0);
-  if (elInv) elInv.textContent = `${state.player?.carryCount || 0} / ${state.player?.carryMax || 10}`;
+  if (elInv) {
+    const carried = getTotalCarried(state.player);
+    elInv.textContent = `${carried} / ${state.player?.carryMax || 24}`;
+  }
 
   const st = state.hub?.storage || {};
-  const oreSum = (st.iron_ore || 0) + (st.copper_ore || 0);
-  const ingotSum = (st.iron_ingot || 0) + (st.copper_ingot || 0);
+  const oreSum = (st.iron_ore || 0) + (st.copper_ore || 0) + (st.silicon_ore || 0);
+  const ingotSum =
+    (st.iron_ingot || 0) +
+    (st.copper_ingot || 0) +
+    (st.silicon_wafer || 0) +
+    (st.wire_coil || 0) +
+    (st.iron_plate || 0) +
+    (st.power_coil || 0);
   if (elHubOre) elHubOre.textContent = String(oreSum);
   if (elHubIngot) elHubIngot.textContent = String(ingotSum);
   if (elPower) elPower.textContent = `${state.powerUsed || 0} / ${state.powerGenerated || 0} MW`;
@@ -93,7 +124,7 @@ function updateHud() {
 
 let lastTime = performance.now();
 let saveTimer = 0;
-let menuSyncTimer = 0;
+let uiSyncTimer = 0;
 
 function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -101,6 +132,7 @@ function loop(now) {
 
   try {
     updateSimulation(state, dt);
+    coopManager.update(dt);
     if (ctx) {
       renderGame(ctx, state, window.innerWidth, window.innerHeight);
     }
@@ -116,12 +148,16 @@ function loop(now) {
     saveGame(state);
   }
 
-  menuSyncTimer += dt;
-  if (menuSyncTimer >= 0.5) {
-    menuSyncTimer = 0;
+  uiSyncTimer += dt;
+  if (uiSyncTimer >= 0.5) {
+    uiSyncTimer = 0;
     const menuEl = document.getElementById("main-menu");
     if (menuEl && !menuEl.classList.contains("hidden") && menuApi?.refreshMenuUi) {
       menuApi.refreshMenuUi();
+    }
+    const invPanel = document.getElementById("satisfactory-drawer");
+    if (invPanel && !invPanel.classList.contains("hidden") && inventoryApi?.refreshDrawer) {
+      inventoryApi.refreshDrawer();
     }
   }
 
