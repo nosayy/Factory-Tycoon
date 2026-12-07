@@ -1,7 +1,28 @@
 import { BASE_TILE } from "../Core/state.js";
-import { placeBuildingAt, triggerPlayerAction, rotateBuildDirection } from "../Core/simulation.js";
+import {
+  placeBuildingAt,
+  triggerPlayerAction,
+  rotateBuildDirection,
+  startMoveSelectedBuilding,
+  sellSelectedBuilding
+} from "../Core/simulation.js";
+import { floatingActionButtons } from "../Render/renderer.js";
 
-export function setupControls(canvas, state, onReset) {
+const SUBMENU_ITEMS = {
+  buildings: [
+    { tool: "miner", label: "VRTÁK (120 CR)" },
+    { tool: "generator", label: "GENERÁTOR (140 CR)" },
+    { tool: "assembler", label: "LIS (220 CR)" }
+  ],
+  logistics: [
+    { tool: "belt", label: "PÁS (15 CR)" }
+  ]
+};
+
+export function setupControls(canvas, state) {
+  const submenuEl = document.getElementById("build-submenu");
+  let activeCategory = "move";
+
   function screenToTile(clientX, clientY) {
     const tile = BASE_TILE * state.zoom;
     const ox = window.innerWidth / 2 - state.camera.x * tile;
@@ -12,7 +33,58 @@ export function setupControls(canvas, state, onReset) {
     };
   }
 
+  function ensurePreviewTile() {
+    if (!state.hoverTile) {
+      const dir = state.buildDir || state.beltDir || { dx: 1, dy: 0 };
+      state.hoverTile = {
+        x: Math.floor(state.player.x + dir.dx),
+        y: Math.floor(state.player.y + dir.dy)
+      };
+    }
+  }
+
+  function renderSubmenu(cat) {
+    if (!submenuEl) return;
+    const items = SUBMENU_ITEMS[cat];
+    if (!items || items.length === 0) {
+      submenuEl.classList.add("hidden");
+      submenuEl.innerHTML = "";
+      return;
+    }
+
+    submenuEl.classList.remove("hidden");
+    submenuEl.innerHTML = "";
+
+    items.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "build-btn" + (state.selectedTool === item.tool ? " active" : "");
+      btn.dataset.tool = item.tool;
+      btn.textContent = item.label;
+      btn.addEventListener("click", () => {
+        submenuEl.querySelectorAll(".build-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.selectedTool = item.tool;
+        state.movingBuildingId = null;
+        ensurePreviewTile();
+      });
+      submenuEl.appendChild(btn);
+
+      if (idx === 0 && !items.some((i) => i.tool === state.selectedTool)) {
+        btn.classList.add("active");
+        state.selectedTool = item.tool;
+      }
+    });
+  }
+
   function confirmPlacement() {
+    if (state.movingBuildingId) {
+      const target = state.hoverTile;
+      if (target) {
+        placeBuildingAt(state, "move", target.x, target.y);
+      }
+      return;
+    }
     if (state.selectedTool === "move") return;
     const target = state.hoverTile;
     if (!target) {
@@ -22,7 +94,19 @@ export function setupControls(canvas, state, onReset) {
     placeBuildingAt(state, state.selectedTool, target.x, target.y);
   }
 
+  function hitFloatingButton(clientX, clientY) {
+    for (const btn of floatingActionButtons) {
+      if (Math.hypot(clientX - btn.x, clientY - btn.y) <= btn.r) {
+        return btn.id;
+      }
+    }
+    return null;
+  }
+
   window.addEventListener("keydown", (e) => {
+    const activeTag = document.activeElement?.tagName?.toLowerCase();
+    if (activeTag === "input" || activeTag === "textarea") return;
+
     const k = e.key.toLowerCase();
     state.input.keys.add(k);
     if (k === "e" || k === " ") triggerPlayerAction(state, 0.15);
@@ -94,42 +178,74 @@ export function setupControls(canvas, state, onReset) {
     state.input.actionHeld = false;
   });
 
-  document.querySelectorAll(".build-btn").forEach((btn) => {
+  document.querySelectorAll(".cat-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".build-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      state.selectedTool = btn.dataset.tool;
-      if (state.selectedTool === "move") {
+      activeCategory = btn.dataset.cat;
+      state.movingBuildingId = null;
+
+      if (activeCategory === "move") {
+        state.selectedTool = "move";
         state.hoverTile = null;
-      } else if (!state.hoverTile) {
-        // Prednastaví náhľad pred hráča, aby hneď videl smer
-        const dir = state.buildDir || state.beltDir || { dx: 1, dy: 0 };
-        state.hoverTile = {
-          x: Math.floor(state.player.x + dir.dx),
-          y: Math.floor(state.player.y + dir.dy)
-        };
+        renderSubmenu("move");
+      } else if (activeCategory === "demolish") {
+        state.selectedTool = "demolish";
+        renderSubmenu("demolish");
+        ensurePreviewTile();
+      } else if (activeCategory === "buildings") {
+        state.selectedTool = "miner";
+        renderSubmenu("buildings");
+        ensurePreviewTile();
+      } else if (activeCategory === "logistics") {
+        state.selectedTool = "belt";
+        renderSubmenu("logistics");
+        ensurePreviewTile();
       }
     });
   });
 
   canvas.addEventListener("pointermove", (e) => {
-    if (state.selectedTool === "move") return;
+    if (state.selectedTool === "move" && !state.movingBuildingId) return;
     if (e.pointerType === "mouse") {
       state.hoverTile = screenToTile(e.clientX, e.clientY);
     }
   });
 
   canvas.addEventListener("pointerup", (e) => {
-    if (state.selectedTool === "move") return;
-    const tilePos = screenToTile(e.clientX, e.clientY);
-    const prev = state.hoverTile;
+    const hitId = hitFloatingButton(e.clientX, e.clientY);
+    if (hitId) {
+      if (hitId === "rotate") rotateBuildDirection(state);
+      else if (hitId === "confirm") confirmPlacement();
+      else if (hitId === "move_b") startMoveSelectedBuilding(state);
+      else if (hitId === "sell_b") sellSelectedBuilding(state);
+      return;
+    }
 
-    // Prvé ťuknutie presunie náhľad na dané políčko, druhé ťuknutie na to isté políčko stavbu položí
+    const tilePos = screenToTile(e.clientX, e.clientY);
+
+    if (state.movingBuildingId) {
+      const prev = state.hoverTile;
+      if (prev && prev.x === tilePos.x && prev.y === tilePos.y) {
+        placeBuildingAt(state, "move", tilePos.x, tilePos.y);
+      } else {
+        state.hoverTile = tilePos;
+      }
+      return;
+    }
+
+    if (state.selectedTool === "move") {
+      const clickedBuilding = state.placedBuildings.find((b) => b.x === tilePos.x && b.y === tilePos.y);
+      state.selectedBuildingId = clickedBuilding ? clickedBuilding.id : null;
+      return;
+    }
+
+    const prev = state.hoverTile;
     if (prev && prev.x === tilePos.x && prev.y === tilePos.y) {
       placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
     } else {
       state.hoverTile = tilePos;
-      state.statusMessage = "Náhľad nastavený — ťukni znova na políčko alebo stlač POLOŽIŤ";
+      state.statusMessage = "Náhľad nastavený — použi ✓ alebo ťukni znova";
     }
   });
 
@@ -140,6 +256,4 @@ export function setupControls(canvas, state, onReset) {
   document.getElementById("btn-zoom-out").addEventListener("click", () => {
     state.zoom = Math.max(0.6, +(state.zoom - 0.15).toFixed(2));
   });
-
-  document.getElementById("btn-reset-save").addEventListener("click", onReset);
 }

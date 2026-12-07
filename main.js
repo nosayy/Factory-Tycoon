@@ -1,88 +1,114 @@
 import { createInitialState, loadGame, saveGame, clearSave } from "./Core/state.js";
-import { updateSimulation } from "./Core/simulation.js";
+import { updateSimulation, getTutorialPrompt } from "./Core/simulation.js";
 import { renderGame } from "./Render/renderer.js";
 import { setupControls } from "./Ui/controls.js";
-import { updateHud } from "./Ui/hud.js";
-import { CoopManager } from "./Net/coop.js";
+import { setupMainMenu } from "./Ui/menu.js";
 
 const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas ? canvas.getContext("2d") : null;
 
 let state = loadGame() || createInitialState();
+let fatalError = "";
 
-function resize() {
+window.addEventListener("error", (e) => {
+  fatalError = e.message || "Chyba skriptu";
+  state.statusMessage = `CHYBA: ${fatalError}`;
+});
+
+window.addEventListener("unhandledrejection", (e) => {
+  fatalError = String(e.reason || "Neznáma chyba");
+  state.statusMessage = `CHYBA: ${fatalError}`;
+});
+
+function resetGame() {
+  clearSave();
+  const fresh = createInitialState();
+  Object.keys(state).forEach((k) => delete state[k]);
+  Object.assign(state, fresh);
+  state.statusMessage = "Spustená nová hra na Aethel-4";
+}
+
+function resizeCanvas() {
+  if (!canvas || !ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.floor(window.innerWidth * dpr);
-  canvas.height = Math.floor(window.innerHeight * dpr);
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  canvas.width = Math.floor(vw * dpr);
+  canvas.height = Math.floor(vh * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-window.addEventListener("resize", resize);
-resize();
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
 
-const coop = new CoopManager(
-  (type, payload) => {
-    if (type === "player_move" && payload) {
-      state.remotePlayer.active = true;
-      state.remotePlayer.targetX = payload.x;
-      state.remotePlayer.targetY = payload.y;
-      state.remotePlayer.carryItem = payload.carryItem || null;
-      state.remotePlayer.carryCount = payload.carryCount || 0;
-    } else if (type === "sync_state" && payload) {
-      if (typeof payload.credits === "number") state.credits = payload.credits;
-      if (payload.hub) state.hub = payload.hub;
-      if (payload.furnaceSite) state.furnaceSite = payload.furnaceSite;
-      if (Array.isArray(payload.placedBuildings)) state.placedBuildings = payload.placedBuildings;
-      if (Array.isArray(payload.zones)) state.zones = payload.zones;
-    }
-  },
-  (statusText) => {
-    state.coopStatus = statusText;
-    state.statusMessage = statusText;
+let menuApi = null;
+
+try {
+  menuApi = setupMainMenu(state, resetGame);
+} catch (err) {
+  fatalError = `Menu: ${err?.message || err}`;
+}
+
+try {
+  if (canvas) {
+    setupControls(canvas, state);
   }
-);
+} catch (err) {
+  fatalError = `Controls: ${err?.message || err}`;
+}
 
-window.coopManager = coop;
+const elPlanet = document.getElementById("hud-planet");
+const elCredits = document.getElementById("hud-credits");
+const elInv = document.getElementById("hud-inv");
+const elHubOre = document.getElementById("hud-hub-ore");
+const elHubIngot = document.getElementById("hud-hub-ingot");
+const elPower = document.getElementById("hud-power");
+const elTutStep = document.getElementById("tutorial-step");
+const elTutText = document.getElementById("tutorial-text");
 
-setupControls(canvas, state, () => {
-  clearSave();
-  state = createInitialState();
-  saveGame(state);
-});
+function updateHud() {
+  if (elPlanet) elPlanet.textContent = state.planetName || "AETHEL-4";
+  if (elCredits) elCredits.textContent = String(state.credits ?? 0);
+  if (elInv) elInv.textContent = `${state.player?.carryCount || 0} / ${state.player?.carryMax || 10}`;
 
-let saveTimer = 0;
-let syncTimer = 0;
+  const st = state.hub?.storage || {};
+  const oreSum = (st.iron_ore || 0) + (st.copper_ore || 0);
+  const ingotSum = (st.iron_ingot || 0) + (st.copper_ingot || 0);
+  if (elHubOre) elHubOre.textContent = String(oreSum);
+  if (elHubIngot) elHubIngot.textContent = String(ingotSum);
+  if (elPower) elPower.textContent = `${state.powerUsed || 0} / ${state.powerGenerated || 0} MW`;
+
+  const tut = getTutorialPrompt(state);
+  if (elTutStep) elTutStep.textContent = fatalError ? "CHYBA KÓDU" : tut.step;
+  if (elTutText) {
+    if (fatalError) {
+      elTutText.textContent = fatalError;
+    } else {
+      elTutText.textContent = state.statusMessage
+        ? `${tut.text} — ${state.statusMessage}`
+        : tut.text;
+    }
+  }
+}
+
 let lastTime = performance.now();
+let saveTimer = 0;
+let menuSyncTimer = 0;
 
 function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
-  updateSimulation(state, dt);
-
-  // Plynulé vyhladenie pohybu druhého hráča
-  if (state.remotePlayer.active) {
-    const smooth = Math.min(1, dt * 12);
-    state.remotePlayer.x += (state.remotePlayer.targetX - state.remotePlayer.x) * smooth;
-    state.remotePlayer.y += (state.remotePlayer.targetY - state.remotePlayer.y) * smooth;
+  try {
+    updateSimulation(state, dt);
+    if (ctx) {
+      renderGame(ctx, state, window.innerWidth, window.innerHeight);
+    }
+    updateHud();
+  } catch (err) {
+    fatalError = `Loop: ${err?.message || err}`;
+    updateHud();
   }
-
-  coop.sendMove(state.player.x, state.player.y, state.player.carryItem, state.player.carryCount);
-
-  syncTimer += dt;
-  if (coop.connected && syncTimer >= 2.5) {
-    syncTimer = 0;
-    coop.sendEvent("sync_state", {
-      credits: state.credits,
-      hub: state.hub,
-      furnaceSite: state.furnaceSite,
-      placedBuildings: state.placedBuildings,
-      zones: state.zones
-    });
-  }
-
-  renderGame(ctx, state, window.innerWidth, window.innerHeight);
-  updateHud(state);
 
   saveTimer += dt;
   if (saveTimer >= 3) {
@@ -90,7 +116,17 @@ function loop(now) {
     saveGame(state);
   }
 
+  menuSyncTimer += dt;
+  if (menuSyncTimer >= 0.5) {
+    menuSyncTimer = 0;
+    const menuEl = document.getElementById("main-menu");
+    if (menuEl && !menuEl.classList.contains("hidden") && menuApi?.refreshMenuUi) {
+      menuApi.refreshMenuUi();
+    }
+  }
+
   requestAnimationFrame(loop);
 }
 
+updateHud();
 requestAnimationFrame(loop);

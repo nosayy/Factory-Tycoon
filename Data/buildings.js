@@ -24,5 +24,14 @@ export const BUILDINGS = {
     powerUse: 0,
     powerGen: 40,
     spriteKey: "b_generator"
+  },
+  assembler: {
+    id: "assembler",
+    name: "Lis / Montáž",
+    cost: 220,
+    powerUse: 25,
+    powerGen: 0,
+    cycleSec: 2.5,
+    spriteKey: "b_assembler"
   }
 };

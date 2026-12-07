@@ -23,11 +23,36 @@
   </div>
 
   <div id="hud-controls">
+    <button id="btn-menu-toggle" type="button">MENU</button>
     <button id="btn-rotate" type="button">OTOČIŤ (R)</button>
     <button id="btn-place" type="button">POLOŽIŤ</button>
     <button id="btn-zoom-in" type="button">+</button>
     <button id="btn-zoom-out" type="button">−</button>
-    <button id="btn-reset-save" type="button">NOVÁ HRA</button>
+  </div>
+
+  <div id="main-menu" class="hidden">
+    <div id="menu-card">
+      <div id="menu-title">FACTORY TYCOON — AETHEL-4</div>
+
+      <div class="menu-section">
+        <div class="menu-section-title">CO-OP MULTIPLAYER</div>
+        <div id="coop-status-line">Stav: Singleplayer</div>
+        <div class="coop-row">
+          <button id="btn-coop-host" type="button">VYTVORIŤ MIESTNOSŤ</button>
+          <button id="btn-coop-copy" type="button">KÓD</button>
+        </div>
+        <div id="coop-my-id">Môj kód: —</div>
+        <div class="coop-row">
+          <input id="coop-join-input" type="text" placeholder="Zadaj kód hosta..." autocomplete="off" />
+          <button id="btn-coop-join" type="button">PRIPOJIŤ</button>
+        </div>
+      </div>
+
+      <div class="menu-section menu-actions">
+        <button id="btn-menu-close" type="button">POKRAČOVAŤ</button>
+        <button id="btn-menu-reset" class="danger-btn" type="button">NOVÁ HRA</button>
+      </div>
+    </div>
   </div>
 
   <div id="joystick-zone">
@@ -38,12 +63,13 @@
 
   <button id="btn-action" type="button">AKCIA (E)</button>
 
+  <div id="build-submenu" class="hidden"></div>
+
   <div id="hud-bottom">
-    <button class="build-btn active" data-tool="move" type="button">POHYB</button>
-    <button class="build-btn" data-tool="miner" type="button">VRTÁK (120 CR)</button>
-    <button class="build-btn" data-tool="belt" type="button">PÁS (15 CR)</button>
-    <button class="build-btn" data-tool="generator" type="button">GENERÁTOR (140 CR)</button>
-    <button class="build-btn" data-tool="demolish" type="button">ZBÚRAŤ</button>
+    <button class="cat-btn active" data-cat="move" type="button">POHYB</button>
+    <button class="cat-btn" data-cat="buildings" type="button">BUDOVY</button>
+    <button class="cat-btn" data-cat="logistics" type="button">LOGISTIKA</button>
+    <button class="cat-btn" data-cat="demolish" type="button">ZBÚRAŤ</button>
   </div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>

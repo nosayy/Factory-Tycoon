@@ -6,12 +6,17 @@ export function createInitialState() {
   return {
     planetId: "aethel-4",
     planetName: "AETHEL-4",
+    planetCompleted: false,
     credits: 150,
     powerUsed: 0,
     powerGenerated: 0,
     zoom: 1.0,
     selectedTool: "move",
     beltDir: { dx: 1, dy: 0 },
+    buildDir: { dx: 1, dy: 0 },
+    hoverTile: null,
+    selectedBuildingId: null,
+    movingBuildingId: null,
     statusMessage: "",
     coopStatus: "Singleplayer",
 
@@ -25,8 +30,9 @@ export function createInitialState() {
       { x: 24, y: 27, item: "iron_ore", remaining: 9999 },
       { x: 25, y: 27, item: "iron_ore", remaining: 9999 },
       { x: 24, y: 28, item: "iron_ore", remaining: 9999 },
-      { x: 28, y: 13, item: "iron_ore", remaining: 9999 },
-      { x: 29, y: 13, item: "iron_ore", remaining: 9999 }
+      { x: 28, y: 13, item: "copper_ore", remaining: 9999 },
+      { x: 29, y: 13, item: "copper_ore", remaining: 9999 },
+      { x: 28, y: 14, item: "iron_ore", remaining: 9999 }
     ],
 
     hub: {
@@ -34,7 +40,7 @@ export function createInitialState() {
       y: 29,
       w: 3,
       h: 3,
-      storage: { iron_ore: 0, iron_ingot: 0 }
+      storage: { iron_ore: 0, iron_ingot: 0, copper_ore: 0, copper_ingot: 0, wire_coil: 0 }
     },
 
     furnaceSite: {
@@ -48,7 +54,9 @@ export function createInitialState() {
       smeltTimer: 0,
       smeltDuration: 2.0,
       inputOre: 0,
-      outputIngot: 0
+      outputIngot: 0,
+      inputCopperOre: 0,
+      outputCopperIngot: 0
     },
 
     expeditionPad: {
@@ -56,6 +64,20 @@ export function createInitialState() {
       y: 29,
       w: 2,
       h: 2
+    },
+
+    launchPad: {
+      x: 43,
+      y: 28,
+      w: 3,
+      h: 3,
+      reqIronIngot: 10,
+      reqCopperIngot: 8,
+      reqWireCoil: 6,
+      ironIngot: 0,
+      copperIngot: 0,
+      wireCoil: 0,
+      completed: false
     },
 
     placedBuildings: [],
@@ -116,11 +138,16 @@ export function loadGame() {
       ...base,
       ...parsed,
       beltDir: parsed.beltDir && typeof parsed.beltDir.dx === "number" ? parsed.beltDir : base.beltDir,
+      buildDir: parsed.buildDir && typeof parsed.buildDir.dx === "number" ? parsed.buildDir : base.buildDir,
       hub: { ...base.hub, ...(parsed.hub || {}), storage: { ...base.hub.storage, ...(parsed.hub?.storage || {}) } },
       furnaceSite: { ...base.furnaceSite, ...(parsed.furnaceSite || {}) },
+      launchPad: { ...base.launchPad, ...(parsed.launchPad || {}) },
       placedBuildings: Array.isArray(parsed.placedBuildings) ? parsed.placedBuildings : [],
       player: { ...base.player, ...(parsed.player || {}), mineProgress: 0 },
       remotePlayer: { ...base.remotePlayer, active: false },
+      hoverTile: null,
+      selectedBuildingId: null,
+      movingBuildingId: null,
       input: base.input
     };
   } catch (_) {
