@@ -308,3 +308,15 @@ html, body {
   border-color: #7dd3fc;
   color: #ffffff;
 }
+
+/* Mobil: dotykové ciele aspoň 44-48 px */
+#hud-controls { display: grid; grid-template-columns: 1fr 1fr; width: 204px; max-width: 204px; }
+#hud-controls button, .cat-btn, .build-btn { min-height: 48px; font-size: 12px; }
+#btn-management { grid-column: span 1; border-color: #38bdf8 !important; font-size: 11px !important; }
+#tutorial-box { max-width: min(250px, calc(100vw - 228px)); }
+.hud-pill { font-size: 12px; }
+#build-submenu { bottom: 72px; }
+#joystick-zone { bottom: 140px; }
+#btn-action { bottom: 142px; }
+#management-drawer button { min-height: 44px; font-size: 13px !important; }
+#management-drawer div, #management-drawer span { font-size: max(12px, 1em); }

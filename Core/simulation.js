@@ -341,11 +341,12 @@ export function triggerPlayerAction(state, dt = 0.016) {
     nearAssembler.inputs = nearAssembler.inputs || {};
     const recipe = ASSEMBLER_RECIPES[nearAssembler.recipeId || "wire_coil"];
 
-    if ((nearAssembler.outputs[recipe.output] || 0) > 0 && totalCarried < p.carryMax) {
-      const taken = Math.min(nearAssembler.outputs[recipe.output], p.carryMax - totalCarried);
-      const added = addToInventory(p, recipe.output, taken);
-      nearAssembler.outputs[recipe.output] -= added;
-      state.statusMessage = `Zobrané z Lisu: ${added}× ${ITEMS[recipe.output]?.name}`;
+    const readyKey = Object.keys(nearAssembler.outputs).find((k) => nearAssembler.outputs[k] > 0);
+    if (readyKey && totalCarried < p.carryMax) {
+      const taken = Math.min(nearAssembler.outputs[readyKey], p.carryMax - totalCarried);
+      const added = addToInventory(p, readyKey, taken);
+      nearAssembler.outputs[readyKey] -= added;
+      state.statusMessage = `Zobrané z Lisu: ${added}× ${ITEMS[readyKey]?.name}`;
       return;
     }
 
@@ -647,8 +648,10 @@ export function updateSimulation(state, dt) {
           b.timer = 0;
         }
 
-        if ((b.outputs[rec.output] || 0) > 0 && deliverItemToTarget(state, rec.output, b.x + dir.dx, b.y + dir.dy)) {
-          b.outputs[rec.output] -= 1;
+        // Najprv odíde aj výstup zo starého receptu.
+        const outKey = Object.keys(b.outputs).find((k) => b.outputs[k] > 0);
+        if (outKey && deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy)) {
+          b.outputs[outKey] -= 1;
         }
       }
     }
@@ -656,8 +659,11 @@ export function updateSimulation(state, dt) {
 
   updateBelts(state, dt);
 
-  state.camera.x += (p.x - state.camera.x) * Math.min(1, dt * 8);
-  state.camera.y += (p.y - state.camera.y) * Math.min(1, dt * 8);
+  // Zameranie zo správy drží kameru, kým sa hráč nepohne.
+  if (len > 0.1) state.cameraFocus = null;
+  const target = state.cameraFocus || p;
+  state.camera.x += (target.x - state.camera.x) * Math.min(1, dt * 8);
+  state.camera.y += (target.y - state.camera.y) * Math.min(1, dt * 8);
   syncLegacyCarry(p);
 }
 
