@@ -6,11 +6,13 @@ import { setupMainMenu } from "./Ui/menu.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
 import { setupManagementUi } from "./Ui/management.js";
 import { CoopManager } from "./Coop/coopManager.js";
+import { setupMobile } from "./Ui/mobile.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
 
 let state = loadGame() || createInitialState();
+setupMobile(state);
 let fatalError = "";
 
 window.addEventListener("error", (e) => {
