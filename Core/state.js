@@ -213,6 +213,7 @@ export function createInitialState() {
     },
 
     placedBuildings: [],
+    orders: { activeId: null, completed: 0 },
 
     input: {
       joyX: 0,
@@ -299,7 +300,8 @@ export function saveGame(state) {
       furnaceSite: state.furnaceSite,
       expeditionPad: state.expeditionPad,
       launchPad: state.launchPad,
-      placedBuildings: state.placedBuildings
+      placedBuildings: state.placedBuildings,
+      orders: state.orders
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
   } catch (_) {}
