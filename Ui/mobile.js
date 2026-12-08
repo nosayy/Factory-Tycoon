@@ -11,6 +11,7 @@ function isOpen(id) {
 export function handleBack() {
   const panels = [
     ["main-menu", "btn-menu-close"],
+    ["transfer-modal", "btn-close-transfer"],
     ["management-drawer", "btn-close-mgmt"],
     ["satisfactory-drawer", "btn-close-inv"]
   ];

@@ -116,6 +116,22 @@ export function acceptsItemAtTile(state, itemId, tx, ty) {
     return belt.items.length < maxItems && (!last || last.progress > 0.34);
   }
 
+  const splitter = state.placedBuildings.find((b) => b.type === "splitter" && b.x === tx && b.y === ty);
+  if (splitter) {
+    return splitter.enabled !== false && !splitter.bufferItem;
+  }
+
+  const merger = state.placedBuildings.find((b) => b.type === "merger" && b.x === tx && b.y === ty);
+  if (merger) {
+    return merger.enabled !== false && !merger.bufferItem;
+  }
+
+  const storage = state.placedBuildings.find((b) => b.type === "storage" && b.x === tx && b.y === ty);
+  if (storage) {
+    const total = Object.values(storage.storage || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
+    return total < (BUILDINGS.storage.bufferMax || 100);
+  }
+
   const smelter = state.placedBuildings.find((b) => b.type === "smelter" && b.x === tx && b.y === ty);
   if (smelter) {
     smelter.inputs = smelter.inputs || {};
@@ -167,6 +183,35 @@ export function deliverItemToTarget(state, itemId, tx, ty) {
     if (belt.items.length < maxItems && (!last || last.progress > 0.34)) {
       belt.items.push({ id: itemId, progress: 0 });
       belt.itemOnBelt = itemId;
+      return true;
+    }
+    return false;
+  }
+
+  const splitter = state.placedBuildings.find((b) => b.type === "splitter" && b.x === tx && b.y === ty);
+  if (splitter) {
+    if (splitter.enabled !== false && !splitter.bufferItem) {
+      splitter.bufferItem = itemId;
+      return true;
+    }
+    return false;
+  }
+
+  const merger = state.placedBuildings.find((b) => b.type === "merger" && b.x === tx && b.y === ty);
+  if (merger) {
+    if (merger.enabled !== false && !merger.bufferItem) {
+      merger.bufferItem = itemId;
+      return true;
+    }
+    return false;
+  }
+
+  const storage = state.placedBuildings.find((b) => b.type === "storage" && b.x === tx && b.y === ty);
+  if (storage) {
+    storage.storage = storage.storage || {};
+    const total = Object.values(storage.storage).reduce((sum, n) => sum + (Number(n) || 0), 0);
+    if (total < (BUILDINGS.storage.bufferMax || 100)) {
+      storage.storage[itemId] = (storage.storage[itemId] || 0) + 1;
       return true;
     }
     return false;
@@ -229,9 +274,74 @@ export function deliverItemToTarget(state, itemId, tx, ty) {
   return false;
 }
 
+function pullIntoMergers(state) {
+  for (const m of state.placedBuildings) {
+    if (m.type !== "merger" || m.enabled === false || m.bufferItem) continue;
+    const dir = m.dir || { dx: 1, dy: 0 };
+    const inputOffsets = [
+      { dx: -dir.dx, dy: -dir.dy },
+      { dx: dir.dy, dy: -dir.dx },
+      { dx: -dir.dy, dy: dir.dx }
+    ];
+    const cursor = Number(m.mergeCursor) || 0;
+
+    for (let step = 0; step < 3; step++) {
+      const idx = (cursor + step) % 3;
+      const sx = m.x + inputOffsets[idx].dx;
+      const sy = m.y + inputOffsets[idx].dy;
+      const srcBelt = state.placedBuildings.find(
+        (b) => b.type === "belt" && b.x === sx && b.y === sy
+      );
+      if (!srcBelt || !srcBelt.items?.length) continue;
+      const sDir = srcBelt.dir || { dx: 1, dy: 0 };
+      if (srcBelt.x + sDir.dx !== m.x || srcBelt.y + sDir.dy !== m.y) continue;
+      if ((srcBelt.items[0]?.progress || 0) < 1) continue;
+
+      const taken = srcBelt.items.shift();
+      srcBelt.itemOnBelt = srcBelt.items[0]?.id || null;
+      srcBelt.beltProgress = srcBelt.items[0]?.progress || 0;
+      m.bufferItem = taken.id;
+      m.mergeCursor = (idx + 1) % 3;
+      break;
+    }
+  }
+}
+
+function pushLogisticsBuildings(state) {
+  for (const b of state.placedBuildings) {
+    if (b.enabled === false) continue;
+    const dir = b.dir || { dx: 1, dy: 0 };
+
+    if (b.type === "splitter" && b.bufferItem) {
+      const right = { dx: -dir.dy, dy: dir.dx };
+      const toggle = b.splitToggle ? 1 : 0;
+      const targets = toggle === 0 ? [dir, right] : [right, dir];
+      for (const t of targets) {
+        if (deliverItemToTarget(state, b.bufferItem, b.x + t.dx, b.y + t.dy)) {
+          b.bufferItem = null;
+          b.splitToggle = toggle === 0 ? 1 : 0;
+          break;
+        }
+      }
+    } else if (b.type === "merger" && b.bufferItem) {
+      if (deliverItemToTarget(state, b.bufferItem, b.x + dir.dx, b.y + dir.dy)) {
+        b.bufferItem = null;
+      }
+    } else if (b.type === "storage") {
+      b.storage = b.storage || {};
+      const outKey = Object.keys(b.storage).find((k) => (b.storage[k] || 0) > 0);
+      if (outKey && deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy)) {
+        b.storage[outKey] -= 1;
+      }
+    }
+  }
+}
+
 export function updateBelts(state, dt) {
   const tierBonus = 1 + ((state.upgrades?.logisticsTier || 1) - 1) * 0.25;
   const speed = (BUILDINGS.belt.speedTilesPerSec || 2.4) * tierBonus;
+
+  pullIntoMergers(state);
 
   for (const b of state.placedBuildings) {
     if (b.type !== "belt") continue;
@@ -266,4 +376,6 @@ export function updateBelts(state, dt) {
     b.itemOnBelt = b.items[0]?.id || null;
     b.beltProgress = b.items[0]?.progress || 0;
   }
+
+  pushLogisticsBuildings(state);
 }

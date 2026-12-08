@@ -1,0 +1,410 @@
+import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES } from "../Data/items.js";
+import { getTotalCarried } from "../Core/state.js";
+import {
+  addToInventory,
+  removeFromInventory,
+  getActiveLaunchRequirement,
+  deliverToLaunchPad
+} from "../Core/logistics.js";
+import { cycleAssemblerRecipe } from "../Core/simulation.js";
+
+const QTY_OPTIONS = [1, 5, 10, "all"];
+
+export function setupTransferModal(state) {
+  const modal = document.getElementById("transfer-modal");
+  let selectedQty = "all";
+  let currentTarget = null;
+
+  function setOverlaysHidden(hidden) {
+    const ids = [
+      "joystick-zone",
+      "btn-action",
+      "hud-controls",
+      "tutorial-box",
+      "build-submenu",
+      "hud-bottom"
+    ];
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      if (hidden) {
+        if (!("prevDisplay" in el.dataset)) {
+          el.dataset.prevDisplay = el.style.display || "";
+        }
+        el.style.display = "none";
+      } else if ("prevDisplay" in el.dataset) {
+        el.style.display = el.dataset.prevDisplay;
+        delete el.dataset.prevDisplay;
+      }
+    }
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    currentTarget = null;
+    modal.classList.add("hidden");
+    modal.style.display = "none";
+    modal.innerHTML = "";
+    setOverlaysHidden(false);
+  }
+
+  function openModal(target) {
+    if (!modal || !target) return;
+    currentTarget = target;
+    modal.classList.remove("hidden");
+    modal.style.display = "flex";
+    setOverlaysHidden(true);
+    render();
+  }
+
+  function isOpen() {
+    return Boolean(modal) && !modal.classList.contains("hidden") && modal.style.display !== "none";
+  }
+
+  function resolveAmount(avail, maxCap = Infinity) {
+    const cap = Math.max(0, Math.min(avail, maxCap));
+    if (selectedQty === "all") return cap;
+    return Math.min(cap, Number(selectedQty) || 1);
+  }
+
+  function render() {
+    if (!isOpen() || !currentTarget) return;
+
+    const p = state.player || {};
+    const inv = p.inventory || {};
+    const carried = getTotalCarried(p);
+    const carryMax = Number(p.carryMax) || 24;
+    const freeBag = Math.max(0, carryMax - carried);
+
+    const qtyBar = QTY_OPTIONS.map((opt) => {
+      const active = selectedQty === opt;
+      const label = opt === "all" ? "VŠETKO" : `${opt}×`;
+      return `<button type="button" data-qty-opt="${opt}" style="flex:1;border-radius:8px;border:1px solid ${active ? "#7dd3fc" : "#475569"};background:${active ? "#0369a1" : "#1e293b"};color:#fff;font-weight:700;cursor:pointer;">${label}</button>`;
+    }).join("");
+
+    let title = "PRESUN SUROVÍN";
+    let subtitle = `Batoh: ${carried} / ${carryMax}`;
+    let sectionsHtml = "";
+
+    const kind = currentTarget.kind;
+
+    if (kind === "hub" || kind === "storage") {
+      const isHub = kind === "hub";
+      const boxObj = isHub ? state.hub : currentTarget.building;
+      boxObj.storage = boxObj.storage || {};
+      const store = boxObj.storage;
+      const maxStore = isHub ? Infinity : 100;
+      const storeTotal = Object.values(store).reduce((s, n) => s + (Number(n) || 0), 0);
+      title = isHub ? "HUB — CENTRÁLNY SKLAD" : `SKLAD (${boxObj.x}, ${boxObj.y})`;
+      subtitle = isHub
+        ? `Batoh: ${carried}/${carryMax} • Kredity: ${state.credits} CR`
+        : `Sklad: ${storeTotal}/${maxStore} • Batoh: ${carried}/${carryMax}`;
+
+      const bagRows = Object.entries(inv)
+        .filter(([, q]) => (Number(q) || 0) > 0)
+        .map(([itemId, q]) => {
+          const amt = resolveAmount(q, isHub ? Infinity : maxStore - storeTotal);
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+            <span><strong>${ITEMS[itemId]?.name || itemId}</strong> (${q} ks)</span>
+            <button type="button" data-put-item="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid #38bdf8;background:${amt > 0 ? "#0369a1" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">VLOŽIŤ ${amt}×</button>
+          </div>`;
+        }).join("");
+
+      const storeRows = Object.entries(store)
+        .filter(([, q]) => (Number(q) || 0) > 0)
+        .map(([itemId, q]) => {
+          const amt = resolveAmount(q, freeBag);
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+            <span><strong>${ITEMS[itemId]?.name || itemId}</strong> (${q} ks)</span>
+            <button type="button" data-take-item="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid #4ade80;background:${amt > 0 ? "#15803d" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">VYBRAŤ ${amt}×</button>
+          </div>`;
+        }).join("");
+
+      sectionsHtml = `
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+          <div style="color:#7dd3fc;font-weight:700;margin-bottom:6px;">Z BATOHA DO SKLADU</div>
+          ${bagRows || '<div style="color:#94a3b8;">Batoh je prázdny.</div>'}
+        </div>
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+          <div style="color:#4ade80;font-weight:700;margin-bottom:6px;">ZO SKLADU DO BATOHA</div>
+          ${storeRows || '<div style="color:#94a3b8;">Sklad je prázdny.</div>'}
+        </div>
+      `;
+    } else if (kind === "expedition") {
+      title = "EXPEDÍCIA — PREDAJ SUROVÍN";
+      subtitle = `Batoh: ${carried}/${carryMax} • Kredity: ${state.credits} CR`;
+      const sellRows = Object.entries(inv)
+        .filter(([, q]) => (Number(q) || 0) > 0)
+        .map(([itemId, q]) => {
+          const amt = resolveAmount(q);
+          const price = ITEMS[itemId]?.sellPrice || 10;
+          const earn = amt * price;
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+            <span><strong>${ITEMS[itemId]?.name || itemId}</strong> (${q} ks • ${price} CR/ks)</span>
+            <button type="button" data-sell-item="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid #4ade80;background:${amt > 0 ? "#15803d" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">PREDAŤ ${amt}× (+${earn} CR)</button>
+          </div>`;
+        }).join("");
+
+      sectionsHtml = `
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+          <div style="color:#4ade80;font-weight:700;margin-bottom:6px;">VYBER SUROVINU NA PREDAJ</div>
+          ${sellRows || '<div style="color:#94a3b8;">V batohu nemáš nič na predaj.</div>'}
+        </div>
+      `;
+    } else if (kind === "furnace") {
+      const f = state.furnaceSite;
+      title = "CENTRÁLNA PEC";
+      const inMap = [
+        ["iron_ore", "inputOre"],
+        ["copper_ore", "inputCopperOre"],
+        ["silicon_ore", "inputSiliconOre"]
+      ];
+      const outMap = [
+        ["iron_ingot", "outputIngot"],
+        ["copper_ingot", "outputCopperIngot"],
+        ["silicon_wafer", "outputSiliconWafer"]
+      ];
+
+      const putRows = inMap.map(([itemId, prop]) => {
+        const have = Number(inv[itemId]) || 0;
+        const amt = resolveAmount(have);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+          <span><strong>${ITEMS[itemId]?.name || itemId}</strong> (v peci: ${f[prop] || 0}, batoh: ${have})</span>
+          <button type="button" data-furnace-put="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid #fb923c;background:${amt > 0 ? "#c2410c" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">VLOŽIŤ ${amt}×</button>
+        </div>`;
+      }).join("");
+
+      const takeRows = outMap.map(([itemId, prop]) => {
+        const avail = Number(f[prop]) || 0;
+        const amt = resolveAmount(avail, freeBag);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+          <span><strong>${ITEMS[itemId]?.name || itemId}</strong> (hotové: ${avail})</span>
+          <button type="button" data-furnace-take="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid #4ade80;background:${amt > 0 ? "#15803d" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">VYBRAŤ ${amt}×</button>
+        </div>`;
+      }).join("");
+
+      sectionsHtml = `
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+          <div style="color:#fdba74;font-weight:700;margin-bottom:6px;">VLOŽIŤ RUDU DO PECE</div>
+          ${putRows}
+        </div>
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+          <div style="color:#4ade80;font-weight:700;margin-bottom:6px;">VYBRAŤ HOTOVÉ INGOTY</div>
+          ${takeRows}
+        </div>
+      `;
+    } else if (kind === "assembler") {
+      const b = currentTarget.building;
+      b.inputs = b.inputs || {};
+      b.outputs = b.outputs || {};
+      const rec = ASSEMBLER_RECIPES[b.recipeId || "wire_coil"];
+      title = `LIS (${b.x}, ${b.y})`;
+      subtitle = `Recept: ${rec?.name || b.recipeId} • Batoh: ${carried}/${carryMax}`;
+
+      const inRows = Object.keys(rec?.inputs || {}).map((itemId) => {
+        const have = Number(inv[itemId]) || 0;
+        const amt = resolveAmount(have);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+          <span><strong>${ITEMS[itemId]?.name || itemId}</strong> (v lise: ${b.inputs[itemId] || 0}, batoh: ${have})</span>
+          <button type="button" data-asm-put="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid #38bdf8;background:${amt > 0 ? "#0369a1" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">VLOŽIŤ ${amt}×</button>
+        </div>`;
+      }).join("");
+
+      const outRows = Object.entries(b.outputs)
+        .filter(([, q]) => (Number(q) || 0) > 0)
+        .map(([itemId, avail]) => {
+          const amt = resolveAmount(avail, freeBag);
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+            <span><strong>${ITEMS[itemId]?.name || itemId}</strong> (hotové: ${avail})</span>
+            <button type="button" data-asm-take="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid #4ade80;background:${amt > 0 ? "#15803d" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">VYBRAŤ ${amt}×</button>
+          </div>`;
+        }).join("");
+
+      sectionsHtml = `
+        <button type="button" id="btn-modal-cycle-recipe" style="border-radius:8px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-weight:700;cursor:pointer;">ZMENIŤ RECEPTÚRU (vráti vstupy do HUB-u)</button>
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+          <div style="color:#7dd3fc;font-weight:700;margin-bottom:6px;">VLOŽIŤ SUROVINY DO LISU</div>
+          ${inRows}
+        </div>
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+          <div style="color:#4ade80;font-weight:700;margin-bottom:6px;">VYBRAŤ VÝROBKY Z LISU</div>
+          ${outRows || '<div style="color:#94a3b8;">Výstup je prázdny.</div>'}
+        </div>
+      `;
+    } else if (kind === "launchPad") {
+      const { phase, missing } = getActiveLaunchRequirement(state);
+      title = `ŠTARTOVACÍ MODUL — ${phase.title}`;
+      subtitle = `Odmena: +${phase.rewardCredits} CR • Batoh: ${carried}/${carryMax}`;
+
+      const rows = Object.entries(phase.requirements).map(([itemId, req]) => {
+        const done = state.launchPad?.delivered?.[itemId] || 0;
+        const need = missing[itemId] || 0;
+        const have = Number(inv[itemId]) || 0;
+        const amt = resolveAmount(have, need);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+          <span><strong>${ITEMS[itemId]?.name || itemId}</strong> (${done}/${req} • batoh: ${have})</span>
+          <button type="button" data-launch-put="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid #c084fc;background:${amt > 0 ? "#7e22ce" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">DOPLNIŤ ${amt}×</button>
+        </div>`;
+      }).join("");
+
+      sectionsHtml = `
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+          <div style="color:#d8b4fe;font-weight:700;margin-bottom:6px;">POŽIADAVKY FÁZY</div>
+          ${rows}
+        </div>
+      `;
+    }
+
+    modal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <strong style="color:#7dd3fc;">${title}</strong>
+          <div style="color:#94a3b8;font-size:11px;">${subtitle}</div>
+        </div>
+        <button type="button" id="btn-close-transfer" style="padding:0 12px;border-radius:8px;border:1px solid #94a3b8;background:#334155;color:#fff;font-weight:700;cursor:pointer;">ZAVRIEŤ</button>
+      </div>
+
+      <div style="display:flex;gap:6px;">${qtyBar}</div>
+
+      ${sectionsHtml}
+    `;
+
+    modal.querySelector("#btn-close-transfer")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeModal();
+    });
+
+    modal.querySelectorAll("[data-qty-opt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-qty-opt");
+        selectedQty = val === "all" ? "all" : Number(val);
+        render();
+      });
+    });
+
+    modal.querySelectorAll("[data-put-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const itemId = btn.getAttribute("data-put-item");
+        const boxObj = kind === "hub" ? state.hub : currentTarget.building;
+        const storeTotal = Object.values(boxObj.storage || {}).reduce((s, n) => s + (Number(n) || 0), 0);
+        const cap = kind === "hub" ? Infinity : 100 - storeTotal;
+        const amt = resolveAmount(inv[itemId] || 0, cap);
+        const taken = removeFromInventory(p, itemId, amt);
+        if (taken > 0) {
+          boxObj.storage[itemId] = (boxObj.storage[itemId] || 0) + taken;
+          state.statusMessage = `Vložené: +${taken}× ${ITEMS[itemId]?.name || itemId}`;
+        }
+        render();
+      });
+    });
+
+    modal.querySelectorAll("[data-take-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const itemId = btn.getAttribute("data-take-item");
+        const boxObj = kind === "hub" ? state.hub : currentTarget.building;
+        const amt = resolveAmount(boxObj.storage?.[itemId] || 0, freeBag);
+        const added = addToInventory(p, itemId, amt);
+        if (added > 0) {
+          boxObj.storage[itemId] -= added;
+          state.statusMessage = `Vybraté: +${added}× ${ITEMS[itemId]?.name || itemId}`;
+        }
+        render();
+      });
+    });
+
+    modal.querySelectorAll("[data-sell-item]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const itemId = btn.getAttribute("data-sell-item");
+        const amt = resolveAmount(inv[itemId] || 0);
+        const qty = removeFromInventory(p, itemId, amt);
+        if (qty > 0) {
+          const earn = qty * (ITEMS[itemId]?.sellPrice || 10);
+          state.credits += earn;
+          state.statusMessage = `Predané: ${qty}× ${ITEMS[itemId]?.name || itemId} (+${earn} CR)`;
+        }
+        render();
+      });
+    });
+
+    modal.querySelectorAll("[data-furnace-put]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const itemId = btn.getAttribute("data-furnace-put");
+        const propMap = { iron_ore: "inputOre", copper_ore: "inputCopperOre", silicon_ore: "inputSiliconOre" };
+        const prop = propMap[itemId];
+        const amt = resolveAmount(inv[itemId] || 0);
+        const taken = removeFromInventory(p, itemId, amt);
+        if (taken > 0 && prop) {
+          state.furnaceSite[prop] = (state.furnaceSite[prop] || 0) + taken;
+          state.statusMessage = `Vložené do pece: ${taken}× ${ITEMS[itemId]?.name || itemId}`;
+        }
+        render();
+      });
+    });
+
+    modal.querySelectorAll("[data-furnace-take]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const itemId = btn.getAttribute("data-furnace-take");
+        const propMap = { iron_ingot: "outputIngot", copper_ingot: "outputCopperIngot", silicon_wafer: "outputSiliconWafer" };
+        const prop = propMap[itemId];
+        const amt = resolveAmount(state.furnaceSite[prop] || 0, freeBag);
+        const added = addToInventory(p, itemId, amt);
+        if (added > 0 && prop) {
+          state.furnaceSite[prop] -= added;
+          state.statusMessage = `Zobrané z pece: ${added}× ${ITEMS[itemId]?.name || itemId}`;
+        }
+        render();
+      });
+    });
+
+    modal.querySelector("#btn-modal-cycle-recipe")?.addEventListener("click", () => {
+      cycleAssemblerRecipe(state, currentTarget.building.id);
+      render();
+    });
+
+    modal.querySelectorAll("[data-asm-put]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const itemId = btn.getAttribute("data-asm-put");
+        const amt = resolveAmount(inv[itemId] || 0);
+        const taken = removeFromInventory(p, itemId, amt);
+        if (taken > 0) {
+          currentTarget.building.inputs[itemId] = (currentTarget.building.inputs[itemId] || 0) + taken;
+          state.statusMessage = `Vložené do lisu: ${taken}× ${ITEMS[itemId]?.name || itemId}`;
+        }
+        render();
+      });
+    });
+
+    modal.querySelectorAll("[data-asm-take]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const itemId = btn.getAttribute("data-asm-take");
+        const avail = currentTarget.building.outputs?.[itemId] || 0;
+        const amt = resolveAmount(avail, freeBag);
+        const added = addToInventory(p, itemId, amt);
+        if (added > 0) {
+          currentTarget.building.outputs[itemId] -= added;
+          state.statusMessage = `Zobrané z lisu: ${added}× ${ITEMS[itemId]?.name || itemId}`;
+        }
+        render();
+      });
+    });
+
+    modal.querySelectorAll("[data-launch-put]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const itemId = btn.getAttribute("data-launch-put");
+        const { missing } = getActiveLaunchRequirement(state);
+        const amt = resolveAmount(inv[itemId] || 0, missing[itemId] || 0);
+        const taken = removeFromInventory(p, itemId, amt);
+        if (taken > 0) {
+          deliverToLaunchPad(state, itemId, taken);
+          if (state.launchPad.completed) {
+            closeModal();
+            return;
+          }
+        }
+        render();
+      });
+    });
+  }
+
+  return { openModal, closeModal, isOpen, refreshModal: render };
+}

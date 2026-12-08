@@ -228,8 +228,7 @@ export function setupInventoryUi(state) {
       </div>
 
       <div style="background:rgba(30,41,59,0.55);padding:6px 8px;border-radius:8px;font-size:10px;color:#94a3b8;">
-        Pece: ${Object.values(SMELTER_RECIPES || {}).map((r) => `
-    $ { r.name }($ { r.time } s)`).join(" • ")}
+        Pece: ${Object.values(SMELTER_RECIPES || {}).map((r) => `${ITEMS[r.input]?.name || r.input} → ${ITEMS[r.output]?.name || r.output} (${r.time} s)`).join(" • ")}
       </div>
     `;
     

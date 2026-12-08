@@ -7,6 +7,7 @@ import {
   sellSelectedBuilding
 } from "../Core/simulation.js";
 import { floatingActionButtons } from "../Render/renderer.js";
+import { handleBack } from "./mobile.js";
 
 const SUBMENU_ITEMS = {
   buildings: [
@@ -16,11 +17,14 @@ const SUBMENU_ITEMS = {
     { tool: "assembler", label: "LIS (240 CR)" }
   ],
   logistics: [
-    { tool: "belt", label: "PÁS (15 CR)" }
+    { tool: "belt", label: "PÁS (15 CR)" },
+    { tool: "splitter", label: "ROZDEĽOVAČ (45 CR)" },
+    { tool: "merger", label: "ZLUČOVAČ (45 CR)" },
+    { tool: "storage", label: "SKLAD (90 CR)" }
   ]
 };
 
-export function setupControls(canvas, state) {
+export function setupControls(canvas, state, options = {}) {
   const submenuEl = document.getElementById("build-submenu");
   let activeCategory = "move";
 
@@ -104,13 +108,44 @@ export function setupControls(canvas, state) {
     return null;
   }
 
+  const catBtns = Array.from(document.querySelectorAll(".cat-btn"));
+
+  window.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch") {
+      document.body.classList.remove("mouse-mode");
+    } else if (e.pointerType === "mouse") {
+      document.body.classList.add("mouse-mode");
+    }
+  }, true);
+
   window.addEventListener("keydown", (e) => {
     const activeTag = document.activeElement?.tagName?.toLowerCase();
     if (activeTag === "input" || activeTag === "textarea") return;
 
+    if (e.key === "Escape") {
+      e.preventDefault();
+      handleBack();
+      return;
+    }
+
     const k = e.key.toLowerCase();
+    if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
+      document.body.classList.add("mouse-mode");
+    }
+
     state.input.keys.add(k);
-    if (k === "e" || k === " ") triggerPlayerAction(state, 0.15);
+    if (k === "m") {
+      document.getElementById("btn-management")?.click();
+    } else if (k === "1" || k === "2" || k === "3" || k === "4") {
+      catBtns[Number(k) - 1]?.click();
+    } else if (k === "+" || k === "=") {
+      state.zoom = Math.min(1.8, +(state.zoom + 0.15).toFixed(2));
+    } else if (k === "-" || k === "_") {
+      state.zoom = Math.max(0.6, +(state.zoom - 0.15).toFixed(2));
+    } else if (k === "e" || k === " ") {
+      if (!e.repeat && options.onActionTap?.()) return;
+      triggerPlayerAction(state, 0.15);
+    }
     if (k === "r") rotateBuildDirection(state);
     if (k === "enter") confirmPlacement();
   });
@@ -172,6 +207,10 @@ export function setupControls(canvas, state) {
 
   const btnAction = document.getElementById("btn-action");
   btnAction.addEventListener("pointerdown", () => {
+    if (options.onActionTap?.()) {
+      state.input.actionHeld = false;
+      return;
+    }
     state.input.actionHeld = true;
     triggerPlayerAction(state, 0.25);
   });
@@ -207,11 +246,18 @@ export function setupControls(canvas, state) {
   });
 
   canvas.addEventListener("pointermove", (e) => {
-    if (state.selectedTool === "move" && !state.movingBuildingId) return;
     if (e.pointerType === "mouse") {
+      document.body.classList.add("mouse-mode");
+      if (state.selectedTool === "move" && !state.movingBuildingId) return;
       state.hoverTile = screenToTile(e.clientX, e.clientY);
     }
   });
+
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const step = e.deltaY < 0 ? 0.12 : -0.12;
+    state.zoom = Math.max(0.6, Math.min(1.8, +(state.zoom + step).toFixed(2)));
+  }, { passive: false });
 
   canvas.addEventListener("pointerup", (e) => {
     const hitId = hitFloatingButton(e.clientX, e.clientY);

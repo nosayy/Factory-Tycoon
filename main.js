@@ -1,12 +1,21 @@
 import { createInitialState, loadGame, saveGame, clearSave, getTotalCarried } from "./Core/state.js";
-import { updateSimulation, getTutorialPrompt, placeBuildingAt } from "./Core/simulation.js";
+import {
+  updateSimulation,
+  getTutorialPrompt,
+  placeBuildingAt,
+  getActionButtonLabel,
+  getPlayerInteractionTarget
+} from "./Core/simulation.js";
 import { renderGame } from "./Render/renderer.js";
 import { setupControls } from "./Ui/controls.js";
 import { setupMainMenu } from "./Ui/menu.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
 import { setupManagementUi } from "./Ui/management.js";
+import { setupTransferModal } from "./Ui/transfer.js";
 import { CoopManager } from "./Coop/coopManager.js";
 import { setupMobile } from "./Ui/mobile.js";
+import { ORDERS } from "./Data/orders.js";
+import { ITEMS } from "./Data/items.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
@@ -49,6 +58,7 @@ window.addEventListener("resize", resizeCanvas);
 let menuApi = null;
 let inventoryApi = null;
 let managementApi = null;
+let transferApi = null;
 
 try {
   managementApi = setupManagementUi(state);
@@ -69,8 +79,26 @@ try {
 }
 
 try {
+  transferApi = setupTransferModal(state);
+} catch (err) {
+  fatalError = `Transfer: ${err?.message || err}`;
+}
+
+function handleActionTap() {
+  const target = getPlayerInteractionTarget(state);
+  if (!target) return false;
+  if (["hub", "expedition", "furnace", "assembler", "launchPad", "storage"].includes(target.kind)) {
+    if (transferApi) {
+      transferApi.openModal(target);
+      return true;
+    }
+  }
+  return false;
+}
+
+try {
   if (canvas) {
-    setupControls(canvas, state);
+    setupControls(canvas, state, { onActionTap: handleActionTap });
   }
 } catch (err) {
   fatalError = `Controls: ${err?.message || err}`;
@@ -100,8 +128,12 @@ const elInv = document.getElementById("hud-inv");
 const elHubOre = document.getElementById("hud-hub-ore");
 const elHubIngot = document.getElementById("hud-hub-ingot");
 const elPower = document.getElementById("hud-power");
+const elOrder = document.getElementById("hud-order");
+const elActionBtn = document.getElementById("btn-action");
 const elTutStep = document.getElementById("tutorial-step");
 const elTutText = document.getElementById("tutorial-text");
+let lastStatusMsg = "";
+let lastStatusAt = 0;
 
 function updateHud() {
   if (elPlanet) elPlanet.textContent = state.planetName || "AETHEL-4";
@@ -123,6 +155,36 @@ function updateHud() {
   if (elHubOre) elHubOre.textContent = String(oreSum);
   if (elHubIngot) elHubIngot.textContent = String(ingotSum);
   if (elPower) elPower.textContent = `${state.powerUsed || 0} / ${state.powerGenerated || 0} MW`;
+
+  if (elOrder) {
+    const activeOrder = state.orders?.activeId
+      ? ORDERS.find((o) => o.id === state.orders.activeId)
+      : null;
+    if (activeOrder) {
+      const parts = Object.entries(activeOrder.needs).map(
+        ([k, q]) => `${ITEMS[k]?.name || k}: ${Math.min(st[k] || 0, q)}/${q}`
+      );
+      const ready = Object.entries(activeOrder.needs).every(([k, q]) => (st[k] || 0) >= q);
+      elOrder.textContent = ready
+        ? `ZÁKAZKA: ${activeOrder.name} (PRIPRAVENÁ!)`
+        : `ZÁKAZKA: ${activeOrder.name} (${parts.join(", ")})`;
+      elOrder.classList.remove("hidden");
+    } else {
+      elOrder.classList.add("hidden");
+    }
+  }
+
+  if (elActionBtn) {
+    elActionBtn.textContent = getActionButtonLabel(state);
+  }
+
+  if (state.statusMessage !== lastStatusMsg) {
+    lastStatusMsg = state.statusMessage || "";
+    lastStatusAt = performance.now();
+  } else if (lastStatusMsg && performance.now() - lastStatusAt > 4000) {
+    state.statusMessage = "";
+    lastStatusMsg = "";
+  }
 
   const tut = getTutorialPrompt(state);
   if (elTutStep) elTutStep.textContent = fatalError ? "CHYBA KÓDU" : tut.step;
@@ -146,7 +208,14 @@ function loop(now) {
   lastTime = now;
 
   try {
-    updateSimulation(state, dt);
+    const isCoopActive =
+      Boolean(state.remotePlayer?.active) ||
+      Boolean(coopManager && (coopManager.connections?.length > 0 || coopManager.role === "client"));
+    const isPausedByUi = !isCoopActive && Boolean(managementApi?.isOpen?.() || transferApi?.isOpen?.());
+
+    if (!isPausedByUi) {
+      updateSimulation(state, dt);
+    }
     if (coopManager && typeof coopManager.update === "function") {
       coopManager.update(dt);
     }

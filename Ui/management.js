@@ -1,7 +1,7 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { ORDERS } from "../Data/orders.js";
-import { buyUpgrade } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES } from "../Data/items.js";
 
 const TABS = [
@@ -221,6 +221,7 @@ export function setupManagementUi(state) {
   const panel = ensurePanelElement();
   const triggerBtn = ensureTriggerButton();
   let activeTab = "overview";
+  let detailMachineId = null;
 
   function closeDrawer() {
     if (!panel) return;
@@ -315,6 +316,31 @@ export function setupManagementUi(state) {
             ? `Výstup: <strong>${Number(b.bufferOut) || 0}</strong> / ${def.bufferMax}`
             : `Vstup: <strong>${formatStockMap(b.inputs)}</strong> • Výstup: <strong>${formatStockMap(b.outputs)}</strong>`;
 
+        const isDetail = detailMachineId === b.id;
+        const dirLabel =
+          b.dir?.dx === 1 ? "VPRAVO" : b.dir?.dx === -1 ? "VĽAVO" : b.dir?.dy === 1 ? "DOLE" : "HORE";
+        let detailHtml = "";
+        if (isDetail) {
+          const recipePicker =
+            b.type === "assembler"
+              ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
+                  ${Object.values(ASSEMBLER_RECIPES)
+                    .map((r) => {
+                      const activeRec = (b.recipeId || "wire_coil") === r.id;
+                      return `<button type="button" data-set-recipe="${b.id}:${r.id}" style="padding:4px 8px;border-radius:6px;border:1px solid ${activeRec ? "#7dd3fc" : "#475569"};background:${activeRec ? "#0369a1" : "#0f172a"};color:#fff;font-size:10px;font-weight:700;cursor:pointer;">${r.name}</button>`;
+                    })
+                    .join("")}
+                </div>`
+              : "";
+          detailHtml = `
+            <div style="margin-top:6px;padding:8px;border-radius:8px;background:#0f172a;border:1px solid rgba(56,189,248,0.35);font-size:11px;line-height:1.45;">
+              <div><strong>Detail stroja:</strong> ${def.name} (${b.x}, ${b.y}) • Smer: <strong>${dirLabel}</strong> • Spotreba: <strong>${def.powerUse || 0} MW</strong></div>
+              <div>${stockSummary}</div>
+              ${b.type === "assembler" ? `<div style="color:#94a3b8;margin-top:4px;">Zmena receptu vráti nepoužité vstupné suroviny do HUB-u:</div>${recipePicker}` : ""}
+            </div>
+          `;
+        }
+
         return `
           <div style="background:#1e293b;padding:7px 8px;border-radius:8px;border:1px solid ${isSelected ? "#7dd3fc" : "rgba(148,163,184,0.22)"};font-size:10.5px;display:flex;flex-direction:column;gap:4px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -328,14 +354,18 @@ export function setupManagementUi(state) {
               ${stInfo.recipeLabel} • <strong>${stInfo.ratePerMin}/min</strong> • ${stockSummary}
             </div>
 
-            <div style="display:flex;gap:6px;margin-top:1px;">
+            <div style="display:flex;gap:6px;margin-top:1px;flex-wrap:wrap;">
               <button type="button" data-focus-machine="${b.id}" style="padding:3px 7px;border-radius:5px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:9.5px;font-weight:700;cursor:pointer;">
                 ZAMERAŤ
+              </button>
+              <button type="button" data-detail-machine="${b.id}" style="padding:3px 7px;border-radius:5px;border:1px solid #94a3b8;background:${isDetail ? "#334155" : "#0f172a"};color:#fff;font-size:9.5px;font-weight:700;cursor:pointer;">
+                ${isDetail ? "SKRYŤ DETAIL" : "DETAIL"}
               </button>
               <button type="button" data-toggle-machine="${b.id}" style="padding:3px 7px;border-radius:5px;border:1px solid ${isEnabled ? "#f59e0b" : "#22c55e"};background:${isEnabled ? "#78350f" : "#14532d"};color:#fff;font-size:9.5px;font-weight:700;cursor:pointer;">
                 ${isEnabled ? "VYPNÚŤ" : "ZAPNÚŤ"}
               </button>
             </div>
+            ${detailHtml}
           </div>
         `;
       })
@@ -461,7 +491,7 @@ export function setupManagementUi(state) {
   }
 
   function renderStoragesTab() {
-    const box = (title, stock) => {
+    const box = (title, stock, extraHtml = "") => {
       const rows = Object.entries(stock || {}).filter(([, q]) => Number(q) > 0);
       let total = 0;
       const html = rows.map(([id, q]) => {
@@ -471,11 +501,24 @@ export function setupManagementUi(state) {
           <span>${ITEMS[id]?.name || id}</span><span><b>${q}×</b> (${value} CR)</span></div>`;
       }).join("");
       return `<div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;">
-        <div style="color:#7dd3fc;font-weight:700;margin-bottom:6px;">${title}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <span style="color:#7dd3fc;font-weight:700;">${title}</span>
+          ${extraHtml}
+        </div>
         ${html || '<div style="color:#94a3b8;">Prázdne</div>'}
         <div style="margin-top:8px;">Spolu: <b>${total} CR</b></div></div>`;
     };
-    return box("HUB", state.hub?.storage) + box("BATOH", state.player?.inventory);
+    const storages = (state.placedBuildings || []).filter((b) => b.type === "storage");
+    const storageBoxes = storages
+      .map((s) =>
+        box(
+          `SKLAD (${s.x}, ${s.y})`,
+          s.storage,
+          `<button type="button" data-focus-machine="${s.id}" style="padding:4px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-weight:700;cursor:pointer;">ZAMERAŤ</button>`
+        )
+      )
+      .join("");
+    return box("HUB", state.hub?.storage) + box("BATOH", state.player?.inventory) + storageBoxes;
   }
 
   function renderOrdersTab() {
@@ -680,11 +723,29 @@ export function setupManagementUi(state) {
         renderDrawer();
       });
     });
+
+    panel.querySelectorAll("[data-detail-machine]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-detail-machine");
+        detailMachineId = detailMachineId === id ? null : id;
+        renderDrawer();
+      });
+    });
+
+    panel.querySelectorAll("[data-set-recipe]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [id, recId] = (btn.getAttribute("data-set-recipe") || "").split(":");
+        if (!id || !recId) return;
+        setAssemblerRecipe(state, id, recId);
+        renderDrawer();
+      });
+    });
   }
 
   return {
     openDrawer,
     closeDrawer,
-    refreshDrawer: renderDrawer
+    refreshDrawer: renderDrawer,
+    isOpen: () => Boolean(panel) && !panel.classList.contains("hidden") && panel.style.display !== "none"
   };
 }

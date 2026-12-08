@@ -15,6 +15,7 @@
     <div class="hud-pill"><strong>BATOH:</strong> <span id="hud-inv">0 / 10</span></div>
     <div class="hud-pill"><strong>HUB RUDA:</strong> <span id="hud-hub-ore">0</span> | <strong>INGOTY:</strong> <span id="hud-hub-ingot">0</span></div>
     <div class="hud-pill"><strong>ENERGIA:</strong> <span id="hud-power">0 / 0 MW</span></div>
+    <div id="hud-order" class="hud-pill hidden"></div>
   </div>
 
   <div id="tutorial-box">
@@ -72,7 +73,10 @@
     <button class="cat-btn" data-cat="demolish" type="button">ZBÚRAŤ</button>
   </div>
 
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <div id="satisfactory-drawer" class="hidden"></div>
+  <div id="transfer-modal" class="hidden"></div>
+
+  <script src="lib/peerjs.min.js"></script>
   <script type="module" src="main.js"></script>
 </body>
 </html>

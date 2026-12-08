@@ -44,6 +44,35 @@ export function rotateBuildDirection(state) {
   state.statusMessage = `Smer stavby: ${label}`;
 }
 
+export function setAssemblerRecipe(state, buildingId, nextId) {
+  const targetId = buildingId || state.selectedBuildingId;
+  const b = state.placedBuildings.find((item) => item.id === targetId && item.type === "assembler");
+  if (!b || !ASSEMBLER_RECIPES[nextId]) return false;
+  if (b.recipeId === nextId) return false;
+
+  b.inputs = b.inputs || {};
+  state.hub = state.hub || { storage: {} };
+  state.hub.storage = state.hub.storage || {};
+
+  let returned = 0;
+  for (const [itemId, qty] of Object.entries(b.inputs)) {
+    const n = Number(qty) || 0;
+    if (n > 0) {
+      state.hub.storage[itemId] = (state.hub.storage[itemId] || 0) + n;
+      b.inputs[itemId] = 0;
+      returned += n;
+    }
+  }
+
+  b.recipeId = nextId;
+  b.timer = 0;
+  const rec = ASSEMBLER_RECIPES[nextId];
+  state.statusMessage = returned > 0
+    ? `Receptúra Lisu: ${rec?.name || nextId} (vrátené ${returned} ks do HUB-u)`
+    : `Receptúra Lisu: ${rec?.name || nextId}`;
+  return true;
+}
+
 export function cycleAssemblerRecipe(state, buildingId = null) {
   const targetId = buildingId || state.selectedBuildingId;
   const b = state.placedBuildings.find((item) => item.id === targetId && item.type === "assembler");
@@ -52,10 +81,7 @@ export function cycleAssemblerRecipe(state, buildingId = null) {
   const cur = b.recipeId || "wire_coil";
   const idx = ASSEMBLER_ORDER.indexOf(cur);
   const nextId = ASSEMBLER_ORDER[(idx + 1) % ASSEMBLER_ORDER.length];
-  b.recipeId = nextId;
-  b.timer = 0;
-  const rec = ASSEMBLER_RECIPES[nextId];
-  state.statusMessage = `Receptúra Lisu: ${rec?.name || nextId}`;
+  setAssemblerRecipe(state, b.id, nextId);
 }
 
 export function startMoveSelectedBuilding(state) {
@@ -253,6 +279,10 @@ export function placeBuildingAt(state, type, tx, ty) {
     itemOnBelt: null,
     beltProgress: 0,
     bufferOut: 0,
+    bufferItem: null,
+    splitToggle: 0,
+    mergeCursor: 0,
+    storage: type === "storage" ? {} : undefined,
     inputs: {},
     outputs: {},
     recipeId: type === "assembler" ? "wire_coil" : null
@@ -261,6 +291,73 @@ export function placeBuildingAt(state, type, tx, ty) {
   state.selectedBuildingId = created.id;
   state.statusMessage = `Postavené: ${def.name}`;
   return true;
+}
+
+export function getPlayerInteractionTarget(state) {
+  const p = state?.player;
+  if (!p) return null;
+
+  const nearDeposit = (state.deposits || []).find(
+    (d) => isTileUnlocked(state, d.x, d.y) && Math.hypot(p.x - (d.x + 0.5), p.y - (d.y + 0.5)) < 1.35
+  );
+  if (nearDeposit) return { kind: "deposit", deposit: nearDeposit };
+
+  for (const z of state.zones || []) {
+    if (!z.unlocked && z.padX !== null && z.padY !== null) {
+      if (Math.hypot(p.x - (z.padX + 0.5), p.y - (z.padY + 0.5)) < 1.25) {
+        return { kind: "zone", zone: z };
+      }
+    }
+  }
+
+  const lp = state.launchPad;
+  if (lp && !lp.completed && distToRect(p.x, p.y, lp.x, lp.y, lp.w, lp.h) < 1.2) {
+    return { kind: "launchPad", launchPad: lp };
+  }
+
+  const nearAssembler = (state.placedBuildings || []).find(
+    (b) => b.type === "assembler" && Math.hypot(p.x - (b.x + 0.5), p.y - (b.y + 0.5)) < 1.2
+  );
+  if (nearAssembler) return { kind: "assembler", building: nearAssembler };
+
+  const nearStorage = (state.placedBuildings || []).find(
+    (b) => b.type === "storage" && Math.hypot(p.x - (b.x + 0.5), p.y - (b.y + 0.5)) < 1.2
+  );
+  if (nearStorage) return { kind: "storage", building: nearStorage };
+
+  const f = state.furnaceSite;
+  if (f && distToRect(p.x, p.y, f.x, f.y, f.w, f.h) < 1.2) {
+    return { kind: f.completed ? "furnace" : "furnaceSite", furnace: f };
+  }
+
+  const h = state.hub;
+  if (h && distToRect(p.x, p.y, h.x, h.y, h.w, h.h) < 1.2) {
+    return { kind: "hub", hub: h };
+  }
+
+  const exp = state.expeditionPad;
+  if (exp && distToRect(p.x, p.y, exp.x, exp.y, exp.w, exp.h) < 1.2) {
+    return { kind: "expedition", expedition: exp };
+  }
+
+  return null;
+}
+
+export function getActionButtonLabel(state) {
+  const target = getPlayerInteractionTarget(state);
+  if (!target) return "AKCIA (E)";
+  switch (target.kind) {
+    case "deposit": return "ŤAŽIŤ (E)";
+    case "zone": return `ODOMKNÚŤ (${target.zone.cost})`;
+    case "launchPad": return "MODUL (E)";
+    case "assembler": return "LIS (E)";
+    case "storage": return "SKLAD (E)";
+    case "furnaceSite": return "STAVAŤ (E)";
+    case "furnace": return "PEC (E)";
+    case "hub": return "HUB (E)";
+    case "expedition": return "PREDAŤ (E)";
+    default: return "AKCIA (E)";
+  }
 }
 
 export function triggerPlayerAction(state, dt = 0.016) {

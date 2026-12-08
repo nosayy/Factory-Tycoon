@@ -260,6 +260,49 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.lineWidth = 1;
         ctx.stroke();
       }
+    } else if (b.type === "splitter") {
+      const dir = b.dir || { dx: 1, dy: 0 };
+      const right = { dx: -dir.dy, dy: dir.dx };
+      ctx.fillStyle = "rgba(12, 74, 110, 0.9)";
+      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.strokeStyle = isSelected ? "#ffffff" : "#38bdf8";
+      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+
+      drawDirArrow(ctx, cx + dir.dx * tile * 0.14, cy + dir.dy * tile * 0.14, dir, tile * 0.18, "#bae6fd");
+      drawDirArrow(ctx, cx + right.dx * tile * 0.16, cy + right.dy * tile * 0.16, right, tile * 0.16, "#7dd3fc");
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.18))}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("ROZ", cx, py + tile * 0.24);
+    } else if (b.type === "merger") {
+      const dir = b.dir || { dx: 1, dy: 0 };
+      ctx.fillStyle = "rgba(59, 7, 100, 0.9)";
+      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.strokeStyle = isSelected ? "#ffffff" : "#c084fc";
+      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+
+      drawDirArrow(ctx, cx + dir.dx * tile * 0.14, cy + dir.dy * tile * 0.14, dir, tile * 0.2, "#f3e8ff");
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.18))}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("ZLU", cx, py + tile * 0.24);
+    } else if (b.type === "storage") {
+      const total = Object.values(b.storage || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+      ctx.fillStyle = "rgba(17, 94, 89, 0.9)";
+      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.strokeStyle = isSelected ? "#ffffff" : "#2dd4bf";
+      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+
+      drawDirArrow(ctx, cx, cy + tile * 0.18, b.dir, tile * 0.16, "#ccfbf1");
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.18))}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("SKL", cx, py + tile * 0.24);
+      ctx.font = `700 ${Math.max(8, Math.floor(tile * 0.19))}px system-ui, sans-serif`;
+      ctx.fillText(`${total}`, cx, py + tile * 0.54);
     } else {
       ctx.fillStyle = def.color;
       ctx.globalAlpha = 0.85;

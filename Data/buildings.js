@@ -48,5 +48,32 @@ export const BUILDINGS = {
     speedTilesPerSec: 2.4,
     maxItems: 3,
     color: "#fbbf24"
+  },
+  splitter: {
+    id: "splitter",
+    name: "Rozdeľovač",
+    cost: 45,
+    powerGen: 0,
+    powerUse: 0,
+    maxItems: 1,
+    color: "#38bdf8"
+  },
+  merger: {
+    id: "merger",
+    name: "Zlučovač",
+    cost: 45,
+    powerGen: 0,
+    powerUse: 0,
+    maxItems: 1,
+    color: "#a855f7"
+  },
+  storage: {
+    id: "storage",
+    name: "Sklad",
+    cost: 90,
+    powerGen: 0,
+    powerUse: 0,
+    bufferMax: 100,
+    color: "#14b8a6"
   }
 };

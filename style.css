@@ -318,5 +318,46 @@ html, body {
 #build-submenu { bottom: 72px; }
 #joystick-zone { bottom: 140px; }
 #btn-action { bottom: 142px; }
-#management-drawer button { min-height: 44px; font-size: 13px !important; }
-#management-drawer div, #management-drawer span { font-size: max(12px, 1em); }
+#management-drawer button,
+#satisfactory-drawer button,
+#transfer-modal button { min-height: 48px; font-size: 13px !important; }
+#management-drawer div, #management-drawer span,
+#satisfactory-drawer div, #satisfactory-drawer span,
+#transfer-modal div, #transfer-modal span { font-size: max(12px, 1em); }
+
+#satisfactory-drawer,
+#transfer-modal {
+  position: fixed;
+  top: 74px;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-width: 520px;
+  margin: 0 auto;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.75);
+  border-radius: 12px;
+  padding: 12px;
+  z-index: 32;
+  overflow-y: auto;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  touch-action: pan-y;
+  color: #f8fafc;
+}
+
+#satisfactory-drawer.hidden,
+#transfer-modal.hidden,
+#hud-order.hidden {
+  display: none !important;
+}
+
+#hud-order {
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #dcfce7;
+}
+
+body.mouse-mode #joystick-zone {
+  display: none !important;
+}
