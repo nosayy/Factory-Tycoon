@@ -1,5 +1,7 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
+import { ORDERS } from "../Data/orders.js";
+import { buyUpgrade } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES } from "../Data/items.js";
 
 const TABS = [
@@ -458,6 +460,98 @@ export function setupManagementUi(state) {
     `;
   }
 
+  function renderStoragesTab() {
+    const box = (title, stock) => {
+      const rows = Object.entries(stock || {}).filter(([, q]) => Number(q) > 0);
+      let total = 0;
+      const html = rows.map(([id, q]) => {
+        const value = (ITEMS[id]?.sellPrice || 0) * q;
+        total += value;
+        return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+          <span>${ITEMS[id]?.name || id}</span><span><b>${q}×</b> (${value} CR)</span></div>`;
+      }).join("");
+      return `<div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;">
+        <div style="color:#7dd3fc;font-weight:700;margin-bottom:6px;">${title}</div>
+        ${html || '<div style="color:#94a3b8;">Prázdne</div>'}
+        <div style="margin-top:8px;">Spolu: <b>${total} CR</b></div></div>`;
+    };
+    return box("HUB", state.hub?.storage) + box("BATOH", state.player?.inventory);
+  }
+
+  function renderOrdersTab() {
+    const orders = state.orders || (state.orders = { activeId: null, completed: 0 });
+    const stock = state.hub?.storage || {};
+    const cards = ORDERS.map((o) => {
+      const active = orders.activeId === o.id;
+      const ready = Object.entries(o.needs).every(([k, q]) => (stock[k] || 0) >= q);
+      const needs = Object.entries(o.needs)
+        .map(([k, q]) => `${ITEMS[k].name}: ${active ? `${Math.min(stock[k] || 0, q)} / ` : ""}${q}`)
+        .join("<br>");
+      let button = "";
+      if (active) {
+        button = `<button type="button" data-order-deliver="${o.id}" ${ready ? "" : "disabled"} style="background:${ready ? "#15803d" : "#334155"};">ODOVZDAŤ Z HUB-u</button>
+          <button type="button" data-order-cancel="${o.id}" style="background:#7f1d1d;">ZRUŠIŤ</button>`;
+      } else if (!orders.activeId) {
+        button = `<button type="button" data-order-accept="${o.id}" style="background:#0369a1;">PRIJAŤ</button>`;
+      }
+      return `<div style="background:#1e293b;border:1px solid ${active ? "#4ade80" : "#334155"};border-radius:10px;padding:12px;margin-bottom:10px;">
+        <div style="color:#7dd3fc;font-weight:700;">${o.name}</div>
+        <div style="margin:6px 0;">${needs}</div>
+        <div style="margin-bottom:8px;">Odmena: <b style="color:#4ade80;">${o.reward} CR</b></div>
+        <div style="display:flex;gap:8px;color:#fff;">${button.replaceAll('style="', 'style="color:#fff;border-radius:8px;padding:0 12px;border:1px solid #64748b;')}</div>
+      </div>`;
+    }).join("");
+    return `<div style="margin-bottom:8px;">Splnené zákazky: <b>${orders.completed}</b></div>${cards}`;
+  }
+
+  function renderLogisticsTab() {
+    const belts = (state.placedBuildings || []).filter((b) => b.type === "belt");
+    // Pás stojí, keď prvý predmet došiel na koniec a cieľ ho neprijal.
+    const blocked = belts.filter((b) => (b.items?.[0]?.progress || 0) >= 1);
+    const inside = (r, x, y) => r && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+    const arrow = (d) => (d?.dx === 1 ? "→" : d?.dx === -1 ? "←" : d?.dy === 1 ? "↓" : "↑");
+
+    const rows = blocked.map((b) => {
+      const d = b.dir || { dx: 1, dy: 0 };
+      const x = b.x + d.dx;
+      const y = b.y + d.dy;
+      const target =
+        state.placedBuildings.some((o) => o.x === x && o.y === y) ||
+        inside(state.hub, x, y) ||
+        (state.furnaceSite?.completed && inside(state.furnaceSite, x, y)) ||
+        (!state.launchPad?.completed && inside(state.launchPad, x, y));
+      const item = ITEMS[b.items[0].id]?.name || b.items[0].id;
+      return `<div style="background:#1e293b;border:1px solid #fb923c;border-radius:10px;padding:12px;margin-bottom:10px;">
+        <div><b>Pás ${arrow(d)} (${b.x}, ${b.y})</b></div>
+        <div style="margin:6px 0;">${item}: ${target ? "cieľ ho neprijíma alebo je plný" : "na konci pásu nič nie je"}</div>
+        <button type="button" data-focus-machine="${b.id}" style="background:#0369a1;color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:0 14px;">ZAMERAŤ</button>
+      </div>`;
+    }).join("");
+
+    const items = belts.reduce((sum, b) => sum + (b.items?.length || 0), 0);
+    return `<div style="margin-bottom:10px;">Pásy: <b>${belts.length}</b> | Predmety na nich: <b>${items}</b> | Stojí: <b>${blocked.length}</b></div>
+      ${rows || '<div style="color:#4ade80;">Žiadny pás nestojí.</div>'}`;
+  }
+
+  function renderUpgradesTab() {
+    const up = state.upgrades || {};
+    // Ceny musia sedieť s funkciou buyUpgrade v Core/simulation.js.
+    const list = [
+      ["backpack", "Batoh", up.backpackTier || 1, 160, `Kapacita ${state.player.carryMax} (+16)`],
+      ["exosuit", "Exoskelet", up.exosuitTier || 1, 180, `Rýchlosť ${Number(state.player.speed).toFixed(1)} (+0.6)`],
+      ["logistics", "Pásy", up.logisticsTier || 1, 200, `Zrýchlenie +${((up.logisticsTier || 1) - 1) * 25} % (+25 %)`]
+    ];
+    return list.map(([kind, name, tier, base, info]) => {
+      const cost = tier * base;
+      const ok = state.credits >= cost;
+      return `<div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;">
+        <div style="color:#7dd3fc;font-weight:700;">${name} – úroveň ${tier}</div>
+        <div style="margin:6px 0;">${info}</div>
+        <button type="button" data-mgmt-upgrade="${kind}" ${ok ? "" : "disabled"} style="background:${ok ? "#15803d" : "#334155"};color:#fff;border:1px solid #64748b;border-radius:8px;padding:0 14px;">KÚPIŤ za ${cost} CR</button>
+      </div>`;
+    }).join("");
+  }
+
   function renderPlaceholderTab(tabId) {
     const tab = TABS.find((t) => t.id === tabId);
     return `
@@ -485,6 +579,14 @@ export function setupManagementUi(state) {
         ? renderOverviewTab()
         : activeTab === "production"
         ? renderProductionTab()
+        : activeTab === "upgrades"
+        ? renderUpgradesTab()
+        : activeTab === "logistics"
+        ? renderLogisticsTab()
+        : activeTab === "orders"
+        ? renderOrdersTab()
+        : activeTab === "storages"
+        ? renderStoragesTab()
         : activeTab === "energy"
         ? renderEnergyTab()
         : renderPlaceholderTab(activeTab);
@@ -511,6 +613,44 @@ export function setupManagementUi(state) {
     panel.querySelectorAll("[data-mgmt-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeTab = btn.getAttribute("data-mgmt-tab") || "overview";
+        renderDrawer();
+      });
+    });
+
+    panel.querySelectorAll("[data-mgmt-upgrade]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buyUpgrade(state, btn.getAttribute("data-mgmt-upgrade"));
+        renderDrawer();
+      });
+    });
+
+    panel.querySelectorAll("[data-order-accept]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.orders.activeId) return;
+        state.orders.activeId = btn.getAttribute("data-order-accept");
+        renderDrawer();
+      });
+    });
+
+    panel.querySelectorAll("[data-order-cancel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.orders.activeId = null;
+        renderDrawer();
+      });
+    });
+
+    panel.querySelectorAll("[data-order-deliver]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const o = ORDERS.find((x) => x.id === btn.getAttribute("data-order-deliver"));
+        const stock = state.hub.storage;
+        // Kontrola aktívnej zákazky bráni dvojitej odmene.
+        if (!o || state.orders.activeId !== o.id) return;
+        if (!Object.entries(o.needs).every(([k, q]) => (stock[k] || 0) >= q)) return;
+        for (const [k, q] of Object.entries(o.needs)) stock[k] -= q;
+        state.credits += o.reward;
+        state.orders.activeId = null;
+        state.orders.completed += 1;
+        state.statusMessage = `Zákazka splnená: +${o.reward} CR`;
         renderDrawer();
       });
     });

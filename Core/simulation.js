@@ -678,6 +678,17 @@ export function getTutorialPrompt(state) {
     };
   }
 
+  // Prvé kroky automatizácie, kým je hráč v prvej fáze modulu.
+  if (lp && !lp.completed && lp.phaseIndex === 0) {
+    const has = (type) => (state.placedBuildings || []).some((b) => b.type === type);
+    const next = [
+      ["generator", "Otvor BUDOVY a postav Generátor, aby mali stroje energiu."],
+      ["miner", "Postav Vrták priamo na ložisko rudy."],
+      ["belt", "Otvor LOGISTIKA a polož Pás v smere výstupu vrtáka."]
+    ].find(([type]) => !has(type));
+    if (next) return { step: "AUTOMATIZÁCIA", text: next[1] };
+  }
+
   if (lp && !lp.completed) {
     const { phase, missing } = getActiveLaunchRequirement(state);
     const reqText = Object.entries(phase.requirements)

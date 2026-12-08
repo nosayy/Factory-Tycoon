@@ -6,12 +6,12 @@ export function syncLegacyCarry(player) {
   if (!player || !player.inventory) return;
   const total = getTotalCarried(player);
   player.carryCount = total;
-  
+
   if (player.activeItem && (player.inventory[player.activeItem] || 0) > 0) {
     player.carryItem = player.activeItem;
     return;
   }
-  
+
   const firstKey = Object.keys(player.inventory).find((k) => (player.inventory[k] || 0) > 0);
   if (firstKey) {
     player.activeItem = firstKey;
@@ -27,7 +27,7 @@ export function addToInventory(player, itemId, amount) {
   const space = Math.max(0, (player.carryMax || 24) - currentTotal);
   const added = Math.min(space, amount);
   if (added <= 0) return 0;
-  
+
   player.inventory[itemId] = (player.inventory[itemId] || 0) + added;
   player.activeItem = itemId;
   syncLegacyCarry(player);
@@ -39,7 +39,7 @@ export function removeFromInventory(player, itemId, amount) {
   const cur = player.inventory[itemId] || 0;
   const taken = Math.min(cur, amount);
   if (taken <= 0) return 0;
-  
+
   player.inventory[itemId] = cur - taken;
   syncLegacyCarry(player);
   return taken;
@@ -62,29 +62,29 @@ export function getActiveLaunchRequirement(state) {
 export function deliverToLaunchPad(state, itemId, qty) {
   const lp = state.launchPad;
   if (!lp || lp.completed || qty <= 0) return 0;
-  
+
   const { phase } = getActiveLaunchRequirement(state);
   const reqQty = phase.requirements[itemId];
   if (!reqQty) return 0;
-  
+
   lp.delivered[itemId] = lp.delivered[itemId] || 0;
   const need = Math.max(0, reqQty - lp.delivered[itemId]);
   if (need <= 0) return 0;
-  
+
   const accepted = Math.min(need, qty);
   lp.delivered[itemId] += accepted;
   lp.totalDelivered = lp.totalDelivered || {};
   lp.totalDelivered[itemId] = (lp.totalDelivered[itemId] || 0) + accepted;
-  
+
   // Udržiavame aj súhrnné polia pre spätú kompatibilitu
   if (itemId === "iron_ingot") lp.ironIngot = (lp.ironIngot || 0) + accepted;
   if (itemId === "copper_ingot") lp.copperIngot = (lp.copperIngot || 0) + accepted;
   if (itemId === "wire_coil") lp.wireCoil = (lp.wireCoil || 0) + accepted;
-  
+
   const allDone = Object.entries(phase.requirements).every(
     ([k, r]) => (lp.delivered[k] || 0) >= r
   );
-  
+
   if (allDone) {
     state.credits += phase.rewardCredits || 200;
     if (lp.phaseIndex + 1 < LAUNCH_PHASES.length) {
@@ -100,14 +100,14 @@ export function deliverToLaunchPad(state, itemId, qty) {
       state.statusMessage = `AETHEL-4 DOKONČENÁ! Štartovací modul je pripravený (+${phase.rewardCredits} CR).`;
     }
   }
-  
+
   return accepted;
 }
 
 export function acceptsItemAtTile(state, itemId, tx, ty) {
   const f = state.furnaceSite;
   const lp = state.launchPad;
-  
+
   const belt = state.placedBuildings.find((b) => b.type === "belt" && b.x === tx && b.y === ty);
   if (belt) {
     belt.items = belt.items || [];
@@ -115,7 +115,7 @@ export function acceptsItemAtTile(state, itemId, tx, ty) {
     const last = belt.items[belt.items.length - 1];
     return belt.items.length < maxItems && (!last || last.progress > 0.34);
   }
-  
+
   const smelter = state.placedBuildings.find((b) => b.type === "smelter" && b.x === tx && b.y === ty);
   if (smelter) {
     smelter.inputs = smelter.inputs || {};
@@ -125,7 +125,7 @@ export function acceptsItemAtTile(state, itemId, tx, ty) {
       (itemId === "iron_ore" || itemId === "copper_ore" || itemId === "silicon_ore")
     );
   }
-  
+
   const assembler = state.placedBuildings.find((b) => b.type === "assembler" && b.x === tx && b.y === ty);
   if (assembler) {
     const recipe = ASSEMBLER_RECIPES[assembler.recipeId || "wire_coil"];
@@ -133,16 +133,16 @@ export function acceptsItemAtTile(state, itemId, tx, ty) {
     assembler.inputs = assembler.inputs || {};
     return (assembler.inputs[itemId] || 0) < (recipe.inputs[itemId] * 4);
   }
-  
+
   if (f.completed && tx >= f.x && tx < f.x + f.w && ty >= f.y && ty < f.y + f.h) {
     return itemId === "iron_ore" || itemId === "copper_ore" || itemId === "silicon_ore";
   }
-  
+
   if (lp && !lp.completed && tx >= lp.x && tx < lp.x + lp.w && ty >= lp.y && ty < lp.y + lp.h) {
     const { missing } = getActiveLaunchRequirement(state);
     return Boolean(missing[itemId]);
   }
-  
+
   if (
     tx >= state.hub.x &&
     tx < state.hub.x + state.hub.w &&
@@ -151,14 +151,14 @@ export function acceptsItemAtTile(state, itemId, tx, ty) {
   ) {
     return true;
   }
-  
+
   return false;
 }
 
 export function deliverItemToTarget(state, itemId, tx, ty) {
   const f = state.furnaceSite;
   const lp = state.launchPad;
-  
+
   const belt = state.placedBuildings.find((b) => b.type === "belt" && b.x === tx && b.y === ty);
   if (belt) {
     belt.items = belt.items || [];
@@ -171,7 +171,7 @@ export function deliverItemToTarget(state, itemId, tx, ty) {
     }
     return false;
   }
-  
+
   const smelter = state.placedBuildings.find((b) => b.type === "smelter" && b.x === tx && b.y === ty);
   if (smelter && (itemId === "iron_ore" || itemId === "copper_ore" || itemId === "silicon_ore")) {
     smelter.inputs = smelter.inputs || {};
@@ -182,7 +182,7 @@ export function deliverItemToTarget(state, itemId, tx, ty) {
     }
     return false;
   }
-  
+
   const assembler = state.placedBuildings.find((b) => b.type === "assembler" && b.x === tx && b.y === ty);
   if (assembler) {
     const recipe = ASSEMBLER_RECIPES[assembler.recipeId || "wire_coil"];
@@ -196,7 +196,7 @@ export function deliverItemToTarget(state, itemId, tx, ty) {
     }
     return false;
   }
-  
+
   if (f.completed && tx >= f.x && tx < f.x + f.w && ty >= f.y && ty < f.y + f.h) {
     if (itemId === "iron_ore") {
       f.inputOre = (f.inputOre || 0) + 1;
@@ -211,11 +211,11 @@ export function deliverItemToTarget(state, itemId, tx, ty) {
       return true;
     }
   }
-  
+
   if (lp && !lp.completed && tx >= lp.x && tx < lp.x + lp.w && ty >= lp.y && ty < lp.y + lp.h) {
     return deliverToLaunchPad(state, itemId, 1) > 0;
   }
-  
+
   if (
     tx >= state.hub.x &&
     tx < state.hub.x + state.hub.w &&
@@ -225,35 +225,35 @@ export function deliverItemToTarget(state, itemId, tx, ty) {
     state.hub.storage[itemId] = (state.hub.storage[itemId] || 0) + 1;
     return true;
   }
-  
+
   return false;
 }
 
 export function updateBelts(state, dt) {
   const tierBonus = 1 + ((state.upgrades?.logisticsTier || 1) - 1) * 0.25;
   const speed = (BUILDINGS.belt.speedTilesPerSec || 2.4) * tierBonus;
-  
+
   for (const b of state.placedBuildings) {
     if (b.type !== "belt") continue;
     b.items = b.items || [];
-    
+
     // Spätná kompatibilita so starším políčkom itemOnBelt
     if (b.itemOnBelt && b.items.length === 0) {
       b.items.push({ id: b.itemOnBelt, progress: b.beltProgress || 0 });
       b.itemOnBelt = null;
     }
-    
+
     const dir = b.dir || { dx: 1, dy: 0 };
     const nx = b.x + dir.dx;
     const ny = b.y + dir.dy;
-    
+
     for (let i = 0; i < b.items.length; i++) {
       const itemObj = b.items[i];
       const nextItem = i > 0 ? b.items[i - 1] : null;
       const limit = nextItem ? Math.min(1, nextItem.progress - 0.34) : 1;
-      
+
       itemObj.progress = Math.min(limit, itemObj.progress + dt * speed);
-      
+
       if (i === 0 && itemObj.progress >= 1) {
         if (deliverItemToTarget(state, itemObj.id, nx, ny)) {
           b.items.shift();
@@ -262,7 +262,7 @@ export function updateBelts(state, dt) {
         }
       }
     }
-    
+
     b.itemOnBelt = b.items[0]?.id || null;
     b.beltProgress = b.items[0]?.progress || 0;
   }
