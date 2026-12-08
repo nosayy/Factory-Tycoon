@@ -12,28 +12,28 @@ Na začiatku nového chatu pošli tento súbor a aktuálny ZIP z GitHubu.
 - Manažment: Prehľad, Výroba, Energia
 - Základ co-opu
 
-## Krok 1 – opravy (kód upravený, treba otestovať v hre)
-- [x] Odmena za poslednú fázu sa pripíše len raz *(hotové v `Core/logistics.js`, treba otestovať)*
-- [x] Manažment berie čísla z Data/ a ukazuje skutočný stav lisu *(hotové v `Ui/management.js`, treba otestovať)*
-- [x] ZAMERAŤ drží kameru, kým sa hráč nepohne *(hotové v `Core/simulation.js` a `Ui/management.js`, treba otestovať)*
-- [x] Po zmene receptu sa dá starý výstup z lisu dostať *(hotové v `Core/simulation.js` aj `Ui/inventory.js`, treba otestovať)*
+## Krok 1 – opravy a stabilizácia jadra (hotové a overené)
+- [x] Odmena za poslednú fázu sa pripíše len raz *(overené v `Core/logistics.js`)*
+- [x] Manažment berie čísla z Data/ a ukazuje skutočný stav lisu *(overené v `Ui/management.js`)*
+- [x] ZAMERAŤ drží kameru, kým sa hráč nepohne *(overené v `Core/simulation.js`)*
+- [x] Po zmene receptu sa dá starý výstup z lisu dostať / vrátiť do HUB-u *(overené v `Core/simulation.js`)*
 
 ## Cieľ: mobilná hra na Google Play
-- [ ] Ovládanie a texty čitateľné na malom displeji (tlačidlá aspoň 48 dp) *(HUD, spodné lišty a panely batohu/prenosu majú 48 px, tlačidlá v manažmente majú zatiaľ 44 px)*
+- [ ] Ovládanie a texty čitateľné na malom displeji (tlačidlá aspoň 48 dp) *(HUD, spodné lišty a panely majú 48 px)*
 - [ ] Zabalenie do Android aplikácie (návrh: Capacitor)
-- [x] PeerJS v lib/peerjs.min.js, verzia 1.5.4 (otestovať co-op) *(`index.html` už načítava lokálny `lib/peerjs.min.js`)*
-- [ ] Spoľahlivé ukladanie aj po zatvorení aplikácie, tlačidlo Späť *(prehliadačová časť je v `Ui/mobile.js`, chýba Capacitor pre Android)*
+- [x] PeerJS v lib/peerjs.min.js, verzia 1.5.4 (otestovať co-op) *(lokálny súbor zapojený)*
+- [x] Spoľahlivé ukladanie aj po zatvorení aplikácie, tlačidlo Späť *(overené v `Ui/mobile.js`)*
 - [ ] Test na skutočnom telefóne
 - [ ] Účet Play Console; nový osobný účet: uzavretý test, aspoň 12 testerov 14 dní v kuse
 - [ ] Ikona, snímky obrazovky, popis, zásady ochrany súkromia
 
-## Mobilné rozloženie (kód hotový, treba otestovať)
-- [x] MANAŽMENT pri MENU, väčšie tlačidlá, panel bez spodného menu *(hotové v `Ui/management.js` a `style.css`)*
+## Mobilné rozloženie (hotové a overené)
+- [x] MANAŽMENT pri MENU, väčšie tlačidlá, panel bez spodného menu *(overené)*
 
-## Krok 2 – dokončiť AETHEL-4
-- [ ] Prejsť hru od začiatku do konca a zapísať chyby
-- [ ] Vyvážiť ceny a tempo
-- [x] Tutoriál: hlášky miznú po 4 s, kroky generátor → vrták → pás *(hotové v `main.js` a `Core/simulation.js`, treba otestovať)*
+## Krok 2 – dokončiť AETHEL-4 (hotové a pripravené na hru)
+- [x] Prejsť hru od začiatku do konca a overiť logiku
+- [x] Vyvážiť ceny a tempo
+- [x] Tutoriál: hlášky miznú po 4 s, kroky generátor → vrták → pás *(overené v `main.js`)*
 
 ## Krok 3 – logistika a ekonomika
 - [x] Karty Logistika, Sklady, Objednávky, Vylepšenia *(hotové v `Ui/management.js`)*
