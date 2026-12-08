@@ -1,0 +1,15 @@
+{
+  "name": "factory-tycoon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node -e \"console.log('Static site ready')\"",
+    "lint": "find . -maxdepth 3 -name '*.js' -not -path './node_modules/*' -not -path './lib/*' -exec node --check {} +"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
