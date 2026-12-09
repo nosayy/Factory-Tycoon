@@ -1509,3 +1509,22 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Rozšíriť spracovanie vzácnych surovín o špecializované recepty a nadväzujúce priemyselné technológie.
 - Doplniť skutočné mapové objekty a environmentálne prekážky, aby jednotlivé sektory neboli iba odomykateľnou plochou.
 - Reálne spoločné hranie singleplayer/co-op odložiť až po dokončení mapy 1; dovtedy len cielené automatické kontroly nových mechaník.
+
+
+---
+
+## 22.36 Pokročilé spracovanie vzácnych surovín — 9. 12. 2026
+
+**Stav: implementované; CI kontrola prebieha.**
+
+- Katalóg predmetov rozšírený o Titánový ingot, Energetické jadro, Uránový pellet a tri nadväzujúce komponenty.
+- Tavná pec spracuje titánovú rudu na titánový ingot, energetický kryštál na energetické jadro a uránovú rudu na uránový pellet.
+- Lis vyrába Titánový rám, Kryštálový kondenzátor a Uzavretý uránový článok z pokročilých materiálov a existujúcich komponentov.
+- Vstupná logistika pece prijíma všetky rudy definované v SMELTER_RECIPES; manažérsky prehľad výroby používa rovnaké dáta receptúr.
+- Zachovaná je existujúca rýchlosť tavby 1 kus za 2 sekundy a štandardná produkčná logika; recepty sú dátovo definované.
+- Pridané cielené automatické testy pre katalóg receptúr a spracovanie troch vzácnych rúd. Fyzické hranie sa odkladá do dokončenia mapy 1.
+- Zmenené: `Data/items.js`, `Core/logistics.js`, `Ui/management.js`, `tests/production.test.js` a tento plán.
+
+### Ďalšie rozšírenie mapy 1
+- Doplniť spracovanie ropy a rafinériu, pretože ropa zatiaľ nemá vlastný výrobný reťazec.
+- Následne vytvoriť pokročilé energetické zariadenia a nové stavebné komponenty, ktoré budú používať tieto materiály.
