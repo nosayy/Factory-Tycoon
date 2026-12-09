@@ -249,7 +249,7 @@ Súbory: `Core/simulation.js`, `tests/building-recovery.test.js`, `.github/workf
 
 ### 🔴 Kritické opravy pred ďalším rozširovaním
 
-- [ ] **Co-op – autorita hosta a validácia akcií:** Core/simulation.js / applyHostCoopAction(), Coop/coopManager.js. **Opravené:** host vlastní inventár hráča 2 a jeho osobné upgrady, ukladajú sa do hostiteľskej pozície; transfery, predaj, ručná výroba, výskum a ručná ťažba používajú hostom overené údaje. clientPos sa ignoruje; stavebné a strojové akcie kontrolujú dosah; pohybové pakety majú kontrolu hraníc mapy a rýchlosti. Host odmieta akcie z neregistrovaných spojení a opakované reqId spracuje iba raz. P2P aj relay obmedzujú miestnosť na jedného hosťa (spolu max. 2 hráči). **Zostáva:** úplná validácia okrajových prípadov všetkých typov akcií a reálne testy spojenia na dvoch zariadeniach.
+- [ ] **Co-op – autorita hosta a validácia akcií:** `Core/simulation.js / applyHostCoopAction(), Coop/coopManager.js`. **Opravené:** host vlastní inventár hráča 2 a jeho osobné upgrady, ukladajú sa do hostiteľskej pozície; transfery, predaj, ručná výroba, výskum a ručná ťažba používajú hostom overené údaje. `clientPos` sa ignoruje; stavebné a strojové akcie kontrolujú dosah; pohybové pakety kontrolujú hranice mapy, rýchlosť, priechod odomknutými dlaždicami a kolízie s budovami po celej trase. Host odmieta akcie z neregistrovaných spojení a opakované `reqId` spracuje iba raz. P2P aj relay obmedzujú miestnosť na jedného hosťa (spolu max. 2 hráči). **Zostáva:** úplná validácia okrajových prípadov všetkých typov akcií a reálne testy spojenia na dvoch zariadeniach (odložené do veľkého update podľa dohody).
 - [x] **Stavanie a búranie – dosah postavy:** `Core/simulation.js / isPlayerWithinBuildRange(), placeBuildingAt(), sellSelectedBuilding()`. Singleplayer kontroluje dosah 3,2 políčka pri stavbe, búraní, presune (hráč musí byť pri pôvodnej aj cieľovej pozícii) a predaji vybratej budovy. Co-op host už nezávisle kontroluje dosah podľa poslednej hostom prijatej pozície hosťa. **Regresné testy:** odmietnutie vzdialenej stavby, búrania, presunu aj predaja; existujúce testy co-op dosahu ostávajú. **CI:** úspešné na commite `89a607ed35ed66e353445b26f66efe0090ddf5e7` — [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48285154226).
 - [x] **Búranie – strata obsahu:** `Core/simulation.js / recoverBuildingContentsToHub(), placeBuildingAt(), sellSelectedBuilding(), applyHostCoopAction()`. Pred odstránením sa sklad, vstupy a výstupy strojov, položky pásu, buffer rozdeľovača/zlučovača a zásoba vrtáka vrátia do HUB-u. Staršie `itemOnBelt` sa považuje za zrkadlo poľa `items`, aby sa predmet nevrátil dvakrát. Kreditová refundácia za budovu zostáva oddelená od vrátených surovín; HUB ich prijme aj pri plnej kapacite batohu. **Regresné testy:** pec/strojové zásoby, pás vrátane legacy poľa, buffer vrtáka, singleplayer búranie a co-op predaj. **CI:** úspešné na commite `d26d825579814c9e695af388b880389263fba933` — [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48284876827).
 - [x] **Ukladanie – obnova zo zálohy:** `Core/state.js / saveGame(), loadGame()`. A/B sloty sa striedajú, ukladajú poradové číslo a kontrolný súčet, zápis sa overuje opätovným načítaním a poškodený slot sa preskočí v prospech poslednej platnej pozície. Staršie v3 uloženia sú kompatibilné.
@@ -320,6 +320,16 @@ Súbory: `Core/simulation.js`, `tests/movement.test.js`, `.github/workflows/ci.y
 - [x] **Overenie CI:** 38 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48287250746).
 
 Súbory: `Core/simulation.js`, `tests/production.test.js`.
+
+### 🟠 Štrnásta oprava – serverom kontrolovaná trasa pohybu v co-ope (implementované, CI úspešné)
+
+- [x] **Kontrola celej trasy:** host vzorkuje pohybovú trasu a odmietne pohyb cez uzamknuté dlaždice alebo budovy, aj keď koncová pozícia je už za prekážkou.
+- [x] **Singleplayer:** rovnaká kontrola trasy sa používa pri lokálnom pohybe; rýchlejší krok nemôže preskočiť cez budovu.
+- [x] **Co-op autorita:** klientská kolízia nie je jedinou ochranou; host opakuje kontrolu podľa svojho stavu sveta.
+- [x] **Regresné testy:** priechod cez budovu s cieľom za ňou je odmietnutý, krátky voľný pohyb je prijatý; pokryté aj kĺzanie pri stene.
+- [x] **Overenie CI:** 40 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48287609054).
+
+Súbory: `Core/simulation.js`, `Coop/coopManager.js`, `tests/movement.test.js`, `tests/coop-security.test.js`.
 
 ### 🟠 Funkčné chyby a nesúlad mechaník
 
