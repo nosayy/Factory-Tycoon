@@ -184,6 +184,11 @@ export function unlockResearch(state, nodeId) {
     return false;
   }
 
+  if ((Number(state.research?.archaeologyData) || 0) < (Number(node.requiresArchaeologyData) || 0)) {
+    state.statusMessage = "Výskum vyžaduje " + node.requiresArchaeologyData + " archívne dáta zo skenovania ruín.";
+    return false;
+  }
+
   if (window.coopManager?.role === "client") {
     if (window.coopManager.isPending("research")) return false;
     window.coopManager.sendClientAction(
@@ -2051,6 +2056,9 @@ export function applyHostCoopAction(state, payload) {
         ok: false,
         message: `Najprv dokonči výskum: ${RESEARCH_NODES[node.requires]?.name || node.requires}`
       };
+    }
+    if ((Number(state.research?.archaeologyData) || 0) < (Number(node.requiresArchaeologyData) || 0)) {
+      return { ok: false, message: "Výskum vyžaduje " + node.requiresArchaeologyData + " archívne dáta zo skenovania ruín." };
     }
     if (distToRect(rpx, rpy, state.hub.x, state.hub.y, state.hub.w, state.hub.h) > MAX_DIST) {
       return { ok: false, message: "Výskum je dostupný pri HUB-e" };
