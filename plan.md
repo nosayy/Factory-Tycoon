@@ -199,7 +199,7 @@ Súbory: `Core/state.js`, `tests/state.test.js`, `package.json`, `.github/workfl
 - [x] **Ochrana zmeny receptu:** kontrola typu a dosahu lisu sa vykoná pred zmenou receptu.
 - [x] **Validácia pohybu:** host odmieta nečíselné a mimo-mapové súradnice, ako aj skoky nezodpovedajúce povolenej rýchlosti; obmedzuje rozsah animácie a zobrazovaných údajov o batohu.
 - [x] **Regresné testy:** pridané testy sfalšovanej pozície, legitímnej akcie v dosahu a teleportu.
-- [ ] **Overenie CI:** testy pre novú co-op ochranu čakajú na GitHub Actions.
+- [x] **Overenie CI:** GitHub Actions prešiel úspešne — testy ukladania aj co-op pozície a kontrola syntaxe. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48282029639).
 
 Súbory: Core/simulation.js, Coop/coopManager.js, tests/coop-security.test.js.
 ### 🔴 Kritické opravy pred ďalším rozširovaním
