@@ -81,7 +81,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 
 - [ ] Prejsť celú cestu nového hráča: štart → ručná ťažba → oprava pece → ručná výroba → základná automatizácia → prvá výrobná linka → prvá zákazka.
 - [ ] Prepočítať čas, množstvá, náklady a kredity každej úvodnej úlohy; odstrániť zbytočné opakovanie a hluché miesta.
-- [ ] Skontrolovať, či hráč dostane dosť počiatočných kreditov na nevyhnutné stavby a či nemusí predávať materiál potrebný na postup.
+- [x] Znížiť ceny štyroch základných výrobných strojov tak, aby prvá dvojica (generátor + vrták) bola dostupná zo štartovacích a výskumných kreditov a celý základný výrobný set nevyžadoval neprimeraný grind; pokryté ekonomickým testom.
 - [ ] Vyvážiť štartovací modul vo všetkých štyroch fázach. Každá fáza musí nadväzovať na dostupné zdroje, recepty a možnosti hráča.
 - [ ] Preveriť ceny stavieb, predajné ceny, odmeny výskumu, odmeny zákaziek, vylepšenia a ceny odomykania sektorov ako jeden ekonomický celok.
 - [ ] Overiť, že výroba a predaj nesmú vytvárať jednoduchú nekonečnú ziskovú slučku, ale hráč má stále férový spôsob získavania kreditov.
@@ -95,7 +95,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 **Známe východiskové hodnoty — pred úpravou vždy načítať aktuálne dáta:**
 - Začiatok: 150 CR, batoh 12 miest; oprava pece potrebuje 4 železné rudy a 2 uhlia.
 - Základná automatizácia: 8 plátov, 8 medených drôtov, 4 uhlia; odmena +150 CR a +12 miest batoha.
-- Základné stavby: generátor 150 CR, vrták 120 CR, pec 180 CR, lis 240 CR, pás 15 CR, sklad 90 CR, splitter/merger 45 CR.
+- Základné stavby po prvom cenovom rebalanse: generátor 120 CR, vrták 100 CR, pec 150 CR, lis 200 CR, pás 15 CR, sklad 90 CR, splitter/merger 45 CR.
 - Štartovací modul má štyri materiálové fázy a odmeny definované v `Data/items.js`.
 - Sektory majú rozdielne ceny definované v `Data/planets.js`.
 - Predajné ceny sú v `Data/items.js`; suroviny sú nastavené tak, aby tavenie/rafinácia priniesli približne 20–45 % prirážku a montáž najviac 30 %. Opakovateľné zákazky počítajú odmenu z hodnoty materiálov; prémia je 20 %.
