@@ -1772,3 +1772,21 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Zachované existujúce ID hud-inv, inventárny drawer, aktualizácia počtu predmetov a všetky funkcie inventára.
 - Vizuálne zvýraznenie používa zlatý akcent, aby sa batoh odlíšil od bežných ovládacích prvkov.
 - Fyzické testovanie rozložení na telefóne a desktope zatiaľ neprebehlo.
+
+
+---
+
+## 22.54 Interaktívny sprievodca pre nových hráčov — 9. 12. 2026
+
+**Stav: implementované; CI a nasadenie čakajú.**
+
+- Pridaný samostatný sprievodca AETHEL-4 v novom súbore `Ui/guide.js`.
+- Pri založení prvej novej kolónie sa sprievodca automaticky otvorí; zobrazenie sa zapamätá v prehliadači.
+- Tlačidlo „? POMOC“ zostáva dostupné v HUD a umožňuje otvoriť sprievodcu kedykoľvek počas hry.
+- Osem tematických častí: Začíname, Ovládanie, Batoh, Stavanie, Výroba, Manažment, Energia a Ciele.
+- Vysvetlené sú skutočné ovládacie prvky, inventár, HUB a prenos, kategórie stavieb, dopravné pásy, stroje, energia, kapitoly, objednávky a výskum.
+- Sprievodca má navigáciu medzi témami, tlačidlá späť/ďalej, indikátor postupu a možnosť zavretia.
+- Simulácia aj automatické ukladanie sa pozastavia počas otvoreného sprievodcu; herné klávesové skratky ho neovládajú na pozadí.
+- Responzívne rozloženie pre telefón, tablet aj desktop.
+- Texty popisujú existujúce herné funkcie; nepridávajú neexistujúce mechaniky.
+- Fyzické testovanie na zariadeniach zatiaľ neprebehlo.
