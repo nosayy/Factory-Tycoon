@@ -203,6 +203,20 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.restore();
       }
 
+      if (unlocked && biome?.motif === "lava" && !state.research?.unlocked?.thermal_suit && ((tx * 5 + ty * 3) % 4 === 0)) {
+        ctx.save();
+        ctx.globalAlpha = 0.2;
+        ctx.strokeStyle = "#fb784a";
+        ctx.lineWidth = Math.max(1, tile * 0.025);
+        ctx.beginPath();
+        ctx.moveTo(px + tile * 0.18, py + tile * 0.38);
+        ctx.quadraticCurveTo(px + tile * 0.34, py + tile * 0.18, px + tile * 0.48, py + tile * 0.38);
+        ctx.moveTo(px + tile * 0.52, py + tile * 0.58);
+        ctx.quadraticCurveTo(px + tile * 0.68, py + tile * 0.38, px + tile * 0.84, py + tile * 0.58);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.strokeStyle = unlocked ? "rgba(148, 163, 184, 0.14)" : "rgba(71, 85, 105, 0.12)";
       ctx.lineWidth = 1;
       ctx.strokeRect(px, py, tile, tile);
