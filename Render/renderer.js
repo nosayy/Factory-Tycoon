@@ -269,6 +269,51 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.restore();
       }
 
+      // Ropné priesaky a termálne prieduchy zvýrazňujú strategické polia bez ďalších particle slučiek.
+      if (unlocked && biome?.motif === "mire" && (state.deposits || []).some((dep) =>
+        dep.item === "oil" && Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 2
+      )) {
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        ctx.fillStyle = "#111c1b";
+        ctx.strokeStyle = "#b5d7a8";
+        ctx.lineWidth = Math.max(1, tile * 0.025);
+        ctx.beginPath();
+        ctx.ellipse(px + tile * 0.5, py + tile * 0.52, tile * 0.3, tile * 0.17, 0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.globalAlpha = 0.32;
+        ctx.strokeStyle = "#d6e8bd";
+        ctx.beginPath();
+        ctx.arc(px + tile * 0.5, py + tile * 0.52, tile * 0.12, 0, Math.PI * 1.65);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (unlocked && biome?.motif === "lava" && (state.deposits || []).some((dep) =>
+        ["titanium", "crystal", "uranium"].includes(dep.item) &&
+        Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 1
+      )) {
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.strokeStyle = "#ffb08a";
+        ctx.fillStyle = "rgba(251, 120, 74, 0.12)";
+        ctx.lineWidth = Math.max(1, tile * 0.035);
+        ctx.beginPath();
+        ctx.arc(px + tile * 0.5, py + tile * 0.5, tile * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(px + tile * 0.5, py + tile * 0.18);
+        ctx.lineTo(px + tile * 0.5, py + tile * 0.34);
+        ctx.moveTo(px + tile * 0.36, py + tile * 0.22);
+        ctx.lineTo(px + tile * 0.43, py + tile * 0.36);
+        ctx.moveTo(px + tile * 0.64, py + tile * 0.22);
+        ctx.lineTo(px + tile * 0.57, py + tile * 0.36);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.strokeStyle = unlocked ? "rgba(148, 163, 184, 0.14)" : "rgba(71, 85, 105, 0.12)";
       ctx.lineWidth = 1;
       ctx.strokeRect(px, py, tile, tile);
