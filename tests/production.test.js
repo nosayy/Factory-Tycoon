@@ -192,16 +192,21 @@ test("smelter round-robins mixed ores without mixing recipe timers", () => {
 
 
 test("base production data follows the 30 items-per-minute target", async () => {
-  const { SMELTER_RECIPES } = await import("../Data/items.js");
+  const { SMELTER_RECIPES, ASSEMBLER_RECIPES } = await import("../Data/items.js");
   assert.equal(BUILDINGS.miner.cycleSec, 2);
   assert.equal(60 / BUILDINGS.miner.cycleSec, 30);
   assert.equal(BUILDINGS.generator.powerGen, 30);
   assert.equal(BUILDINGS.miner.powerUse, 5);
   assert.equal(BUILDINGS.smelter.powerUse, 10);
   assert.equal(BUILDINGS.assembler.powerUse, 15);
+  assert.equal(BUILDINGS.assembler.cycleSec, 4);
   for (const recipe of Object.values(SMELTER_RECIPES)) {
     assert.equal(recipe.time, 2);
     assert.equal(60 / recipe.time, 30);
+  }
+  for (const recipe of Object.values(ASSEMBLER_RECIPES)) {
+    const outputPerMinute = (recipe.outputQty / recipe.time) * 60;
+    assert.ok(outputPerMinute >= 15 && outputPerMinute <= 30, `${recipe.id} output rate ${outputPerMinute} is outside 15–30/min`);
   }
 });
 
