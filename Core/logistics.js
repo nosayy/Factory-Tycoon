@@ -109,8 +109,9 @@ export function deliverToLaunchPad(state, itemId, qty) {
       state.statusMessage = `Splnená ${phase.title} (+${phase.rewardCredits} CR)! Nasleduje ${nextPhase.title}.`;
     } else {
       lp.completed = true;
-      state.planetCompleted = true;
-      state.statusMessage = `AETHEL-4 DOKONČENÁ! Štartovací modul je pripravený (+${phase.rewardCredits} CR).`;
+      // Štartovací modul uzatvára úvodnú fázu, nie celú kampaň AETHEL-4.
+      // Planéta sa označí ako dokončená až po aktivácii reaktora v kapitole 7.
+      state.statusMessage = `ŠTARTOVACÍ MODUL DOKONČENÝ! Kolónia môže pokračovať v expanzii (+${phase.rewardCredits} CR).`;
     }
   }
 
