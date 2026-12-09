@@ -1,4 +1,4 @@
-import { getExpectedCarryMax } from "../Core/state.js";
+import { getExpectedCarryMax, getTotalCarried } from "../Core/state.js";
 
 const PEER_OPTIONS = {
   debug: 1,
@@ -482,8 +482,9 @@ export class CoopManager {
       rp.dirY = Number.isFinite(msg.dirY) ? Math.max(-1, Math.min(1, msg.dirY)) : (rp.dirY ?? 0);
       rp.animState = typeof msg.animState === "string" ? msg.animState.slice(0, 24) : "idle";
       rp.mineProgress = Number.isFinite(msg.mineProgress) ? Math.max(0, Math.min(1, msg.mineProgress)) : 0;
-      rp.carryItem = typeof msg.carryItem === "string" ? msg.carryItem.slice(0, 48) : null;
-      rp.carryCount = Number.isFinite(msg.carryCount) ? Math.max(0, Math.min(999, Math.floor(msg.carryCount))) : 0;
+      rp.inventory = rp.inventory || {};
+      rp.carryCount = getTotalCarried(rp);
+      rp.carryItem = Object.keys(rp.inventory).find((itemId) => (Number(rp.inventory[itemId]) || 0) > 0) || null;
       return;
     }
 
@@ -542,6 +543,17 @@ export class CoopManager {
         };
       }
 
+      if (this.state.player && s.remotePlayerInventory && typeof s.remotePlayerInventory === "object") {
+        this.state.player.inventory = { ...s.remotePlayerInventory };
+        this.state.player.carryMax = Number(s.remoteCarryMax) || getExpectedCarryMax(this.state);
+        if (s.remoteUpgrades && typeof s.remoteUpgrades === "object") {
+          this.state.upgrades = this.state.upgrades || {};
+          this.state.upgrades.backpackTier = Math.max(1, Number(s.remoteUpgrades.backpackTier) || 1);
+          this.state.upgrades.exosuitTier = Math.max(1, Number(s.remoteUpgrades.exosuitTier) || 1);
+          this.state.player.speed = 4.5 + (this.state.upgrades.exosuitTier - 1) * 0.6;
+        }
+      }
+
       if (Array.isArray(s.placedBuildings)) {
         const now = Date.now();
         for (const [bId, patch] of this._optimisticBuildings.entries()) {
@@ -573,6 +585,16 @@ export class CoopManager {
 
     if (msg.type === "client_action" && this.role === "host" && this.onApplyRemoteAction) {
       const result = this.onApplyRemoteAction(msg.payload) || {};
+      if (result.ok && result.invDelta && this.state.remotePlayer) {
+        const inventory = this.state.remotePlayer.inventory || (this.state.remotePlayer.inventory = {});
+        for (const [itemId, delta] of Object.entries(result.invDelta)) {
+          const next = Math.max(0, (Number(inventory[itemId]) || 0) + (Number(delta) || 0));
+          inventory[itemId] = next;
+        }
+        this.state.remotePlayer.carryCount = getTotalCarried(this.state.remotePlayer);
+        this.state.remotePlayer.carryItem =
+          Object.keys(inventory).find((itemId) => (Number(inventory[itemId]) || 0) > 0) || null;
+      }
       if (senderConn && senderConn.open) {
         try {
           senderConn.send({
@@ -685,6 +707,9 @@ export class CoopManager {
       launchPad: { ...s.launchPad },
       research: { unlocked: { ...(s.research?.unlocked || {}) } },
       orders: { ...(s.orders || { activeId: null, completed: 0 }) },
+      remotePlayerInventory: { ...(s.remotePlayer?.inventory || {}) },
+      remoteCarryMax: Number(s.remotePlayer?.carryMax) || 12,
+      remoteUpgrades: { ...(s.remotePlayer?.upgrades || { backpackTier: 1, exosuitTier: 1 }) },
       placedBuildings: s.placedBuildings
     };
     this._sendRaw({ type: "state_sync", snapshot });
