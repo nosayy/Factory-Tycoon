@@ -318,6 +318,7 @@ export function setupManagementUi(state) {
     const roleCounts = Object.fromEntries(Object.keys(COLONIST_PROFESSIONS).map((id) => [id, people.filter((p) => p.profession === id).length]));
     const morale = Math.max(0, Math.min(100, Number(colony.morale) || 0));
     const moraleLabel = morale >= 75 ? "STABILNÁ" : morale >= 45 ? "NAPÄTÁ" : "KRITICKÁ";
+    const client = window.coopManager?.role === "client";
     const rows = people.map((person) => `
       <article style="display:grid;grid-template-columns:minmax(90px,1fr) minmax(130px,1.2fr);gap:10px;align-items:center;padding:10px;background:#172554;border:1px solid #334155;border-radius:9px;margin-bottom:8px;">
         <div><strong style="display:block;color:#e2e8f0;">${person.name}</strong><small style="color:#94a3b8;">Morálka ${Math.round(Number(person.morale) || 0)} %</small></div>
@@ -326,7 +327,6 @@ export function setupManagementUi(state) {
         </select>
       </article>
     `).join("");
-    const client = window.coopManager?.role === "client";
     const cost = 100 + people.length * 40;
     return `
       <section style="color:#e2e8f0;">
