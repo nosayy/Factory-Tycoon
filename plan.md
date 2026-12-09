@@ -1805,3 +1805,17 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Výpočet požiadaviek v úvodnom tutoriáli a výskumnom paneli číta náklady priamo z definície technológie, preto sa zobrazené počty aktualizujú automaticky.
 - Zmena sa týka nových výskumov; už odomknuté technológie v existujúcich uložených hrách zostávajú zachované.
 - Cieľom je predĺžiť a spriehľadniť prvú fázu bez umelého časovača.
+
+
+---
+
+## 22.56 Výskumná progresia zosúladená s kapitolami — 9. 12. 2026
+
+**Stav: implementované; CI a Pages kontrola čakajú.**
+
+- Pokročilý výskum je uzamknutý až do dokončenia Štartovacieho modulu.
+- Technológie majú nadväzujúce požiadavky podľa príbehových kapitol: Pokročilá ťažba → Zliatinové tavenie → Expresné pásy → Energetická optimalizácia → Údržba → Prieskumný radar.
+- Výskumná konzola používa rovnakú autoritatívnu kontrolu dostupnosti ako simulácia.
+- Rovnaké podmienky sa overujú aj na hostiteľovi pri kooperatívnom výskume; klient nemôže obísť poradie technológií.
+- Pridaný test poradia odomykania a zámku pred dokončením modulu.
+- Zachované ID technológií, ich účinky, materiálové náklady a uložené odomknutia. Už odomknuté technológie sa existujúcim hráčom spätne nezamykajú.
