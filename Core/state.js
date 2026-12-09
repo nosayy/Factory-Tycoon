@@ -125,6 +125,7 @@ export function createInitialState() {
 
     zones: planetDef.zones.map((z) => ({ ...z })),
     deposits: planetDef.deposits.map((d) => ({ ...d })),
+    ruins: (planetDef.ruins || []).map((r) => ({ ...r, discovered: false })),
 
     hub: {
       x: 10,
@@ -266,6 +267,10 @@ function normalizeState(raw) {
     campaign: { ...base.campaign, ...(raw.campaign || {}) },
     zones: mergedZones,
     deposits: mergedDeposits,
+    ruins: (base.ruins || []).map((br) => {
+      const saved = (raw.ruins || []).find((rr) => rr.id === br.id);
+      return saved ? { ...br, ...saved } : br;
+    }),
     placedBuildings: Array.isArray(raw.placedBuildings) ? raw.placedBuildings : [],
     research: { unlocked: { ...((raw.research && raw.research.unlocked) || {}) } },
     input: {
@@ -429,6 +434,7 @@ function buildSavePayload(state) {
     },
     zones: state.zones,
     deposits: state.deposits,
+    ruins: state.ruins || [],
     hub: state.hub,
     furnaceSite: state.furnaceSite,
     expeditionPad: state.expeditionPad,
