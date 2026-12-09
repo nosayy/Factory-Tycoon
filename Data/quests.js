@@ -154,17 +154,17 @@ export const CHAPTER_SIX = {
   id: "chapter_6",
   title: "KAPITOLA 6 — KOMPLETNÝ PRIESKUM AETHEL-4",
   radioIntro: "RÁDIO // Centrála: Obchodná sieť je stabilná. Potrebujeme kompletný prieskum povrchu a ťažobné stanovištia na strategických ložiskách.",
-  completionText: "RÁDIO // Všetky sektory AETHEL-4 sú preskúmané a na strategických vzácnych ložiskách sú vybudované ťažobné stanovištia. Mapa 1 je zmapovaná a priemyselne sprístupnená.",
+  completionText: "RÁDIO // Všetky sektory AETHEL-4 sú preskúmané a všetky štyri strategické stanovištia už vyťažili prvé suroviny. Mapa 1 je zmapovaná a jej vzácne zdroje sú aktívne.",
   objectives: [
     { id: "east_sector", label: "Odomkni Východnú medenú pláň", briefing: "Rozšír kolóniu na východ a sprístupni medené ložiská.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "east_copper_zone")?.unlocked) },
     { id: "north_sector", label: "Odomkni Severný kremíkový hrebeň", briefing: "Sprístupni severný hrebeň a jeho kremíkové zdroje.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "north_silicon_zone")?.unlocked) },
     { id: "south_sector", label: "Odomkni Južný priemyselný sektor", briefing: "Otvor južný sektor pre ďalšie priemyselné rozšírenie.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "south_industrial_zone")?.unlocked) },
     { id: "west_sector", label: "Odomkni Západnú uhoľnú panvu", briefing: "Rozšír prieskum na západ a sprístupni uhoľnú panvu aj ropné ložisko.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "west_coal_zone")?.unlocked) },
     { id: "volcano_sector", label: "Odomkni Vulkanickú roklinu", briefing: "Priprav prístup do vulkanickej rokliny so vzácnymi surovinami.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "deep_volcano_zone")?.unlocked) },
-    { id: "oil_outpost", label: "Vybuduj ropné ťažobné stanovište", briefing: "Umiestni Vrták na ropné ložisko v západnej panve.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_oil_1" && d.x === b.x && d.y === b.y)) },
-    { id: "titanium_outpost", label: "Vybuduj titánové ťažobné stanovište", briefing: "Umiestni Vrták na titánové ložisko vo vulkanickej rokline.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_ti_1" && d.x === b.x && d.y === b.y)) },
-    { id: "crystal_outpost", label: "Vybuduj kryštálové ťažobné stanovište", briefing: "Umiestni Vrták na energetický kryštál.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_cr_1" && d.x === b.x && d.y === b.y)) },
-    { id: "uranium_outpost", label: "Vybuduj uránové ťažobné stanovište", briefing: "Umiestni Vrták priamo na uránové ložisko a vybuduj posledné strategické ťažobné stanovište.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_ur_1" && d.x === b.x && d.y === b.y)) }
+    { id: "oil_outpost", label: "Vyťaž prvú dávku ropy", briefing: "Umiestni Vrták na ropné ložisko v západnej panve a počkaj, kým vyťaží aspoň jednu jednotku ropy.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && (Number(b.minedTotal) || 0) >= 1 && s.deposits?.some((d) => d.id === "dep_oil_1" && d.x === b.x && d.y === b.y)) },
+    { id: "titanium_outpost", label: "Vyťaž prvú dávku titánu", briefing: "Umiestni Vrták na titánové ložisko vo vulkanickej rokline a počkaj, kým vyťaží aspoň jednu jednotku titánu.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && (Number(b.minedTotal) || 0) >= 1 && s.deposits?.some((d) => d.id === "dep_ti_1" && d.x === b.x && d.y === b.y)) },
+    { id: "crystal_outpost", label: "Vyťaž prvú dávku kryštálu", briefing: "Umiestni Vrták na energetický kryštál a počkaj, kým vyťaží aspoň jeden kryštál.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && (Number(b.minedTotal) || 0) >= 1 && s.deposits?.some((d) => d.id === "dep_cr_1" && d.x === b.x && d.y === b.y)) },
+    { id: "uranium_outpost", label: "Vyťaž prvú dávku uránu", briefing: "Umiestni Vrták priamo na uránové ložisko a počkaj, kým vyťaží aspoň jednu jednotku uránu.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && (Number(b.minedTotal) || 0) >= 1 && s.deposits?.some((d) => d.id === "dep_ur_1" && d.x === b.x && d.y === b.y)) }
   ]
 };
 
