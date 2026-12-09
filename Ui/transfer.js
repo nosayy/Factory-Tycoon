@@ -7,7 +7,7 @@ import {
   getActiveLaunchRequirement,
   deliverToLaunchPad
 } from "../Core/logistics.js";
-import { cycleAssemblerRecipe, craftManualRecipe, unlockResearch, discoverRuin, startExpedition, claimExpeditionReward } from "../Core/simulation.js";
+import { cycleAssemblerRecipe, craftManualRecipe, unlockResearch, discoverRuin, startExpedition, claimExpeditionReward, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 
 const QTY_OPTIONS = [1, 5, 10, "all"];
 
@@ -246,16 +246,42 @@ export function setupTransferModal(state) {
         }).join("");
 
       const mission = state.expeditionPad?.mission || { status: "idle", remaining: 0, completedRuns: 0 };
-      const canLaunch = state.launchPad?.completed && state.research?.unlocked?.thermal_suit && (Number(state.research?.archaeologyData) || 0) >= 2 && (Number(inv.fuel) || 0) + (Number(store.fuel) || 0) >= 4 && (Number(inv.wire_coil) || 0) + (Number(store.wire_coil) || 0) >= 4;
-      const missionStatus = mission.status === "active" ? `Tím je v teréne. Zostáva približne ${Math.ceil(mission.remaining)} s herného času.` : mission.status === "ready" ? "Tím sa vrátil. Návratová zásielka čaká na prevzatie." : "Vyžaduje Štartovací modul, Termálnu ochranu, 2 archívne dáta, 4× Palivo a 4× Drôtovú cievku.";
-      const missionAction = mission.status === "ready" ? `<button type="button" data-claim-expedition ${isCoopClient ? "disabled" : ""} style="padding:8px 12px;border-radius:8px;border:1px solid #fbbf24;background:#92400e;color:#fff;font-weight:700;">PREVZIAŤ NÁVRATOVÚ ZÁSIELKU</button>` : mission.status === "active" ? `<span style="color:#fbbf24;font-weight:700;">EXPEDÍCIA PREBIEHA</span>` : `<button type="button" data-start-expedition ${canLaunch && !isCoopClient ? "" : "disabled"} style="padding:8px 12px;border-radius:8px;border:1px solid ${canLaunch && !isCoopClient ? "#38bdf8" : "#475569"};background:${canLaunch && !isCoopClient ? "#0369a1" : "#334155"};color:#fff;font-weight:700;">VYSLAŤ TÍM — 120 s</button>`;
+      const missionStatus = mission.status === "active"
+        ? `Tím je v teréne. Zostáva približne ${Math.ceil(mission.remaining)} s herného času.`
+        : mission.status === "ready" ? "Tím sa vrátil. Návratová zásielka čaká na prevzatie."
+        : "Vyžaduje Štartovací modul, Termálnu ochranu a 2 archívne dáta.";
+      const missionCards = Object.values(EXPEDITION_MISSIONS).map((config) => {
+        const canPay = Object.entries(config.costs).every(([item, qty]) =>
+          (Number(inv[item]) || 0) + (Number(store[item]) || 0) >= qty
+        );
+        const biomeReady = !config.requiredBiome || (state.zones || []).some((zone) => zone.unlocked && zone.biome === config.requiredBiome);
+        const prerequisites = state.launchPad?.completed && state.research?.unlocked?.thermal_suit &&
+          (Number(state.research?.archaeologyData) || 0) >= 2 && biomeReady;
+        const canLaunch = prerequisites && canPay && mission.status === "idle" && !isCoopClient;
+        const costsText = Object.entries(config.costs).map(([id, qty]) => `${qty}× ${ITEMS[id]?.name || id}`).join(" + ");
+        const rewardsText = Object.entries(config.rewards).map(([id, qty]) => `${qty}× ${ITEMS[id]?.name || id}`).join(", ");
+        const riskText = config.weatherRisk.join("/") + " môže znížiť náklad o " + Math.round(config.riskLoss * 100) + "%";
+        const selected = mission.missionId === config.id;
+        const buttonText = mission.status === "active" && selected ? "TÍM JE V TERÉNE" : mission.status === "ready" ? "ČAKÁ NA NÁVRAT" : `VYSLAŤ — ${config.duration} s`;
+        return `<div style="background:#172554;border:1px solid ${selected ? "#fbbf24" : "#3b82f6"};border-radius:10px;padding:10px;margin-bottom:8px;">
+          <div style="color:#93c5fd;font-weight:700;margin-bottom:5px;">${config.name}</div>
+          <div style="color:#cbd5e1;font-size:12px;line-height:1.45;margin-bottom:6px;">${config.description}</div>
+          <div style="color:#cbd5e1;font-size:12px;margin-bottom:4px;">Náklady: ${costsText}</div>
+          <div style="color:#4ade80;font-size:12px;margin-bottom:4px;">Odmena: ${rewardsText} + ${config.credits} CR${config.archaeologyData ? " + " + config.archaeologyData + " archívne dáta" : ""}</div>
+          <div style="color:#fbbf24;font-size:11px;margin-bottom:8px;">Riziko počasia: ${riskText}.</div>
+          <button type="button" data-start-expedition="${config.id}" ${canLaunch ? "" : "disabled"} style="padding:8px 12px;border-radius:8px;border:1px solid ${canLaunch ? "#38bdf8" : "#475569"};background:${canLaunch ? "#0369a1" : "#334155"};color:#fff;font-weight:700;opacity:${canLaunch ? "1" : ".65"};">${buttonText}</button>
+        </div>`;
+      }).join("");
+      const missionAction = mission.status === "ready"
+        ? `<button type="button" data-claim-expedition ${isCoopClient ? "disabled" : ""} style="padding:8px 12px;border-radius:8px;border:1px solid #fbbf24;background:#92400e;color:#fff;font-weight:700;">PREVZIAŤ NÁVRATOVÚ ZÁSIELKU</button>`
+        : mission.status === "active" ? `<span style="color:#fbbf24;font-weight:700;">EXPEDÍCIA PREBIEHA</span>` : "";
       const missionCard = `
-        <div style="background:#172554;border:1px solid #3b82f6;border-radius:10px;padding:10px;margin-bottom:10px;">
-          <div style="color:#93c5fd;font-weight:700;margin-bottom:6px;">EXPEDÍCIA: STOPA STARÉHO SIGNÁLU</div>
-          <div style="color:#cbd5e1;font-size:12px;line-height:1.5;margin-bottom:8px;">Prieskumný tím preverí ruiny za vulkanickou roklinou. Trvanie: 120 sekúnd aktívneho herného času. Odmena: 4× Kremíková doštička, 1× Kryštálové jadro, 2× Titánový ingot a 180 CR do HUB-u.</div>
+        <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:10px;">
+          <div style="color:#93c5fd;font-weight:700;margin-bottom:6px;">VÝPRAVY A PRIESKUM</div>
           <div style="color:#94a3b8;font-size:12px;margin-bottom:8px;">${missionStatus} • Dokončené výpravy: ${Number(mission.completedRuns) || 0}</div>
           ${missionAction}
         </div>
+        ${missionCards}
         <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
           <div style="color:#4ade80;font-weight:700;margin-bottom:6px;">VYBER SUROVINU NA PREDAJ</div>
           ${sellRows || '<div style="color:#94a3b8;">V batohu nemáš nič na predaj.</div>'}
@@ -552,7 +578,7 @@ export function setupTransferModal(state) {
       scrollEl.querySelectorAll("[data-start-expedition]").forEach((btn) => {
         btn.addEventListener("click", () => {
           if (isCoopClient) return;
-          startExpedition(state);
+          startExpedition(state, btn.getAttribute("data-start-expedition"));
           render();
         });
       });
