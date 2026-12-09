@@ -191,6 +191,8 @@ export const CHAPTER_SEVEN = {
       briefing: "Postav Jadrový reaktor a vlož doň Kryštálový kondenzátor aj Uránový článok. Keď bude mať oba vstupy, Centrála potvrdí energetickú nezávislosť kolónie.",
       complete: (s) => s.placedBuildings?.some((b) =>
         b.type === "nuclear_reactor" &&
+        b.enabled !== false &&
+        (!Number.isFinite(Number(b.durability)) || Number(b.durability) > 0) &&
         (Number(b.inputs?.crystal_capacitor) || 0) > 0 &&
         (Number(b.inputs?.uranium_cell) || 0) > 0
       )
