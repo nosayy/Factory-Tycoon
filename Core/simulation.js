@@ -289,12 +289,9 @@ export function recoverBuildingContentsToHub(state, building) {
 
   if (Array.isArray(building.items)) {
     for (const item of building.items) add(item?.id, 1);
+    if (building.items.length === 0 && building.itemOnBelt) add(building.itemOnBelt, 1);
   } else if (building.itemOnBelt) {
     add(building.itemOnBelt, 1);
-  }
-  if ((!Array.isArray(building.items) || building.items.length === 0) && building.itemOnBelt) {
-    // Legacy itemOnBelt is already included only when there is no real item array.
-    if (Array.isArray(building.items)) add(building.itemOnBelt, 1);
   }
 
   if (building.bufferItem) add(building.bufferItem, 1);
