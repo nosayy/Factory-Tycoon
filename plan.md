@@ -213,9 +213,19 @@ Súbory: Core/simulation.js, Coop/coopManager.js, tests/coop-security.test.js.
 - [x] **Overenie CI:** GitHub Actions prešiel — automatické testy aj kontrola syntaxe. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48282577448).
 
 Súbory: Core/state.js, Core/simulation.js, Coop/coopManager.js, tests/coop-security.test.js.
+### 🟠 Štvrtá oprava – ochrana co-op požiadaviek a limit hráčov (implementované, CI úspešné)
+
+- [x] **Autorizácia na úrovni klienta hosta:** host prijíma herné akcie iba od otvoreného spojenia evidovaného v jeho zozname spojení.
+- [x] **Ochrana proti replay útokom:** reqId sa ukladá per spojenie; opakovaná požiadavka dostane pôvodné potvrdenie a nespustí akciu druhýkrát.
+- [x] **Limit hráčov:** P2P host odmieta ďalšie spojenie; relay server odmieta druhého klienta. Limit je host + jeden hosť.
+- [x] **Regresné testy:** neregistrované spojenie, opakovaný reqId a odmietnutie druhého P2P hosťa.
+- [x] **Overenie CI:** GitHub Actions úspešné — testy aj syntax. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48283027933).
+- [ ] **Relay autentifikácia servera:** zostáva otvorené; server zatiaľ potrebuje session tokeny viazané na SSE spojenia, aby klient nemohol predstierať cudzie peerId/rolu.
+
+Súbory: Coop/coopManager.js, server.js, tests/coop-security.test.js.
 ### 🔴 Kritické opravy pred ďalším rozširovaním
 
-- [ ] **Co-op – autorita hosta a validácia akcií:** Core/simulation.js / applyHostCoopAction(), Coop/coopManager.js. **Opravené:** host vlastní inventár hráča 2 a jeho osobné upgrady, ukladajú sa do hostiteľskej pozície; transfery, predaj, ručná výroba a výskum používajú hostom overené množstvá a kapacitu; ručná ťažba klienta sa potvrdzuje hostom. clientPos sa ignoruje; stavanie, búranie, presun, otočenie, predaj, prepnutie stroja a zmena receptu kontrolujú dosah podľa hostom prijatej pozície. Pohybové pakety majú kontrolu hraníc mapy a rýchlosti. **Zostáva:** overenie identity spojenia pri každej akcii, ochrana proti opakovaniu požiadaviek, limit dvoch hráčov a dôsledná validácia všetkých typov požiadaviek.
+- [ ] **Co-op – autorita hosta a validácia akcií:** Core/simulation.js / applyHostCoopAction(), Coop/coopManager.js. **Opravené:** host vlastní inventár hráča 2 a jeho osobné upgrady, ukladajú sa do hostiteľskej pozície; transfery, predaj, ručná výroba, výskum a ručná ťažba používajú hostom overené údaje. clientPos sa ignoruje; stavebné a strojové akcie kontrolujú dosah; pohybové pakety majú kontrolu hraníc mapy a rýchlosti. Host odmieta akcie z neregistrovaných spojení a opakované reqId spracuje iba raz. P2P aj relay obmedzujú miestnosť na jedného hosťa (spolu max. 2 hráči). **Zostáva:** serverové overenie relay identity/tokenov, prísna schéma/limity všetkých payloadov a reálne testy spojenia na dvoch zariadeniach.
 - [ ] **Stavanie a búranie – dosah postavy:** `Core/simulation.js / canPlaceBuilding(), placeBuildingAt()`. V singleplayeri ani v hostiteľskej vetve sa pri stavbe, búraní a presune budovy nekontroluje vzdialenosť od postavy. **Oprava:** jednotná kontrola dosahu pre všetky tieto akcie v singleplayeri aj co-ope; host ju musí opakovať nezávisle od klienta.
 - [ ] **Búranie – strata obsahu:** `Core/simulation.js / placeBuildingAt(), sellSelectedBuilding()`. Odstránenie budovy vymaže jej sklad, vstupy, výstupy, zásobník vrtáka alebo predmety na páse; vráti sa iba časť ceny. **Oprava:** pred odstránením bezpečne vrátiť celý obsah do HUB-u alebo ho preniesť do batohu, s ošetrením kapacity a plného HUB-u.
 - [ ] **Ukladanie – nefunkčná obnova zo zálohy:** `Core/state.js / saveGame(), loadGame()`. Sloty A a B dostávajú identický zápis; načítanie skúša A a pri poškodenom JSON skončí bez pokusu o obnovu z B. Chyby zápisu sa potichu ignorujú. **Oprava:** nezávislé verziované sloty, kontrolný súčet/validácia, bezpečné poradie zápisu, fallback na posledný platný slot a viditeľná chyba pri zlyhaní.
