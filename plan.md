@@ -194,7 +194,7 @@ Aby sa vývoj nerozbiehal do strán, tieto veci teraz nie sú prioritou:
 ### Stav poslednej overenej verzie
 
 - Predchádzajúci plánovací commit `c4d9e268237b5a2dd0ed1ad750d357547e8faa1d` — kapitálový tok a financovanie opakovaných kontraktov; CI run `48361753951` a Pages run `48361750973` následne úspešne dokončili.
-- Aktuálna práca opravuje predčasné označenie planéty po štartovacom module a pridáva regresný test; po commite treba overiť nové CI aj Pages workflow.
+- Posledné úpravy HUD prieskumu a obchodného panela: CI aj Pages pre commit `00ef7a8` úspešne dokončili. Obchodný panel zobrazuje stav zásob pred prijatím zákazky, odmenu voči priamemu predaju a predtým splnené typy zákaziek.
 - Fyzické hranie na telefóne/tablete a co-op na dvoch zariadeniach: **nevykonané**.
 
 Pri ďalšej práci vždy znovu over HEAD a Actions; uvedené SHA sú orientačný historický bod, nie náhrada aktuálnej kontroly. Najnovšia zmena evidencie zákaziek je v commitoch `4dffd601`, `cad8ab99`, `cd060506`, `551f6a51` a `a012062c`; CI a Pages workflow pre finálny commit `a012062c` boli pri poslednej kontrole zaradené do fronty, preto ich výsledok zatiaľ nie je potvrdený.
@@ -226,3 +226,5 @@ Hru nepovažovať za hotovú, kým:
 - [x] Spresnenie HUD kapitoly 6: celkový postup prieskumu teraz rozdeľuje 5 sektorových odomknutí a 4 ťažobné stanovištia do samostatných počítadiel (napr. `sektory 5/5, ťažobné stanovištia 2/4`). Hráč tak vie rozlíšiť, či mu chýba prístup do oblasti alebo skutočná ťažba vzácnej suroviny. Cielený test overuje obe hodnoty pred a po aktivácii ďalšieho stanovišťa. Implementácia `c513ae4`, test v nadväzujúcom commite.
 
 - [x] Spresnenie obchodného panelu: každá zákazka teraz stále zobrazuje dostupnosť požadovaných položiek priamo v HUB-e (napr. `Medený drôt: 12 / 20 v HUB-e`), nielen po prijatí kontraktu. Panel zároveň transparentne uvádza rozdiel odmeny oproti priamemu predaju už hotového tovaru a označí typ zákazky, ktorý už bol v kampani splnený a možno ho opakovať. Výpočty používajú ceny a odmeny z `Data/items.js` a `Data/orders.js`; nejde o tvrdenie o čistom zisku po výrobných nákladoch.
+
+- [x] Diagnostika logistiky: pri zaseknutom páse manažment teraz identifikuje konkrétny prijímací cieľ a jeho súradnice (stroj, HUB, centrálna pec alebo štartovací modul). Hráč dostane pokyn skontrolovať smer vstupu, kompatibilitu predmetu a kapacitu cieľa bez neovereného tvrdenia o presnej príčine.
