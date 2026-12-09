@@ -176,7 +176,7 @@ export function createInitialState() {
       y: 12,
       w: 2,
       h: 2,
-      mission: { status: "idle", remaining: 0, completedRuns: 0 }
+      mission: { status: "idle", remaining: 0, completedRuns: 0, missionId: null, dispatchWeather: null, riskPenalty: 0, lastMissionId: null, lastRiskPenalty: 0 }
     },
 
     launchPad: {
