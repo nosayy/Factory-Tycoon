@@ -432,3 +432,11 @@ Základná hra je pripravená na vydanie, keď:
 
 - [x] Optimalizácia tabletu: dosah strategických ložísk sa predpočíta raz na vykresľovací rámec do množín dlaždíc; vykreslenie už pri každej dlaždici opakovane neprehľadáva celý zoznam ložísk. Rovnaký index používajú nové tri vizuály aj existujúce ropné a vulkanické efekty.
 - Optimalizačný commit: `67834d116b0bd2f101bd6af3f13c448da4b759be`.
+
+
+### 28. Pokrytie vedeckého prieskumu ruín vo všetkých biómoch (9. 12. 2026)
+- [x] Rozšírený cielený test tak, aby vedecký sken overil každú z piatich ruín na AETHEL-4: odomknutý sektor, správnu odmenu +50 % kreditov, presne jedno archeologické dáta a žiadne odovzdanie materiálovej koristi.
+- [x] Test zároveň overuje, že už preskúmanú ruinu nemožno znovu použiť na inú voľbu a získať druhú odmenu.
+- [x] Ide o cielenú regresnú ochranu prieskumného obsahu, nie o veľký test hry; ten zostáva odložený do dokončenia všetkých piatich biómov.
+- [ ] Zostáva doplniť bohatšie biómové udalosti/voľby a finálnu prezentáciu objavov, animácie a zvuk.
+- Test commit: `3759a2ee2b1c15e1becc640cc3093b9860151f84`.
