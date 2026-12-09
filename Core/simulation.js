@@ -20,7 +20,7 @@ import {
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { ORDERS } from "../Data/orders.js";
-import { CHAPTER_ONE, getChapterOneObjective } from "../Data/quests.js";
+import { CHAPTER_ONE, CHAPTER_TWO, getChapterOneObjective } from "../Data/quests.js";
 
 export { getResearchMultiplier };
 
