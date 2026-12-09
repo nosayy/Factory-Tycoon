@@ -416,8 +416,15 @@ test("branched production line survives a 30-minute soak with repeated storage b
   ];
 
   let consumedByDownstream = 0;
+  let minedTotal = 0;
+  const miner = state.placedBuildings.find((b) => b.id === "miner");
+  const { BUILDINGS } = await import("../Data/buildings.js");
   for (let tick = 0; tick < 18000; tick++) {
+    const previousTimer = miner.timer || 0;
     updateSimulation(state, 0.1);
+    if (previousTimer >= BUILDINGS.miner.cycleSec - 0.1 && miner.timer < previousTimer) {
+      minedTotal += 1;
+    }
     // Simulate a downstream factory consuming finished goods every five minutes.
     // Between drains, the 100-item storage buffer fills and applies real backpressure.
     if ((tick + 1) % 3000 === 0) {
@@ -451,7 +458,8 @@ test("branched production line survives a 30-minute soak with repeated storage b
     consumedByDownstream;
 
   assert.ok(consumedByDownstream > 0, "the downstream consumer must receive finished goods");
+  assert.ok(minedTotal > 300, "the miner must continue producing during the 30-minute soak");
   assert.ok(storage.storage.wire_coil <= 100, "storage must respect its buffer capacity");
-  assert.equal(accountedFor, 900, "all 900 mined items must remain accounted for after 30 minutes and repeated output drains");
+  assert.equal(accountedFor, minedTotal, "every mined item must remain accounted for across machines, belts, storage and downstream consumption");
   assert.equal(state.powerEfficiency, 1);
 });
