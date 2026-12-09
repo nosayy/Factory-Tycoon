@@ -1526,11 +1526,11 @@ export function updateSimulation(state, dt) {
     state.campaign = state.campaign || {};
     if (!state.campaign.chapterTwoCompleted) {
       state.campaign.chapterTwoCompleted = true;
-      if (!state.campaign.chapterTwoRewardClaimed) {
-        state.credits = (Number(state.credits) || 0) + CHAPTER_TWO.completionReward;
-        state.campaign.chapterTwoRewardClaimed = true;
-        state.statusMessage = CHAPTER_TWO.completionText + " +" + CHAPTER_TWO.completionReward + " CR";
-      }
+    }
+    if (!state.campaign.chapterTwoRewardClaimed) {
+      state.credits = (Number(state.credits) || 0) + CHAPTER_TWO.completionReward;
+      state.campaign.chapterTwoRewardClaimed = true;
+      state.statusMessage = CHAPTER_TWO.completionText + " +" + CHAPTER_TWO.completionReward + " CR";
     }
   }
 
