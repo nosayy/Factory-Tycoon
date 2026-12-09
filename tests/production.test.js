@@ -213,6 +213,50 @@ test("nuclear reactor generates power only with its capacitor and uranium cell",
   assert.equal(state.powerGenerated, 0);
 });
 
+test("reactor can be loaded by hand and by production logistics", async () => {
+  const { deliverItemToTarget } = await import("../Core/logistics.js");
+  const { getPlayerInteractionTarget } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.player.x = 4.5;
+  state.player.y = 4.5;
+  state.remotePlayer = {
+    x: 4.5, y: 4.5, targetX: 4.5, targetY: 4.5,
+    inventory: { uranium_cell: 6, crystal_capacitor: 1, composite_panel: 1 },
+    upgrades: { backpackTier: 1, exosuitTier: 1 }
+  };
+  state.placedBuildings = [{
+    id: "reactor", type: "nuclear_reactor", x: 4, y: 4,
+    enabled: true, inputs: {}, outputs: {}
+  }];
+
+  assert.equal(getPlayerInteractionTarget(state)?.kind, "nuclear_reactor");
+  const cellTransfer = applyHostCoopAction(state, {
+    kind: "transfer", targetKind: "nuclear_reactor", mode: "put",
+    itemId: "uranium_cell", qty: 6, buildingId: "reactor"
+  });
+  assert.equal(cellTransfer.ok, true);
+  assert.deepEqual(cellTransfer.invDelta, { uranium_cell: -6 });
+  const capacitorTransfer = applyHostCoopAction(state, {
+    kind: "transfer", targetKind: "nuclear_reactor", mode: "put",
+    itemId: "crystal_capacitor", qty: 1, buildingId: "reactor"
+  });
+  assert.equal(capacitorTransfer.ok, true);
+  const invalidTransfer = applyHostCoopAction(state, {
+    kind: "transfer", targetKind: "nuclear_reactor", mode: "put",
+    itemId: "composite_panel", qty: 1, buildingId: "reactor"
+  });
+  assert.equal(invalidTransfer.ok, false);
+
+  const reactor = state.placedBuildings[0];
+  assert.equal(reactor.inputs.uranium_cell, 6);
+  assert.equal(reactor.inputs.crystal_capacitor, 1);
+  assert.equal(deliverItemToTarget(state, "uranium_cell", 4, 4, 3, 4), true);
+  assert.equal(deliverItemToTarget(state, "crystal_capacitor", 4, 4, 3, 4), true);
+  assert.equal(deliverItemToTarget(state, "composite_panel", 4, 4, 3, 4), false);
+  assert.equal(reactor.inputs.uranium_cell, 7);
+  assert.equal(reactor.inputs.crystal_capacitor, 2);
+});
+
 test("nuclear reactor accepts only its two required feed materials", async () => {
   const { acceptsItemAtTile } = await import("../Core/logistics.js");
   const state = createInitialState();
