@@ -277,11 +277,11 @@ export function setupTransferModal(state) {
       const salvageName = ITEMS[ruin.salvageItem]?.name || ruin.salvageItem;
       const surveyCredits = Math.round(ruin.rewardCredits * 1.5);
       const biomeBriefings = {
-        rustlands: "Ložiská železnej rudy poskytujú +10 % výťažnosť. Spevnené servisné pásy zrýchľujú pohyb o 8 %.",
-        copper_dunes: "Ložiská medi poskytujú +15 % výťažnosť. Exponované pieskové koridory spomaľujú pohyb o 10 %.",
-        silicon_highlands: "Ložiská kremíkovej rudy poskytujú +15 % výťažnosť. Rezonančné platne zrýchľujú pohyb o 12 %.",
-        carbon_basin: "Ropné ložiská poskytujú +20 % výťažnosť. Mäkké rašeliniská spomaľujú pohyb o 18 %.",
-        volcanic_rift: "Titán, kryštály a urán poskytujú +15 % výťažnosť. Bez termálnej ochrany je pohyb v roklíne o 28 % pomalší."
+        rustlands: "Ťažiarne železnej rudy pracujú o 10 % rýchlejšie. Spevnené servisné pásy zrýchľujú pohyb o 8 %.",
+        copper_dunes: "Ťažiarne medi pracujú o 15 % rýchlejšie. Exponované pieskové koridory spomaľujú pohyb o 10 %.",
+        silicon_highlands: "Ťažiarne kremíkovej rudy pracujú o 15 % rýchlejšie. Rezonančné platne zrýchľujú pohyb o 12 %.",
+        carbon_basin: "Ropné ťažiarne pracujú o 20 % rýchlejšie. Mäkké rašeliniská spomaľujú pohyb o 18 %.",
+        volcanic_rift: "Ťažiarne titánu, kryštálov a uránu pracujú o 15 % rýchlejšie. Bez termálnej ochrany je pohyb v roklíne o 28 % pomalší."
       };
       const biomeBriefing = biomeBriefings[ruin.biome] || "Preskúmaj terén a sleduj miestne ložiská.";
       sectionsHtml =
