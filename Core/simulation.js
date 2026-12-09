@@ -583,7 +583,7 @@ export function placeBuildingAt(state, type, tx, ty, actor = state?.player) {
       return false;
     }
     const removed = state.placedBuildings[idx];
-    if (!isPlayerWithinBuildRange(state, tx, ty)) {
+    if (!isPlayerWithinBuildRange(state, tx, ty, actor)) {
       state.statusMessage = "Príď bližšie k budove, ktorú chceš zbúrať";
       return false;
     }
