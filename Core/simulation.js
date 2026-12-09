@@ -1450,6 +1450,76 @@ export function isPlayerPathAllowed(state, fromX, fromY, toX, toY) {
   return true;
 }
 
+export const COLONIST_PROFESSIONS = {
+  botanist: { name: "Botanik", effect: "Pestuje dávky potravín pre posádku." },
+  miner: { name: "Baník", effect: "Zvyšuje výkon všetkých vrtákov o 12 %." },
+  engineer: { name: "Inžinier", effect: "Opravuje poškodené stroje a predlžuje ich životnosť." },
+  technician: { name: "Technik", effect: "Zvyšuje efektivitu výrobných strojov o 5 %." }
+};
+
+export function recruitColonist(state) {
+  const colony = state?.colony;
+  if (!colony) return false;
+  if (window.coopManager?.role === "client") { state.statusMessage = "Nových kolonistov môže verbovať iba hostiteľ."; return false; }
+  if (colony.colonists.length >= colony.housing) { state.statusMessage = "Obytná kapacita je plná. Najprv rozšír obytný modul."; return false; }
+  const cost = 100 + colony.colonists.length * 40;
+  if ((Number(state.credits) || 0) < cost) { state.statusMessage = `Nábor potrebuje ${cost} CR.`; return false; }
+  const id = Math.max(1, Number(colony.nextColonistId) || 1);
+  const names = ["Tomas", "Iva", "Niko", "Sana", "Oren", "Lena"];
+  const name = names[(id - 1) % names.length];
+  state.credits -= cost;
+  colony.colonists.push({ id: "colonist-" + id, name, profession: "technician", morale: Math.max(45, Number(colony.morale) || 70) });
+  colony.nextColonistId = id + 1;
+  state.statusMessage = `Do kolónie nastúpil ${name}. Nábor stál ${cost} CR.`;
+  return true;
+}
+
+export function assignColonistProfession(state, colonistId, profession) {
+  const colony = state?.colony;
+  if (!colony || !COLONIST_PROFESSIONS[profession]) return false;
+  if (window.coopManager?.role === "client") { state.statusMessage = "Pracovné zaradenie môže meniť iba hostiteľ."; return false; }
+  const colonist = colony.colonists.find((c) => c.id === colonistId);
+  if (!colonist) return false;
+  colonist.profession = profession;
+  state.statusMessage = `${colonist.name} je teraz zaradený ako ${COLONIST_PROFESSIONS[profession].name}.`;
+  return true;
+}
+
+export function advanceColony(state, dt) {
+  const colony = state?.colony;
+  if (!colony || !Array.isArray(colony.colonists)) return;
+  const step = Math.max(0, Math.min(5, Number(dt) || 0));
+  const botanists = colony.colonists.filter((c) => c.profession === "botanist").length;
+  colony.rationTimer = (Number(colony.rationTimer) || 0) + step;
+  colony.upkeepTimer = (Number(colony.upkeepTimer) || 0) + step;
+  while (colony.rationTimer >= 30) {
+    colony.rationTimer -= 30;
+    colony.rations = Math.max(0, Number(colony.rations) || 0) + botanists;
+  }
+  while (colony.upkeepTimer >= 60) {
+    colony.upkeepTimer -= 60;
+    const population = colony.colonists.length;
+    const consumed = Math.min(Number(colony.rations) || 0, population);
+    colony.rations = Math.max(0, (Number(colony.rations) || 0) - consumed);
+    if (consumed < population) {
+      colony.morale = Math.max(0, (Number(colony.morale) || 70) - 6);
+      for (const colonist of colony.colonists) colonist.morale = Math.max(0, (Number(colonist.morale) || 70) - 8);
+      state.statusMessage = "Zásoby potravín nestačia. Morálka osady klesá — priraď ďalšieho botanika.";
+    } else {
+      colony.morale = Math.min(100, (Number(colony.morale) || 70) + 2);
+      for (const colonist of colony.colonists) colonist.morale = Math.min(100, (Number(colonist.morale) || 70) + 2);
+    }
+  }
+  const engineers = Math.min(2, colony.colonists.filter((c) => c.profession === "engineer").length);
+  if (engineers > 0) {
+    for (const building of state.placedBuildings || []) {
+      if (MAINTAINABLE_BUILDING_TYPES.has(building.type) && Number(building.durability) < 100) {
+        building.durability = Math.min(100, (Number(building.durability) || 0) + engineers * step * 0.025);
+      }
+    }
+  }
+}
+
 export function updateSimulation(state, dt) {
   updateEnvironment(state, dt);
   const p = state.player;
@@ -1519,6 +1589,7 @@ export function updateSimulation(state, dt) {
   }
 
   advanceExpedition(state, dt);
+  advanceColony(state, dt);
 
   let gen = 0;
   let used = 0;
@@ -1593,7 +1664,7 @@ export function updateSimulation(state, dt) {
       b.bufferOut = b.bufferOut || 0;
 
       if (b.bufferOut < (BUILDINGS.miner.bufferMax || 12)) {
-        const miningMult = getResearchMultiplier(state, "miningSpeedMult");
+        const miningMult = getResearchMultiplier(state, "miningSpeedMult") * (1 + Math.min(3, (state.colony?.colonists || []).filter((c) => c.profession === "miner").length) * 0.12) * (0.65 + 0.35 * Math.max(0, Math.min(100, Number(state.colony?.morale) || 82)) / 100);
         b.timer = (b.timer || 0) + dt * eff * richMult * miningMult * condition;
         if (b.timer >= BUILDINGS.miner.cycleSec) {
           b.timer = 0;
@@ -1643,7 +1714,7 @@ export function updateSimulation(state, dt) {
 
       if (oreKey) {
         const rec = SMELTER_RECIPES[oreKey];
-        const smelterMult = getResearchMultiplier(state, "smelterSpeedMult");
+        const smelterMult = getResearchMultiplier(state, "smelterSpeedMult") * (1 + Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "technician").length) * 0.05);
         b.timer = (b.timer || 0) + dt * eff * smelterMult * condition;
         if (b.timer >= rec.time) {
           b.inputs[oreKey] -= 1;
