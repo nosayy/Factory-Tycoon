@@ -1575,3 +1575,62 @@ body[data-layout="desktop"] #btn-action {
     font-size: 10px;
   }
 }
+
+
+/* PHONE QUICK CONTROLS — reserve their corner and improve touch accuracy. */
+@media (max-width: 699px) {
+  body[data-layout="phone-portrait"] #hud-top {
+    right: calc(148px + var(--safe-right));
+    max-width: none;
+  }
+  body[data-layout="phone-portrait"] #hud-controls {
+    width: 136px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  body[data-layout="phone-portrait"] #hud-controls button {
+    min-height: 40px;
+    height: auto;
+    padding: 6px 4px;
+    border-radius: 8px;
+    font-size: 9px !important;
+    line-height: 1.15;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+  body[data-layout="phone-portrait"] #btn-zoom-in,
+  body[data-layout="phone-portrait"] #btn-zoom-out {
+    font-size: 16px !important;
+    min-height: 36px;
+  }
+  body[data-layout="phone-landscape"] #hud-top {
+    right: calc(164px + var(--safe-right));
+  }
+  body[data-layout="phone-landscape"] #hud-controls {
+    width: 154px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  body[data-layout="phone-landscape"] #hud-controls button {
+    min-width: 0;
+    min-height: 34px;
+    height: 34px;
+    padding: 3px;
+    border-radius: 6px;
+    font-size: 8px !important;
+    line-height: 1.1;
+    white-space: normal;
+    text-overflow: clip;
+  }
+  body[data-layout="phone-landscape"] #btn-zoom-in,
+  body[data-layout="phone-landscape"] #btn-zoom-out {
+    font-size: 15px !important;
+  }
+  body[data-layout="phone-portrait"] #hud-controls button:focus-visible,
+  body[data-layout="phone-landscape"] #hud-controls button:focus-visible {
+    outline: 2px solid #fff1bd;
+    outline-offset: 2px;
+    z-index: 1;
+  }
+}
