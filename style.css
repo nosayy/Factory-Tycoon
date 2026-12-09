@@ -659,3 +659,230 @@ body{background:#101923;color:#eef8ff;font-family:Inter,"Segoe UI",system-ui,san
 @media(max-width:390px){.hud-pill{padding:4px 6px;font-size:9px}#hud-controls button{min-width:36px}#tutorial-text{font-size:10.5px}#hud-bottom{max-width:calc(100vw - 118px - var(--safe-left) - var(--safe-right))}.cat-btn{padding:7px 8px;font-size:9px}}
 @media(min-width:900px){#tutorial-box{width:320px;max-width:320px}#joystick-zone{opacity:.78}#btn-action{opacity:.9}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+
+/* RESPONSIVE HUD PASS 2 — layout profiles are selected by main.js */
+body[data-layout="phone-portrait"] #hud-top {
+  left: calc(8px + var(--safe-left));
+  right: calc(8px + var(--safe-right));
+  gap: 4px;
+  max-height: 66px;
+  overflow: hidden;
+}
+body[data-layout="phone-portrait"] .hud-pill {
+  min-height: 27px;
+  padding: 4px 7px;
+  font-size: clamp(9px, 2.7vw, 10.5px);
+}
+body[data-layout="phone-portrait"] #hud-controls {
+  top: var(--hud-safe-top);
+  bottom: auto;
+  right: calc(8px + var(--safe-right));
+  width: 132px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+body[data-layout="phone-portrait"] #hud-controls button {
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 4px;
+  font-size: 9px;
+}
+body[data-layout="phone-portrait"] #tutorial-box {
+  top: var(--hud-safe-top);
+  left: calc(8px + var(--safe-left));
+  width: calc(100vw - 158px - var(--safe-left) - var(--safe-right));
+  max-width: 250px;
+  min-width: 132px;
+  padding: 8px 9px;
+}
+body[data-layout="phone-portrait"] #tutorial-text {
+  font-size: clamp(10px, 2.8vw, 11px);
+}
+body[data-layout="phone-portrait"] #joystick-zone {
+  left: calc(10px + var(--safe-left));
+  bottom: calc(12px + var(--safe-bottom));
+  width: clamp(88px, 25vw, 106px);
+  height: clamp(88px, 25vw, 106px);
+}
+body[data-layout="phone-portrait"] #btn-action {
+  right: calc(10px + var(--safe-right));
+  bottom: calc(14px + var(--safe-bottom));
+  width: clamp(68px, 20vw, 78px);
+  height: clamp(68px, 20vw, 78px);
+}
+body[data-layout="phone-portrait"] #hud-bottom {
+  left: 50%;
+  bottom: calc(9px + var(--safe-bottom));
+  max-width: calc(100vw - 132px - var(--safe-left) - var(--safe-right));
+  gap: 4px;
+  padding: 4px;
+}
+body[data-layout="phone-portrait"] .cat-btn {
+  min-height: 38px;
+  padding: 6px 9px;
+  font-size: 9px;
+}
+body[data-layout="phone-portrait"] #build-submenu {
+  bottom: calc(55px + var(--safe-bottom));
+  max-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right));
+}
+body[data-layout="phone-portrait"] #management-drawer,
+body[data-layout="phone-portrait"] #satisfactory-drawer,
+body[data-layout="phone-portrait"] #transfer-modal {
+  top: calc(8px + var(--safe-top));
+  bottom: calc(8px + var(--safe-bottom));
+  left: calc(6px + var(--safe-left));
+  right: calc(6px + var(--safe-right));
+  padding: 10px;
+  border-radius: 12px;
+}
+
+body[data-layout="phone-landscape"] #hud-top {
+  left: calc(8px + var(--safe-left));
+  right: calc(8px + var(--safe-right));
+  max-height: 34px;
+  overflow: hidden;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+body[data-layout="phone-landscape"] .hud-pill {
+  min-height: 27px;
+  padding: 4px 7px;
+  font-size: 9px;
+}
+body[data-layout="phone-landscape"] #tutorial-box {
+  top: calc(var(--hud-safe-top) + 2px);
+  left: calc(8px + var(--safe-left));
+  width: min(230px, calc(100vw - 250px - var(--safe-left) - var(--safe-right)));
+  max-width: 230px;
+  min-width: 120px;
+  padding: 6px 8px;
+}
+body[data-layout="phone-landscape"] #tutorial-text { font-size: 10px; }
+body[data-layout="phone-landscape"] #hud-controls {
+  top: calc(var(--hud-safe-top) + 2px);
+  right: calc(8px + var(--safe-right));
+  bottom: auto;
+  width: 226px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+body[data-layout="phone-landscape"] #hud-controls button {
+  min-height: 34px;
+  padding: 4px;
+  font-size: 9px;
+}
+body[data-layout="phone-landscape"] #joystick-zone {
+  left: calc(10px + var(--safe-left));
+  bottom: calc(8px + var(--safe-bottom));
+  width: 84px;
+  height: 84px;
+}
+body[data-layout="phone-landscape"] #joystick-stick {
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  margin-top: -19px;
+}
+body[data-layout="phone-landscape"] #btn-action {
+  right: calc(10px + var(--safe-right));
+  bottom: calc(8px + var(--safe-bottom));
+  width: 68px;
+  height: 68px;
+  font-size: 9px;
+}
+body[data-layout="phone-landscape"] #hud-bottom {
+  bottom: calc(8px + var(--safe-bottom));
+  max-width: calc(100vw - 190px - var(--safe-left) - var(--safe-right));
+  padding: 3px;
+  gap: 3px;
+}
+body[data-layout="phone-landscape"] .cat-btn {
+  min-height: 34px;
+  padding: 4px 8px;
+  font-size: 9px;
+}
+body[data-layout="phone-landscape"] #build-submenu {
+  bottom: calc(48px + var(--safe-bottom));
+  max-width: calc(100vw - 18px - var(--safe-left) - var(--safe-right));
+}
+body[data-layout="phone-landscape"] .build-btn {
+  min-height: 34px;
+  padding: 4px 8px;
+  font-size: 9px;
+}
+
+body[data-layout="tablet-portrait"] #hud-top,
+body[data-layout="tablet-landscape"] #hud-top,
+body[data-layout="desktop"] #hud-top {
+  gap: 6px;
+}
+body[data-layout="tablet-portrait"] .hud-pill,
+body[data-layout="tablet-landscape"] .hud-pill,
+body[data-layout="desktop"] .hud-pill {
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+body[data-layout="tablet-portrait"] #hud-controls,
+body[data-layout="tablet-landscape"] #hud-controls,
+body[data-layout="desktop"] #hud-controls {
+  top: var(--hud-safe-top);
+  bottom: auto;
+  width: 204px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+body[data-layout="tablet-portrait"] #tutorial-box,
+body[data-layout="tablet-landscape"] #tutorial-box,
+body[data-layout="desktop"] #tutorial-box {
+  top: var(--hud-safe-top);
+  width: min(330px, calc(100vw - 238px - var(--safe-left) - var(--safe-right)));
+  max-width: 330px;
+}
+body[data-layout="tablet-portrait"] #joystick-zone,
+body[data-layout="tablet-landscape"] #joystick-zone,
+body[data-layout="desktop"] #joystick-zone {
+  bottom: calc(14px + var(--safe-bottom));
+  width: 108px;
+  height: 108px;
+}
+body[data-layout="tablet-portrait"] #btn-action,
+body[data-layout="tablet-landscape"] #btn-action,
+body[data-layout="desktop"] #btn-action {
+  bottom: calc(16px + var(--safe-bottom));
+  width: 82px;
+  height: 82px;
+}
+body[data-layout="tablet-portrait"] #hud-bottom,
+body[data-layout="tablet-landscape"] #hud-bottom,
+body[data-layout="desktop"] #hud-bottom {
+  bottom: calc(10px + var(--safe-bottom));
+  max-width: calc(100vw - 250px - var(--safe-left) - var(--safe-right));
+}
+body[data-layout="tablet-portrait"] #build-submenu,
+body[data-layout="tablet-landscape"] #build-submenu,
+body[data-layout="desktop"] #build-submenu {
+  bottom: calc(68px + var(--safe-bottom));
+  max-width: min(760px, calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
+}
+body[data-layout="tablet-portrait"] #management-drawer,
+body[data-layout="tablet-portrait"] #satisfactory-drawer,
+body[data-layout="tablet-portrait"] #transfer-modal,
+body[data-layout="tablet-landscape"] #management-drawer,
+body[data-layout="tablet-landscape"] #satisfactory-drawer,
+body[data-layout="tablet-landscape"] #transfer-modal,
+body[data-layout="desktop"] #management-drawer,
+body[data-layout="desktop"] #satisfactory-drawer,
+body[data-layout="desktop"] #transfer-modal {
+  max-width: min(720px, calc(100vw - 40px));
+}
+
+@media (max-height: 460px) {
+  body[data-layout="phone-landscape"] #tutorial-box { display: none; }
+  body[data-layout="phone-landscape"] #hud-controls { top: calc(var(--hud-safe-top) + 1px); }
+  body[data-layout="phone-landscape"] #joystick-zone { width: 72px; height: 72px; }
+  body[data-layout="phone-landscape"] #btn-action { width: 60px; height: 60px; }
+  body[data-layout="phone-landscape"] .cat-btn { min-height: 30px; }
+}
