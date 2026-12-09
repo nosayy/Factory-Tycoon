@@ -143,11 +143,16 @@ test("loaded belt line preserves every item through to storage", () => {
   assert.equal(storage.storage.iron_ore, 3);
 });
 
-test("full storage applies backpressure without losing a belt item", () => {
+test("full storage applies sustained backpressure without losing queued belt items", () => {
   const state = createInitialState();
   const belt = {
     id: "belt", type: "belt", x: 0, y: 0,
-    dir: { dx: 1, dy: 0 }, items: [{ id: "iron_ore", progress: 1 }]
+    dir: { dx: 1, dy: 0 },
+    items: [
+      { id: "iron_ore", progress: 1 },
+      { id: "iron_ore", progress: 0.66 },
+      { id: "iron_ore", progress: 0.32 }
+    ]
   };
   const storage = {
     id: "storage", type: "storage", x: 1, y: 0,
@@ -155,16 +160,19 @@ test("full storage applies backpressure without losing a belt item", () => {
   };
   state.placedBuildings = [belt, storage];
 
-  updateBelts(state, 0);
-  assert.equal(belt.items.length, 1);
+  for (let tick = 0; tick < 1000; tick++) updateBelts(state, 0.1);
+  assert.equal(belt.items.length, 3);
   assert.equal(belt.items[0].id, "iron_ore");
+  assert.equal(belt.items[1].id, "iron_ore");
+  assert.equal(belt.items[2].id, "iron_ore");
   assert.equal(storage.storage.copper_ore, 100);
+  assert.equal(storage.storage.iron_ore || 0, 0);
 
-  storage.storage.copper_ore -= 1;
-  updateBelts(state, 0);
+  storage.storage.copper_ore -= 3;
+  for (let tick = 0; tick < 20; tick++) updateBelts(state, 0.1);
   assert.equal(belt.items.length, 0);
-  assert.equal(storage.storage.iron_ore, 1);
-  assert.equal(storage.storage.copper_ore, 99);
+  assert.equal(storage.storage.iron_ore, 3);
+  assert.equal(storage.storage.copper_ore, 97);
 });
 
 
