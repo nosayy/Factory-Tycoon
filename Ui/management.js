@@ -661,7 +661,7 @@ export function setupManagementUi(state) {
     const icons = {
       basic_automation: "◉", advanced_mining: "⛏", alloy_smelting: "⚒",
       express_belts: "⇢", grid_optimization: "ϟ", maintenance_tech: "⌬",
-      exploration_radar: "⌖"
+      exploration_radar: "⌖", thermal_suit: "♨"
     };
     const getNodeMarkup = (node, rootNode = false) => {
       const isUnlocked = Boolean(unlocked[node.id]);
@@ -678,7 +678,7 @@ export function setupManagementUi(state) {
         : !reqMet
         ? `<span class="research-state locked">${node.requiresLaunchPad && !state.launchPad?.completed
             ? "◈ NAJPRV DOKONČI ŠTARTOVACÍ MODUL"
-            : `◈ VYŽADUJE: ${RESEARCH_NODES[node.requires]?.name || "PREDCHÁDZAJÚCI VÝSKUM"}`}</span>`
+            : `◈ VYŽADUJE: ${(Number(state.research?.archaeologyData) || 0) < (Number(node.requiresArchaeologyData) || 0) ? node.requiresArchaeologyData + " ARCHÍVNE DÁTA" : (RESEARCH_NODES[node.requires]?.name || "PREDCHÁDZAJÚCI VÝSKUM")}`}</span>`
         : `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}>${canAfford ? "VYSKÚMAŤ TECHNOLÓGIU" : "CHÝBAJÚ ZDROJE"}</button>`;
       return `
         <article class="research-node research-node--${status}${rootNode ? " research-node--root" : ""}" data-research-state="${status}">
