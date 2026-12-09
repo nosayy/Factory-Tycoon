@@ -90,7 +90,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 6. [ ] **Finálny balans:** až po uzavretí obsahu doladiť čas postupu, ekonomiku, výrobné reťazce, energiu, odmeny a ceny.
 7. [ ] **Záverečné testovanie a vydanie:** po dokončení hry pripraviť testovacie pozície pre začiatok/stred/koniec, vykonať kompletné automatické regresné, integračné a kampaňové testy, fyzické hranie na telefóne/tablete, co-op testy, opravy a kontrolované nasadenie.
 
-- [x] Spresnenie textov kapitoly 6: úlohy a záverečná správa teraz hovoria pravdivo o umiestnení ťažobných stanovíšť na vzácnych ložiskách; netvrdia, že samotné umiestnenie vrtáka automaticky vytvorí logistické prepojenie. Pridaný cielený test textov kampane.
+- [x] Kapitola 6 vyžaduje skutočnú ťažbu: každý zo štyroch vzácnych vrtákov musí vyťažiť aspoň jednu jednotku. Simulácia ukladá kumulatívny `minedTotal` priamo na stavbe; cieľ kontroluje konkrétne ložisko aj vyťažený kus. Texty nepredstierajú logistické prepojenie. Cielené testy kampane pokrývajú postup aj briefingy. CI run `48358183228` a Pages deploy `48358176945` pre commit `f2294a5a08467c60979f9bebc208dc054e93353f` úspešne prešli.
 
 ### Priebežná ochrana existujúcej funkčnosti
 
@@ -120,8 +120,9 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Oprava CI: `tests/campaign.test.js` sa predtým nespúšťal v automatickom workflow. Teraz je zahrnutý v hlavnom testovacom kroku, takže poradie kapitol, ciele prieskumu a záverečné podmienky sa kontrolujú pri každom pushi. Testovacie uloženie teraz korektne reprezentuje dokončenú úvodnú kapitolu a jej už vyplatenú odmenu; opravené aj očakávania po dosiahnutí 4/4 zákaziek, keď sa kampaň posúva na kompozitný kontrakt. CI po zapojení kampanových testov prešlo.
 - [x] Oprava evidencie zákaziek: sólo odovzdanie cez panel manažmentu zvyšovalo celkový počet splnených zákaziek, ale nezapisovalo ID konkrétnej zákazky do `completedIds`. Tým sa dala zablokovať kapitola 5 pri kompozitnom kontrakte. Evidencia je teraz centralizovaná v `markOrderCompleted()` a používa sa pri sólo aj autoritatívnom/co-op spracovaní. Pridané testy jedinečnosti histórie a obnovy chýbajúceho poľa; nový test je zapojený do CI. Celkový počet opakovaných zákaziek zostáva oddelený od histórie typov.
 - [ ] Overiť celú kampaň od novej hry po finále, vrátane ekonomiky a uloženia/načítania počas jednotlivých kapitol.
+- [x] Audit účelu vzácnych surovín a sektorov podľa aktuálnych dát: západná panva sprístupňuje ropu pre palivo a polymér; vulkanická roklina sprístupňuje titán pre rámy/uránové články, kryštál pre kondenzátor a urán pre palivo reaktora. Severný kremík vstupuje do štartovacieho modulu, cievok a polyméru; východná meď do drôtov a cievok. Južný sektor poskytuje ďalšie železné, medené a kremíkové ložiská, teda kapacitnú rezervu, nie jedinečný recept. Všetky sektory majú účel, ale južný sektor je zatiaľ najmenej výrazný a potrebuje odlišnejšiu odmenu alebo jasnejšie vysvetlenie pri ďalšom balanse.
 
-**Najbližší konkrétny krok:** dokončiť audit objednávok a ekonomiky: overiť odmeny voči priamemu predaju, náklady receptúr a to, či sa každá zákazka dá rozumne splniť v čase, keď sa hráčovi ponúkne.
+**Najbližší konkrétny krok:** preveriť ekonomiku celej kampane z pohľadu skutočných výrobných časov, energie, opotrebovania a dostupnosti zdrojov. Cenová marža receptov a zákaziek už bola skontrolovaná; ešte nepreukazuje, že linky sú výhodné aj po započítaní času a prevádzky.
 
 ## 5. Rebalans — čo presne kontrolovať
 
