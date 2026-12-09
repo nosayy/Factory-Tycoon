@@ -49,6 +49,7 @@
           <button type="button" data-menu-go="settings"><span class="menu-action-icon">⚙</span><span><b>NASTAVENIA</b><small>Možnosti hry a ovládania</small></span><i>›</i></button>
           <button type="button" class="menu-exit" id="btn-menu-exit"><span class="menu-action-icon">⏻</span><span><b>UKONČIŤ HRU</b><small>Zavrieť hernú aplikáciu</small></span><i>›</i></button>
         </nav>
+        <div id="menu-diagnostic" role="status" aria-live="polite" style="margin-top:10px;padding:7px 9px;border:1px solid rgba(125,174,199,.25);border-radius:6px;color:#9bb4c5;font:10px system-ui">SYSTÉM: čakám na JavaScript…</div>
         <footer class="menu-footer"><span>AETHEL-4 / COLONY DIVISION</span><span>BUILD 01.04</span></footer>
       </section>
 
@@ -115,7 +116,44 @@
   <div id="satisfactory-drawer" class="hidden"></div>
   <div id="transfer-modal" class="hidden"></div>
 
+  <script>
+    (() => {
+      const status = () => document.getElementById("menu-diagnostic");
+      const show = (message, failed = false) => {
+        const el = status();
+        if (!el) return;
+        el.textContent = message;
+        el.style.color = failed ? "#ff9b9b" : "#9de8c1";
+        el.style.borderColor = failed ? "rgba(255,120,120,.55)" : "rgba(125,174,199,.25)";
+      };
+      document.addEventListener("click", (event) => {
+        const go = event.target.closest("[data-menu-go]");
+        const back = event.target.closest("[data-menu-back]");
+        if (!go && !back) return;
+        const target = go?.dataset.menuGo || "home";
+        document.querySelectorAll("[data-menu-page]").forEach((page) => {
+          page.classList.toggle("hidden", page.dataset.menuPage !== target);
+        });
+      }, true);
+      window.addEventListener("error", (event) => {
+        if (event.target?.tagName === "SCRIPT") {
+          show("CHYBA: nepodarilo sa načítať skript " + (event.target.src || ""), true);
+        } else if (event.message) {
+          show("CHYBA JAVASCRIPTU: " + event.message, true);
+        }
+      }, true);
+      window.addEventListener("unhandledrejection", (event) => {
+        show("CHYBA MODULU: " + String(event.reason?.message || event.reason || "neznáma chyba"), true);
+      });
+      window.addEventListener("factory-menu-ready", () => show("SYSTÉM: JavaScript aj menu sú spustené."));
+      window.addEventListener("load", () => {
+        setTimeout(() => {
+          if (!window.__factoryMenuReady) show("CHYBA: hlavný herný modul sa nespustil. Pozri hlásenie vyššie.", true);
+        }, 2500);
+      });
+    })();
+  </script>
   <script src="lib/peerjs.min.js"></script>
-  <script type="module" src="main.js"></script>
+  <script type="module" src="main.js?v=menu-diagnostic-1"></script>
 </body>
 </html>
