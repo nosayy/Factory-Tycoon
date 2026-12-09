@@ -146,9 +146,11 @@ test("partial electricity scales machine production proportionally", () => {
       dir: { dx: 1, dy: 0 }, timer: 0,
       inputs: { iron_ore: 1 }, outputs: {}
     },
-    { id: "smelter-2", type: "smelter", x: 2, y: 0, enabled: true, inputs: {}, outputs: {} },
-    { id: "smelter-3", type: "smelter", x: 3, y: 0, enabled: true, inputs: {}, outputs: {} },
-    { id: "smelter-4", type: "smelter", x: 4, y: 0, enabled: true, inputs: {}, outputs: {} }
+    { id: "smelter-2", type: "smelter", x: 2, y: 0, enabled: true, inputs: { iron_ore: 1 }, outputs: {} },
+    { id: "smelter-3", type: "smelter", x: 3, y: 0, enabled: true, inputs: { iron_ore: 1 }, outputs: {} },
+    { id: "smelter-4", type: "smelter", x: 4, y: 0, enabled: true, inputs: { iron_ore: 1 }, outputs: {} },
+    { id: "smelter-5", type: "smelter", x: 5, y: 0, enabled: true, inputs: { iron_ore: 1 }, outputs: {} },
+    { id: "smelter-6", type: "smelter", x: 6, y: 0, enabled: true, inputs: { iron_ore: 1 }, outputs: {} }
   ];
 
   updateSimulation(state, 1.0);
@@ -157,8 +159,8 @@ test("partial electricity scales machine production proportionally", () => {
 
   const smelter = state.placedBuildings.find((b) => b.id === "active-smelter");
   assert.equal(state.powerGenerated, BUILDINGS.generator.powerGen);
-  assert.equal(state.powerUsed, BUILDINGS.smelter.powerUse * 4);
-  assert.equal(state.powerEfficiency, 0.75);
+  assert.equal(state.powerUsed, BUILDINGS.smelter.powerUse * 6);
+  assert.equal(state.powerEfficiency, BUILDINGS.generator.powerGen / (BUILDINGS.smelter.powerUse * 6));
   assert.equal(smelter.inputs.iron_ore, 0);
   assert.equal(smelter.outputs.iron_ingot, 1);
 });
@@ -224,10 +226,11 @@ test("base production data follows the 30 items-per-minute target", async () => 
   const { SMELTER_RECIPES, ASSEMBLER_RECIPES } = await import("../Data/items.js");
   assert.equal(BUILDINGS.miner.cycleSec, 2);
   assert.equal(60 / BUILDINGS.miner.cycleSec, 30);
-  assert.equal(BUILDINGS.generator.powerGen, 30);
-  assert.equal(BUILDINGS.miner.powerUse, 5);
-  assert.equal(BUILDINGS.smelter.powerUse, 10);
-  assert.equal(BUILDINGS.assembler.powerUse, 15);
+  assert.equal(BUILDINGS.generator.powerGen, 40);
+  assert.equal(BUILDINGS.miner.powerUse, 4);
+  assert.equal(BUILDINGS.smelter.powerUse, 8);
+  assert.equal(BUILDINGS.assembler.powerUse, 12);
+  assert.equal(BUILDINGS.refinery.powerUse, 16);
   assert.equal(BUILDINGS.assembler.cycleSec, 4);
   for (const recipe of Object.values(SMELTER_RECIPES)) {
     assert.equal(recipe.time, 2);
@@ -257,15 +260,21 @@ test("standard miner produces one item per two seconds at full power", () => {
 
 test("machine durability decays during operation and maintenance research slows wear", () => {
   const standard = createInitialState();
-  standard.placedBuildings = [{ id: "generator-a", type: "generator", x: 2, y: 2, enabled: true }];
+  standard.placedBuildings = [
+    { id: "generator-a", type: "generator", x: 2, y: 2, enabled: true },
+    { id: "smelter-a", type: "smelter", x: 3, y: 2, enabled: true, inputs: { iron_ore: 1 }, outputs: {} }
+  ];
   updateSimulation(standard, 10000);
-  assert.equal(standard.placedBuildings[0].durability, 70);
+  assert.equal(standard.placedBuildings[0].durability, 75);
 
   const maintained = createInitialState();
   maintained.research.unlocked.maintenance_tech = true;
-  maintained.placedBuildings = [{ id: "generator-b", type: "generator", x: 2, y: 2, enabled: true }];
+  maintained.placedBuildings = [
+    { id: "generator-b", type: "generator", x: 2, y: 2, enabled: true },
+    { id: "smelter-b", type: "smelter", x: 3, y: 2, enabled: true, inputs: { iron_ore: 1 }, outputs: {} }
+  ];
   updateSimulation(maintained, 10000);
-  assert.ok(Math.abs(maintained.placedBuildings[0].durability - (100 - 30 / 1.5)) < 1e-9);
+  assert.ok(Math.abs(maintained.placedBuildings[0].durability - (100 - 25 / 1.5)) < 1e-9);
 });
 
 test("legacy machines receive full durability and can be repaired for credits", async () => {
@@ -288,6 +297,24 @@ test("broken production machines stop generating power", () => {
   assert.equal(state.powerGenerated, 0);
 });
 
+
+test("idle production machines draw no power and generators rest without active demand", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator-idle", type: "generator", x: 2, y: 2, enabled: true },
+    { id: "smelter-idle", type: "smelter", x: 3, y: 2, enabled: true, inputs: {}, outputs: {} },
+    { id: "assembler-idle", type: "assembler", x: 4, y: 2, enabled: true, recipeId: "wire_coil", inputs: {}, outputs: {} }
+  ];
+
+  updateSimulation(state, 3600);
+
+  assert.equal(state.powerGenerated, BUILDINGS.generator.powerGen);
+  assert.equal(state.powerUsed, 0);
+  assert.equal(state.powerEfficiency, 1);
+  assert.equal(state.placedBuildings[0].durability, 100);
+  assert.equal(state.placedBuildings[1].durability, 100);
+  assert.equal(state.placedBuildings[2].durability, 100);
+});
 
 test("idle machines do not accumulate maintenance wear", () => {
   const state = createInitialState();
