@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -627,7 +627,7 @@ export function setupManagementUi(state) {
     };
     const getNodeMarkup = (node, rootNode = false) => {
       const isUnlocked = Boolean(unlocked[node.id]);
-      const reqMet = !node.requires || Boolean(unlocked[node.requires]);
+      const reqMet = canUnlockResearch(state, node.id);
       const canAfford = reqMet && Object.entries(node.cost).every(
         ([k, q]) => (Number(stock[k]) || 0) + (Number(inv[k]) || 0) >= q
       );
