@@ -274,6 +274,27 @@ export function renderGame(ctx, state, vw, vh) {
     ctx.stroke();
   }
 
+  // Neobjavené ruiny sú viditeľné iba v odomknutých sektoroch.
+  for (const ruin of state.ruins || []) {
+    if (ruin.discovered || !isTileUnlocked(state, ruin.x, ruin.y)) continue;
+    const rx = (ruin.x + 0.5) * tile;
+    const ry = (ruin.y + 0.5) * tile;
+    ctx.save();
+    ctx.fillStyle = "rgba(251, 191, 36, 0.18)";
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = Math.max(1.5, tile * 0.045);
+    ctx.beginPath();
+    ctx.arc(rx, ry, tile * 0.31, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = `700 ${Math.max(10, Math.floor(tile * 0.34))}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("✧", rx, ry);
+    ctx.restore();
+  }
+
   // HUB — zobrazuje všetky nenulové položky v sklade
   drawWorldStructure(
     ctx,
