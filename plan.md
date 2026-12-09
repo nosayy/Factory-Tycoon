@@ -468,3 +468,12 @@ Základná hra je pripravená na vydanie, keď:
 
 - [x] Doplnené aj kremíkové výšiny: namiesto osamelého kryštálu sa na riedkych dekoratívnych dlaždiciach kreslí trojica kryštálových ihiel s odlišnou výškou, čím vzniká čitateľnejšia silueta vysokohorského kryštalického poľa.
 - Kryštálový vizuálny commit: f747584427617bba12bd1b201af1375dbe0f7d6d.
+
+
+### 31. Ľahké animácie kryštálových polí a vulkanických prieduchov (9. 12. 2026)
+- [x] Kryštálové kruhy v Kremíkových výšinách jemne pulzujú; fáza sa odvodzuje zo súradníc dlaždice, takže susedné ložiská nepulzujú synchronizovane.
+- [x] Termálne prieduchy vo Vulkanickej rokline dostali pomalú zmenu intenzity žiary, ktorá zvýrazňuje horúce strategické ložiská.
+- [x] Čas animácie sa načíta iba raz na vykresľovací rámec a zdieľa sa aj s animáciou inžiniera. Nepribudli žiadne particle objekty, intervaly ani samostatné slučky.
+- [ ] Animácie treba vizuálne skontrolovať na tablete pri rôznych veľkostiach viewportu; zatiaľ ide o implementáciu, nie potvrdený používateľský test.
+- [ ] Ostatné biómy potrebujú ďalšie charakteristické animácie a udalosti; päť biómov ešte nie je dokončených. Audio systém stále chýba.
+- Commity: 85971c096887ee1fc18927371a3c8751e87676b0 (kryštálový pulz), 3ff608811c9fa9b02fa81fe19250b384b69be28c (vulkanická žiara).
