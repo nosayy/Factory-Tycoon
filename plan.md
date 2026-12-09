@@ -107,6 +107,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Priebežné testy pokrývajú záznam typu zákazky, požiadavku kompozitnej zákazky v kampani, finálne poradie kapitol a jednorazovú odmenu.
 - [x] Finále teraz vyžaduje zapnutý reaktor s kladnou životnosťou a oboma vstupmi; vypnutý alebo zničený reaktor misiu neukončí.
 - [x] Audit výskumu: všetkých šesť efektov má aktívne použitie v simulácii, logistike alebo vykreslení (rýchlosť ťažby/tavenia/pásov, výkon, údržba a dosah radaru).
+- [x] Spresnenie kampane v HUD: počas obchodnej siete sa pri cieli štyroch zákaziek zobrazuje živý počet dokončených kontraktov (napr. 2/4), namiesto samotného všeobecného pokynu. Doplnený cielený test zobrazenia priebehu; finálne testovanie celej kampane zostáva odložené do dokončenia obsahu.
 - [ ] Overiť celú kampaň od novej hry po finále, vrátane ekonomiky a uloženia/načítania počas jednotlivých kapitol.
 
 **Najbližší konkrétny krok:** skontrolovať využitie všetkých výskumných efektov a pokročilých výrobných reťazcov v reálnej simulácii; potom doplniť zmysluplný cieľ pre prípadné osirelé mechaniky.
