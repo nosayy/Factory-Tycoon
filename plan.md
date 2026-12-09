@@ -87,15 +87,15 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [ ] Overiť, že výroba a predaj nesmú vytvárať jednoduchú nekonečnú ziskovú slučku, ale hráč má stále férový spôsob získavania kreditov.
 - [x] Zaviesť kontrolovaný cenový rozdiel medzi surovinami a spracovanými výstupmi: tavenie/rafinácia 20–45 %, montáž najviac 30 %; automatický test pokrýva všetky recepty.
 - [ ] Doplniť do kontroly receptov ešte čas, energetickú náročnosť, priepustnosť liniek a užitočnosť výstupu.
-- [ ] Overiť energetickú bilanciu pri reálnych kombináciách strojov; generátor nesmie vytvoriť neprimeraný nadbytok ani nútiť hráča stavať neúmerné množstvo generátorov.
-- [ ] Preveriť ceny opráv a opotrebovanie, aby údržba bola zaujímavá, nie otravná.
+- [x] Zrebalansovať základnú energetickú sieť: generátor 40 jednotiek; vrták 4, pec 8, lis 12 a rafinéria 16. Spotrebu majú iba stroje, ktoré práve spracúvajú vstupy alebo ťažia do voľného výstupného bufferu; nečinné stroje energiu neodoberajú.
+- [x] Zjemniť opotrebovanie na 0,0025 bodu životnosti za sekundu aktívnej prevádzky; generátor sa opotrebúva iba pri skutočnom odbere energie. Výskum údržby naďalej predlžuje životnosť 1,5× a oprava stojí 25 % pomernej ceny stroja podľa chýbajúcej životnosti.
 - [x] Uložiť stav dokončenia prvej kapitoly a odmeny; migrácia starších uložených hier zabraňuje opätovnému získaniu 500 CR po načítaní. Pokryté testami.
 - [ ] Po zmenách doplniť testy pre konkrétne nájdené ekonomické chyby a znovu skontrolovať existujúce save dáta.
 
 **Známe východiskové hodnoty — pred úpravou vždy načítať aktuálne dáta:**
 - Začiatok: 150 CR, batoh 12 miest; oprava pece potrebuje 4 železné rudy a 2 uhlia.
 - Základná automatizácia: 8 plátov, 8 medených drôtov, 4 uhlia; odmena +150 CR a +12 miest batoha.
-- Základné stavby po prvom cenovom rebalanse: generátor 120 CR, vrták 100 CR, pec 150 CR, lis 200 CR, pás 15 CR, sklad 90 CR, splitter/merger 45 CR.
+- Základné stavby: generátor 120 CR (40 energie), vrták 100 CR (4), pec 150 CR (8), lis 200 CR (12), rafinéria 320 CR (16), pás 15 CR, sklad 90 CR, splitter/merger 45 CR.
 - Štartovací modul má štyri materiálové fázy; odmeny spolu 2 450 CR pokrývajú 2 450 CR za odomknutie všetkých piatich sektorov (bez započítania ostatných výdavkov).
 - Sektory majú rozdielne ceny definované v `Data/planets.js`.
 - Predajné ceny sú v `Data/items.js`; suroviny sú nastavené tak, aby tavenie/rafinácia priniesli približne 20–45 % prirážku a montáž najviac 30 %. Opakovateľné zákazky počítajú odmenu z hodnoty materiálov; prémia je 20 %.
