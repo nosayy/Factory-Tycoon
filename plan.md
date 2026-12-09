@@ -477,3 +477,10 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Animácie treba vizuálne skontrolovať na tablete pri rôznych veľkostiach viewportu; zatiaľ ide o implementáciu, nie potvrdený používateľský test.
 - [ ] Ostatné biómy potrebujú ďalšie charakteristické animácie a udalosti; päť biómov ešte nie je dokončených. Audio systém stále chýba.
 - Commity: 85971c096887ee1fc18927371a3c8751e87676b0 (kryštálový pulz), 3ff608811c9fa9b02fa81fe19250b384b69be28c (vulkanická žiara).
+
+
+## 32. Viditeľnosť bonusov ťažby v rozhraní
+- Manažment výroby teraz počíta zobrazenú rýchlosť ťažby minerov s rovnakým biome multiplikátorom ako simulácia, vrátane kombinácie s bohatým ložiskom. Predtým panel podhodnocoval výkon minerov v špecifických biómoch.
+- Detail vybraného minera v inventárnom/kontextovom paneli zobrazuje samostatný riadok „Bonus biómu“ s percentom, iba ak má konkrétne ložisko platný bonus.
+- Výpočet používa spoločnú funkciu `getBiomeMiningMultiplier`, takže UI sa nerozchádza s pravidlami simulácie; bežné ložiská neukazujú zavádzajúci bonus.
+- Zmeny UI sú implementované, čaká sa na automatické CI/Pages overenie. Veľký test celej hry sa odkladá do dokončenia všetkých piatich biómov.
