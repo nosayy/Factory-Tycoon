@@ -196,7 +196,7 @@ export const CHAPTER_SEVEN = {
     {
       id: "activate_reactor",
       label: "Spusti jadrový reaktor s palivovou rezervou",
-      briefing: "Postav Jadrový reaktor, vlož doň Kryštálový kondenzátor a zásobu aspoň šiestich Uránových článkov. Šesť článkov predstavuje približne tri minúty prevádzky; potom treba palivo priebežne dopĺňať.",
+      briefing: "Postav Jadrový reaktor, pristúp k nemu a stlač AKCIA (E) / REAKTOR (E), aby sa otvorilo zásobovanie. Vlož Kryštálový kondenzátor a zásobu aspoň šiestich Uránových článkov; môžeš ich privádzať aj dopravníkom. Šesť článkov predstavuje približne tri minúty prevádzky, potom treba palivo priebežne dopĺňať.",
       complete: (s) => s.placedBuildings?.some((b) =>
         b.type === "nuclear_reactor" &&
         b.enabled !== false &&
