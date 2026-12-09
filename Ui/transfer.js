@@ -281,7 +281,9 @@ export function setupTransferModal(state) {
         copper_dunes: "Ťažiarne medi pracujú o 15 % rýchlejšie. Exponované pieskové koridory spomaľujú pohyb o 10 %.",
         silicon_highlands: "Ťažiarne kremíkovej rudy pracujú o 15 % rýchlejšie. Rezonančné platne zrýchľujú pohyb o 12 %.",
         carbon_basin: "Ropné ťažiarne pracujú o 20 % rýchlejšie. Mäkké rašeliniská spomaľujú pohyb o 18 %.",
-        volcanic_rift: "Ťažiarne titánu, kryštálov a uránu pracujú o 15 % rýchlejšie. Bez termálnej ochrany je pohyb v roklíne o 28 % pomalší."
+        volcanic_rift: state.research?.unlocked?.thermal_suit
+          ? "Ťažiarne titánu, kryštálov a uránu pracujú o 15 % rýchlejšie. Termálny oblek neutralizuje horúčavu rokliny a umožňuje bezpečný pohyb."
+          : "Ťažiarne titánu, kryštálov a uránu pracujú o 15 % rýchlejšie. Bez termálnej ochrany je pohyb v roklíne o 28 % pomalší; výskum Termálny oblek tento postih odstráni."
       };
       const biomeBriefing = biomeBriefings[ruin.biome] || "Preskúmaj terén a sleduj miestne ložiská.";
       sectionsHtml =
