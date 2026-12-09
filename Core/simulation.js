@@ -21,7 +21,7 @@ import {
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { ORDERS } from "../Data/orders.js";
-import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, getChapterOneObjective, getChapterThreeObjective, getChapterFourObjective, getChapterFiveObjective, getChapterSixObjective } from "../Data/quests.js";
+import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, getChapterOneObjective, getChapterThreeObjective, getChapterFourObjective, getChapterFiveObjective, getChapterSixObjective, getChapterSevenObjective } from "../Data/quests.js";
 
 export { getResearchMultiplier };
 
@@ -1519,6 +1519,20 @@ export function updateSimulation(state, dt) {
     }
   }
 
+  // Záverečná kapitola sa uzavrie až po skutočnom zásobení reaktora oboma vstupmi.
+  // Odmena a stav dokončenia planéty sa zapisujú iba raz do uloženej kampane.
+  const finalObjective = getChapterSevenObjective(state);
+  if (state.launchPad?.completed && !finalObjective && !state.campaign?.chapterSevenCompleted) {
+    state.campaign = state.campaign || {};
+    state.campaign.chapterSevenCompleted = true;
+    if (!state.campaign.chapterSevenRewardClaimed) {
+      state.credits = (Number(state.credits) || 0) + CHAPTER_SEVEN.completionReward;
+      state.campaign.chapterSevenRewardClaimed = true;
+    }
+    state.planetCompleted = true;
+    state.statusMessage = `${CHAPTER_SEVEN.completionText} +${CHAPTER_SEVEN.completionReward} CR`;
+  }
+
   // Zameranie zo správy drží kameru, kým sa hráč nepohne.
   if (len > 0.1) state.cameraFocus = null;
   const target = state.cameraFocus || p;
@@ -1608,6 +1622,21 @@ export function getTutorialPrompt(state) {
     return {
       step: CHAPTER_SIX.title,
       text: `${CHAPTER_SIX.radioIntro} ${chapterSixObjective.briefing}`
+    };
+  }
+
+  const chapterSevenObjective = getChapterSevenObjective(state);
+  if (chapterSevenObjective) {
+    return {
+      step: CHAPTER_SEVEN.title,
+      text: `${CHAPTER_SEVEN.radioIntro} ${chapterSevenObjective.briefing}`
+    };
+  }
+
+  if (state.campaign?.chapterSevenCompleted) {
+    return {
+      step: "AETHEL-4 — MISIA DOKONČENÁ",
+      text: CHAPTER_SEVEN.completionText
     };
   }
 
