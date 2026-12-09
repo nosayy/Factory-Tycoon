@@ -104,6 +104,7 @@ export function canUnlockResearch(state, nodeId) {
   if (!node || state?.research?.unlocked?.[nodeId]) return false;
   if (node.requires && !state?.research?.unlocked?.[node.requires]) return false;
   if (node.requiresLaunchPad && !state?.launchPad?.completed) return false;
+  if ((Number(state?.research?.archaeologyData) || 0) < (Number(node.requiresArchaeologyData) || 0)) return false;
   return true;
 }
 
@@ -1237,6 +1238,13 @@ function triggerPlayerAction(state, dt = 0.016) {
 
 const PLAYER_COLLISION_RADIUS = 0.22;
 
+export function getPlayerTerrainSpeedMultiplier(state, x, y) {
+  const zone = (state?.zones || []).find((item) =>
+    item.unlocked && x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
+  );
+  if (zone?.biome === "volcanic_rift" && !state?.research?.unlocked?.thermal_suit) return 0.72;
+  return 1;
+}
 export function isPlayerPositionBlocked(state, x, y) {
   for (const building of state?.placedBuildings || []) {
     const left = Number(building.x) || 0;
@@ -1293,8 +1301,9 @@ export function updateSimulation(state, dt) {
   }
 
   const mapSize = state?.mapSize || MAP_SIZE;
-  const nextX = Math.max(1, Math.min(mapSize - 1, p.x + mx * p.speed * dt));
-  const nextY = Math.max(1, Math.min(mapSize - 1, p.y + my * p.speed * dt));
+  const effectiveSpeed = p.speed * getPlayerTerrainSpeedMultiplier(state, p.x, p.y);
+  const nextX = Math.max(1, Math.min(mapSize - 1, p.x + mx * effectiveSpeed * dt));
+  const nextY = Math.max(1, Math.min(mapSize - 1, p.y + my * effectiveSpeed * dt));
   if (isPlayerPathAllowed(state, p.x, p.y, nextX, p.y)) {
     p.x = nextX;
   }
