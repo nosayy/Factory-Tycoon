@@ -391,3 +391,67 @@ test("splitter feeds two smelters through a merger into an assembler and storage
   assert.equal(accountedFor, 90, "all mined ore must remain accounted for across both branches and the merger");
   assert.equal(state.powerEfficiency, 1);
 });
+
+
+test("branched production line survives a 30-minute soak with repeated storage backpressure", async () => {
+  const { updateSimulation } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.deposits = [{ x: 0, y: 1, item: "copper_ore", richness: 1 }];
+  state.placedBuildings = [
+    { id: "generator-a", type: "generator", x: 12, y: 12, enabled: true },
+    { id: "generator-b", type: "generator", x: 13, y: 12, enabled: true },
+    { id: "miner", type: "miner", x: 0, y: 1, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    { id: "splitter", type: "splitter", x: 1, y: 1, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, splitToggle: 0 },
+    { id: "feed-a", type: "belt", x: 2, y: 1, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "smelter-a", type: "smelter", x: 3, y: 1, dir: { dx: 0, dy: 1 }, enabled: true, inputs: {}, outputs: {} },
+    { id: "feed-b", type: "belt", x: 1, y: 2, dir: { dx: 0, dy: 1 }, items: [] },
+    { id: "smelter-b", type: "smelter", x: 1, y: 3, dir: { dx: 1, dy: 0 }, enabled: true, inputs: {}, outputs: {} },
+    { id: "output-a", type: "belt", x: 3, y: 2, dir: { dx: 0, dy: 1 }, items: [] },
+    { id: "output-b", type: "belt", x: 2, y: 3, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "merger", type: "merger", x: 3, y: 3, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, mergeCursor: 0 },
+    { id: "assembler", type: "assembler", x: 4, y: 3, dir: { dx: 1, dy: 0 }, enabled: true, recipeId: "wire_coil", inputs: {}, outputs: {} },
+    { id: "final-belt-a", type: "belt", x: 5, y: 3, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "final-belt-b", type: "belt", x: 6, y: 3, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "storage", type: "storage", x: 7, y: 3, dir: { dx: 1, dy: 0 }, storage: {} }
+  ];
+
+  let consumedByDownstream = 0;
+  for (let tick = 0; tick < 18000; tick++) {
+    updateSimulation(state, 0.1);
+    // Simulate a downstream factory consuming finished goods every five minutes.
+    // Between drains, the 100-item storage buffer fills and applies real backpressure.
+    if ((tick + 1) % 3000 === 0) {
+      const storage = state.placedBuildings.find((b) => b.id === "storage");
+      const available = storage.storage.wire_coil || 0;
+      const consumed = Math.min(25, available);
+      storage.storage.wire_coil = available - consumed;
+      consumedByDownstream += consumed;
+    }
+  }
+
+  const get = (id) => state.placedBuildings.find((b) => b.id === id);
+  const miner = get("miner");
+  const splitter = get("splitter");
+  const smelters = [get("smelter-a"), get("smelter-b")];
+  const merger = get("merger");
+  const assembler = get("assembler");
+  const storage = get("storage");
+  const belts = state.placedBuildings.filter((b) => b.type === "belt");
+  const beltItems = belts.reduce((sum, belt) => sum + (belt.items || []).length, 0);
+  const accountedFor =
+    (miner.bufferOut || 0) +
+    (splitter.bufferItem ? 1 : 0) +
+    beltItems +
+    smelters.reduce((sum, smelter) =>
+      sum + (smelter.inputs.copper_ore || 0) + (smelter.outputs.copper_ingot || 0), 0) +
+    (merger.bufferItem ? 1 : 0) +
+    (assembler.inputs.copper_ingot || 0) +
+    (assembler.outputs.wire_coil || 0) +
+    (storage.storage.wire_coil || 0) +
+    consumedByDownstream;
+
+  assert.ok(consumedByDownstream > 0, "the downstream consumer must receive finished goods");
+  assert.ok(storage.storage.wire_coil <= 100, "storage must respect its buffer capacity");
+  assert.equal(accountedFor, 900, "all 900 mined items must remain accounted for after 30 minutes and repeated output drains");
+  assert.equal(state.powerEfficiency, 1);
+});
