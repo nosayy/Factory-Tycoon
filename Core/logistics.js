@@ -350,9 +350,12 @@ function pushLogisticsBuildings(state) {
       }
     } else if (b.type === "storage") {
       b.storage = b.storage || {};
-      const outKey = Object.keys(b.storage).find((k) => (b.storage[k] || 0) > 0);
-      if (outKey && deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
-        b.storage[outKey] -= 1;
+      for (const outKey of Object.keys(b.storage)) {
+        if ((b.storage[outKey] || 0) > 0 &&
+            deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
+          b.storage[outKey] -= 1;
+          break;
+        }
       }
     }
   }
