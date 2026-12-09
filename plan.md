@@ -1,5 +1,38 @@
 # 🏭 Factory Tycoon – Master Plán Vývoja & Herný Dizajn (AETHEL-4)
 
+## 🚦 Aktuálne priority a pracovný backlog (živý stav)
+
+> Tento prehľad má prednosť pri výbere ďalšej práce. Priority sa prehodnocujú po každom audite a väčšej oprave. Automatické CI testy nie sú náhradou fyzického hrania.
+
+### P0 – Kritické (strata dát, bezpečnosť, blokujúce chyby)
+- [x] **Základná ochrana uložených pozícií:** A/B sloty, checksum, overenie zápisu a obnova z platného slotu – implementované; regresné testy v `tests/state.test.js`.
+- [x] **Základná co-op bezpečnosť:** hostiteľská autorita inventára a akcií, autentifikácia relay, ochrana proti replay a validácia celej trasy pohybu – automatické testy úspešné.
+- [ ] **Regresný dohľad:** pri každej ďalšej zmene spustiť CI; pri chybe save/security okamžite zastaviť menej dôležitú prácu.
+- **Aktuálny stav:** momentálne nie je potvrdený žiadny otvorený P0. To neznamená, že systémy sú fyzicky otestované na zariadeniach.
+
+### P1 – Vysoká priorita (správnosť herného jadra a vydávacie blokery)
+- [ ] **Zosúladiť výrobné pomery a energiu** – `Data/buildings.js`, `Data/items.js`. Aktuálny kód: vrták 1,5 s (40 ks/min; podľa ložiska môže byť viac), pec 1,6/1,8/2,2 s podľa rudy, generátor 45 výkonu; plán cieľovo uvádza 30 ks/min pre vrták/pec a iné MW. Najprv pripraviť konzistentnú tabuľku receptov, taktov a výkonov, potom meniť dáta a regresné testy.
+- [ ] **Logistika end-to-end pri plnom zaťažení** – automatické testy pokrývajú smerovanie, dvojfázový update, splitter/merger a vybrané buffery; zostáva širšie testovanie dlhých liniek, zákrut, plných výstupov a skladov.
+- [ ] **Rozšíriť co-op okrajové testy** – testovať všetky typy akcií, súbežné požiadavky, odpojenie a obnovu; reálny test dvoch zariadení je odložený do veľkého update.
+- [ ] **Skutočný produkčný build** – `npm run build` je stále iba placeholder vypisujúci „Static site ready“; pred vydaním musí vzniknúť overiteľný build a kontrola jeho výstupu.
+- [ ] **Nasadenie co-op relay** – relay vyžaduje samostatný Node hosting; samotný statický hosting `server.js` nespustí.
+
+### P2 – Stredná priorita (obsah, použiteľnosť, kvalita)
+- [ ] Dokončiť automatické scenáre transferu, objednávok, úvodu hry a všetkých štyroch fáz modulu.
+- [ ] Optimalizovať hlavný render/HUD cyklus až po zachovaní správnosti simulácie.
+- [ ] Rozšíriť obsah mapy, výskum, progres kapitol a ekonomické systémy podľa návrhu.
+
+### P3 – Neskoršia priorita (produkčná prezentácia)
+- [ ] Animácie a vizuálne spracovanie všetkých objektov, zvuky, efekty, finálne UI a príprava publikovania.
+- [ ] Finálne mobilné/tabletové fyzické hranie a co-op test dvoch zariadení vykonať až po veľkom update; dovtedy sa spoliehať na automatické testy a jasne označovať ich rozsah.
+
+### Posledné overenie
+- **GitHub Actions:** [run 48287710628](https://github.com/nosayy/Factory-Tycoon/actions/runs/48287710628) – úspešný beh po commite `724e83ddc50427bfe2448de334dc8261bdf790d4`; 40 testov simulácie/hry, 2 relay testy a syntax check podľa posledného zaznamenaného CI.
+- **Build:** neoverený/neexistujúci produkčný build; placeholder je potvrdený v `package.json`.
+- **Fyzický playtest:** nevykonaný, zámerne odložený podľa dohody.
+
+---
+
 > **🤖 INŠTRUKCIE PRE AI ASISTENTA (Pracovný protokol):**
 > 1. **Kontext repozitára:** Tento dokument je hlavný plán vývoja hry *Factory Tycoon*. Vždy ho čítaj spolu s priloženým ZIP archívom kódu a technickým dokumentom `Factory_Tycoon_detailny_plan_zmien_a_logiky.pdf` (uloženým v root priečinku repozitára).
 > 2. **Architektúra kódu:** Hra je postavená v čistom JavaScripte (ES moduly) pre mobilné zariadenia (Android / Capacitor) s podporou PC/Tabletu. Kľúčové priečinky: `Core/` (simulácia, logistika), `Data/` (konštanty, recepty, budovy), `Render/` (2.5D canvas s Y-sortom a animačným enginom), `Ui/` (manažment, mobilné ovládanie, transfer), `Net/` (PeerJS co-op).
