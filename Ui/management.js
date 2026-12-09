@@ -140,6 +140,15 @@ function getMachineStatusInfo(state, b) {
     return { label: workLabel, color: durability < 50 ? "#f59e0b" : "#4ade80", ratePerMin: +((60 / rec.time) * rec.outputQty * eff * condition).toFixed(1), recipeLabel };
   }
 
+  if (b?.type === "nuclear_reactor") {
+    const hasCapacitor = (Number(b.inputs?.crystal_capacitor) || 0) > 0;
+    const hasFuel = (Number(b.inputs?.uranium_cell) || 0) > 0;
+    if (!hasCapacitor || !hasFuel) {
+      return { label: "ČAKÁ NA PALIVO", color: "#facc15", ratePerMin: 0, recipeLabel: "Vyžaduje kondenzátor a uránový článok" };
+    }
+    return { label: workLabel, color: durability < 50 ? "#f59e0b" : "#4ade80", ratePerMin: +((BUILDINGS.nuclear_reactor.powerGen || 0) * condition).toFixed(1), recipeLabel: "Jadrová výroba energie" };
+  }
+
   if (b?.type === "generator") {
     return { label: workLabel, color: durability < 50 ? "#f59e0b" : "#4ade80", ratePerMin: +((BUILDINGS.generator.powerGen || 0) * condition).toFixed(1), recipeLabel: "Výroba energie" };
   }
@@ -303,7 +312,7 @@ export function setupManagementUi(state) {
 
   function renderProductionTab() {
     const prodBuildings = (Array.isArray(state?.placedBuildings) ? state.placedBuildings : []).filter(
-      (b) => ["miner", "generator", "smelter", "refinery", "assembler"].includes(b?.type)
+      (b) => ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(b?.type)
     );
 
     if (prodBuildings.length === 0) {
@@ -316,7 +325,7 @@ export function setupManagementUi(state) {
 
     const totalRate = prodBuildings.reduce((acc, b) => {
       const info = getMachineStatusInfo(state, b);
-      return acc + (b.type === "generator" ? 0 : (Number(info.ratePerMin) || 0));
+      return acc + (["generator", "nuclear_reactor"].includes(b.type) ? 0 : (Number(info.ratePerMin) || 0));
     }, 0);
 
     const rowsHtml = prodBuildings
