@@ -173,7 +173,8 @@ export function createInitialState() {
       x: 13,
       y: 12,
       w: 2,
-      h: 2
+      h: 2,
+      mission: { status: "idle", remaining: 0, completedRuns: 0 }
     },
 
     launchPad: {
@@ -258,7 +259,11 @@ function normalizeState(raw) {
       }
     },
     furnaceSite: { ...base.furnaceSite, ...(raw.furnaceSite || {}) },
-    expeditionPad: { ...base.expeditionPad, ...(raw.expeditionPad || {}) },
+    expeditionPad: {
+      ...base.expeditionPad,
+      ...(raw.expeditionPad || {}),
+      mission: { ...base.expeditionPad.mission, ...(raw.expeditionPad?.mission || {}) }
+    },
     launchPad: { ...base.launchPad, ...(raw.launchPad || {}) },
     orders: {
       ...base.orders,
