@@ -125,7 +125,9 @@ Rozsah základnej verzie:
 - [x] Overené nasadenie obchodnej kampane: GitHub Pages run `48375985685` úspešne publikoval commit `40a29c5532fcafeb5b536869334b226bb76b68fb`.
 - [x] Pri rozšírení ekonomického auditu sa našla vynechaná odmena kapitoly 1: `CHAPTER_ONE.completionReward = 500 CR`, vyplácaná jednorazovo po dokončení prvej obchodnej zákazky. Predchádzajúci súhrn uvádzal iba kapitoly 2–5 (650 CR) a preto nepredstavoval všetky odmeny kampane.
 - [x] Celkové jednorazové odmeny kapitol 1–6 sú 500 + 200 + 100 + 150 + 200 + 250 = **1 400 CR**. Samotné kapitoly 2–5 naďalej dávajú 650 CR; ich výpočet 650 − 580 = 70 CR pred rafinériou zostáva aritmeticky správny, ale nie je úplným obrazom cashflow, pretože nezahŕňa obchodné príjmy ani odmenu prvej kapitoly.
-- [ ] Ďalší ekonomický krok: zostaviť časovú os hotovosti podľa skutočného poradia odmien a nákupov (vrátane toho, že 500 CR príde až po prvej zákazke), a potom overiť financovanie rafinérie, vzácnych vrtákov a reaktora bez núteného opakovania jednej ľahkej zákazky. Zatiaľ nemeníme ceny ani odmeny.
+- [x] Hrubý súhrnný rozpočet: kapitoly 1–6 spolu vyplatia 1 400 CR. Štyri najlacnejšie odlišné zákazky, ktoré zahŕňajú aj povinnú kompozitnú zákazku (iron_start 216 + plates 528 + wires 624 + composites 792), prinesú 2 160 CR. Spolu tieto míľniky a zákazky predstavujú 3 560 CR.
+- [x] Známe povinné kapitálové nákupy (Rozdeľovač 45 + Sklad 90 + Zlučovač 45 + štyri vzácne vrtáky 400 + Rafinéria 320 + Jadrový reaktor 900) stoja 1 800 CR. V agregovanom súčte zostáva 1 760 CR na ďalšie generátory, pásy a opravy. Odomknutie sektorov 2 450 CR je samostatne pokryté odmenami fáz štartovacieho modulu 2 450 CR.
+- [ ] Tento agregovaný súčet ešte nie je dôkazom plynulého cashflow: odmena prvej kapitoly 500 CR príde až po prvej zákazke, kompozitná odmena až po jej výrobe a dodaní a míľnikové odmeny sa udeľujú až po dokončení kapitol. Pred cenovými zásahmi treba overiť poradie dostupnosti peňazí a nevyhnutné vedľajšie nákupy v súvislom priechode. Zatiaľ nemeníme ceny ani odmeny.
 
 ## 5. Rebalans — rozhodovacie pravidlá
 
