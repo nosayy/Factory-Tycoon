@@ -539,5 +539,13 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Okno každej ruiny teraz obsahuje krátky terénny sprievodca pre jej konkrétny bióm.
 - [x] Sprievodca vysvetľuje relevantný bonus ťažby a pohybový efekt: železná hrdza (+10 % železo, +8 % servisné pásy), medené duny (+15 % meď, -10 % pieskové koridory), kremíkové výšiny (+15 % kremík, +12 % platne), uhoľná panva (+20 % ropa, -18 % rašeliniská) a vulkanická roklina (+15 % titán/kryštál/urán, -28 % pohyb bez termálnej ochrany).
 - [x] Text je priamo v existujúcom okne ruiny, takže nemení ekonomiku, uložené dáta ani pravidlá jednorazového prieskumu.
-- [ ] Zmena UI je commitnutá v 0c60fa285ad1c65ee05ace8f5db457e6668f76cc; čaká na automatické CI a Pages.
+- [x] Okno ruín je commitnuté v 0c60fa285ad1c65ee05ace8f5db457e6668f76cc; CI aj Pages pre následný commit c578883ecbcac65654d9e34cb6ae0be05cc09b33 skončili úspešne.
 - [ ] Veľký test celej hry sa zámerne odkladá do dokončenia všetkých piatich biómov.
+
+
+## 39. Presné vysvetlenie bonusov ťažiarne v biómoch
+- [x] Spresnil som terénneho sprievodcu v ruinách: biome bonus nie je vyššia dávka suroviny za jeden cyklus, ale vyššia rýchlosť automatickej ťažiarne. Text teraz uvádza presné hodnoty +10 % / +15 % / +20 % podľa biómu.
+- [x] V detaile každého ťažiarenského stroja sa teraz zobrazuje samostatný riadok s lokálnym biome bonusom, ak je na príslušnom ložisku aktívny.
+- [x] Výpočet používa tú istú funkciu getBiomeMiningMultiplier ako simulácia a existujúci výpočet produkčnej rýchlosti; nevzniká druhý paralelný vzorec.
+- [ ] Zmeny UI sú commitnuté v 162477b9ddc909d675246b2860ca213cde317d35 (sprievodca) a cb00aaef523426ee64101051a87411166d592ad0 (detail ťažiarne); automatické kontroly a nasadenie najnovšieho commitu sa ešte spracúvajú.
+- [ ] Veľký test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
