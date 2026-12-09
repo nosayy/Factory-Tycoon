@@ -662,6 +662,11 @@ export function triggerPlayerAction(state, dt = 0.016) {
   syncLegacyCarry(p);
   const totalCarried = getTotalCarried(p);
 
+  const isCoopClient = window.coopManager?.role === "client";
+  if (isCoopClient && window.coopManager.isPending("action")) {
+    return;
+  }
+
   const nearDeposit = state.deposits.find(
     (d) => isTileUnlocked(state, d.x, d.y) && Math.hypot(p.x - (d.x + 0.5), p.y - (d.y + 0.5)) < 1.35
   );
@@ -676,17 +681,18 @@ export function triggerPlayerAction(state, dt = 0.016) {
     p.mineProgress = (p.mineProgress || 0) + (dt / baseMineSec) * exoBonus;
     if (p.mineProgress >= 1) {
       p.mineProgress = 0;
-      const added = addToInventory(p, nearDeposit.item, 1);
-      if (added > 0) {
-        p.activeItem = nearDeposit.item;
-        state.statusMessage = `Vyťažené: +1× ${ITEMS[nearDeposit.item]?.name} (Batoh: ${getTotalCarried(p)}/${p.carryMax})`;
+      if (isCoopClient) {
+        const reqId = window.coopManager.sendClientAction({ kind: "mine", depositId: nearDeposit.id }, "action");
+        if (reqId == null) p.mineProgress = 0.95;
+        else state.statusMessage = "Ťažba potvrdená u hosta...";
+      } else {
+        const added = addToInventory(p, nearDeposit.item, 1);
+        if (added > 0) {
+          p.activeItem = nearDeposit.item;
+          state.statusMessage = `Vyťažené: +1× ${ITEMS[nearDeposit.item]?.name} (Batoh: ${getTotalCarried(p)}/${p.carryMax})`;
+        }
       }
     }
-    return;
-  }
-
-  const isCoopClient = window.coopManager?.role === "client";
-  if (isCoopClient && window.coopManager.isPending("action")) {
     return;
   }
 
