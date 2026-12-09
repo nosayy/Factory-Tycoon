@@ -220,3 +220,22 @@ test("exploration outposts must mine at least one unit from each rare deposit", 
   }
   assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
 });
+
+test("final chapter HUD shows live reactor fuel and capacitor requirements", () => {
+  const state = createLateCampaignState();
+  state.placedBuildings.push({
+    id: "progress-reactor", type: "nuclear_reactor", x: 5, y: 5,
+    enabled: true, durability: 100,
+    inputs: { crystal_capacitor: 0, uranium_cell: 5 }, outputs: {}
+  });
+  let prompt = getTutorialPrompt(state);
+  assert.match(prompt.text, /uránové články 5\/6/);
+  assert.match(prompt.text, /kondenzátor chýba/);
+
+  const reactor = state.placedBuildings.at(-1);
+  reactor.inputs.uranium_cell = 6;
+  reactor.inputs.crystal_capacitor = 1;
+  prompt = getTutorialPrompt(state);
+  assert.match(prompt.text, /uránové články 6\/6/);
+  assert.match(prompt.text, /kondenzátor vložený/);
+});
