@@ -525,3 +525,9 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Nový regresný test ukladania ruín je commitnutý v 273bd2f839eeddeb91f345fe14cd06982e1082d9; jeho CI aj Pages sú pri poslednej kontrole vo fronte.
 - [x] Aktualizácia tohto plánu je commitnutá v 87910aa43ddc6a96cf38838f14e69bbf6482b18a; Pages beh je vo fronte.
 - [ ] Obsah AETHEL-4 stále potrebuje ďalšie biome-specific udalosti a herné interakcie; samotné definície piatich biómov, ich pasívne bonusy a dekorácie ešte neznamenajú dokončený obsah.
+
+## 37. Oprava štartu hry – export akcie hráča
+- [x] Opravil som chybu pri načítaní ES modulu: Ui/controls.js importuje triggerPlayerAction, ale Core/simulation.js ho mal deklarovaný iba ako lokálnu funkciu.
+- [x] Funkcia triggerPlayerAction je teraz exportovaná; jej logika sa nemenila.
+- [x] Oprava je commitnutá v 589507aa1eeb10e53a8a58b5530e1e0f25a28732.
+- [ ] Čaká sa na CI a GitHub Pages deployment; po nasadení treba obnoviť hru v Chrome a overiť načítanie ovládania.
