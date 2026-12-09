@@ -104,6 +104,14 @@ app.get('/api/coop/stream', (req, res) => {
   }
 
   entry.lastActive = Date.now();
+  if (!entry.clients.has(peerId) && entry.clients.size >= 1) {
+    writeSse(res, 'relay_error', {
+      error: 'room_full',
+      message: 'Miestnosť je plná (max. 2 hráči)'
+    });
+    res.end();
+    return;
+  }
   const prevClient = entry.clients.get(peerId);
   if (prevClient && prevClient !== res && !prevClient.writableEnded) {
     try {
