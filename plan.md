@@ -320,9 +320,18 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Pridaných päť ruín, po jednej v každom bióme: Archív prvej kolónie, Medený komunikačný uzol, Kryštálové laboratórium, Opustená čerpacia stanica a Vulkanický dátový trezor. Každá má vlastný príbehový záznam a jednorazovú kreditovú odmenu (spolu 500 CR), rozdelenú podľa náročnosti a hodnoty biómu, aby ruiny nenarušili ekonomiku kampane.
 - [x] Ruiny sa zobrazujú na mape až po odomknutí príslušného sektora; neobjavené miesto má vlastný kontrastný marker.
 - [x] Hráč musí prísť do blízkosti ruiny a použiť AKCIA. Objav sa zaznamená, zobrazí krátky príbehový záznam a pripíše jednorazovú odmenu.
+- [x] Každá ruina teraz obsahuje aj tematický jednorazový materiálový nález (železné pláty, medené drôty, kremíkové bloky, palivo alebo energetické jadro). Nález sa bezpečne pripíše do HUB skladu, takže sa nestratí ani pri plnom batohu; materiál sa ukladá spolu s objavením a opakovaná interakcia odmenu neudelí.
+- [x] Kontextová akcia pri ruine zobrazuje „PRESKÚMAŤ (E)“. Po objavení zostáva lokalita na mape ako obnovené miesto s odlišným tyrkysovým vizuálom namiesto toho, aby marker zmizol.
 - [x] Objavené ruiny sa ukladajú do save dát; staršie uložené hry dostanú nové lokality ako neobjavené.
 - [x] Co-op klient nevykonáva odmenu lokálne; objavovanie zatiaľ vykonáva hostiteľ a stav sa následne synchronizuje. Plnohodnotná hostiteľská validácia samostatnej akcie objavenia zostáva otvorená.
 - [x] Pridané cielené testy: jednorazová odmena, odmietnutie vzdialeného objavenia a zamknutého sektora.
-- [ ] Ďalšia fáza ruín: vizuálne unikátne modely/animácie, zvuk objavu, interaktívne voľby a odmeny s väzbou na výskum/výrobu; aktuálne ide o prvú hrateľnú vrstvu.
+- [ ] Ďalšia fáza ruín: vizuálne unikátne modely/animácie, zvuk objavu a interaktívne voľby s vetvenými následkami; aktuálna implementácia už dáva jednorazové kredity aj materiálové nálezy, ale ešte nemá vetvenie rozhodnutí ani výskumné odomykanie.
 - [ ] Doplniť ruiny do kampane a tutoriálu tak, aby prvý objav bol prirodzenou súčasťou prieskumu.
 
+## 18. Rozšírenie odmien a vizuálnej spätnej väzby ruín (9. 12. 2026)
+
+- [x] Každá z piatich lokalít má vlastný materiálový cache nález, ktorý dopĺňa kreditovú odmenu a tematicky podporuje výrobu v danom bióme.
+- [x] Nálezy sa ukladajú priamo do HUB skladu; plný inventár hráča neblokuje ani nestráca odmenu.
+- [x] Kontextová akcia označuje blízku ruinu ako PRESKÚMAŤ a objavené lokality zostávajú vizuálne zachované na mape.
+- [x] Cielený test overuje jednorazovosť materiálového nálezu spolu s kreditovou odmenou.
+- [ ] Nasleduje vetvené rozhodovanie pri ruinách, expedície a hostiteľská validácia objavov v co-ope.
