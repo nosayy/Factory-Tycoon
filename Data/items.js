@@ -339,6 +339,6 @@ export const LAUNCH_PHASES = [
     phase: 4,
     title: "Fáza 4: Príprava štartu",
     requirements: { iron_plate: 16, wire_coil: 14, power_coil: 10 },
-    rewardCredits: 1000
+    rewardCredits: 1200
   }
 ];
