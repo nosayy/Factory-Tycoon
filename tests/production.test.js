@@ -224,3 +224,37 @@ test("standard miner produces one item per two seconds at full power", () => {
   assert.equal(miner.bufferOut, 1);
   assert.equal(miner.timer, 0);
 });
+
+
+test("machine durability decays during operation and maintenance research slows wear", () => {
+  const standard = createInitialState();
+  standard.placedBuildings = [{ id: "generator-a", type: "generator", x: 2, y: 2, enabled: true }];
+  updateSimulation(standard, 10000);
+  assert.equal(standard.placedBuildings[0].durability, 92);
+
+  const maintained = createInitialState();
+  maintained.research.unlocked.maintenance_tech = true;
+  maintained.placedBuildings = [{ id: "generator-b", type: "generator", x: 2, y: 2, enabled: true }];
+  updateSimulation(maintained, 10000);
+  assert.ok(Math.abs(maintained.placedBuildings[0].durability - (100 - 8 / 1.5)) < 1e-9);
+});
+
+test("legacy machines receive full durability and can be repaired for credits", async () => {
+  const state = createInitialState();
+  state.credits = 1000;
+  state.placedBuildings = [{ id: "old-miner", type: "miner", x: 2, y: 2, enabled: true }];
+  updateSimulation(state, 1);
+  assert.ok(state.placedBuildings[0].durability < 100);
+  const { repairBuilding } = await import("../Core/simulation.js");
+  const result = repairBuilding(state, "old-miner");
+  assert.equal(result.ok, true);
+  assert.equal(state.placedBuildings[0].durability, 100);
+  assert.equal(state.credits, 1000 - result.cost);
+});
+
+test("broken production machines stop generating power", () => {
+  const state = createInitialState();
+  state.placedBuildings = [{ id: "dead-generator", type: "generator", x: 2, y: 2, enabled: true, durability: 0 }];
+  updateSimulation(state, 1);
+  assert.equal(state.powerGenerated, 0);
+});
