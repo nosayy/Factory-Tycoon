@@ -1088,3 +1088,43 @@ body[data-layout="phone-landscape"] .build-btn{min-height:30px;padding:3px 6px;f
  .coop-row button,.menu-actions button,#coop-join-input{min-height:34px;padding:5px 8px;font-size:9px}
  #coop-status-line,#coop-my-id{font-size:9px;padding:3px 6px}
 }
+
+
+/* CONTROL CLEARANCE: joystick and action edge align with the build bar's top */
+body[data-layout="phone-portrait"] {
+  --build-bar-clearance: 52px;
+}
+body[data-layout="phone-landscape"] {
+  --build-bar-clearance: 42px;
+}
+body[data-layout="tablet-portrait"],
+body[data-layout="tablet-landscape"],
+body[data-layout="desktop"] {
+  --build-bar-clearance: 62px;
+}
+body[data-layout="phone-portrait"] #joystick-zone,
+body[data-layout="phone-portrait"] #btn-action,
+body[data-layout="phone-landscape"] #joystick-zone,
+body[data-layout="phone-landscape"] #btn-action,
+body[data-layout="tablet-portrait"] #joystick-zone,
+body[data-layout="tablet-portrait"] #btn-action,
+body[data-layout="tablet-landscape"] #joystick-zone,
+body[data-layout="tablet-landscape"] #btn-action,
+body[data-layout="desktop"] #joystick-zone,
+body[data-layout="desktop"] #btn-action {
+  bottom: calc(var(--build-bar-clearance) + var(--safe-bottom));
+}
+
+/* The research canvas is a true two-axis touch surface, not a clipped horizontal strip. */
+.research-tree-viewport {
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.research-tree-stage {
+  min-width: max-content;
+  min-height: max-content;
+  transform-origin: 0 0;
+}
