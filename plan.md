@@ -429,3 +429,6 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Overiť čitateľnosť týchto detailov na tablete; finálne animácie a zvukové vrstvy biómov ešte nie sú hotové.
 - [ ] Päť biómov preto ešte nie je možné vyhlásiť za dokončené. Veľký test zostáva odložený do ich kompletného dokončenia.
 - Renderer commit: `7d76d630fc75e93d3ae7100438df45cfcc88cd94`.
+
+- [x] Optimalizácia tabletu: dosah strategických ložísk sa predpočíta raz na vykresľovací rámec do množín dlaždíc; vykreslenie už pri každej dlaždici opakovane neprehľadáva celý zoznam ložísk. Rovnaký index používajú nové tri vizuály aj existujúce ropné a vulkanické efekty.
+- Optimalizačný commit: `67834d116b0bd2f101bd6af3f13c448da4b759be`.
