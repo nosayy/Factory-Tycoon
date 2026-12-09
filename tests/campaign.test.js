@@ -53,6 +53,29 @@ test("final chapter stays locked until every exploration outpost is built", () =
   assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
 });
 
+test("finale requires an enabled reactor with remaining durability", () => {
+  const state = createLateCampaignState();
+  const reactor = {
+    id: "final-reactor",
+    type: "nuclear_reactor",
+    x: 5,
+    y: 5,
+    enabled: false,
+    durability: 100,
+    inputs: { crystal_capacitor: 1, uranium_cell: 1 },
+    outputs: {}
+  };
+  state.placedBuildings.push(reactor);
+  assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
+
+  reactor.enabled = true;
+  reactor.durability = 0;
+  assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
+
+  reactor.durability = 1;
+  assert.equal(getChapterSevenObjective(state), null);
+});
+
 test("reactor activation completes AETHEL-4 once and grants the finale reward", () => {
   const state = createLateCampaignState();
   state.placedBuildings.push({
