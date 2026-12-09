@@ -133,6 +133,12 @@ export const CHAPTER_FIVE = {
       label: "Dokonči štyri obchodné zákazky",
       briefing: "Vybuduj dôveryhodnú obchodnú sieť. Dokonči spolu aspoň štyri zákazky v HUB-e.",
       complete: (s) => (Number(s.orders?.completed) || 0) >= 4
+    },
+    {
+      id: "composite_contract",
+      label: "Splň zákazku na kompozitné panely",
+      briefing: "Preukáž zvládnutie pokročilej výroby: vyrob polymér a titánové rámy, zostav kompozitné panely a splň obchodnú zákazku Kompozitné panely.",
+      complete: (s) => (Array.isArray(s.orders?.completedIds) && s.orders.completedIds.includes("composites"))
     }
   ]
 };
