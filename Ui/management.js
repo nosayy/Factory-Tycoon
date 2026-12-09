@@ -620,33 +620,32 @@ export function setupManagementUi(state) {
     const nodes = Object.values(RESEARCH_NODES);
     const root = nodes.find((node) => !node.requires);
     const branches = nodes.filter((node) => node.requires);
+    const icons = {
+      basic_automation: "◉", advanced_mining: "⛏", alloy_smelting: "⚒",
+      express_belts: "⇢", grid_optimization: "ϟ", maintenance_tech: "⌬",
+      exploration_radar: "⌖"
+    };
     const getNodeMarkup = (node, rootNode = false) => {
       const isUnlocked = Boolean(unlocked[node.id]);
       const reqMet = !node.requires || Boolean(unlocked[node.requires]);
       const canAfford = reqMet && Object.entries(node.cost).every(
-        ([k, q]) => (stock[k] || 0) + (inv[k] || 0) >= q
+        ([k, q]) => (Number(stock[k]) || 0) + (Number(inv[k]) || 0) >= q
       );
-      const costStr = Object.entries(node.cost).map(([k, q]) => `${ITEMS[k]?.name || k}: ${q}`).join(" · ");
-      const rewardStr = node.rewardCredits ? ` · +${node.rewardCredits} CR` : "";
       const status = isUnlocked ? "researched" : reqMet ? "available" : "locked";
-      let action = "";
-      if (isUnlocked) {
-        action = `<span class="research-state researched">✓ VYSKÚMANÉ</span>`;
-      } else if (!reqMet) {
-        action = `<span class="research-state locked">◈ ZAMKNUTÉ</span>`;
-      } else {
-        action = `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}>${canAfford ? "SPUSTIŤ VÝSKUM" : "NEDOSTATOK ZDROJOV"}</button>`;
-      }
-      const icon = rootNode ? "◉" : ({
-        advanced_mining: "⛏", alloy_smelting: "⚒", express_belts: "⇢",
-        grid_optimization: "ϟ", maintenance_tech: "⌬", exploration_radar: "⌖"
-      }[node.id] || "◇");
+      const costs = Object.entries(node.cost).map(([k, q]) =>
+        `<span class="research-cost-chip"><b>${q}</b> ${ITEMS[k]?.name || k}</span>`
+      ).join("");
+      const action = isUnlocked
+        ? `<span class="research-state researched">✓ VYSKÚMANÉ</span>`
+        : !reqMet
+        ? `<span class="research-state locked">◈ NAJPRV ZÁKLADNÁ AUTOMATIZÁCIA</span>`
+        : `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}>${canAfford ? "VYSKÚMAŤ TECHNOLÓGIU" : "CHÝBAJÚ ZDROJE"}</button>`;
       return `
-        <article class="research-node research-node--${status} ${rootNode ? "research-node--root" : ""}" data-research-state="${status}">
-          <div class="research-node__top"><span class="research-node__icon">${icon}</span><span class="research-node__index">${rootNode ? "CORE / 00" : "TECH / 0${branches.indexOf(node) + 1}"}</span><span class="research-node__signal"></span></div>
-          <h3>${node.name}</h3>
+        <article class="research-node research-node--${status}${rootNode ? " research-node--root" : ""}" data-research-state="${status}">
+          <div class="research-node__top"><span class="research-node__icon">${icons[node.id] || "◇"}</span><span class="research-node__signal"></span><span class="research-node__status">${isUnlocked ? "DOKONČENÉ" : reqMet ? "DOSTUPNÉ" : "ZAMKNUTÉ"}</span></div>
+          <h3>${node.name.replace(/\s*\([^)]*\)/g, "")}</h3>
           <p>${node.desc}</p>
-          <div class="research-node__cost"><span>VÝSKUMNÉ NÁKLADY</span><strong>${costStr}${rewardStr}</strong></div>
+          <div class="research-node__cost"><span>POTREBNÉ MATERIÁLY</span><div class="research-cost-list">${costs}</div>${node.rewardCredits ? `<small class="research-reward">ODMENA ZA VÝSKUM: +${node.rewardCredits} CR</small>` : ""}</div>
           <div class="research-node__footer">${action}</div>
         </article>
       `;
@@ -656,22 +655,19 @@ export function setupManagementUi(state) {
     return `
       <section class="research-console">
         <header class="research-console__hero">
-          <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Neurálna sieť vývoja kolónie · vyber dostupnú technológiu na odomknutie.</p></div>
-          <div class="research-progress"><strong>${completed}<small> / ${total}</small></strong><span>TECHNOLÓGIE</span><div><i style="width:${Math.round(completed / Math.max(1,total) * 100)}%"></i></div></div>
+          <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Vyber technológiu a over potrebné materiály na jej výskum.</p></div>
+          <div class="research-progress"><strong>${completed}<small> / ${total}</small></strong><span>VÝSKUM DOKONČENÝ</span><div><i style="width:${Math.round(completed / Math.max(1,total) * 100)}%"></i></div></div>
         </header>
-        <div class="research-tree-tools"><span>MAPA TECHNOLÓGIÍ / VOĽNÝ POHYB</span><div><button type="button" data-tree-zoom="out" aria-label="Oddialiť">−</button><button type="button" data-tree-zoom="reset">100%</button><button type="button" data-tree-zoom="in" aria-label="Priblížiť">+</button></div></div>
         <div class="research-tree-viewport" data-research-viewport>
-          <div class="research-tree-stage" data-research-stage>
-            <div class="research-tree">
-              <div class="research-tree__root">${root ? getNodeMarkup(root, true) : ""}</div>
-              <div class="research-tree__trunk" aria-hidden="true"></div>
-              <div class="research-tree__branches" style="--research-branch-count:${branches.length}">
-                ${branches.map((node) => getNodeMarkup(node)).join("")}
-              </div>
+          <div class="research-tree" data-research-stage>
+            <div class="research-tree__root">${root ? getNodeMarkup(root, true) : ""}</div>
+            <div class="research-tree__trunk" aria-hidden="true"></div>
+            <div class="research-tree__branches">
+              ${branches.map((node) => getNodeMarkup(node)).join("")}
             </div>
           </div>
         </div>
-        <footer class="research-legend"><span><i class="is-researched"></i> VYSKÚMANÉ</span><span><i class="is-available"></i> DOSTUPNÉ</span><span><i class="is-locked"></i> ZAMKNUTÉ</span><span class="research-legend__hint">ŤAHANÍM POSÚVAJ · KOLIESKOM / GESTOM ZOOMUJ</span></footer>
+        <footer class="research-legend"><span><i class="is-researched"></i> DOKONČENÉ</span><span><i class="is-available"></i> DOSTUPNÉ</span><span><i class="is-locked"></i> ZAMKNUTÉ</span></footer>
       </section>
     `;
   }
@@ -727,6 +723,7 @@ export function setupManagementUi(state) {
     if (!panel || panel.classList.contains("hidden") || panel.style.display === "none") return;
 
     const { headerEl, scrollEl } = ensureShell();
+    panel.classList.toggle("management-drawer--research", activeTab === "research");
 
     const tabMeta = {
       overview: ["◈", "CENTRÁLA"], production: ["⚙", "VÝROBA"],
@@ -806,82 +803,6 @@ export function setupManagementUi(state) {
           renderDrawer();
         });
       });
-
-      const treeViewport = scrollEl.querySelector("[data-research-viewport]");
-      const treeStage = scrollEl.querySelector("[data-research-stage]");
-      if (treeViewport && treeStage) {
-        let scale = 1, offsetX = 0, offsetY = 0;
-        const pointers = new Map();
-        let drag = null, pinchStart = null;
-        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-        const paint = () => {
-          treeStage.style.transform = `translate3d(${offsetX}px,${offsetY}px,0) scale(${scale})`;
-          const reset = scrollEl.querySelector('[data-tree-zoom="reset"]');
-          if (reset) reset.textContent = `${Math.round(scale * 100)}%`;
-        };
-        const zoomAt = (requested, x, y) => {
-          const next = clamp(requested, .35, 2.5);
-          const rect = treeViewport.getBoundingClientRect();
-          const px = x - rect.left, py = y - rect.top;
-          const ratio = next / scale;
-          offsetX = px - (px - offsetX) * ratio;
-          offsetY = py - (py - offsetY) * ratio;
-          scale = next;
-          paint();
-        };
-        treeViewport.addEventListener("pointerdown", (e) => {
-          if (e.target.closest("button")) return;
-          e.preventDefault();
-          pointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
-          try { treeViewport.setPointerCapture(e.pointerId); } catch {}
-          if (pointers.size === 2) {
-            const pts = [...pointers.values()];
-            pinchStart = {distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),scale};
-            drag = null;
-          } else if (pointers.size === 1) {
-            drag = {id:e.pointerId,x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY};
-            treeViewport.classList.add("is-panning");
-          }
-        }, {passive:false});
-        treeViewport.addEventListener("pointermove", (e) => {
-          if (!pointers.has(e.pointerId)) return;
-          e.preventDefault();
-          pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-          if (pointers.size === 2 && pinchStart) {
-            const pts=[...pointers.values()];
-            const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-            const midpoint={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
-            zoomAt(pinchStart.scale*distance/Math.max(1,pinchStart.distance),midpoint.x,midpoint.y);
-          } else if (drag && drag.id===e.pointerId) {
-            offsetX=drag.ox+e.clientX-drag.x;
-            offsetY=drag.oy+e.clientY-drag.y;
-            paint();
-          }
-        }, {passive:false});
-        const endPointer=(e)=>{
-          pointers.delete(e.pointerId);
-          if (treeViewport.hasPointerCapture?.(e.pointerId)) treeViewport.releasePointerCapture(e.pointerId);
-          if (pointers.size<2) pinchStart=null;
-          if (!pointers.size) {drag=null;treeViewport.classList.remove("is-panning");}
-          else if (pointers.size===1) {
-            const [id,p]=[...pointers.entries()][0];
-            drag={id,x:p.x,y:p.y,ox:offsetX,oy:offsetY};
-          }
-        };
-        treeViewport.addEventListener("pointerup",endPointer);
-        treeViewport.addEventListener("pointercancel",endPointer);
-        treeViewport.addEventListener("lostpointercapture",endPointer);
-        treeViewport.addEventListener("wheel",(e)=>{
-          e.preventDefault();
-          zoomAt(scale*(e.deltaY<0?1.12:.89),e.clientX,e.clientY);
-        },{passive:false});
-        scrollEl.querySelectorAll("[data-tree-zoom]").forEach((btn)=>btn.addEventListener("click",()=>{
-          const mode=btn.dataset.treeZoom;
-          if(mode==="reset"){scale=1;offsetX=0;offsetY=0;paint();}
-          else {const rect=treeViewport.getBoundingClientRect();zoomAt(scale*(mode==="in"?1.2:.8333),rect.left+rect.width/2,rect.top+rect.height/2);}
-        }));
-        paint();
-      }
 
       scrollEl.querySelectorAll("[data-unlock-research]").forEach((btn) => {
         btn.addEventListener("click", () => {
