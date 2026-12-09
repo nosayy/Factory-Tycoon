@@ -1344,3 +1344,19 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 ### Ďalší obsahový smer
 - Preniesť rovnaký AETHEL-4 vizuálny jazyk do hlavného menu a stavebného rozhrania.
 - Rozšíriť technologické vetvy až spolu s reálnymi novými technológiami a ich hernými efektmi; nepridávať dekoratívne uzly bez funkcie.
+
+
+---
+
+## 22.27 Voľný pohyb vo výskumnom strome a úprava HUD pre mobil na šírku — 9. 12. 2026
+
+**Stav: implementované v kóde; CI a Pages kontrola čaká.**
+
+- Výskumná mapa má samostatnú pracovnú plochu s veľkým 2D priestorom.
+- Posúvanie funguje ťahaním prsta alebo myšou voľne horizontálne aj vertikálne.
+- Priblíženie/oddialenie podporuje gesto dvoch prstov, koliesko myši a tlačidlá +/−; tlačidlo 100 % obnoví pôvodný pohľad.
+- Zoom sa približuje k miestu kurzora/dotyku, aby sa nestrácal orientačný bod.
+- Technologické uzly zostávajú interaktívne; výskumné akcie a herné náklady sa nemenia.
+- HUD v režime phone-landscape má kompaktnejší horný pás a ovládacie tlačidlá, menšie rohové ovládače a vyhradený priestor pre spodné stavebné prvky.
+- Cieľom je zmenšiť prekrytie hernej plochy pri hraní na šírku; presné správanie na konkrétnom fyzickom mobile ešte treba overiť pri najbližšom väčšom update.
+- Zmenené sú `Ui/management.js`, `style.css` a tento plán.
