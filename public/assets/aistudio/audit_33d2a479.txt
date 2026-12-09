@@ -1,0 +1,127 @@
+Technický audit Factory Tycoon (etapa 0)
+
+V tejto etape som nič v projekte nemenil ani nevytváral. Pracoval som so stavom po dvoch úpravách z dnes: oprava R a stĺpec tlačidiel. Test som robil v headless Chromiu (portrét 412×800). Sieť a skutočný telefón sa nedali overiť.
+
+A. Aktuálny stav
+
+• Hrateľné a konzistentné: Aethel-4 sa dá prejsť od ťažby po 4. fázu modulu. Konzola je čistá a node --check prešiel na všetkých súboroch.
+• Chýba: co-op pre klienta, dosah stavania, pinch zoom, bezpečné ukladanie a všetko z Kroku 7 plánu.
+• Testy: žiadne automatické testy neexistujú, package.json má len lint.
+
+B. Mapa súborov
+
+• Používané: main.js, index.html, style.css, Core/{state,simulation,logistics}.js, Data/{buildings,items,orders}.js, Render/renderer.js, Ui/{controls,inventory,management,menu,mobile,transfer}.js, Coop/coopManager.js, lib/peerjs.min.js (1.5.4 potvrdené).
+• Nepoužívané: Core/storage.js (iný kľúč _save_v1), Net/coop.js (druhá, odlišná trieda CoopManager), Ui/hud.js, Data/planets.js, acceptsItemAtTile() v logistike, server.js/express (Capacitor ho nepotrebuje).
+
+C. Funkčné systémy (HOTOVÉ, overené hraním)
+
+• Pohyb, ťažba cez tlačidlo AKCIA, batoh, pec, HUB, predaj.
+• Generátor, vrták, pás, tavná pec, sklad. Linky vrták → pás → HUB a vrták → pec → sklad bežali správne.
+• Zóny a štartovací modul (4 fázy, odmena sa pripíše raz).
+• Manažment (7 kariet), objednávky, vylepšenia.
+• Zmena receptu lisu vracia vstupy do HUB-u (len prečítané).
+• Uloženie a načítanie po reloade.
+
+D. Čiastočne hotové
+
+• Co-op: host posiela snapshoty, klient neposiela žiadne akcie (sendClientAction nikto nevolá).
+• Zálohovanie a migrácie ukladania: kľúč _v3 je jediná „verzia“.
+• Mobilné Späť: len hack cez history, Capacitor sa ešte nenapája.
+• Tablet a PC: E je pokazené (F1), landscape som netestoval.
+
+E. Chýbajúce systémy
+
+• players[peerId] (je len player a remotePlayer).
+• Dosah stavania, kolízie s budovami, herný čas, debug režim ?debug=1, pinch zoom, safe-area.
+• Export a import záloh, potvrdenie NOVEJ HRY, údržba, počasie, mapové dáta z planét a všetko z Kroku 7.
+
+F. Chyby a riziká
+
+Formát: súbor / funkcia — problém → následok → riešenie.
+
+F1. Ui/controls.js + Core/simulation.js (updateSimulation) — E ťaží len 3 stlačenia v jednom frame, lebo mineProgress sa každý frame nuluje, keď actionHeld nie je nastavené → na klávesnici tabletu sa neťaží (overené aj s auto-repeatom, 0 rudy) → klávesy keydown/keyup nech nastavujú actionHeld.
+
+F2. Ui/controls.js (keydown E), Core/simulation.js (triggerPlayerAction) — pri E s repeat=true sa obíde modal a hub/pec/lis sa obsluhujú starou paralelnou vetvou. Overené: 5 rúd sa bez modalu presunulo do HUB-u → dve implementácie tej istej interakcie → jednu zrušiť.
+
+F3. Ui/inventory.js + style.css (#hud-top{pointer-events:none}) — Batoh sa otvára len klikom na pilulku v HUD, ktorá nereaguje na dotyk. Overené reálnym klikom: zásuvka sa neotvorí → inventár nie je dostupný na dotyk → pointer-events:auto na #hud-inv alebo tlačidlo.
+
+F4. Ui/menu.js (btn-menu-reset) — NOVÁ HRA zmaže uloženie jedným klikom bez potvrdenia. Overené → náhodné zmazanie postupu → dvojkrokové potvrdenie.
+
+F5. Core/state.js (loadGame, saveGame) — poškodený JSON sa ticho nahradí novou hrou a do 3 s ho autosave prepíše (overené). Žiadna záloha, žiadne version pole, chyby setItem sa ignorujú → strata celého postupu → zápis do dvoch slotov (A/B) s overením.
+
+F6. Core/state.js (normalizeState) — zones a deposits zo starého uloženia nahradia nové z kódu → po pridaní zóny alebo ložiska sa nezobrazia → merge podľa id a migrácia verzií.
+
+F7. Core/simulation.js (výpočet eff) — bez generátora bežia stroje na 20 % (overené: 10/0 MW, eff=0,2). Tutoriál tvrdí, že generátor treba → rozhodnúť, či ide o zámerný núdzový režim, a podľa toho upraviť text v energii.
+
+F8. Core/simulation.js (sellSelectedBuilding, demolish) — zbúranie zničí obsah (sklad do 100 ks, vstupy a výstupy strojov, pás) a vráti 70 % ceny → tichá strata predmetov → vrátiť obsah do HUB-u.
+
+F9. Core/simulation.js (canPlaceBuilding, placeBuildingAt) — stavať a búrať sa dá kdekoľvek v odomknutej zóne, bez dosahu → v rozpore s plánom a nebude fungovať s dvoma postavami → doplniť kontrolu vzdialenosti od postavy.
+
+F10. Core/simulation.js (updateSimulation, pohyb) — pozícia sa overuje spoločne pre x aj y, takže pri hrane zóny sa postava zasekne a neĺzie → zlý pocit z joysticku → overovať osi zvlášť. Kolízie s budovami nie sú.
+
+F11. Core/logistics.js (deliverItemToTarget) — pás prijme položku z ľubovoľného smeru vrátane čela, položka vznikne na progress 0 → možné pingpongovanie a vizuálny skok → akceptovať len zozadu a z boku.
+
+F12. Core/simulation.js (tavná pec) — vždy sa berie prvá ruda v poradí železo → meď → kremík; pri miešanom vstupe sa môže vyhladovať meď. Pri zmene rudy sa timer neresetuje → nespravodlivé miešanie a nepresný čas → fronta alebo reset.
+
+F13. Core/simulation.js (centrálna pec), Core/logistics.js — vstup centrálnej pece cez pás nemá kapacitu a výstup z nej nemôže ísť na pás → neobmedzený sklad a nutnosť nosiť ručne → zvážiť.
+
+F14. Core/logistics.js (updateBelts) — poradie podľa poľa placedBuildings, nie od konca linky, ako plán vyžaduje → priepustnosť závisí od poradia stavania → prejsť od konca linky.
+
+F15. Core/logistics.js (find na placedBuildings) — každé doručenie hľadá v celom poli a pás s položkou na konci to skúša každý frame → O(n²) → pri 4× väčšej mape zaťaženie → index podľa x,y.
+
+F16. main.js (updateHud) — každý frame ~10 zápisov textContent a niekoľko výpočtov cieľa interakcie → zbytočná záťaž na slabých Androidoch → zapisovať len pri zmene.
+
+F17. main.js (sync každých 0,5 s) — manažment a inventár sa prekresľujú celé cez innerHTML → pravdepodobne strata ťuknutia a skok scrollu na dotyku (neoverené).
+
+F18. style.css, index.html — žiadne safe-area-inset, viewport-fit ani @media → HUD pod lištami a výrezom na novších Androidoch → doplniť. Pinch zoom chýba, zoom je len +/−.
+
+F19. main.js (saveGame) — celé uloženie sa serializuje na hlavnom vlákne každé 3 s → pri veľkej továrni záseky → zapisovať menej často alebo len pri zmene.
+
+G. Architektúra
+
+• Duplicity: acceptsItemAtTile vs deliverItemToTarget (~80 duplicitných riadkov), setGameplayOverlaysHidden trikrát (inventory, management, transfer), triggerPlayerAction vs transfer.js, dve triedy CoopManager.
+• Rovnaké údaje na viacerých miestach: player.inventory a carryItem/carryCount; launchPad.delivered a ironIngot/copperIngot/wireCoil/req*; pec s oddelenými poľami namiesto mapy.
+• Zóny a ložiská sú v state.js aj v planets.js a nesedia (34 vs 60, iné súradnice).
+• MAP_SIZE je konštanta v state.js, takže 4× mapa vyžaduje refaktor. HUD v main.js má pevne vypísané ID surovín.
+• Zodpovednosti: simulácia, UI a interakcie sú dosť oddelené, ale pravidlá interakcií sú rozdelené medzi simulation.js a transfer.js.
+
+H. Riziká pre Android
+
+F3, F5, F17 a F18, plus:
+
+• Ukladanie len cez localStorage, WebView ho môže zahodiť. Zvážiť Capacitor Preferences alebo súbor.
+• Po návrate z pozadia sa dt ořezáva na 0,05, takže čas nepobeží, čo je OK.
+• Späť pri nič neotvorenom otvorí menu namiesto ukončenia (treba backButton).
+• Pri FPS pod 20 beží hra pomalšie.
+• Landscape a skutočné zariadenie som netestoval.
+
+I. Riziká pre multiplayer (sieť NEDÁ SA OVERIŤ)
+
+• Klient neposiela nič a okrem toho hra beží aj na klientovi.
+• Host každých 0,12 s posiela celý placedBuildings, čo bude pri veľkej továrni zaťažovať sieť.
+• Snapshot neobsahuje ložiská, zákazky, vylepšenia ani inventáre.
+• applyRemoteCoopAction neoveruje vstup: payload.tool môže byť aj „demolish“ a ak má host movingBuildingId, akcia klienta presunie hostovu budovu.
+• Chýbajú ID akcií proti duplikátom, znovupripojenie, odpojenie s presunom batohu a ochrana kódu miestnosti (AE4-XXXXX na verejnom PeerJS).
+• Modal v transfer.js nekontroluje, či budova ešte existuje.
+
+J. Odporúčané poradie opráv
+
+1. F4 a F5 (ochrana dát).
+2. F3 (inventár na dotyk).
+3. F1 a F2 (E a duplicitná interakcia).
+4. F8 a F10.
+5. F6 a príprava dát planét (MAP_SIZE, zóny).
+6. F9, potom co-op autorita a players[].
+7. Výkon (F15, F16) a safe-area (F18) pred mobilným balíkom.
+
+K. Porovnanie s plánom
+
+• HOTOVÉ: Krok 1, 2, 3 (jadro, tempo, logistika), PeerJS 1.5.4 lokálne, zákazky, vylepšenia, Späť/pozadie v prehliadači.
+• ČIASTOČNE: Krok 4 (pauza je, ale F3 a F17), Krok 5 co-op (len host → klient).
+• NEIMPLEMENTOVANÉ: players[], dosah, storage.js zálohy, hud.js s minimapou, camera culling pre 136×136, ?debug=1, Krok 6 a 7.
+• NEDÁ SA OVERIŤ: co-op cez sieť, telefón, landscape, Capacitor.
+• Rozdiel architektúry: plán počíta s Net/coop.js, Core/storage.js a Ui/hud.js, v skutočnosti ide o mŕtve alebo duplicitné súbory.
+
+L. Prvý programátorský krok
+
+Ochrana uložených dát: potvrdenie pri NOVEJ HRE, pole version, dvojslotové zapisovanie s overením a merge zones/deposits pri načítaní (F4, F5, F6). Je to malé, nerozbije nič iné a všetky ďalšie etapy sa na ňom opierajú.

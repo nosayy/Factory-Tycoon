@@ -1,8 +1,8 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { ORDERS } from "../Data/orders.js";
-import { buyUpgrade, setAssemblerRecipe } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES } from "../Data/items.js";
+import { RESEARCH_NODES } from "../Data/research.js";
 
 const TABS = [
   { id: "overview", label: "Prehľad" },
@@ -11,7 +11,8 @@ const TABS = [
   { id: "logistics", label: "Logistika" },
   { id: "storages", label: "Sklady" },
   { id: "orders", label: "Objednávky" },
-  { id: "upgrades", label: "Vylepšenia" }
+  { id: "upgrades", label: "Vylepšenia" },
+  { id: "research", label: "Výskum" }
 ];
 
 // Všetky čísla sa berú z Data/, aby manažment ukazoval to isté čo simulácia.
@@ -576,22 +577,32 @@ export function setupManagementUi(state) {
       ${rows || '<div style="color:#4ade80;">Žiadny pás nestojí.</div>'}`;
   }
 
-  function renderUpgradesTab() {
-    const up = state.upgrades || {};
-    // Ceny musia sedieť s funkciou buyUpgrade v Core/simulation.js.
-    const list = [
-      ["backpack", "Batoh", up.backpackTier || 1, 160, `Kapacita ${state.player.carryMax} (+16)`],
-      ["exosuit", "Exoskelet", up.exosuitTier || 1, 180, `Rýchlosť ${Number(state.player.speed).toFixed(1)} (+0.6)`],
-      ["logistics", "Pásy", up.logisticsTier || 1, 200, `Zrýchlenie +${((up.logisticsTier || 1) - 1) * 25} % (+25 %)`]
-    ];
-    return list.map(([kind, name, tier, base, info]) => {
-      const cost = tier * base;
-      const ok = state.credits >= cost;
-      return `<div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;">
-        <div style="color:#7dd3fc;font-weight:700;">${name} – úroveň ${tier}</div>
-        <div style="margin:6px 0;">${info}</div>
-        <button type="button" data-mgmt-upgrade="${kind}" ${ok ? "" : "disabled"} style="background:${ok ? "#15803d" : "#334155"};color:#fff;border:1px solid #64748b;border-radius:8px;padding:0 14px;">KÚPIŤ za ${cost} CR</button>
-      </div>`;
+  function renderResearchTab() {
+    const unlocked = state.research?.unlocked || {};
+    const stock = state.hub?.storage || {};
+
+    return Object.values(RESEARCH_NODES).map((node) => {
+      const isUnlocked = Boolean(unlocked[node.id]);
+      const canAfford = Object.entries(node.cost).every(([k, q]) => (stock[k] || 0) >= q);
+      const costStr = Object.entries(node.cost).map(([k, q]) => `${ITEMS[k]?.name || k}: ${q}`).join(", ");
+
+      let btnHtml = "";
+      if (isUnlocked) {
+        btnHtml = `<span style="color:#4ade80;font-weight:700;">VYSKÚMANÉ</span>`;
+      } else {
+        btnHtml = `<button type="button" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"} style="padding:4px 12px;border-radius:6px;border:1px solid ${canAfford ? "#4ade80" : "#475569"};background:${canAfford ? "#15803d" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">VYSKÚMAŤ</button>`;
+      }
+
+      return `
+        <div style="background:#1e293b;border:1px solid ${isUnlocked ? "#4ade80" : "#334155"};border-radius:10px;padding:10px;margin-bottom:8px;font-size:11px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong style="color:#7dd3fc;">${node.name}</strong>
+            ${btnHtml}
+          </div>
+          <div style="color:#cbd5e1;margin-bottom:4px;">${node.desc}</div>
+          <div style="color:#94a3b8;font-size:10px;">Cena z HUB-u: <strong>${costStr}</strong></div>
+        </div>
+      `;
     }).join("");
   }
 
@@ -632,6 +643,8 @@ export function setupManagementUi(state) {
         ? renderStoragesTab()
         : activeTab === "energy"
         ? renderEnergyTab()
+        : activeTab === "research"
+        ? renderResearchTab()
         : renderPlaceholderTab(activeTab);
 
     panel.innerHTML = `
@@ -663,6 +676,13 @@ export function setupManagementUi(state) {
     panel.querySelectorAll("[data-mgmt-upgrade]").forEach((btn) => {
       btn.addEventListener("click", () => {
         buyUpgrade(state, btn.getAttribute("data-mgmt-upgrade"));
+        renderDrawer();
+      });
+    });
+
+    panel.querySelectorAll("[data-unlock-research]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        unlockResearch(state, btn.getAttribute("data-unlock-research"));
         renderDrawer();
       });
     });

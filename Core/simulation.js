@@ -8,8 +8,37 @@ import {
   getActiveLaunchRequirement,
   deliverToLaunchPad,
   deliverItemToTarget,
-  updateBelts
+  updateBelts,
+  getResearchMultiplier
 } from "./logistics.js";
+import { RESEARCH_NODES } from "../Data/research.js";
+
+export { getResearchMultiplier };
+
+export function unlockResearch(state, nodeId) {
+  const node = RESEARCH_NODES[nodeId];
+  if (!node || state.research?.unlocked?.[nodeId]) return false;
+
+  state.hub = state.hub || { storage: {} };
+  state.hub.storage = state.hub.storage || {};
+  const stock = state.hub.storage;
+
+  for (const [itemId, qty] of Object.entries(node.cost)) {
+    if ((stock[itemId] || 0) < qty) {
+      state.statusMessage = `Nedostatok surovín v HUB-e pre výskum: ${node.name}`;
+      return false;
+    }
+  }
+
+  for (const [itemId, qty] of Object.entries(node.cost)) {
+    stock[itemId] -= qty;
+  }
+
+  state.research.unlocked = state.research.unlocked || {};
+  state.research.unlocked[nodeId] = true;
+  state.statusMessage = `Výskum dokončený: ${node.name}!`;
+  return true;
+}
 
 const DIRS = [
   { dx: 1, dy: 0 },
@@ -199,7 +228,8 @@ export function getBuildingAt(state, tx, ty, ignoreId = null) {
 }
 
 export function canPlaceBuilding(state, type, tx, ty, ignoreId = null) {
-  if (tx < 0 || ty < 0 || tx >= MAP_SIZE || ty >= MAP_SIZE) return false;
+  const mapSize = state?.mapSize || MAP_SIZE;
+  if (tx < 0 || ty < 0 || tx >= mapSize || ty >= mapSize) return false;
   if (!isTileUnlocked(state, tx, ty)) return false;
   if (getBuildingAt(state, tx, ty, ignoreId)) return false;
 
@@ -215,6 +245,18 @@ export function canPlaceBuilding(state, type, tx, ty, ignoreId = null) {
 }
 
 export function placeBuildingAt(state, type, tx, ty) {
+  if (window.coopManager?.role === "client") {
+    window.coopManager.sendClientAction({
+      kind: type === "demolish" ? "demolish" : "build",
+      tool: type,
+      x: tx,
+      y: ty,
+      dir: state.buildDir
+    });
+    state.statusMessage = "Akcia odoslaná hostovi na overenie...";
+    return true;
+  }
+
   if (state.movingBuildingId) {
     const b = state.placedBuildings.find((item) => item.id === state.movingBuildingId);
     if (!b) {
@@ -614,8 +656,9 @@ export function updateSimulation(state, dt) {
     my /= len;
   }
 
-  const nextX = Math.max(1, Math.min(MAP_SIZE - 1, p.x + mx * p.speed * dt));
-  const nextY = Math.max(1, Math.min(MAP_SIZE - 1, p.y + my * p.speed * dt));
+  const mapSize = state?.mapSize || MAP_SIZE;
+  const nextX = Math.max(1, Math.min(mapSize - 1, p.x + mx * p.speed * dt));
+  const nextY = Math.max(1, Math.min(mapSize - 1, p.y + my * p.speed * dt));
   if (isTileUnlocked(state, Math.floor(nextX), Math.floor(nextY))) {
     p.x = nextX;
     p.y = nextY;
@@ -634,11 +677,12 @@ export function updateSimulation(state, dt) {
 
   let gen = 0;
   let used = 0;
+  const powerGenMult = getResearchMultiplier(state, "powerGenMult");
   for (const b of state.placedBuildings) {
     if (b.enabled === false) continue;
     const def = BUILDINGS[b.type];
     if (!def) continue;
-    gen += def.powerGen || 0;
+    gen += (def.powerGen || 0) * (b.type === "generator" ? powerGenMult : 1);
     used += def.powerUse || 0;
   }
   state.powerGenerated = gen;
@@ -688,7 +732,8 @@ export function updateSimulation(state, dt) {
       b.bufferOut = b.bufferOut || 0;
 
       if (b.bufferOut < (BUILDINGS.miner.bufferMax || 12)) {
-        b.timer = (b.timer || 0) + dt * eff * richMult;
+        const miningMult = getResearchMultiplier(state, "miningSpeedMult");
+        b.timer = (b.timer || 0) + dt * eff * richMult * miningMult;
         if (b.timer >= BUILDINGS.miner.cycleSec) {
           b.timer = 0;
           b.bufferOut += 1;
@@ -709,7 +754,8 @@ export function updateSimulation(state, dt) {
       if (oreKey) {
         const rec = SMELTER_RECIPES[oreKey];
         if ((b.outputs[rec.output] || 0) < (BUILDINGS.smelter.bufferMax || 20)) {
-          b.timer = (b.timer || 0) + dt * eff;
+          const smelterMult = getResearchMultiplier(state, "smelterSpeedMult");
+          b.timer = (b.timer || 0) + dt * eff * smelterMult;
           if (b.timer >= rec.time) {
             b.timer = 0;
             b.inputs[oreKey] -= 1;

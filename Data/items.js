@@ -79,6 +79,51 @@ export const ITEMS = {
     stackSize: 50,
     sellPrice: 65,
     desc: "Pokročilá cievka kombinujúca medený drôt a kremíkový blok."
+  },
+  coal: {
+    id: "coal",
+    name: "Uhlie",
+    category: "ore",
+    color: "#475569",
+    stackSize: 50,
+    sellPrice: 12,
+    desc: "Fosílne palivo pre uhoľné generátory a tepelné spracovanie."
+  },
+  oil: {
+    id: "oil",
+    name: "Surová ropa",
+    category: "ore",
+    color: "#1e293b",
+    stackSize: 50,
+    sellPrice: 15,
+    desc: "Uhlíkatá kvapalina pre rafinérie a pokročilú chémiu."
+  },
+  titanium: {
+    id: "titanium",
+    name: "Titánová ruda",
+    category: "ore",
+    color: "#94a3b8",
+    stackSize: 50,
+    sellPrice: 22,
+    desc: "Pevný kov pre pokročilé konštrukcie a pancierovanie."
+  },
+  crystal: {
+    id: "crystal",
+    name: "Energetický kryštál",
+    category: "ore",
+    color: "#06b6d4",
+    stackSize: 50,
+    sellPrice: 35,
+    desc: "Vzácny kryštál s vysokou vodivosťou a energetickou kapacitou."
+  },
+  uranium: {
+    id: "uranium",
+    name: "Uranová ruda",
+    category: "ore",
+    color: "#22c55e",
+    stackSize: 50,
+    sellPrice: 50,
+    desc: "Rádioaktívna ruda pre vysokoenergetické jadrové reaktory."
   }
 };
 

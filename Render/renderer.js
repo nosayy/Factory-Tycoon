@@ -89,10 +89,11 @@ export function renderGame(ctx, state, vw, vh) {
   ctx.fillStyle = "#0b0f17";
   ctx.fillRect(0, 0, vw, vh);
 
+  const mapSize = state?.mapSize || MAP_SIZE;
   const minTx = Math.max(0, Math.floor(-ox / tile) - 1);
-  const maxTx = Math.min(MAP_SIZE - 1, Math.ceil((vw - ox) / tile) + 1);
+  const maxTx = Math.min(mapSize - 1, Math.ceil((vw - ox) / tile) + 1);
   const minTy = Math.max(0, Math.floor(-oy / tile) - 1);
-  const maxTy = Math.min(MAP_SIZE - 1, Math.ceil((vh - oy) / tile) + 1);
+  const maxTy = Math.min(mapSize - 1, Math.ceil((vh - oy) / tile) + 1);
 
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {

@@ -1,8 +1,10 @@
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
+import { PLANETS } from "../Data/planets.js";
 
 export const MAP_SIZE = 34;
 export const BASE_TILE = 44;
-export const SAVE_KEY = "factory_tycoon_aethel4_v3";
+export const SAVE_KEY_A = "factory_tycoon_save_slotA_v3";
+export const SAVE_KEY_B = "factory_tycoon_save_slotB_v3";
 
 export function getTotalCarried(player) {
   if (!player) return 0;
@@ -13,11 +15,15 @@ export function getTotalCarried(player) {
 }
 
 export function createInitialState() {
+  const planetDef = PLANETS["aethel-4"];
+  const mapSize = planetDef.mapSize || 34;
   const firstPhase = LAUNCH_PHASES[0];
 
   return {
-    planetName: "AETHEL-4",
-    mapSize: MAP_SIZE,
+    version: 3,
+    planetId: planetDef.id,
+    planetName: planetDef.name,
+    mapSize: mapSize,
     planetCompleted: false,
     credits: 300,
     powerGenerated: 0,
@@ -38,6 +44,10 @@ export function createInitialState() {
       backpackTier: 1,
       exosuitTier: 1,
       logisticsTier: 1
+    },
+
+    research: {
+      unlocked: {}
     },
 
     player: {
@@ -72,82 +82,8 @@ export function createInitialState() {
       carryCount: 0
     },
 
-    // Podložky odomykania zón sú na hranici odomknutej oblasti (x6..17, y6..18),
-    // aby sa k nim hráč vždy vedel dostať.
-    zones: [
-      {
-        id: "start_zone",
-        name: "Centrálna plošina",
-        x1: 6,
-        y1: 6,
-        x2: 17,
-        y2: 18,
-        unlocked: true,
-        cost: 0,
-        padX: null,
-        padY: null
-      },
-      {
-        id: "east_copper_zone",
-        name: "Východná medená pláň",
-        x1: 18,
-        y1: 6,
-        x2: 26,
-        y2: 18,
-        unlocked: false,
-        cost: 220,
-        padX: 17,
-        padY: 11
-      },
-      {
-        id: "north_silicon_zone",
-        name: "Severný kremíkový hrebeň",
-        x1: 6,
-        y1: 2,
-        x2: 26,
-        y2: 5,
-        unlocked: false,
-        cost: 360,
-        padX: 12,
-        padY: 6
-      },
-      {
-        id: "south_industrial_zone",
-        name: "Južný priemyselný sektor",
-        x1: 6,
-        y1: 19,
-        x2: 28,
-        y2: 29,
-        unlocked: false,
-        cost: 520,
-        padX: 12,
-        padY: 18
-      }
-    ],
-
-    deposits: [
-      // Centrálna plošina — železo + menšie ložisko medi
-      { id: "dep_fe_1", item: "iron_ore", x: 8, y: 10, richness: 1 },
-      { id: "dep_fe_2", item: "iron_ore", x: 9, y: 10, richness: 1 },
-      { id: "dep_fe_3", item: "iron_ore", x: 8, y: 11, richness: 1 },
-      { id: "dep_cu_early", item: "copper_ore", x: 15, y: 13, richness: 1 },
-
-      // Východná medená pláň — bohatá meď + železo
-      { id: "dep_cu_1", item: "copper_ore", x: 20, y: 9, richness: 2 },
-      { id: "dep_cu_2", item: "copper_ore", x: 21, y: 9, richness: 2 },
-      { id: "dep_cu_3", item: "copper_ore", x: 20, y: 10, richness: 2 },
-      { id: "dep_fe_4", item: "iron_ore", x: 23, y: 14, richness: 2 },
-
-      // Severný kremíkový hrebeň — kremík
-      { id: "dep_si_1", item: "silicon_ore", x: 10, y: 3, richness: 2 },
-      { id: "dep_si_2", item: "silicon_ore", x: 11, y: 3, richness: 2 },
-      { id: "dep_si_3", item: "silicon_ore", x: 14, y: 4, richness: 2 },
-
-      // Južný priemyselný sektor — veľké ložiská pre finálne linky
-      { id: "dep_fe_5", item: "iron_ore", x: 9, y: 22, richness: 2 },
-      { id: "dep_cu_4", item: "copper_ore", x: 16, y: 22, richness: 2 },
-      { id: "dep_si_4", item: "silicon_ore", x: 22, y: 23, richness: 2 }
-    ],
+    zones: planetDef.zones.map((z) => ({ ...z })),
+    deposits: planetDef.deposits.map((d) => ({ ...d })),
 
     hub: {
       x: 10,
@@ -192,7 +128,6 @@ export function createInitialState() {
       h: 2
     },
 
-    // Štartovací modul umiestnený v odomknutej začiatočnej zóne, aby bol hneď prístupný
     launchPad: {
       x: 9,
       y: 15,
@@ -228,10 +163,20 @@ function normalizeState(raw) {
   const base = createInitialState();
   if (!raw || typeof raw !== "object") return base;
 
+  // Merge zones by id (preserve saved unlock status, adopt new zones if added)
+  const mergedZones = base.zones.map((bz) => {
+    const found = (raw.zones || []).find((rz) => rz.id === bz.id);
+    return found ? { ...bz, ...found } : bz;
+  });
+
+  // Merge deposits by id or fallback to base deposits
+  const mergedDeposits = Array.isArray(raw.deposits) && raw.deposits.length > 0 ? raw.deposits : base.deposits;
+
   const merged = {
     ...base,
     ...raw,
-    mapSize: MAP_SIZE,
+    version: 3,
+    mapSize: raw.mapSize || MAP_SIZE,
     upgrades: { ...base.upgrades, ...(raw.upgrades || {}) },
     player: {
       ...base.player,
@@ -256,9 +201,10 @@ function normalizeState(raw) {
     furnaceSite: { ...base.furnaceSite, ...(raw.furnaceSite || {}) },
     expeditionPad: { ...base.expeditionPad, ...(raw.expeditionPad || {}) },
     launchPad: { ...base.launchPad, ...(raw.launchPad || {}) },
-    zones: Array.isArray(raw.zones) && raw.zones.length > 0 ? raw.zones : base.zones,
-    deposits: Array.isArray(raw.deposits) && raw.deposits.length > 0 ? raw.deposits : base.deposits,
+    zones: mergedZones,
+    deposits: mergedDeposits,
     placedBuildings: Array.isArray(raw.placedBuildings) ? raw.placedBuildings : [],
+    research: { unlocked: { ...((raw.research && raw.research.unlocked) || {}) } },
     input: {
       joyX: 0,
       joyY: 0,
@@ -281,8 +227,10 @@ function normalizeState(raw) {
 export function saveGame(state) {
   try {
     const payload = {
+      version: 3,
+      planetId: state.planetId,
       planetName: state.planetName,
-      mapSize: MAP_SIZE,
+      mapSize: state.mapSize,
       planetCompleted: state.planetCompleted,
       credits: state.credits,
       upgrades: state.upgrades,
@@ -301,17 +249,30 @@ export function saveGame(state) {
       expeditionPad: state.expeditionPad,
       launchPad: state.launchPad,
       placedBuildings: state.placedBuildings,
-      orders: state.orders
+      orders: state.orders,
+      research: state.research
     };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    const jsonStr = JSON.stringify(payload);
+    // A/B slot redundancy saving for data protection
+    localStorage.setItem(SAVE_KEY_A, jsonStr);
+    localStorage.setItem(SAVE_KEY_B, jsonStr);
   } catch (_) {}
 }
 
 export function loadGame() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    let raw = null;
+    try {
+      raw = localStorage.getItem(SAVE_KEY_A);
+      if (!raw) raw = localStorage.getItem(SAVE_KEY_B);
+    } catch (_) {
+      try {
+        raw = localStorage.getItem(SAVE_KEY_B);
+      } catch (_) {}
+    }
     if (!raw) return null;
-    return normalizeState(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    return normalizeState(parsed);
   } catch (_) {
     return null;
   }
@@ -319,6 +280,8 @@ export function loadGame() {
 
 export function clearSave() {
   try {
-    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(SAVE_KEY_A);
+    localStorage.removeItem(SAVE_KEY_B);
+    localStorage.removeItem("factory_tycoon_aethel4_v3"); // legacy key cleanup
   } catch (_) {}
 }

@@ -1,6 +1,19 @@
 import { ITEMS, ASSEMBLER_RECIPES, LAUNCH_PHASES } from "../Data/items.js";
 import { BUILDINGS } from "../Data/buildings.js";
+import { RESEARCH_NODES } from "../Data/research.js";
 import { getTotalCarried } from "./state.js";
+
+export function getResearchMultiplier(state, effectKey) {
+  const unlocked = state?.research?.unlocked || {};
+  let mult = 1;
+  for (const nodeId of Object.keys(unlocked)) {
+    const node = RESEARCH_NODES[nodeId];
+    if (node && node.effect && typeof node.effect[effectKey] === "number") {
+      mult *= node.effect[effectKey];
+    }
+  }
+  return mult;
+}
 
 export function syncLegacyCarry(player) {
   if (!player || !player.inventory) return;
@@ -339,7 +352,8 @@ function pushLogisticsBuildings(state) {
 
 export function updateBelts(state, dt) {
   const tierBonus = 1 + ((state.upgrades?.logisticsTier || 1) - 1) * 0.25;
-  const speed = (BUILDINGS.belt.speedTilesPerSec || 2.4) * tierBonus;
+  const researchBeltMult = getResearchMultiplier(state, "beltSpeedMult");
+  const speed = (BUILDINGS.belt.speedTilesPerSec || 2.4) * tierBonus * researchBeltMult;
 
   pullIntoMergers(state);
 

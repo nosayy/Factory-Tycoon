@@ -3,38 +3,40 @@ export const PLANETS = {
     id: "aethel-4",
     name: "AETHEL-4",
     difficulty: 1,
-    targetPlayMinutes: 105, // ~1–2 hodiny
-    mapSize: 60,
+    targetPlayMinutes: 300, // ~5 hodín rozsiahla oddychová mapa
+    mapSize: 34,
     groundPrimary: "#33251e",
     groundSecondary: "#2d201a",
     lockedGround: "#161b23",
     zones: [
-      { id: "start", name: "Pristávacia zóna", x1: 20, y1: 20, x2: 39, y2: 39, cost: 0, unlocked: true, padX: null, padY: null },
-      { id: "north-ore", name: "Severné ložisko", x1: 20, y1: 7, x2: 39, y2: 19, cost: 180, unlocked: false, padX: 30, padY: 19 },
-      { id: "east-field", name: "Východná pláň", x1: 40, y1: 20, x2: 52, y2: 39, cost: 300, unlocked: false, padX: 40, padY: 30 }
+      { id: "start_zone", name: "Centrálna plošina", x1: 6, y1: 6, x2: 17, y2: 18, unlocked: true, cost: 0, padX: null, padY: null },
+      { id: "east_copper_zone", name: "Východná medená pláň", x1: 18, y1: 6, x2: 26, y2: 18, unlocked: false, cost: 220, padX: 17, padY: 11 },
+      { id: "north_silicon_zone", name: "Severný kremíkový hrebeň", x1: 6, y1: 2, x2: 26, y2: 5, unlocked: false, cost: 360, padX: 12, padY: 6 },
+      { id: "south_industrial_zone", name: "Južný priemyselný sektor", x1: 6, y1: 19, x2: 28, y2: 29, unlocked: false, cost: 520, padX: 12, padY: 18 },
+      { id: "west_coal_zone", name: "Západná uhoľná panva", x1: 2, y1: 10, x2: 5, y2: 20, unlocked: false, cost: 450, padX: 6, padY: 14 },
+      { id: "deep_volcano_zone", name: "Vulkanická roklina (Titán a Urán)", x1: 27, y1: 19, x2: 32, y2: 30, unlocked: false, cost: 900, padX: 26, padY: 22 }
     ],
     deposits: [
-      { x: 24, y: 27, item: "iron_ore", remaining: 9999 },
-      { x: 25, y: 27, item: "iron_ore", remaining: 9999 },
-      { x: 24, y: 28, item: "iron_ore", remaining: 9999 },
-      { x: 28, y: 13, item: "iron_ore", remaining: 9999 },
-      { x: 29, y: 13, item: "iron_ore", remaining: 9999 }
-    ]
-  },
-  "kalt-7": {
-    id: "kalt-7",
-    name: "KALT-7",
-    difficulty: 2,
-    targetPlayMinutes: 60, // pritvrdená ďalšia planéta (~60 min)
-    mapSize: 72,
-    groundPrimary: "#23303d",
-    groundSecondary: "#1d2833",
-    lockedGround: "#10161d",
-    zones: [
-      { id: "kalt-start", name: "Kryo-základňa", x1: 24, y1: 24, x2: 47, y2: 47, cost: 0, unlocked: true, padX: null, padY: null }
-    ],
-    deposits: [
-      { x: 28, y: 30, item: "iron_ore", remaining: 9999 }
+      { id: "dep_fe_1", item: "iron_ore", x: 8, y: 10, richness: 1 },
+      { id: "dep_fe_2", item: "iron_ore", x: 9, y: 10, richness: 1 },
+      { id: "dep_fe_3", item: "iron_ore", x: 8, y: 11, richness: 1 },
+      { id: "dep_cu_early", item: "copper_ore", x: 15, y: 13, richness: 1 },
+      { id: "dep_cu_1", item: "copper_ore", x: 20, y: 9, richness: 2 },
+      { id: "dep_cu_2", item: "copper_ore", x: 21, y: 9, richness: 2 },
+      { id: "dep_cu_3", item: "copper_ore", x: 20, y: 10, richness: 2 },
+      { id: "dep_fe_4", item: "iron_ore", x: 23, y: 14, richness: 2 },
+      { id: "dep_si_1", item: "silicon_ore", x: 10, y: 3, richness: 2 },
+      { id: "dep_si_2", item: "silicon_ore", x: 11, y: 3, richness: 2 },
+      { id: "dep_si_3", item: "silicon_ore", x: 14, y: 4, richness: 2 },
+      { id: "dep_fe_5", item: "iron_ore", x: 9, y: 22, richness: 2 },
+      { id: "dep_cu_4", item: "copper_ore", x: 16, y: 22, richness: 2 },
+      { id: "dep_si_4", item: "silicon_ore", x: 22, y: 23, richness: 2 },
+      { id: "dep_coal_1", item: "coal", x: 3, y: 12, richness: 2 },
+      { id: "dep_coal_2", item: "coal", x: 3, y: 14, richness: 2 },
+      { id: "dep_oil_1", item: "oil", x: 4, y: 17, richness: 2 },
+      { id: "dep_ti_1", item: "titanium", x: 29, y: 22, richness: 3 },
+      { id: "dep_cr_1", item: "crystal", x: 30, y: 25, richness: 3 },
+      { id: "dep_ur_1", item: "uranium", x: 28, y: 28, richness: 3 }
     ]
   }
 };

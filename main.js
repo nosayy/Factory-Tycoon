@@ -111,6 +111,8 @@ function applyRemoteCoopAction(payload) {
     if (payload.dir) state.buildDir = payload.dir;
     placeBuildingAt(state, payload.tool, payload.x, payload.y);
     state.buildDir = prevDir;
+  } else if (payload.kind === "demolish") {
+    placeBuildingAt(state, "demolish", payload.x, payload.y);
   }
 }
 

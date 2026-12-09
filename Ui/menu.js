@@ -128,8 +128,10 @@ export function setupMainMenu(state, onReset) {
 
   if (btnReset) {
     btnReset.addEventListener("click", () => {
-      if (typeof onReset === "function") onReset();
-      closeMenu();
+      if (window.confirm("Naozaj chceš spustiť NOVÚ HRU? Celý doterajší postup bude vymazaný.")) {
+        if (typeof onReset === "function") onReset();
+        closeMenu();
+      }
     });
   }
 
