@@ -137,7 +137,7 @@ export const CHAPTER_FIVE = {
       id: "trade_network",
       label: "Dokonči štyri obchodné zákazky",
       briefing: "Vybuduj dôveryhodnú obchodnú sieť. Dokonči spolu aspoň štyri zákazky v HUB-e.",
-      complete: (s) => (Number(s.orders?.completed) || 0) >= 4
+      complete: (s) => new Set(Array.isArray(s.orders?.completedIds) ? s.orders.completedIds : []).size >= 4
     },
     {
       id: "composite_contract",
