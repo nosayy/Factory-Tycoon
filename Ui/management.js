@@ -1,7 +1,7 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding } from "../Core/simulation.js";
-import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
+import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 
@@ -118,6 +118,14 @@ function getMachineStatusInfo(state, b) {
       ratePerMin: +((60 / SMELTER_RECIPES[activeOre].time) * eff * condition).toFixed(1),
       recipeLabel: `${ITEM_META[activeOre]?.name || activeOre} → ${ITEM_META[outId]?.name || outId}`
     };
+  }
+
+  if (b?.type === "refinery") {
+    const [inputId, rec] = Object.entries(REFINERY_RECIPES).find(([id]) => (Number(b.inputs?.[id]) || 0) > 0) || [null, Object.values(REFINERY_RECIPES)[0]];
+    const recipeLabel = `${ITEM_META[rec.input]?.name || rec.input} → ${ITEM_META[rec.output]?.name || rec.output}`;
+    if (!inputId) return { label: "ČAKÁ NA VSTUP", color: "#facc15", ratePerMin: 0, recipeLabel };
+    if ((Number(b.outputs?.[rec.output]) || 0) >= BUILDINGS.refinery.bufferMax) return { label: "PLNÝ VÝSTUP", color: "#fb923c", ratePerMin: 0, recipeLabel };
+    return { label: workLabel, color: durability < 50 ? "#f59e0b" : "#4ade80", ratePerMin: +((60 / rec.time) * eff * condition).toFixed(1), recipeLabel };
   }
 
   if (b?.type === "assembler") {
