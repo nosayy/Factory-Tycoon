@@ -147,11 +147,11 @@ function getMachineStatusInfo(state, b) {
     if (!hasCapacitor || !hasFuel) {
       return { label: "ČAKÁ NA PALIVO", color: "#facc15", ratePerMin: 0, recipeLabel: "Vyžaduje kondenzátor a uránový článok" };
     }
-    return { label: workLabel, color: durability < 50 ? "#f59e0b" : "#4ade80", ratePerMin: +((BUILDINGS.nuclear_reactor.powerGen || 0) * condition).toFixed(1), recipeLabel: "Jadrová výroba energie" };
+    return { label: workLabel, color: durability < 50 ? "#f59e0b" : "#4ade80", ratePerMin: +((BUILDINGS.nuclear_reactor.powerGen || 0) * getResearchMultiplier(state, "powerGenMult") * condition).toFixed(1), recipeLabel: "Jadrová výroba energie" };
   }
 
   if (b?.type === "generator") {
-    return { label: workLabel, color: durability < 50 ? "#f59e0b" : "#4ade80", ratePerMin: +((BUILDINGS.generator.powerGen || 0) * condition).toFixed(1), recipeLabel: "Výroba energie" };
+    return { label: workLabel, color: durability < 50 ? "#f59e0b" : "#4ade80", ratePerMin: +((BUILDINGS.generator.powerGen || 0) * getResearchMultiplier(state, "powerGenMult") * condition).toFixed(1), recipeLabel: "Výroba energie" };
   }
   return { label: "AKTÍVNY", color: "#38bdf8", ratePerMin: 0, recipeLabel: "—" };
 }
