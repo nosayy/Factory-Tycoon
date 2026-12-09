@@ -172,8 +172,7 @@ export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
     smelter.inputs = smelter.inputs || {};
     const curIn = Object.values(smelter.inputs).reduce((a, b) => a + b, 0);
     return (
-      curIn < 12 &&
-      (itemId === "iron_ore" || itemId === "copper_ore" || itemId === "silicon_ore")
+      curIn < 12 && Boolean(SMELTER_RECIPES[itemId])
     );
   }
 
@@ -256,7 +255,7 @@ export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
   }
 
   const smelter = state.placedBuildings.find((b) => b.type === "smelter" && b.x === tx && b.y === ty);
-  if (smelter && (itemId === "iron_ore" || itemId === "copper_ore" || itemId === "silicon_ore")) {
+  if (smelter && SMELTER_RECIPES[itemId]) {
     smelter.inputs = smelter.inputs || {};
     const curIn = Object.values(smelter.inputs).reduce((a, b) => a + b, 0);
     if (curIn < 12) {
