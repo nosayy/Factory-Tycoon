@@ -74,6 +74,7 @@ test("host transfer uses its own inventory, not clientHave", () => {
   manager.role = "host";
   const sent = [];
   const sender = { open: true, send: (message) => sent.push(message) };
+  manager.connections.push(sender);
 
   manager._handleMessage({
     type: "client_action",
@@ -106,6 +107,7 @@ test("host transfer limits pickup to the real remaining backpack capacity", () =
   const manager = new CoopManager(state, (payload) => applyHostCoopAction(state, payload));
   manager.role = "host";
   const sender = { open: true, send: () => {} };
+  manager.connections.push(sender);
 
   manager._handleMessage({
     type: "client_action",
@@ -123,4 +125,57 @@ test("host transfer limits pickup to the real remaining backpack capacity", () =
   assert.equal(state.hub.storage.coal, 7);
   assert.equal(state.remotePlayer.inventory.coal, 1);
   assert.equal(Object.values(state.remotePlayer.inventory).reduce((sum, qty) => sum + qty, 0), 12);
+});
+
+
+test("host rejects actions from unregistered connections", () => {
+  const state = createInitialState();
+  state.credits = 1000;
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 17.5;
+  state.remotePlayer.targetY = 11.5;
+
+  const manager = new CoopManager(state, (payload) => applyHostCoopAction(state, payload));
+  manager.role = "host";
+  const sender = { open: true, send: () => {} };
+
+  manager._handleMessage({
+    type: "client_action",
+    reqId: 20,
+    payload: { kind: "unlock_zone", zoneId: "east_copper_zone" }
+  }, sender);
+
+  assert.equal(state.credits, 1000);
+  assert.equal(state.zones.find((z) => z.id === "east_copper_zone").unlocked, false);
+});
+
+test("host processes a repeated request id only once", () => {
+  const state = createInitialState();
+  state.credits = 2000;
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 17.5;
+  state.remotePlayer.targetY = 11.5;
+
+  const manager = new CoopManager(state, (payload) => applyHostCoopAction(state, payload));
+  manager.role = "host";
+  const sent = [];
+  const sender = { open: true, send: (message) => sent.push(message) };
+  manager.connections.push(sender);
+
+  const request = {
+    type: "client_action",
+    reqId: 21,
+    payload: { kind: "unlock_zone", zoneId: "east_copper_zone" }
+  };
+  manager._handleMessage(request, sender);
+  manager._handleMessage({
+    ...request,
+    payload: { kind: "unlock_zone", zoneId: "south_industrial_zone" }
+  }, sender);
+
+  assert.equal(state.credits, 1780);
+  assert.equal(state.zones.find((z) => z.id === "east_copper_zone").unlocked, true);
+  assert.equal(state.zones.find((z) => z.id === "south_industrial_zone").unlocked, false);
+  assert.equal(sent.length, 2);
+  assert.deepEqual(sent[0], sent[1]);
 });
