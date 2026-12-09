@@ -836,6 +836,25 @@ export function renderGame(ctx, state, vw, vh) {
     }
   };
 
+  // Servisné drony: malé pulzujúce indikátory pri pridelených strojoch, bez samostatných časovačov.
+  for (const drone of state.drones?.units || []) {
+    const target = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId);
+    if (!target || target.x < minTx || target.x > maxTx || target.y < minTy || target.y > maxTy) continue;
+    const pulse = 0.5 + 0.5 * Math.sin(animationTime * 3 + target.x * 0.7);
+    const dx = ox + (target.x + 0.76) * tile;
+    const dy = oy + (target.y + 0.22 + Math.sin(animationTime * 1.8 + target.y) * 0.08) * tile;
+    ctx.save();
+    ctx.globalAlpha = 0.65 + pulse * 0.3;
+    ctx.fillStyle = "#67e8f9";
+    ctx.beginPath();
+    ctx.arc(dx, dy, Math.max(2.5, tile * 0.095), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#ecfeff";
+    ctx.lineWidth = Math.max(1, tile * 0.025);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   const rp = state.remotePlayer;
   if (rp && rp.active) {
     drawEngineerAvatar(rp.x, rp.y, {
