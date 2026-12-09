@@ -139,7 +139,9 @@
         if (event.target?.tagName === "SCRIPT") {
           show("CHYBA: nepodarilo sa načítať skript " + (event.target.src || ""), true);
         } else if (event.message) {
-          show("CHYBA JAVASCRIPTU: " + event.message, true);
+          const file = event.filename ? event.filename.split("/").pop() : "";
+          const where = file ? " (" + file + ":" + (event.lineno || "?") + ":" + (event.colno || "?") + ")" : "";
+          show("CHYBA JAVASCRIPTU: " + event.message + where, true);
         }
       }, true);
       window.addEventListener("unhandledrejection", (event) => {
@@ -154,6 +156,6 @@
     })();
   </script>
   <script src="lib/peerjs.min.js"></script>
-  <script type="module" src="main.js?v=menu-fix-2"></script>
+  <script type="module" src="main.js?v=menu-fix-3"></script>
 </body>
 </html>
