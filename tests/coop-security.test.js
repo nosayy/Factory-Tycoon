@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+const { createInitialState } = await import("../Core/state.js");
+const { applyHostCoopAction } = await import("../Core/simulation.js");
+const { CoopManager } = await import("../Coop/coopManager.js");
+
+test("host ignores a forged clientPos when unlocking a zone", () => {
+  const state = createInitialState();
+  state.credits = 1000;
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 12;
+  state.remotePlayer.targetY = 12;
+
+  const result = applyHostCoopAction(state, {
+    kind: "unlock_zone",
+    zoneId: "east_copper_zone",
+    clientPos: { x: 17.5, y: 11.5 }
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(state.zones.find((z) => z.id === "east_copper_zone").unlocked, false);
+  assert.equal(state.credits, 1000);
+});
+
+test("host accepts a zone action when the authoritative remote position is nearby", () => {
+  const state = createInitialState();
+  state.credits = 1000;
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 17.5;
+  state.remotePlayer.targetY = 11.5;
+
+  const result = applyHostCoopAction(state, {
+    kind: "unlock_zone",
+    zoneId: "east_copper_zone",
+    clientPos: { x: 1, y: 1 }
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(state.zones.find((z) => z.id === "east_copper_zone").unlocked, true);
+  assert.equal(state.credits, 780);
+});
+
+test("movement packets cannot teleport the remote player", () => {
+  const state = createInitialState();
+  const manager = new CoopManager(state);
+  const remote = state.remotePlayer;
+  remote.active = true;
+  remote.x = 12;
+  remote.y = 12;
+  remote.targetX = 12;
+  remote.targetY = 12;
+  remote._lastMoveAt = Date.now() - 50;
+
+  manager._handleMessage({ type: "player_move", x: 25, y: 25 }, null);
+  assert.equal(remote.targetX, 12);
+  assert.equal(remote.targetY, 12);
+
+  manager._handleMessage({ type: "player_move", x: 12.3, y: 12.2 }, null);
+  assert.equal(remote.targetX, 12.3);
+  assert.equal(remote.targetY, 12.2);
+});
