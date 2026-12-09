@@ -4,7 +4,27 @@ import assert from "node:assert/strict";
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
 const { updateSimulation, getTutorialPrompt } = await import("../Core/simulation.js");
+const { deliverToLaunchPad } = await import("../Core/logistics.js");
 const { getChapterFiveObjective, getChapterSevenObjective } = await import("../Data/quests.js");
+
+test("launch module completion does not mark the whole planet campaign as completed", () => {
+  const state = createInitialState();
+  state.launchPad.phaseIndex = 3;
+  state.launchPad.delivered = {
+    iron_plate: 16,
+    wire_coil: 14,
+    power_coil: 9
+  };
+
+  assert.equal(deliverToLaunchPad(state, "power_coil", 1), 1);
+  assert.equal(state.launchPad.completed, true);
+  assert.equal(state.planetCompleted, false);
+  assert.match(state.statusMessage, /ŠTARTOVACÍ MODUL DOKONČENÝ/);
+
+  updateSimulation(state, 0);
+  assert.equal(state.planetCompleted, false);
+  assert.equal(state.campaign.chapterSevenCompleted, false);
+});
 
 function createLateCampaignState() {
   const state = createInitialState();
