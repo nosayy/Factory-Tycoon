@@ -317,7 +317,7 @@ Základná hra je pripravená na vydanie, keď:
 
 ## 17. Prvé ruiny a objavovanie AETHEL-4 (9. 12. 2026)
 
-- [x] Pridaných päť ruín, po jednej v každom bióme: Archív prvej kolónie, Medený komunikačný uzol, Kryštálové laboratórium, Opustená čerpacia stanica a Vulkanický dátový trezor. Každá má vlastný príbehový záznam a jednorazovú kreditovú odmenu (spolu 1 400 CR).
+- [x] Pridaných päť ruín, po jednej v každom bióme: Archív prvej kolónie, Medený komunikačný uzol, Kryštálové laboratórium, Opustená čerpacia stanica a Vulkanický dátový trezor. Každá má vlastný príbehový záznam a jednorazovú kreditovú odmenu (spolu 500 CR), rozdelenú podľa náročnosti a hodnoty biómu, aby ruiny nenarušili ekonomiku kampane.
 - [x] Ruiny sa zobrazujú na mape až po odomknutí príslušného sektora; neobjavené miesto má vlastný kontrastný marker.
 - [x] Hráč musí prísť do blízkosti ruiny a použiť AKCIA. Objav sa zaznamená, zobrazí krátky príbehový záznam a pripíše jednorazovú odmenu.
 - [x] Objavené ruiny sa ukladajú do save dát; staršie uložené hry dostanú nové lokality ako neobjavené.
