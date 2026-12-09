@@ -1741,3 +1741,20 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Odstránené nepotrebné ručné posúvanie a zoomovanie stromu; všetky uzly sú zobrazené naraz v rámci šírky panelu.
 - Zachované existujúce ID technológií, podmienky, ceny, odmeny, odomykanie a event atribút data-unlock-research.
 - Fyzické testovanie na zariadeniach zatiaľ neprebehlo.
+
+
+---
+
+## 22.52 Hlavné menu AETHEL-4 a päť samostatných save slotov — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola a nasadenie čakajú.**
+
+- Pri spustení hry sa otvorí nové hlavné menu s identitou AETHEL-4, tmavým industriálnym sci-fi rozhraním, kovovými panelmi a tyrkysovo-zlatými akcentmi.
+- Hlavné menu obsahuje Novú hru, Pokračovať, Multiplayer, Nastavenia a Ukončiť hru.
+- Nová hra zobrazí päť slotov; obsadený slot vyžaduje potvrdenie prepísania. Pokračovať zobrazí rovnakých päť slotov, ale prázdne pozície sú neaktívne.
+- Ukladanie je rozdelené do piatich nezávislých slotov, každý s dvoma striedajúcimi sa záložnými zápismi a kontrolným súčtom. Existujúce staršie uloženia sa zachovajú a zobrazia v slote 1.
+- Automatické ukladanie používa práve vybraný slot. Simulácia aj automatické ukladanie sú pozastavené, kým je otvorené hlavné menu.
+- Multiplayerová obrazovka využíva existujúci CoopManager: vytvorenie miestnosti, zobrazenie a kopírovanie kódu, pripojenie cez kód a odpojenie.
+- Nastavenia obsahujú prepnutie celej obrazovky a prehľad existujúceho ovládania. Ukončenie sa pokúsi zavrieť okno; prehliadač môže takú požiadavku blokovať.
+- Zachované existujúce formáty uložených dát, herná simulácia, kooperatívny autoritatívny model a existujúce multiplayerové spojenie.
+- Fyzické testovanie na zariadeniach zatiaľ neprebehlo.
