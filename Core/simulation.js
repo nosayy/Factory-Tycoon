@@ -1637,9 +1637,13 @@ export function getTutorialPrompt(state) {
 
   const chapterSevenObjective = getChapterSevenObjective(state);
   if (chapterSevenObjective) {
+    const reactor = (state.placedBuildings || []).find((b) => b.type === "nuclear_reactor");
+    const fuel = Math.max(0, Number(reactor?.inputs?.uranium_cell) || 0);
+    const hasCapacitor = (Number(reactor?.inputs?.crystal_capacitor) || 0) > 0;
+    const reserveProgress = ` Stav reaktora: uránové články ${Math.min(FINAL_REACTOR_FUEL_RESERVE, fuel)}/${FINAL_REACTOR_FUEL_RESERVE}, kondenzátor ${hasCapacitor ? "vložený" : "chýba"}.`;
     return {
       step: CHAPTER_SEVEN.title,
-      text: `${CHAPTER_SEVEN.radioIntro} ${chapterSevenObjective.briefing}`
+      text: `${CHAPTER_SEVEN.radioIntro} ${chapterSevenObjective.briefing}${reserveProgress}`
     };
   }
 
