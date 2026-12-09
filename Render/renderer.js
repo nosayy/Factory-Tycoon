@@ -97,6 +97,22 @@ export function renderGame(ctx, state, vw, vh) {
   const minTy = Math.max(0, Math.floor(-oy / tile) - 1);
   const maxTy = Math.min(mapSize - 1, Math.ceil((vh - oy) / tile) + 1);
 
+  // Predpočítané polia ložísk: bez opakovaného prechádzania všetkých ložísk pre každú dlaždicu.
+  const depositInfluence = new Map();
+  const trackedDepositItems = ["iron_ore", "copper_ore", "silicon_ore", "oil", "titanium", "crystal", "uranium"];
+  for (const item of trackedDepositItems) depositInfluence.set(item, new Set());
+  for (const dep of state.deposits || []) {
+    const field = depositInfluence.get(dep.item);
+    if (!field) continue;
+    const radius = dep.item === "oil" ? 2 : 1;
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (Math.abs(dx) + Math.abs(dy) <= radius) field.add(`${dep.x + dx},${dep.y + dy}`);
+      }
+    }
+  }
+  const hasDepositInfluence = (item, x, y) => depositInfluence.get(item)?.has(`${x},${y}`) || false;
+
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
       const unlocked = isTileUnlocked(state, tx, ty);
@@ -270,9 +286,7 @@ export function renderGame(ctx, state, vw, vh) {
       }
 
       // Železné, medené a kremíkové polia majú vlastné povrchové signály pri strategických ložiskách.
-      if (unlocked && biome?.motif === "strata" && (state.deposits || []).some((dep) =>
-        dep.item === "iron_ore" && Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 1
-      )) {
+      if (unlocked && biome?.motif === "strata" && hasDepositInfluence("iron_ore", tx, ty)) {
         ctx.save();
         ctx.globalAlpha = 0.48;
         ctx.strokeStyle = "#e0b27d";
@@ -287,9 +301,7 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.restore();
       }
 
-      if (unlocked && biome?.motif === "dune" && (state.deposits || []).some((dep) =>
-        dep.item === "copper_ore" && Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 1
-      )) {
+      if (unlocked && biome?.motif === "dune" && hasDepositInfluence("copper_ore", tx, ty)) {
         ctx.save();
         ctx.globalAlpha = 0.46;
         ctx.fillStyle = "rgba(244, 181, 107, 0.16)";
@@ -306,9 +318,7 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.restore();
       }
 
-      if (unlocked && biome?.motif === "crystal" && (state.deposits || []).some((dep) =>
-        dep.item === "silicon_ore" && Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 1
-      )) {
+      if (unlocked && biome?.motif === "crystal" && hasDepositInfluence("silicon_ore", tx, ty)) {
         ctx.save();
         ctx.globalAlpha = 0.5;
         ctx.strokeStyle = "#a5f3fc";
@@ -326,9 +336,7 @@ export function renderGame(ctx, state, vw, vh) {
       }
 
       // Ropné priesaky a termálne prieduchy zvýrazňujú strategické polia bez ďalších particle slučiek.
-      if (unlocked && biome?.motif === "mire" && (state.deposits || []).some((dep) =>
-        dep.item === "oil" && Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 2
-      )) {
+      if (unlocked && biome?.motif === "mire" && hasDepositInfluence("oil", tx, ty)) {
         ctx.save();
         ctx.globalAlpha = 0.5;
         ctx.fillStyle = "#111c1b";
@@ -346,10 +354,7 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.restore();
       }
 
-      if (unlocked && biome?.motif === "lava" && (state.deposits || []).some((dep) =>
-        ["titanium", "crystal", "uranium"].includes(dep.item) &&
-        Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 1
-      )) {
+      if (unlocked && biome?.motif === "lava" && hasDepositInfluence("titanium", tx, ty) || hasDepositInfluence("crystal", tx, ty) || hasDepositInfluence("uranium", tx, ty)) {
         ctx.save();
         ctx.globalAlpha = 0.42;
         ctx.strokeStyle = "#ffb08a";
