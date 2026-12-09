@@ -122,3 +122,35 @@ export function playGameCue(kind) {
     return true;
   } catch (_) { return false; }
 }
+
+
+let lastMachineCueAt = -Infinity;
+export function playMachineCue(kind) {
+  const audio = ensureContext();
+  if (!audio || !unlocked || muted || masterVolume <= 0) return false;
+  const patterns = {
+    mining_machine: [150, 225, 175],
+    processing_machine: [260, 330, 245]
+  };
+  const notes = patterns[kind];
+  if (!notes || audio.currentTime - lastMachineCueAt < 0.28) return false;
+  try {
+    const now = audio.currentTime;
+    notes.forEach((frequency, index) => {
+      const start = now + index * 0.055;
+      const oscillator = audio.createOscillator();
+      const envelope = audio.createGain();
+      oscillator.type = kind === "mining_machine" ? "triangle" : "sawtooth";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(0.035, start + 0.018);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.105);
+      oscillator.connect(envelope);
+      envelope.connect(masterGain);
+      oscillator.start(start);
+      oscillator.stop(start + 0.115);
+    });
+    lastMachineCueAt = now;
+    return true;
+  } catch (_) { return false; }
+}
