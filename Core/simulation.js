@@ -1537,11 +1537,11 @@ export function applyHostCoopAction(state, payload) {
     const prevSel = state.selectedBuildingId;
     const prevMove = state.movingBuildingId;
     const prevExplicit = state._explicitBuildingSelect;
-    state.movingBuildingId = null;
-    if (payload.dir) state.buildDir = payload.dir;
     if (payload.dir !== undefined && !isCardinalDirection(payload.dir)) {
       return { ok: false, message: "Neplatný smer stavby" };
     }
+    state.movingBuildingId = null;
+    if (payload.dir) state.buildDir = payload.dir;
     const ok = placeBuildingAt(state, payload.tool, payload.x, payload.y, { x: rpx, y: rpy });
     const createdId = ok ? state.selectedBuildingId : null;
     state.buildDir = prevDir;
