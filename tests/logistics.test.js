@@ -225,3 +225,103 @@ test("merger accepts only its three configured input sides", () => {
   assert.equal(deliverItemToTarget(state, "copper_ore", 5, 5, 6, 5), false);
   assert.equal(merger.bufferItem, null);
 });
+
+
+test("straight belt production line delivers miner output through smelter and assembler to storage", async () => {
+  const { updateSimulation } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 12, y: 12, enabled: true },
+    { id: "miner", type: "miner", x: 0, y: 0, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    ...[1, 2, 4, 5, 7, 8].map((x) => ({
+      id: `belt-${x}`, type: "belt", x, y: 0,
+      dir: { dx: 1, dy: 0 }, items: []
+    })),
+    { id: "smelter", type: "smelter", x: 3, y: 0, enabled: true, dir: { dx: 1, dy: 0 }, inputs: {}, outputs: {} },
+    { id: "assembler", type: "assembler", x: 6, y: 0, enabled: true, dir: { dx: 1, dy: 0 }, recipeId: "iron_plate", inputs: {}, outputs: {} },
+    { id: "storage", type: "storage", x: 9, y: 0, dir: { dx: 1, dy: 0 }, storage: {} }
+  ];
+
+  for (let tick = 0; tick < 1800; tick++) updateSimulation(state, 0.1);
+
+  const storage = state.placedBuildings.find((b) => b.id === "storage");
+  const miner = state.placedBuildings.find((b) => b.id === "miner");
+  const smelter = state.placedBuildings.find((b) => b.id === "smelter");
+  const assembler = state.placedBuildings.find((b) => b.id === "assembler");
+  assert.ok(storage.storage.iron_plate >= 20, "the complete production chain should deliver finished plates");
+  assert.equal(miner.bufferOut, 0);
+  assert.equal(smelter.inputs.iron_ore || 0, 0);
+  assert.equal(assembler.inputs.iron_ingot || 0, 0);
+  assert.equal(assembler.outputs.iron_plate || 0, 0);
+});
+
+test("splitter input and outputs rotate correctly in all four cardinal directions", () => {
+  const directions = [
+    { dx: 1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: -1, dy: 0 },
+    { dx: 0, dy: -1 }
+  ];
+  for (const dir of directions) {
+    const state = createInitialState();
+    const splitter = {
+      id: "splitter", type: "splitter", x: 5, y: 5, dir,
+      enabled: true, bufferItem: null, splitToggle: 0
+    };
+    const forward = { id: "forward", type: "storage", x: 5 + dir.dx, y: 5 + dir.dy, storage: {} };
+    const side = { id: "side", type: "storage", x: 5 - dir.dy, y: 5 + dir.dx, storage: {} };
+    state.placedBuildings = [splitter, forward, side];
+
+    assert.equal(acceptsItemAtTile(state, "iron_ore", 5, 5, 5 - dir.dx, 5 - dir.dy), true);
+    assert.equal(deliverItemToTarget(state, "iron_ore", 5, 5, 5 - dir.dx, 5 - dir.dy), true);
+    updateBelts(state, 0);
+    assert.equal(forward.storage.iron_ore, 1);
+    assert.equal(splitter.bufferItem, null);
+
+    splitter.bufferItem = "copper_ore";
+    updateBelts(state, 0);
+    assert.equal(side.storage.copper_ore, 1);
+    assert.equal(splitter.bufferItem, null);
+  }
+});
+
+test("merger pulls from its three valid input sides in all four cardinal directions", () => {
+  const directions = [
+    { dx: 1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: -1, dy: 0 },
+    { dx: 0, dy: -1 }
+  ];
+  for (const dir of directions) {
+    const state = createInitialState();
+    const merger = {
+      id: "merger", type: "merger", x: 5, y: 5, dir,
+      enabled: true, bufferItem: null, mergeCursor: 0
+    };
+    const inputOffsets = [
+      { dx: -dir.dx, dy: -dir.dy },
+      { dx: dir.dy, dy: -dir.dx },
+      { dx: -dir.dy, dy: dir.dx }
+    ];
+    const sources = inputOffsets.map((offset, index) => {
+      const x = 5 + offset.dx;
+      const y = 5 + offset.dy;
+      return {
+        id: `input-${index}`, type: "belt", x, y,
+        dir: { dx: -offset.dx, dy: -offset.dy },
+        items: [{ id: ["iron_ore", "copper_ore", "silicon_ore"][index], progress: 1 }]
+      };
+    });
+    const output = {
+      id: "output", type: "storage",
+      x: 5 + dir.dx, y: 5 + dir.dy, storage: {}
+    };
+    state.placedBuildings = [...sources, merger, output];
+
+    for (let tick = 0; tick < 3; tick++) updateBelts(state, 0);
+    assert.equal(output.storage.iron_ore, 1);
+    assert.equal(output.storage.copper_ore, 1);
+    assert.equal(output.storage.silicon_ore, 1);
+    assert.ok(sources.every((belt) => belt.items.length === 0));
+  }
+});
