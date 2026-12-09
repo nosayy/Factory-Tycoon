@@ -76,6 +76,20 @@ test("final chapter stays locked until every exploration outpost is built", () =
   assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
 });
 
+test("finale requires a six-cell reactor fuel reserve", () => {
+  const state = createLateCampaignState();
+  const reactor = {
+    id: "fuel-reserve-reactor", type: "nuclear_reactor", x: 5, y: 5,
+    enabled: true, durability: 100,
+    inputs: { crystal_capacitor: 1, uranium_cell: 5 }, outputs: {}
+  };
+  state.placedBuildings.push(reactor);
+  assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
+
+  reactor.inputs.uranium_cell = 6;
+  assert.equal(getChapterSevenObjective(state), null);
+});
+
 test("finale requires an enabled reactor with remaining durability", () => {
   const state = createLateCampaignState();
   const reactor = {
@@ -85,7 +99,7 @@ test("finale requires an enabled reactor with remaining durability", () => {
     y: 5,
     enabled: false,
     durability: 100,
-    inputs: { crystal_capacitor: 1, uranium_cell: 1 },
+    inputs: { crystal_capacitor: 1, uranium_cell: 6 },
     outputs: {}
   };
   state.placedBuildings.push(reactor);
