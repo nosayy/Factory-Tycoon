@@ -376,3 +376,11 @@ Základná hra je pripravená na vydanie, keď:
 - CI pre renderer commit 8360a61 (run 48400552882) úspešné. CI pre testovací commit e8ce37c (run 48400591279) aj finálny kódový commit bd38bf4 (run 48400634595) úspešné. Pages workflow pre commit bd38bf4 (run 48400632460) bol nahradený novším deployom po aktualizácii plánu; Pages workflow pre aktuálny plan commit 3dd695d3 (run 48400700348) je pri zápise ešte v stave pending/queued.
 - **Veľká testovacia kampaň zostáva odložená**, kým nebudú dokončené všetky biómy a ich mechaniky. Dovtedy sa pridávajú iba cielené testy nových funkcií.
 - Ďalšie kroky: doplniť unikátny gameplay charakter zostávajúcich biómov (najmä medené duny a kremíkové výšiny), následne rozšíriť expedície o ďalšie samostatné misie a pokračovať vo vizuálnych/animovaných vrstvách. Co-op obmedzenia expedícií a ruín zostávajú nezmenené.
+
+### 23. Gameplay identita ďalších troch biómov (9. 12. 2026)
+- [x] Planina železnej hrdze: deterministické spevnené servisné pásy poskytujú pohybový bonus 8 %; vizuálne ich označujú dvojité kovové ryhy.
+- [x] Medené duny: exponované pieskové koridory spomaľujú pohyb o 10 %; renderer zobrazuje na rovnakých dlaždiciach veterné prúdy.
+- [x] Kremíkové výšiny: kryštálové rezonančné platne poskytujú pohybový bonus 12 %; jemné kruhové žiarenie zodpovedá presne hernému vzoru.
+- [x] Všetky tri efekty používajú deterministické celočíselné vzory a aktivujú sa iba v odomknutej zóne daného biómu. Vulkanická roklina si zachováva termálny postih a Uhoľná panva rašeliniská.
+- [x] Pridaný jeden cielený test pokrývajúci pozitívny aj neutrálny príklad pre každý nový bióm. Veľká regresná fáza je stále odložená do dokončenia všetkých piatich biómov.
+- [ ] Zostáva obsahovo doplniť jedinečnú hernú identitu Vulkanickej rokliny a Uhoľnej panvy nad rámec terénnych modifikátorov, vrátane strategických zdrojov a prieskumných rozhodnutí; následne dokončiť ich finálnu grafiku/animácie/zvuk.
