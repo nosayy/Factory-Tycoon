@@ -1489,3 +1489,23 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 
 - Skontrolovať Actions pre najnovší commit a opraviť prípadné regresie.
 - Následne pokračovať ďalším chýbajúcim funkčným výskumným bonusom alebo herným systémom; nerozširovať testovanie bez konkrétneho dôvodu.
+
+
+---
+
+## 22.35 Kapitola 6 — Kompletný prieskum mapy AETHEL-4 — 9. 12. 2026
+
+**Stav: príbehové ciele a vyhodnocovanie implementované; automatická kontrola zmien čaká.**
+
+- Po dokončení obchodnej siete sa aktivuje šiesta kapitola zameraná na dokončenie prieskumu mapy 1.
+- Hráč postupne sprístupní všetkých päť uzamknutých sektorov: východnú medenú pláň, severný kremíkový hrebeň, južný priemyselný sektor, západnú uhoľnú panvu a vulkanickú roklinu.
+- Následne vybuduje štyri konkrétne ťažobné stanovištia: ropa, titán, energetický kryštál a urán.
+- Ciele sa vyhodnocujú z existujúcich zón, ložísk a umiestnených vrtákov; nepridáva sa duplicitný stav kampane ani fiktívne budovy.
+- Vzácne suroviny už existujú v dátach planéty a katalógu predmetov. Vrták ich dokáže ťažiť ako ostatné ložiská a logistika ich môže prepravovať.
+- Kapitola sa aktivuje až po dokončení štartovacieho modulu a kapitol 3, 4 a 5. Záverečné hlásenie označí mapu 1 za preskúmanú a priemyselne sprístupnenú.
+- Zmenené sú `Data/quests.js`, `Core/simulation.js` a tento plán.
+
+### Ďalší obsahový smer
+- Rozšíriť spracovanie vzácnych surovín o špecializované recepty a nadväzujúce priemyselné technológie.
+- Doplniť skutočné mapové objekty a environmentálne prekážky, aby jednotlivé sektory neboli iba odomykateľnou plochou.
+- Reálne spoločné hranie singleplayer/co-op odložiť až po dokončení mapy 1; dovtedy len cielené automatické kontroly nových mechaník.
