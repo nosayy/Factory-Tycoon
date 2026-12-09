@@ -11,7 +11,7 @@
 - **Aktuálny stav:** momentálne nie je potvrdený žiadny otvorený P0. To neznamená, že systémy sú fyzicky otestované na zariadeniach.
 
 ### P1 – Vysoká priorita (správnosť herného jadra a vydávacie blokery)
-- [x] **Základné výrobné pomery a energia zosúladené** – `Data/buildings.js`, `Data/items.js`: vrták Mk1 2,0 s = 30 ks/min; všetky základné tavné recepty 2,0 s = 30 ks/min; generátor 30 MW, vrták 5 MW, pec 10 MW, lis 15 MW. Pridané regresné testy dátových pomerov a skutočného cyklu vrtáka. Richness 2 na ložisku stále dáva bonus 25 % a výskum môže rýchlosť ďalej zvýšiť; tieto bonusy sú zámerné nadstavby nad základným taktom. CI po tejto zmene čaká na výsledok.
+- [x] **Základné výrobné pomery a energia zosúladené** – `Data/buildings.js`, `Data/items.js`: vrták Mk1 2,0 s = 30 ks/min; všetky základné tavné recepty 2,0 s = 30 ks/min; lis má 4,0 s cyklus a recepty dávajú 15–30 ks/min; generátor 30 MW, vrták 5 MW, pec 10 MW, lis 15 MW. Pridané regresné testy dátových pomerov, skutočného cyklu vrtáka a priepustnosti všetkých receptov lisu. Richness 2 na ložisku stále dáva bonus 25 % a výskum môže rýchlosť ďalej zvýšiť; tieto bonusy sú zámerné nadstavby nad základným taktom. CI po poslednom doladení lisu čaká na výsledok.
 - [ ] **Logistika end-to-end pri plnom zaťažení** – automatické testy pokrývajú smerovanie, dvojfázový update, splitter/merger a vybrané buffery; zostáva širšie testovanie dlhých liniek, zákrut, plných výstupov a skladov.
 - [ ] **Rozšíriť co-op okrajové testy** – testovať všetky typy akcií, súbežné požiadavky, odpojenie a obnovu; reálny test dvoch zariadení je odložený do veľkého update.
 - [ ] **Skutočný produkčný build** – `npm run build` je stále iba placeholder vypisujúci „Static site ready“; pred vydaním musí vzniknúť overiteľný build a kontrola jeho výstupu.
@@ -27,7 +27,7 @@
 - [ ] Finálne mobilné/tabletové fyzické hranie a co-op test dvoch zariadení vykonať až po veľkom update; dovtedy sa spoliehať na automatické testy a jasne označovať ich rozsah.
 
 ### Posledné overenie
-- **GitHub Actions:** [run 48287710628](https://github.com/nosayy/Factory-Tycoon/actions/runs/48287710628) – úspešný beh po commite `724e83ddc50427bfe2448de334dc8261bdf790d4`; 40 testov simulácie/hry, 2 relay testy a syntax check podľa posledného zaznamenaného CI.
+- **GitHub Actions:** [run 48288649046](https://github.com/nosayy/Factory-Tycoon/actions/runs/48288649046) – úspešný beh po commite `1dcddfcbde98fbacec201b28c803ef87d9e5181d`; 42 testov simulácie/hry, 2 relay testy a syntax check. Nové zmeny taktov lisu ešte čakajú na CI.
 - **Build:** neoverený/neexistujúci produkčný build; placeholder je potvrdený v `package.json`.
 - **Fyzický playtest:** nevykonaný, zámerne odložený podľa dohody.
 
@@ -370,7 +370,7 @@ Súbory: `Core/simulation.js`, `Coop/coopManager.js`, `tests/movement.test.js`, 
 - [x] **Logistika – závislosť od poradia stavania:** `Core/logistics.js / updateBelts()`. Aktualizácia má dve fázy: najprv posunie iba predmety, ktoré boli na pásoch na začiatku tik-u, potom vykoná odovzdanie vedúceho predmetu. Novo prijatý predmet sa začne pohybovať až v ďalšom tik-u, takže výsledok nezávisí od poradia `placedBuildings`.
 - [x] **Tavná pec – priorita surovín:** `Core/simulation.js / updateSimulation()`. Výber rudy používa round-robin kurzor; rozpracovaný recept si drží `activeOreKey`, takže časovač sa nemieša medzi rôznymi časmi tavenia. Po dokončení receptu sa priorita posunie na ďalší druh rudy, ktorý má vstup aj miesto vo výstupnom buffri.
 - [x] **Energia – núdzová prevádzka 20 %:** `Core/simulation.js / updateSimulation()`. Odstránené umelé minimum 20 %: pri nulovej výrobe je efektivita 0 % a stroje nespracúvajú vstupy; pri čiastočnej výrobe sa výkon škáluje pomerom výroba/spotreba (max. 100 %).
-- [ ] **Výrobné pomery a energia:** `Data/buildings.js`, `Data/items.js`. Vrták Mk1 má cyklus 1,5 s (40 ks/min; na bohatšom ložisku 50 ks/min), zatiaľ čo plán stanovuje 30 ks/min. Časy tavenia dávajú odlišné takty podľa rudy; generátor a spotreby sa tiež líšia od plánovaných hodnôt. **Oprava:** zosúladiť dáta s pomermi 15/30/60 ks/min a plánovanými MW pred rozšírením výroby.
+- [x] **Základné výrobné pomery a energia:** `Data/buildings.js`, `Data/items.js`. Vrták Mk1: 2,0 s = 30 ks/min; bohatšie ložisko a výskum sú samostatné bonusy. Tavná pec: všetky základné rudy 2,0 s = 30 ks/min. Lis: recepty 4,0 s, výstup 15–30 ks/min podľa množstva. Výkon: generátor 30 MW, vrták 5 MW, pec 10 MW, lis 15 MW. Regresné testy kontrolujú tieto pomery a skutočný cyklus vrtáka; po doladení lisu čaká posledné CI potvrdenie.
 - [x] **Kolízie postavy:** `Core/simulation.js / isPlayerPositionBlocked(), updateSimulation()`. Postava už neprechádza cez umiestnené budovy; kolízia zohľadňuje obdĺžnikový pôdorys stavby a umožňuje kĺzanie pozdĺž steny pri diagonálnom pohybe.
 
 ### 🟡 Výkon a infraštruktúra testovania
