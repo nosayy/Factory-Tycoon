@@ -195,3 +195,19 @@ test("carbon and volcanic resource fields improve matching miner output", () => 
   carbon.unlocked = false;
   assert.equal(getBiomeMiningMultiplier(state, oil), 1);
 });
+
+
+test("all five biomes improve mining of their signature resources only in unlocked sectors", () => {
+  const state = createInitialState();
+  for (const zone of state.zones) zone.unlocked = true;
+  const byItem = (item) => state.deposits.find((deposit) => deposit.item === item);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("iron_ore")), 1.1);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("copper_ore")), 1.15);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("silicon_ore")), 1.15);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("oil")), 1.2);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("titanium")), 1.15);
+  assert.equal(getBiomeMiningMultiplier(state, { x: 8, y: 10, item: "copper_ore" }), 1);
+  const copper = state.zones.find((zone) => zone.id === "east_copper_zone");
+  copper.unlocked = false;
+  assert.equal(getBiomeMiningMultiplier(state, byItem("copper_ore")), 1);
+});
