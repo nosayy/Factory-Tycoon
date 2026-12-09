@@ -138,7 +138,8 @@ export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
 
   const splitter = state.placedBuildings.find((b) => b.type === "splitter" && b.x === tx && b.y === ty);
   if (splitter) {
-    return splitter.enabled !== false && !splitter.bufferItem;
+    return acceptsBeltInput(splitter, sourceX, sourceY) &&
+      splitter.enabled !== false && !splitter.bufferItem;
   }
 
   const merger = state.placedBuildings.find((b) => b.type === "merger" && b.x === tx && b.y === ty);
@@ -211,7 +212,8 @@ export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
 
   const splitter = state.placedBuildings.find((b) => b.type === "splitter" && b.x === tx && b.y === ty);
   if (splitter) {
-    if (splitter.enabled !== false && !splitter.bufferItem) {
+    if (acceptsBeltInput(splitter, sourceX, sourceY) &&
+        splitter.enabled !== false && !splitter.bufferItem) {
       splitter.bufferItem = itemId;
       return true;
     }
