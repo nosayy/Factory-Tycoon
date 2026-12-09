@@ -17,14 +17,18 @@ import { ORDERS } from "../Data/orders.js";
 export { getResearchMultiplier };
 
 export function unlockResearch(state, nodeId) {
+  const node = RESEARCH_NODES[nodeId];
+  if (!node || state.research?.unlocked?.[nodeId]) return false;
+
   if (window.coopManager?.role === "client") {
-    window.coopManager.sendClientAction({ kind: "unlock_research", nodeId });
+    if (window.coopManager.isPending("research")) return false;
+    window.coopManager.sendClientAction(
+      { kind: "unlock_research", nodeId, clientInv: { ...(state.player?.inventory || {}) } },
+      "research"
+    );
     state.statusMessage = "Požiadavka na výskum odoslaná hostovi...";
     return true;
   }
-
-  const node = RESEARCH_NODES[nodeId];
-  if (!node || state.research?.unlocked?.[nodeId]) return false;
 
   state.hub = state.hub || { storage: {} };
   state.hub.storage = state.hub.storage || {};
@@ -188,6 +192,7 @@ export function sellSelectedBuilding(state) {
 export function buyUpgrade(state, kind) {
   const up = state.upgrades;
   if (window.coopManager?.role === "client") {
+    if (window.coopManager.isPending("upgrade")) return false;
     const tier =
       kind === "backpack"
         ? up.backpackTier || 1
@@ -198,7 +203,7 @@ export function buyUpgrade(state, kind) {
       kind: "buy_upgrade",
       upgradeKind: kind,
       currentTier: tier
-    });
+    }, "upgrade");
     state.statusMessage = "Nákup vylepšenia odoslaný hostovi...";
     return true;
   }
@@ -309,24 +314,76 @@ export function canPlaceBuilding(state, type, tx, ty, ignoreId = null) {
 export function placeBuildingAt(state, type, tx, ty) {
   if (window.coopManager?.role === "client") {
     if (state.movingBuildingId) {
+      const movingB = state.placedBuildings.find((item) => item.id === state.movingBuildingId);
+      if (!movingB || !canPlaceBuilding(state, movingB.type, tx, ty, movingB.id)) {
+        state.statusMessage =
+          movingB?.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť";
+        return false;
+      }
       window.coopManager.sendClientAction({
         kind: "move_building",
         buildingId: state.movingBuildingId,
         x: tx,
         y: ty
-      });
+      }, "move_building");
       state.movingBuildingId = null;
       state.statusMessage = "Presun odoslaný hostovi...";
       return true;
     }
+
+    if (type === "demolish") {
+      const target = state.placedBuildings.find((b) => b.x === tx && b.y === ty);
+      if (!target) {
+        state.statusMessage = "Tu nie je žiadna rozoberateľná stavba";
+        return false;
+      }
+      const key = `demolish:${tx}:${ty}`;
+      if (state._lastClientBuildKey === key && Date.now() - (state._lastClientBuildAt || 0) < 600) {
+        return false;
+      }
+      state._lastClientBuildKey = key;
+      state._lastClientBuildAt = Date.now();
+      window.coopManager.sendClientAction({
+        kind: "demolish",
+        tool: "demolish",
+        x: tx,
+        y: ty
+      });
+      state.statusMessage = "Zbúranie odoslané hostovi...";
+      return true;
+    }
+
+    const def = BUILDINGS[type];
+    if (!def) return false;
+    if (!state.furnaceSite.completed) {
+      state.statusMessage = "Najprv ručne dostavaj Pec na centrálnej plošine!";
+      return false;
+    }
+    if (state.credits < def.cost) {
+      state.statusMessage = `Nedostatok kreditov (${def.cost} CR)`;
+      return false;
+    }
+    if (!canPlaceBuilding(state, type, tx, ty)) {
+      state.statusMessage =
+        type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto pole sa nedá postaviť";
+      return false;
+    }
+
+    const key = `${type}:${tx}:${ty}`;
+    if (state._lastClientBuildKey === key && Date.now() - (state._lastClientBuildAt || 0) < 650) {
+      return false;
+    }
+    state._lastClientBuildKey = key;
+    state._lastClientBuildAt = Date.now();
+
     window.coopManager.sendClientAction({
-      kind: type === "demolish" ? "demolish" : "build",
+      kind: "build",
       tool: type,
       x: tx,
       y: ty,
       dir: state.buildDir
     });
-    state.statusMessage = "Akcia odoslaná hostovi na overenie...";
+    state.statusMessage = `Staviam ${def.name}...`;
     return true;
   }
 
@@ -508,13 +565,16 @@ export function triggerPlayerAction(state, dt = 0.016) {
   }
 
   const isCoopClient = window.coopManager?.role === "client";
+  if (isCoopClient && window.coopManager.isPending("action")) {
+    return;
+  }
 
   for (const z of state.zones) {
     if (!z.unlocked && z.padX !== null && z.padY !== null) {
       const d = Math.hypot(p.x - (z.padX + 0.5), p.y - (z.padY + 0.5));
       if (d < 1.25) {
         if (isCoopClient) {
-          window.coopManager.sendClientAction({ kind: "unlock_zone", zoneId: z.id });
+          window.coopManager.sendClientAction({ kind: "unlock_zone", zoneId: z.id }, "action");
           state.statusMessage = `Odomykám zónu ${z.name} u hosta...`;
           return;
         }
@@ -548,7 +608,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
             itemId,
             qty,
             clientHave: have
-          });
+          }, "action");
           return;
         }
         const removed = removeFromInventory(p, itemId, qty);
@@ -588,7 +648,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
           itemId: readyKey,
           qty: taken,
           clientFreeBag: freeBag
-        });
+        }, "action");
         return;
       }
       const added = addToInventory(p, readyKey, taken);
@@ -610,7 +670,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
             itemId: reqItem,
             qty: moveQty,
             clientHave: have
-          });
+          }, "action");
           return;
         }
         const rem = removeFromInventory(p, reqItem, moveQty);
@@ -639,7 +699,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
             itemId: k,
             qty,
             clientHave: have
-          });
+          }, "action");
           return;
         }
         const take = removeFromInventory(p, k, qty);
@@ -675,7 +735,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
             itemId,
             qty: Math.min(avail, freeBag),
             clientFreeBag: freeBag
-          });
+          }, "action");
           return;
         }
         const added = addToInventory(p, itemId, avail);
@@ -704,7 +764,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
             itemId,
             qty,
             clientHave: have
-          });
+          }, "action");
           return;
         }
         const rem = removeFromInventory(p, itemId, qty);
@@ -740,7 +800,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
             itemId: targetKey,
             qty: have,
             clientHave: have
-          });
+          }, "action");
           return;
         }
         const count = removeFromInventory(p, targetKey, have);
@@ -779,7 +839,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
               itemId: key,
               qty: take,
               clientFreeBag: freeBag
-            });
+            }, "action");
             return;
           }
           const added = addToInventory(p, key, take);
@@ -818,7 +878,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
           itemId: sellKey,
           qty: have,
           clientHave: have
-        });
+        }, "action");
         return;
       }
       const qty = removeFromInventory(p, sellKey, have);
@@ -858,8 +918,10 @@ export function updateSimulation(state, dt) {
   const mapSize = state?.mapSize || MAP_SIZE;
   const nextX = Math.max(1, Math.min(mapSize - 1, p.x + mx * p.speed * dt));
   const nextY = Math.max(1, Math.min(mapSize - 1, p.y + my * p.speed * dt));
-  if (isTileUnlocked(state, Math.floor(nextX), Math.floor(nextY))) {
+  if (isTileUnlocked(state, Math.floor(nextX), Math.floor(p.y))) {
     p.x = nextX;
+  }
+  if (isTileUnlocked(state, Math.floor(p.x), Math.floor(nextY))) {
     p.y = nextY;
   }
 
@@ -1115,25 +1177,38 @@ export function applyHostCoopAction(state, payload) {
   }
 
   const rp = state.remotePlayer || { x: state.player.x, y: state.player.y };
-  const MAX_DIST = 2.6;
+  const rpx = typeof rp.targetX === "number" ? rp.targetX : rp.x;
+  const rpy = typeof rp.targetY === "number" ? rp.targetY : rp.y;
+  const MAX_DIST = 3.2;
 
   if (payload.kind === "build" && typeof payload.tool === "string") {
     const prevDir = state.buildDir;
+    const prevSel = state.selectedBuildingId;
+    const prevMove = state.movingBuildingId;
     if (payload.dir) state.buildDir = payload.dir;
     const ok = placeBuildingAt(state, payload.tool, payload.x, payload.y);
     state.buildDir = prevDir;
+    state.selectedBuildingId = prevSel;
+    state.movingBuildingId = prevMove;
     return { ok, message: state.statusMessage };
   }
 
   if (payload.kind === "demolish") {
+    const prevSel = state.selectedBuildingId;
     const ok = placeBuildingAt(state, "demolish", payload.x, payload.y);
+    if (prevSel && state.placedBuildings.some((b) => b.id === prevSel)) {
+      state.selectedBuildingId = prevSel;
+    }
     return { ok, message: state.statusMessage };
   }
 
   if (payload.kind === "move_building" && payload.buildingId) {
     const b = state.placedBuildings.find((item) => item.id === payload.buildingId);
     if (!b || !canPlaceBuilding(state, b.type, payload.x, payload.y, b.id)) {
-      return { ok: false, message: "Na toto miesto sa nedá presunúť" };
+      return {
+        ok: false,
+        message: b?.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť"
+      };
     }
     b.x = payload.x;
     b.y = payload.y;
@@ -1174,18 +1249,29 @@ export function applyHostCoopAction(state, payload) {
     if (!node || state.research?.unlocked?.[payload.nodeId]) {
       return { ok: false, message: "Výskum nedostupný" };
     }
-    const stock = state.hub?.storage || {};
+    state.hub = state.hub || { storage: {} };
+    state.hub.storage = state.hub.storage || {};
+    const stock = state.hub.storage;
+    const clientInv = payload.clientInv || {};
     for (const [itemId, qty] of Object.entries(node.cost)) {
-      if ((stock[itemId] || 0) < qty) {
-        return { ok: false, message: `Nedostatok surovín v HUB-e pre výskum: ${node.name}` };
+      const avail = (stock[itemId] || 0) + (Number(clientInv[itemId]) || 0);
+      if (avail < qty) {
+        return { ok: false, message: `Nedostatok surovín (HUB + Batoh) pre výskum: ${node.name}` };
       }
     }
+    const invDelta = {};
     for (const [itemId, qty] of Object.entries(node.cost)) {
-      stock[itemId] -= qty;
+      let rem = qty;
+      const fromHub = Math.min(stock[itemId] || 0, rem);
+      stock[itemId] = (stock[itemId] || 0) - fromHub;
+      rem -= fromHub;
+      if (rem > 0) {
+        invDelta[itemId] = -rem;
+      }
     }
     state.research.unlocked = state.research.unlocked || {};
     state.research.unlocked[payload.nodeId] = true;
-    return { ok: true, message: `Výskum dokončený: ${node.name}!` };
+    return { ok: true, message: `Výskum dokončený: ${node.name}!`, invDelta };
   }
 
   if (payload.kind === "buy_upgrade") {
@@ -1215,13 +1301,13 @@ export function applyHostCoopAction(state, payload) {
         upgradeApplied: { kind: "exosuit", tier: tier + 1 }
       };
     }
-    return { ok: false };
+    return { ok: false, message: "Neznáme vylepšenie" };
   }
 
   if (payload.kind === "order_accept" && payload.orderId) {
     if (state.orders.activeId) return { ok: false, message: "Už máš aktívnu zákazku" };
     const o = ORDERS.find((x) => x.id === payload.orderId);
-    if (!o) return { ok: false };
+    if (!o) return { ok: false, message: "Zákazka nenájdená" };
     state.orders.activeId = o.id;
     return { ok: true, message: `Prijatá zákazka: ${o.name}` };
   }
@@ -1234,7 +1320,7 @@ export function applyHostCoopAction(state, payload) {
   if (payload.kind === "order_deliver" && payload.orderId) {
     const o = ORDERS.find((x) => x.id === payload.orderId);
     const stock = state.hub.storage;
-    if (!o || state.orders.activeId !== o.id) return { ok: false };
+    if (!o || state.orders.activeId !== o.id) return { ok: false, message: "Zákazka nie je aktívna" };
     if (!Object.entries(o.needs).every(([k, q]) => (stock[k] || 0) >= q)) {
       return { ok: false, message: "Nedostatok tovaru v HUB-e" };
     }
@@ -1247,9 +1333,9 @@ export function applyHostCoopAction(state, payload) {
 
   if (payload.kind === "unlock_zone" && payload.zoneId) {
     const z = (state.zones || []).find((item) => item.id === payload.zoneId);
-    if (!z || z.unlocked || z.padX === null) return { ok: false };
-    if (Math.hypot(rp.x - (z.padX + 0.5), rp.y - (z.padY + 0.5)) > MAX_DIST) {
-      return { ok: false, message: "Spoluhráč je príliš ďaleko od odomykacieho bodu" };
+    if (!z || z.unlocked || z.padX === null) return { ok: false, message: "Zóna už je odomknutá" };
+    if (Math.hypot(rpx - (z.padX + 0.5), rpy - (z.padY + 0.5)) > MAX_DIST) {
+      return { ok: false, message: "Príď bližšie k odomykaciemu bodu zóny" };
     }
     if (state.credits < z.cost) {
       return { ok: false, message: `Odomknutie zóny ${z.name} stojí ${z.cost} CR` };
@@ -1262,23 +1348,23 @@ export function applyHostCoopAction(state, payload) {
   if (payload.kind === "transfer") {
     const { targetKind, mode, itemId, qty, buildingId, clientHave = 0, clientFreeBag = 0 } = payload;
     const reqQty = Math.max(0, Number(qty) || 0);
-    if (reqQty <= 0 || !ITEMS[itemId]) return { ok: false };
+    if (reqQty <= 0 || !ITEMS[itemId]) return { ok: false, message: "Neplatný presun" };
 
     if (targetKind === "hub") {
-      if (distToRect(rp.x, rp.y, state.hub.x, state.hub.y, state.hub.w, state.hub.h) > MAX_DIST) {
-        return { ok: false, message: "Spoluhráč nie je pri HUB-e" };
+      if (distToRect(rpx, rpy, state.hub.x, state.hub.y, state.hub.w, state.hub.h) > MAX_DIST) {
+        return { ok: false, message: "Nie si dostatočne blízko pri HUB-e" };
       }
       state.hub.storage = state.hub.storage || {};
       if (mode === "put") {
         const amt = Math.min(reqQty, Math.max(0, Number(clientHave) || 0));
-        if (amt <= 0) return { ok: false };
+        if (amt <= 0) return { ok: false, message: "V batohu nie je dostatok kusov" };
         state.hub.storage[itemId] = (state.hub.storage[itemId] || 0) + amt;
         return { ok: true, message: `HUB: vložené +${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -amt } };
       }
       if (mode === "take") {
         const avail = state.hub.storage[itemId] || 0;
         const amt = Math.min(reqQty, avail, Math.max(0, Number(clientFreeBag) || 0));
-        if (amt <= 0) return { ok: false };
+        if (amt <= 0) return { ok: false, message: "Plný batoh alebo prázdny HUB" };
         state.hub.storage[itemId] -= amt;
         return { ok: true, message: `HUB: vybraté ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: amt } };
       }
@@ -1286,11 +1372,11 @@ export function applyHostCoopAction(state, payload) {
 
     if (targetKind === "expedition" && mode === "sell") {
       const exp = state.expeditionPad;
-      if (distToRect(rp.x, rp.y, exp.x, exp.y, exp.w, exp.h) > MAX_DIST) {
-        return { ok: false, message: "Spoluhráč nie je pri Expedícii" };
+      if (distToRect(rpx, rpy, exp.x, exp.y, exp.w, exp.h) > MAX_DIST) {
+        return { ok: false, message: "Nie si dostatočne blízko pri Expedícii" };
       }
       const amt = Math.min(reqQty, Math.max(0, Number(clientHave) || 0));
-      if (amt <= 0) return { ok: false };
+      if (amt <= 0) return { ok: false, message: "Nemáš nič na predaj" };
       const earn = amt * (ITEMS[itemId].sellPrice || 10);
       state.credits += earn;
       return { ok: true, message: `Predané: ${amt}× ${ITEMS[itemId].name} (+${earn} CR)`, invDelta: { [itemId]: -amt } };
@@ -1298,10 +1384,13 @@ export function applyHostCoopAction(state, payload) {
 
     if (targetKind === "furnaceSite" && mode === "put") {
       const f = state.furnaceSite;
-      if (!f || f.completed || distToRect(rp.x, rp.y, f.x, f.y, f.w, f.h) > MAX_DIST) return { ok: false };
+      if (!f || f.completed) return { ok: false, message: "Pec je už postavená" };
+      if (distToRect(rpx, rpy, f.x, f.y, f.w, f.h) > MAX_DIST) {
+        return { ok: false, message: "Príď bližšie k stavenisku Pece" };
+      }
       const need = Math.max(0, f.requiredOre - f.deliveredOre);
       const amt = Math.min(reqQty, need, Math.max(0, Number(clientHave) || 0));
-      if (amt <= 0) return { ok: false };
+      if (amt <= 0) return { ok: false, message: "Nie je možné pridať rudu" };
       f.deliveredOre += amt;
       if (f.deliveredOre >= f.requiredOre) f.completed = true;
       return {
@@ -1313,21 +1402,23 @@ export function applyHostCoopAction(state, payload) {
 
     if (targetKind === "furnace") {
       const f = state.furnaceSite;
-      if (!f || !f.completed || distToRect(rp.x, rp.y, f.x, f.y, f.w, f.h) > MAX_DIST) return { ok: false };
+      if (!f || !f.completed || distToRect(rpx, rpy, f.x, f.y, f.w, f.h) > MAX_DIST) {
+        return { ok: false, message: "Nie si pri Centrálnej peci" };
+      }
       if (mode === "put") {
         const propMap = { iron_ore: "inputOre", copper_ore: "inputCopperOre", silicon_ore: "inputSiliconOre" };
         const prop = propMap[itemId];
         const amt = Math.min(reqQty, Math.max(0, Number(clientHave) || 0));
-        if (!prop || amt <= 0) return { ok: false };
+        if (!prop || amt <= 0) return { ok: false, message: "Neplatná ruda do pece" };
         f[prop] = (f[prop] || 0) + amt;
         return { ok: true, message: `Vložené do pece: ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -amt } };
       }
       if (mode === "take") {
         const propMap = { iron_ingot: "outputIngot", copper_ingot: "outputCopperIngot", silicon_wafer: "outputSiliconWafer" };
         const prop = propMap[itemId];
-        if (!prop) return { ok: false };
+        if (!prop) return { ok: false, message: "Neplatný výstup z pece" };
         const amt = Math.min(reqQty, f[prop] || 0, Math.max(0, Number(clientFreeBag) || 0));
-        if (amt <= 0) return { ok: false };
+        if (amt <= 0) return { ok: false, message: "Plný batoh alebo prázdna pec" };
         f[prop] -= amt;
         return { ok: true, message: `Zobrané z pece: ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: amt } };
       }
@@ -1335,19 +1426,21 @@ export function applyHostCoopAction(state, payload) {
 
     if (targetKind === "storage") {
       const b = state.placedBuildings.find((x) => x.id === buildingId && x.type === "storage");
-      if (!b || Math.hypot(rp.x - (b.x + 0.5), rp.y - (b.y + 0.5)) > MAX_DIST) return { ok: false };
+      if (!b || Math.hypot(rpx - (b.x + 0.5), rpy - (b.y + 0.5)) > MAX_DIST) {
+        return { ok: false, message: "Nie si dostatočne blízko pri sklade" };
+      }
       b.storage = b.storage || {};
       if (mode === "put") {
         const storeTotal = Object.values(b.storage).reduce((s, n) => s + (Number(n) || 0), 0);
         const cap = Math.max(0, (BUILDINGS.storage.bufferMax || 100) - storeTotal);
         const amt = Math.min(reqQty, cap, Math.max(0, Number(clientHave) || 0));
-        if (amt <= 0) return { ok: false };
+        if (amt <= 0) return { ok: false, message: "Sklad je plný" };
         b.storage[itemId] = (b.storage[itemId] || 0) + amt;
         return { ok: true, message: `Vložené do skladu: +${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -amt } };
       }
       if (mode === "take") {
         const amt = Math.min(reqQty, b.storage[itemId] || 0, Math.max(0, Number(clientFreeBag) || 0));
-        if (amt <= 0) return { ok: false };
+        if (amt <= 0) return { ok: false, message: "Plný batoh alebo prázdny sklad" };
         b.storage[itemId] -= amt;
         return { ok: true, message: `Vybraté zo skladu: +${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: amt } };
       }
@@ -1355,18 +1448,20 @@ export function applyHostCoopAction(state, payload) {
 
     if (targetKind === "assembler") {
       const b = state.placedBuildings.find((x) => x.id === buildingId && x.type === "assembler");
-      if (!b || Math.hypot(rp.x - (b.x + 0.5), rp.y - (b.y + 0.5)) > MAX_DIST) return { ok: false };
+      if (!b || Math.hypot(rpx - (b.x + 0.5), rpy - (b.y + 0.5)) > MAX_DIST) {
+        return { ok: false, message: "Nie si dostatočne blízko pri lise" };
+      }
       b.inputs = b.inputs || {};
       b.outputs = b.outputs || {};
       if (mode === "put") {
         const amt = Math.min(reqQty, Math.max(0, Number(clientHave) || 0));
-        if (amt <= 0) return { ok: false };
+        if (amt <= 0) return { ok: false, message: "Nemáš suroviny v batohu" };
         b.inputs[itemId] = (b.inputs[itemId] || 0) + amt;
         return { ok: true, message: `Vložené do lisu: ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -amt } };
       }
       if (mode === "take") {
         const amt = Math.min(reqQty, b.outputs[itemId] || 0, Math.max(0, Number(clientFreeBag) || 0));
-        if (amt <= 0) return { ok: false };
+        if (amt <= 0) return { ok: false, message: "Plný batoh alebo prázdny výstup" };
         b.outputs[itemId] -= amt;
         return { ok: true, message: `Zobrané z lisu: ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: amt } };
       }
@@ -1374,16 +1469,18 @@ export function applyHostCoopAction(state, payload) {
 
     if (targetKind === "launchPad" && mode === "put") {
       const lp = state.launchPad;
-      if (!lp || lp.completed || distToRect(rp.x, rp.y, lp.x, lp.y, lp.w, lp.h) > MAX_DIST) return { ok: false };
+      if (!lp || lp.completed || distToRect(rpx, rpy, lp.x, lp.y, lp.w, lp.h) > MAX_DIST) {
+        return { ok: false, message: "Nie si pri Štartovacom module" };
+      }
       const { missing } = getActiveLaunchRequirement(state);
       const amt = Math.min(reqQty, missing[itemId] || 0, Math.max(0, Number(clientHave) || 0));
-      if (amt <= 0) return { ok: false };
+      if (amt <= 0) return { ok: false, message: "Tento materiál teraz modul nepotrebuje" };
       const acc = deliverToLaunchPad(state, itemId, amt);
       return acc > 0
         ? { ok: true, message: `Dodané do modulu: ${acc}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -acc } }
-        : { ok: false };
+        : { ok: false, message: "Dodávka do modulu zlyhala" };
     }
   }
 
-  return { ok: false };
+  return { ok: false, message: "Neplatná požiadavka" };
 }

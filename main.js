@@ -38,9 +38,31 @@ window.addEventListener("unhandledrejection", (e) => {
 function resetGame() {
   clearSave();
   const fresh = createInitialState();
+  const prevCoopStatus = coopManager && coopManager.role !== "none" ? state.coopStatus : null;
   Object.keys(state).forEach((k) => delete state[k]);
   Object.assign(state, fresh);
+  if (prevCoopStatus) {
+    state.coopStatus = prevCoopStatus;
+    coopManager.sendStateSnapshot();
+  }
   state.statusMessage = "Spustená nová hra na Aethel-4";
+}
+
+function resetClientGuestAvatar() {
+  const fresh = createInitialState();
+  state.player = {
+    ...fresh.player,
+    x: 11.5,
+    y: 12.2,
+    inventory: { ...fresh.player.inventory }
+  };
+  state.upgrades.backpackTier = 1;
+  state.upgrades.exosuitTier = 1;
+  state.camera = { x: state.player.x, y: state.player.y };
+  state.cameraFocus = null;
+  state.selectedBuildingId = null;
+  state.movingBuildingId = null;
+  state.hoverTile = null;
 }
 
 function resizeCanvas() {
@@ -115,7 +137,8 @@ try {
       if (transferApi?.isOpen?.()) transferApi.refreshModal();
       if (managementApi?.isOpen?.()) managementApi.refreshDrawer();
       inventoryApi?.refreshDrawer?.();
-    }
+    },
+    resetClientGuestAvatar
   );
   window.coopManager = coopManager;
 } catch (err) {
@@ -136,7 +159,12 @@ let lastStatusMsg = "";
 let lastStatusAt = 0;
 
 function updateHud() {
-  if (elPlanet) elPlanet.textContent = state.planetName || "AETHEL-4";
+  if (elPlanet) {
+    const coopTag = coopManager && coopManager.role !== "none"
+      ? ` (CO-OP ${coopManager.role === "host" ? "HOST" : "HRÁČ 2"})`
+      : "";
+    elPlanet.textContent = `${state.planetName || "AETHEL-4"}${coopTag}`;
+  }
   if (elCredits) elCredits.textContent = String(state.credits ?? 0);
   if (elInv) {
     const carried = getTotalCarried(state.player);
@@ -231,7 +259,9 @@ function loop(now) {
   saveTimer += dt;
   if (saveTimer >= 3) {
     saveTimer = 0;
-    saveGame(state);
+    if (!coopManager || coopManager.role !== "client") {
+      saveGame(state);
+    }
   }
 
   uiSyncTimer += dt;

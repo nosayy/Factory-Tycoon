@@ -346,6 +346,7 @@ export function setupTransferModal(state) {
           const amt = resolveAmount(have, cap);
           if (amt <= 0) return;
           if (isCoopClient) {
+            if (window.coopManager.isPending("transfer")) return;
             window.coopManager.sendClientAction({
               kind: "transfer",
               targetKind: kind,
@@ -354,7 +355,7 @@ export function setupTransferModal(state) {
               qty: amt,
               buildingId: liveBuilding?.id,
               clientHave: have
-            });
+            }, "transfer");
             state.statusMessage = "Presun odoslaný hostovi...";
             return;
           }
@@ -374,6 +375,7 @@ export function setupTransferModal(state) {
           const amt = resolveAmount(boxObj.storage?.[itemId] || 0, freeBag);
           if (amt <= 0) return;
           if (isCoopClient) {
+            if (window.coopManager.isPending("transfer")) return;
             window.coopManager.sendClientAction({
               kind: "transfer",
               targetKind: kind,
@@ -382,7 +384,7 @@ export function setupTransferModal(state) {
               qty: amt,
               buildingId: liveBuilding?.id,
               clientFreeBag: freeBag
-            });
+            }, "transfer");
             state.statusMessage = "Výber odoslaný hostovi...";
             return;
           }
@@ -402,6 +404,7 @@ export function setupTransferModal(state) {
           const amt = resolveAmount(have);
           if (amt <= 0) return;
           if (isCoopClient) {
+            if (window.coopManager.isPending("transfer")) return;
             window.coopManager.sendClientAction({
               kind: "transfer",
               targetKind: "expedition",
@@ -409,7 +412,7 @@ export function setupTransferModal(state) {
               itemId,
               qty: amt,
               clientHave: have
-            });
+            }, "transfer");
             state.statusMessage = "Predaj odoslaný hostovi...";
             return;
           }
@@ -432,6 +435,7 @@ export function setupTransferModal(state) {
           const amt = resolveAmount(have);
           if (amt <= 0 || !prop) return;
           if (isCoopClient) {
+            if (window.coopManager.isPending("transfer")) return;
             window.coopManager.sendClientAction({
               kind: "transfer",
               targetKind: "furnace",
@@ -439,7 +443,7 @@ export function setupTransferModal(state) {
               itemId,
               qty: amt,
               clientHave: have
-            });
+            }, "transfer");
             state.statusMessage = "Vloženie do pece odoslané hostovi...";
             return;
           }
@@ -460,6 +464,7 @@ export function setupTransferModal(state) {
           const amt = resolveAmount(state.furnaceSite[prop] || 0, freeBag);
           if (amt <= 0 || !prop) return;
           if (isCoopClient) {
+            if (window.coopManager.isPending("transfer")) return;
             window.coopManager.sendClientAction({
               kind: "transfer",
               targetKind: "furnace",
@@ -467,7 +472,7 @@ export function setupTransferModal(state) {
               itemId,
               qty: amt,
               clientFreeBag: freeBag
-            });
+            }, "transfer");
             state.statusMessage = "Výber z pece odoslaný hostovi...";
             return;
           }
@@ -493,6 +498,7 @@ export function setupTransferModal(state) {
           const amt = resolveAmount(have);
           if (amt <= 0 || !liveBuilding) return;
           if (isCoopClient) {
+            if (window.coopManager.isPending("transfer")) return;
             window.coopManager.sendClientAction({
               kind: "transfer",
               targetKind: "assembler",
@@ -501,7 +507,7 @@ export function setupTransferModal(state) {
               qty: amt,
               buildingId: liveBuilding.id,
               clientHave: have
-            });
+            }, "transfer");
             state.statusMessage = "Vloženie do lisu odoslané hostovi...";
             return;
           }
@@ -521,6 +527,7 @@ export function setupTransferModal(state) {
           const amt = resolveAmount(avail, freeBag);
           if (amt <= 0 || !liveBuilding) return;
           if (isCoopClient) {
+            if (window.coopManager.isPending("transfer")) return;
             window.coopManager.sendClientAction({
               kind: "transfer",
               targetKind: "assembler",
@@ -529,7 +536,7 @@ export function setupTransferModal(state) {
               qty: amt,
               buildingId: liveBuilding.id,
               clientFreeBag: freeBag
-            });
+            }, "transfer");
             state.statusMessage = "Výber z lisu odoslaný hostovi...";
             return;
           }
@@ -550,6 +557,7 @@ export function setupTransferModal(state) {
           const amt = resolveAmount(have, missing[itemId] || 0);
           if (amt <= 0) return;
           if (isCoopClient) {
+            if (window.coopManager.isPending("transfer")) return;
             window.coopManager.sendClientAction({
               kind: "transfer",
               targetKind: "launchPad",
@@ -557,7 +565,7 @@ export function setupTransferModal(state) {
               itemId,
               qty: amt,
               clientHave: have
-            });
+            }, "transfer");
             state.statusMessage = "Dodávka do modulu odoslaná hostovi...";
             return;
           }

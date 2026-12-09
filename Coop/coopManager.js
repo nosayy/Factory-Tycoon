@@ -42,10 +42,11 @@ function formatPeerError(err) {
 }
 
 export class CoopManager {
-  constructor(state, onApplyRemoteAction, onApplyClientAck) {
+  constructor(state, onApplyRemoteAction, onApplyClientAck, onClientJoinReset) {
     this.state = state;
     this.onApplyRemoteAction = onApplyRemoteAction || null;
     this.onApplyClientAck = onApplyClientAck || null;
+    this.onClientJoinReset = onClientJoinReset || null;
     this.peer = null;
     this.conn = null;
     this.connections = [];
@@ -57,9 +58,12 @@ export class CoopManager {
     this.idleHeartbeat = 0;
     this._lastMoveSig = "";
     this._reqSeq = 1;
+    this._pendingReqs = new Map();
     this._relaySource = null;
     this._relayPeerId = `p_${Math.random().toString(36).slice(2, 9)}`;
     this._relayRoom = "";
+    this._relayMoveBusy = false;
+    this._relaySyncBusy = false;
     this._busy = false;
 
     if (typeof document !== "undefined") {
@@ -112,14 +116,42 @@ export class CoopManager {
       this._relaySource = null;
     }
     this._relayRoom = "";
+    this._relayMoveBusy = false;
+    this._relaySyncBusy = false;
   }
 
   _destroyPeer() {
     this.connections = [];
     this.conn = null;
     this.transport = "none";
+    this._pendingReqs.clear();
+    this._lastMoveSig = "";
     this._destroyPeerOnly();
     this._destroyRelayOnly();
+  }
+
+  disconnect() {
+    this._destroyPeer();
+    this.role = "none";
+    this.myId = "";
+    if (this.state.remotePlayer) {
+      this.state.remotePlayer.active = false;
+    }
+    this.state.coopStatus = "Singleplayer";
+    this.state.statusMessage = "Odpojené z Co-op relácie";
+  }
+
+  isPending(tag) {
+    if (!tag) return false;
+    const now = Date.now();
+    for (const [reqId, info] of this._pendingReqs.entries()) {
+      if (info.expiresAt <= now) {
+        this._pendingReqs.delete(reqId);
+      } else if (info.tag === tag) {
+        return true;
+      }
+    }
+    return false;
   }
 
   _canUseHttpRelay() {
@@ -127,25 +159,8 @@ export class CoopManager {
     const proto = window.location?.protocol || "";
     const host = window.location?.hostname || "";
     if (proto !== "http:" && proto !== "https:") return false;
-    // Capacitor WebView lokálne používa localhost bez Express servera
     if (host === "localhost" && !window.location?.port) return false;
     return true;
-  }
-
-  async _postRelay(fromRole, room, targetPeerId, payload) {
-    try {
-      await fetch("/api/coop/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          room,
-          fromRole,
-          peerId: this._relayPeerId,
-          targetPeerId: targetPeerId || "",
-          payload
-        })
-      });
-    } catch (_) {}
   }
 
   async _checkHttpRelayAvailable() {
@@ -162,6 +177,35 @@ export class CoopManager {
       this._relayAvailable = false;
     }
     return this._relayAvailable;
+  }
+
+  async _postRelay(fromRole, room, targetPeerId, payload) {
+    const kind = payload?.type || "";
+    if (kind === "player_move") {
+      if (this._relayMoveBusy) return;
+      this._relayMoveBusy = true;
+    } else if (kind === "state_sync") {
+      if (this._relaySyncBusy) return;
+      this._relaySyncBusy = true;
+    }
+
+    try {
+      await fetch("/api/coop/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          room,
+          fromRole,
+          peerId: this._relayPeerId,
+          targetPeerId: targetPeerId || "",
+          payload
+        })
+      });
+    } catch (_) {
+    } finally {
+      if (kind === "player_move") this._relayMoveBusy = false;
+      else if (kind === "state_sync") this._relaySyncBusy = false;
+    }
   }
 
   async _startHostRelay(roomCode) {
@@ -213,6 +257,7 @@ export class CoopManager {
         this.transport = "relay";
         this.state.coopStatus = `Pripojený (${this.connections.length} hráč • Relay)`;
         this.state.statusMessage = "Spoluhráč sa pripojil do miestnosti (Relay)";
+        this._relaySyncBusy = false;
         this.sendStateSnapshot();
       });
 
@@ -371,7 +416,7 @@ export class CoopManager {
         this.state.remotePlayer.active = this.connections.length > 0;
         this.state.coopStatus = this.connections.length > 0
           ? `Pripojený (${this.connections.length} hráč)`
-          : "Čaká na hráča";
+          : "Host (čaká na hráča)";
       } else if (this.conn === conn) {
         this.conn = null;
         this.state.remotePlayer.active = false;
@@ -484,11 +529,15 @@ export class CoopManager {
           });
         } catch (_) {}
       }
+      this._relaySyncBusy = false;
       this.sendStateSnapshot();
       return;
     }
 
     if (msg.type === "client_action_ack" && this.role === "client") {
+      if (msg.reqId != null) {
+        this._pendingReqs.delete(msg.reqId);
+      }
       if (this.onApplyClientAck) {
         this.onApplyClientAck(msg);
       }
@@ -511,15 +560,39 @@ export class CoopManager {
     }
   }
 
-  sendClientAction(payload) {
+  _buildMovePacket() {
+    const p = this.state.player;
+    return {
+      type: "player_move",
+      x: p.x,
+      y: p.y,
+      dirX: p.dirX ?? 1,
+      dirY: p.dirY ?? 0,
+      animState: p.animState || "idle",
+      mineProgress: p.mineProgress || 0,
+      carryItem: p.carryItem,
+      carryCount: p.carryCount
+    };
+  }
+
+  sendClientAction(payload, tag = "") {
     if (this.role === "client" && this.conn && this.conn.open) {
+      const reqId = this._reqSeq++;
+      if (tag) {
+        this._pendingReqs.set(reqId, { tag, expiresAt: Date.now() + 1400 });
+      }
       try {
+        // Najprv pošleme čerstvú pozíciu klienta, aby mal host aktuálne súradnice pre kontrolu vzdialenosti
+        this._relayMoveBusy = false;
+        this.conn.send(this._buildMovePacket());
         this.conn.send({
           type: "client_action",
-          reqId: this._reqSeq++,
+          reqId,
           payload
         });
-      } catch (_) {}
+      } catch (_) {
+        if (tag) this._pendingReqs.delete(reqId);
+      }
     }
   }
 
@@ -563,17 +636,7 @@ export class CoopManager {
       if (!isRelay || sig !== this._lastMoveSig || this.idleHeartbeat >= 0.6) {
         this._lastMoveSig = sig;
         this.idleHeartbeat = 0;
-        this._sendRaw({
-          type: "player_move",
-          x: p.x,
-          y: p.y,
-          dirX: p.dirX ?? 1,
-          dirY: p.dirY ?? 0,
-          animState: p.animState || "idle",
-          mineProgress: p.mineProgress || 0,
-          carryItem: p.carryItem,
-          carryCount: p.carryCount
-        });
+        this._sendRaw(this._buildMovePacket());
       }
     }
 
@@ -607,6 +670,7 @@ export class CoopManager {
           this.state.statusMessage = `Miestnosť vytvorená: ${this.myId}`;
           return this.myId;
         }
+        this.role = "none";
         this.state.coopStatus = "Chyba hosta: PeerJS sa nenačítal";
         this.state.statusMessage = "PeerJS sa nenačítal (skontroluj internet)";
         return null;
@@ -673,6 +737,7 @@ export class CoopManager {
         return this.myId;
       }
 
+      this.role = "none";
       this.state.coopStatus = "Chyba hosta (nedostupný server)";
       this.state.statusMessage = "Nepodarilo sa vytvoriť Co-op miestnosť";
       return null;
@@ -728,6 +793,10 @@ export class CoopManager {
 
         if (p2pResult.ok) {
           this.transport = "p2p";
+          if (typeof this.onClientJoinReset === "function") {
+            this.onClientJoinReset();
+          }
+          this._sendRaw(this._buildMovePacket());
           return true;
         }
         p2pError = p2pResult.reason || "";
@@ -736,11 +805,14 @@ export class CoopManager {
         p2pError = "PeerJS sa nenačítal";
       }
 
-      // Ak P2P WebRTC zlyhá (napr. mobilná sieť vs Wi-Fi / prísny NAT), prepneme na Relay
       if (this._canUseHttpRelay()) {
         this.state.coopStatus = "Pripájam sa cez záložný server...";
         const relayRes = await this._connectClientRelay(cleanCode);
         if (relayRes.ok) {
+          if (typeof this.onClientJoinReset === "function") {
+            this.onClientJoinReset();
+          }
+          this._sendRaw(this._buildMovePacket());
           return true;
         }
         const errText = relayRes.reason || p2pError || "Spojenie zlyhalo";

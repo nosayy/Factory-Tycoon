@@ -101,7 +101,7 @@ export function setupControls(canvas, state, options = {}) {
 
   function hitFloatingButton(clientX, clientY) {
     for (const btn of floatingActionButtons) {
-      if (Math.hypot(clientX - btn.x, clientY - btn.y) <= btn.r) {
+      if (Math.hypot(clientX - btn.x, clientY - btn.y) <= btn.r + 6) {
         return btn.id;
       }
     }
@@ -246,9 +246,11 @@ export function setupControls(canvas, state, options = {}) {
   });
 
   let isCanvasDragging = false;
+  let lastDragTileKey = "";
 
   canvas.addEventListener("pointerdown", (e) => {
     isCanvasDragging = true;
+    lastDragTileKey = "";
     try {
       canvas.setPointerCapture(e.pointerId);
     } catch (_) {}
@@ -257,7 +259,11 @@ export function setupControls(canvas, state, options = {}) {
       const tilePos = screenToTile(e.clientX, e.clientY);
       state.hoverTile = tilePos;
       if (state.selectedTool !== "move" && state.selectedTool !== "demolish" && !state.movingBuildingId) {
+        lastDragTileKey = `${tilePos.x}:${tilePos.y}`;
         placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
+      } else if (state.selectedTool === "demolish" && !state.movingBuildingId) {
+        lastDragTileKey = `${tilePos.x}:${tilePos.y}`;
+        placeBuildingAt(state, "demolish", tilePos.x, tilePos.y);
       }
     }
   });
@@ -269,8 +275,16 @@ export function setupControls(canvas, state, options = {}) {
     const tilePos = screenToTile(e.clientX, e.clientY);
     state.hoverTile = tilePos;
 
-    if (isCanvasDragging && state.selectedTool !== "move" && !state.movingBuildingId) {
-      placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
+    if (
+      isCanvasDragging &&
+      !state.movingBuildingId &&
+      (state.selectedTool === "belt" || state.selectedTool === "demolish")
+    ) {
+      const tKey = `${tilePos.x}:${tilePos.y}`;
+      if (tKey !== lastDragTileKey) {
+        lastDragTileKey = tKey;
+        placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
+      }
     }
   });
 
@@ -281,7 +295,9 @@ export function setupControls(canvas, state, options = {}) {
   }, { passive: false });
 
   canvas.addEventListener("pointerup", (e) => {
+    const wasDraggingKey = lastDragTileKey;
     isCanvasDragging = false;
+    lastDragTileKey = "";
     const hitId = hitFloatingButton(e.clientX, e.clientY);
     if (hitId) {
       if (hitId === "rotate") rotateBuildDirection(state, true);
@@ -305,17 +321,22 @@ export function setupControls(canvas, state, options = {}) {
     }
 
     if (state.selectedTool === "demolish") {
-      placeBuildingAt(state, "demolish", tilePos.x, tilePos.y);
+      const tKey = `${tilePos.x}:${tilePos.y}`;
+      if (tKey !== wasDraggingKey) {
+        placeBuildingAt(state, "demolish", tilePos.x, tilePos.y);
+      }
       return;
     }
   });
 
   window.addEventListener("pointerup", () => {
     isCanvasDragging = false;
+    lastDragTileKey = "";
   });
 
   canvas.addEventListener("pointercancel", () => {
     isCanvasDragging = false;
+    lastDragTileKey = "";
   });
 
   function setupHorizontalBarScroll(el) {

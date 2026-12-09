@@ -6,6 +6,7 @@ export function setupMainMenu(state, onReset) {
 
   const btnCoopHost = document.getElementById("btn-coop-host");
   const btnCoopCopy = document.getElementById("btn-coop-copy");
+  const btnCoopDisconnect = document.getElementById("btn-coop-disconnect");
   const btnCoopJoin = document.getElementById("btn-coop-join");
   const coopJoinInput = document.getElementById("coop-join-input");
   const coopMyIdEl = document.getElementById("coop-my-id");
@@ -24,6 +25,13 @@ export function setupMainMenu(state, onReset) {
     if (coopMyIdEl) {
       const myId = mgr?.myId || mgr?.peerId || mgr?.id || "—";
       coopMyIdEl.textContent = `Môj kód: ${myId}`;
+    }
+    if (btnCoopDisconnect) {
+      if (mgr && mgr.role !== "none") {
+        btnCoopDisconnect.classList.remove("hidden");
+      } else {
+        btnCoopDisconnect.classList.add("hidden");
+      }
     }
   }
 
@@ -108,6 +116,16 @@ export function setupMainMenu(state, onReset) {
         state.statusMessage = `Kód: ${myId}`;
       }
       refreshMenuUi();
+    });
+  }
+
+  if (btnCoopDisconnect) {
+    btnCoopDisconnect.addEventListener("click", () => {
+      const mgr = window.coopManager;
+      if (mgr && typeof mgr.disconnect === "function") {
+        mgr.disconnect();
+        refreshMenuUi();
+      }
     });
   }
 

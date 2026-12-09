@@ -581,10 +581,13 @@ export function setupManagementUi(state) {
   function renderResearchTab() {
     const unlocked = state.research?.unlocked || {};
     const stock = state.hub?.storage || {};
+    const inv = state.player?.inventory || {};
 
     return Object.values(RESEARCH_NODES).map((node) => {
       const isUnlocked = Boolean(unlocked[node.id]);
-      const canAfford = Object.entries(node.cost).every(([k, q]) => (stock[k] || 0) >= q);
+      const canAfford = Object.entries(node.cost).every(
+        ([k, q]) => (stock[k] || 0) + (inv[k] || 0) >= q
+      );
       const costStr = Object.entries(node.cost).map(([k, q]) => `${ITEMS[k]?.name || k}: ${q}`).join(", ");
 
       let btnHtml = "";
@@ -601,7 +604,7 @@ export function setupManagementUi(state) {
             ${btnHtml}
           </div>
           <div style="color:#cbd5e1;margin-bottom:4px;">${node.desc}</div>
-          <div style="color:#94a3b8;font-size:10px;">Cena z HUB-u: <strong>${costStr}</strong></div>
+          <div style="color:#94a3b8;font-size:10px;">Cena (HUB + Batoh): <strong>${costStr}</strong></div>
         </div>
       `;
     }).join("");
@@ -743,7 +746,8 @@ export function setupManagementUi(state) {
           const orderId = btn.getAttribute("data-order-accept");
           if (state.orders.activeId) return;
           if (window.coopManager?.role === "client") {
-            window.coopManager.sendClientAction({ kind: "order_accept", orderId });
+            if (window.coopManager.isPending("order")) return;
+            window.coopManager.sendClientAction({ kind: "order_accept", orderId }, "order");
             state.statusMessage = "Prijatie zákazky odoslané hostovi...";
             renderDrawer();
             return;
@@ -756,7 +760,8 @@ export function setupManagementUi(state) {
       scrollEl.querySelectorAll("[data-order-cancel]").forEach((btn) => {
         btn.addEventListener("click", () => {
           if (window.coopManager?.role === "client") {
-            window.coopManager.sendClientAction({ kind: "order_cancel" });
+            if (window.coopManager.isPending("order")) return;
+            window.coopManager.sendClientAction({ kind: "order_cancel" }, "order");
             state.statusMessage = "Zrušenie zákazky odoslané hostovi...";
             renderDrawer();
             return;
@@ -770,7 +775,8 @@ export function setupManagementUi(state) {
         btn.addEventListener("click", () => {
           const orderId = btn.getAttribute("data-order-deliver");
           if (window.coopManager?.role === "client") {
-            window.coopManager.sendClientAction({ kind: "order_deliver", orderId });
+            if (window.coopManager.isPending("order")) return;
+            window.coopManager.sendClientAction({ kind: "order_deliver", orderId }, "order");
             state.statusMessage = "Odovzdanie zákazky odoslané hostovi...";
             renderDrawer();
             return;
@@ -810,7 +816,8 @@ export function setupManagementUi(state) {
           const b = (state?.placedBuildings || []).find((item) => item.id === id);
           if (!b || !state) return;
           if (window.coopManager?.role === "client") {
-            window.coopManager.sendClientAction({ kind: "toggle_machine", buildingId: id });
+            if (window.coopManager.isPending("toggle")) return;
+            window.coopManager.sendClientAction({ kind: "toggle_machine", buildingId: id }, "toggle");
             state.statusMessage = "Prepnutie stroja odoslané hostovi...";
             renderDrawer();
             return;
