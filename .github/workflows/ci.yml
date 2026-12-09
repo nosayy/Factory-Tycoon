@@ -24,3 +24,5 @@ jobs:
         run: node --test tests/relay-server.test.js
       - name: Check JavaScript syntax
         run: npm run lint
+      - name: Build static game
+        run: npm run build
