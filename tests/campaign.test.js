@@ -235,7 +235,9 @@ test("final chapter HUD shows live reactor fuel and capacitor requirements", () 
   const reactor = state.placedBuildings.at(-1);
   reactor.inputs.uranium_cell = 6;
   reactor.inputs.crystal_capacitor = 1;
+  updateSimulation(state, 0);
+  assert.equal(state.campaign.chapterSevenCompleted, true);
+  assert.equal(state.campaign.chapterSevenRewardClaimed, true);
   prompt = getTutorialPrompt(state);
-  assert.match(prompt.text, /uránové články 6\/6/);
-  assert.match(prompt.text, /kondenzátor vložený/);
+  assert.match(prompt.text, /MISIA DOKONČENÁ/);
 });
