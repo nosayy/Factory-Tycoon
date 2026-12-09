@@ -678,3 +678,17 @@ Základná hra je pripravená na vydanie, keď:
 
 - CI run `48429818718` prešiel úspešne pre commit `332ad5d215542b16d8a155420794455d6e3c474a`; tým je potvrdená aj oprava save payloadu (119/120 pôvodných testov sa zmenilo na úplný úspech vrátane nového vulkanického scenára).
 - Pages run pre tento medzi-commit bol zrušený novším nasadením; nasledujúci Pages run `48429846635` pre aktualizovaný plán `d6cf02829cdde89b66e0401758b44ad610578cfe` bol pri poslednej kontrole ešte vo fronte. Nasadenie finálneho commitu preto zatiaľ nepotvrdzujem.
+
+
+## 53. Počasie mení pohyb aj ťažobnú produktivitu vo všetkých piatich biómoch
+
+- Rozšírené biome-weather pravidlá tak, aby počasie nebolo iba vizuálnou vrstvou. Každý bióm má teraz konkrétny vplyv na pohyb a/alebo výťažnosť zodpovedajúcej suroviny.
+- **Planina železnej hrdze:** dážď znižuje pohyb po servisných pásoch (povrch je klzký) a znižuje produktivitu železnej ťažby o 5 %.
+- **Medené duny:** vietor spomaľuje pohyb na odkrytých piesočných koridoroch, ale zvyšuje produktivitu medi o 10 %.
+- **Kremíkové výšiny:** búrka znižuje rýchlosť pohybu po kryštálových platniach o 10 % a produktivitu kremíka o 10 %.
+- **Uhoľná panva:** dážď/búrka rozmáča rašelinisko; samotný dážď zároveň zvyšuje výťažnosť ropy o 10 %.
+- **Vulkanická roklina:** búrka znižuje pohyb o ďalších 10 % (kombinuje sa s tepelným postihom) a znižuje ťažbu titánu, kryštálu a uránu o 15 %.
+- Biome bonus a počasie sa násobia, nie sčítavajú. Zmena sa automaticky premieta aj do UI rýchlosti vrtákov, pretože používa rovnakú funkciu `getBiomeMiningMultiplier()` ako simulácia.
+- Cielené testy pokrývajú výťažnosť v daždi, vetre a búrke, ako aj pohyb v daždi na Planine železnej hrdze a počas búrky na Kremíkových výšinách.
+- Zmeny: `Core/simulation.js` pohyb commit `4e4f2f15577cf508eb87e2bb347c26977e967fd6`; pohybové testy commit `a3a939ec7b1d22a0caec75a4d7e2418afba8f3ce`; produktivita commit `a64871d2b28876462f9f1b4cc02cceefc4f1c0fd`; testy produktivity commit `cdf7a6667b1bd7ef5a83e3d5d47d39f5995dd827`.
+- Tento blok dopĺňa hernú vrstvu počasia naprieč všetkými piatimi biómami. Neznamená ešte úplné dokončenie biómov: stále zostáva obsah, vizuály, prieskum, prepojenie s kampaňou a finálne vyváženie.
