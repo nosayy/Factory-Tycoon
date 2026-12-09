@@ -42,7 +42,7 @@ export const RESEARCH_NODES = {
   maintenance_tech: {
     id: "maintenance_tech",
     name: "Údržba a opravárenské drony",
-    desc: "Znižuje opotrebovanie strojov a zvyšuje trvanlivosť konštrukcií.",
+    desc: "Znižuje opotrebovanie výrobných strojov a predlžuje ich servisné intervaly.",
     requires: "basic_automation",
     cost: { iron_plate: 30, wire_coil: 20 },
     effect: { maintenanceDurability: 1.5 }
