@@ -440,3 +440,6 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Ide o cielenú regresnú ochranu prieskumného obsahu, nie o veľký test hry; ten zostáva odložený do dokončenia všetkých piatich biómov.
 - [ ] Zostáva doplniť bohatšie biómové udalosti/voľby a finálnu prezentáciu objavov, animácie a zvuk.
 - Test commit: `3759a2ee2b1c15e1becc640cc3093b9860151f84`.
+
+- [x] Druhý cielený test pokrýva aj materiálovú obnovu vo všetkých piatich ruinách: presné množstvo ich lokálnej koristi, základnú kreditovú odmenu a jednorazovosť rozhodnutia oproti vedeckému skenu.
+- Recovery test commit: `467c7e4a5f7e10f037891383d9e7969aa5a7d55e`.
