@@ -1,4 +1,4 @@
-import { createInitialState, loadGame, saveGame, clearSave, getTotalCarried, getExpectedCarryMax } from "./Core/state.js";
+import { createInitialState, loadGame, saveGame, clearSave, getSaveSlotInfo, getTotalCarried, getExpectedCarryMax } from "./Core/state.js";
 import {
   updateSimulation,
   getTutorialPrompt,
@@ -22,7 +22,8 @@ import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
 
-let state = loadGame() || createInitialState();
+let activeSaveSlot = 1;
+let state = loadGame(1) || createInitialState();
 setupMobile(state);
 let fatalError = "";
 
@@ -36,11 +37,12 @@ window.addEventListener("unhandledrejection", (e) => {
   state.statusMessage = `CHYBA: ${fatalError}`;
 });
 
-function resetGame() {
+function resetGame(slot = activeSaveSlot) {
+  activeSaveSlot = Math.max(1, Math.min(5, Number(slot) || 1));
   if (coopManager && coopManager.role === "client") {
     coopManager.disconnect();
   }
-  clearSave();
+  clearSave(activeSaveSlot);
   const fresh = createInitialState();
   const prevCoopStatus = coopManager && coopManager.role === "host" ? state.coopStatus : null;
   const prevRemote =
@@ -64,7 +66,7 @@ function resetGame() {
   document.getElementById("build-submenu")?.classList.add("hidden");
   lastAutoUnlocked = null;
   state.statusMessage = "Spustená nová hra na Aethel-4";
-  saveGame(state);
+  saveGame(state, activeSaveSlot);
   updateHud();
 }
 
@@ -179,7 +181,15 @@ try {
 }
 
 try {
-  menuApi = setupMainMenu(state, resetGame);
+  menuApi = setupMainMenu(state, resetGame, (slot) => {
+    const restored = loadGame(slot);
+    if (!restored) return false;
+    activeSaveSlot = slot;
+    Object.keys(state).forEach((k) => delete state[k]);
+    Object.assign(state, restored);
+    updateHud();
+    return true;
+  });
 } catch (err) {
   fatalError = `Menu: ${err?.message || err}`;
 }
@@ -374,7 +384,7 @@ function loop(now) {
   if (saveTimer >= 3) {
     saveTimer = 0;
     if (!coopManager || coopManager.role !== "client") {
-      saveGame(state);
+      saveGame(state, activeSaveSlot);
     }
   }
 
@@ -402,4 +412,5 @@ function loop(now) {
 }
 
 updateHud();
+menuApi?.openMenu?.();
 requestAnimationFrame(loop);
