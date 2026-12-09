@@ -393,4 +393,5 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Vulkanická roklina poskytuje 15 % rýchlejšiu ťažbu titánu, kryštálu a uránu. Výhoda je viazaná na konkrétne ložisko a odomknutý sektor, nie na ľubovoľný stroj.
 - [x] Bonusy sa násobia existujúcim bonusom bohatosti ložiska a výskumným bonusom ťažby; ostatné suroviny a biómy ostávajú bez zmeny.
 - [x] Pridaný cielený test všetkých štyroch strategických zdrojov, neutrálneho ložiska a uzamknutého sektora.
-- [ ] Zostáva finálna vizuálna a zvuková identita špeciálnych ložísk a animácia biómových javov; veľký test až po kompletnom dokončení piatich biómov.
+- [x] Špeciálne ložiská sú vizuálne označené farebným kruhovým okrajom: zeleným v Uhoľnej panve a oranžovým vo Vulkanickej rokline. Označenie sa zobrazuje iba v odomknutom sektore a zodpovedá rovnakému výpočtu ako bonus ťažby.
+- [ ] Zostáva finálna zvuková identita špeciálnych ložísk a animácia biómových javov; veľký test až po kompletnom dokončení piatich biómov.
