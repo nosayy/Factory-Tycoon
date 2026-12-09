@@ -876,3 +876,58 @@ test("reactor supplies the expanded factory load while its fuel and capacitor ar
   assert.equal(state.powerUsed, 4 + 8 + 12 + 16);
   assert.equal(state.powerEfficiency, 1);
 });
+
+
+test("integrated composite production and nuclear fuel line fit the combined power grid", async () => {
+  const { SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES } = await import("../Data/items.js");
+  const rate = (recipe) => (recipe.outputQty || 1) * 60 / recipe.time;
+  const compositeRate = rate(ASSEMBLER_RECIPES.composite_panel);
+  assert.equal(compositeRate, 12);
+
+  // Expand 12 composite panels/min through each assembler stage.
+  const polymerDemand = compositeRate * 2;
+  const frameCycles = compositeRate / ASSEMBLER_RECIPES.titanium_frame.outputQty;
+  const polymerCycles = polymerDemand / ASSEMBLER_RECIPES.polymer.outputQty;
+  const plateCycles = frameCycles / ASSEMBLER_RECIPES.iron_plate.outputQty;
+  const fuelDemand = polymerCycles * ASSEMBLER_RECIPES.polymer.inputs.fuel;
+  const siliconDemand = polymerCycles * ASSEMBLER_RECIPES.polymer.inputs.silicon_wafer;
+  const titaniumDemand = frameCycles * ASSEMBLER_RECIPES.titanium_frame.inputs.titanium_ingot;
+  const ironDemand = plateCycles * ASSEMBLER_RECIPES.iron_plate.inputs.iron_ingot;
+
+  assert.equal(polymerDemand, 24);
+  assert.equal(fuelDemand, 12);
+  assert.equal(siliconDemand, 12);
+  assert.equal(titaniumDemand, 12);
+  assert.equal(ironDemand, 6);
+  assert.ok(fuelDemand <= 60 / REFINERY_RECIPES.oil.time);
+  assert.ok(siliconDemand <= 60 / SMELTER_RECIPES.silicon_ore.time);
+  assert.ok(titaniumDemand <= 60 / SMELTER_RECIPES.titanium.time);
+  assert.ok(ironDemand <= 60 / SMELTER_RECIPES.iron_ore.time);
+
+  // One reactor consumes 2 cells/min; the cell recipe needs one pellet
+  // and one titanium ingot per cycle, and produces two cells per cycle.
+  const reactorCellDemand = 60 / BUILDINGS.nuclear_reactor.cycleSec;
+  const cellRecipe = ASSEMBLER_RECIPES.uranium_cell;
+  const cellCycles = reactorCellDemand / cellRecipe.outputQty;
+  const uraniumDemand = cellCycles * cellRecipe.inputs.uranium_pellet;
+  const sharedTitaniumDemand = titaniumDemand + cellCycles * cellRecipe.inputs.titanium_ingot;
+  assert.equal(reactorCellDemand, 2);
+  assert.equal(uraniumDemand, 1);
+  assert.equal(sharedTitaniumDemand, 13);
+  assert.ok(reactorCellDemand <= rate(cellRecipe));
+  assert.ok(uraniumDemand <= 60 / SMELTER_RECIPES.uranium.time);
+  assert.ok(sharedTitaniumDemand <= 60 / SMELTER_RECIPES.titanium.time);
+
+  // Five miners, four smelters, one refinery, five assemblers and reactor.
+  const integratedPower =
+    5 * BUILDINGS.miner.powerUse +
+    4 * BUILDINGS.smelter.powerUse +
+    BUILDINGS.refinery.powerUse +
+    5 * BUILDINGS.assembler.powerUse +
+    BUILDINGS.nuclear_reactor.powerUse;
+  assert.equal(integratedPower, 133);
+  assert.ok(
+    integratedPower <= BUILDINGS.generator.powerGen + BUILDINGS.nuclear_reactor.powerGen,
+    "one generator and one fueled reactor should support the composite and steady nuclear-fuel lines"
+  );
+});
