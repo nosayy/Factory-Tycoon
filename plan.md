@@ -313,3 +313,16 @@ Základná hra je pripravená na vydanie, keď:
 - [x] CI run `48390134465` a Pages deployment `48390133385` pre commit `314c2bce` úspešne dokončené.
 - [x] Opravené doslovné escape sekvencie nových riadkov v pôvodnej kapitole 10; kapitola je teraz normálne formátovaný Markdown.
 - [ ] Aktuálny environmentálny renderer update ešte čaká na CI a Pages kontrolu.
+
+
+## 17. Prvé ruiny a objavovanie AETHEL-4 (9. 12. 2026)
+
+- [x] Pridaných päť ruín, po jednej v každom bióme: Archív prvej kolónie, Medený komunikačný uzol, Kryštálové laboratórium, Opustená čerpacia stanica a Vulkanický dátový trezor. Každá má vlastný príbehový záznam a jednorazovú kreditovú odmenu (spolu 1 400 CR).
+- [x] Ruiny sa zobrazujú na mape až po odomknutí príslušného sektora; neobjavené miesto má vlastný kontrastný marker.
+- [x] Hráč musí prísť do blízkosti ruiny a použiť AKCIA. Objav sa zaznamená, zobrazí krátky príbehový záznam a pripíše jednorazovú odmenu.
+- [x] Objavené ruiny sa ukladajú do save dát; staršie uložené hry dostanú nové lokality ako neobjavené.
+- [x] Co-op klient nevykonáva odmenu lokálne; objavovanie zatiaľ vykonáva hostiteľ a stav sa následne synchronizuje. Plnohodnotná hostiteľská validácia samostatnej akcie objavenia zostáva otvorená.
+- [x] Pridané cielené testy: jednorazová odmena, odmietnutie vzdialeného objavenia a zamknutého sektora.
+- [ ] Ďalšia fáza ruín: vizuálne unikátne modely/animácie, zvuk objavu, interaktívne voľby a odmeny s väzbou na výskum/výrobu; aktuálne ide o prvú hrateľnú vrstvu.
+- [ ] Doplniť ruiny do kampane a tutoriálu tak, aby prvý objav bol prirodzenou súčasťou prieskumu.
+
