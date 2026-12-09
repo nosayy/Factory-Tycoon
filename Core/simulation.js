@@ -265,6 +265,46 @@ export function startMoveSelectedBuilding(state) {
   state.statusMessage = "Ťukni na nové miesto pre presun stavby";
 }
 
+// Pred odstránením stavby presunie všetky jej fyzicky uložené predmety do HUB-u.
+// itemOnBelt je iba legacy zrkadlo poľa items, preto ho čítame len pri prázdnom zozname.
+export function recoverBuildingContentsToHub(state, building) {
+  if (!state || !building) return {};
+  state.hub = state.hub || { storage: {} };
+  state.hub.storage = state.hub.storage || {};
+  const recovered = {};
+  const add = (itemId, amount) => {
+    const qty = Math.max(0, Math.floor(Number(amount) || 0));
+    if (!ITEMS[itemId] || qty <= 0) return;
+    state.hub.storage[itemId] = (Number(state.hub.storage[itemId]) || 0) + qty;
+    recovered[itemId] = (recovered[itemId] || 0) + qty;
+  };
+  const addMap = (map) => {
+    if (!map || typeof map !== "object" || Array.isArray(map)) return;
+    for (const [itemId, qty] of Object.entries(map)) add(itemId, qty);
+  };
+
+  addMap(building.storage);
+  addMap(building.inputs);
+  addMap(building.outputs);
+
+  if (Array.isArray(building.items)) {
+    for (const item of building.items) add(item?.id, 1);
+  } else if (building.itemOnBelt) {
+    add(building.itemOnBelt, 1);
+  }
+  if ((!Array.isArray(building.items) || building.items.length === 0) && building.itemOnBelt) {
+    // Legacy itemOnBelt is already included only when there is no real item array.
+    if (Array.isArray(building.items)) add(building.itemOnBelt, 1);
+  }
+
+  if (building.bufferItem) add(building.bufferItem, 1);
+  if (building.type === "miner" && Number(building.bufferOut) > 0) {
+    const deposit = (state.deposits || []).find((d) => d.x === building.x && d.y === building.y);
+    add(deposit?.item || "iron_ore", building.bufferOut);
+  }
+  return recovered;
+}
+
 export function sellSelectedBuilding(state) {
   if (!state.selectedBuildingId) return;
   if (window.coopManager?.role === "client") {
@@ -281,6 +321,7 @@ export function sellSelectedBuilding(state) {
   const idx = state.placedBuildings.findIndex((item) => item.id === state.selectedBuildingId);
   if (idx === -1) return;
   const removed = state.placedBuildings[idx];
+  const recovered = recoverBuildingContentsToHub(state, removed);
   state.placedBuildings.splice(idx, 1);
   if (state.movingBuildingId === removed.id) state.movingBuildingId = null;
   state.selectedBuildingId = null;
@@ -288,7 +329,10 @@ export function sellSelectedBuilding(state) {
 
   const refund = Math.max(5, Math.floor((BUILDINGS[removed.type]?.cost || 10) * 0.7));
   state.credits += refund;
-  state.statusMessage = `Predané za +${refund} CR`;
+  const recoveredCount = Object.values(recovered).reduce((sum, qty) => sum + qty, 0);
+  state.statusMessage = recoveredCount > 0
+    ? `Predané za +${refund} CR • vrátené ${recoveredCount} ks do HUB-u`
+    : `Predané za +${refund} CR`;
 }
 
 export function buyUpgrade(state, kind) {
@@ -527,6 +571,7 @@ export function placeBuildingAt(state, type, tx, ty) {
       return false;
     }
     const removed = state.placedBuildings[idx];
+    const recovered = recoverBuildingContentsToHub(state, removed);
     state.placedBuildings.splice(idx, 1);
     if (state.movingBuildingId === removed.id) state.movingBuildingId = null;
     if (state.selectedBuildingId === removed.id) {
@@ -535,7 +580,10 @@ export function placeBuildingAt(state, type, tx, ty) {
     }
     const refund = Math.max(5, Math.floor((BUILDINGS[removed.type]?.cost || 10) * 0.7));
     state.credits += refund;
-    state.statusMessage = `Predané za +${refund} CR`;
+    const recoveredCount = Object.values(recovered).reduce((sum, qty) => sum + qty, 0);
+    state.statusMessage = recoveredCount > 0
+      ? `Zbúrané za +${refund} CR • vrátené ${recoveredCount} ks do HUB-u`
+      : `Predané za +${refund} CR`;
     return true;
   }
 
@@ -1455,10 +1503,17 @@ export function applyHostCoopAction(state, payload) {
     if (!isNearBuilding(nearbyBuilding)) return { ok: false, message: "Príď bližšie k budove, ktorú chceš predať" };
     if (idx === -1) return { ok: false, message: "Stavba nenájdená" };
     const removed = state.placedBuildings[idx];
+    const recovered = recoverBuildingContentsToHub(state, removed);
     state.placedBuildings.splice(idx, 1);
     const refund = Math.max(5, Math.floor((BUILDINGS[removed.type]?.cost || 10) * 0.7));
     state.credits += refund;
-    return { ok: true, message: `Predané za +${refund} CR` };
+    const recoveredCount = Object.values(recovered).reduce((sum, qty) => sum + qty, 0);
+    return {
+      ok: true,
+      message: recoveredCount > 0
+        ? `Predané za +${refund} CR • vrátené ${recoveredCount} ks do HUB-u`
+        : `Predané za +${refund} CR`
+    };
   }
 
   if (payload.kind === "toggle_machine" && payload.buildingId) {
