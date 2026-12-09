@@ -1,11 +1,11 @@
-// Zákazky sa dajú opakovať. Odmena je vyššia ako obyčajný predaj (asi o 30 %).
+// Zákazky sa dajú opakovať. Odmena je vyššia ako obyčajný predaj (asi o 20 %).
 import { ITEMS } from "./items.js";
 
 const order = (id, name, needs) => ({
   id,
   name,
   needs,
-  reward: Math.round(Object.entries(needs).reduce((sum, [k, q]) => sum + ITEMS[k].sellPrice * q, 0) * 1.3)
+  reward: Math.round(Object.entries(needs).reduce((sum, [k, q]) => sum + ITEMS[k].sellPrice * q, 0) * 1.2)
 });
 
 export const ORDERS = [
