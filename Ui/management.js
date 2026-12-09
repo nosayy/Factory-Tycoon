@@ -302,14 +302,14 @@ export function setupManagementUi(state) {
     if (prodBuildings.length === 0) {
       return `
         <div style="background:#1e293b;padding:10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);font-size:11px;color:#cbd5e1;">
-          Zatiaľ nie sú postavené žiadne výrobné stroje (Vrták, Tavná pec, Lis). Postav ich na mape cez <strong>BUDOVY</strong>.
+          Zatiaľ nie sú postavené žiadne výrobné stroje ani generátory. Postav ich na mape cez <strong>BUDOVY</strong>.
         </div>
       `;
     }
 
     const totalRate = prodBuildings.reduce((acc, b) => {
       const info = getMachineStatusInfo(state, b);
-      return acc + (Number(info.ratePerMin) || 0);
+      return acc + (b.type === "generator" ? 0 : (Number(info.ratePerMin) || 0));
     }, 0);
 
     const rowsHtml = prodBuildings
