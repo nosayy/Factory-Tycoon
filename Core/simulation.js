@@ -1277,6 +1277,17 @@ export function claimExpeditionReward(state) {
   state.statusMessage = "Expedícia dokončená: +4 kremíkové doštičky, +1 kryštálové jadro, +2 titánové ingoty a +180 CR (uložené v HUB-e).";
   return true;
 }
+export function getBiomeMiningMultiplier(state, deposit) {
+  if (!state || !deposit) return 1;
+  const zone = (state.zones || []).find((item) =>
+    item.unlocked && deposit.x >= item.x1 && deposit.x <= item.x2 &&
+    deposit.y >= item.y1 && deposit.y <= item.y2
+  );
+  if (zone?.biome === "carbon_basin" && deposit.item === "oil") return 1.2;
+  if (zone?.biome === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item)) return 1.15;
+  return 1;
+}
+
 export function getPlayerTerrainSpeedMultiplier(state, x, y) {
   const zoneAt = (state?.zones || []).find((item) =>
     item.unlocked && x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
@@ -1462,7 +1473,7 @@ export function updateSimulation(state, dt) {
     if (b.type === "miner") {
       const deposit = state.deposits.find((d) => d.x === b.x && d.y === b.y);
       const itemType = deposit?.item || "iron_ore";
-      const richMult = deposit?.richness === 2 ? 1.25 : 1;
+      const richMult = (deposit?.richness === 2 ? 1.25 : 1) * getBiomeMiningMultiplier(state, deposit);
       b.bufferOut = b.bufferOut || 0;
 
       if (b.bufferOut < (BUILDINGS.miner.bufferMax || 12)) {
