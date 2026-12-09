@@ -5,7 +5,7 @@ export const ITEMS = {
     category: "ore",
     color: "#94a3b8",
     stackSize: 50,
-    sellPrice: 8,
+    sellPrice: 13,
     desc: "Surová železná ruda z kôry Aethel-4. Vhodná na tavenie v peci."
   },
   copper_ore: {
@@ -14,7 +14,7 @@ export const ITEMS = {
     category: "ore",
     color: "#f97316",
     stackSize: 50,
-    sellPrice: 10,
+    sellPrice: 16,
     desc: "Surová medená ruda. Po roztavení slúži na výrobu drôtov a cievok."
   },
   silicon_ore: {
@@ -23,7 +23,7 @@ export const ITEMS = {
     category: "ore",
     color: "#38bdf8",
     stackSize: 50,
-    sellPrice: 14,
+    sellPrice: 21,
     desc: "Kremík pre pokročilé konštrukčné a elektronické zostavy modulu."
   },
   iron_ingot: {
@@ -95,7 +95,7 @@ export const ITEMS = {
     category: "ore",
     color: "#1e293b",
     stackSize: 50,
-    sellPrice: 15,
+    sellPrice: 22,
     desc: "Uhlíkatá kvapalina pre rafinérie a pokročilú chémiu."
   },
   titanium: {
@@ -104,7 +104,7 @@ export const ITEMS = {
     category: "ore",
     color: "#94a3b8",
     stackSize: 50,
-    sellPrice: 22,
+    sellPrice: 32,
     desc: "Pevný kov pre pokročilé konštrukcie a pancierovanie."
   },
   crystal: {
@@ -113,7 +113,7 @@ export const ITEMS = {
     category: "ore",
     color: "#06b6d4",
     stackSize: 50,
-    sellPrice: 35,
+    sellPrice: 55,
     desc: "Vzácny kryštál s vysokou vodivosťou a energetickou kapacitou."
   },
   uranium: {
@@ -122,7 +122,7 @@ export const ITEMS = {
     category: "ore",
     color: "#22c55e",
     stackSize: 50,
-    sellPrice: 50,
+    sellPrice: 65,
     desc: "Rádioaktívna ruda pre vysokoenergetické jadrové reaktory."
   },
   titanium_ingot: {
