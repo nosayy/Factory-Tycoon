@@ -282,31 +282,30 @@ export function setupManagementUi(state) {
     const carryMax = Number(state?.player?.carryMax) || STARTER_CONFIG.carryMax || 12;
 
     return `
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:11px;">
-        <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);">
-          <div style="color:#94a3b8;font-size:10px;">KREDITY</div>
-          <div style="font-size:14px;font-weight:800;color:#4ade80;">${Number(state?.credits) || 0} CR</div>
+      <section class="mgmt-overview">
+        <header class="mgmt-overview__hero">
+          <div class="mgmt-overview__identity">
+            <span class="mgmt-overview__eyebrow">AETHEL-4 / CENTRÁLNY DISPEČING</span>
+            <h2>STAV KOLÓNIE</h2>
+            <p>Ekonomika, infraštruktúra a prevádzková kondícia základne na jednom mieste.</p>
+          </div>
+          <div class="mgmt-overview__world"><span>SEKTOROVÁ MAPA</span><strong>${val.unlockedZones}<i>/</i>${val.totalZones}</strong><small>SPRÍSTUPNENÉ ZÓNY</small></div>
+        </header>
+        <div class="mgmt-overview__metrics">
+          <article class="mgmt-metric mgmt-metric--credits"><span>KREDITNÁ REZERVA</span><strong>${Number(state?.credits) || 0}<small>CR</small></strong><i>LIKVIDNÉ PROSTRIEDKY</i></article>
+          <article class="mgmt-metric mgmt-metric--value"><span>HODNOTA KOLÓNIE</span><strong>${val.totalValue}<small>CR</small></strong><i>CELKOVÝ MAJETOK</i></article>
+          <article class="mgmt-metric mgmt-metric--buildings"><span>INFRAŠTRUKTÚRA</span><strong>${val.buildingsCount}<small>STROJOV</small></strong><i>INVESTÍCIA ${val.buildingsValue} CR</i></article>
+          <article class="mgmt-metric mgmt-metric--power"><span>ENERGETICKÁ SIEŤ</span><strong>${effPct}<small>%</small></strong><i>${Number(state?.powerUsed) || 0} / ${Number(state?.powerGenerated) || 0} MW</i></article>
         </div>
-        <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);">
-          <div style="color:#94a3b8;font-size:10px;">HODNOTA TOVÁRNE</div>
-          <div style="font-size:14px;font-weight:800;color:#38bdf8;">${val.totalValue} CR</div>
-        </div>
-        <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);">
-          <div style="color:#94a3b8;font-size:10px;">POSTAVENÉ BUDOVY</div>
-          <div style="font-size:13px;font-weight:800;">${val.buildingsCount} <span style="color:#94a3b8;font-size:10px;font-weight:600;">(${val.buildingsValue} CR)</span></div>
-        </div>
-        <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);">
-          <div style="color:#94a3b8;font-size:10px;">EFEKTIVITA SIETE</div>
-          <div style="font-size:13px;font-weight:800;color:${effPct < 100 ? "#facc15" : "#4ade80"};">${effPct}% <span style="color:#94a3b8;font-size:10px;font-weight:600;">(${Number(state?.powerUsed) || 0}/${Number(state?.powerGenerated) || 0} MW)</span></div>
-        </div>
-      </div>
-
-      <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);font-size:11px;line-height:1.5;">
-        <div style="font-weight:700;color:#7dd3fc;margin-bottom:4px;">STAV SVETA — ${state?.planetName || "AETHEL-4"}</div>
-        <div>Odomknuté zóny: <strong>${val.unlockedZones} / ${val.totalZones}</strong></div>
-        <div>Hodnota zásob v HUB-e: <strong>${val.hubItemsValue} CR</strong> | V batohu: <strong>${carried} / ${carryMax}</strong> (${val.carriedValue} CR)</div>
-        <div>Režim / Co-op: <strong>${state?.coopStatus || "Singleplayer"}</strong></div>
-      </div>
+        <section class="mgmt-overview__status">
+          <div class="mgmt-overview__status-head"><span>PREVÁDZKOVÝ PROFIL</span><strong>${state?.planetName || "AETHEL-4"}</strong></div>
+          <div class="mgmt-overview__status-grid">
+            <div><span>HUB / SKLADOVÁ HODNOTA</span><strong>${val.hubItemsValue} CR</strong></div>
+            <div><span>OSOBNÝ INVENTÁR</span><strong>${carried} / ${carryMax} <small>• ${val.carriedValue} CR</small></strong></div>
+            <div><span>PREPOJENIE SIETE</span><strong>${state?.coopStatus || "Singleplayer"}</strong></div>
+          </div>
+        </section>
+      </section>
     `;
   }
 
@@ -729,24 +728,31 @@ export function setupManagementUi(state) {
 
     const { headerEl, scrollEl } = ensureShell();
 
+    const tabMeta = {
+      overview: ["◈", "CENTRÁLA"], production: ["⚙", "VÝROBA"],
+      energy: ["ϟ", "ENERGIA"], logistics: ["⇢", "LOGISTIKA"],
+      storages: ["▤", "SKLADY"], orders: ["◆", "ZÁKAZKY"],
+      upgrades: ["⌬", "MODULY"], research: ["⌖", "VÝSKUM"]
+    };
     const tabsHtml = TABS.map((t) => {
       const isAct = t.id === activeTab;
+      const [glyph, shortLabel] = tabMeta[t.id] || ["◇", t.label.toUpperCase()];
       return `
-        <button type="button" data-mgmt-tab="${t.id}" style="padding:5px 7px;border-radius:6px;border:1px solid ${isAct ? "#7dd3fc" : "rgba(148,163,184,0.25)"};background:${isAct ? "#0369a1" : "#1e293b"};color:#fff;font-size:10px;font-weight:700;cursor:pointer;text-align:center;">
-          ${t.label}
+        <button type="button" class="mgmt-nav__tab mgmt-nav__tab--${t.id}${isAct ? " is-active" : ""}" data-mgmt-tab="${t.id}" aria-pressed="${isAct ? "true" : "false"}">
+          <span class="mgmt-nav__glyph" aria-hidden="true">${glyph}</span>
+          <span class="mgmt-nav__label">${shortLabel}</span>
         </button>
       `;
     }).join("");
 
     const headerHtml = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <strong style="font-size:12px;color:#7dd3fc;">MANAŽÉRSKE CENTRUM</strong>
-        <button type="button" id="btn-close-mgmt" style="padding:4px 9px;border-radius:6px;border:1px solid #94a3b8;background:#334155;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer;">ZAVRIEŤ</button>
+      <div class="mgmt-header__topline">
+        <div class="mgmt-header__brand"><span>AT / 04</span><strong>MANAŽMENT KOLÓNIE</strong><small>INDUSTRIAL COMMAND INTERFACE</small></div>
+        <button type="button" id="btn-close-mgmt" aria-label="Zavrieť manažment">ZAVRIEŤ <span aria-hidden="true">×</span></button>
       </div>
-
-      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
+      <nav class="mgmt-nav" aria-label="Sekcie manažmentu">
         ${tabsHtml}
-      </div>
+      </nav>
     `;
 
     const bodyHtml =
