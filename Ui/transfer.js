@@ -265,13 +265,23 @@ export function setupTransferModal(state) {
     } else if (kind === "ruin") {
       const ruin = (state.ruins || []).find((item) => item.id === currentTarget.ruin?.id);
       if (!ruin || ruin.discovered) { closeModal(); return; }
+      const biomeNames = {
+        rustlands: "Planina železnej hrdze",
+        copper_dunes: "Medené duny",
+        silicon_highlands: "Kremíkové výšiny",
+        carbon_basin: "Uhoľná panva",
+        volcanic_rift: "Vulkanická roklina"
+      };
       title = "RUINA — " + ruin.name;
-      subtitle = "Vyber spôsob prieskumu";
+      subtitle = (biomeNames[ruin.biome] || "AETHEL-4") + " • Vyber jednu nevratnú možnosť";
       const salvageName = ITEMS[ruin.salvageItem]?.name || ruin.salvageItem;
+      const surveyCredits = Math.round(ruin.rewardCredits * 1.5);
       sectionsHtml =
-        '<div style="background:#1e293b;border:1px solid #475569;border-radius:10px;padding:12px;"><strong>ARCHÍVNY ZÁZNAM</strong><p style="color:#cbd5e1;font-size:12px;line-height:1.5;">' + ruin.lore + '</p></div>' +
-        '<div style="background:#172554;border:1px solid #60a5fa;border-radius:10px;padding:12px;"><strong style="color:#93c5fd;">OBNOVA MATERIÁLU</strong><p style="color:#cbd5e1;font-size:12px;">Zaistiť nález pre kolóniu: ' + ruin.salvageQuantity + "× " + salvageName + " a " + ruin.rewardCredits + ' CR.</p><button type="button" data-ruin-choice="recover" ' + (isCoopClient ? "disabled" : "") + '>ZABEZPEČIŤ ZÁSOBY</button></div>' +
-        '<div style="background:#1c1917;border:1px solid #d97706;border-radius:10px;padding:12px;"><strong style="color:#fbbf24;">VEDECKÝ PRIESKUM</strong><p style="color:#cbd5e1;font-size:12px;">Bez odberu materiálu vykonaj detailný sken. Získaš 1 archívny dátový záznam a ' + Math.round(ruin.rewardCredits * 1.5) + ' CR.</p><button type="button" data-ruin-choice="survey" ' + (isCoopClient ? "disabled" : "") + '>VYKONAŤ VEDECKÝ SKEN</button></div>';
+        '<div style="background:#1e293b;border:1px solid #475569;border-radius:10px;padding:12px;"><strong>ARCHÍVNY ZÁZNAM</strong><p style="color:#cbd5e1;font-size:12px;line-height:1.5;">' + ruin.lore + '</p><small style="color:#94a3b8;">Lokalita: ' + (biomeNames[ruin.biome] || "Neznámy bióm") + '</small></div>' +
+        '<div style="background:#172554;border:1px solid #60a5fa;border-radius:10px;padding:12px;"><strong style="color:#93c5fd;">OBNOVA MATERIÁLU</strong><p style="color:#cbd5e1;font-size:12px;">Získaš <strong>' + ruin.salvageQuantity + "× " + salvageName + "</strong> do HUB-u a <strong>" + ruin.rewardCredits + ' CR</strong>. Vhodné, ak potrebuješ suroviny pre výrobu.</p><button type="button" data-ruin-choice="recover" ' + (isCoopClient ? "disabled" : "") + '>ZABEZPEČIŤ ZÁSOBY</button></div>' +
+        '<div style="background:#1c1917;border:1px solid #d97706;border-radius:10px;padding:12px;"><strong style="color:#fbbf24;">VEDECKÝ PRIESKUM</strong><p style="color:#cbd5e1;font-size:12px;">Získaš <strong>1 archívny dátový záznam</strong> pre výskum a <strong>' + surveyCredits + ' CR</strong>, ale bez materiálovej koristi.</p><button type="button" data-ruin-choice="survey" ' + (isCoopClient ? "disabled" : "") + '>VYKONAŤ VEDECKÝ SKEN</button></div>' +
+        '<p style="color:#fbbf24;font-size:11px;text-align:center;">Rozhodnutie je trvalé. Túto ruinu už nebude možné preskúmať druhýkrát.</p>' +
+        (isCoopClient ? '<p style="color:#fca5a5;font-size:11px;">V kooperácii musí voľbu potvrdiť hostiteľ.</p>' : '');
     } else if (kind === "furnace") {
       const f = state.furnaceSite;
       title = "CENTRÁLNA PEC";
