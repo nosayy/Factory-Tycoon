@@ -185,3 +185,22 @@ test("storage output respects the receiving belt input direction", () => {
   assert.equal(storage.storage.copper_ore, 1);
   assert.equal(wrongBelt.items.length, 0);
 });
+
+
+test("splitter only accepts items from its configured rear input", () => {
+  const state = createInitialState();
+  const splitter = {
+    id: "splitter", type: "splitter", x: 2, y: 2,
+    dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null
+  };
+  state.placedBuildings = [splitter];
+
+  assert.equal(acceptsItemAtTile(state, "iron_ore", 2, 2, 1, 2), true);
+  assert.equal(deliverItemToTarget(state, "iron_ore", 2, 2, 1, 2), true);
+  assert.equal(splitter.bufferItem, "iron_ore");
+
+  splitter.bufferItem = null;
+  assert.equal(acceptsItemAtTile(state, "copper_ore", 2, 2, 2, 1), false);
+  assert.equal(deliverItemToTarget(state, "copper_ore", 2, 2, 2, 1), false);
+  assert.equal(splitter.bufferItem, null);
+});
