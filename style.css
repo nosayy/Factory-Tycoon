@@ -1634,3 +1634,115 @@ body[data-layout="desktop"] #btn-action {
     z-index: 1;
   }
 }
+
+
+/* MOBILE MENU ERGONOMICS — keep co-op actions readable on narrow screens. */
+@media (max-width: 699px) {
+  #main-menu {
+    align-items: safe center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-top: calc(8px + var(--safe-top));
+    padding-bottom: calc(8px + var(--safe-bottom));
+  }
+  #menu-card {
+    flex: 0 0 auto;
+    min-width: 0;
+    width: min(440px, 100%);
+    max-height: none;
+    margin: auto 0;
+  }
+  #menu-card .menu-section {
+    min-width: 0;
+  }
+  #coop-status-line,
+  #coop-my-id {
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+  #coop-status-line + .coop-row,
+  #coop-my-id + .coop-row {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  #coop-status-line + .coop-row button,
+  #coop-my-id + .coop-row button,
+  #menu-reset-confirm .coop-row button {
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+  #coop-status-line + .coop-row button:first-child {
+    flex: 1 1 100%;
+  }
+  #coop-status-line + .coop-row button:nth-child(2),
+  #coop-status-line + .coop-row button:nth-child(3) {
+    flex: 1 1 0;
+  }
+  #coop-my-id + .coop-row {
+    flex-wrap: nowrap;
+  }
+  #coop-my-id + .coop-row #coop-join-input {
+    flex: 1 1 120px;
+    width: 1px;
+    min-width: 0;
+    min-height: 44px;
+  }
+  #coop-my-id + .coop-row #btn-coop-join {
+    flex: 0 1 112px;
+  }
+  .menu-actions button {
+    min-height: 46px;
+    white-space: normal;
+  }
+  #main-menu button:focus-visible,
+  #main-menu input:focus-visible {
+    outline: 2px solid #ffe0a0;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 699px) and (orientation: landscape) {
+  #menu-card {
+    width: min(660px, 100%);
+    padding: 9px 12px;
+    gap: 7px;
+  }
+  #menu-card:before {
+    padding-bottom: 5px;
+  }
+  #menu-title {
+    padding: 1px 0 4px;
+    font-size: 15px;
+  }
+  #menu-card .menu-section {
+    padding: 7px 9px;
+    gap: 5px;
+  }
+  #coop-status-line + .coop-row {
+    flex-wrap: nowrap;
+  }
+  #coop-status-line + .coop-row button:first-child {
+    flex: 1 1 150px;
+  }
+  #coop-status-line + .coop-row button:nth-child(2) {
+    flex: 0 1 72px;
+  }
+  #coop-status-line + .coop-row button:nth-child(3) {
+    flex: 0 1 100px;
+  }
+  #coop-status-line + .coop-row button,
+  #coop-my-id + .coop-row button,
+  #coop-my-id + .coop-row #coop-join-input,
+  #menu-reset-confirm .coop-row button {
+    min-height: 36px;
+    padding: 5px 7px;
+    font-size: 9px;
+  }
+  #menu-card .menu-actions button {
+    min-height: 38px;
+  }
+}
