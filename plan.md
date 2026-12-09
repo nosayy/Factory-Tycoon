@@ -83,6 +83,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [ ] Prepočítať čas, množstvá, náklady a kredity každej úvodnej úlohy; odstrániť zbytočné opakovanie a hluché miesta.
 - [x] Overiť, že základný výskum nie je soft-locknutý pred odomknutím strojov: pláty a drôty majú ručné recepty a ich ingoty sa dajú vytaviť v opravenej centrálnej peci; pokryté regresným testom.
 - [x] Znížiť ceny štyroch základných výrobných strojov tak, aby prvá dvojica (generátor + vrták) bola dostupná zo štartovacích a výskumných kreditov a celý základný výrobný set nevyžadoval neprimeraný grind; pokryté ekonomickým testom.
+- [x] Rozšíriť ekonomické testy o celý prvý stavebný balík vrátane pásu (585 CR oproti 300 CR štartovaciemu + výskumnému rozpočtu) a kontrolu 20 % prémie všetkých štyroch opakovateľných zákaziek; prvá zákazka za 10 železných ingotov vypláca 216 CR.
 - [x] Upraviť odmenu poslednej fázy štartovacieho modulu tak, aby súčet štyroch odmien pokryl aj súčet cien všetkých piatich sektorov; chránené ekonomickým testom.
 - [ ] Preveriť ceny stavieb, predajné ceny, odmeny výskumu, odmeny zákaziek, vylepšenia a ceny odomykania sektorov ako jeden ekonomický celok.
 - [ ] Overiť, že výroba a predaj nesmú vytvárať jednoduchú nekonečnú ziskovú slučku, ale hráč má stále férový spôsob získavania kreditov.
