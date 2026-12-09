@@ -1653,8 +1653,9 @@ export function getTutorialPrompt(state) {
 
   const chapterFiveObjective = getChapterFiveObjective(state);
   if (chapterFiveObjective) {
+    const uniqueOrderCount = new Set(Array.isArray(state.orders?.completedIds) ? state.orders.completedIds : []).size;
     const tradeProgress = chapterFiveObjective.id === "trade_network"
-      ? ` Dokončené zákazky: ${Math.min(4, Math.max(0, Number(state.orders?.completed) || 0))}/4.`
+      ? ` Rôzne dokončené zákazky: ${Math.min(4, uniqueOrderCount)}/4.`
       : "";
     return {
       step: CHAPTER_FIVE.title,
