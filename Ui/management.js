@@ -1,7 +1,7 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { buyUpgrade, setAssemblerRecipe, unlockResearch } from "../Core/simulation.js";
-import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES } from "../Data/items.js";
+import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 
@@ -257,7 +257,7 @@ export function setupManagementUi(state) {
     const val = computeFactoryValuation(state);
     const effPct = Math.round((Number(state?.powerEfficiency ?? 1)) * 100);
     const carried = getTotalCarried(state?.player);
-    const carryMax = Number(state?.player?.carryMax) || 24;
+    const carryMax = Number(state?.player?.carryMax) || STARTER_CONFIG.carryMax || 12;
 
     return `
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:11px;">
@@ -585,26 +585,31 @@ export function setupManagementUi(state) {
 
     return Object.values(RESEARCH_NODES).map((node) => {
       const isUnlocked = Boolean(unlocked[node.id]);
-      const canAfford = Object.entries(node.cost).every(
+      const reqMet = !node.requires || Boolean(unlocked[node.requires]);
+      const canAfford = reqMet && Object.entries(node.cost).every(
         ([k, q]) => (stock[k] || 0) + (inv[k] || 0) >= q
       );
       const costStr = Object.entries(node.cost).map(([k, q]) => `${ITEMS[k]?.name || k}: ${q}`).join(", ");
+      const rewardStr = node.rewardCredits ? ` • Odmena: +${node.rewardCredits} CR` : "";
 
       let btnHtml = "";
       if (isUnlocked) {
         btnHtml = `<span style="color:#4ade80;font-weight:700;">VYSKÚMANÉ</span>`;
+      } else if (!reqMet) {
+        const reqName = RESEARCH_NODES[node.requires]?.name || node.requires;
+        btnHtml = `<span style="color:#fbbf24;font-weight:700;font-size:10px;">VYŽADUJE: ${reqName}</span>`;
       } else {
         btnHtml = `<button type="button" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"} style="padding:4px 12px;border-radius:6px;border:1px solid ${canAfford ? "#4ade80" : "#475569"};background:${canAfford ? "#15803d" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">VYSKÚMAŤ</button>`;
       }
 
       return `
-        <div style="background:#1e293b;border:1px solid ${isUnlocked ? "#4ade80" : "#334155"};border-radius:10px;padding:10px;margin-bottom:8px;font-size:11px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <div style="background:#1e293b;border:1px solid ${isUnlocked ? "#4ade80" : reqMet ? "#334155" : "rgba(251,191,36,0.3)"};border-radius:10px;padding:10px;margin-bottom:8px;font-size:11px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
             <strong style="color:#7dd3fc;">${node.name}</strong>
             ${btnHtml}
           </div>
           <div style="color:#cbd5e1;margin-bottom:4px;">${node.desc}</div>
-          <div style="color:#94a3b8;font-size:10px;">Cena (HUB + Batoh): <strong>${costStr}</strong></div>
+          <div style="color:#94a3b8;font-size:10px;">Cena (HUB + Batoh): <strong>${costStr}</strong>${rewardStr}</div>
         </div>
       `;
     }).join("");

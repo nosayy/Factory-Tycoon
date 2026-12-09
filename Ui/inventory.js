@@ -1,7 +1,15 @@
-import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES, LAUNCH_PHASES } from "../Data/items.js";
+import {
+  ITEMS,
+  SMELTER_RECIPES,
+  ASSEMBLER_RECIPES,
+  LAUNCH_PHASES,
+  STARTER_CONFIG,
+  MANUAL_CRAFT_RECIPES
+} from "../Data/items.js";
 import { BUILDINGS } from "../Data/buildings.js";
+import { RESEARCH_NODES } from "../Data/research.js";
 import { getTotalCarried } from "../Core/state.js";
-import { buyUpgrade, cycleAssemblerRecipe } from "../Core/simulation.js";
+import { buyUpgrade, cycleAssemblerRecipe, craftManualRecipe } from "../Core/simulation.js";
 import { getActiveLaunchRequirement } from "../Core/logistics.js";
 
 function setGameplayOverlaysHidden(hidden) {
@@ -159,7 +167,7 @@ export function setupInventoryUi(state) {
     const p = state.player || {};
     const inv = p.inventory || {};
     const totalCarried = getTotalCarried(p);
-    const carryMax = Number(p.carryMax) || 24;
+    const carryMax = Number(p.carryMax) || STARTER_CONFIG.carryMax || 12;
     
     const itemCardsHtml = Object.entries(ITEMS)
       .map(([itemId, meta]) => {
@@ -221,10 +229,50 @@ export function setupInventoryUi(state) {
       </div>
     `;
 
+    const isChapterZero = !state.research?.unlocked?.basic_automation;
+    const autoNode = RESEARCH_NODES.basic_automation;
+    const manualCraftRows = Object.values(MANUAL_CRAFT_RECIPES)
+      .map((rec) => {
+        let fromBag = 0;
+        const canInputs = Object.entries(rec.inputs).every(([k, q]) => {
+          const have = Number(inv[k]) || 0;
+          fromBag += Math.min(have, q);
+          return have >= q;
+        });
+        const spaceOk = totalCarried - fromBag + (rec.outputQty || 1) <= carryMax;
+        const canCraft = canInputs && spaceOk;
+        const reqStr = Object.entries(rec.inputs)
+          .map(([k, q]) => `${ITEMS[k]?.name || k}: ${inv[k] || 0}/${q}`)
+          .join(", ");
+        const btnLabel = !spaceOk && canInputs ? "PLNÝ BATOH" : `VYROBIŤ +${rec.outputQty || 1}×`;
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,0.12);">
+            <div>
+              <div style="font-weight:700;color:#f8fafc;">${ITEMS[rec.output]?.name || rec.name}</div>
+              <div style="color:#94a3b8;font-size:10px;">Potrebuje: ${reqStr}</div>
+            </div>
+            <button type="button" data-manual-craft="${rec.id}" ${canCraft ? "" : "disabled"} style="padding:4px 10px;border-radius:6px;border:1px solid ${canCraft ? "#38bdf8" : "#475569"};background:${canCraft ? "#0369a1" : "#334155"};color:#fff;font-size:10px;font-weight:700;cursor:pointer;">${btnLabel}</button>
+          </div>
+        `;
+      })
+      .join("");
+
+    const manualCraftHtml = `
+      <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid ${isChapterZero ? "rgba(250,204,21,0.55)" : "rgba(148,163,184,0.2)"};font-size:10.5px;display:flex;flex-direction:column;gap:4px;">
+        <div style="font-weight:800;color:#fde047;">RUČNÁ VÝROBA (Z BATOHA)</div>
+        ${manualCraftRows}
+        ${isChapterZero && autoNode ? `<div style="color:#cbd5e1;font-size:10px;margin-top:2px;">Tip: Odomkni <strong>${autoNode.name}</strong> v HUB-e alebo v Manažmente → Výskum.</div>` : ""}
+      </div>
+    `;
+
     const bodyHtml = `
+      ${isChapterZero ? manualCraftHtml : ""}
+
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
         ${itemCardsHtml}
       </div>
+
+      ${isChapterZero ? "" : manualCraftHtml}
 
       <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);font-size:10.5px;line-height:1.45;">
         <div style="font-weight:800;color:#fde047;margin-bottom:3px;">ŠTARTOVACÍ MODUL — ${phase?.title || "FÁZA"} (${(lp.phaseIndex || 0) + 1}/${LAUNCH_PHASES.length})</div>
@@ -287,6 +335,15 @@ export function setupInventoryUi(state) {
         renderDrawer();
       });
       
+      scrollEl.querySelectorAll("[data-manual-craft]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const recId = btn.getAttribute("data-manual-craft");
+          if (!recId) return;
+          craftManualRecipe(state, recId, false);
+          renderDrawer();
+        });
+      });
+
       scrollEl.querySelectorAll("[data-buy-up]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const kind = btn.getAttribute("data-buy-up");

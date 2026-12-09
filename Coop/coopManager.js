@@ -1,3 +1,5 @@
+import { getExpectedCarryMax } from "../Core/state.js";
+
 const PEER_OPTIONS = {
   debug: 1,
   config: {
@@ -511,6 +513,9 @@ export class CoopManager {
       if (s.research?.unlocked) {
         this.state.research = this.state.research || {};
         this.state.research.unlocked = { ...s.research.unlocked };
+        if (this.state.player) {
+          this.state.player.carryMax = getExpectedCarryMax(this.state);
+        }
       }
 
       if (s.orders && typeof s.orders === "object") {

@@ -21,6 +21,7 @@ export const PLANETS = {
       { id: "dep_fe_2", item: "iron_ore", x: 9, y: 10, richness: 1 },
       { id: "dep_fe_3", item: "iron_ore", x: 8, y: 11, richness: 1 },
       { id: "dep_cu_early", item: "copper_ore", x: 15, y: 13, richness: 1 },
+      { id: "dep_coal_early", item: "coal", x: 7, y: 15, richness: 1 },
       { id: "dep_cu_1", item: "copper_ore", x: 20, y: 9, richness: 2 },
       { id: "dep_cu_2", item: "copper_ore", x: 21, y: 9, richness: 2 },
       { id: "dep_cu_3", item: "copper_ore", x: 20, y: 10, richness: 2 },

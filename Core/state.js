@@ -1,10 +1,24 @@
-import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
+import { ITEMS, LAUNCH_PHASES, STARTER_CONFIG } from "../Data/items.js";
 import { PLANETS } from "../Data/planets.js";
+import { RESEARCH_NODES } from "../Data/research.js";
 
 export const MAP_SIZE = 34;
 export const BASE_TILE = 44;
 export const SAVE_KEY_A = "factory_tycoon_save_slotA_v3";
 export const SAVE_KEY_B = "factory_tycoon_save_slotB_v3";
+
+export function getExpectedCarryMax(state) {
+  let cap = STARTER_CONFIG.carryMax || 12;
+  const unlocked = state?.research?.unlocked || {};
+  for (const nodeId of Object.keys(unlocked)) {
+    if (!unlocked[nodeId]) continue;
+    const bonus = Number(RESEARCH_NODES[nodeId]?.effect?.carryMaxBonus) || 0;
+    cap += bonus;
+  }
+  const bpTier = Math.max(1, Number(state?.upgrades?.backpackTier) || 1);
+  cap += (bpTier - 1) * (STARTER_CONFIG.backpackTierStep || 16);
+  return cap;
+}
 
 export function getTileSize(state, vw = 800, vh = 600) {
   const minDim = Math.max(240, Math.min(vw || 800, vh || 600));
@@ -34,12 +48,12 @@ export function createInitialState() {
     planetName: planetDef.name,
     mapSize: mapSize,
     planetCompleted: false,
-    credits: 300,
+    credits: STARTER_CONFIG.credits ?? 150,
     powerGenerated: 0,
     powerUsed: 0,
     powerEfficiency: 1,
     coopStatus: "Singleplayer",
-    statusMessage: "Vitaj na Aethel-4 — postav základňu, energiu a prvé linky.",
+    statusMessage: "Kapitola 0: Vyťaž ručne železo, meď a uhlie (AKCIA) a oprav Centrálnu pec.",
     selectedTool: "move",
     selectedBuildingId: null,
     movingBuildingId: null,
@@ -66,11 +80,12 @@ export function createInitialState() {
       dirY: 0,
       animState: "idle",
       speed: 4.5,
-      carryMax: 24,
+      carryMax: STARTER_CONFIG.carryMax || 12,
       activeItem: "iron_ore",
       inventory: {
         iron_ore: 0,
         copper_ore: 0,
+        coal: 0,
         silicon_ore: 0,
         iron_ingot: 0,
         copper_ingot: 0,
@@ -111,6 +126,7 @@ export function createInitialState() {
       storage: {
         iron_ore: 0,
         copper_ore: 0,
+        coal: 0,
         silicon_ore: 0,
         iron_ingot: 0,
         copper_ingot: 0,
@@ -127,8 +143,12 @@ export function createInitialState() {
       w: 2,
       h: 2,
       completed: false,
+      deliveredIron: 0,
+      requiredIron: STARTER_CONFIG.furnaceRepair.iron_ore || 4,
+      deliveredCoal: 0,
+      requiredCoal: STARTER_CONFIG.furnaceRepair.coal || 2,
       deliveredOre: 0,
-      requiredOre: 6,
+      requiredOre: (STARTER_CONFIG.furnaceRepair.iron_ore || 4) + (STARTER_CONFIG.furnaceRepair.coal || 2),
       inputOre: 0,
       inputCopperOre: 0,
       inputSiliconOre: 0,
@@ -187,8 +207,16 @@ function normalizeState(raw) {
     return found ? { ...bz, ...found } : bz;
   });
 
-  // Merge deposits by id or fallback to base deposits
-  const mergedDeposits = Array.isArray(raw.deposits) && raw.deposits.length > 0 ? raw.deposits : base.deposits;
+  // Merge deposits by id and include newly added starter deposits in existing saves
+  const rawDeposits = Array.isArray(raw.deposits) && raw.deposits.length > 0 ? [...raw.deposits] : [];
+  const mergedDeposits = rawDeposits.length > 0 ? rawDeposits : base.deposits;
+  if (rawDeposits.length > 0) {
+    for (const bd of base.deposits) {
+      if (!mergedDeposits.some((d) => d.id === bd.id)) {
+        mergedDeposits.push({ ...bd });
+      }
+    }
+  }
 
   const merged = {
     ...base,
@@ -230,6 +258,25 @@ function normalizeState(raw) {
       actionHeld: false
     }
   };
+
+  // Migrácia starších uložených pozícií: ak už bola postavená pec alebo stroje, zachovaj odomknutú automatizáciu.
+  if (
+    merged.research.unlocked.basic_automation === undefined &&
+    (merged.furnaceSite.completed || merged.placedBuildings.length > 0)
+  ) {
+    merged.research.unlocked.basic_automation = true;
+  }
+  if (merged.furnaceSite.completed) {
+    merged.furnaceSite.deliveredIron = Math.max(
+      Number(merged.furnaceSite.deliveredIron) || 0,
+      merged.furnaceSite.requiredIron || 4
+    );
+    merged.furnaceSite.deliveredCoal = Math.max(
+      Number(merged.furnaceSite.deliveredCoal) || 0,
+      merged.furnaceSite.requiredCoal || 2
+    );
+  }
+  merged.player.carryMax = getExpectedCarryMax(merged);
 
   if (raw.player?.carryItem && raw.player?.carryCount > 0 && ITEMS[raw.player.carryItem]) {
     const cur = merged.player.inventory[raw.player.carryItem] || 0;

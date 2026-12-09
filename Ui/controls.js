@@ -1,27 +1,35 @@
 import { getTileSize } from "../Core/state.js";
+import { BUILDINGS } from "../Data/buildings.js";
 import {
   placeBuildingAt,
   triggerPlayerAction,
   rotateBuildDirection,
   startMoveSelectedBuilding,
   sellSelectedBuilding,
-  distToRect
+  distToRect,
+  isBuildingUnlocked,
+  getPlayerInteractionTarget
 } from "../Core/simulation.js";
 import { floatingActionButtons } from "../Render/renderer.js";
 import { handleBack } from "./mobile.js";
 
+const buildItemLabel = (type) => {
+  const b = BUILDINGS[type];
+  return b ? `${b.name.toUpperCase()} (${b.cost} CR)` : type.toUpperCase();
+};
+
 const SUBMENU_ITEMS = {
   buildings: [
-    { tool: "miner", label: "VRTÁK (120 CR)" },
-    { tool: "generator", label: "GENERÁTOR (150 CR)" },
-    { tool: "smelter", label: "TAVNÁ PEC (180 CR)" },
-    { tool: "assembler", label: "LIS (240 CR)" }
+    { tool: "miner", label: buildItemLabel("miner") },
+    { tool: "generator", label: buildItemLabel("generator") },
+    { tool: "smelter", label: buildItemLabel("smelter") },
+    { tool: "assembler", label: buildItemLabel("assembler") }
   ],
   logistics: [
-    { tool: "belt", label: "PÁS (15 CR)" },
-    { tool: "splitter", label: "ROZDEĽOVAČ (45 CR)" },
-    { tool: "merger", label: "ZLUČOVAČ (45 CR)" },
-    { tool: "storage", label: "SKLAD (90 CR)" }
+    { tool: "belt", label: buildItemLabel("belt") },
+    { tool: "splitter", label: buildItemLabel("splitter") },
+    { tool: "merger", label: buildItemLabel("merger") },
+    { tool: "storage", label: buildItemLabel("storage") }
   ]
 };
 
@@ -136,6 +144,33 @@ export function setupControls(canvas, state, options = {}) {
 
   const catBtns = Array.from(document.querySelectorAll(".cat-btn"));
 
+  let pointerActionHeld = false;
+  let keyActionHeld = false;
+
+  function syncActionHeld() {
+    state.input.actionHeld = pointerActionHeld || keyActionHeld;
+  }
+
+  function isOverlayModalOpen() {
+    const ids = ["main-menu", "transfer-modal", "management-drawer", "satisfactory-drawer"];
+    return ids.some((id) => {
+      const el = document.getElementById(id);
+      return Boolean(el) && !el.classList.contains("hidden") && el.style.display !== "none";
+    });
+  }
+
+  function startHeldAction(isKeyboardRepeat = false) {
+    if (isKeyboardRepeat) return false;
+    if (options.onActionTap?.()) {
+      return false;
+    }
+    const target = getPlayerInteractionTarget(state);
+    if (target?.kind !== "deposit") {
+      triggerPlayerAction(state, 0.25);
+    }
+    return true;
+  }
+
   window.addEventListener("pointerdown", (e) => {
     if (e.pointerType === "touch") {
       document.body.classList.remove("mouse-mode");
@@ -168,15 +203,42 @@ export function setupControls(canvas, state, options = {}) {
       state.zoom = Math.min(1.8, +(state.zoom + 0.15).toFixed(2));
     } else if (k === "-" || k === "_") {
       state.zoom = Math.max(0.6, +(state.zoom - 0.15).toFixed(2));
-    } else if (k === "e" || k === " ") {
-      if (!e.repeat && options.onActionTap?.()) return;
-      triggerPlayerAction(state, 0.15);
+    } else if (k === "e" || e.code === "KeyE" || k === " " || e.code === "Space") {
+      if (k === " " || e.code === "Space") e.preventDefault();
+      if (isOverlayModalOpen()) return;
+      if (!e.repeat) {
+        keyActionHeld = startHeldAction(false);
+        syncActionHeld();
+      }
     }
     if (k === "r") rotateBuildDirection(state);
     if (k === "enter") confirmPlacement();
   });
 
-  window.addEventListener("keyup", (e) => state.input.keys.delete(e.key.toLowerCase()));
+  window.addEventListener("keyup", (e) => {
+    const k = e.key.toLowerCase();
+    state.input.keys.delete(k);
+    if (k === "e" || e.code === "KeyE" || k === " " || e.code === "Space") {
+      keyActionHeld = false;
+      syncActionHeld();
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    state.input.keys.clear();
+    pointerActionHeld = false;
+    keyActionHeld = false;
+    syncActionHeld();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      state.input.keys.clear();
+      pointerActionHeld = false;
+      keyActionHeld = false;
+      syncActionHeld();
+    }
+  });
 
   const btnRotate = document.getElementById("btn-rotate");
   if (btnRotate) {
@@ -233,22 +295,40 @@ export function setupControls(canvas, state, options = {}) {
 
   const btnAction = document.getElementById("btn-action");
   btnAction.addEventListener("pointerdown", () => {
-    if (options.onActionTap?.()) {
-      state.input.actionHeld = false;
-      return;
-    }
-    state.input.actionHeld = true;
-    triggerPlayerAction(state, 0.25);
+    pointerActionHeld = startHeldAction(false);
+    syncActionHeld();
   });
-  window.addEventListener("pointerup", () => {
-    state.input.actionHeld = false;
-  });
+  const stopPointerAction = () => {
+    if (!pointerActionHeld) return;
+    pointerActionHeld = false;
+    syncActionHeld();
+  };
+  window.addEventListener("pointerup", stopPointerAction);
+  window.addEventListener("pointercancel", stopPointerAction);
 
   document.querySelectorAll(".cat-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
+      const nextCat = btn.dataset.cat;
+      if (nextCat === "buildings" || nextCat === "logistics") {
+        const sampleTool = nextCat === "buildings" ? "miner" : "belt";
+        if (!isBuildingUnlocked(state, sampleTool)) {
+          state.statusMessage = state.furnaceSite?.completed
+            ? "Zamknuté: dokonči výskum Základná automatizácia (HUB alebo Manažment)"
+            : "Kapitola 0: najprv ručne oprav Pec a dokonči Základnú automatizáciu!";
+          document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+          const moveBtn = document.querySelector('.cat-btn[data-cat="move"]');
+          if (moveBtn) moveBtn.classList.add("active");
+          activeCategory = "move";
+          state.selectedTool = "move";
+          state.hoverTile = null;
+          renderSubmenu("move");
+          return;
+        }
+      }
+
       document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      activeCategory = btn.dataset.cat;
+      activeCategory = nextCat;
       state.movingBuildingId = null;
       state._explicitBuildingSelect = false;
 

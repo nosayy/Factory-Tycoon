@@ -1,11 +1,12 @@
-import { createInitialState, loadGame, saveGame, clearSave, getTotalCarried } from "./Core/state.js";
+import { createInitialState, loadGame, saveGame, clearSave, getTotalCarried, getExpectedCarryMax } from "./Core/state.js";
 import {
   updateSimulation,
   getTutorialPrompt,
   getActionButtonLabel,
   getPlayerInteractionTarget,
   applyHostCoopAction,
-  applyClientCoopAck
+  applyClientCoopAck,
+  isBuildingUnlocked
 } from "./Core/simulation.js";
 import { renderGame } from "./Render/renderer.js";
 import { setupControls } from "./Ui/controls.js";
@@ -16,7 +17,7 @@ import { setupTransferModal } from "./Ui/transfer.js";
 import { CoopManager } from "./Coop/coopManager.js";
 import { setupMobile } from "./Ui/mobile.js";
 import { ORDERS } from "./Data/orders.js";
-import { ITEMS } from "./Data/items.js";
+import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
@@ -42,25 +43,42 @@ function resetGame() {
   clearSave();
   const fresh = createInitialState();
   const prevCoopStatus = coopManager && coopManager.role === "host" ? state.coopStatus : null;
+  const prevRemote =
+    coopManager && coopManager.role === "host" && state.remotePlayer?.active
+      ? { ...state.remotePlayer }
+      : null;
   Object.keys(state).forEach((k) => delete state[k]);
   Object.assign(state, fresh);
+  if (prevRemote) {
+    state.remotePlayer = prevRemote;
+  }
   if (prevCoopStatus) {
     state.coopStatus = prevCoopStatus;
     coopManager.sendStateSnapshot();
   }
+  inventoryApi?.closeDrawer?.();
+  managementApi?.closeDrawer?.();
+  transferApi?.closeModal?.();
+  document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+  document.querySelector('.cat-btn[data-cat="move"]')?.classList.add("active");
+  document.getElementById("build-submenu")?.classList.add("hidden");
+  lastAutoUnlocked = null;
   state.statusMessage = "Spustená nová hra na Aethel-4";
+  saveGame(state);
+  updateHud();
 }
 
 function resetClientGuestAvatar() {
   const fresh = createInitialState();
+  state.upgrades.backpackTier = 1;
+  state.upgrades.exosuitTier = 1;
   state.player = {
     ...fresh.player,
     x: 11.5,
     y: 12.2,
+    carryMax: getExpectedCarryMax({ research: state.research, upgrades: state.upgrades }),
     inventory: { ...fresh.player.inventory }
   };
-  state.upgrades.backpackTier = 1;
-  state.upgrades.exosuitTier = 1;
   state.camera = { x: state.player.x, y: state.player.y };
   state.cameraFocus = null;
   state.selectedBuildingId = null;
@@ -228,6 +246,9 @@ const elTutStep = document.getElementById("tutorial-step");
 const elTutText = document.getElementById("tutorial-text");
 let lastStatusMsg = "";
 let lastStatusAt = 0;
+let lastAutoUnlocked = null;
+const catBtnBuildings = document.querySelector('.cat-btn[data-cat="buildings"]');
+const catBtnLogistics = document.querySelector('.cat-btn[data-cat="logistics"]');
 
 function updateHud() {
   if (elPlanet) {
@@ -239,7 +260,27 @@ function updateHud() {
   if (elCredits) elCredits.textContent = String(state.credits ?? 0);
   if (elInv) {
     const carried = getTotalCarried(state.player);
-    elInv.textContent = `${carried} / ${state.player?.carryMax || 24}`;
+    elInv.textContent = `${carried} / ${state.player?.carryMax || STARTER_CONFIG.carryMax || 12}`;
+  }
+
+  const autoUnlocked = isBuildingUnlocked(state, "miner");
+  if (autoUnlocked !== lastAutoUnlocked) {
+    lastAutoUnlocked = autoUnlocked;
+    if (catBtnBuildings) {
+      catBtnBuildings.classList.toggle("locked", !autoUnlocked);
+      catBtnBuildings.textContent = autoUnlocked ? "BUDOVY" : "🔒 BUDOVY";
+    }
+    if (catBtnLogistics) {
+      catBtnLogistics.classList.toggle("locked", !autoUnlocked);
+      catBtnLogistics.textContent = autoUnlocked ? "LOGISTIKA" : "🔒 LOGISTIKA";
+    }
+    if (!autoUnlocked && state.selectedTool && !["move", "demolish"].includes(state.selectedTool)) {
+      state.selectedTool = "move";
+      state.hoverTile = null;
+      document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelector('.cat-btn[data-cat="move"]')?.classList.add("active");
+      document.getElementById("build-submenu")?.classList.add("hidden");
+    }
   }
 
   const st = state.hub?.storage || {};

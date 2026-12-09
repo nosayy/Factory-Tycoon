@@ -1,4 +1,5 @@
-import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES } from "../Data/items.js";
+import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG, MANUAL_CRAFT_RECIPES } from "../Data/items.js";
+import { RESEARCH_NODES } from "../Data/research.js";
 import { getTotalCarried } from "../Core/state.js";
 import {
   addToInventory,
@@ -6,7 +7,7 @@ import {
   getActiveLaunchRequirement,
   deliverToLaunchPad
 } from "../Core/logistics.js";
-import { cycleAssemblerRecipe } from "../Core/simulation.js";
+import { cycleAssemblerRecipe, craftManualRecipe, unlockResearch } from "../Core/simulation.js";
 
 const QTY_OPTIONS = [1, 5, 10, "all"];
 
@@ -99,7 +100,7 @@ export function setupTransferModal(state) {
     const p = state.player || {};
     const inv = p.inventory || {};
     const carried = getTotalCarried(p);
-    const carryMax = Number(p.carryMax) || 24;
+    const carryMax = Number(p.carryMax) || STARTER_CONFIG.carryMax || 12;
     const freeBag = Math.max(0, carryMax - carried);
     const kind = currentTarget.kind;
     const isCoopClient = window.coopManager?.role === "client";
@@ -161,7 +162,64 @@ export function setupTransferModal(state) {
           </div>`;
         }).join("");
 
+      let chapter0Card = "";
+      if (isHub && !state.research?.unlocked?.basic_automation) {
+        const autoNode = RESEARCH_NODES.basic_automation;
+        if (autoNode) {
+          const canUnlockAuto = Object.entries(autoNode.cost).every(
+            ([k, q]) => (Number(store[k]) || 0) + (Number(inv[k]) || 0) >= q
+          );
+          const progLines = Object.entries(autoNode.cost)
+            .map(([k, q]) => {
+              const avail = (Number(store[k]) || 0) + (Number(inv[k]) || 0);
+              return `<span>${ITEMS[k]?.name || k}: <strong style="color:${avail >= q ? "#4ade80" : "#fde047"};">${Math.min(avail, q)}/${q}</strong></span>`;
+            })
+            .join(" • ");
+          chapter0Card = `
+            <div style="background:#1e293b;border:1px solid #facc15;border-radius:10px;padding:10px;">
+              <div style="color:#fde047;font-weight:800;margin-bottom:4px;">KAPITOLA 0 — ${autoNode.name}</div>
+              <div style="color:#cbd5e1;font-size:11px;margin-bottom:6px;">${autoNode.desc}</div>
+              <div style="font-size:11px;margin-bottom:8px;">${progLines}</div>
+              <button type="button" data-hub-unlock="${autoNode.id}" ${canUnlockAuto ? "" : "disabled"} style="width:100%;padding:0 12px;border-radius:8px;border:1px solid ${canUnlockAuto ? "#4ade80" : "#475569"};background:${canUnlockAuto ? "#15803d" : "#334155"};color:#fff;font-weight:800;cursor:pointer;">
+                ODOMKNÚŤ AUTOMATIZÁCIU (+${autoNode.rewardCredits || 150} CR)
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      let hubCraftCard = "";
+      if (isHub) {
+        const craftRows = Object.values(MANUAL_CRAFT_RECIPES).map((rec) => {
+          let fromBag = 0;
+          const canInputs = Object.entries(rec.inputs).every(([k, q]) => {
+            const bagHave = Number(inv[k]) || 0;
+            const hubHave = Number(store[k]) || 0;
+            fromBag += Math.min(bagHave, q);
+            return bagHave + hubHave >= q;
+          });
+          const spaceOk = carried - fromBag + (rec.outputQty || 1) <= carryMax;
+          const canCraft = canInputs && spaceOk;
+          const reqLabel = Object.entries(rec.inputs)
+            .map(([k, q]) => `${ITEMS[k]?.name || k}: ${(Number(inv[k]) || 0) + (Number(store[k]) || 0)}/${q}`)
+            .join(", ");
+          const btnText = !spaceOk && canInputs ? "PLNÝ BATOH" : `VYROBIŤ +${rec.outputQty || 1}×`;
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+            <span><strong>${ITEMS[rec.output]?.name || rec.name}</strong><br><small style="color:#94a3b8;">${reqLabel}</small></span>
+            <button type="button" data-hub-manual-craft="${rec.id}" ${canCraft ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid ${canCraft ? "#38bdf8" : "#475569"};background:${canCraft ? "#0369a1" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">${btnText}</button>
+          </div>`;
+        }).join("");
+        hubCraftCard = `
+          <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+            <div style="color:#fde047;font-weight:700;margin-bottom:6px;">RUČNÁ VÝROBA (BATOH + HUB)</div>
+            ${craftRows}
+          </div>
+        `;
+      }
+
       sectionsHtml = `
+        ${chapter0Card}
+        ${hubCraftCard}
         <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
           <div style="color:#7dd3fc;font-weight:700;margin-bottom:6px;">Z BATOHA DO SKLADU</div>
           ${bagRows || '<div style="color:#94a3b8;">Batoh je prázdny.</div>'}
@@ -335,6 +393,24 @@ export function setupTransferModal(state) {
       lastTargetKey = targetKey;
       scrollEl.innerHTML = sectionsHtml;
       scrollEl.scrollTop = prevScrollTop;
+
+      scrollEl.querySelectorAll("[data-hub-unlock]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nodeId = btn.getAttribute("data-hub-unlock");
+          if (!nodeId) return;
+          unlockResearch(state, nodeId);
+          render();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-hub-manual-craft]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const recId = btn.getAttribute("data-hub-manual-craft");
+          if (!recId) return;
+          craftManualRecipe(state, recId, true);
+          render();
+        });
+      });
 
       scrollEl.querySelectorAll("[data-put-item]").forEach((btn) => {
         btn.addEventListener("click", () => {

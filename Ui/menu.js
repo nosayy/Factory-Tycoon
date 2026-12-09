@@ -1,8 +1,12 @@
 export function setupMainMenu(state, onReset) {
   const menuEl = document.getElementById("main-menu");
+  const menuCardEl = document.getElementById("menu-card");
   const btnOpen = document.getElementById("btn-menu-toggle");
   const btnClose = document.getElementById("btn-menu-close");
   const btnReset = document.getElementById("btn-menu-reset");
+  const resetConfirmBox = document.getElementById("menu-reset-confirm");
+  const btnResetConfirm = document.getElementById("btn-menu-reset-confirm");
+  const btnResetCancel = document.getElementById("btn-menu-reset-cancel");
 
   const btnCoopHost = document.getElementById("btn-coop-host");
   const btnCoopCopy = document.getElementById("btn-coop-copy");
@@ -35,8 +39,13 @@ export function setupMainMenu(state, onReset) {
     }
   }
 
+  function hideResetConfirm() {
+    resetConfirmBox?.classList.add("hidden");
+  }
+
   function openMenu() {
     if (!menuEl) return;
+    hideResetConfirm();
     menuEl.classList.remove("hidden");
     menuEl.style.display = "flex";
     refreshMenuUi();
@@ -44,6 +53,7 @@ export function setupMainMenu(state, onReset) {
 
   function closeMenu() {
     if (!menuEl) return;
+    hideResetConfirm();
     menuEl.classList.add("hidden");
     menuEl.style.display = "none";
   }
@@ -161,11 +171,41 @@ export function setupMainMenu(state, onReset) {
   }
 
   if (btnReset) {
-    btnReset.addEventListener("click", () => {
-      if (window.confirm("Naozaj chceš spustiť NOVÚ HRU? Celý doterajší postup bude vymazaný.")) {
+    btnReset.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!resetConfirmBox) {
         if (typeof onReset === "function") onReset();
         closeMenu();
+        return;
       }
+      const isHidden = resetConfirmBox.classList.contains("hidden");
+      if (isHidden) {
+        resetConfirmBox.classList.remove("hidden");
+        if (menuCardEl) {
+          menuCardEl.scrollTop = menuCardEl.scrollHeight;
+        }
+      } else {
+        hideResetConfirm();
+      }
+    });
+  }
+
+  if (btnResetCancel) {
+    btnResetCancel.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hideResetConfirm();
+    });
+  }
+
+  if (btnResetConfirm) {
+    btnResetConfirm.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hideResetConfirm();
+      if (typeof onReset === "function") onReset();
+      closeMenu();
     });
   }
 

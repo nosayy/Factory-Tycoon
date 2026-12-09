@@ -84,7 +84,7 @@ export const ITEMS = {
     id: "coal",
     name: "Uhlie",
     category: "ore",
-    color: "#475569",
+    color: "#64748b",
     stackSize: 50,
     sellPrice: 12,
     desc: "Fosílne palivo pre uhoľné generátory a tepelné spracovanie."
@@ -157,6 +157,34 @@ export const ASSEMBLER_RECIPES = {
     output: "power_coil",
     outputQty: 1,
     time: 3.0
+  }
+};
+
+export const STARTER_CONFIG = {
+  credits: 150,
+  carryMax: 12,
+  backpackTierStep: 16,
+  manualMiningSec: 4.0,
+  furnaceRepair: {
+    iron_ore: 4,
+    coal: 2
+  }
+};
+
+export const MANUAL_CRAFT_RECIPES = {
+  iron_plate: {
+    id: "iron_plate",
+    name: "Konštrukčný plát (ručne)",
+    inputs: { iron_ingot: 2 },
+    output: "iron_plate",
+    outputQty: 2
+  },
+  wire_coil: {
+    id: "wire_coil",
+    name: "Medený drôt (ručne)",
+    inputs: { copper_ingot: 2 },
+    output: "wire_coil",
+    outputQty: 2
   }
 };
 

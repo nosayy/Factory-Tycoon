@@ -9,6 +9,7 @@ export const floatingActionButtons = [];
 const SHORT_LABELS = {
   iron_ore: "FeRuda",
   copper_ore: "CuRuda",
+  coal: "Uhlie",
   silicon_ore: "SiRuda",
   iron_ingot: "FeIng",
   copper_ingot: "CuIng",
@@ -168,6 +169,8 @@ export function renderGame(ctx, state, vw, vh) {
   // Centrálna pec / stavenisko
   const f = state.furnaceSite;
   if (!f.completed) {
+    const reqFe = f.requiredIron ?? 4;
+    const reqCoal = f.requiredCoal ?? 2;
     drawWorldStructure(
       ctx,
       tile,
@@ -175,7 +178,10 @@ export function renderGame(ctx, state, vw, vh) {
       "rgba(234, 88, 12, 0.22)",
       "#fb923c",
       "STAVBA PECE",
-      [`Ruda: ${f.deliveredOre} / ${f.requiredOre}`]
+      [
+        `Fe: ${f.deliveredIron ?? f.deliveredOre ?? 0} / ${reqFe}`,
+        `Uhlie: ${f.deliveredCoal ?? 0} / ${reqCoal}`
+      ]
     );
   } else {
     drawWorldStructure(

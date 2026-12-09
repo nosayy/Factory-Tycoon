@@ -1,8 +1,17 @@
 export const RESEARCH_NODES = {
+  basic_automation: {
+    id: "basic_automation",
+    name: "Základná automatizácia (Kapitola 0 → 1)",
+    desc: "Odomyká Generátor, Vrták, Tavnú pec, Lis a Dopravné pásy (+12 slotov batohu a +150 CR).",
+    cost: { iron_plate: 4, wire_coil: 4, coal: 2 },
+    rewardCredits: 150,
+    effect: { unlockAutomation: true, carryMaxBonus: 12 }
+  },
   advanced_mining: {
     id: "advanced_mining",
     name: "Pokročilá ťažba",
     desc: "Zvyšuje rýchlosť všetkých vrtákov o 25 %.",
+    requires: "basic_automation",
     cost: { iron_ingot: 20, copper_ingot: 10 },
     effect: { miningSpeedMult: 1.25 }
   },
@@ -10,6 +19,7 @@ export const RESEARCH_NODES = {
     id: "alloy_smelting",
     name: "Zliatinové tavenie",
     desc: "Znižuje čas tavenia v peci o 20 %.",
+    requires: "basic_automation",
     cost: { iron_ingot: 30, copper_ingot: 20 },
     effect: { smelterSpeedMult: 1.2 }
   },
@@ -17,6 +27,7 @@ export const RESEARCH_NODES = {
     id: "express_belts",
     name: "Expresné pásy",
     desc: "Zvyšuje rýchlosť prepravy na pásoch o 35 %.",
+    requires: "basic_automation",
     cost: { iron_plate: 25, wire_coil: 25 },
     effect: { beltSpeedMult: 1.35 }
   },
@@ -24,6 +35,7 @@ export const RESEARCH_NODES = {
     id: "grid_optimization",
     name: "Energetická optimalizácia",
     desc: "Zvyšuje efektivitu generátorov o 30 %.",
+    requires: "basic_automation",
     cost: { power_coil: 10, silicon_wafer: 10 },
     effect: { powerGenMult: 1.3 }
   },
@@ -31,6 +43,7 @@ export const RESEARCH_NODES = {
     id: "maintenance_tech",
     name: "Údržba a opravárenské drony",
     desc: "Znižuje opotrebovanie strojov a zvyšuje trvanlivosť konštrukcií.",
+    requires: "basic_automation",
     cost: { iron_plate: 30, wire_coil: 20 },
     effect: { maintenanceDurability: 1.5 }
   },
@@ -38,6 +51,7 @@ export const RESEARCH_NODES = {
     id: "exploration_radar",
     name: "Prieskumný radar",
     desc: "Rozširuje dosah skenera a odhaľuje skryté ložiská pod hmlou.",
+    requires: "basic_automation",
     cost: { silicon_wafer: 15, power_coil: 10 },
     effect: { radarRange: 2.0 }
   }

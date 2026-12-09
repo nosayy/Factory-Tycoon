@@ -7,6 +7,7 @@ export const BUILDINGS = {
     powerUse: 10,
     cycleSec: 1.5,
     bufferMax: 12,
+    requiredResearch: "basic_automation",
     color: "#38bdf8"
   },
   generator: {
@@ -17,6 +18,7 @@ export const BUILDINGS = {
     powerUse: 0,
     cycleSec: 1.0,
     bufferMax: 0,
+    requiredResearch: "basic_automation",
     color: "#4ade80"
   },
   smelter: {
@@ -27,6 +29,7 @@ export const BUILDINGS = {
     powerUse: 15,
     cycleSec: 1.8,
     bufferMax: 20,
+    requiredResearch: "basic_automation",
     color: "#f97316"
   },
   assembler: {
@@ -37,6 +40,7 @@ export const BUILDINGS = {
     powerUse: 20,
     cycleSec: 2.2,
     bufferMax: 24,
+    requiredResearch: "basic_automation",
     color: "#c084fc"
   },
   belt: {
@@ -47,6 +51,7 @@ export const BUILDINGS = {
     powerUse: 0,
     speedTilesPerSec: 2.4,
     maxItems: 3,
+    requiredResearch: "basic_automation",
     color: "#fbbf24"
   },
   splitter: {
@@ -56,6 +61,7 @@ export const BUILDINGS = {
     powerGen: 0,
     powerUse: 0,
     maxItems: 1,
+    requiredResearch: "basic_automation",
     color: "#38bdf8"
   },
   merger: {
@@ -65,6 +71,7 @@ export const BUILDINGS = {
     powerGen: 0,
     powerUse: 0,
     maxItems: 1,
+    requiredResearch: "basic_automation",
     color: "#a855f7"
   },
   storage: {
@@ -74,6 +81,7 @@ export const BUILDINGS = {
     powerGen: 0,
     powerUse: 0,
     bufferMax: 100,
+    requiredResearch: "basic_automation",
     color: "#14b8a6"
   }
 };

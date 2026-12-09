@@ -1,6 +1,13 @@
-import { MAP_SIZE, getTotalCarried } from "./state.js";
+import { MAP_SIZE, getTotalCarried, getExpectedCarryMax } from "./state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES, LAUNCH_PHASES } from "../Data/items.js";
+import {
+  ITEMS,
+  SMELTER_RECIPES,
+  ASSEMBLER_RECIPES,
+  LAUNCH_PHASES,
+  STARTER_CONFIG,
+  MANUAL_CRAFT_RECIPES
+} from "../Data/items.js";
 import {
   syncLegacyCarry,
   addToInventory,
@@ -16,9 +23,77 @@ import { ORDERS } from "../Data/orders.js";
 
 export { getResearchMultiplier };
 
+export function isBuildingUnlocked(state, type) {
+  const req = BUILDINGS[type]?.requiredResearch;
+  if (!req) return true;
+  return Boolean(state?.research?.unlocked?.[req]);
+}
+
+export function craftManualRecipe(state, recipeId, allowHub = false) {
+  const rec = MANUAL_CRAFT_RECIPES[recipeId];
+  const p = state?.player;
+  if (!rec || !p) return false;
+  p.inventory = p.inventory || {};
+  const carryMax = Number(p.carryMax) || getExpectedCarryMax(state);
+  const hubStorage = allowHub ? (state.hub?.storage || {}) : {};
+
+  let fromBagTotal = 0;
+  for (const [itemId, reqQty] of Object.entries(rec.inputs)) {
+    const bagHave = Number(p.inventory[itemId]) || 0;
+    const hubHave = allowHub ? (Number(hubStorage[itemId]) || 0) : 0;
+    if (bagHave + hubHave < reqQty) {
+      state.statusMessage = `Nedostatok surovín pre ${rec.name}`;
+      return false;
+    }
+    fromBagTotal += Math.min(bagHave, reqQty);
+  }
+
+  const netCarried = getTotalCarried(p) - fromBagTotal + (rec.outputQty || 1);
+  if (netCarried > carryMax) {
+    state.statusMessage = "Batoh je plný! Uvoľni miesto alebo vlož suroviny do HUB-u.";
+    return false;
+  }
+
+  if (window.coopManager?.role === "client") {
+    if (window.coopManager.isPending("craft")) return false;
+    window.coopManager.sendClientAction(
+      {
+        kind: "craft_manual",
+        recipeId,
+        allowHub: Boolean(allowHub),
+        clientInv: { ...(p.inventory || {}) },
+        clientCarryMax: carryMax
+      },
+      "craft"
+    );
+    state.statusMessage = `Ručná výroba (${rec.name}) odoslaná hostovi...`;
+    return true;
+  }
+
+  for (const [itemId, reqQty] of Object.entries(rec.inputs)) {
+    let rem = reqQty;
+    const takeBag = Math.min(p.inventory[itemId] || 0, rem);
+    if (takeBag > 0) {
+      removeFromInventory(p, itemId, takeBag);
+      rem -= takeBag;
+    }
+    if (rem > 0 && allowHub && state.hub?.storage) {
+      state.hub.storage[itemId] = Math.max(0, (state.hub.storage[itemId] || 0) - rem);
+    }
+  }
+
+  const added = addToInventory(p, rec.output, rec.outputQty || 1);
+  state.statusMessage = `Ručne vyrobené: +${added}× ${ITEMS[rec.output]?.name || rec.output}`;
+  return added > 0;
+}
+
 export function unlockResearch(state, nodeId) {
   const node = RESEARCH_NODES[nodeId];
   if (!node || state.research?.unlocked?.[nodeId]) return false;
+  if (node.requires && !state.research?.unlocked?.[node.requires]) {
+    state.statusMessage = `Najprv dokonči výskum: ${RESEARCH_NODES[node.requires]?.name || node.requires}`;
+    return false;
+  }
 
   if (window.coopManager?.role === "client") {
     if (window.coopManager.isPending("research")) return false;
@@ -52,12 +127,16 @@ export function unlockResearch(state, nodeId) {
     stockHub[itemId] = (stockHub[itemId] || 0) - fromHub;
     rem -= fromHub;
     if (rem > 0) {
-      stockInv[itemId] = (stockInv[itemId] || 0) - rem;
+      removeFromInventory(state.player, itemId, rem);
     }
   }
 
   state.research.unlocked = state.research.unlocked || {};
   state.research.unlocked[nodeId] = true;
+  if (node.rewardCredits) {
+    state.credits = (Number(state.credits) || 0) + node.rewardCredits;
+  }
+  state.player.carryMax = getExpectedCarryMax(state);
   state.statusMessage = `Výskum dokončený: ${node.name}!`;
   return true;
 }
@@ -240,7 +319,7 @@ export function buyUpgrade(state, kind) {
     }
     state.credits -= cost;
     up.backpackTier = tier + 1;
-    state.player.carryMax = 24 + (up.backpackTier - 1) * 16;
+    state.player.carryMax = getExpectedCarryMax(state);
     state.statusMessage = `Batoh vylepšený (kapacita ${state.player.carryMax})`;
     return true;
   }
@@ -323,7 +402,7 @@ export function canPlaceBuilding(state, type, tx, ty, ignoreId = null) {
   if (!isTileUnlocked(state, tx, ty)) return false;
   if (getBuildingAt(state, tx, ty, ignoreId)) return false;
 
-  if (!state.furnaceSite.completed && type !== "belt") {
+  if (!isBuildingUnlocked(state, type)) {
     return false;
   }
 
@@ -386,8 +465,10 @@ export function placeBuildingAt(state, type, tx, ty) {
 
     const def = BUILDINGS[type];
     if (!def) return false;
-    if (!state.furnaceSite.completed) {
-      state.statusMessage = "Najprv ručne dostavaj Pec na centrálnej plošine!";
+    if (!isBuildingUnlocked(state, type)) {
+      state.statusMessage = state.furnaceSite.completed
+        ? "Najprv odomkni výskum Základná automatizácia (Kapitola 0)!"
+        : "Najprv ručne oprav Pec a dokonči Kapitolu 0!";
       return false;
     }
     if (state.credits < def.cost) {
@@ -461,8 +542,10 @@ export function placeBuildingAt(state, type, tx, ty) {
   const def = BUILDINGS[type];
   if (!def) return false;
 
-  if (!state.furnaceSite.completed) {
-    state.statusMessage = "Najprv ručne dostavaj Pec na centrálnej plošine!";
+  if (!isBuildingUnlocked(state, type)) {
+    state.statusMessage = state.furnaceSite.completed
+      ? "Najprv odomkni výskum Základná automatizácia (Kapitola 0)!"
+      : "Najprv ručne oprav Pec a dokonči Kapitolu 0!";
     return false;
   }
 
@@ -575,7 +658,7 @@ export function getActionButtonLabel(state) {
 export function triggerPlayerAction(state, dt = 0.016) {
   const p = state.player;
   p.inventory = p.inventory || {};
-  p.carryMax = p.carryMax || 24;
+  p.carryMax = p.carryMax || getExpectedCarryMax(state);
   syncLegacyCarry(p);
   const totalCarried = getTotalCarried(p);
 
@@ -589,7 +672,8 @@ export function triggerPlayerAction(state, dt = 0.016) {
       return;
     }
     const exoBonus = 1 + ((state.upgrades?.exosuitTier || 1) - 1) * 0.25;
-    p.mineProgress = (p.mineProgress || 0) + dt * 2.6 * exoBonus;
+    const baseMineSec = STARTER_CONFIG.manualMiningSec || 4.0;
+    p.mineProgress = (p.mineProgress || 0) + (dt / baseMineSec) * exoBonus;
     if (p.mineProgress >= 1) {
       p.mineProgress = 0;
       const added = addToInventory(p, nearDeposit.item, 1);
@@ -722,11 +806,17 @@ export function triggerPlayerAction(state, dt = 0.016) {
   const f = state.furnaceSite;
   const distFurnace = distToRect(p.x, p.y, f.x, f.y, f.w, f.h);
   if (!f.completed && distFurnace < 1.2) {
-    const oreKeys = ["iron_ore", "copper_ore", "silicon_ore"];
-    for (const k of oreKeys) {
+    const reqIron = f.requiredIron ?? STARTER_CONFIG.furnaceRepair.iron_ore ?? 4;
+    const reqCoal = f.requiredCoal ?? STARTER_CONFIG.furnaceRepair.coal ?? 2;
+    const repairNeeds = [
+      ["iron_ore", "deliveredIron", reqIron],
+      ["coal", "deliveredCoal", reqCoal]
+    ];
+    for (const [k, prop, reqAmt] of repairNeeds) {
+      const curDone = f[prop] || 0;
+      const need = Math.max(0, reqAmt - curDone);
       const have = p.inventory[k] || 0;
-      if (have > 0) {
-        const need = Math.max(0, f.requiredOre - f.deliveredOre);
+      if (need > 0 && have > 0) {
         const qty = Math.min(need, have);
         if (isCoopClient) {
           window.coopManager.sendClientAction({
@@ -740,17 +830,19 @@ export function triggerPlayerAction(state, dt = 0.016) {
           return;
         }
         const take = removeFromInventory(p, k, qty);
-        f.deliveredOre += take;
-        if (f.deliveredOre >= f.requiredOre) {
+        f[prop] = curDone + take;
+        f.deliveredOre = (f.deliveredIron || 0) + (f.deliveredCoal || 0);
+        f.requiredOre = reqIron + reqCoal;
+        if ((f.deliveredIron || 0) >= reqIron && (f.deliveredCoal || 0) >= reqCoal) {
           f.completed = true;
-          state.statusMessage = "Pec je postavená! Odomkla sa výroba strojov.";
+          state.statusMessage = "Centrálna pec je opravená! Vytav ingoty, vyrob 4× Plát a 4× Drôt a odomkni Automatizáciu.";
         } else {
-          state.statusMessage = `Stavba pece: ${f.deliveredOre} / ${f.requiredOre}`;
+          state.statusMessage = `Oprava pece: Fe ${f.deliveredIron || 0}/${reqIron} • Uhlie ${f.deliveredCoal || 0}/${reqCoal}`;
         }
         return;
       }
     }
-    state.statusMessage = `Stavba pece (${f.deliveredOre}/${f.requiredOre}) — najskôr vyťaž rudu pri ložisku.`;
+    state.statusMessage = `Oprava pece (Fe: ${f.deliveredIron || 0}/${reqIron}, Uhlie: ${f.deliveredCoal || 0}/${reqCoal}) — vyťaž železo a uhlie pri ložiskách.`;
     return;
   }
 
@@ -1136,9 +1228,24 @@ export function getTutorialPrompt(state) {
   const lp = state.launchPad;
 
   if (!f.completed) {
+    const reqIron = f.requiredIron ?? 4;
+    const reqCoal = f.requiredCoal ?? 2;
     return {
-      step: "FÁZA 0 — PEC NA AETHEL-4",
-      text: `Vyťaž rudu (AKCIA) a dostavaj Pec (${f.deliveredOre}/${f.requiredOre}), aby sa odomkla výroba a energia.`
+      step: "KAPITOLA 0 — RUČNÁ DRINA",
+      text: `Vyťaž ručne železo a uhlie (AKCIA) a oprav Pec (Fe: ${f.deliveredIron || 0}/${reqIron}, Uhlie: ${f.deliveredCoal || 0}/${reqCoal}).`
+    };
+  }
+
+  if (!state.research?.unlocked?.basic_automation) {
+    const hub = state.hub?.storage || {};
+    const inv = state.player?.inventory || {};
+    const havePlates = (hub.iron_plate || 0) + (inv.iron_plate || 0);
+    const haveWires = (hub.wire_coil || 0) + (inv.wire_coil || 0);
+    const haveCoal = (hub.coal || 0) + (inv.coal || 0);
+    const autoCost = RESEARCH_NODES.basic_automation?.cost || { iron_plate: 4, wire_coil: 4, coal: 2 };
+    return {
+      step: "KAPITOLA 0 — PRVÉ VÝROBKY",
+      text: `Vytav ingoty v Peci, v BATOHU/HUB-e vyrob ručne pláty a drôty a odomkni Základnú automatizáciu (Pláty ${Math.min(havePlates, autoCost.iron_plate)}/${autoCost.iron_plate}, Drôty ${Math.min(haveWires, autoCost.wire_coil)}/${autoCost.wire_coil}, Uhlie ${Math.min(haveCoal, autoCost.coal)}/${autoCost.coal}).`
     };
   }
 
@@ -1183,20 +1290,33 @@ export function applyClientCoopAck(state, ack) {
     p.inventory = p.inventory || {};
     for (const [itemId, delta] of Object.entries(ack.invDelta)) {
       const d = Number(delta) || 0;
-      if (d > 0) {
-        addToInventory(p, itemId, d);
-      } else if (d < 0) {
+      if (d < 0) {
         removeFromInventory(p, itemId, Math.abs(d));
       }
     }
+    for (const [itemId, delta] of Object.entries(ack.invDelta)) {
+      const d = Number(delta) || 0;
+      if (d > 0) {
+        addToInventory(p, itemId, d);
+      }
+    }
     syncLegacyCarry(p);
+  }
+
+  if (ack.researchUnlocked) {
+    state.research = state.research || { unlocked: {} };
+    state.research.unlocked = state.research.unlocked || {};
+    state.research.unlocked[ack.researchUnlocked] = true;
+    if (p) {
+      p.carryMax = getExpectedCarryMax(state);
+    }
   }
 
   if (ack.upgradeApplied && state.upgrades) {
     const { kind, tier } = ack.upgradeApplied;
     if (kind === "backpack") {
       state.upgrades.backpackTier = tier;
-      state.player.carryMax = 24 + (tier - 1) * 16;
+      state.player.carryMax = getExpectedCarryMax(state);
     } else if (kind === "exosuit") {
       state.upgrades.exosuitTier = tier;
       state.player.speed = 4.5 + (tier - 1) * 0.6;
@@ -1301,10 +1421,64 @@ export function applyHostCoopAction(state, payload) {
     return { ok, message: state.statusMessage };
   }
 
+  if (payload.kind === "craft_manual" && payload.recipeId) {
+    const rec = MANUAL_CRAFT_RECIPES[payload.recipeId];
+    if (!rec) return { ok: false, message: "Neplatný recept ručnej výroby" };
+    const allowHub = Boolean(payload.allowHub);
+    const clientInv = payload.clientInv || {};
+    const stockHub = state.hub?.storage || {};
+
+    let fromBag = 0;
+    let carriedTotal = 0;
+    for (const qty of Object.values(clientInv)) {
+      carriedTotal += Math.max(0, Number(qty) || 0);
+    }
+
+    for (const [itemId, reqQty] of Object.entries(rec.inputs)) {
+      const bagHave = Math.max(0, Number(clientInv[itemId]) || 0);
+      const hubHave = allowHub ? Math.max(0, Number(stockHub[itemId]) || 0) : 0;
+      if (bagHave + hubHave < reqQty) {
+        return { ok: false, message: `Nedostatok surovín pre ${rec.name}` };
+      }
+      fromBag += Math.min(bagHave, reqQty);
+    }
+
+    const clientCap = Number(payload.clientCarryMax) || getExpectedCarryMax(state);
+    if (carriedTotal - fromBag + (rec.outputQty || 1) > clientCap) {
+      return { ok: false, message: "Batoh je plný!" };
+    }
+
+    const invDelta = {};
+    for (const [itemId, reqQty] of Object.entries(rec.inputs)) {
+      let rem = reqQty;
+      const bagHave = Math.max(0, Number(clientInv[itemId]) || 0);
+      const takeBag = Math.min(bagHave, rem);
+      if (takeBag > 0) {
+        invDelta[itemId] = (invDelta[itemId] || 0) - takeBag;
+        rem -= takeBag;
+      }
+      if (rem > 0 && allowHub && state.hub?.storage) {
+        state.hub.storage[itemId] = Math.max(0, (state.hub.storage[itemId] || 0) - rem);
+      }
+    }
+    invDelta[rec.output] = (invDelta[rec.output] || 0) + (rec.outputQty || 1);
+    return {
+      ok: true,
+      message: `Ručne vyrobené: +${rec.outputQty || 1}× ${ITEMS[rec.output]?.name || rec.output}`,
+      invDelta
+    };
+  }
+
   if (payload.kind === "unlock_research" && payload.nodeId) {
     const node = RESEARCH_NODES[payload.nodeId];
     if (!node || state.research?.unlocked?.[payload.nodeId]) {
       return { ok: false, message: "Výskum nedostupný" };
+    }
+    if (node.requires && !state.research?.unlocked?.[node.requires]) {
+      return {
+        ok: false,
+        message: `Najprv dokonči výskum: ${RESEARCH_NODES[node.requires]?.name || node.requires}`
+      };
     }
     state.hub = state.hub || { storage: {} };
     state.hub.storage = state.hub.storage || {};
@@ -1328,7 +1502,16 @@ export function applyHostCoopAction(state, payload) {
     }
     state.research.unlocked = state.research.unlocked || {};
     state.research.unlocked[payload.nodeId] = true;
-    return { ok: true, message: `Výskum dokončený: ${node.name}!`, invDelta };
+    if (node.rewardCredits) {
+      state.credits = (Number(state.credits) || 0) + node.rewardCredits;
+    }
+    state.player.carryMax = getExpectedCarryMax(state);
+    return {
+      ok: true,
+      message: `Výskum dokončený: ${node.name}!`,
+      invDelta,
+      researchUnlocked: payload.nodeId
+    };
   }
 
   if (payload.kind === "buy_upgrade") {
@@ -1441,18 +1624,30 @@ export function applyHostCoopAction(state, payload) {
 
     if (targetKind === "furnaceSite" && mode === "put") {
       const f = state.furnaceSite;
-      if (!f || f.completed) return { ok: false, message: "Pec je už postavená" };
+      if (!f || f.completed) return { ok: false, message: "Pec je už opravená" };
       if (distToRect(rpx, rpy, f.x, f.y, f.w, f.h) > MAX_DIST) {
         return { ok: false, message: "Príď bližšie k stavenisku Pece" };
       }
-      const need = Math.max(0, f.requiredOre - f.deliveredOre);
+      const reqIron = f.requiredIron ?? STARTER_CONFIG.furnaceRepair.iron_ore ?? 4;
+      const reqCoal = f.requiredCoal ?? STARTER_CONFIG.furnaceRepair.coal ?? 2;
+      const prop = itemId === "iron_ore" ? "deliveredIron" : itemId === "coal" ? "deliveredCoal" : null;
+      if (!prop) return { ok: false, message: "Oprava pece vyžaduje Železnú rudu a Uhlie" };
+      const reqAmt = itemId === "iron_ore" ? reqIron : reqCoal;
+      const curDone = f[prop] || 0;
+      const need = Math.max(0, reqAmt - curDone);
       const amt = Math.min(reqQty, need, Math.max(0, Number(clientHave) || 0));
-      if (amt <= 0) return { ok: false, message: "Nie je možné pridať rudu" };
-      f.deliveredOre += amt;
-      if (f.deliveredOre >= f.requiredOre) f.completed = true;
+      if (amt <= 0) return { ok: false, message: "Tento materiál je už do Pece doplnený" };
+      f[prop] = curDone + amt;
+      f.deliveredOre = (f.deliveredIron || 0) + (f.deliveredCoal || 0);
+      f.requiredOre = reqIron + reqCoal;
+      if ((f.deliveredIron || 0) >= reqIron && (f.deliveredCoal || 0) >= reqCoal) {
+        f.completed = true;
+      }
       return {
         ok: true,
-        message: f.completed ? "Pec je postavená!" : `Stavba pece: ${f.deliveredOre}/${f.requiredOre}`,
+        message: f.completed
+          ? "Centrálna pec je opravená!"
+          : `Oprava pece: Fe ${f.deliveredIron || 0}/${reqIron} • Uhlie ${f.deliveredCoal || 0}/${reqCoal}`,
         invDelta: { [itemId]: -amt }
       };
     }
