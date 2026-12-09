@@ -708,3 +708,22 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy pokrývajú rozdielne náklady a odmeny, požiadavku na bióm, počasie/riziko, neznámy kontrakt a zachovanie aktívnej misie po save/load. Veľký test hry zostáva odložený do dokončenia všetkých piatich biómov.
 
 - CI run `48430760995` prešiel úspešne pre commit `b2b6bafa912deed64b00cfb0c9ba2e1233df47b8`, vrátane troch nových kontraktových testov a zachovania rizika po save/load. Pages deployment pre tento commit bol pri poslednej kontrole ešte `in_progress`; nasadenie zatiaľ neoznačujem za dokončené.
+
+
+## 55. Živá osada, kolonisti a profesie
+
+- Do herného stavu pribudla kolónia s obytnou kapacitou, populáciou, individuálnou a celkovou morálkou, zásobou potravín a časovačmi spotreby/produkcie. Predvolené osídlenie tvorí jedna kolonistka Mira – botanička – a kapacita prvého obytného modulu je 3 osoby.
+- V manažmente pribudla samostatná karta **Kolónia** s prehľadom obyvateľov, morálky, potravín, voľných miest a počtu jednotlivých profesií.
+- Nábor stojí 100 CR za druhého kolonistu a cena ďalších náborov rastie o 40 CR za každého už prijatého kolonistu. Verbovanie rešpektuje obytnú kapacitu a dostupné kredity.
+- Obytný modul možno rozšíriť o 2 miesta za 180 CR + 6 konštrukčných plátov + 4 medené drôty; cena ďalších rozšírení rastie podľa existujúcej kapacity. Materiál sa odpočítava iba pri úspešnej kúpe.
+- Štyri profesie majú priame účinky:
+  - **Botanik:** každých 30 herných sekúnd vyprodukuje jednu dávku potravín.
+  - **Baník:** každý zvyšuje výkon vrtákov o 12 % (maximálne tri bonusové pozície); nízka morálka znižuje pracovný výkon.
+  - **Inžinier:** opravuje poškodené udržiavateľné stroje, najviac dvaja súčasne.
+  - **Technik:** zvyšuje rýchlosť tavby, rafinácie a montáže o 5 % na osobu (maximálne dve osoby).
+- Každý kolonista spotrebuje jednu dávku potravín za 60 herných sekúnd. Pri dostatočných zásobách morálka rastie, pri nedostatku potravín klesá individuálna aj celková morálka a tým aj produktivita baníkov. UI vysvetľuje produkciu a spotrebu potravín.
+- Pracovné zaradenie je možné meniť priamo v karte Kolónia. Nábor, rozšírenie aj zmeny profesií sú autoritatívne operácie hostiteľa; klientské ovládanie je vypnuté alebo odmietnuté.
+- Kolónia sa ukladá do save payloadu a staršie pozície sa bezpečne doplnia predvolenou osadou. Zachovávajú sa mená, profesie, morálka, zásoby a časovače.
+- Cielené testy: nábor a cenotvorba, kapacita, zmena profesie, botanická produkcia a spotreba dávok, morálka pri nedostatku, opravy inžinierom, rozšírenie obytného modulu a save/load populácie.
+- Súvisiace commity: stav a save `6659ea771ca20fa86303721a6c0f93d3a7d147cd`; profesie a simulácia `f3999b05f816dc3a7699dec045f8ab028016c2b7`; spracovanie času `ff5b676133efad2df1e55c3a908299eb2859210a`; UI `c56ff90c57a02e42a56a7e4c6e3571b3d5196a20`; kooperatívna ochrana a bonusy `72a3df6e7adde64a6fd96aeb9355af76519dba58`; migrácia morálky `e98eec0529404f56350051d4954403d54ef71b69`; rozšírenie kapacity `f41f2f933916bf88a9c58d2e3946266dc69a9193`; UI rozšírenia `4811826b80135efac2324de8a6a522e8848df9c6`; testy `68a964bd42fa183385a2a6e03a1b54aa0695cad6`; ochrana UI `00e0b650b2d09cc0ab7ba13f43ecd73495be69d5` a inicializácia `87209464a0f94a933683ed9736f700b1d3aa33d2`.
+- Veľký integračný test celej hry sa naďalej odkladá do dokončenia všetkých piatich biómov.
