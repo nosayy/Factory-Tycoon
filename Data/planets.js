@@ -6,15 +6,22 @@ export const PLANETS = {
     targetPlayMinutes: 300, // ~5 hodín rozsiahla oddychová mapa
     mapSize: 34,
     groundPrimary: "#33251e",
+    biomes: {
+      rustlands: { name: "Planina železnej hrdze", base: "#332820", alternate: "#3d3026", accent: "#9b6840", motif: "strata" },
+      copper_dunes: { name: "Medené duny", base: "#473021", alternate: "#563a27", accent: "#e28a45", motif: "dune" },
+      silicon_highlands: { name: "Kremíkové výšiny", base: "#263848", alternate: "#304657", accent: "#78d8ef", motif: "crystal" },
+      carbon_basin: { name: "Uhoľná panva", base: "#27322f", alternate: "#344039", accent: "#8da18b", motif: "mire" },
+      volcanic_rift: { name: "Vulkanická roklina", base: "#3e2528", alternate: "#4b2b2d", accent: "#fb784a", motif: "lava" }
+    },
     groundSecondary: "#2d201a",
     lockedGround: "#161b23",
     zones: [
-      { id: "start_zone", name: "Centrálna plošina", x1: 6, y1: 6, x2: 17, y2: 18, unlocked: true, cost: 0, padX: null, padY: null },
-      { id: "east_copper_zone", name: "Východná medená pláň", x1: 18, y1: 6, x2: 26, y2: 18, unlocked: false, cost: 220, padX: 17, padY: 11 },
-      { id: "north_silicon_zone", name: "Severný kremíkový hrebeň", x1: 6, y1: 2, x2: 26, y2: 5, unlocked: false, cost: 360, padX: 12, padY: 6 },
-      { id: "south_industrial_zone", name: "Južný priemyselný sektor", x1: 6, y1: 19, x2: 28, y2: 29, unlocked: false, cost: 520, padX: 12, padY: 18 },
-      { id: "west_coal_zone", name: "Západná uhoľná panva", x1: 2, y1: 10, x2: 5, y2: 20, unlocked: false, cost: 450, padX: 6, padY: 14 },
-      { id: "deep_volcano_zone", name: "Vulkanická roklina (Titán a Urán)", x1: 27, y1: 19, x2: 32, y2: 30, unlocked: false, cost: 900, padX: 26, padY: 22 }
+      { id: "start_zone", name: "Centrálna plošina", biome: "rustlands", x1: 6, y1: 6, x2: 17, y2: 18, unlocked: true, cost: 0, padX: null, padY: null },
+      { id: "east_copper_zone", name: "Východná medená pláň", biome: "copper_dunes", x1: 18, y1: 6, x2: 26, y2: 18, unlocked: false, cost: 220, padX: 17, padY: 11 },
+      { id: "north_silicon_zone", name: "Severný kremíkový hrebeň", biome: "silicon_highlands", x1: 6, y1: 2, x2: 26, y2: 5, unlocked: false, cost: 360, padX: 12, padY: 6 },
+      { id: "south_industrial_zone", name: "Južný priemyselný sektor", biome: "rustlands", x1: 6, y1: 19, x2: 28, y2: 29, unlocked: false, cost: 520, padX: 12, padY: 18 },
+      { id: "west_coal_zone", name: "Západná uhoľná panva", biome: "carbon_basin", x1: 2, y1: 10, x2: 5, y2: 20, unlocked: false, cost: 450, padX: 6, padY: 14 },
+      { id: "deep_volcano_zone", name: "Vulkanická roklina (Titán a Urán)", biome: "volcanic_rift", x1: 27, y1: 19, x2: 32, y2: 30, unlocked: false, cost: 900, padX: 26, padY: 22 }
     ],
     deposits: [
       { id: "dep_fe_1", item: "iron_ore", x: 8, y: 10, richness: 1 },
