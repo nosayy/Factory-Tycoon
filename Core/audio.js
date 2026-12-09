@@ -85,8 +85,8 @@ export function playUiSound() {
 
 readSettings();
 if (typeof document !== "undefined") {
-  document.addEventListener("pointerdown", () => { void unlockAudio(); }, { once: true, passive: true });
-  document.addEventListener("keydown", () => { void unlockAudio(); }, { once: true });
+  document.addEventListener("pointerdown", () => { void unlockAudio(); }, { passive: true });
+  document.addEventListener("keydown", () => { void unlockAudio(); });
   document.addEventListener("click", (event) => {
     if (event.target?.closest?.("button")) playUiSound();
   }, true);
