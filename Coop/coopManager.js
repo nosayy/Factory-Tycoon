@@ -400,6 +400,13 @@ export class CoopManager {
   _setupConnection(conn, onFail) {
     conn.on("open", () => {
       if (this.role === "host") {
+        if (!this.connections.includes(conn) && this.connections.some((existing) => existing.open)) {
+          try {
+            conn.send({ type: "room_full" });
+            conn.close();
+          } catch (_) {}
+          return;
+        }
         if (!this.connections.includes(conn)) {
           this.connections.push(conn);
         }
@@ -450,6 +457,13 @@ export class CoopManager {
 
   _handleMessage(msg, senderConn) {
     if (!msg || typeof msg !== "object") return;
+
+    if (msg.type === "room_full" && this.role === "client") {
+      this.disconnect();
+      this.state.coopStatus = "Miestnosť je plná (max. 2 hráči)";
+      this.state.statusMessage = "Do tejto Co-op miestnosti sa už nedá pripojiť";
+      return;
+    }
 
     if (msg.type === "player_move") {
       const rp = this.state.remotePlayer;
