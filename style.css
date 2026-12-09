@@ -1316,3 +1316,44 @@ body[data-layout="desktop"] #btn-action {
     right: calc(8px + var(--safe-right));
   }
 }
+
+
+/* MOBILE MISSION CARD — preserve a readable objective without crowding the playfield. */
+@media (max-width: 699px) {
+  body[data-layout="phone-portrait"] #tutorial-box {
+    width: calc(100vw - 166px - var(--safe-left) - var(--safe-right));
+    max-width: 250px;
+    min-width: 124px;
+    padding: 7px 9px;
+  }
+  body[data-layout="phone-portrait"] #tutorial-step {
+    margin-bottom: 3px;
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+  body[data-layout="phone-portrait"] #tutorial-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    line-height: 1.28;
+    font-size: 10px;
+  }
+  body[data-layout="phone-landscape"] #tutorial-box {
+    width: min(230px, 42vw, calc(100vw - 180px - var(--safe-left) - var(--safe-right)));
+    max-width: 230px;
+    padding: 5px 8px;
+  }
+  body[data-layout="phone-landscape"] #tutorial-step {
+    margin-bottom: 2px;
+    font-size: 8px;
+  }
+  body[data-layout="phone-landscape"] #tutorial-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.22;
+    font-size: 9px;
+  }
+}
