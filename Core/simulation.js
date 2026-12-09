@@ -1520,6 +1520,28 @@ export function updateSimulation(state, dt) {
     }
   }
 
+  // Odmeny za dokončenie stredných kapitol podporujú ďalšiu expanziu bez opakovania ľahkých zákaziek.
+  // Každá odmena sa udeľuje raz; pri starších uloženiach sa chýbajúci príznak bezpečne doplní.
+  const campaignMilestones = [
+    { objective: getChapterThreeObjective(state), chapter: CHAPTER_THREE, completed: "chapterThreeCompleted", claimed: "chapterThreeRewardClaimed" },
+    { objective: getChapterFourObjective(state), chapter: CHAPTER_FOUR, completed: "chapterFourCompleted", claimed: "chapterFourRewardClaimed" },
+    { objective: getChapterFiveObjective(state), chapter: CHAPTER_FIVE, completed: "chapterFiveCompleted", claimed: "chapterFiveRewardClaimed" },
+    { objective: getChapterSixObjective(state), chapter: CHAPTER_SIX, completed: "chapterSixCompleted", claimed: "chapterSixRewardClaimed" }
+  ];
+  if (state.launchPad?.completed) {
+    state.campaign = state.campaign || {};
+    for (const milestone of campaignMilestones) {
+      if (milestone.objective || state.campaign[milestone.completed]) continue;
+      state.campaign[milestone.completed] = true;
+      if (!state.campaign[milestone.claimed]) {
+        const reward = Number(milestone.chapter.completionReward) || 0;
+        state.credits = (Number(state.credits) || 0) + reward;
+        state.campaign[milestone.claimed] = true;
+        if (reward > 0) state.statusMessage = `${milestone.chapter.title}: míľnik dokončený. +${reward} CR`;
+      }
+    }
+  }
+
   // Záverečná kapitola sa uzavrie až po skutočnom zásobení reaktora oboma vstupmi.
   // Odmena a stav dokončenia planéty sa zapisujú iba raz do uloženej kampane.
   const finalObjective = getChapterSevenObjective(state);
