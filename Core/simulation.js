@@ -1316,6 +1316,7 @@ export function getPlayerTerrainSpeedMultiplier(state, x, y) {
   let weatherMultiplier = 1;
   if (zoneAt?.biome === "copper_dunes" && weather === "wind") weatherMultiplier = 0.94;
   if (zoneAt?.biome === "carbon_basin" && (weather === "rain" || weather === "storm")) weatherMultiplier = 0.92;
+  if (zoneAt?.biome === "volcanic_rift" && weather === "storm") weatherMultiplier = 0.9;
   return terrainMultiplier * weatherMultiplier;
 }
 export function isPlayerPositionBlocked(state, x, y) {
