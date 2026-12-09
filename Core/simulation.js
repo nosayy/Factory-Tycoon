@@ -318,6 +318,10 @@ export function sellSelectedBuilding(state) {
   const idx = state.placedBuildings.findIndex((item) => item.id === state.selectedBuildingId);
   if (idx === -1) return;
   const removed = state.placedBuildings[idx];
+  if (distToRect(state.player.x, state.player.y, removed.x, removed.y, removed.w || 1, removed.h || 1) > BUILD_ACTION_RANGE) {
+    state.statusMessage = "Príď bližšie k budove, ktorú chceš predať";
+    return false;
+  }
   const recovered = recoverBuildingContentsToHub(state, removed);
   state.placedBuildings.splice(idx, 1);
   if (state.movingBuildingId === removed.id) state.movingBuildingId = null;
@@ -402,6 +406,14 @@ export function isTileUnlocked(state, tx, ty) {
     }
   }
   return false;
+}
+
+const BUILD_ACTION_RANGE = 3.2;
+
+export function isPlayerWithinBuildRange(state, tx, ty) {
+  const p = state?.player;
+  return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) &&
+    distToRect(p.x, p.y, tx, ty, 1, 1) <= BUILD_ACTION_RANGE;
 }
 
 export function distToRect(px, py, rx, ry, rw, rh) {
@@ -548,6 +560,10 @@ export function placeBuildingAt(state, type, tx, ty) {
       state.movingBuildingId = null;
       return false;
     }
+    if (distToRect(state.player.x, state.player.y, b.x, b.y, b.w || 1, b.h || 1) > BUILD_ACTION_RANGE || !isPlayerWithinBuildRange(state, tx, ty)) {
+      state.statusMessage = "Príď bližšie k budove a cieľovému miestu";
+      return false;
+    }
     if (!canPlaceBuilding(state, b.type, tx, ty, b.id)) {
       state.statusMessage =
         b.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť";
@@ -568,6 +584,10 @@ export function placeBuildingAt(state, type, tx, ty) {
       return false;
     }
     const removed = state.placedBuildings[idx];
+    if (!isPlayerWithinBuildRange(state, tx, ty)) {
+      state.statusMessage = "Príď bližšie k budove, ktorú chceš zbúrať";
+      return false;
+    }
     const recovered = recoverBuildingContentsToHub(state, removed);
     state.placedBuildings.splice(idx, 1);
     if (state.movingBuildingId === removed.id) state.movingBuildingId = null;
@@ -596,6 +616,10 @@ export function placeBuildingAt(state, type, tx, ty) {
 
   if (state.credits < def.cost) {
     state.statusMessage = `Nedostatok kreditov (${def.cost} CR)`;
+    return false;
+  }
+  if (!isPlayerWithinBuildRange(state, tx, ty)) {
+    state.statusMessage = "Príď bližšie k miestu stavby";
     return false;
   }
   if (!canPlaceBuilding(state, type, tx, ty)) {
