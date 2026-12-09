@@ -20,6 +20,7 @@ import {
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { ORDERS } from "../Data/orders.js";
+import { CHAPTER_ONE, getChapterOneObjective } from "../Data/quests.js";
 
 export { getResearchMultiplier };
 
@@ -1390,15 +1391,13 @@ export function getTutorialPrompt(state) {
     };
   }
 
-  // Prvé kroky automatizácie, kým je hráč v prvej fáze modulu.
-  if (lp && !lp.completed && lp.phaseIndex === 0) {
-    const has = (type) => (state.placedBuildings || []).some((b) => b.type === type);
-    const next = [
-      ["generator", "Otvor BUDOVY a postav Generátor, aby mali stroje energiu."],
-      ["miner", "Postav Vrták priamo na ložisko rudy."],
-      ["belt", "Otvor LOGISTIKA a polož Pás v smere výstupu vrtáka."]
-    ].find(([type]) => !has(type));
-    if (next) return { step: "AUTOMATIZÁCIA", text: next[1] };
+  // Kapitola 1 má konkrétny sled cieľov namiesto neurčitého pokynu „rozširuj továreň“.
+  const chapterObjective = getChapterOneObjective(state);
+  if (chapterObjective) {
+    return {
+      step: CHAPTER_ONE.title,
+      text: `${chapterObjective.label} — ${CHAPTER_ONE.description}`
+    };
   }
 
   if (lp && !lp.completed) {
