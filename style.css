@@ -27,7 +27,7 @@ html, body {
   background: #12151b;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   color: #f1f5f9;
-  touch-action: none;
+  touch-action: auto;
 }
 
 #gameCanvas,
@@ -131,11 +131,17 @@ html, body {
   display: none;
 }
 
-#main-menu,
-#main-menu *,
-#menu-card,
-#menu-card * {
+#main-menu {
+  touch-action: manipulation;
+}
+
+#menu-card {
   touch-action: pan-y;
+}
+
+#main-menu button,
+#main-menu input {
+  touch-action: manipulation;
 }
 
 #menu-card {
