@@ -760,9 +760,10 @@ test("launch module rewards cover the total cost of unlocking all AETHEL-4 secto
     0
   );
 
-  assert.ok(
-    launchRewards >= sectorUnlockCosts,
-    `launch rewards ${launchRewards} CR should cover sector unlocks ${sectorUnlockCosts} CR`
+  assert.equal(
+    launchRewards,
+    sectorUnlockCosts,
+    "launch phase rewards are exactly reserved for unlocking every sector"
   );
 });
 
@@ -876,6 +877,13 @@ test("reactor supplies the expanded factory load while its fuel and capacitor ar
   assert.equal(state.powerGenerated, BUILDINGS.generator.powerGen);
   assert.equal(state.powerUsed, 4 + 8 + 12 + 16);
   assert.equal(state.powerEfficiency, 1);
+});
+
+
+test("grid optimization description accurately covers generators and nuclear reactors", async () => {
+  const { RESEARCH_NODES } = await import("../Data/research.js");
+  assert.match(RESEARCH_NODES.grid_optimization.desc, /generátorov aj jadrových reaktorov/i);
+  assert.equal(RESEARCH_NODES.grid_optimization.effect.powerGenMult, 1.3);
 });
 
 
