@@ -1503,6 +1503,103 @@ export function assignColonistProfession(state, colonistId, profession) {
   return true;
 }
 
+export function purchaseServiceDrone(state) {
+  if (!state?.drones) return false;
+  if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Drony môže obstarať iba hostiteľ."; return false; }
+  const units = state.drones.units || (state.drones.units = []);
+  if (units.length >= 2) { state.statusMessage = "Servisná flotila má maximálnu kapacitu dvoch dronov."; return false; }
+  const cost = 220;
+  const needs = { wire_coil: 2, power_coil: 1 };
+  const stock = state.hub?.storage || {};
+  if ((Number(state.credits) || 0) < cost || !Object.entries(needs).every(([id, qty]) => (Number(stock[id]) || 0) >= qty)) {
+    state.statusMessage = "Dron potrebuje 220 CR, 2× drôtovú cievku a 1× energetickú cievku v HUB-e.";
+    return false;
+  }
+  state.credits -= cost;
+  for (const [id, qty] of Object.entries(needs)) stock[id] -= qty;
+  const id = Math.max(1, Number(state.drones.nextId) || 1);
+  units.push({ id: "drone-" + id, name: "Servisný dron " + id, targetBuildingId: null, battery: 100, timer: 0 });
+  state.drones.nextId = id + 1;
+  state.statusMessage = "Servisný dron " + id + " je pripravený. Priraď mu stroj na údržbu.";
+  return true;
+}
+
+export function assignServiceDrone(state, droneId, buildingId) {
+  if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Drony môže riadiť iba hostiteľ."; return false; }
+  const drone = state?.drones?.units?.find((d) => d.id === droneId);
+  if (!drone) return false;
+  if (buildingId && !(state.placedBuildings || []).some((b) => b.id === buildingId && MAINTAINABLE_BUILDING_TYPES.has(b.type))) {
+    state.statusMessage = "Vybraný stroj nie je dostupný na servis.";
+    return false;
+  }
+  if (buildingId && state.drones.units.some((d) => d.id !== droneId && d.targetBuildingId === buildingId)) {
+    state.statusMessage = "Tento stroj už obsluhuje iný dron.";
+    return false;
+  }
+  drone.targetBuildingId = buildingId || null;
+  state.statusMessage = buildingId ? drone.name + " bol pridelený na servis stroja." : drone.name + " čaká v HUB-e.";
+  return true;
+}
+
+export function advanceServiceDrones(state, dt) {
+  const drones = state?.drones?.units;
+  if (!Array.isArray(drones) || !drones.length) return;
+  const step = Math.max(0, Math.min(5, Number(dt) || 0));
+  for (const drone of drones) {
+    const target = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId && MAINTAINABLE_BUILDING_TYPES.has(b.type));
+    if (!target || target.durability >= 100) {
+      drone.targetBuildingId = target ? drone.targetBuildingId : null;
+      drone.battery = Math.min(100, (Number(drone.battery) || 0) + step * 0.8);
+      continue;
+    }
+    if ((Number(drone.battery) || 0) < 1) {
+      drone.battery = Math.min(100, (Number(drone.battery) || 0) + step * 0.8);
+      continue;
+    }
+    const repair = Math.min(100 - target.durability, step * 0.22, drone.battery * 0.08);
+    target.durability = Math.min(100, target.durability + repair);
+    drone.battery = Math.max(0, drone.battery - repair / 0.08);
+  }
+}
+
+export function saveFactoryBlueprint(state, name = "Výrobná zostava") {
+  if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Blueprinty môže ukladať iba hostiteľ."; return false; }
+  const buildings = (state?.placedBuildings || []).filter((b) => BUILDINGS[b.type] && b.type !== "storage" || BUILDINGS[b.type]);
+  if (!buildings.length) { state.statusMessage = "Najprv postav aspoň jednu budovu, ktorú chceš uložiť."; return false; }
+  if (!Array.isArray(state.blueprints)) state.blueprints = [];
+  if (state.blueprints.length >= 12) { state.statusMessage = "Archív blueprintov je plný (12 zostáv)."; return false; }
+  const minX = Math.min(...buildings.map((b) => b.x));
+  const minY = Math.min(...buildings.map((b) => b.y));
+  const snapshot = buildings.map((b) => ({ type: b.type, dx: b.x - minX, dy: b.y - minY, dir: { ...(b.dir || { dx: 1, dy: 0 }) }, recipeId: b.recipeId || null }));
+  const cleanName = String(name || "").trim().slice(0, 32) || "Výrobná zostava";
+  const id = "blueprint-" + (state.blueprints.length + 1) + "-" + Date.now();
+  state.blueprints.push({ id, name: cleanName, width: Math.max(...snapshot.map((b) => b.dx)) + 1, height: Math.max(...snapshot.map((b) => b.dy)) + 1, buildings: snapshot });
+  state.statusMessage = "Blueprint „" + cleanName + "“ uložený (" + snapshot.length + " budov).";
+  return true;
+}
+
+export function deployFactoryBlueprint(state, blueprintId, originX, originY) {
+  if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Blueprint môže umiestniť iba hostiteľ."; return false; }
+  const blueprint = state?.blueprints?.find((b) => b.id === blueprintId);
+  if (!blueprint || !blueprint.buildings?.length) return false;
+  const placements = blueprint.buildings.map((b) => ({ ...b, x: Number(originX) + b.dx, y: Number(originY) + b.dy }));
+  const cost = placements.reduce((sum, b) => sum + (Number(BUILDINGS[b.type]?.cost) || 0), 0);
+  if ((Number(state.credits) || 0) < cost) { state.statusMessage = "Blueprint potrebuje " + cost + " CR."; return false; }
+  const reserved = new Set();
+  for (const p of placements) {
+    const key = p.x + ":" + p.y;
+    if (reserved.has(key) || !canPlaceBuilding(state, p.type, p.x, p.y)) { state.statusMessage = "Blueprint sa sem nezmestí: skontroluj voľné a odomknuté polia aj ložiská vrtákov."; return false; }
+    reserved.add(key);
+  }
+  state.credits -= cost;
+  for (const p of placements) {
+    const id = p.type + "_bp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    state.placedBuildings.push({ id, type: p.type, x: p.x, y: p.y, dir: { ...(p.dir || { dx: 1, dy: 0 }) }, enabled: true, timer: 0, items: [], itemOnBelt: null, beltProgress: 0, bufferOut: 0, bufferItem: null, splitToggle: 0, mergeCursor: 0, storage: p.type === "storage" ? {} : undefined, inputs: {}, outputs: {}, recipeId: p.recipeId || (p.type === "assembler" ? "wire_coil" : null), durability: 100 });
+  }
+  state.statusMessage = "Blueprint „" + blueprint.name + "“ postavený: " + placements.length + " budov za " + cost + " CR.";
+  return true;
+}
+
 export function advanceColony(state, dt) {
   const colony = state?.colony;
   if (!colony || !Array.isArray(colony.colonists)) return;
@@ -1608,6 +1705,7 @@ export function updateSimulation(state, dt) {
 
   advanceExpedition(state, dt);
   advanceColony(state, dt);
+  advanceServiceDrones(state, dt);
 
   let gen = 0;
   let used = 0;
