@@ -122,7 +122,22 @@ Tieto systémy sú súčasťou cieľovej hry, nie post-launch bonus. Implementov
    - [ ] Zredukovať duplicity: systémy majú zdieľať existujúcu ekonomiku, výskum, inventár, úlohy a mapu, kde je to vhodné.
    - [ ] Až po dokončení obsahu vykonať jednu spoločnú finálnu testovaciu fázu všetkých biómov a systémov.
 
-**6. UI a pohodlie**
+**6. Grafika, animácie a zvuk — povinná kvalita pred vydaním**
+
+Grafika a animácie sú súčasťou dokončenia každého biómu a veľkého systému. Tvoriť ich priebežne popri mechanikách.
+
+- [ ] **Art direction:** jednotný 2.5D izometrický sci-fi štýl, paleta, materiály, mierka, siluety, svetlo a čitateľnosť.
+- [ ] **Prostredia:** päť vizuálne odlišných biómov s vlastným terénom, atmosférou, vegetáciou/minerálmi a charakteristickými prvkami.
+- [ ] **Assety:** konzistentná kvalita budov, strojov, pásov, HUB-u, ruín, kolonistov, dronov a objektov prieskumu; žiadne placeholdery v dôležitom vydávanom obsahu.
+- [ ] **Postavy:** animácie pohybu hráča a kolonistov, pracovných profesií, oddychu a reakcií osady.
+- [ ] **Výroba:** viditeľné cykly ťažby, spracovania, montáže, pásov, nakladania a vykladania.
+- [ ] **Drony a expedície:** animácie prepravy, servisu, prieskumu, stavby a návratu.
+- [ ] **Atmosféra:** deň/noc, svetlá, počasie, environmentálne efekty a charakteristické efekty jednotlivých biómov.
+- [ ] **Herná spätná väzba:** efekty stavania, opráv, výskumu, objavov, zákaziek a kampaňového finále.
+- [ ] **Zvuk:** zvuky strojov, ťažby, pásov, UI, prostredia a počasia; ambient a hudba s ovládaním hlasitosti.
+- [ ] **Optimalizácia:** čitateľnosť pri bežnom zoome a na tablete, plynulosť pri veľkom počte strojov/kolonistov a možnosť obmedziť náročné efekty.
+
+**7. UI a pohodlie**
 - [ ] Upraviť iba konkrétne problémy zistené pri hraní: dotykové ciele, čitateľnosť, správa receptov, zásoby HUB-u, orientácia a nápoveda.
 - [ ] Zabezpečiť, aby hráč rozumel stavu stroja, chýbajúcim vstupom, plnému výstupu, energii a zaseknutému pásu.
 - [ ] Ukladanie a načítanie musí zachovať postup aj po aktualizácii hry.
