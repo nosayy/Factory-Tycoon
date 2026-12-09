@@ -1627,9 +1627,10 @@ export function getTutorialPrompt(state) {
 
   const chapterSixObjective = getChapterSixObjective(state);
   if (chapterSixObjective) {
+    const explorationProgress = CHAPTER_SIX.objectives.filter((objective) => objective.complete(state)).length;
     return {
       step: CHAPTER_SIX.title,
-      text: `${CHAPTER_SIX.radioIntro} ${chapterSixObjective.briefing}`
+      text: `${CHAPTER_SIX.radioIntro} ${chapterSixObjective.briefing} Prieskum planéty: ${explorationProgress}/${CHAPTER_SIX.objectives.length} cieľov.`
     };
   }
 
