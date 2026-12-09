@@ -249,6 +249,10 @@ Pri úprave ekonomiky posudzovať celý postup, nie iba jednu cenu.
 Základná hra je pripravená na vydanie, keď:
 - nový hráč dokončí kampaň bez soft-locku a bez externého vysvetľovania,
 - všetkých päť biómov je plnohodnotných a má vlastnú hernú identitu a dôvod na prieskum,
+- grafika má jednotný art direction a vydávaný obsah neobsahuje dočasné placeholdery,
+- kľúčové postavy, kolonisti, stroje, drony, počasie a udalosti majú potrebné animácie,
+- zvukové efekty, ambient a hudba podporujú atmosféru a majú ovládanie hlasitosti,
+- grafika a animácie sú plynulé a čitateľné na cieľových telefónoch/tabletoch,
 - ruiny a expedície tvoria funkčnú progresnú slučku,
 - kolonisti, profesie a osada majú viditeľný a užitočný vplyv na hru,
 - deň/noc a počasie fungujú férovo a zrozumiteľne,
@@ -261,7 +265,16 @@ Základná hra je pripravená na vydanie, keď:
 - mobilné ovládanie a výkon sú fyzicky overené,
 - záverečná testovacia fáza a release kontrola sú úspešné.
 
-## 10. Zmena rozsahu vydania — rozšírená vízia (9. 12. 2026)\n\n- [x] Na základe rozhodnutia používateľa sa päť plnohodnotných biómov, kolonisti/profesie/živá osada, ruiny/expedície, deň/noc/počasie, drony a blueprinty presúvajú z post-launch zoznamu do povinného rozsahu pred vydaním.\n- [x] Stabilný co-op je tiež povinný pre release; online rozšírenia nad jeho rámec a druhá planéta KALT-7 zostávajú po vydaní.\n- [x] P0 dostalo samostatnú závislostnú postupnosť pre tieto systémy. P1 stabilizácia a finálne testy sa začnú až po dokončení obsahu, nie namiesto neho.\n- [ ] Konkrétne návrhy piatich biómov, kolonistických profesií a prepojení expedícií s továrňou treba ešte navrhnúť a implementovať; toto je zmena záväzného rozsahu, nie tvrdenie, že systémy už existujú.\n\n## 11. Posledný overený stav
+## 10. Zmena rozsahu vydania — rozšírená vízia (9. 12. 2026)\n\n- [x] Na základe rozhodnutia používateľa sa päť plnohodnotných biómov, kolonisti/profesie/živá osada, ruiny/expedície, deň/noc/počasie, drony a blueprinty presúvajú z post-launch zoznamu do povinného rozsahu pred vydaním.\n- [x] Stabilný co-op je tiež povinný pre release; online rozšírenia nad jeho rámec a druhá planéta KALT-7 zostávajú po vydaní.\n- [x] P0 dostalo samostatnú závislostnú postupnosť pre tieto systémy. P1 stabilizácia a finálne testy sa začnú až po dokončení obsahu, nie namiesto neho.\n- [ ] Konkrétne návrhy piatich biómov, kolonistických profesií a prepojení expedícií s továrňou treba ešte navrhnúť a implementovať; toto je zmena záväzného rozsahu, nie tvrdenie, že systémy už existujú.\n\n## 11. Oprava zásobovania jadrového reaktora (9. 12. 2026)
+
+- [x] Odhalený nedokončený herný tok: validácia vstupu reaktora už povoľovala uránový článok a kryštálový kondenzátor, ale chýbalo ich doručenie do reaktora cez výrobnú logistiku; zároveň hráč nemal interakčný cieľ ani transfer panel na ručné vloženie.
+- [x] Dopĺňanie cez pásy: `deliverItemToTarget` teraz prijíma iba `uranium_cell` a `crystal_capacitor`, s celkovou kapacitou vstupu 12 kusov.
+- [x] Ručné zásobovanie: reaktor sa dá otvoriť akčným tlačidlom, panel ukazuje stav článkov/kondenzátora a povoľuje vložiť iba tieto dva materiály. Hostiteľská validácia kontroluje vzdialenosť, identitu budovy, typ materiálu a kapacitu; podporený je aj co-op transfer.
+- [x] Pridaný cielený test interakcie, ručného zásobovania, odmietnutia nesprávneho materiálu a logistického doručenia.
+- [x] CI run `48389006375` na commite `b03aa049` úspešný (testy, co-op relay, syntax a build). Neskorší testovací commit `daec2d1f` ešte čaká na vlastný výsledok CI.
+- [ ] Praktické hranie na tablete a úplné fyzické prejdenie pásovej linky až do reaktora zostáva neoverené.
+
+## 12. Posledný overený stav
 
 - Commit `e386402afedcc32e0e5afdc0d98f67b52f02dc0e`: jednorazová odmena kapitoly 2 vo výške 200 CR; CI run `48373845314` a Pages run `48373844237` úspešne dokončili.
 - Predchádzajúca diagnostika logistiky: CI run `48369454995` a Pages run `48369454150` úspešne dokončili.
