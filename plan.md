@@ -1727,3 +1727,17 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Zachované ID panelu a zatváracieho tlačidla, data-mgmt-tab selektory, aktívne tab prepínanie, existujúce výpočty a všetky herné dáta. Bez zásahu do simulácie alebo ekonomiky.
 - Výskumný strom zatiaľ zámerne nemením; jeho novú koncepciu navrhneme samostatne podľa predstavy používateľa.
 - Fyzické testovanie na zariadeniach zatiaľ neprebehlo.
+
+
+
+## 22.51 Výskumná konzola – strom na celú plochu a priame čítanie — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- Výskum prepne manažment do širokého režimu a strom využije celú dostupnú plochu obsahu namiesto úzkeho výrezu s posúvaním a zoomovaním.
+- Základná automatizácia je samostatný koreňový uzol; šesť nadväzujúcich technológií je zobrazených v prehľadnej mriežke (3 × 2 na širokých displejoch, 2 × 3 na telefónoch).
+- Odstránené zbytočné označenia CORE/TECH s číslami a textové zátvorkové dodatky v názve základnej technológie.
+- Materiálové náklady sú rozdelené do čitateľných štítkov; stav technológie a akcia sú viditeľné priamo v uzle.
+- Odstránené nepotrebné ručné posúvanie a zoomovanie stromu; všetky uzly sú zobrazené naraz v rámci šírky panelu.
+- Zachované existujúce ID technológií, podmienky, ceny, odmeny, odomykanie a event atribút data-unlock-research.
+- Fyzické testovanie na zariadeniach zatiaľ neprebehlo.
