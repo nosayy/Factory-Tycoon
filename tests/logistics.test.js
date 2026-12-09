@@ -417,12 +417,12 @@ test("branched production line survives a 30-minute soak with repeated storage b
 
   let consumedByDownstream = 0;
   let minedTotal = 0;
-  const miner = state.placedBuildings.find((b) => b.id === "miner");
+  const minerBuilding = state.placedBuildings.find((b) => b.id === "miner");
   const { BUILDINGS } = await import("../Data/buildings.js");
   for (let tick = 0; tick < 18000; tick++) {
-    const previousTimer = miner.timer || 0;
+    const previousTimer = minerBuilding.timer || 0;
     updateSimulation(state, 0.1);
-    if (previousTimer >= BUILDINGS.miner.cycleSec - 0.1 && miner.timer < previousTimer) {
+    if (previousTimer >= BUILDINGS.miner.cycleSec - 0.1 && minerBuilding.timer < previousTimer) {
       minedTotal += 1;
     }
     // Simulate a downstream factory consuming finished goods every five minutes.
