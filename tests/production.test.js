@@ -538,9 +538,11 @@ test("basic automation materials can be prepared before production machines are 
   assert.equal(ITEMS.coal.category, "ore");
 
   state.player.inventory.iron_ingot = 2;
-  assert.equal(craftManualRecipe(state, "iron_plate"), 2);
+  assert.equal(craftManualRecipe(state, "iron_plate"), true);
+  assert.equal(state.player.inventory.iron_plate, 2);
   state.player.inventory.copper_ingot = 2;
-  assert.equal(craftManualRecipe(state, "wire_coil"), 2);
+  assert.equal(craftManualRecipe(state, "wire_coil"), true);
+  assert.equal(state.player.inventory.wire_coil, 2);
 });
 
 test("starter machine prices fit the early-game credit budget", async () => {
