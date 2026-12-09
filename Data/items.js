@@ -140,7 +140,7 @@ export const ASSEMBLER_RECIPES = {
     inputs: { copper_ingot: 2 },
     output: "wire_coil",
     outputQty: 2,
-    time: 2.0
+    time: 4.0
   },
   iron_plate: {
     id: "iron_plate",
@@ -148,7 +148,7 @@ export const ASSEMBLER_RECIPES = {
     inputs: { iron_ingot: 2 },
     output: "iron_plate",
     outputQty: 2,
-    time: 2.0
+    time: 4.0
   },
   power_coil: {
     id: "power_coil",
@@ -156,7 +156,7 @@ export const ASSEMBLER_RECIPES = {
     inputs: { wire_coil: 2, silicon_wafer: 1 },
     output: "power_coil",
     outputQty: 1,
-    time: 3.0
+    time: 4.0
   }
 };
 
