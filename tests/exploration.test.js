@@ -321,10 +321,12 @@ test("all five biome terrain modifiers match their intended movement effects", (
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1.08, "wind does not alter rustlands service strips");
 
   state.environment.weather = "rain";
+  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5) - 1.0368) < 1e-9, "rain makes rustlands service strips slick");
   assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 2.5, 11.5) - 0.7544) < 1e-9, "rain softens carbon basin peat");
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1.12, "rain does not alter silicon crystal plates");
 
   state.environment.weather = "storm";
+  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5) - 1.008) < 1e-9, "storms disrupt movement across exposed silicon crystal plates");
   state.research.unlocked.thermal_suit = false;
   assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5) - 0.648) < 1e-9, "ash storm compounds the unprotected volcanic heat penalty");
   state.research.unlocked.thermal_suit = true;
