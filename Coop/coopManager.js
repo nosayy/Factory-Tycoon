@@ -281,6 +281,7 @@ export class CoopManager {
         }
         vConn.open = true;
         this.transport = "relay";
+        this._activateRemotePlayer();
         this.state.coopStatus = `Pripojený (${this.connections.length} hráč • Relay)`;
         this.state.statusMessage = "Spoluhráč sa pripojil do miestnosti (Relay)";
         this._relaySyncBusy = false;
@@ -427,6 +428,7 @@ export class CoopManager {
           this.connections.push(conn);
         }
         this.transport = "p2p";
+        this._activateRemotePlayer();
         this.state.coopStatus = `Pripojený (${this.connections.length} hráč • P2P)`;
         this.state.statusMessage = "Spoluhráč sa pripojil do miestnosti";
         this.sendStateSnapshot();
@@ -498,7 +500,7 @@ export class CoopManager {
       const now = Date.now();
       const previousX = Number.isFinite(rp.targetX) ? rp.targetX : rp.x;
       const previousY = Number.isFinite(rp.targetY) ? rp.targetY : rp.y;
-      if (this.role === "host" && rp.active && rp._lastMoveAt) {
+      if (this.role === "host" && rp._lastMoveAt) {
         const elapsedMs = now - rp._lastMoveAt;
         // P2P normally sends every 50 ms; reject bursts instead of granting
         // a free minimum movement allowance for every received packet.
