@@ -46,6 +46,9 @@ test("host accepts a zone action when the authoritative remote position is nearb
 test("movement packets cannot teleport the remote player", () => {
   const state = createInitialState();
   const manager = new CoopManager(state);
+  manager.role = "host";
+  const sender = { open: true, send: () => {} };
+  manager.connections.push(sender);
   const remote = state.remotePlayer;
   remote.active = true;
   remote.x = 12;
@@ -54,13 +57,13 @@ test("movement packets cannot teleport the remote player", () => {
   remote.targetY = 12;
   remote._lastMoveAt = Date.now() - 50;
 
-  manager._handleMessage({ type: "player_move", x: 25, y: 25 }, null);
+  manager._handleMessage({ type: "player_move", x: 25, y: 25 }, sender);
   assert.equal(remote.targetX, 12);
   assert.equal(remote.targetY, 12);
 
-  manager._handleMessage({ type: "player_move", x: 12.3, y: 12.2 }, null);
-  assert.equal(remote.targetX, 12.3);
-  assert.equal(remote.targetY, 12.2);
+  manager._handleMessage({ type: "player_move", x: 12.2, y: 12.1 }, sender);
+  assert.equal(remote.targetX, 12.2);
+  assert.equal(remote.targetY, 12.1);
 });
 
 
@@ -75,12 +78,15 @@ test("host rejects co-op movement paths that cross factory buildings", () => {
   remote._lastMoveAt = Date.now() - 1000;
   state.placedBuildings.push({ id: "wall", type: "storage", x: 12, y: 12 });
   const manager = new CoopManager(state);
+  manager.role = "host";
+  const sender = { open: true, send: () => {} };
+  manager.connections.push(sender);
 
-  manager._handleMessage({ type: "player_move", x: 13.5, y: 12.5 }, null);
+  manager._handleMessage({ type: "player_move", x: 13.5, y: 12.5 }, sender);
   assert.equal(remote.targetX, 11.5);
   assert.equal(remote.targetY, 12.5);
 
-  manager._handleMessage({ type: "player_move", x: 11.7, y: 12.5 }, null);
+  manager._handleMessage({ type: "player_move", x: 11.7, y: 12.5 }, sender);
   assert.equal(remote.targetX, 11.7);
   assert.equal(remote.targetY, 12.5);
 });
@@ -326,4 +332,50 @@ test("host rejects non-cardinal directions for co-op build and rotate actions", 
   assert.deepEqual(state.placedBuildings[0].dir, { dx: 1, dy: 0 });
   assert.deepEqual(state.buildDir, { dx: 0, dy: 1 });
   assert.equal(state.placedBuildings.length, 1);
+});
+
+
+test("host ignores movement packets from unregistered connections", () => {
+  const state = createInitialState();
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 12;
+  state.remotePlayer.targetY = 12;
+  const manager = new CoopManager(state);
+  manager.role = "host";
+  const stranger = { open: true, send: () => {} };
+
+  manager._handleMessage({ type: "player_move", x: 12.1, y: 12 }, stranger);
+
+  assert.equal(state.remotePlayer.targetX, 12);
+  assert.equal(state.remotePlayer.targetY, 12);
+});
+
+test("host rejects rapid movement packets that exceed the packet interval", () => {
+  const realNow = Date.now;
+  let now = 100000;
+  Date.now = () => now;
+  try {
+    const state = createInitialState();
+    const remote = state.remotePlayer;
+    remote.active = true;
+    remote.x = 12;
+    remote.y = 12;
+    remote.targetX = 12;
+    remote.targetY = 12;
+    remote._lastMoveAt = now - 50;
+
+    const manager = new CoopManager(state);
+    manager.role = "host";
+    const sender = { open: true, send: () => {} };
+    manager.connections.push(sender);
+
+    manager._handleMessage({ type: "player_move", x: 12.2, y: 12 }, sender);
+    assert.equal(remote.targetX, 12.2);
+
+    now += 5;
+    manager._handleMessage({ type: "player_move", x: 12.4, y: 12 }, sender);
+    assert.equal(remote.targetX, 12.2);
+  } finally {
+    Date.now = realNow;
+  }
 });
