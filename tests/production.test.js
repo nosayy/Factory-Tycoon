@@ -443,3 +443,19 @@ test("research progression is gated by launch pad completion and follows chapter
   state.research.unlocked.maintenance_tech = true;
   assert.equal(canUnlockResearch(state, "exploration_radar"), true);
 });
+
+
+test("assembler products retain a modest sale premium over their input value", async () => {
+  const { ITEMS, ASSEMBLER_RECIPES } = await import("../Data/items.js");
+  for (const recipe of Object.values(ASSEMBLER_RECIPES)) {
+    const inputValue = Object.entries(recipe.inputs).reduce(
+      (sum, [itemId, qty]) => sum + ITEMS[itemId].sellPrice * qty,
+      0
+    );
+    const outputValue = ITEMS[recipe.output].sellPrice * (recipe.outputQty || 1);
+    assert.ok(
+      outputValue >= inputValue && outputValue <= inputValue * 1.3,
+      `${recipe.id}: output sale value ${outputValue} vs inputs ${inputValue}`
+    );
+  }
+});
