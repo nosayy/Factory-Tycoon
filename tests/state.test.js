@@ -1,0 +1,95 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+class MemoryStorage {
+  constructor() {
+    this.data = new Map();
+    this.failKey = null;
+  }
+  getItem(key) {
+    return this.data.has(key) ? this.data.get(key) : null;
+  }
+  setItem(key, value) {
+    if (key === this.failKey) throw new Error("Simulated storage failure");
+    this.data.set(key, String(value));
+  }
+  removeItem(key) {
+    this.data.delete(key);
+  }
+  clear() {
+    this.data.clear();
+  }
+}
+
+globalThis.localStorage = new MemoryStorage();
+
+const stateModule = await import("../Core/state.js");
+const { createInitialState, saveGame, loadGame, SAVE_KEY_A, SAVE_KEY_B } = stateModule;
+
+test("alternates A/B slots and increments the save sequence", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  state.credits = 210;
+
+  assert.equal(saveGame(state), true);
+  const first = JSON.parse(localStorage.getItem(SAVE_KEY_A));
+  assert.equal(first.sequence, 1);
+  assert.equal(localStorage.getItem(SAVE_KEY_B), null);
+
+  state.credits = 345;
+  assert.equal(saveGame(state), true);
+  const second = JSON.parse(localStorage.getItem(SAVE_KEY_B));
+  assert.equal(second.sequence, 2);
+  assert.equal(loadGame().credits, 345);
+});
+
+test("recovers the previous valid slot when the newest slot is corrupt", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  state.credits = 125;
+  assert.equal(saveGame(state), true);
+
+  state.credits = 999;
+  assert.equal(saveGame(state), true);
+  localStorage.setItem(SAVE_KEY_B, "{corrupt json");
+
+  const restored = loadGame();
+  assert.ok(restored);
+  assert.equal(restored.credits, 125);
+  assert.match(restored.statusMessage, /záložná pozícia/i);
+});
+
+test("a failed write does not damage the last valid save", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  state.credits = 180;
+  assert.equal(saveGame(state), true);
+  const previous = localStorage.getItem(SAVE_KEY_A);
+
+  state.credits = 500;
+  localStorage.failKey = SAVE_KEY_B;
+  assert.equal(saveGame(state), false);
+  localStorage.failKey = null;
+
+  assert.equal(localStorage.getItem(SAVE_KEY_A), previous);
+  assert.equal(loadGame().credits, 180);
+});
+
+test("loads legacy unwrapped v3 saves", () => {
+  localStorage.clear();
+  const legacy = createInitialState();
+  legacy.credits = 275;
+  localStorage.setItem(SAVE_KEY_A, JSON.stringify(legacy));
+
+  const restored = loadGame();
+  assert.ok(restored);
+  assert.equal(restored.credits, 275);
+  assert.match(restored.statusMessage, /staršia pozícia/i);
+});
+
+test("returns null when both slots are invalid", () => {
+  localStorage.clear();
+  localStorage.setItem(SAVE_KEY_A, "not-json");
+  localStorage.setItem(SAVE_KEY_B, JSON.stringify({ version: 3 }));
+  assert.equal(loadGame(), null);
+});
