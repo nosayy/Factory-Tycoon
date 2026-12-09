@@ -167,3 +167,33 @@ export function getChapterSixObjective(state) {
   if (getChapterThreeObjective(state) || getChapterFourObjective(state) || getChapterFiveObjective(state)) return null;
   return CHAPTER_SIX.objectives.find((item) => !item.complete(state)) || null;
 }
+
+
+// Záverečná kapitola premieňa prieskum na trvalú energetickú nezávislosť kolónie.
+// Aktivácia reaktora je skutočný herný míľnik: vyžaduje hotový prieskum a oba
+// prevádzkové vstupy, nie iba odomknutú technológiu.
+export const CHAPTER_SEVEN = {
+  id: "chapter_7",
+  title: "KAPITOLA 7 — ENERGETICKÁ NEZÁVISLOSŤ",
+  radioIntro: "RÁDIO // Centrála: AETHEL-4 je zmapovaná. Zostáva posledný krok — uviesť jadrový reaktor do prevádzky a zabezpečiť kolónii stabilnú energiu.",
+  completionText: "RÁDIO // Potvrdzujeme aktiváciu jadrového reaktora. AETHEL-4 má vlastný stabilný zdroj energie a kolónia je sebestačná. Výborne, inžinier — misia na AETHEL-4 je dokončená.",
+  completionReward: 3000,
+  objectives: [
+    {
+      id: "activate_reactor",
+      label: "Uveď jadrový reaktor do prevádzky",
+      briefing: "Postav Jadrový reaktor a vlož doň Kryštálový kondenzátor aj Uránový článok. Keď bude mať oba vstupy, Centrála potvrdí energetickú nezávislosť kolónie.",
+      complete: (s) => s.placedBuildings?.some((b) =>
+        b.type === "nuclear_reactor" &&
+        (Number(b.inputs?.crystal_capacitor) || 0) > 0 &&
+        (Number(b.inputs?.uranium_cell) || 0) > 0
+      )
+    }
+  ]
+};
+
+export function getChapterSevenObjective(state) {
+  if (!state?.launchPad?.completed || getChapterSixObjective(state)) return null;
+  if (state.campaign?.chapterSevenCompleted) return null;
+  return CHAPTER_SEVEN.objectives.find((item) => !item.complete(state)) || null;
+}
