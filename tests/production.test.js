@@ -656,6 +656,7 @@ test("trade order rewards require and consume the full delivered stock", () => {
   assert.equal(state.hub.storage.iron_ingot, 0);
   assert.equal(state.credits, startingCredits + 216);
   assert.equal(state.orders.completed, 1);
+  assert.deepEqual(state.orders.completedIds, ["iron_start"]);
   assert.equal(state.orders.activeId, null);
 
   const repeated = applyHostCoopAction(state, {
