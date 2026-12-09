@@ -1711,3 +1711,19 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - V nízkom landscape režime sa joystick, akčné tlačidlo a spodná lišta zmenšia, aby ostalo viac viditeľnej mapy.
 - Zachované existujúce ID, event handlery, joystick input, akcie, stavanie, kamera a simulácia. Zmena je výhradne CSS a obmedzená na telefónne profily.
 - Fyzické overenie na telefónoch zatiaľ neprebehlo.
+
+
+
+---
+
+## 22.50 Manažment kolónie – nová navigácia a dispečerský prehľad — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- Hlavička manažmentu dostala novú identitu AETHEL-4 Command Interface, samostatnú navigáciu a výraznejšie zatváranie panelu.
+- Osem existujúcich sekcií má vlastné farebné akcenty a ikonografiu; aktívna sekcia je čitateľná aj bez pôvodného inline farebného štýlu.
+- Prehľad bol prestavaný na dispečerský dashboard: kreditná rezerva, hodnota kolónie, infraštruktúra, energetická sieť, sektorový stav a prevádzkový profil.
+- Mobilné rozloženie používa dvojstĺpcové metriky a adaptívnu navigáciu; desktop zachováva štyri stĺpce navigácie a široký dashboard.
+- Zachované ID panelu a zatváracieho tlačidla, data-mgmt-tab selektory, aktívne tab prepínanie, existujúce výpočty a všetky herné dáta. Bez zásahu do simulácie alebo ekonomiky.
+- Výskumný strom zatiaľ zámerne nemením; jeho novú koncepciu navrhneme samostatne podľa predstavy používateľa.
+- Fyzické testovanie na zariadeniach zatiaľ neprebehlo.
