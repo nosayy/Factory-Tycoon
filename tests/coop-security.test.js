@@ -60,3 +60,67 @@ test("movement packets cannot teleport the remote player", () => {
   assert.equal(remote.targetX, 12.3);
   assert.equal(remote.targetY, 12.2);
 });
+
+
+test("host transfer uses its own inventory, not clientHave", () => {
+  const state = createInitialState();
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 11;
+  state.remotePlayer.targetY = 9;
+  state.remotePlayer.inventory = { iron_ore: 3 };
+  state.remotePlayer.carryMax = 12;
+
+  const manager = new CoopManager(state, (payload) => applyHostCoopAction(state, payload));
+  manager.role = "host";
+  const sent = [];
+  const sender = { open: true, send: (message) => sent.push(message) };
+
+  manager._handleMessage({
+    type: "client_action",
+    reqId: 7,
+    payload: {
+      kind: "transfer",
+      targetKind: "hub",
+      mode: "put",
+      itemId: "iron_ore",
+      qty: 99,
+      clientHave: 999
+    }
+  }, sender);
+
+  assert.equal(state.hub.storage.iron_ore, 3);
+  assert.equal(state.remotePlayer.inventory.iron_ore, 0);
+  assert.equal(sent[0].ok, true);
+  assert.equal(sent[0].invDelta.iron_ore, -3);
+});
+
+test("host transfer limits pickup to the real remaining backpack capacity", () => {
+  const state = createInitialState();
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 11;
+  state.remotePlayer.targetY = 9;
+  state.remotePlayer.inventory = { iron_ore: 11 };
+  state.remotePlayer.carryMax = 12;
+  state.hub.storage.coal = 8;
+
+  const manager = new CoopManager(state, (payload) => applyHostCoopAction(state, payload));
+  manager.role = "host";
+  const sender = { open: true, send: () => {} };
+
+  manager._handleMessage({
+    type: "client_action",
+    reqId: 8,
+    payload: {
+      kind: "transfer",
+      targetKind: "hub",
+      mode: "take",
+      itemId: "coal",
+      qty: 8,
+      clientFreeBag: 999
+    }
+  }, sender);
+
+  assert.equal(state.hub.storage.coal, 7);
+  assert.equal(state.remotePlayer.inventory.coal, 1);
+  assert.equal(Object.values(state.remotePlayer.inventory).reduce((sum, qty) => sum + qty, 0), 12);
+});
