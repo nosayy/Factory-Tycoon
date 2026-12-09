@@ -147,6 +147,62 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.restore();
       }
 
+      // Charakteristické drobné objekty biómu: deterministické a lacné na vykreslenie.
+      if (unlocked && biome && ((tx * 17 + ty * 11) % 11 === 0)) {
+        const seed = (tx * 7 + ty * 13) % 3;
+        const cx = px + tile * (0.32 + seed * 0.16);
+        const cy = py + tile * (0.38 + ((tx + ty) % 2) * 0.2);
+        ctx.save();
+        ctx.globalAlpha = 0.72;
+        ctx.fillStyle = biome.accent;
+        ctx.strokeStyle = "rgba(8, 12, 20, 0.55)";
+        ctx.lineWidth = Math.max(1, tile * 0.025);
+        if (biome.motif === "dune") {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, tile * 0.24, tile * 0.11, -0.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (biome.motif === "crystal") {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - tile * 0.27);
+          ctx.lineTo(cx + tile * 0.13, cy + tile * 0.12);
+          ctx.lineTo(cx + tile * 0.04, cy + tile * 0.2);
+          ctx.lineTo(cx - tile * 0.13, cy + tile * 0.12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "rgba(224, 251, 255, 0.7)";
+          ctx.fillRect(cx - tile * 0.025, cy - tile * 0.17, tile * 0.035, tile * 0.22);
+        } else if (biome.motif === "mire") {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + tile * 0.08, tile * 0.23, tile * 0.1, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx - tile * 0.08, cy + tile * 0.02);
+          ctx.lineTo(cx - tile * 0.13, cy - tile * 0.22);
+          ctx.moveTo(cx + tile * 0.04, cy + tile * 0.02);
+          ctx.lineTo(cx + tile * 0.12, cy - tile * 0.19);
+          ctx.stroke();
+        } else if (biome.motif === "lava") {
+          ctx.beginPath();
+          ctx.moveTo(cx - tile * 0.18, cy - tile * 0.2);
+          ctx.lineTo(cx - tile * 0.03, cy - tile * 0.02);
+          ctx.lineTo(cx - tile * 0.1, cy + tile * 0.11);
+          ctx.lineTo(cx + tile * 0.17, cy + tile * 0.25);
+          ctx.stroke();
+          ctx.globalAlpha = 0.24;
+          ctx.lineWidth = tile * 0.12;
+          ctx.stroke();
+        } else {
+          ctx.fillRect(cx - tile * 0.18, cy - tile * 0.12, tile * 0.3, tile * 0.22);
+          ctx.strokeRect(cx - tile * 0.18, cy - tile * 0.12, tile * 0.3, tile * 0.22);
+          ctx.fillStyle = "rgba(245, 158, 11, 0.65)";
+          ctx.fillRect(cx - tile * 0.1, cy - tile * 0.18, tile * 0.08, tile * 0.08);
+        }
+        ctx.restore();
+      }
+
       ctx.strokeStyle = unlocked ? "rgba(148, 163, 184, 0.14)" : "rgba(71, 85, 105, 0.12)";
       ctx.lineWidth = 1;
       ctx.strokeRect(px, py, tile, tile);
