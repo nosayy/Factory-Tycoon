@@ -122,7 +122,7 @@ Tieto systémy sú súčasťou cieľovej hry, nie post-launch bonus. Implementov
    - [ ] Zredukovať duplicity: systémy majú zdieľať existujúcu ekonomiku, výskum, inventár, úlohy a mapu, kde je to vhodné.
    - [ ] Až po dokončení obsahu vykonať jednu spoločnú finálnu testovaciu fázu všetkých biómov a systémov.
 
-**5. UI a pohodlie**
+**6. UI a pohodlie**
 - [ ] Upraviť iba konkrétne problémy zistené pri hraní: dotykové ciele, čitateľnosť, správa receptov, zásoby HUB-u, orientácia a nápoveda.
 - [ ] Zabezpečiť, aby hráč rozumel stavu stroja, chýbajúcim vstupom, plnému výstupu, energii a zaseknutému pásu.
 - [ ] Ukladanie a načítanie musí zachovať postup aj po aktualizácii hry.
@@ -138,7 +138,7 @@ Tieto systémy sú súčasťou cieľovej hry, nie post-launch bonus. Implementov
 ### P2 — Až po vydaní
 - Druhá planéta KALT-7 a ďalšie samostatné kampane.
 - Online rozšírenia nad rámec stabilného, vydaného co-op základu.
-- Nové systémy a obsah, ktoré nie sú potrebné na dokončenie vízie AETHEL-4 (ďalšie biómy/planéty, profesie, stroje alebo expedície nad rámec release verzie).
+- Nové planéty/kampane a rozšírenia existujúcich systémov nad dohodnutý rozsah vydania.
 
 ### Úprava obchodnej kampane — rozmanitosť zákaziek (9. 12. 2026)
 - [x] Kapitola 5 už nepočíta štyri opakovania ľubovoľnej zákazky. Vyžaduje štyri rôzne typy dokončených zákaziek; samostatná povinná kompozitná zákazka zostáva zachovaná.
@@ -244,7 +244,6 @@ Základná hra je pripravená na vydanie, keď:
 - finále je zrozumiteľné a uspokojivé,
 - uloženie/načítanie zachová postup,
 - mobilné ovládanie a výkon sú fyzicky overené,
-- co-op je overený na dvoch zariadeniach alebo je z rozsahu prvej verzie výslovne vypustený,
 - záverečná testovacia fáza a release kontrola sú úspešné.
 
 ## 10. Zmena rozsahu vydania — rozšírená vízia (9. 12. 2026)\n\n- [x] Na základe rozhodnutia používateľa sa päť plnohodnotných biómov, kolonisti/profesie/živá osada, ruiny/expedície, deň/noc/počasie, drony a blueprinty presúvajú z post-launch zoznamu do povinného rozsahu pred vydaním.\n- [x] Stabilný co-op je tiež povinný pre release; online rozšírenia nad jeho rámec a druhá planéta KALT-7 zostávajú po vydaní.\n- [x] P0 dostalo samostatnú závislostnú postupnosť pre tieto systémy. P1 stabilizácia a finálne testy sa začnú až po dokončení obsahu, nie namiesto neho.\n- [ ] Konkrétne návrhy piatich biómov, kolonistických profesií a prepojení expedícií s továrňou treba ešte navrhnúť a implementovať; toto je zmena záväzného rozsahu, nie tvrdenie, že systémy už existujú.\n\n## 11. Posledný overený stav
