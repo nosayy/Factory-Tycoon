@@ -1243,6 +1243,40 @@ function triggerPlayerAction(state, dt = 0.016) {
 
 const PLAYER_COLLISION_RADIUS = 0.22;
 
+export function startExpedition(state) {
+  const pad = state?.expeditionPad;
+  if (!pad || distToRect(state.player.x, state.player.y, pad.x, pad.y, pad.w, pad.h) > 1.2) { state.statusMessage = "Príď bližšie k expedičnému centru."; return false; }
+  if (!state.launchPad?.completed || !state.research?.unlocked?.thermal_suit || (Number(state.research?.archaeologyData) || 0) < 2) { state.statusMessage = "Expedícia vyžaduje dokončený Štartovací modul, Termálnu ochranu a 2 archívne dáta."; return false; }
+  const mission = pad.mission || (pad.mission = { status: "idle", remaining: 0, completedRuns: 0 });
+  if (mission.status !== "idle") { state.statusMessage = mission.status === "active" ? "Expedičný tím je stále v teréne." : "Expedícia čaká na vyzdvihnutie návratovej zásielky."; return false; }
+  const costs = { fuel: 4, wire_coil: 4 };
+  for (const [item, qty] of Object.entries(costs)) { if ((Number(state.hub?.storage?.[item]) || 0) + (Number(state.player?.inventory?.[item]) || 0) < qty) { state.statusMessage = "Expedícia potrebuje 4× Palivo a 4× Drôtová cievka (HUB + batoh)."; return false; } }
+  for (const [item, qty] of Object.entries(costs)) { const fromHub = Math.min(Number(state.hub.storage[item]) || 0, qty); state.hub.storage[item] = (Number(state.hub.storage[item]) || 0) - fromHub; const rest = qty - fromHub; if (rest > 0) state.player.inventory[item] = (Number(state.player.inventory[item]) || 0) - rest; }
+  mission.status = "active"; mission.remaining = 120;
+  state.statusMessage = "Expedícia za starým signálom vyrazila. Návrat približne o 120 sekúnd herného času.";
+  return true;
+}
+
+export function advanceExpedition(state, dt) {
+  const mission = state?.expeditionPad?.mission;
+  if (!mission || mission.status !== "active") return false;
+  mission.remaining = Math.max(0, (Number(mission.remaining) || 0) - Math.max(0, Number(dt) || 0));
+  if (mission.remaining <= 0) { mission.status = "ready"; state.statusMessage = "Expedičný tím sa vrátil! V expedičnom centre čaká návratová zásielka."; return true; }
+  return false;
+}
+
+export function claimExpeditionReward(state) {
+  const mission = state?.expeditionPad?.mission;
+  if (!mission || mission.status !== "ready") { state.statusMessage = "Návratová zásielka zatiaľ nie je pripravená."; return false; }
+  state.hub.storage = state.hub.storage || {};
+  state.hub.storage.silicon_wafer = (Number(state.hub.storage.silicon_wafer) || 0) + 4;
+  state.hub.storage.crystal_core = (Number(state.hub.storage.crystal_core) || 0) + 1;
+  state.hub.storage.titanium_ingot = (Number(state.hub.storage.titanium_ingot) || 0) + 2;
+  state.credits = (Number(state.credits) || 0) + 180;
+  mission.status = "idle"; mission.remaining = 0; mission.completedRuns = (Number(mission.completedRuns) || 0) + 1;
+  state.statusMessage = "Expedícia dokončená: +4 kremíkové doštičky, +1 kryštálové jadro, +2 titánové ingoty a +180 CR (uložené v HUB-e).";
+  return true;
+}
 export function getPlayerTerrainSpeedMultiplier(state, x, y) {
   const inVolcanicZone = (state?.zones || []).some((item) =>
     item.unlocked && item.biome === "volcanic_rift" &&
@@ -1347,6 +1381,8 @@ export function updateSimulation(state, dt) {
     syncLegacyCarry(p);
     return;
   }
+
+  advanceExpedition(state, dt);
 
   let gen = 0;
   let used = 0;
