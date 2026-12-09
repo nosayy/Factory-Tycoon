@@ -257,3 +257,36 @@ test("material recovery at all five biome ruins grants the configured salvage", 
     assert.equal(discoverRuin(state, ruin.id, "survey"), false, ruin.id);
   }
 });
+
+test("ruin discovery choice and reward state survive save/load without reopening the site", () => {
+  const previousStorage = globalThis.localStorage;
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: (key) => values.delete(key)
+  };
+  try {
+    const state = createInitialState();
+    const ruin = state.ruins.find((item) => item.id === "ruin_silicon_lab");
+    state.player.x = ruin.x + 0.5;
+    state.player.y = ruin.y + 0.5;
+    const creditsBefore = state.credits;
+    assert.equal(discoverRuin(state, ruin.id, "survey"), true);
+    assert.equal(saveGame(state, 1), true);
+
+    const restored = loadGame(1);
+    assert.ok(restored);
+    const restoredRuin = restored.ruins.find((item) => item.id === ruin.id);
+    assert.equal(restoredRuin.discovered, true);
+    assert.equal(restoredRuin.choice, "survey");
+    assert.equal(restored.credits, creditsBefore + Math.round(ruin.rewardCredits * 1.5));
+    assert.equal(restored.research.archaeologyData, 1);
+    assert.equal(discoverRuin(restored, ruin.id, "recover"), false);
+    assert.equal(restored.research.archaeologyData, 1);
+    clearSave(1);
+  } finally {
+    if (previousStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previousStorage;
+  }
+});
