@@ -323,4 +323,10 @@ test("all five biome terrain modifiers match their intended movement effects", (
   state.environment.weather = "rain";
   assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 2.5, 11.5) - 0.7544) < 1e-9, "rain softens carbon basin peat");
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1.12, "rain does not alter silicon crystal plates");
+
+  state.environment.weather = "storm";
+  state.research.unlocked.thermal_suit = false;
+  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5) - 0.648) < 1e-9, "ash storm compounds the unprotected volcanic heat penalty");
+  state.research.unlocked.thermal_suit = true;
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 0.9, "thermal suit removes heat penalty but not ash-storm traversal drag");
 });
