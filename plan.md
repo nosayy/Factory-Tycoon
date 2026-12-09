@@ -465,3 +465,6 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Kremíkové výšiny majú už kryštálové motívy, ale potrebujú ďalšie výrazné terénne dominanty a hernú udalosť; všetkých päť biómov ešte nie je hotových.
 - [ ] Po commite rendereru treba potvrdiť CI a Pages. Veľký test zostáva odložený až po dokončení všetkých piatich biómov.
 - Commit rendereru: 9e11160fe697096992dde24c5071d1e61ce5edca.
+
+- [x] Doplnené aj kremíkové výšiny: namiesto osamelého kryštálu sa na riedkych dekoratívnych dlaždiciach kreslí trojica kryštálových ihiel s odlišnou výškou, čím vzniká čitateľnejšia silueta vysokohorského kryštalického poľa.
+- Kryštálový vizuálny commit: f747584427617bba12bd1b201af1375dbe0f7d6d.
