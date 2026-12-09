@@ -829,7 +829,7 @@ Presnú štruktúru vždy over v aktuálnom repozitári; názvy a zodpovednosti 
 - [x] 30-minútový soak reprezentatívnej vetvenej linky (vrták → splitter → dve pece → merger → lis → sklad) s opakovaným spätným tlakom a odberom hotových výrobkov; test sleduje skutočný počet vyťažených položiek a overuje úplnú bilanciu bez strát.
 - [x] 30-minútový súbežný soak dvoch nezávislých ťažobných liniek (vrták → pásy → samostatné sklady) s nezávislým spätným tlakom a odberom hotovej suroviny; každá linka má vlastnú bilanciu a test potvrdzuje, že sa nič nestráca ani neduplikuje.
 - [ ] Dlhodobý soak celej výrobnej siete s viacerými kompletnými výrobnými linkami (pec, splitter/merger, lis) bežiacimi súčasne a opakovaným blokovaním rôznych výstupov zostáva otvorený.
-- [ ] **Co-op okrajové prípady:** súbežné akcie, odpojenie, reconnect, obnova stavu a dlhšie relácie.
+- [~] **Co-op okrajové prípady:** automaticky overené odpojenie hosťa, prijatie náhradného spojenia hostom a obnovenie hostom autoritatívneho snapshotu (inventár hosťa, kapacita batohu, upgrady, rýchlosť, kredity a budovy). Zostávajú automatické opakovanie spojenia po výpadku siete, reconnect relay streamu, súbežné akcie a dlhšie relácie.
 - [ ] **Relay deployment:** pripraviť samostatné produkčné nasadenie Node relay servera.
 - [ ] **Audit objednávok, transferov a úvodu hry:** úplné scenáre vrátane save/load a chybových stavov.
 - [ ] **Audit ekonomiky a progresu:** ceny, náklady, odmeny, soft-lock a tempo kampane.
@@ -920,8 +920,9 @@ Kapitola 1 je akceptačná vzorka kvality pre zvyšok hry.
 - drony a vzdialená logistika.
 
 ## Krok 7 – Dokončiť co-op a relay prevádzku
-- reconnect a obnova,
-- súbežné akcie,
+- [x] Host prijme náhradné P2P spojenie po odpojení hosťa a odošle nový autoritatívny snapshot; test obnovuje inventár, upgrady, budovy a ekonomický stav.
+- [ ] Automatické opakovanie spojenia klienta po sieťovom výpadku a reconnect relay streamu.
+- [ ] Súbežné akcie a dlhšie relácie.
 - relay hosting a monitoring,
 - fyzické testy dvoch zariadení až v dohodnutej veľkej testovacej fáze.
 
@@ -1178,6 +1179,14 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 - Testovací commit: `65dddaef006e597843b10e4da6e7ff1ff97aaaa5`.
 - CI run 48296064445: 60/60 herných testov, 2/2 relay testov, JavaScript syntax OK a statický build OK.
 - Toto pokrýva súbeh dvoch ťažobných/pásových liniek; súbežná prevádzka viacerých kompletných liniek s pecami, splittermi, mergermi a lisovaním zostáva otvorená.
+
+## 22.19 Co-op reconnect a obnovenie hostom autoritatívneho snapshotu
+- Pridaný integračný test životného cyklu: prvý hosť sa pripojí, spojenie sa zavrie, host deaktivuje remotePlayer a odstráni staré spojenie; následne prijme náhradné spojenie.
+- Pri novom spojení host odošle nový state_sync snapshot.
+- Klient zo snapshotu obnoví kredity, inventár hosťa, kapacitu batohu, osobné upgrady, rýchlosť postavy a zoznam budov.
+- Test commit: `dcfa381290c5eeff5461b1b6071aaa6ec8f41aa7`.
+- CI run 48296268490: 61/61 herných testov, 2/2 relay testov, syntax check a statický build úspešné.
+- Tento test pokrýva obnovu po tom, ako klient znovu nadviaže spojenie; automatické opakovanie pripojenia po sieťovom výpadku a reconnect relay streamu ešte nie sú implementované/overené.
 
 ---
 
