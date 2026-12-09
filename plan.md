@@ -366,3 +366,13 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Cielené testy pokrývajú dátovú podmienku, účinok ochrany a prekrytie hraníc zón.
 - [ ] Rozšíriť rovnaký princíp na ďalšie biómy a skutočné expedície; overiť celý kooperatívny tok objavovania ruín.
 - [ ] CI a Pages pre tento blok čakajú na dokončenie workflow.
+
+## 22. Uhoľná panva – rašeliniská a ochrana expedícií (december 2026)
+
+- **Nový herný efekt biómu:** v odomknutej Uhoľnej panve sa na deterministicky vybraných dlaždiciach generujú mäkké rašeliniská. Pohyb hráča je na nich spomalený na 82 %; pevný terén v tom istom sektore zostáva bez postihu.
+- **Vizuál a mechanika používajú rovnaký výpočet dlaždíc**, takže hráč vidí, ktoré miesta sú zradné. Efekt je lokálny, nemení umiestňovanie stavieb ani priechodnosť a nevzťahuje sa na ostatné biómy.
+- **Cielené testy:** rašelinisková dlaždica, dve susedné pevné dlaždice a uloženie/načítanie aktívnej expedície vrátane zostávajúceho času a počtu dokončených behov.
+- Predchádzajúce Pages workflow pre plán 1b2548e7 (run 48399472184) bolo dodatočne potvrdené ako úspešné. Nové zmeny sú commitnuté v kóde: 991fee7 (pohybový efekt), 8360a61 (vykreslenie), 6aed47a (prvý testovací commit), e8ce37c (opravené testovacie súradnice) a bd38bf4 (test perzistencie expedície).
+- CI pre renderer commit 8360a61 (run 48400552882) úspešné. CI pre novší testovací commit e8ce37c (run 48400591279) a Pages workflow pre posledný commit bd38bf4 (run 48400632460) sú pri zápise tohto záznamu ešte rozpracované; po dokončení treba skontrolovať výsledky.
+- **Veľká testovacia kampaň zostáva odložená**, kým nebudú dokončené všetky biómy a ich mechaniky. Dovtedy sa pridávajú iba cielené testy nových funkcií.
+- Ďalšie kroky: doplniť unikátny gameplay charakter zostávajúcich biómov (najmä medené duny a kremíkové výšiny), následne rozšíriť expedície o ďalšie samostatné misie a pokračovať vo vizuálnych/animovaných vrstvách. Co-op obmedzenia expedícií a ruín zostávajú nezmenené.
