@@ -409,3 +409,37 @@ test("assembler crafts composite panels from polymer and titanium frames", () =>
   assert.equal(assembler.inputs.titanium_frame, 0);
   assert.equal(assembler.outputs.composite_panel, 1);
 });
+
+
+test("research progression is gated by launch pad completion and follows chapter order", async () => {
+  const { canUnlockResearch, unlockResearch } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.research.unlocked.basic_automation = true;
+
+  assert.equal(canUnlockResearch(state, "advanced_mining"), false);
+  assert.equal(unlockResearch(state, "advanced_mining"), false);
+  assert.equal(state.research.unlocked.advanced_mining, undefined);
+
+  state.launchPad.completed = true;
+  assert.equal(canUnlockResearch(state, "advanced_mining"), true);
+  assert.equal(canUnlockResearch(state, "alloy_smelting"), false);
+
+  state.research.unlocked.advanced_mining = true;
+  assert.equal(canUnlockResearch(state, "alloy_smelting"), true);
+  assert.equal(canUnlockResearch(state, "express_belts"), false);
+
+  state.research.unlocked.alloy_smelting = true;
+  assert.equal(canUnlockResearch(state, "express_belts"), true);
+  assert.equal(canUnlockResearch(state, "grid_optimization"), false);
+
+  state.research.unlocked.express_belts = true;
+  assert.equal(canUnlockResearch(state, "grid_optimization"), true);
+  assert.equal(canUnlockResearch(state, "maintenance_tech"), false);
+
+  state.research.unlocked.grid_optimization = true;
+  assert.equal(canUnlockResearch(state, "maintenance_tech"), true);
+  assert.equal(canUnlockResearch(state, "exploration_radar"), false);
+
+  state.research.unlocked.maintenance_tech = true;
+  assert.equal(canUnlockResearch(state, "exploration_radar"), true);
+});
