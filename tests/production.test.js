@@ -567,6 +567,27 @@ test("starter machine prices fit the early-game credit budget", async () => {
 });
 
 
+test("starter buildout credit gap can be covered by a short raw-ore mining session", async () => {
+  const { STARTER_CONFIG, ITEMS } = await import("../Data/items.js");
+  const { RESEARCH_NODES } = await import("../Data/research.js");
+  const budget = STARTER_CONFIG.credits + RESEARCH_NODES.basic_automation.rewardCredits;
+  const buildout =
+    BUILDINGS.generator.cost +
+    BUILDINGS.miner.cost +
+    BUILDINGS.smelter.cost +
+    BUILDINGS.assembler.cost +
+    BUILDINGS.belt.cost;
+  const shortfall = Math.max(0, buildout - budget);
+  const ironOreNeeded = Math.ceil(shortfall / ITEMS.iron_ore.sellPrice);
+  const activeMiningSeconds = ironOreNeeded * STARTER_CONFIG.manualMiningSec;
+
+  assert.equal(buildout, 585);
+  assert.equal(budget, 300);
+  assert.equal(shortfall, 285);
+  assert.equal(ironOreNeeded, 22);
+  assert.equal(activeMiningSeconds, 88);
+});
+
 test("starter production chain has balanced throughput and fits one generator", async () => {
   const { ASSEMBLER_RECIPES } = await import("../Data/items.js");
   const wireRecipe = ASSEMBLER_RECIPES.wire_coil;
