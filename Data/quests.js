@@ -72,3 +72,44 @@ export function getChapterThreeObjective(state) {
   if (!state?.launchPad?.completed) return null;
   return CHAPTER_THREE.objectives.find((item) => !item.complete(state)) || null;
 }
+
+
+// Kapitola 4 nadväzuje na stabilizáciu kolónie a využíva zostávajúce
+// existujúce výskumy na rozšírenie logistiky, energetiky a prieskumu.
+export const CHAPTER_FOUR = {
+  id: "chapter_4",
+  title: "KAPITOLA 4 — OPTIMALIZÁCIA KOLÓNIE",
+  radioIntro: "RÁDIO // Centrála: Výrobná základňa je stabilná. Teraz optimalizuj energetiku, logistiku a prieskum planéty.",
+  completionText: "RÁDIO // Všetky dostupné optimalizačné protokoly sú aktívne. AETHEL-4 je pripravená na ďalšiu fázu expanzie.",
+  objectives: [
+    {
+      id: "express_belts",
+      label: "Preskúmaj Expresné pásy",
+      briefing: "Zvýš priepustnosť výrobných liniek výskumom Expresné pásy.",
+      complete: (s) => Boolean(s.research?.unlocked?.express_belts)
+    },
+    {
+      id: "grid_optimization",
+      label: "Preskúmaj Energetickú optimalizáciu",
+      briefing: "Zvýš výkon energetickej siete výskumom Energetická optimalizácia.",
+      complete: (s) => Boolean(s.research?.unlocked?.grid_optimization)
+    },
+    {
+      id: "maintenance_tech",
+      label: "Preskúmaj Údržbu a opravárenské drony",
+      briefing: "Zlepši odolnosť a údržbu strojov výskumom Údržba a opravárenské drony.",
+      complete: (s) => Boolean(s.research?.unlocked?.maintenance_tech)
+    },
+    {
+      id: "exploration_radar",
+      label: "Preskúmaj Prieskumný radar",
+      briefing: "Rozšír možnosti prieskumu AETHEL-4 výskumom Prieskumný radar.",
+      complete: (s) => Boolean(s.research?.unlocked?.exploration_radar)
+    }
+  ]
+};
+
+export function getChapterFourObjective(state) {
+  if (!state?.launchPad?.completed || getChapterThreeObjective(state)) return null;
+  return CHAPTER_FOUR.objectives.find((item) => !item.complete(state)) || null;
+}
