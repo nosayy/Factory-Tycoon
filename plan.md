@@ -73,6 +73,9 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 7. **Oddeliť automatické a fyzické testy.** CI úspech nie je dôkaz, že hra dobre funguje na telefóne alebo pri dvoch hráčoch.
 8. **Po každej tematickej zmene** aktualizovať tento plán, commitnúť zmenu a overiť CI. Pri hernom kóde overiť aj GitHub Pages deploy.
 
+
+- [x] Audit ekonomiky objednávok a montáže (9. 12. 2026): všetkých päť opakovateľných kontraktov vypláca približne 20 % nad priamou predajnou hodnotou dodaného tovaru. Všetkých osem receptov lisu má predajnú hodnotu výstupu o 15–30 % vyššiu než predajnú hodnotu spotrebovaných vstupov; pokročilá výroba tak nie je stratová už na úrovni cien predmetov. Pridané automatické kontroly odmien kontraktov a marží receptov. Ide o cenový audit, nie o úplný výpočet času, energie, opotrebovania a príležitostných nákladov pri hraní.
+
 ## 4. Aktuálne priority — podľa tohto poradia pokračovať
 
 > **Zmena priority podľa požiadavky hráča (9. 12. 2026):** najprv dokončiť hru a jej kampaň, až potom vykonať kompletnú záverečnú testovaciu fázu. Cielené testy sa naďalej dopĺňajú priebežne pri konkrétnych zmenách, aby sa nerozbíjala existujúca funkčnosť.
