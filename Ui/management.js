@@ -2,7 +2,7 @@ import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
-import { ORDERS } from "../Data/orders.js";
+import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 
 const TABS = [
@@ -862,6 +862,7 @@ export function setupManagementUi(state) {
           state.credits += o.reward;
           state.orders.activeId = null;
           state.orders.completed += 1;
+          markOrderCompleted(state, o.id);
           state.statusMessage = `Zákazka splnená: +${o.reward} CR`;
           renderDrawer();
         });
