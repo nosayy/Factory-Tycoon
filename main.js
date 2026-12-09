@@ -370,10 +370,13 @@ let lastTime = performance.now();
 let saveTimer = 0;
 let uiSyncTimer = 0;
 const machineAudioLevels = new Map();
+const beltAudioLevels = new Map();
 let machineAudioPrimed = false;
+let lastBeltAudioAt = -Infinity;
 
 function syncMachineAudio() {
   let cue = null;
+  let beltMoved = false;
   const activeIds = new Set();
   for (const building of state.placedBuildings || []) {
     if (!["miner", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(building.type)) continue;
@@ -387,11 +390,24 @@ function syncMachineAudio() {
     }
     machineAudioLevels.set(building.id, output);
   }
+  for (const belt of (state.placedBuildings || []).filter((item) => item.type === "belt")) {
+    const progress = Number(belt.items?.[0]?.progress ?? belt.beltProgress) || 0;
+    const count = Array.isArray(belt.items) ? belt.items.length : (belt.itemOnBelt ? 1 : 0);
+    const previous = beltAudioLevels.get(belt.id);
+    if (machineAudioPrimed && previous && (progress > previous.progress + 0.2 || count > previous.count)) beltMoved = true;
+    beltAudioLevels.set(belt.id, { progress, count });
+  }
+  for (const id of beltAudioLevels.keys()) {
+    if (!(state.placedBuildings || []).some((item) => item.id === id && item.type === "belt")) beltAudioLevels.delete(id);
+  }
   for (const id of machineAudioLevels.keys()) {
     if (!activeIds.has(id)) machineAudioLevels.delete(id);
   }
   machineAudioPrimed = true;
   if (cue) playMachineCue(cue);
+  else if (beltMoved && performance.now() - lastBeltAudioAt > 1800) {
+    if (playMachineCue("conveyor")) lastBeltAudioAt = performance.now();
+  }
 }
 
 
