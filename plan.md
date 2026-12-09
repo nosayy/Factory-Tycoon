@@ -3,22 +3,25 @@
 > **Cieľ:** dokončiť zábavnú, zrozumiteľnú a vyváženú základnú hru AETHEL-4. Tento plán riadi herný vývoj; testovanie je podporná činnosť, nie hlavný projekt.
 >
 > Repo: `nosayy/Factory-Tycoon` · Branch: `main` · Aktualizované: 9. 12. 2026  
-> Stav: aktívny prototyp, nie je pripravený na vydanie.
+> Stav: aktívny prototyp, nie je pripravený na vydanie. Rozšírený svet a kolónia sú povinný obsah pred vydaním.
 
 ## 1. Vízia a hranice rozsahu
 
 Factory Tycoon je pokojná 2.5D izometrická sci-fi budovateľská hra. Hráč ako inžinier opraví základňu na AETHEL-4, začne ručne ťažiť, vybuduje automatizovanú továreň, preskúma planétu a dosiahne energetickú nezávislosť.
 
 Hlavné piliere:
-- **Továreň:** ťažba, dopravníky, spracovanie, energia, sklady a optimalizácia.
-- **Prieskum a príbeh:** sektory, vzácne ložiská, úlohy, obchod a finále.
-- **Kolónia:** rozvoj základne; plnohodnotní kolonisti a profesie nie sú súčasťou minimálneho dokončenia.
+- **Továreň:** ťažba, dopravníky, spracovanie, energia, sklady, automatizácia, drony a blueprinty.
+- **Prieskum a príbeh:** päť plnohodnotných biómov, sektory, vzácne ložiská, ruiny, expedície, počasie, cyklus deň/noc, úlohy, obchod a finále.
+- **Kolónia:** kolonisti s profesiami, živá osada, rozvoj a obsluha priemyselnej základne.
+- **Spolupráca:** stabilný online co-op je súčasťou vydania; ďalšie online rozšírenia nad rámec funkčného co-opu môžu nasledovať neskôr.
 
-Rozsah základnej verzie:
-- Dokončiť jednu planétu AETHEL-4.
-- Nepridávať druhú planétu, boj, nepriateľov ani survival systémy.
-- Nezačínať veľké nové systémy (drony, blueprinty, počasie, deň/noc, ruiny, expedície), pokiaľ nie sú nevyhnutné na dokončenie existujúcej kampane.
-- Uprednostniť herný zážitok, tempo a zrozumiteľnosť pred ďalšími technickými vrstvami.
+Rozsah vydania:
+- Dokončiť AETHEL-4 ako ucelenú hru s piatimi odlišnými a plnohodnotnými biómami.
+- Pred vydaním implementovať kolonistov, profesie a živú osadu; ruiny a expedície; deň/noc a počasie; drony a blueprinty.
+- Tieto systémy nesmú byť iba dekorácie alebo prázdne položky v menu: každý musí mať hernú funkciu, čitateľné odmeny a väzbu na hlavnú slučku továrne/prieskumu/kolónie.
+- Stabilný co-op vrátane reconnectu a bezpečnej autoritatívnej simulácie patrí do release scope.
+- Druhá planéta a ďalšie online rozšírenia nad rámec stabilného co-op základu zostávajú po vydaní.
+- Uprednostniť súdržnú, dobre prepojenú hru pred izolovaným množstvom funkcií. Veľké systémy budovať postupne v závislostnom poradí, nie všetky naraz.
 
 ## 2. Aktuálny stav hry
 
@@ -83,25 +86,59 @@ Rozsah základnej verzie:
 - [ ] Finále s reaktorom musí byť jasným a uspokojivým vyvrcholením, nie iba ďalšou položkou v checklist-e.
 - [x] Po dokončení planéty sa zobrazuje trvalý stav „AETHEL-4 — MISIA DOKONČENÁ“ a záverečné rádiové hlásenie; stav vychádza z uloženého `campaign.chapterSevenCompleted` v `getTutorialPrompt`. Zostáva subjektívne overiť, či finále pôsobí dostatočne uspokojivo pri skutočnom hraní.
 
+**5. Rozšírený svet a kolónia — povinné pred vydaním**
+
+Tieto systémy sú súčasťou cieľovej hry, nie post-launch bonus. Implementovať ich v poradí, ktoré umožní zdieľať dáta a herné slučky:
+
+1. **Päť plnohodnotných biómov**
+   - [ ] Navrhnúť päť jasne odlišných prostredí s vlastnou vizuálnou identitou, terénom, zdrojmi, prekážkami a strategickým dôvodom na návštevu.
+   - [ ] Každý bióm musí meniť spôsob prieskumu alebo výroby, nie iba farbu podlahy. Rozloženie zdrojov a výhody musia zapadať do kampane.
+   - [ ] Prepojiť prechody medzi biómami, mapu, sektory, orientáciu a výkon na tablete.
+
+2. **Ruiny a expedície**
+   - [ ] Ruiny ako objaviteľné miesta s príbehom, rozhodnutiami, nálezmi a odmenami, ktoré podporujú rozvoj továrne/kolónie.
+   - [ ] Expedície ako plánovateľná herná slučka: príprava, výber posádky alebo vybavenia, priebeh, riziko a návrat s konkrétnym výsledkom.
+   - [ ] Napojenie na úlohy, biómy, výskum a dlhodobú progresiu; bez samoúčelného náhodného grindovania.
+
+3. **Kolonisti, profesie a živá osada**
+   - [ ] Kolonisti s potrebami, stavom a čitateľnou každodennou aktivitou; osada musí viditeľne reagovať na rozhodnutia hráča.
+   - [ ] Profesie s konkrétnym prínosom (napr. obsluha, údržba, logistika, výskum, prieskum), obmedzeniami a možnosťou priradenia.
+   - [ ] Ubytovanie, zásobovanie a kapacita osady ako zmysluplné rozhodnutia, nie mikromanažment každého kolonistu.
+   - [ ] Jasné prepojenie profesií s automatizáciou, expedíciami a výrobou; nesmie vzniknúť povinná práca bez odmeny.
+
+4. **Deň/noc a počasie**
+   - [ ] Čitateľný cyklus deň/noc s viditeľným, ale nerušivým vplyvom na svet, osadu a plánovanie.
+   - [ ] Počasie s niekoľkými zrozumiteľnými stavmi a predvídateľnými účinkami na prieskum, energiu alebo logistiku.
+   - [ ] Vplyvy musia byť férové, vysvetlené a nesmú náhodne zastaviť kľúčovú výrobu alebo spôsobiť soft-lock.
+
+5. **Drony a blueprinty**
+   - [ ] Drony musia riešiť konkrétne opakované činnosti (preprava, servis, prieskum alebo výstavba) s jasnými limitmi a nákladmi.
+   - [ ] Blueprinty umožnia ukladať, kopírovať a umiestňovať zostavy továrne; rešpektovať dostupné suroviny, kolízie, energiu a kompatibilitu zariadení.
+   - [ ] Obe mechaniky musia znižovať repetitívnu prácu a podporovať veľké výrobné linky, nie nahrádzať všetky hráčove rozhodnutia.
+
+6. **Prepojenie a obsahové dokončenie**
+   - [ ] Každý systém dostať do kampane alebo jasnej progresnej línie: odomknutie, prvé použitie, rozšírenie a odmena.
+   - [ ] Doplniť UI, tutoriály, ukladanie/migráciu a tabletové ovládanie pre všetky nové systémy.
+   - [ ] Zredukovať duplicity: systémy majú zdieľať existujúcu ekonomiku, výskum, inventár, úlohy a mapu, kde je to vhodné.
+   - [ ] Až po dokončení obsahu vykonať jednu spoločnú finálnu testovaciu fázu všetkých biómov a systémov.
+
 **5. UI a pohodlie**
 - [ ] Upraviť iba konkrétne problémy zistené pri hraní: dotykové ciele, čitateľnosť, správa receptov, zásoby HUB-u, orientácia a nápoveda.
 - [ ] Zabezpečiť, aby hráč rozumel stavu stroja, chýbajúcim vstupom, plnému výstupu, energii a zaseknutému pásu.
 - [ ] Ukladanie a načítanie musí zachovať postup aj po aktualizácii hry.
 
-### P1 — Stabilizácia a vydanie
+### P1 — Stabilizácia a vydanie (až po dokončení všetkého obsahu P0)
 - [ ] Opraviť chyby zistené pri súvislom hraní a z reálnych zariadení.
 - [ ] Overiť výkon a dotykové ovládanie na telefóne a tablete.
-- [ ] Overiť co-op na dvoch zariadeniach, reconnect a relay.
+- [ ] Overiť stabilný co-op na dvoch zariadeniach, reconnect a relay; ide o povinnú súčasť vydania.
 - [ ] Pripraviť Android balík, oprávnenia, licencie, ikony a materiály na vydanie.
 - [ ] Urobiť jednu ucelenú záverečnú testovaciu fázu: nová hra, stred kampane, finále, uloženie/načítanie, logistika, ekonomika, regresia a co-op.
 - [ ] Nasadiť release kandidáta a overiť ho na cieľových zariadeniach.
 
-### P2 — Až po vydaní základnej hry
-- Druhá planéta KALT-7 a ďalšie kampane.
-- Päť plnohodnotných biómov.
-- Kolonisti, profesie a živá osada.
-- Ruiny, expedície, deň/noc, počasie, drony, blueprinty a ďalšie veľké systémy.
-- Online rozšírenia nad rámec stabilného co-op základu.
+### P2 — Až po vydaní
+- Druhá planéta KALT-7 a ďalšie samostatné kampane.
+- Online rozšírenia nad rámec stabilného, vydaného co-op základu.
+- Nové systémy a obsah, ktoré nie sú potrebné na dokončenie vízie AETHEL-4 (ďalšie biómy/planéty, profesie, stroje alebo expedície nad rámec release verzie).
 
 ### Úprava obchodnej kampane — rozmanitosť zákaziek (9. 12. 2026)
 - [x] Kapitola 5 už nepočíta štyri opakovania ľubovoľnej zákazky. Vyžaduje štyri rôzne typy dokončených zákaziek; samostatná povinná kompozitná zákazka zostáva zachovaná.
@@ -196,6 +233,12 @@ Pri úprave ekonomiky posudzovať celý postup, nie iba jednu cenu.
 
 Základná hra je pripravená na vydanie, keď:
 - nový hráč dokončí kampaň bez soft-locku a bez externého vysvetľovania,
+- všetkých päť biómov je plnohodnotných a má vlastnú hernú identitu a dôvod na prieskum,
+- ruiny a expedície tvoria funkčnú progresnú slučku,
+- kolonisti, profesie a osada majú viditeľný a užitočný vplyv na hru,
+- deň/noc a počasie fungujú férovo a zrozumiteľne,
+- drony a blueprinty zmysluplne znižujú repetitívnu prácu,
+- stabilný co-op je overený na dvoch zariadeniach,
 - ekonomika umožňuje prirodzený postup bez nadmerného grindovania,
 - všetky povinné výrobné reťazce a sektory majú jasný účel,
 - finále je zrozumiteľné a uspokojivé,
@@ -204,7 +247,7 @@ Základná hra je pripravená na vydanie, keď:
 - co-op je overený na dvoch zariadeniach alebo je z rozsahu prvej verzie výslovne vypustený,
 - záverečná testovacia fáza a release kontrola sú úspešné.
 
-## 10. Posledný overený stav
+## 10. Zmena rozsahu vydania — rozšírená vízia (9. 12. 2026)\n\n- [x] Na základe rozhodnutia používateľa sa päť plnohodnotných biómov, kolonisti/profesie/živá osada, ruiny/expedície, deň/noc/počasie, drony a blueprinty presúvajú z post-launch zoznamu do povinného rozsahu pred vydaním.\n- [x] Stabilný co-op je tiež povinný pre release; online rozšírenia nad jeho rámec a druhá planéta KALT-7 zostávajú po vydaní.\n- [x] P0 dostalo samostatnú závislostnú postupnosť pre tieto systémy. P1 stabilizácia a finálne testy sa začnú až po dokončení obsahu, nie namiesto neho.\n- [ ] Konkrétne návrhy piatich biómov, kolonistických profesií a prepojení expedícií s továrňou treba ešte navrhnúť a implementovať; toto je zmena záväzného rozsahu, nie tvrdenie, že systémy už existujú.\n\n## 11. Posledný overený stav
 
 - Commit `e386402afedcc32e0e5afdc0d98f67b52f02dc0e`: jednorazová odmena kapitoly 2 vo výške 200 CR; CI run `48373845314` a Pages run `48373844237` úspešne dokončili.
 - Predchádzajúca diagnostika logistiky: CI run `48369454995` a Pages run `48369454150` úspešne dokončili.
