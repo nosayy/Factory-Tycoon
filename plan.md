@@ -530,4 +530,14 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Opravil som chybu pri načítaní ES modulu: Ui/controls.js importuje triggerPlayerAction, ale Core/simulation.js ho mal deklarovaný iba ako lokálnu funkciu.
 - [x] Funkcia triggerPlayerAction je teraz exportovaná; jej logika sa nemenila.
 - [x] Oprava je commitnutá v 589507aa1eeb10e53a8a58b5530e1e0f25a28732.
-- [ ] Čaká sa na CI a GitHub Pages deployment; po nasadení treba obnoviť hru v Chrome a overiť načítanie ovládania.
+- [x] Factory Tycoon checks pre opravu exportu (589507aa) skončili úspešne.
+- [x] GitHub Pages deployment pre následný commit plánu 87d403e3 skončil úspešne a obsahuje aj opravu exportu; pôvodný Pages beh bol zrušený novším nasadením.
+- [ ] Používateľské overenie načítania hry v Chrome zostáva súčasťou neskoršieho veľkého testu.
+
+
+## 38. Terénny sprievodca v ruinách AETHEL-4
+- [x] Okno každej ruiny teraz obsahuje krátky terénny sprievodca pre jej konkrétny bióm.
+- [x] Sprievodca vysvetľuje relevantný bonus ťažby a pohybový efekt: železná hrdza (+10 % železo, +8 % servisné pásy), medené duny (+15 % meď, -10 % pieskové koridory), kremíkové výšiny (+15 % kremík, +12 % platne), uhoľná panva (+20 % ropa, -18 % rašeliniská) a vulkanická roklina (+15 % titán/kryštál/urán, -28 % pohyb bez termálnej ochrany).
+- [x] Text je priamo v existujúcom okne ruiny, takže nemení ekonomiku, uložené dáta ani pravidlá jednorazového prieskumu.
+- [ ] Zmena UI je commitnutá v 0c60fa285ad1c65ee05ace8f5db457e6668f76cc; čaká na automatické CI a Pages.
+- [ ] Veľký test celej hry sa zámerne odkladá do dokončenia všetkých piatich biómov.
