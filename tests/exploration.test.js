@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInitialState } from "../Core/state.js";
+import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
 import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, startExpedition, advanceExpedition, claimExpeditionReward } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
@@ -132,4 +132,27 @@ test("carbon basin mire patches slow movement while firm ground stays normal", (
   assert.equal(getPlayerTerrainSpeedMultiplier(state, mire.x, mire.y), 0.82);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 3.5, 10.5), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 2.5, 12.5), 1);
+});
+
+
+test("active expedition progress survives save and load", () => {
+  const previousStorage = globalThis.localStorage;
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: (key) => values.delete(key)
+  };
+  try {
+    const state = createInitialState();
+    state.expeditionPad.mission = { status: "active", remaining: 47.5, completedRuns: 2 };
+    assert.equal(saveGame(state, 1), true);
+    const restored = loadGame(1);
+    assert.ok(restored);
+    assert.deepEqual(restored.expeditionPad.mission, { status: "active", remaining: 47.5, completedRuns: 2 });
+    clearSave(1);
+  } finally {
+    if (previousStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previousStorage;
+  }
 });
