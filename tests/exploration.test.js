@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, startExpedition, advanceExpedition, claimExpeditionReward } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -173,4 +173,25 @@ test("each remaining surface biome has a distinct deterministic movement effect"
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 23.5, 6.5), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1.12);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 7.5, 2.5), 1);
+});
+
+
+test("carbon and volcanic resource fields improve matching miner output", () => {
+  const state = createInitialState();
+  const carbon = state.zones.find((zone) => zone.id === "west_coal_zone");
+  const volcano = state.zones.find((zone) => zone.id === "deep_volcano_zone");
+  carbon.unlocked = true;
+  volcano.unlocked = true;
+
+  const oil = state.deposits.find((deposit) => deposit.item === "oil");
+  const titanium = state.deposits.find((deposit) => deposit.item === "titanium");
+  const crystal = state.deposits.find((deposit) => deposit.item === "crystal");
+  const uranium = state.deposits.find((deposit) => deposit.item === "uranium");
+  assert.equal(getBiomeMiningMultiplier(state, oil), 1.2);
+  assert.equal(getBiomeMiningMultiplier(state, titanium), 1.15);
+  assert.equal(getBiomeMiningMultiplier(state, crystal), 1.15);
+  assert.equal(getBiomeMiningMultiplier(state, uranium), 1.15);
+  assert.equal(getBiomeMiningMultiplier(state, { x: 8, y: 10, item: "iron_ore" }), 1);
+  carbon.unlocked = false;
+  assert.equal(getBiomeMiningMultiplier(state, oil), 1);
 });
