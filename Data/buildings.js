@@ -32,6 +32,17 @@ export const BUILDINGS = {
     requiredResearch: "basic_automation",
     color: "#f97316"
   },
+  refinery: {
+    id: "refinery",
+    name: "Rafinéria",
+    cost: 320,
+    powerGen: 0,
+    powerUse: 20,
+    cycleSec: 4.0,
+    bufferMax: 20,
+    requiredResearch: "basic_automation",
+    color: "#f59e0b"
+  },
   assembler: {
     id: "assembler",
     name: "Lis",
