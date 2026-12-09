@@ -37,7 +37,7 @@ export const RESEARCH_NODES = {
   grid_optimization: {
     id: "grid_optimization",
     name: "Energetická optimalizácia",
-    desc: "Zvyšuje efektivitu generátorov o 30 %.",
+    desc: "Zvyšuje výkon generátorov aj jadrových reaktorov o 30 %.",
     requires: "express_belts",
     requiresLaunchPad: true,
     cost: { power_coil: 10, silicon_wafer: 10 },
