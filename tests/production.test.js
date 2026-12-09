@@ -219,6 +219,8 @@ test("reactor can be loaded by hand and by production logistics", async () => {
   const state = createInitialState();
   state.player.x = 4.5;
   state.player.y = 4.5;
+  state.deposits = [];
+  state.zones = [];
   state.remotePlayer = {
     x: 4.5, y: 4.5, targetX: 4.5, targetY: 4.5,
     inventory: { uranium_cell: 6, crystal_capacitor: 1, composite_panel: 1 },
