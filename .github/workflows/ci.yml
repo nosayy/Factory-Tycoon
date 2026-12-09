@@ -16,7 +16,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run tests
-        run: npm test
+      - name: Test save and co-op game logic
+        run: node --test tests/state.test.js tests/coop-security.test.js
+      - name: Test authenticated relay server
+        run: node --test tests/relay-server.test.js
       - name: Check JavaScript syntax
         run: npm run lint
