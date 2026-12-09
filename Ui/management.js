@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, COLONIST_PROFESSIONS } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, COLONIST_PROFESSIONS } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -333,7 +333,7 @@ export function setupManagementUi(state) {
         <header style="padding:14px;background:linear-gradient(120deg,#123047,#172554);border:1px solid #25637a;border-radius:12px;margin-bottom:12px;">
           <div style="font-size:10px;letter-spacing:1.5px;color:#7dd3fc;font-weight:800;">AETHEL-4 / SOCIÁLNA INFRAŠTRUKTÚRA</div>
           <h2 style="margin:5px 0;font-size:21px;">ŽIVÁ KOLÓNIA</h2>
-          <p style="margin:0;color:#cbd5e1;font-size:12px;">Kolonisti zabezpečujú zásoby, zvyšujú výkon výroby a udržiavajú stroje v prevádzke.</p>
+          <p style="margin:0;color:#cbd5e1;font-size:12px;">Kolonisti zabezpečujú zásoby, zvyšujú výkon výroby a udržiavajú stroje v prevádzke. Obytné moduly rozširujú kapacitu posádky.</p>
         </header>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;">
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">OBYVATELIA</small><strong style="display:block;font-size:22px;">${people.length} / ${Number(colony.housing) || 0}</strong></div>
@@ -347,8 +347,9 @@ export function setupManagementUi(state) {
         </div>
         <strong style="display:block;margin:10px 0;color:#7dd3fc;">POSÁDKA A ZARADENIE</strong>
         ${rows || '<p style="color:#94a3b8;">Zatiaľ nemáš žiadnych kolonistov.</p>'}
+        <button type="button" data-colony-expand ${client || Number(state.credits) < (180 + Math.max(0, (Number(colony.housing) || 3) - 3) * 60) || (Number(state.hub?.storage?.iron_plate) || 0) < 6 || (Number(state.hub?.storage?.wire_coil) || 0) < 4 ? "disabled" : ""} style="width:100%;padding:11px;border-radius:9px;border:1px solid #a78bfa;background:#4c1d95;color:white;font-weight:800;margin-top:8px;">ROZŠÍRIŤ OBYTNÝ MODUL — +2 MIESTA</button>
         <button type="button" data-colony-recruit ${client || people.length >= colony.housing || Number(state.credits) < cost ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #38bdf8;background:#075985;color:white;font-weight:800;margin-top:8px;">VERBOVAŤ KOLONISTU — ${cost} CR</button>
-        <p style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:10px;">Botanik pestuje dávky (1 každých 30 s), každý kolonista spotrebuje 1 dávku za 60 s. Baníci zrýchľujú vrtáky, technici výrobu a inžinieri opravujú poškodené stroje. Nedostatok jedla znižuje morálku a výkon baníkov.</p>
+        <p style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:10px;">Botanik pestuje dávky (1 každých 30 s), každý kolonista spotrebuje 1 dávku za 60 s. Obytný modul pridá 2 miesta za 180 CR + 6 plátov + 4 drôty. Baníci zrýchľujú vrtáky, technici výrobu a inžinieri opravujú poškodené stroje. Nedostatok jedla znižuje morálku a výkon baníkov.</p>
       </section>
     `;
   }
@@ -902,6 +903,10 @@ export function setupManagementUi(state) {
           assignColonistProfession(state, select.getAttribute("data-colonist-role"), select.value);
           renderDrawer();
         });
+      });
+      scrollEl.querySelector("[data-colony-expand]")?.addEventListener("click", () => {
+        expandColonyHousing(state);
+        renderDrawer();
       });
       scrollEl.querySelector("[data-colony-recruit]")?.addEventListener("click", () => {
         recruitColonist(state);
