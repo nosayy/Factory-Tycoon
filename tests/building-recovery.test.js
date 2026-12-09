@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
+const { BUILDINGS } = await import("../Data/buildings.js");
 const {
   recoverBuildingContentsToHub,
   placeBuildingAt,
@@ -71,14 +72,10 @@ test("single-player demolition returns contents and keeps the separate credit re
 
   assert.equal(placeBuildingAt(state, "demolish", 5, 5), true);
   assert.equal(state.hub.storage.iron_ore, 6);
-  assert.equal(state.credits, before + Math.max(5, Math.floor((BUILDINGS_COST("storage")) * 0.7)));
+  assert.equal(state.credits, before + Math.max(5, Math.floor(BUILDINGS.storage.cost * 0.7)));
   assert.equal(state.placedBuildings.some((b) => b.id === "test-storage"), false);
 });
 
-function BUILDINGS_COST(type) {
-  // Storage's current configured build cost is reflected by the known refund below.
-  return 50;
-}
 
 test("co-op host sale returns contents to the shared HUB", () => {
   const state = freshState();
