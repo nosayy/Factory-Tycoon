@@ -24,11 +24,11 @@ export const PLANETS = {
       { id: "deep_volcano_zone", name: "Vulkanická roklina (Titán a Urán)", biome: "volcanic_rift", x1: 27, y1: 19, x2: 32, y2: 30, unlocked: false, cost: 900, padX: 26, padY: 22 }
     ],
     ruins: [
-      { id: "ruin_rust_archive", name: "Archív prvej kolónie", biome: "rustlands", x: 16, y: 16, rewardCredits: 180, lore: "Záznamy dokazujú, že prvá posádka skúšala stabilizovať energetickú sieť." },
-      { id: "ruin_copper_relay", name: "Medený komunikačný uzol", biome: "copper_dunes", x: 24, y: 12, rewardCredits: 240, lore: "Starý vysielač obsahuje mapu podzemných medených žíl." },
-      { id: "ruin_silicon_lab", name: "Kryštálové laboratórium", biome: "silicon_highlands", x: 20, y: 3, rewardCredits: 300, lore: "Laboratórium skúmalo svetelné vlastnosti miestnych kremíkových kryštálov." },
-      { id: "ruin_carbon_pump", name: "Opustená čerpacia stanica", biome: "carbon_basin", x: 3, y: 18, rewardCredits: 260, lore: "Záznamy odhaľujú starú ropnú trasu cez západnú panvu." },
-      { id: "ruin_volcanic_vault", name: "Vulkanický dátový trezor", biome: "volcanic_rift", x: 31, y: 27, rewardCredits: 420, lore: "Trezor obsahuje posledné súradnice výskumu energetického kryštálu." }
+      { id: "ruin_rust_archive", name: "Archív prvej kolónie", biome: "rustlands", x: 16, y: 16, rewardCredits: 60, lore: "Záznamy dokazujú, že prvá posádka skúšala stabilizovať energetickú sieť." },
+      { id: "ruin_copper_relay", name: "Medený komunikačný uzol", biome: "copper_dunes", x: 24, y: 12, rewardCredits: 80, lore: "Starý vysielač obsahuje mapu podzemných medených žíl." },
+      { id: "ruin_silicon_lab", name: "Kryštálové laboratórium", biome: "silicon_highlands", x: 20, y: 3, rewardCredits: 100, lore: "Laboratórium skúmalo svetelné vlastnosti miestnych kremíkových kryštálov." },
+      { id: "ruin_carbon_pump", name: "Opustená čerpacia stanica", biome: "carbon_basin", x: 3, y: 18, rewardCredits: 100, lore: "Záznamy odhaľujú starú ropnú trasu cez západnú panvu." },
+      { id: "ruin_volcanic_vault", name: "Vulkanický dátový trezor", biome: "volcanic_rift", x: 31, y: 27, rewardCredits: 160, lore: "Trezor obsahuje posledné súradnice výskumu energetického kryštálu." }
     ],
     deposits: [
       { id: "dep_fe_1", item: "iron_ore", x: 8, y: 10, richness: 1 },
