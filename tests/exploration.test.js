@@ -206,6 +206,16 @@ test("all five biomes improve mining of their signature resources only in unlock
   assert.equal(getBiomeMiningMultiplier(state, byItem("silicon_ore")), 1.15);
   assert.equal(getBiomeMiningMultiplier(state, byItem("oil")), 1.2);
   assert.equal(getBiomeMiningMultiplier(state, byItem("titanium")), 1.15);
+
+  state.environment.weather = "rain";
+  assert.equal(getBiomeMiningMultiplier(state, byItem("iron_ore")), 1.045);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("oil")), 1.32);
+  state.environment.weather = "wind";
+  assert.equal(getBiomeMiningMultiplier(state, byItem("copper_ore")), 1.265);
+  state.environment.weather = "storm";
+  assert.equal(getBiomeMiningMultiplier(state, byItem("silicon_ore")), 1.035);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("uranium")), 0.9775);
+
   assert.equal(getBiomeMiningMultiplier(state, { x: 8, y: 10, item: "copper_ore" }), 1);
   const copper = state.zones.find((zone) => zone.id === "east_copper_zone");
   copper.unlocked = false;
