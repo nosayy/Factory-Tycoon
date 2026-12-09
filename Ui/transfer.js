@@ -276,8 +276,17 @@ export function setupTransferModal(state) {
       subtitle = (biomeNames[ruin.biome] || "AETHEL-4") + " • Vyber jednu nevratnú možnosť";
       const salvageName = ITEMS[ruin.salvageItem]?.name || ruin.salvageItem;
       const surveyCredits = Math.round(ruin.rewardCredits * 1.5);
+      const biomeBriefings = {
+        rustlands: "Ložiská železnej rudy poskytujú +10 % výťažnosť. Spevnené servisné pásy zrýchľujú pohyb o 8 %.",
+        copper_dunes: "Ložiská medi poskytujú +15 % výťažnosť. Exponované pieskové koridory spomaľujú pohyb o 10 %.",
+        silicon_highlands: "Ložiská kremíkovej rudy poskytujú +15 % výťažnosť. Rezonančné platne zrýchľujú pohyb o 12 %.",
+        carbon_basin: "Ropné ložiská poskytujú +20 % výťažnosť. Mäkké rašeliniská spomaľujú pohyb o 18 %.",
+        volcanic_rift: "Titán, kryštály a urán poskytujú +15 % výťažnosť. Bez termálnej ochrany je pohyb v roklíne o 28 % pomalší."
+      };
+      const biomeBriefing = biomeBriefings[ruin.biome] || "Preskúmaj terén a sleduj miestne ložiská.";
       sectionsHtml =
         '<div style="background:#1e293b;border:1px solid #475569;border-radius:10px;padding:12px;"><strong>ARCHÍVNY ZÁZNAM</strong><p style="color:#cbd5e1;font-size:12px;line-height:1.5;">' + ruin.lore + '</p><small style="color:#94a3b8;">Lokalita: ' + (biomeNames[ruin.biome] || "Neznámy bióm") + '</small></div>' +
+        '<div style="background:#172b2b;border:1px solid #2dd4bf;border-radius:10px;padding:12px;"><strong style="color:#99f6e4;">TERÉNNY SPRIEVODCA</strong><p style="color:#cbd5e1;font-size:12px;line-height:1.5;">' + biomeBriefing + '</p></div>' +
         '<div style="background:#172554;border:1px solid #60a5fa;border-radius:10px;padding:12px;"><strong style="color:#93c5fd;">OBNOVA MATERIÁLU</strong><p style="color:#cbd5e1;font-size:12px;">Získaš <strong>' + ruin.salvageQuantity + "× " + salvageName + "</strong> do HUB-u a <strong>" + ruin.rewardCredits + ' CR</strong>. Vhodné, ak potrebuješ suroviny pre výrobu.</p><button type="button" data-ruin-choice="recover" ' + (isCoopClient ? "disabled" : "") + '>ZABEZPEČIŤ ZÁSOBY</button></div>' +
         '<div style="background:#1c1917;border:1px solid #d97706;border-radius:10px;padding:12px;"><strong style="color:#fbbf24;">VEDECKÝ PRIESKUM</strong><p style="color:#cbd5e1;font-size:12px;">Získaš <strong>1 archívny dátový záznam</strong> pre výskum a <strong>' + surveyCredits + ' CR</strong>, ale bez materiálovej koristi.</p><button type="button" data-ruin-choice="survey" ' + (isCoopClient ? "disabled" : "") + '>VYKONAŤ VEDECKÝ SKEN</button></div>' +
         '<p style="color:#fbbf24;font-size:11px;text-align:center;">Rozhodnutie je trvalé. Túto ruinu už nebude možné preskúmať druhýkrát.</p>' +
