@@ -160,3 +160,30 @@ test("partial electricity scales machine production proportionally", () => {
   assert.equal(smelter.inputs.iron_ore, 0);
   assert.equal(smelter.outputs.iron_ingot, 1);
 });
+
+
+test("smelter round-robins mixed ores without mixing recipe timers", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 2, y: 2, enabled: true },
+    {
+      id: "smelter", type: "smelter", x: 3, y: 2, enabled: true,
+      dir: { dx: 1, dy: 0 }, timer: 0,
+      inputs: { iron_ore: 1, copper_ore: 1 }, outputs: {}
+    }
+  ];
+  const smelter = state.placedBuildings.find((b) => b.id === "smelter");
+
+  updateSimulation(state, 0.8);
+  assert.equal(smelter.activeOreKey, "iron_ore");
+  assert.equal(smelter.timer, 0.8);
+  updateSimulation(state, 0.8);
+  assert.equal(smelter.outputs.iron_ingot, 1);
+  assert.equal(smelter.activeOreKey, null);
+  assert.equal(smelter.smeltCursor, 1);
+
+  updateSimulation(state, 1.8);
+  assert.equal(smelter.outputs.copper_ingot, 1);
+  assert.equal(smelter.inputs.iron_ore, 0);
+  assert.equal(smelter.inputs.copper_ore, 0);
+});
