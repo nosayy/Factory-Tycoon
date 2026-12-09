@@ -154,7 +154,7 @@ export const CHAPTER_SIX = {
   id: "chapter_6",
   title: "KAPITOLA 6 — KOMPLETNÝ PRIESKUM AETHEL-4",
   radioIntro: "RÁDIO // Centrála: Obchodná sieť je stabilná. Potrebujeme kompletný prieskum povrchu a ťažobné stanovištia na strategických ložiskách.",
-  completionText: "RÁDIO // Všetky sektory AETHEL-4 sú preskúmané a vzácne ložiská sú napojené na priemyselnú sieť. Mapa 1 je zmapovaná a priemyselne sprístupnená.",
+  completionText: "RÁDIO // Všetky sektory AETHEL-4 sú preskúmané a na strategických vzácnych ložiskách sú vybudované ťažobné stanovištia. Mapa 1 je zmapovaná a priemyselne sprístupnená.",
   objectives: [
     { id: "east_sector", label: "Odomkni Východnú medenú pláň", briefing: "Rozšír kolóniu na východ a sprístupni medené ložiská.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "east_copper_zone")?.unlocked) },
     { id: "north_sector", label: "Odomkni Severný kremíkový hrebeň", briefing: "Sprístupni severný hrebeň a jeho kremíkové zdroje.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "north_silicon_zone")?.unlocked) },
@@ -164,7 +164,7 @@ export const CHAPTER_SIX = {
     { id: "oil_outpost", label: "Vybuduj ropné ťažobné stanovište", briefing: "Umiestni Vrták na ropné ložisko v západnej panve.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_oil_1" && d.x === b.x && d.y === b.y)) },
     { id: "titanium_outpost", label: "Vybuduj titánové ťažobné stanovište", briefing: "Umiestni Vrták na titánové ložisko vo vulkanickej rokline.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_ti_1" && d.x === b.x && d.y === b.y)) },
     { id: "crystal_outpost", label: "Vybuduj kryštálové ťažobné stanovište", briefing: "Umiestni Vrták na energetický kryštál.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_cr_1" && d.x === b.x && d.y === b.y)) },
-    { id: "uranium_outpost", label: "Vybuduj uránové ťažobné stanovište", briefing: "Umiestni Vrták na uránové ložisko a napoj ťažbu na logistiku.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_ur_1" && d.x === b.x && d.y === b.y)) }
+    { id: "uranium_outpost", label: "Vybuduj uránové ťažobné stanovište", briefing: "Umiestni Vrták priamo na uránové ložisko a vybuduj posledné strategické ťažobné stanovište.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_ur_1" && d.x === b.x && d.y === b.y)) }
   ]
 };
 
