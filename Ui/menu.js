@@ -150,24 +150,19 @@ export function setupMainMenu(state, onReset, onLoadSlot) {
   // click event for buttons inside a fixed, scrollable overlay.
   // Use the physical touch coordinates rather than event.target because some
   // embedded browsers retarget touchend to the scrolling container.
-  let lastTouchActivation = 0;
-  menuEl?.addEventListener("touchend", (event) => {
-    const touch = event.changedTouches?.[0];
-    if (!touch) return;
-    const hit = document.elementFromPoint(touch.clientX, touch.clientY);
-    const button = hit?.closest?.("#main-menu button");
-    if (!button || button.disabled) return;
-    event.preventDefault();
-    lastTouchActivation = Date.now();
-    button.click();
-  }, { capture: true, passive: false });
-  // Prevent a second synthetic click immediately following our touch fallback.
-  menuEl?.addEventListener("click", (event) => {
-    if (Date.now() - lastTouchActivation < 450 && event.isTrusted) {
+  // Legacy touch fallback: only synthesize activation when the browser did not
+  // provide Pointer Events. Modern browsers use their native click activation.
+  if (!("PointerEvent" in window)) {
+    menuEl?.addEventListener("touchend", (event) => {
+      const touch = event.changedTouches?.[0];
+      if (!touch) return;
+      const hit = document.elementFromPoint(touch.clientX, touch.clientY);
+      const button = hit?.closest?.("#main-menu button");
+      if (!button || button.disabled) return;
       event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  }, true);
+      button.click();
+    }, { capture: true, passive: false });
+  }
   menuEl?.addEventListener("click", (event) => { if (event.target === menuEl) closeMenu(); });
   menuEl?.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMenu(); });
   const syncTimer = window.setInterval(() => { if (isMenuOpen()) refreshMenuUi(); }, 500);
