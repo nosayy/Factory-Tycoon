@@ -348,4 +348,5 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Počet archívnych dát sa ukladá v stave výskumu, migruje do existujúcich uložených hier a zobrazuje v konzole výskumu.
 - [x] Co-op klient má voľby zablokované; hostiteľská validácia samostatnej požiadavky objavenia zatiaľ nie je implementovaná a nesmie sa považovať za hotovú.
 - [ ] Archívne dáta ešte nie sú spotrebované samostatnou technológiou ani expedíciou. Nasleduje ich využitie v dlhodobom postupe, terénny gameplay biómov a bezpečná co-op synchronizácia.
-- [ ] CI a Pages pre tento blok čakajú na dokončenie workflow.
+- [x] CI run `48396773912` pre kódový commit `d4f3c575` úspešný (testy a kontrola syntaxe prešli).
+- [ ] Pages deployment pre aktuálny plan commit `911a533e` je v poradí; úspešné nasadenie tejto vetvy zatiaľ nepotvrdené.
