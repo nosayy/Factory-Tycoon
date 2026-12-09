@@ -340,7 +340,7 @@ test("advanced ores smelt into specialized materials and assembler components", 
   const { REFINERY_RECIPES } = await import("../Data/items.js");
   assert.equal(REFINERY_RECIPES.oil.output, "fuel");
   assert.ok(ITEMS.fuel);
-  assert.equal(BUILDINGS.refinery.powerUse, 20);
+  assert.equal(BUILDINGS.refinery.powerUse, 16);
   for (const id of ["titanium_frame", "crystal_capacitor", "uranium_cell"]) {
     assert.ok(ASSEMBLER_RECIPES[id]);
     assert.ok(ITEMS[ASSEMBLER_RECIPES[id].output]);
