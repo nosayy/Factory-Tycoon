@@ -397,3 +397,12 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Zostáva finálna zvuková identita špeciálnych ložísk a animácia biómových javov; veľký test až po kompletnom dokončení piatich biómov.
 
 - CI pre špecializované ložiská a ich cielené testy prešiel úspešne (run `48402273642`); renderer s vizuálnym označením tiež prešiel (run `48402392312`). Finálne workflow pre aktuálny plan commit `f1376059` sú v čase zápisu ešte rozbehnuté (checks `48402417498`, Pages `48402415914`). Predchádzajúce nasadenie Pages pre commit `6a9d8ecc` bolo úspešné (run `48401625188`).
+
+
+### 25. Strategické environmentálne javy Uhoľnej panvy a Vulkanickej rokliny (9. 12. 2026)
+- [x] V Uhoľnej panve sa v okolí ropného ložiska zobrazujú tmavé ropné priesaky s jemným svetlým okrajom. Vizuálne prepájajú miestny terén s bonusom ťažby ropy.
+- [x] Vo Vulkanickej rokline sa pri ložiskách titánu, kryštálu a uránu zobrazujú termálne prieduchy so žeravým jadrom a krátkymi výdychovými ryhami.
+- [x] Efekty sa kreslia iba na odomknutom teréne, sú deterministické, statické a používajú existujúci tile renderer; nepridávajú particle slučky ani nové uložené dáta.
+- [x] Zmeny sú commitnuté v Render/renderer.js (commit e824b098755fc6e9ba2a11681aa93fbd845b32fa).
+- [ ] CI a Pages pre tento commit čakajú na potvrdenie; fyzická čitateľnosť na tablete zostáva neoverená.
+- [ ] Biómy ako celok ešte nie sú dokončené: zostáva širší obsah, finálne animácie a zvuková identita; veľký test sa odkladá až po dokončení všetkých piatich.
