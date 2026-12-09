@@ -191,6 +191,35 @@ test("smelter round-robins mixed ores without mixing recipe timers", () => {
 });
 
 
+test("nuclear reactor generates power only with its capacitor and uranium cell", () => {
+  const state = createInitialState();
+  state.research.unlocked.grid_optimization = true;
+  state.placedBuildings = [{
+    id: "reactor", type: "nuclear_reactor", x: 2, y: 2, enabled: true,
+    timer: 0, inputs: { crystal_capacitor: 1 }, outputs: {}
+  }];
+  updateSimulation(state, 1);
+  assert.equal(state.powerGenerated, 0);
+  const reactor = state.placedBuildings[0];
+  reactor.inputs.uranium_cell = 1;
+  updateSimulation(state, 1);
+  assert.equal(state.powerGenerated, BUILDINGS.nuclear_reactor.powerGen);
+  assert.equal(reactor.inputs.uranium_cell, 1);
+  for (let i = 0; i < 30; i++) updateSimulation(state, 1);
+  assert.equal(reactor.inputs.uranium_cell, 0);
+  updateSimulation(state, 1);
+  assert.equal(state.powerGenerated, 0);
+});
+
+test("nuclear reactor accepts only its two required feed materials", async () => {
+  const { acceptsItemAtTile } = await import("../Core/logistics.js");
+  const state = createInitialState();
+  state.placedBuildings = [{ id: "reactor", type: "nuclear_reactor", x: 4, y: 4, inputs: {} }];
+  assert.equal(acceptsItemAtTile(state, "uranium_cell", 4, 4), true);
+  assert.equal(acceptsItemAtTile(state, "crystal_capacitor", 4, 4), true);
+  assert.equal(acceptsItemAtTile(state, "composite_panel", 4, 4), false);
+});
+
 test("base production data follows the 30 items-per-minute target", async () => {
   const { SMELTER_RECIPES, ASSEMBLER_RECIPES } = await import("../Data/items.js");
   assert.equal(BUILDINGS.miner.cycleSec, 2);
