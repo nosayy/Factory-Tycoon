@@ -1296,18 +1296,27 @@ export function getPlayerTerrainSpeedMultiplier(state, x, y) {
   const zoneAt = (state?.zones || []).find((item) =>
     item.unlocked && x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
   );
-  if (zoneAt?.biome === "volcanic_rift" && !state?.research?.unlocked?.thermal_suit) return 0.72;
   const tileX = Math.floor(x);
   const tileY = Math.floor(y);
-  // Železné planiny majú spevnené staré servisné pásy, ktoré zrýchľujú presun.
-  if (zoneAt?.biome === "rustlands" && ((tileX * 5 + tileY * 3) % 13 === 0)) return 1.08;
-  // Medené duny: exponované pieskové koridory spomaľujú postup počas silného vetra.
-  if (zoneAt?.biome === "copper_dunes" && ((tileX * 3 + tileY * 5) % 8 === 0)) return 0.9;
-  // Kremíkové výšiny: rezonujúce kryštálové platne poskytujú mierny pohybový impulz.
-  if (zoneAt?.biome === "silicon_highlands" && ((tileX * 11 + tileY * 7) % 10 === 0)) return 1.12;
-  // Uhoľná panva má roztrúsené mäkké rašeliniská; iba označené dlaždice spomaľujú pohyb.
-  if (zoneAt?.biome === "carbon_basin" && ((tileX * 7 + tileY * 11) % 9 === 0)) return 0.82;
-  return 1;
+  let terrainMultiplier = 1;
+  if (zoneAt?.biome === "volcanic_rift" && !state?.research?.unlocked?.thermal_suit) {
+    terrainMultiplier = 0.72;
+  } else if (zoneAt?.biome === "rustlands" && ((tileX * 5 + tileY * 3) % 13 === 0)) {
+    terrainMultiplier = 1.08;
+  } else if (zoneAt?.biome === "copper_dunes" && ((tileX * 3 + tileY * 5) % 8 === 0)) {
+    terrainMultiplier = 0.9;
+  } else if (zoneAt?.biome === "silicon_highlands" && ((tileX * 11 + tileY * 7) % 10 === 0)) {
+    terrainMultiplier = 1.12;
+  } else if (zoneAt?.biome === "carbon_basin" && ((tileX * 7 + tileY * 11) % 9 === 0)) {
+    terrainMultiplier = 0.82;
+  }
+
+  // Počasie má mierny, lokálny vplyv: vietor rozfúkava piesok a dážď rozmáča rašelinisko.
+  const weather = state?.environment?.weather || "clear";
+  let weatherMultiplier = 1;
+  if (zoneAt?.biome === "copper_dunes" && weather === "wind") weatherMultiplier = 0.94;
+  if (zoneAt?.biome === "carbon_basin" && (weather === "rain" || weather === "storm")) weatherMultiplier = 0.92;
+  return terrainMultiplier * weatherMultiplier;
 }
 export function isPlayerPositionBlocked(state, x, y) {
   for (const building of state?.placedBuildings || []) {
