@@ -117,12 +117,19 @@ export function deliverToLaunchPad(state, itemId, qty) {
   return accepted;
 }
 
-export function acceptsItemAtTile(state, itemId, tx, ty) {
+function acceptsBeltInput(belt, sourceX, sourceY) {
+  if (!Number.isFinite(sourceX) || !Number.isFinite(sourceY)) return true;
+  const dir = belt.dir || { dx: 1, dy: 0 };
+  return sourceX === belt.x - dir.dx && sourceY === belt.y - dir.dy;
+}
+
+export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
   const f = state.furnaceSite;
   const lp = state.launchPad;
 
   const belt = state.placedBuildings.find((b) => b.type === "belt" && b.x === tx && b.y === ty);
   if (belt) {
+    if (!acceptsBeltInput(belt, sourceX, sourceY)) return false;
     belt.items = belt.items || [];
     const maxItems = BUILDINGS.belt.maxItems || 3;
     const last = belt.items[belt.items.length - 1];
@@ -184,12 +191,13 @@ export function acceptsItemAtTile(state, itemId, tx, ty) {
   return false;
 }
 
-export function deliverItemToTarget(state, itemId, tx, ty) {
+export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
   const f = state.furnaceSite;
   const lp = state.launchPad;
 
   const belt = state.placedBuildings.find((b) => b.type === "belt" && b.x === tx && b.y === ty);
   if (belt) {
+    if (!acceptsBeltInput(belt, sourceX, sourceY)) return false;
     belt.items = belt.items || [];
     const maxItems = BUILDINGS.belt.maxItems || 3;
     const last = belt.items[belt.items.length - 1];
@@ -330,20 +338,20 @@ function pushLogisticsBuildings(state) {
       const toggle = b.splitToggle ? 1 : 0;
       const targets = toggle === 0 ? [dir, right] : [right, dir];
       for (const t of targets) {
-        if (deliverItemToTarget(state, b.bufferItem, b.x + t.dx, b.y + t.dy)) {
+        if (deliverItemToTarget(state, b.bufferItem, b.x + t.dx, b.y + t.dy, b.x, b.y)) {
           b.bufferItem = null;
           b.splitToggle = toggle === 0 ? 1 : 0;
           break;
         }
       }
     } else if (b.type === "merger" && b.bufferItem) {
-      if (deliverItemToTarget(state, b.bufferItem, b.x + dir.dx, b.y + dir.dy)) {
+      if (deliverItemToTarget(state, b.bufferItem, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
         b.bufferItem = null;
       }
     } else if (b.type === "storage") {
       b.storage = b.storage || {};
       const outKey = Object.keys(b.storage).find((k) => (b.storage[k] || 0) > 0);
-      if (outKey && deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy)) {
+      if (outKey && deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
         b.storage[outKey] -= 1;
       }
     }
@@ -357,39 +365,36 @@ export function updateBelts(state, dt) {
 
   pullIntoMergers(state);
 
-  for (const b of state.placedBuildings) {
-    if (b.type !== "belt") continue;
+  // Phase 1: advance only items that were already on belts at tick start.
+  // Newly transferred items are deliberately not advanced until the next tick.
+  const belts = state.placedBuildings.filter((b) => b.type === "belt");
+  for (const b of belts) {
     b.items = b.items || [];
-
-    // Spätná kompatibilita so starším políčkom itemOnBelt
     if (b.itemOnBelt && b.items.length === 0) {
       b.items.push({ id: b.itemOnBelt, progress: b.beltProgress || 0 });
-      b.itemOnBelt = null;
     }
-
-    const dir = b.dir || { dx: 1, dy: 0 };
-    const nx = b.x + dir.dx;
-    const ny = b.y + dir.dy;
-
     for (let i = 0; i < b.items.length; i++) {
       const itemObj = b.items[i];
       const nextItem = i > 0 ? b.items[i - 1] : null;
       const limit = nextItem ? Math.min(1, nextItem.progress - 0.34) : 1;
-
-      itemObj.progress = Math.min(limit, itemObj.progress + dt * speed);
-
-      if (i === 0 && itemObj.progress >= 1) {
-        if (deliverItemToTarget(state, itemObj.id, nx, ny)) {
-          b.items.shift();
-        } else {
-          itemObj.progress = 1;
-        }
-      }
+      itemObj.progress = Math.max(0, Math.min(limit, itemObj.progress + dt * speed));
     }
+  }
 
+  // Phase 2: transfer at most the leading item from each belt.
+  // This makes movement independent of placedBuildings insertion order.
+  for (const b of belts) {
+    const itemObj = b.items[0];
+    if (!itemObj || itemObj.progress < 1) continue;
+    const dir = b.dir || { dx: 1, dy: 0 };
+    if (deliverItemToTarget(state, itemObj.id, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
+      b.items.shift();
+    }
+  }
+
+  for (const b of belts) {
     b.itemOnBelt = b.items[0]?.id || null;
     b.beltProgress = b.items[0]?.progress || 0;
   }
-
   pushLogisticsBuildings(state);
 }
