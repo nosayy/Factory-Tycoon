@@ -27,7 +27,7 @@
 - [ ] Finálne mobilné/tabletové fyzické hranie a co-op test dvoch zariadení vykonať až po veľkom update; dovtedy sa spoliehať na automatické testy a jasne označovať ich rozsah.
 
 ### Posledné overenie
-- **GitHub Actions:** [run 48288649046](https://github.com/nosayy/Factory-Tycoon/actions/runs/48288649046) – úspešný beh po commite `1dcddfcbde98fbacec201b28c803ef87d9e5181d`; 42 testov simulácie/hry, 2 relay testy a syntax check. Nové zmeny taktov lisu ešte čakajú na CI.
+- **GitHub Actions:** [run 48288649046](https://github.com/nosayy/Factory-Tycoon/actions/runs/48288649046) – úspešný beh po commite `1dcddfcbde98fbacec201b28c803ef87d9e5181d`; 42 testov simulácie/hry, 2 relay testy a syntax check. Základné pomery vrtáka, pece, lisu a energie sú overené aj po doladení lisu: [run 48288805899](https://github.com/nosayy/Factory-Tycoon/actions/runs/48288805899), 42 + 2 testy bez zlyhania.
 - **Build:** neoverený/neexistujúci produkčný build; placeholder je potvrdený v `package.json`.
 - **Fyzický playtest:** nevykonaný, zámerne odložený podľa dohody.
 
