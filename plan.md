@@ -111,6 +111,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Spresnenie kapitoly 6 v HUD: panel prieskumu zobrazuje živý súčet splnených sektorových a ťažobných cieľov (napr. 7/9), takže hráč vidí rozsah celej prieskumnej fázy. Doplnený cielený test aktualizácie počítadla pri dokončení ďalšieho stanovišťa.
 - [x] Mobilný HUD v režime telefónu na šírku: pri nízkom displeji sa panel aktuálnej úlohy už úplne neschová; zostáva viditeľný v kompaktnej výške, aby hráč nestratil cieľ kampane.
 - [x] Audit účelu surovín: uhlie sa v aktuálnej hre nepoužíva v generátore ani ako palivo výrobných strojov; slúži na opravu centrálnej pece a výskum základnej automatizácie. Opravený zavádzajúci popis suroviny, aby hráč nehľadal neexistujúci uhoľný generátor. Samostatná uhoľná energetika sa nepridáva, pretože by rozširovala rozsah mimo dokončenia základnej kampane.
+- [x] Spevnenie finále: pôvodne stačil jediný uránový článok, ktorý reaktor spotrebuje za 30 sekúnd. Záverečný cieľ teraz vyžaduje šesť článkov (približne tri minúty počiatočnej prevádzky) a kryštálový kondenzátor; text finále otvorene uvádza, že palivo treba priebežne dopĺňať. Pridaný test hranice 5/6 článkov a upravené testy jednorazového dokončenia kampane.
 - [ ] Overiť celú kampaň od novej hry po finále, vrátane ekonomiky a uloženia/načítania počas jednotlivých kapitol.
 
 **Najbližší konkrétny krok:** skontrolovať využitie všetkých výskumných efektov a pokročilých výrobných reťazcov v reálnej simulácii; potom doplniť zmysluplný cieľ pre prípadné osirelé mechaniky.
