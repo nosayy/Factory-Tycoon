@@ -144,7 +144,7 @@ test("reactor activation completes AETHEL-4 once and grants the finale reward", 
   assert.equal(state.campaign.chapterSevenRewardClaimed, true);
   assert.equal(state.credits, startingCredits + 3000);
   assert.match(getTutorialPrompt(state).step, /MISIA DOKONČENÁ/);
-  assert.match(getTutorialPrompt(state).text, /palivovú rezervu/);
+  assert.match(getTutorialPrompt(state).text, /rezervu šiestich uránových článkov/);
 
   updateSimulation(state, 0);
   assert.equal(state.credits, startingCredits + 3000);
