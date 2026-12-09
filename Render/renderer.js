@@ -7,6 +7,14 @@ import { PLANETS } from "../Data/planets.js";
 
 export const floatingActionButtons = [];
 
+const RUIN_BIOME_COLORS = {
+  rustlands: ["rgba(155, 104, 64, 0.18)", "#d7a36c"],
+  copper_dunes: ["rgba(226, 138, 69, 0.18)", "#f4b56b"],
+  silicon_highlands: ["rgba(120, 216, 239, 0.18)", "#8be9f5"],
+  carbon_basin: ["rgba(141, 161, 139, 0.18)", "#a3e6b5"],
+  volcanic_rift: ["rgba(251, 120, 74, 0.18)", "#fb8b62"]
+};
+
 const SHORT_LABELS = {
   iron_ore: "FeRuda",
   copper_ore: "CuRuda",
@@ -475,14 +483,7 @@ export function renderGame(ctx, state, vw, vh) {
     const ry = (ruin.y + 0.5) * tile;
     ctx.save();
     if (ruin.discovered) {
-      const ruinColors = {
-        rustlands: ["rgba(155, 104, 64, 0.18)", "#d7a36c"],
-        copper_dunes: ["rgba(226, 138, 69, 0.18)", "#f4b56b"],
-        silicon_highlands: ["rgba(120, 216, 239, 0.18)", "#8be9f5"],
-        carbon_basin: ["rgba(141, 161, 139, 0.18)", "#a3e6b5"],
-        volcanic_rift: ["rgba(251, 120, 74, 0.18)", "#fb8b62"]
-      };
-      const colors = ruinColors[ruin.biome] || ["rgba(45, 212, 191, 0.12)", "#99f6e4"];
+      const colors = RUIN_BIOME_COLORS[ruin.biome] || ["rgba(45, 212, 191, 0.12)", "#99f6e4"];
       const surveyed = ruin.choice === "survey";
       ctx.fillStyle = colors[0];
       ctx.strokeStyle = colors[1];
