@@ -1464,3 +1464,28 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Treba skontrolovať CI a Pages pre tento commit.
 - Automatický ani fyzický test zatiaľ nie je deklarovaný ako vykonaný.
 - Ďalší krok: navrhnúť a implementovať skutočný, nenásilný systém údržby budov s predvolenou plnou životnosťou pre staré uložené pozície.
+
+
+---
+
+## 22.34 Životnosť výrobných strojov a servis — 9. 12. 2026
+
+**Stav: implementované; automatické CI a Pages overenie čaká.**
+
+- Core/simulation.js: výrobné stroje (miner, generator, smelter, assembler) získali životnosť 0–100 %.
+- Staršie uložené budovy bez poľa durability sa pri prvom simulačnom kroku inicializujú na 100 %. Nie je potrebná migrácia ani zmena verzie uloženého sveta.
+- Opotrebovanie prebieha iba počas prevádzky pod záťažou. Vypnuté stroje a stroje čakajúce na vstupy alebo s plným výstupným zásobníkom sa neopotrebo­vávajú. Generátor sa opotrebúva, keď je zapnutý.
+- Základná rýchlosť opotrebovania je 0,0008 percentuálneho bodu za sekundu (2,88 bodu za hodinu nepretržitej prevádzky). Výskum maintenance_tech predlžuje servisný interval násobiteľom 1,5.
+- Do 50 % životnosti zostáva výkon plný; pod 50 % sa výkon postupne znižuje až na nulu. Pri 0 % sa stroj zastaví a generátor prestane dodávať energiu.
+- repairBuilding obnoví životnosť na 100 %. Cena je 25 % pomernej ceny stroja podľa chýbajúcej životnosti, minimálne 5 CR.
+- applyHostCoopAction prijíma repair_building iba v dosahu hráča na hostiteľovi; klient posiela požiadavku hostovi, nemení autoritatívny stav sám.
+- Ui/management.js: prehľad výroby zobrazuje aj generátory, stav stroja, ukazovateľ životnosti a tlačidlo OPRAVIŤ. Oprava odčíta kredity a okamžite obnoví stroj.
+- Data/research.js: popis výskumu údržby zosúladený s reálnym účinkom (servisné intervaly výrobných strojov).
+- Testy v tests/production.test.js pokrývajú opotrebovanie, výskumný bonus, opravu, poruchu generátora a neopotrebovanie nečinného stroja.
+- Hlavné commity: 4d8173c (životnosť/opravy), d009f6f (opotrebovanie len pod záťažou), 4ae5d3b a 98dd8db (manažérske rozhranie), dfeff49 (popis výskumu), 25e596b (test nečinnosti).
+- Otvorené: automatické CI/Pages výsledky; fyzické overenie ovládania a rozhrania na mobiloch zostáva na neskoršiu spoločnú kontrolu.
+
+### Nasledujúci krok
+
+- Skontrolovať Actions pre najnovší commit a opraviť prípadné regresie.
+- Následne pokračovať ďalším chýbajúcim funkčným výskumným bonusom alebo herným systémom; nerozširovať testovanie bez konkrétneho dôvodu.
