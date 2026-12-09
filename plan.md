@@ -250,9 +250,20 @@ Súbory: `Core/simulation.js`, `tests/building-recovery.test.js`, `.github/workf
 ### 🔴 Kritické opravy pred ďalším rozširovaním
 
 - [ ] **Co-op – autorita hosta a validácia akcií:** Core/simulation.js / applyHostCoopAction(), Coop/coopManager.js. **Opravené:** host vlastní inventár hráča 2 a jeho osobné upgrady, ukladajú sa do hostiteľskej pozície; transfery, predaj, ručná výroba, výskum a ručná ťažba používajú hostom overené údaje. clientPos sa ignoruje; stavebné a strojové akcie kontrolujú dosah; pohybové pakety majú kontrolu hraníc mapy a rýchlosti. Host odmieta akcie z neregistrovaných spojení a opakované reqId spracuje iba raz. P2P aj relay obmedzujú miestnosť na jedného hosťa (spolu max. 2 hráči). **Zostáva:** úplná validácia okrajových prípadov všetkých typov akcií a reálne testy spojenia na dvoch zariadeniach.
-- [ ] **Stavanie a búranie – dosah postavy:** `Core/simulation.js / canPlaceBuilding(), placeBuildingAt()`. V singleplayeri ani v hostiteľskej vetve sa pri stavbe, búraní a presune budovy nekontroluje vzdialenosť od postavy. **Oprava:** jednotná kontrola dosahu pre všetky tieto akcie v singleplayeri aj co-ope; host ju musí opakovať nezávisle od klienta.
+- [x] **Stavanie a búranie – dosah postavy:** `Core/simulation.js / isPlayerWithinBuildRange(), placeBuildingAt(), sellSelectedBuilding()`. Singleplayer kontroluje dosah 3,2 políčka pri stavbe, búraní, presune (hráč musí byť pri pôvodnej aj cieľovej pozícii) a predaji vybratej budovy. Co-op host už nezávisle kontroluje dosah podľa poslednej hostom prijatej pozície hosťa. **Regresné testy:** odmietnutie vzdialenej stavby, búrania, presunu aj predaja; existujúce testy co-op dosahu ostávajú. **CI:** úspešné na commite `89a607ed35ed66e353445b26f66efe0090ddf5e7` — [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48285154226).
 - [x] **Búranie – strata obsahu:** `Core/simulation.js / recoverBuildingContentsToHub(), placeBuildingAt(), sellSelectedBuilding(), applyHostCoopAction()`. Pred odstránením sa sklad, vstupy a výstupy strojov, položky pásu, buffer rozdeľovača/zlučovača a zásoba vrtáka vrátia do HUB-u. Staršie `itemOnBelt` sa považuje za zrkadlo poľa `items`, aby sa predmet nevrátil dvakrát. Kreditová refundácia za budovu zostáva oddelená od vrátených surovín; HUB ich prijme aj pri plnej kapacite batohu. **Regresné testy:** pec/strojové zásoby, pás vrátane legacy poľa, buffer vrtáka, singleplayer búranie a co-op predaj. **CI:** úspešné na commite `d26d825579814c9e695af388b880389263fba933` — [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48284876827).
 - [x] **Ukladanie – obnova zo zálohy:** `Core/state.js / saveGame(), loadGame()`. A/B sloty sa striedajú, ukladajú poradové číslo a kontrolný súčet, zápis sa overuje opätovným načítaním a poškodený slot sa preskočí v prospech poslednej platnej pozície. Staršie v3 uloženia sú kompatibilné.
+
+### 🟠 Siedma oprava – dosah stavania a búrania v singleplayeri (implementované, CI úspešné)
+
+- [x] **Stavanie:** nemožno postaviť budovu mimo dosahu postavy.
+- [x] **Búranie a predaj:** nemožno odstrániť ani predať vzdialenú budovu.
+- [x] **Presun:** hráč musí byť v dosahu pôvodnej stavby aj cieľového miesta.
+- [x] **Co-op:** host naďalej nezávisle overuje dosah podľa svojej autoritatívnej pozície hosťa.
+- [x] **Regresné testy:** vzdialená stavba, búranie, presun a predaj; testy co-op dosahu.
+- [x] **Overenie CI:** všetky testy a kontrola syntaxe prešli. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48285154226).
+
+Súbory: `Core/simulation.js`, `tests/building-recovery.test.js`.
 
 ### 🟠 Funkčné chyby a nesúlad mechaník
 
