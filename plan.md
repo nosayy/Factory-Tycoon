@@ -1392,3 +1392,17 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Každý cieľ sa vyhodnocuje priamo zo skutočného stavu výskumu alebo postavených budov; nepridáva sa duplicitný stav postupu.
 - Rádiový briefing sa mení podľa najbližšieho nesplneného cieľa. Po dokončení všetkých štyroch cieľov sa zobrazí záverečné hlásenie kapitoly.
 - Existujúce recepty, ceny, odomykanie, fázy modulu a odmeny sa nemenia. Nová kapitola nepridáva neotestované odmeny ani fiktívne mechaniky.
+
+
+---
+
+## 22.30 Oprava voľného pohybu výskumnou mapou a zarovnanie dotykového HUD — 9. 12. 2026
+
+**Stav: implementované v zdrojovom kóde; čaká sa na CI/Pages a kontrolu na zariadení.**
+
+- Výskumný strom používa výhradne dvojrozmernú pracovnú plochu s vypnutým natívnym scrollovaním rodičovského panela, aby ťahanie prsta/myši nebolo zachytávané ako posun okolitého panelu.
+- Opravené spracovanie pointer capture, ukončenia a zrušenia dotykov; pri prechode z gesta dvoch prstov na jeden zostáva možné pokračovať v posúvaní.
+- Pinch zoom sa počíta podľa stredu oboch prstov; tlačidlá zoomu a koliesko zostávajú funkčné. Rozsah priblíženia je 35–250 %.
+- Joystick hráča a akčné tlačidlo sú na telefónoch, tabletoch aj desktope posunuté tak, aby ich spodná hrana lícovala s hornou hranou spodnej lišty budovania. Bezpečné okraje zariadenia zostávajú započítané.
+- Zmenené sú `Ui/management.js`, `style.css` a tento plán. Herná simulácia, stavebné akcie a vstupy hráča sa nemenia.
+- Fyzické overenie na mobile/tablete vykonáva používateľ; v tejto etape sa neuvádza ako nami vykonaný test.
