@@ -10,6 +10,8 @@ function createLateCampaignState() {
   const state = createInitialState();
   state.furnaceSite.completed = true;
   state.launchPad.completed = true;
+  state.campaign.chapterOneCompleted = true;
+  state.campaign.chapterOneRewardClaimed = true;
   state.research.unlocked = {
     basic_automation: true,
     advanced_mining: true,
@@ -53,8 +55,11 @@ test("trade campaign objective displays live completed-order progress", () => {
   state.orders.completedIds = ["iron_start", "wires"];
   assert.match(getTutorialPrompt(state).text, /Dokončené zákazky: 2\/4/);
 
+  state.orders.completed = 3;
+  assert.match(getTutorialPrompt(state).text, /Dokončené zákazky: 3\/4/);
+
   state.orders.completed = 4;
-  assert.match(getTutorialPrompt(state).text, /Dokončené zákazky: 4\/4/);
+  assert.match(getTutorialPrompt(state).text, /kompozitné panely/i);
 });
 
 test("exploration campaign objective displays live sector and outpost progress", () => {
@@ -139,7 +144,7 @@ test("reactor activation completes AETHEL-4 once and grants the finale reward", 
   assert.equal(state.campaign.chapterSevenRewardClaimed, true);
   assert.equal(state.credits, startingCredits + 3000);
   assert.match(getTutorialPrompt(state).step, /MISIA DOKONČENÁ/);
-  assert.match(getTutorialPrompt(state).text, /energetickú nezávislosť/);
+  assert.match(getTutorialPrompt(state).text, /palivovú rezervu/);
 
   updateSimulation(state, 0);
   assert.equal(state.credits, startingCredits + 3000);
