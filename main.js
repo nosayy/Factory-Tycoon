@@ -103,7 +103,7 @@ function getCanvasViewport() {
 function updateDisplayLayout(vw, vh) {
   if (typeof document === "undefined" || !document.body) return;
   let layout = "phone-portrait";
-  if (vh < 540 && vw > vh) {
+  if (vw > vh && Math.min(vw, vh) < 560) {
     layout = "phone-landscape";
   } else if (vw < 620 && vh >= vw) {
     layout = "phone-portrait";
