@@ -68,7 +68,7 @@ for (const entry of entries) {
 }
 
 const html = await readFile(path.join(output, "index.html"), "utf8");
-if (!/<div id="main-menu"(?![^>]*\\bhidden\\b)/.test(html)) {
+if (!/<div id="main-menu"(?![^>]*\bhidden\b)/.test(html)) {
   throw new Error("Main menu must be visible in the HTML before JavaScript initialization.");
 }
 for (const requiredAsset of ["style.css", "lib/peerjs.min.js", "main.js"]) {
