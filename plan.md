@@ -87,7 +87,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Vyčísliť úvodný finančný rozdiel: na celý prvý balík chýba 285 CR, čo zodpovedá predaju 22 železných rúd; pri 4 s na kus ide o 88 s čistej ťažby. Výpočet je chránený testom; reálny čas presunov a vykladania treba ešte overiť hraním.
 - [x] Upraviť odmenu poslednej fázy štartovacieho modulu tak, aby súčet štyroch odmien pokryl aj súčet cien všetkých piatich sektorov; chránené ekonomickým testom.
 - [ ] Preveriť ceny stavieb, predajné ceny, odmeny výskumu, odmeny zákaziek, vylepšenia a ceny odomykania sektorov ako jeden ekonomický celok.
-- [ ] Overiť, že výroba a predaj nesmú vytvárať jednoduchú nekonečnú ziskovú slučku, ale hráč má stále férový spôsob získavania kreditov.
+- [x] Overiť opakovateľné zákazky proti bezplatnému generovaniu kreditov: odmena sa vyplatí iba pri aktívnej zákazke, vyžaduje celý skladový objem a pri odovzdaní sa všetok tovar odpočíta; opakované odovzdanie bez nového tovaru odmenu nepridelí. Pokryté regresným testom.
 - [x] Zaviesť kontrolovaný cenový rozdiel medzi surovinami a spracovanými výstupmi: tavenie/rafinácia 20–45 %, montáž najviac 30 %; automatický test pokrýva všetky recepty.
 - [x] Overiť priepustnosť štartovacej linky: vrták 1 ruda/2 s, pec 1 ingot/2 s a lis 2 komponenty/4 s; tok je vyvážený a celá linka odoberá 24 zo 40 jednotiek generátora. Pokryté automatickým testom.
 - [x] Overiť priepustnosť všetkých nadväzujúcich montážnych receptov voči výstupu ich predchádzajúcich stupňov; kompozitný panel bol spomalený zo 4 s na 5 s, aby spotreba polyméru neprekračovala jeho výrobu. Automatický test teraz kontroluje dopyt každého vstupu za minútu oproti kapacite jeho výrobcu.
