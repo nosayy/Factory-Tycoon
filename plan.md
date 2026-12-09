@@ -12,7 +12,7 @@
 
 ### P1 – Vysoká priorita (správnosť herného jadra a vydávacie blokery)
 - [x] **Základné výrobné pomery a energia zosúladené** – `Data/buildings.js`, `Data/items.js`: vrták Mk1 2,0 s = 30 ks/min; všetky základné tavné recepty 2,0 s = 30 ks/min; lis má 4,0 s cyklus a recepty dávajú 15–30 ks/min; generátor 30 MW, vrták 5 MW, pec 10 MW, lis 15 MW. Pridané regresné testy dátových pomerov, skutočného cyklu vrtáka a priepustnosti všetkých receptov lisu. Richness 2 na ložisku stále dáva bonus 25 % a výskum môže rýchlosť ďalej zvýšiť; tieto bonusy sú zámerné nadstavby nad základným taktom. CI po poslednom doladení lisu čaká na výsledok.
-- [ ] **Logistika end-to-end pri plnom zaťažení** – automatické testy pokrývajú smerovanie, dvojfázový update, splitter/merger a vybrané buffery; zostáva širšie testovanie dlhých liniek, zákrut, plných výstupov a skladov.
+- [ ] **Logistika end-to-end pri plnom zaťažení** – automatické testy pokrývajú smerovanie, dvojfázový update, splitter/merger, dlhú šesťpásovú linku s tromi položkami a spätný tlak pri plnom sklade. CI: [run 48289242291](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289242291), 44 testov simulácie/hry + 2 relay testy úspešné. Zostáva pokryť zákruty, opačné orientácie celej linky, dlhodobé plné zaťaženie a kombináciu viacerých strojov/splitterov/mergerov.
 - [ ] **Rozšíriť co-op okrajové testy** – testovať všetky typy akcií, súbežné požiadavky, odpojenie a obnovu; reálny test dvoch zariadení je odložený do veľkého update.
 - [x] **Skutočný produkčný build** – `scripts/build.js` balí browserové súbory do `dist/`, kontroluje povinné assety aj relatívne JS importy. CI vykonáva `npm run build`; úspešné overenie: [run 48289023360](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289023360), 17 JS modulov skontrolovaných.
 - [ ] **Nasadenie co-op relay** – relay vyžaduje samostatný Node hosting; samotný statický hosting `server.js` nespustí.
@@ -27,8 +27,8 @@
 - [ ] Finálne mobilné/tabletové fyzické hranie a co-op test dvoch zariadení vykonať až po veľkom update; dovtedy sa spoliehať na automatické testy a jasne označovať ich rozsah.
 
 ### Posledné overenie
-- **GitHub Actions:** [run 48288649046](https://github.com/nosayy/Factory-Tycoon/actions/runs/48288649046) – úspešný beh po commite `1dcddfcbde98fbacec201b28c803ef87d9e5181d`; 42 testov simulácie/hry, 2 relay testy a syntax check. Základné pomery vrtáka, pece, lisu a energie sú overené aj po doladení lisu: [run 48288805899](https://github.com/nosayy/Factory-Tycoon/actions/runs/48288805899), 42 + 2 testy bez zlyhania.
-- **Build:** úspešný statický build v CI [run 48289023360](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289023360); 17 JS modulov a vstupné assety skontrolované.
+- **GitHub Actions:** [run 48289242291](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289242291) – úspešný beh po logistických stresových testoch; 44 testov simulácie/hry, 2 relay testy, syntax check a statický build (17 JS modulov), všetko úspešné.
+- **Build:** úspešný statický build v CI [run 48289242291](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289242291); 17 JS modulov a vstupné assety skontrolované.
 - **Fyzický playtest:** nevykonaný, zámerne odložený podľa dohody.
 
 ---
