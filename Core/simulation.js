@@ -1488,7 +1488,7 @@ export function assignColonistProfession(state, colonistId, profession) {
 export function advanceColony(state, dt) {
   const colony = state?.colony;
   if (!colony || !Array.isArray(colony.colonists)) return;
-  const step = Math.max(0, Math.min(5, Number(dt) || 0));
+  const step = Math.max(0, Math.min(3600, Number(dt) || 0));
   const botanists = colony.colonists.filter((c) => c.profession === "botanist").length;
   colony.rationTimer = (Number(colony.rationTimer) || 0) + step;
   colony.upkeepTimer = (Number(colony.upkeepTimer) || 0) + step;
