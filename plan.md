@@ -289,7 +289,7 @@ Súbory: `Core/simulation.js`, `tests/production.test.js`, `.github/workflows/ci
 - [x] **Sklad:** rovnako skúša ďalšie uložené položky, ak cieľ neprijíma prvý typ.
 - [x] **Smerovanie:** výstupy strojov odovzdávajú zdrojovú pozíciu, aby sa pri pásoch uplatnila kontrola vstupnej strany.
 - [x] **Regresné testy:** pec → lis, lis → lis a sklad → lis s nekompatibilným prvým výstupom.
-- [x] **Overenie CI:** 30 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48286341646).
+- [x] **Overenie CI:** 32 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48286531036).
 
 Súbory: `Core/logistics.js`, `Core/simulation.js`, `tests/production.test.js`.
 
@@ -316,7 +316,7 @@ Súbory: `Core/logistics.js`, `Core/simulation.js`, `tests/production.test.js`.
 
 - [ ] Singleplayer: nová hra → ručná ťažba → oprava pece → ručná výroba → výskum → prvý generátor/vrták/pás → všetky 4 fázy modulu.
 - [ ] Ukladanie: uložiť, načítať, poškodiť primárny slot, obnoviť záložný slot, otestovať plné úložisko a staršiu verziu uloženia.
-- [ ] Logistika: rovné pásy, zákruty, opačné smery, plný výstup, splitter, merger a sklad (zostáva širšie integračné testovanie). [x] Zmiešané rudy v peci: plný výstup jedného kovu už neblokuje spracovanie inej rudy, ak má jej výstup miesto.
+- [ ] Logistika: rovné pásy, zákruty, opačné smery, plný výstup, splitter, merger a sklad (zostáva širšie integračné testovanie pri plnom zaťažení). [x] Automatické testy už overujú striedanie výstupov splitteru a príjem zo všetkých troch správne orientovaných vstupov mergeru. [x] Zmiešané rudy v peci: plný výstup jedného kovu už neblokuje spracovanie inej rudy, ak má jej výstup miesto.
 - [ ] Transfer: prázdny/plný batoh, prázdny/plný sklad, každá surovina, rýchle opakované kliknutia a zmena receptu.
 - [ ] Co-op P2P aj relay: host/klient, všetky akcie, súčasné akcie oboch hráčov, odpojenie, obnovenie spojenia, neplatná pozícia a prekročené množstvo.
 - [ ] Zariadenia: Android telefón, tablet na výšku aj šírku, desktop; dotyk, klávesnica, zoom, bezpečné okraje a návrat z pozadia.
