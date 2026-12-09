@@ -51,6 +51,19 @@ test("trade campaign objective displays live completed-order progress", () => {
   assert.match(getTutorialPrompt(state).text, /Dokončené zákazky: 4\/4/);
 });
 
+test("exploration campaign objective displays live sector and outpost progress", () => {
+  const state = createLateCampaignState();
+  state.placedBuildings = state.placedBuildings.filter((b) => b.id !== "outpost-2" && b.id !== "outpost-3");
+
+  const prompt = getTutorialPrompt(state);
+  assert.match(prompt.text, /Prieskum planéty: 7\/9 cieľov/);
+  assert.match(prompt.text, /kryštálové ložisko|kryštál/i);
+
+  const crystal = state.deposits.find((item) => item.id === "dep_cr_1");
+  state.placedBuildings.push({ id: "crystal-outpost-restored", type: "miner", x: crystal.x, y: crystal.y });
+  assert.match(getTutorialPrompt(state).text, /Prieskum planéty: 8\/9 cieľov/);
+});
+
 test("final chapter stays locked until every exploration outpost is built", () => {
   const state = createLateCampaignState();
   state.placedBuildings = state.placedBuildings.filter((b) => b.id !== "outpost-3");
