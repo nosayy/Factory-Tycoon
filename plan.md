@@ -100,7 +100,12 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Pridať opakovateľnú zákazku na kompozitné panely, aby pokročilý výrobný reťazec mal odberateľa.
 - [x] Uložiť stav dokončenia prvej kapitoly a odmeny; migrácia starších uložených hier zabraňuje opätovnému získaniu odmeny po načítaní.
 
-**Najbližší konkrétny krok:** preveriť dátovú štruktúru kapitol 1–6, vyhodnocovanie ich cieľov a stav launchPad; potom navrhnúť a implementovať jednoznačný záverečný cieľ kampane bez rozbitia existujúcich uložených hier.
+- [x] Audit kapitol 1–6: po štartovacom module nasledujú výskumné a logistické míľniky, obchodné kontrakty a prieskum všetkých sektorov vrátane štyroch vzácnych ťažobných stanovíšť. Pôvodný stav však končil iba textom „kapitola 6 dokončená“ bez samostatného finálneho herného míľnika.
+- [x] Pridaná kapitola 7 „Energetická nezávislosť“: po dokončení kapitol 3–6 musí hráč postaviť jadrový reaktor a vložiť doň kryštálový kondenzátor aj uránový článok. Až potom sa uloží dokončenie planéty a jednorazová odmena 3 000 CR.
+- [x] Záverečný cieľ je uložený v kampani, vyhodnocuje sa v autoritatívnej simulácii a je zobrazený v tutoriálovom paneli. Predčasné dokončenie je blokované, ak niektorá predchádzajúca kapitola nie je hotová.
+- [ ] Overiť novú kapitolu testami vrátane poradia kapitol, jednorazovej odmeny a migrácie starších uložených pozícií; následne pokračovať auditom zvyšného herného obsahu.
+
+**Najbližší konkrétny krok:** potvrdiť CI a Pages pre novú kapitolu, opraviť prípadné regresie a potom auditovať, či majú všetky výskumy, stavby, recepty, zdroje, sektory a zákazky jasný účel v hlavnej kampani.
 
 ## 5. Rebalans — čo presne kontrolovať
 
