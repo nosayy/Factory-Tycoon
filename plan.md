@@ -1640,3 +1640,17 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Všetky existujúce tlačidlá, názvy, ceny, výber kategórie a výber stavby zostávajú generované pôvodnou logikou v Ui/controls.js.
 - Zmena je výhradne CSS; nemení stavanie, ceny, odomykanie, joystick, akčné tlačidlo ani simuláciu.
 - Desktop a tablet rozloženie sa nemení. Fyzické overenie na mobilných zariadeniach ešte neprebehlo.
+
+
+---
+
+## 22.45 Čitateľnejšie aktívne stavy mobilného stavania — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- Aktívna kategória stavania má na telefónoch výrazný jantárový stav, odlíšený od ostatných kategórií.
+- Vybraná budova alebo logistický nástroj má samostatný tyrkysový aktívny stav, aby sa neplietol s aktívnou kategóriou.
+- Aktívny režim má aj spodný svetelný indikátor; zamknuté kategórie zostávajú vizuálne utlmené a odlíšené prerušovaným okrajom.
+- Pridaný viditeľný focus stav pre ovládanie klávesnicou.
+- Zmena je výhradne CSS; nemení výber nástroja, odomykanie, ceny, stavanie ani ovládacie handlery. Desktop a tablet zostávajú nedotknuté.
+- Fyzické overenie na telefónoch ešte neprebehlo.
