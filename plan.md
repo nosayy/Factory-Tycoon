@@ -1528,3 +1528,19 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 ### Ďalšie rozšírenie mapy 1
 - Doplniť spracovanie ropy a rafinériu, pretože ropa zatiaľ nemá vlastný výrobný reťazec.
 - Následne vytvoriť pokročilé energetické zariadenia a nové stavebné komponenty, ktoré budú používať tieto materiály.
+
+
+---
+
+## 22.37 Rafinácia ropy a palivový reťazec — 9. 12. 2026
+
+**Stav: implementované; čaká sa na automatickú CI kontrolu.**
+
+- Katalóg predmetov rozšírený o Rafinované palivo; ropa už nie je iba predajná surovina.
+- Pridaná samostatná budova Rafinéria (320 CR, spotreba 20 MW, zásobník 20 ks), dostupná po základnej automatizácii.
+- Rafinéria spracuje 1 kus surovej ropy na 1 kus paliva za 4 sekundy. Vstupná ropa môže prísť z vrtáka cez pás alebo ručným zásobovaním; palivo odchádza cez existujúcu výstupnú logistiku.
+- Výrobný cyklus rešpektuje dostupnú energiu, životnosť stroja a plný výstupný zásobník. Rafinéria je zahrnutá do servisnej životnosti a manažérskeho prehľadu.
+- Pridané cielené testy výroby paliva, energetickej spotreby a blokovania pri plnom výstupe.
+- Zmenené: Data/items.js, Data/buildings.js, Core/simulation.js, Core/logistics.js, Ui/management.js, tests/production.test.js a tento plán.
+- Ďalší krok: nadviazať na rafinériu výrobou polymérov a komponentov, potom pridať pokročilé energetické zariadenia, ktoré tieto materiály reálne spotrebujú.
+- Fyzické hranie singleplayer/co-op zostáva odložené do dokončenia mapy 1.
