@@ -180,6 +180,18 @@ Mapa sa zväčší **4× (na cca 70×70 až 80×80 políčok)**, pribudne **mini
 
 *Audit bol vykonaný nad zdrojovým kódom vetvy `main` (commit `097dba0`). V tejto etape neboli menené herné mechaniky. Ide o statickú kontrolu kódu; hranie na dvoch fyzických zariadeniach sa musí otestovať samostatne.*
 
+### 🟢 Prvá oprava – bezpečné ukladanie (implementované, čaká na CI)
+
+- [x] **A/B rotácia:** nové uloženie zapisuje iba do druhého slotu, takže posledný platný slot ostáva zachovaný.
+- [x] **Kontrola integrity:** envelope obsahuje verziu formátu, poradové číslo a FNV-1a kontrolný súčet; zápis sa po uložení znovu načíta a overí.
+- [x] **Obnova:** načítanie skúša oba sloty, preskočí poškodený/neplatný obsah a obnoví najnovšiu platnú pozíciu.
+- [x] **Spätná kompatibilita:** existujúce neobalené v3 uloženia sa stále načítajú; pri ďalšom ukladaní prejdú do nového formátu.
+- [x] **Testy:** pridané testy pre rotáciu slotov, poškodený najnovší slot, zlyhanie zápisu, starý formát a úplne neplatné uloženia.
+- [x] **CI:** pridaný GitHub Actions workflow na `npm test` a `npm run lint`.
+- [ ] **Overenie CI:** čaká sa na výsledok prvého spustenia workflow. Kód zatiaľ neoznačovať ako plne otestovaný, kým CI neprejde.
+
+Súbory: `Core/state.js`, `tests/state.test.js`, `package.json`, `.github/workflows/ci.yml`.
+
 ### 🔴 Kritické opravy pred ďalším rozširovaním
 
 - [ ] **Co-op – autorita hosta a validácia akcií:** `Core/simulation.js / applyHostCoopAction()`, `Coop/coopManager.js`. Host preberá `clientPos`, `clientHave`, `clientFreeBag`, `clientInv` a `clientCarryMax` z klientovej správy bez nezávislého overenia. Viaceré akcie (stavanie, búranie, presun/otočenie/predaj budovy, prepnutie stroja, zmena receptu a transfery) nemajú dôslednú kontrolu dosahu. Klient môže sfalšovať polohu alebo množstvo; pri výbere môže host odobrať viac zo skladu, než sa zmestí do skutočného batohu. **Oprava:** host musí používať poslednú prijatú a limitovanú pozíciu klienta, overovať dosah, množstvá a typy vstupov; osobný inventár a osobné vylepšenia musia byť vedené autoritatívne pre každého hráča. Pridať ochranu proti opakovaniu požiadaviek.
