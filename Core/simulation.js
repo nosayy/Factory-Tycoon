@@ -1341,6 +1341,9 @@ export function applyHostCoopAction(state, payload) {
   const rp = state.remotePlayer || { x: state.player.x, y: state.player.y };
   // Never trust a position embedded in the action payload. Use only the
   // host's last accepted movement packet for proximity checks.
+  rp.inventory = rp.inventory || {};
+  rp.upgrades = rp.upgrades || { backpackTier: 1, exosuitTier: 1 };
+  rp.carryMax = getExpectedCarryMax({ research: state.research, upgrades: rp.upgrades });
   const rpx = Number.isFinite(rp.targetX) ? rp.targetX : rp.x;
   const rpy = Number.isFinite(rp.targetY) ? rp.targetY : rp.y;
   const MAX_DIST = 3.2;
@@ -1351,6 +1354,31 @@ export function applyHostCoopAction(state, payload) {
   const isNearBuilding = (building) =>
     Boolean(building) &&
     distToRect(rpx, rpy, building.x, building.y, building.w || 1, building.h || 1) <= MAX_DIST;
+
+  if (payload.kind === "mine" && typeof payload.depositId === "string") {
+    const deposit = (state.deposits || []).find((item) => item.id === payload.depositId);
+    if (!deposit || !isTileUnlocked(state, deposit.x, deposit.y)) {
+      return { ok: false, message: "Ložisko nie je dostupné" };
+    }
+    if (Math.hypot(rpx - (deposit.x + 0.5), rpy - (deposit.y + 0.5)) > 1.35) {
+      return { ok: false, message: "Príď bližšie k ložisku" };
+    }
+    if (getTotalCarried(rp) >= rp.carryMax) {
+      return { ok: false, message: "Batoh je plný" };
+    }
+    const exoBonus = 1 + (Math.max(1, Number(rp.upgrades.exosuitTier) || 1) - 1) * 0.25;
+    const minInterval = (STARTER_CONFIG.manualMiningSec || 4) / exoBonus * 850;
+    const now = Date.now();
+    if (rp._lastMineAt && now - rp._lastMineAt < minInterval) {
+      return { ok: false, message: "Ťažba ešte nie je dokončená" };
+    }
+    rp._lastMineAt = now;
+    return {
+      ok: true,
+      message: `Vyťažené: +1× ${ITEMS[deposit.item]?.name || deposit.item}`,
+      invDelta: { [deposit.item]: 1 }
+    };
+  }
 
   if (payload.kind === "build" && typeof payload.tool === "string") {
     if (!Number.isInteger(payload.x) || !Number.isInteger(payload.y) || !isNearPoint(payload.x, payload.y)) {
@@ -1448,15 +1476,15 @@ export function applyHostCoopAction(state, payload) {
   if (payload.kind === "craft_manual" && payload.recipeId) {
     const rec = MANUAL_CRAFT_RECIPES[payload.recipeId];
     if (!rec) return { ok: false, message: "Neplatný recept ručnej výroby" };
+    if (distToRect(rpx, rpy, state.hub.x, state.hub.y, state.hub.w, state.hub.h) > MAX_DIST) {
+      return { ok: false, message: "Ručná výroba je dostupná pri HUB-e" };
+    }
     const allowHub = Boolean(payload.allowHub);
-    const clientInv = payload.clientInv || {};
+    const clientInv = rp.inventory;
     const stockHub = state.hub?.storage || {};
 
     let fromBag = 0;
-    let carriedTotal = 0;
-    for (const qty of Object.values(clientInv)) {
-      carriedTotal += Math.max(0, Number(qty) || 0);
-    }
+    const carriedTotal = getTotalCarried(rp);
 
     for (const [itemId, reqQty] of Object.entries(rec.inputs)) {
       const bagHave = Math.max(0, Number(clientInv[itemId]) || 0);
@@ -1467,7 +1495,7 @@ export function applyHostCoopAction(state, payload) {
       fromBag += Math.min(bagHave, reqQty);
     }
 
-    const clientCap = Number(payload.clientCarryMax) || getExpectedCarryMax(state);
+    const clientCap = rp.carryMax;
     if (carriedTotal - fromBag + (rec.outputQty || 1) > clientCap) {
       return { ok: false, message: "Batoh je plný!" };
     }
@@ -1504,10 +1532,13 @@ export function applyHostCoopAction(state, payload) {
         message: `Najprv dokonči výskum: ${RESEARCH_NODES[node.requires]?.name || node.requires}`
       };
     }
+    if (distToRect(rpx, rpy, state.hub.x, state.hub.y, state.hub.w, state.hub.h) > MAX_DIST) {
+      return { ok: false, message: "Výskum je dostupný pri HUB-e" };
+    }
     state.hub = state.hub || { storage: {} };
     state.hub.storage = state.hub.storage || {};
     const stock = state.hub.storage;
-    const clientInv = payload.clientInv || {};
+    const clientInv = rp.inventory;
     for (const [itemId, qty] of Object.entries(node.cost)) {
       const avail = (stock[itemId] || 0) + (Number(clientInv[itemId]) || 0);
       if (avail < qty) {
@@ -1530,6 +1561,7 @@ export function applyHostCoopAction(state, payload) {
       state.credits = (Number(state.credits) || 0) + node.rewardCredits;
     }
     state.player.carryMax = getExpectedCarryMax(state);
+    rp.carryMax = getExpectedCarryMax({ research: state.research, upgrades: rp.upgrades });
     return {
       ok: true,
       message: `Výskum dokončený: ${node.name}!`,
@@ -1540,15 +1572,17 @@ export function applyHostCoopAction(state, payload) {
 
   if (payload.kind === "buy_upgrade") {
     const kind = payload.upgradeKind;
-    const tier = Math.max(1, Number(payload.currentTier) || 1);
     if (kind === "logistics") {
       const ok = buyUpgrade(state, "logistics");
       return { ok, message: state.statusMessage };
     }
     if (kind === "backpack") {
+      const tier = Math.max(1, Number(rp.upgrades.backpackTier) || 1);
       const cost = tier * 160;
       if (state.credits < cost) return { ok: false, message: `Batoh stojí ${cost} CR` };
       state.credits -= cost;
+      rp.upgrades.backpackTier = tier + 1;
+      rp.carryMax = getExpectedCarryMax({ research: state.research, upgrades: rp.upgrades });
       return {
         ok: true,
         message: `Batoh vylepšený (Úr. ${tier + 1})`,
@@ -1556,9 +1590,11 @@ export function applyHostCoopAction(state, payload) {
       };
     }
     if (kind === "exosuit") {
+      const tier = Math.max(1, Number(rp.upgrades.exosuitTier) || 1);
       const cost = tier * 180;
       if (state.credits < cost) return { ok: false, message: `Exoskelet stojí ${cost} CR` };
       state.credits -= cost;
+      rp.upgrades.exosuitTier = tier + 1;
       return {
         ok: true,
         message: `Exoskelet vylepšený (Úr. ${tier + 1})`,
@@ -1610,8 +1646,10 @@ export function applyHostCoopAction(state, payload) {
   }
 
   if (payload.kind === "transfer") {
-    const { targetKind, mode, itemId, qty, buildingId, clientHave = 0, clientFreeBag = 0 } = payload;
+    const { targetKind, mode, itemId, qty, buildingId } = payload;
     const reqQty = Math.max(0, Number(qty) || 0);
+    const remoteHave = Math.max(0, Number(rp.inventory[itemId]) || 0);
+    const remoteFreeBag = Math.max(0, rp.carryMax - getTotalCarried(rp));
     if (reqQty <= 0 || !ITEMS[itemId]) return { ok: false, message: "Neplatný presun" };
 
     if (targetKind === "hub") {
@@ -1620,14 +1658,14 @@ export function applyHostCoopAction(state, payload) {
       }
       state.hub.storage = state.hub.storage || {};
       if (mode === "put") {
-        const amt = Math.min(reqQty, Math.max(0, Number(clientHave) || 0));
+        const amt = Math.min(reqQty, remoteHave);
         if (amt <= 0) return { ok: false, message: "V batohu nie je dostatok kusov" };
         state.hub.storage[itemId] = (state.hub.storage[itemId] || 0) + amt;
         return { ok: true, message: `HUB: vložené +${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -amt } };
       }
       if (mode === "take") {
         const avail = state.hub.storage[itemId] || 0;
-        const amt = Math.min(reqQty, avail, Math.max(0, Number(clientFreeBag) || 0));
+        const amt = Math.min(reqQty, avail, remoteFreeBag);
         if (amt <= 0) return { ok: false, message: "Plný batoh alebo prázdny HUB" };
         state.hub.storage[itemId] -= amt;
         return { ok: true, message: `HUB: vybraté ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: amt } };
@@ -1639,7 +1677,7 @@ export function applyHostCoopAction(state, payload) {
       if (distToRect(rpx, rpy, exp.x, exp.y, exp.w, exp.h) > MAX_DIST) {
         return { ok: false, message: "Nie si dostatočne blízko pri Expedícii" };
       }
-      const amt = Math.min(reqQty, Math.max(0, Number(clientHave) || 0));
+      const amt = Math.min(reqQty, remoteHave);
       if (amt <= 0) return { ok: false, message: "Nemáš nič na predaj" };
       const earn = amt * (ITEMS[itemId].sellPrice || 10);
       state.credits += earn;
@@ -1659,7 +1697,7 @@ export function applyHostCoopAction(state, payload) {
       const reqAmt = itemId === "iron_ore" ? reqIron : reqCoal;
       const curDone = f[prop] || 0;
       const need = Math.max(0, reqAmt - curDone);
-      const amt = Math.min(reqQty, need, Math.max(0, Number(clientHave) || 0));
+      const amt = Math.min(reqQty, need, remoteHave);
       if (amt <= 0) return { ok: false, message: "Tento materiál je už do Pece doplnený" };
       f[prop] = curDone + amt;
       f.deliveredOre = (f.deliveredIron || 0) + (f.deliveredCoal || 0);
@@ -1684,7 +1722,7 @@ export function applyHostCoopAction(state, payload) {
       if (mode === "put") {
         const propMap = { iron_ore: "inputOre", copper_ore: "inputCopperOre", silicon_ore: "inputSiliconOre" };
         const prop = propMap[itemId];
-        const amt = Math.min(reqQty, Math.max(0, Number(clientHave) || 0));
+        const amt = Math.min(reqQty, remoteHave);
         if (!prop || amt <= 0) return { ok: false, message: "Neplatná ruda do pece" };
         f[prop] = (f[prop] || 0) + amt;
         return { ok: true, message: `Vložené do pece: ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -amt } };
@@ -1693,7 +1731,7 @@ export function applyHostCoopAction(state, payload) {
         const propMap = { iron_ingot: "outputIngot", copper_ingot: "outputCopperIngot", silicon_wafer: "outputSiliconWafer" };
         const prop = propMap[itemId];
         if (!prop) return { ok: false, message: "Neplatný výstup z pece" };
-        const amt = Math.min(reqQty, f[prop] || 0, Math.max(0, Number(clientFreeBag) || 0));
+        const amt = Math.min(reqQty, f[prop] || 0, remoteFreeBag);
         if (amt <= 0) return { ok: false, message: "Plný batoh alebo prázdna pec" };
         f[prop] -= amt;
         return { ok: true, message: `Zobrané z pece: ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: amt } };
@@ -1709,13 +1747,13 @@ export function applyHostCoopAction(state, payload) {
       if (mode === "put") {
         const storeTotal = Object.values(b.storage).reduce((s, n) => s + (Number(n) || 0), 0);
         const cap = Math.max(0, (BUILDINGS.storage.bufferMax || 100) - storeTotal);
-        const amt = Math.min(reqQty, cap, Math.max(0, Number(clientHave) || 0));
+        const amt = Math.min(reqQty, cap, remoteHave);
         if (amt <= 0) return { ok: false, message: "Sklad je plný" };
         b.storage[itemId] = (b.storage[itemId] || 0) + amt;
         return { ok: true, message: `Vložené do skladu: +${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -amt } };
       }
       if (mode === "take") {
-        const amt = Math.min(reqQty, b.storage[itemId] || 0, Math.max(0, Number(clientFreeBag) || 0));
+        const amt = Math.min(reqQty, b.storage[itemId] || 0, remoteFreeBag);
         if (amt <= 0) return { ok: false, message: "Plný batoh alebo prázdny sklad" };
         b.storage[itemId] -= amt;
         return { ok: true, message: `Vybraté zo skladu: +${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: amt } };
@@ -1730,13 +1768,13 @@ export function applyHostCoopAction(state, payload) {
       b.inputs = b.inputs || {};
       b.outputs = b.outputs || {};
       if (mode === "put") {
-        const amt = Math.min(reqQty, Math.max(0, Number(clientHave) || 0));
+        const amt = Math.min(reqQty, remoteHave);
         if (amt <= 0) return { ok: false, message: "Nemáš suroviny v batohu" };
         b.inputs[itemId] = (b.inputs[itemId] || 0) + amt;
         return { ok: true, message: `Vložené do lisu: ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -amt } };
       }
       if (mode === "take") {
-        const amt = Math.min(reqQty, b.outputs[itemId] || 0, Math.max(0, Number(clientFreeBag) || 0));
+        const amt = Math.min(reqQty, b.outputs[itemId] || 0, remoteFreeBag);
         if (amt <= 0) return { ok: false, message: "Plný batoh alebo prázdny výstup" };
         b.outputs[itemId] -= amt;
         return { ok: true, message: `Zobrané z lisu: ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: amt } };
@@ -1749,7 +1787,7 @@ export function applyHostCoopAction(state, payload) {
         return { ok: false, message: "Nie si pri Štartovacom module" };
       }
       const { missing } = getActiveLaunchRequirement(state);
-      const amt = Math.min(reqQty, missing[itemId] || 0, Math.max(0, Number(clientHave) || 0));
+      const amt = Math.min(reqQty, missing[itemId] || 0, remoteHave);
       if (amt <= 0) return { ok: false, message: "Tento materiál teraz modul nepotrebuje" };
       const acc = deliverToLaunchPad(state, itemId, amt);
       return acc > 0
