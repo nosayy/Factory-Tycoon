@@ -24,6 +24,36 @@ import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, ge
 
 export { getResearchMultiplier };
 
+const MAINTAINABLE_BUILDING_TYPES = new Set(["miner", "generator", "smelter", "assembler"]);
+
+export function getBuildingDurabilityMultiplier(building) {
+  const durability = Number.isFinite(Number(building?.durability))
+    ? Math.max(0, Math.min(100, Number(building.durability)))
+    : 100;
+  return durability / 100;
+}
+
+export function repairBuilding(state, buildingId) {
+  const building = (state?.placedBuildings || []).find((item) => item.id === buildingId);
+  if (!building || !MAINTAINABLE_BUILDING_TYPES.has(building.type)) {
+    return { ok: false, message: "Opravovaný stroj sa nenašiel" };
+  }
+  const durability = Number.isFinite(Number(building.durability))
+    ? Math.max(0, Math.min(100, Number(building.durability)))
+    : 100;
+  if (durability >= 99.99) return { ok: false, message: "Stroj je v perfektnom stave" };
+  const baseCost = Number(BUILDINGS[building.type]?.cost) || 20;
+  const cost = Math.max(5, Math.ceil(baseCost * (100 - durability) / 100 * 0.25));
+  if ((Number(state.credits) || 0) < cost) {
+    return { ok: false, message: "Nedostatok kreditov na opravu (" + cost + " CR)" };
+  }
+  state.credits -= cost;
+  building.durability = 100;
+  state.statusMessage = (BUILDINGS[building.type]?.name || "Stroj") + " opravený za " + cost + " CR";
+  return { ok: true, message: state.statusMessage, cost };
+}
+
+
 export function isBuildingUnlocked(state, type) {
   const req = BUILDINGS[type]?.requiredResearch;
   if (!req) return true;
@@ -1195,11 +1225,20 @@ export function updateSimulation(state, dt) {
   let gen = 0;
   let used = 0;
   const powerGenMult = getResearchMultiplier(state, "powerGenMult");
+  const maintenanceMult = Math.max(1, getResearchMultiplier(state, "maintenanceDurability"));
   for (const b of state.placedBuildings) {
-    if (b.enabled === false) continue;
+    if (!MAINTAINABLE_BUILDING_TYPES.has(b.type)) continue;
+    if (!Number.isFinite(Number(b.durability))) b.durability = 100;
+    if (b.enabled !== false && b.durability > 0) {
+      b.durability = Math.max(0, b.durability - dt * 0.0008 / maintenanceMult);
+    }
+  }
+  for (const b of state.placedBuildings) {
+    if (b.enabled === false || getBuildingDurabilityMultiplier(b) <= 0) continue;
     const def = BUILDINGS[b.type];
     if (!def) continue;
-    gen += (def.powerGen || 0) * (b.type === "generator" ? powerGenMult : 1);
+    const condition = getBuildingDurabilityMultiplier(b);
+    gen += (def.powerGen || 0) * (b.type === "generator" ? powerGenMult * condition : 1);
     used += def.powerUse || 0;
   }
   state.powerGenerated = gen;
@@ -1239,7 +1278,8 @@ export function updateSimulation(state, dt) {
   }
 
   for (const b of state.placedBuildings) {
-    if (b.enabled === false) continue;
+    if (b.enabled === false || getBuildingDurabilityMultiplier(b) <= 0) continue;
+    const condition = getBuildingDurabilityMultiplier(b);
     const dir = b.dir || { dx: 1, dy: 0 };
 
     if (b.type === "miner") {
@@ -1250,7 +1290,7 @@ export function updateSimulation(state, dt) {
 
       if (b.bufferOut < (BUILDINGS.miner.bufferMax || 12)) {
         const miningMult = getResearchMultiplier(state, "miningSpeedMult");
-        b.timer = (b.timer || 0) + dt * eff * richMult * miningMult;
+        b.timer = (b.timer || 0) + dt * eff * richMult * miningMult * condition;
         if (b.timer >= BUILDINGS.miner.cycleSec) {
           b.timer = 0;
           b.bufferOut += 1;
@@ -1299,7 +1339,7 @@ export function updateSimulation(state, dt) {
       if (oreKey) {
         const rec = SMELTER_RECIPES[oreKey];
         const smelterMult = getResearchMultiplier(state, "smelterSpeedMult");
-        b.timer = (b.timer || 0) + dt * eff * smelterMult;
+        b.timer = (b.timer || 0) + dt * eff * smelterMult * condition;
         if (b.timer >= rec.time) {
           b.inputs[oreKey] -= 1;
           b.outputs[rec.output] = (b.outputs[rec.output] || 0) + 1;
@@ -1331,7 +1371,7 @@ export function updateSimulation(state, dt) {
           Object.entries(rec.inputs).every(([inKey, req]) => (b.inputs[inKey] || 0) >= req);
 
         if (canCraft) {
-          b.timer = (b.timer || 0) + dt * eff;
+          b.timer = (b.timer || 0) + dt * eff * condition;
           if (b.timer >= rec.time) {
             b.timer = 0;
             for (const [inKey, req] of Object.entries(rec.inputs)) {
@@ -1660,6 +1700,12 @@ export function applyHostCoopAction(state, payload) {
         ? `Predané za +${refund} CR • vrátené ${recoveredCount} ks do HUB-u`
         : `Predané za +${refund} CR`
     };
+  }
+
+  if (payload.kind === "repair_building" && payload.buildingId) {
+    const building = state.placedBuildings.find((item) => item.id === payload.buildingId);
+    if (!isNearBuilding(building)) return { ok: false, message: "Príď bližšie k stroju, ktorý chceš opraviť" };
+    return repairBuilding(state, payload.buildingId);
   }
 
   if (payload.kind === "toggle_machine" && payload.buildingId) {
