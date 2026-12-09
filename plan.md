@@ -1575,3 +1575,17 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Pridané cielené testy oboch výrobných krokov.
 - Ďalší krok: pokročilé energetické zariadenie, ktoré spotrebuje kryštálový kondenzátor, uránový článok a kompozitný panel.
 - Fyzické hranie singleplayer/co-op zostáva odložené do dokončenia mapy 1.
+
+
+---
+
+## 22.40 Vizuálne doladenie HUD-u podľa referenčného konceptu — 9. 12. 2026
+
+**Stav: prezentačné úpravy implementované; automatická kontrola čaká.**
+
+- Vizuál HUD-u bol priblížený referenčnému industriálnemu sci-fi konceptu, ale zachováva informačnú architektúru Factory Tycoon a ovládanie inžiniera na mape AETHEL-4.
+- Zjednotené boli povrchy informačných kariet, horného pásu, rýchlych ovládacích prvkov, stavebnej lišty a interných panelov; použité sú tmavé kovové plochy, jemné orámovanie a zlaté/tyrkysové/zelené akcenty.
+- Joystick dostal výraznejší zlatý ovládací prvok a akčné tlačidlo tyrkysový kontrast. V režime phone-landscape sú oba prvky posunuté nad hornú hranu spodnej stavebnej lišty, aby sa zlepšila ergonómia a znížilo prekrývanie.
+- Zachované sú existujúce DOM ID, event handlery, zdroje, kredity, inventár, energia, ciele, stavebné kategórie, výber stavby, otáčanie, zoom a co-op indikácia v názve planéty.
+- Neboli pridané neexistujúce HP/stamina, potrubia, čerpadlá, minimapa, fiktívne produkčné hodnoty ani nové herné akcie. Nezmenila sa simulácia, ekonomika, recepty ani multiplayer.
+- Ide o CSS prezentačnú zmenu; fyzické overenie na telefónoch/tabletoch zatiaľ neprebehlo.
