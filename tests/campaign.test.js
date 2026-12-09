@@ -7,6 +7,20 @@ const { updateSimulation, getTutorialPrompt } = await import("../Core/simulation
 const { deliverToLaunchPad } = await import("../Core/logistics.js");
 const { getChapterFiveObjective, getChapterSevenObjective } = await import("../Data/quests.js");
 
+test("launch module completion grants the one-time chapter-two expansion reserve", () => {
+  const state = createInitialState();
+  state.launchPad.completed = true;
+  const startingCredits = state.credits;
+
+  updateSimulation(state, 0);
+  assert.equal(state.campaign.chapterTwoCompleted, true);
+  assert.equal(state.campaign.chapterTwoRewardClaimed, true);
+  assert.equal(state.credits, startingCredits + 200);
+
+  updateSimulation(state, 0);
+  assert.equal(state.credits, startingCredits + 200);
+});
+
 test("launch module completion does not mark the whole planet campaign as completed", () => {
   const state = createInitialState();
   state.launchPad.phaseIndex = 3;
@@ -32,6 +46,8 @@ function createLateCampaignState() {
   state.launchPad.completed = true;
   state.campaign.chapterOneCompleted = true;
   state.campaign.chapterOneRewardClaimed = true;
+  state.campaign.chapterTwoCompleted = true;
+  state.campaign.chapterTwoRewardClaimed = true;
   state.campaign.chapterThreeCompleted = true;
   state.campaign.chapterThreeRewardClaimed = true;
   state.campaign.chapterFourCompleted = true;
