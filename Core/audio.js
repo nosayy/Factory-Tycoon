@@ -155,3 +155,36 @@ export function playMachineCue(kind) {
     return true;
   } catch (_) { return false; }
 }
+
+
+let lastEnvironmentCueAt = -Infinity;
+export function playEnvironmentCue(kind) {
+  const audio = ensureContext();
+  if (!audio || !unlocked || muted || masterVolume <= 0) return false;
+  const patterns = {
+    wind: [190, 145],
+    rain: [310, 245, 285],
+    storm: [95, 125, 82]
+  };
+  const notes = patterns[kind];
+  if (!notes || audio.currentTime - lastEnvironmentCueAt < 2.5) return false;
+  try {
+    const now = audio.currentTime;
+    notes.forEach((frequency, index) => {
+      const start = now + index * 0.09;
+      const oscillator = audio.createOscillator();
+      const envelope = audio.createGain();
+      oscillator.type = kind === "storm" ? "triangle" : "sine";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(0.012, start + 0.025);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+      oscillator.connect(envelope);
+      envelope.connect(masterGain);
+      oscillator.start(start);
+      oscillator.stop(start + 0.23);
+    });
+    lastEnvironmentCueAt = now;
+    return true;
+  } catch (_) { return false; }
+}
