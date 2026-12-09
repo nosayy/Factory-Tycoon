@@ -188,7 +188,7 @@ Mapa sa zväčší **4× (na cca 70×70 až 80×80 políčok)**, pribudne **mini
 - [x] **Spätná kompatibilita:** existujúce neobalené v3 uloženia sa stále načítajú; pri ďalšom ukladaní prejdú do nového formátu.
 - [x] **Testy:** pridané testy pre rotáciu slotov, poškodený najnovší slot, zlyhanie zápisu, starý formát a úplne neplatné uloženia.
 - [x] **CI:** pridaný GitHub Actions workflow na `npm test` a `npm run lint`.
-- [ ] **Overenie CI:** čaká sa na výsledok prvého spustenia workflow. Kód zatiaľ neoznačovať ako plne otestovaný, kým CI neprejde.
+- [x] **Overenie CI:** GitHub Actions prešiel úspešne na commite `1867809c0d84642d061eb9f691f7871a17a62519` — `npm test` aj `npm run lint` úspešné. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48281649023).
 
 Súbory: `Core/state.js`, `tests/state.test.js`, `package.json`, `.github/workflows/ci.yml`.
 
