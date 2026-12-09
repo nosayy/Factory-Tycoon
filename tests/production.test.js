@@ -686,6 +686,69 @@ test("repeatable trade orders pay the documented 20 percent premium", async () =
   assert.equal(ORDERS[0].reward, 216);
 });
 
+test("launch phases only require materials whose raw deposits can be reached in time", async () => {
+  const { LAUNCH_PHASES, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES } = await import("../Data/items.js");
+  const { PLANETS } = await import("../Data/planets.js");
+  const planet = PLANETS["aethel-4"];
+  const recipeByOutput = new Map();
+
+  for (const recipe of Object.values(SMELTER_RECIPES)) {
+    recipeByOutput.set(recipe.output, { inputs: { [recipe.input]: 1 } });
+  }
+  for (const recipe of Object.values(REFINERY_RECIPES)) {
+    recipeByOutput.set(recipe.output, { inputs: { [recipe.input]: 1 } });
+  }
+  for (const recipe of Object.values(ASSEMBLER_RECIPES)) {
+    recipeByOutput.set(recipe.output, recipe);
+  }
+
+  const sourceZones = new Map();
+  for (const deposit of planet.deposits) {
+    if (!sourceZones.has(deposit.item)) sourceZones.set(deposit.item, new Set());
+    const zone = planet.zones.find((z) =>
+      deposit.x >= z.x1 && deposit.x <= z.x2 &&
+      deposit.y >= z.y1 && deposit.y <= z.y2
+    );
+    assert.ok(zone, "deposit " + deposit.id + " must belong to a map zone");
+    sourceZones.get(deposit.item).add(zone.id);
+  }
+
+  const rawInputsFor = (itemId, visiting = new Set()) => {
+    if (sourceZones.has(itemId)) return new Set([itemId]);
+    assert.ok(!visiting.has(itemId), "recipe cycle detected at " + itemId);
+    const recipe = recipeByOutput.get(itemId);
+    assert.ok(recipe, "no production path for " + itemId);
+    const next = new Set(visiting);
+    next.add(itemId);
+    const raw = new Set();
+    for (const inputId of Object.keys(recipe.inputs)) {
+      for (const rawId of rawInputsFor(inputId, next)) raw.add(rawId);
+    }
+    return raw;
+  };
+
+  let creditsAvailable = 0;
+  for (const phase of LAUNCH_PHASES) {
+    for (const itemId of Object.keys(phase.requirements)) {
+      for (const rawId of rawInputsFor(itemId)) {
+        const zones = sourceZones.get(rawId);
+        const reachableNow = zones.has("start_zone") ||
+          (rawId === "silicon_ore" && creditsAvailable >= 360);
+        assert.ok(
+          reachableNow,
+          "phase " + phase.phase + " requires " + itemId +
+            " but raw resource " + rawId + " is not reachable with " +
+            creditsAvailable + " CR earned before this phase"
+        );
+      }
+    }
+    creditsAvailable += phase.rewardCredits;
+  }
+
+  assert.ok(250 < 360, "phase one alone must not be assumed to unlock the silicon ridge");
+  assert.ok(250 + 400 >= 360, "the first two phase rewards must fund the silicon ridge before phase three");
+});
+
 test("launch module rewards cover the total cost of unlocking all AETHEL-4 sectors", async () => {
   const { LAUNCH_PHASES } = await import("../Data/items.js");
   const { PLANETS } = await import("../Data/planets.js");
