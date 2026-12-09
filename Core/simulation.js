@@ -1284,12 +1284,21 @@ export function getBiomeMiningMultiplier(state, deposit) {
     item.unlocked && deposit.x >= item.x1 && deposit.x <= item.x2 &&
     deposit.y >= item.y1 && deposit.y <= item.y2
   );
-  if (zone?.biome === "rustlands" && deposit.item === "iron_ore") return 1.1;
-  if (zone?.biome === "copper_dunes" && deposit.item === "copper_ore") return 1.15;
-  if (zone?.biome === "silicon_highlands" && deposit.item === "silicon_ore") return 1.15;
-  if (zone?.biome === "carbon_basin" && deposit.item === "oil") return 1.2;
-  if (zone?.biome === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item)) return 1.15;
-  return 1;
+  let biomeMultiplier = 1;
+  if (zone?.biome === "rustlands" && deposit.item === "iron_ore") biomeMultiplier = 1.1;
+  if (zone?.biome === "copper_dunes" && deposit.item === "copper_ore") biomeMultiplier = 1.15;
+  if (zone?.biome === "silicon_highlands" && deposit.item === "silicon_ore") biomeMultiplier = 1.15;
+  if (zone?.biome === "carbon_basin" && deposit.item === "oil") biomeMultiplier = 1.2;
+  if (zone?.biome === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item)) biomeMultiplier = 1.15;
+
+  const weather = state.environment?.weather || "clear";
+  let weatherMultiplier = 1;
+  if (zone?.biome === "rustlands" && deposit.item === "iron_ore" && weather === "rain") weatherMultiplier = 0.95;
+  if (zone?.biome === "copper_dunes" && deposit.item === "copper_ore" && weather === "wind") weatherMultiplier = 1.1;
+  if (zone?.biome === "silicon_highlands" && deposit.item === "silicon_ore" && weather === "storm") weatherMultiplier = 0.9;
+  if (zone?.biome === "carbon_basin" && deposit.item === "oil" && weather === "rain") weatherMultiplier = 1.1;
+  if (zone?.biome === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item) && weather === "storm") weatherMultiplier = 0.85;
+  return biomeMultiplier * weatherMultiplier;
 }
 
 export function getPlayerTerrainSpeedMultiplier(state, x, y) {
