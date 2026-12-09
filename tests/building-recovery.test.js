@@ -96,6 +96,8 @@ test("miner output buffer is recovered using the deposit item", () => {
 
 test("single-player demolition returns contents and keeps the separate credit refund", () => {
   const state = freshState();
+  state.player.x = 5;
+  state.player.y = 5;
   state.placedBuildings.push({
     id: "test-storage", type: "storage", x: 5, y: 5,
     storage: { iron_ore: 6 }
@@ -111,6 +113,8 @@ test("single-player demolition returns contents and keeps the separate credit re
 
 test("selling the selected building returns its inventory before removal", () => {
   const state = freshState();
+  state.player.x = 4;
+  state.player.y = 4;
   state.placedBuildings.push({
     id: "selected-smelter", type: "smelter", x: 4, y: 4,
     inputs: { iron_ore: 2 }, outputs: { iron_ingot: 1 }
