@@ -422,6 +422,43 @@ test("assembler produces polymer from refinery fuel and silicon", () => {
   assert.equal(assembler.outputs.polymer, 2);
 });
 
+test("manual assembler transfers accept only current recipe inputs and respect buffer capacity", () => {
+  const state = createInitialState();
+  state.remotePlayer = {
+    x: 4.5, y: 4.5, targetX: 4.5, targetY: 4.5,
+    inventory: { iron_ingot: 3, polymer: 12, titanium_frame: 8 },
+    upgrades: { backpackTier: 1, exosuitTier: 1 }
+  };
+  state.placedBuildings = [{
+    id: "assembler", type: "assembler", x: 4, y: 4,
+    recipeId: "composite_panel", inputs: {}, outputs: {}
+  }];
+
+  const invalid = applyHostCoopAction(state, {
+    kind: "transfer", targetKind: "assembler", buildingId: "assembler",
+    mode: "put", itemId: "iron_ingot", qty: 3
+  });
+  assert.equal(invalid.ok, false);
+  assert.equal(state.remotePlayer.inventory.iron_ingot, 3);
+  assert.equal(state.placedBuildings[0].inputs.iron_ingot, undefined);
+
+  const polymer = applyHostCoopAction(state, {
+    kind: "transfer", targetKind: "assembler", buildingId: "assembler",
+    mode: "put", itemId: "polymer", qty: 12
+  });
+  assert.equal(polymer.ok, true);
+  assert.equal(polymer.invDelta.polymer, -8);
+  assert.equal(state.placedBuildings[0].inputs.polymer, 8);
+  assert.equal(state.remotePlayer.inventory.polymer, 12);
+
+  const full = applyHostCoopAction(state, {
+    kind: "transfer", targetKind: "assembler", buildingId: "assembler",
+    mode: "put", itemId: "polymer", qty: 4
+  });
+  assert.equal(full.ok, false);
+  assert.equal(state.placedBuildings[0].inputs.polymer, 8);
+});
+
 test("assembler crafts composite panels from polymer and titanium frames", () => {
   const state = createInitialState();
   state.placedBuildings = [
