@@ -102,6 +102,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Skontrolovať ekonomické prirážky spracovania a montáže.
 - [x] Overiť priepustnosť základnej aj pokročilej výroby a upraviť čas kompozitného panelu na 5 s.
 - [x] Overiť energetickú bilanciu základnej siete, jadrového reaktora a jeho palivového reťazca vrátane kombinovanej kapacity.
+- [x] Opraviť predčasné označenie planéty ako dokončenej: dokončenie Štartovacieho modulu už iba uzatvára úvodnú fázu a odomyká expanziu. `planetCompleted` sa nastaví až po aktivácii reaktora v kapitole 7. Doplnený cielený regresný test pre poslednú fázu štartovacieho modulu a následné vyhodnotenie kampane.
 - [x] Pridať opakovateľnú zákazku na kompozitné panely, aby pokročilý výrobný reťazec mal odberateľa.
 - [x] Uložiť stav dokončenia prvej kapitoly a odmeny; migrácia starších uložených hier zabraňuje opätovnému získaniu odmeny po načítaní.
 
@@ -192,9 +193,8 @@ Aby sa vývoj nerozbiehal do strán, tieto veci teraz nie sú prioritou:
 
 ### Stav poslednej overenej verzie
 
-- Posledný obsahový commit: `15abae845401426467dbe2b69847d833657706fc` — história dokončených typov zákaziek sa ukladá a migruje; kampaň vyžaduje kompozitný kontrakt a funkčný jadrový reaktor.
-- CI pre ekonomický audit v commite `9954a128ef70ec9973850ce2dd33f420517bacc1`: run `48360489558` — **úspech**.
-- GitHub Pages pre ten istý commit: run `48360488464` — **úspešné nasadenie**. Neskoršie aktualizácie tohto plánu sú nové commity; ich Actions treba znovu overiť.
+- Predchádzajúci plánovací commit `c4d9e268237b5a2dd0ed1ad750d357547e8faa1d` — kapitálový tok a financovanie opakovaných kontraktov; CI run `48361753951` a Pages run `48361750973` následne úspešne dokončili.
+- Aktuálna práca opravuje predčasné označenie planéty po štartovacom module a pridáva regresný test; po commite treba overiť nové CI aj Pages workflow.
 - Fyzické hranie na telefóne/tablete a co-op na dvoch zariadeniach: **nevykonané**.
 
 Pri ďalšej práci vždy znovu over HEAD a Actions; uvedené SHA sú orientačný historický bod, nie náhrada aktuálnej kontroly. Najnovšia zmena evidencie zákaziek je v commitoch `4dffd601`, `cad8ab99`, `cd060506`, `551f6a51` a `a012062c`; CI a Pages workflow pre finálny commit `a012062c` boli pri poslednej kontrole zaradené do fronty, preto ich výsledok zatiaľ nie je potvrdený.
