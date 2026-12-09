@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
-const { updateSimulation, isPlayerPositionBlocked } = await import("../Core/simulation.js");
+const { updateSimulation, isPlayerPositionBlocked, isPlayerPathAllowed } = await import("../Core/simulation.js");
 
 test("player cannot move through a placed building", () => {
   const state = createInitialState();
@@ -40,4 +40,12 @@ test("collision uses the configured building footprint", () => {
   state.placedBuildings = [{ id: "large", type: "storage", x: 5, y: 5, w: 2, h: 2 }];
   assert.equal(isPlayerPositionBlocked(state, 6.5, 6.5), true);
   assert.equal(isPlayerPositionBlocked(state, 4.5, 5.5), false);
+});
+
+
+test("movement path detects a building even when the destination is beyond it", () => {
+  const state = createInitialState();
+  state.placedBuildings = [{ id: "wall", type: "storage", x: 12, y: 12 }];
+  assert.equal(isPlayerPositionBlocked(state, 13.5, 12.5), false);
+  assert.equal(isPlayerPathAllowed(state, 11.5, 12.5, 13.5, 12.5), false);
 });
