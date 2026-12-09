@@ -104,3 +104,65 @@ test("merger pulls from all three correctly oriented input sides", () => {
   assert.equal(output.storage.copper_ore, 1);
   assert.equal(output.storage.silicon_ore, 1);
 });
+
+
+test("loaded belt line preserves every item through to storage", () => {
+  const state = createInitialState();
+  const belts = Array.from({ length: 6 }, (_, index) => ({
+    id: `belt-${index}`,
+    type: "belt",
+    x: index,
+    y: 0,
+    dir: { dx: 1, dy: 0 },
+    items: index === 0
+      ? [
+          { id: "iron_ore", progress: 1 },
+          { id: "iron_ore", progress: 0.66 },
+          { id: "iron_ore", progress: 0.32 }
+        ]
+      : []
+  }));
+  const storage = {
+    id: "sink",
+    type: "storage",
+    x: 6,
+    y: 0,
+    dir: { dx: 1, dy: 0 },
+    storage: {}
+  };
+  state.placedBuildings = [...belts, storage];
+
+  for (let tick = 0; tick < 100; tick++) {
+    updateBelts(state, 0.1);
+  }
+
+  const itemsOnBelts = belts.reduce((sum, belt) => sum + belt.items.length, 0);
+  const itemsInStorage = Object.values(storage.storage).reduce((sum, qty) => sum + qty, 0);
+  assert.equal(itemsOnBelts + itemsInStorage, 3);
+  assert.equal(itemsOnBelts, 0);
+  assert.equal(storage.storage.iron_ore, 3);
+});
+
+test("full storage applies backpressure without losing a belt item", () => {
+  const state = createInitialState();
+  const belt = {
+    id: "belt", type: "belt", x: 0, y: 0,
+    dir: { dx: 1, dy: 0 }, items: [{ id: "iron_ore", progress: 1 }]
+  };
+  const storage = {
+    id: "storage", type: "storage", x: 1, y: 0,
+    dir: { dx: 1, dy: 0 }, storage: { copper_ore: 100 }
+  };
+  state.placedBuildings = [belt, storage];
+
+  updateBelts(state, 0);
+  assert.equal(belt.items.length, 1);
+  assert.equal(belt.items[0].id, "iron_ore");
+  assert.equal(storage.storage.copper_ore, 100);
+
+  storage.storage.copper_ore -= 1;
+  updateBelts(state, 0);
+  assert.equal(belt.items.length, 0);
+  assert.equal(storage.storage.iron_ore, 1);
+  assert.equal(storage.storage.copper_ore, 99);
+});
