@@ -1683,3 +1683,17 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Text tlačidiel sa môže zalomiť namiesto odrezania; focus stav je viditeľný.
 - Zachované pôvodné ID a handlery pre MENU, otočenie, položenie a zoom. Bez zmeny kamery, stavania alebo simulácie.
 - Úprava je obmedzená na profily phone-portrait a phone-landscape. Fyzické overenie na zariadeniach ešte neprebehlo.
+
+
+---
+
+## 22.48 Mobilná ergonómia hlavného menu — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- Hlavné menu na telefónoch využíva bezpečnú plochu obrazovky a pri nedostatku výšky sa posúva ako celok; obsah karty sa nestráca mimo viewportu.
+- Na výšku sa co-op akcie skladajú do čitateľného rozloženia: vytvorenie miestnosti má vlastný riadok, kopírovanie kódu a odpojenie zostávajú samostatne dostupné a pripojenie má pružné pole kódu.
+- Na šírku zostáva co-op riadok kompaktnejší, s menšími rozmermi prispôsobenými nízkej výške displeja.
+- Tlačidlá potvrdenia novej hry a pokračovania majú zachované pohodlné dotykové plochy; doplnený je viditeľný focus stav aj pre vstup kódu.
+- Zachované všetky existujúce DOM ID, texty, co-op handlery a reset hry. Zmena je výhradne CSS; nemení multiplayer, ukladanie ani hernú logiku.
+- Fyzické overenie na telefónoch zatiaľ neprebehlo.
