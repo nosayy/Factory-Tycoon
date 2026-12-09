@@ -603,15 +603,23 @@ export function setupManagementUi(state) {
       const d = b.dir || { dx: 1, dy: 0 };
       const x = b.x + d.dx;
       const y = b.y + d.dy;
-      const target =
-        state.placedBuildings.some((o) => o.x === x && o.y === y) ||
-        inside(state.hub, x, y) ||
-        (state.furnaceSite?.completed && inside(state.furnaceSite, x, y)) ||
-        (!state.launchPad?.completed && inside(state.launchPad, x, y));
+      const receiver = state.placedBuildings.find((o) => o.x === x && o.y === y);
+      const receiverName = receiver
+        ? `${BUILDING_META[receiver.type]?.name || receiver.type} (${x}, ${y})`
+        : inside(state.hub, x, y)
+        ? `HUB (${x}, ${y})`
+        : state.furnaceSite?.completed && inside(state.furnaceSite, x, y)
+        ? `Centrálna pec (${x}, ${y})`
+        : !state.launchPad?.completed && inside(state.launchPad, x, y)
+        ? `Štartovací modul (${x}, ${y})`
+        : null;
       const item = ITEMS[b.items[0].id]?.name || b.items[0].id;
+      const diagnosis = receiverName
+        ? `cieľ ${receiverName} predmet neprijíma — skontroluj smer vstupu, kompatibilitu a kapacitu`
+        : "na konci pásu nie je prijímacie zariadenie";
       return `<div style="background:#1e293b;border:1px solid #fb923c;border-radius:10px;padding:12px;margin-bottom:10px;">
         <div><b>Pás ${arrow(d)} (${b.x}, ${b.y})</b></div>
-        <div style="margin:6px 0;">${item}: ${target ? "cieľ ho neprijíma alebo je plný" : "na konci pásu nič nie je"}</div>
+        <div style="margin:6px 0;">${item}: ${diagnosis}</div>
         <button type="button" data-focus-machine="${b.id}" style="background:#0369a1;color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:0 14px;">ZAMERAŤ</button>
       </div>`;
     }).join("");
