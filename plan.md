@@ -1626,3 +1626,17 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - V režime phone-landscape je karta kompaktnejšia a text má najviac dva riadky; existujúce skrytie pri veľmi nízkej výške obrazovky zostáva zachované.
 - Zmena je výhradne CSS. Text cieľa, jeho aktualizácia, ovládacie prvky, simulácia a co-op logika sa nemenia.
 - Fyzické overenie na telefónoch zatiaľ neprebehlo.
+
+
+---
+
+## 22.44 Mobilná stavebná lišta a podponuka — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- Kategórie stavania na telefónoch zostávajú v jednom horizontálnom riadku; pri úzkom displeji sa dajú posúvať prstom.
+- Podponuka budov a logistiky je na mobile kompaktný horizontálny pás s vlastným posúvaním namiesto viacriadkovej plochy.
+- Podponuka má na výšku aj na šírku obmedzenú výšku a šírku prispôsobenú priestoru medzi dotykovými ovládacími prvkami.
+- Všetky existujúce tlačidlá, názvy, ceny, výber kategórie a výber stavby zostávajú generované pôvodnou logikou v Ui/controls.js.
+- Zmena je výhradne CSS; nemení stavanie, ceny, odomykanie, joystick, akčné tlačidlo ani simuláciu.
+- Desktop a tablet rozloženie sa nemení. Fyzické overenie na mobilných zariadeniach ešte neprebehlo.
