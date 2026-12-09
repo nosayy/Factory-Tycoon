@@ -274,7 +274,13 @@ Základná hra je pripravená na vydanie, keď:
 - [x] CI run `48389006375` na commite `b03aa049` úspešný (testy, co-op relay, syntax a build). Neskorší testovací commit `daec2d1f` ešte čaká na vlastný výsledok CI.
 - [ ] Praktické hranie na tablete a úplné fyzické prejdenie pásovej linky až do reaktora zostáva neoverené.
 
-## 12. Posledný overený stav
+## 12. Spresnenie pokynov k finále reaktora (9. 12. 2026)
+
+- [x] Briefing kapitoly 7 teraz priamo vysvetľuje otvorenie zásobovania cez AKCIA (E) pri reaktore a alternatívne zásobovanie pásmi.
+- [x] Sprievodca opakuje ovládanie, opakovateľné použitie kondenzátora a spotrebu jedného uránového článku za 30 sekúnd.
+- [ ] Overiť text a zásobovací panel pri reálnom hraní celej kapitoly 7 na tablete.
+
+## 13. Posledný overený stav
 
 - Commit `e386402afedcc32e0e5afdc0d98f67b52f02dc0e`: jednorazová odmena kapitoly 2 vo výške 200 CR; CI run `48373845314` a Pages run `48373844237` úspešne dokončili.
 - Predchádzajúca diagnostika logistiky: CI run `48369454995` a Pages run `48369454150` úspešne dokončili.
