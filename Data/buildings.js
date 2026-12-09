@@ -2,7 +2,7 @@ export const BUILDINGS = {
   miner: {
     id: "miner",
     name: "Vrták",
-    cost: 120,
+    cost: 100,
     powerGen: 0,
     powerUse: 5,
     cycleSec: 2.0,
@@ -13,7 +13,7 @@ export const BUILDINGS = {
   generator: {
     id: "generator",
     name: "Generátor",
-    cost: 150,
+    cost: 120,
     powerGen: 30,
     powerUse: 0,
     cycleSec: 1.0,
@@ -24,7 +24,7 @@ export const BUILDINGS = {
   smelter: {
     id: "smelter",
     name: "Tavná pec",
-    cost: 180,
+    cost: 150,
     powerGen: 0,
     powerUse: 10,
     cycleSec: 2.0,
@@ -57,7 +57,7 @@ export const BUILDINGS = {
   assembler: {
     id: "assembler",
     name: "Lis",
-    cost: 240,
+    cost: 200,
     powerGen: 0,
     powerUse: 15,
     cycleSec: 4.0,
