@@ -443,3 +443,15 @@ Základná hra je pripravená na vydanie, keď:
 
 - [x] Druhý cielený test pokrýva aj materiálovú obnovu vo všetkých piatich ruinách: presné množstvo ich lokálnej koristi, základnú kreditovú odmenu a jednorazovosť rozhodnutia oproti vedeckému skenu.
 - Recovery test commit: `467c7e4a5f7e10f037891383d9e7969aa5a7d55e`.
+
+
+### 29. Biómovo rozlíšenie obnovených ruín (9. 12. 2026)
+- [x] Obnovené ruiny už nepoužívajú jeden univerzálny tyrkysový symbol: ich značka preberá farebnú identitu príslušného biómu (hrdzavá, medená, azúrová, zelenošedá alebo vulkanická).
+- [x] Výsledok rozhodnutia je čitateľný priamo na mape: S označuje vedecký sken a R materiálovú obnovu. Hráč tak aj po odchode z lokality rozozná, ako ruinu vyriešil.
+- [x] Paleta je definovaná raz na úrovni modulu, nie vytváraná pri každej vykreslenej ruine; zmena nepridáva animované slučky ani nové výpočty pre jednotlivé dlaždice.
+- [x] Predchádzajúce cielené testy pre vedecký sken aj materiálovú obnovu všetkých piatich ruín prešli úspešne (checks 48408106283, 48408140285, 48408150634).
+- [ ] Kontroly renderer zmien a GitHub Pages pre commity f31e9d506fc0 a 520299219411 sú pri zápise ešte v poradí/rozbehnuté; nasadenie zatiaľ nepotvrdzovať.
+- [ ] Vizuál treba ešte overiť na reálnom tablete. Päť biómov ešte nie je dokončených: zostávajú bohatšie udalosti, animácie, zvukové vrstvy a ďalšie finálne vizuály.
+- [ ] Kontrola zdrojov projektu zatiaľ nenašla implementovaný audio systém ani zvukové súbory (iba jeden obrazový asset v public/assets/aistudio/). Zvuk preto zostáva otvorenou úlohou pred vydaním, nie hotovou funkciou.
+- Veľký test hry zostáva odložený do dokončenia všetkých piatich biómov.
+- Commity: f31e9d506fc090e05c040896babf307f366048e8 (značky podľa biómu a voľby), 5202992194112b5fa0ac3781adc257d5326743f1 (optimalizácia palety).
