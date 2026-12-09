@@ -288,6 +288,12 @@ function normalizeState(raw) {
       merged.furnaceSite.requiredCoal || 2
     );
   }
+  // Older saves did not persist campaign flags. A completed first order is
+  // the final objective of chapter one, so treat it as already rewarded.
+  if (!raw.campaign && merged.research.unlocked.basic_automation && Number(merged.orders?.completed) > 0) {
+    merged.campaign.chapterOneCompleted = true;
+    merged.campaign.chapterOneRewardClaimed = true;
+  }
   merged.player.carryMax = getExpectedCarryMax(merged);
 
   if (raw.player?.carryItem && raw.player?.carryCount > 0 && ITEMS[raw.player.carryItem]) {
@@ -424,6 +430,7 @@ function buildSavePayload(state) {
     launchPad: state.launchPad,
     placedBuildings: state.placedBuildings,
     orders: state.orders,
+    campaign: state.campaign,
     research: state.research
   };
 }
