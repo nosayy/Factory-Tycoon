@@ -342,3 +342,66 @@ test("all five biome terrain modifiers match their intended movement effects", (
   state.research.unlocked.thermal_suit = true;
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 0.9, "thermal suit removes heat penalty but not ash-storm traversal drag");
 });
+
+
+test("salvage expedition uses its own costs, rewards and rain risk", () => {
+  const state = createInitialState();
+  state.player.x = 13.5; state.player.y = 12.5;
+  state.launchPad.completed = true;
+  state.research.unlocked.thermal_suit = true;
+  state.research.archaeologyData = 2;
+  state.environment.weather = "rain";
+  state.hub.storage.fuel = 3;
+  state.hub.storage.wire_coil = 2;
+  const credits = state.credits;
+  assert.equal(startExpedition(state, "salvage"), true);
+  assert.equal(state.expeditionPad.mission.remaining, 90);
+  assert.equal(state.expeditionPad.mission.riskPenalty, 0.2);
+  assert.equal(state.hub.storage.fuel, 0);
+  assert.equal(advanceExpedition(state, 90), true);
+  assert.equal(claimExpeditionReward(state), true);
+  assert.equal(state.hub.storage.iron_plate, 4);
+  assert.equal(state.hub.storage.copper_ingot, 3);
+  assert.equal(state.credits, credits + 88);
+  assert.equal(state.expeditionPad.mission.lastMissionId, "salvage");
+});
+
+test("crystal survey requires its biome and grants archive data with storm-adjusted rewards", () => {
+  const state = createInitialState();
+  state.player.x = 13.5; state.player.y = 12.5;
+  state.launchPad.completed = true;
+  state.research.unlocked.thermal_suit = true;
+  state.research.archaeologyData = 2;
+  state.environment.weather = "storm";
+  state.hub.storage.fuel = 5;
+  state.hub.storage.wire_coil = 3;
+  assert.equal(startExpedition(state, "survey"), false);
+  assert.equal(state.hub.storage.fuel, 5);
+  const siliconZone = state.zones.find((zone) => zone.biome === "silicon_highlands");
+  assert.ok(siliconZone);
+  siliconZone.unlocked = true;
+  const credits = state.credits;
+  assert.equal(startExpedition(state, "survey"), true);
+  assert.equal(state.expeditionPad.mission.remaining, 160);
+  assert.equal(state.expeditionPad.mission.riskPenalty, 0.15);
+  assert.equal(advanceExpedition(state, 160), true);
+  assert.equal(claimExpeditionReward(state), true);
+  assert.equal(state.hub.storage.silicon_wafer, 2);
+  assert.equal(state.hub.storage.crystal_core, 1);
+  assert.equal(state.research.archaeologyData, 3);
+  assert.equal(state.credits, credits + 221);
+  assert.equal(state.expeditionPad.mission.lastMissionId, "survey");
+});
+
+test("unknown expedition contracts do not consume supplies", () => {
+  const state = createInitialState();
+  state.player.x = 13.5; state.player.y = 12.5;
+  state.launchPad.completed = true;
+  state.research.unlocked.thermal_suit = true;
+  state.research.archaeologyData = 2;
+  state.hub.storage.fuel = 10;
+  state.hub.storage.wire_coil = 10;
+  assert.equal(startExpedition(state, "unknown_contract"), false);
+  assert.equal(state.hub.storage.fuel, 10);
+  assert.equal(state.hub.storage.wire_coil, 10);
+});
