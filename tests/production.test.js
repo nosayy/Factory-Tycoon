@@ -671,7 +671,7 @@ test("repeatable trade orders pay the documented 20 percent premium", async () =
   const { ITEMS } = await import("../Data/items.js");
   const { ORDERS } = await import("../Data/orders.js");
 
-  assert.equal(ORDERS.length, 4);
+  assert.equal(ORDERS.length, 5);
   for (const order of ORDERS) {
     const marketValue = Object.entries(order.needs).reduce(
       (sum, [itemId, qty]) => sum + ITEMS[itemId].sellPrice * qty,
@@ -684,6 +684,7 @@ test("repeatable trade orders pay the documented 20 percent premium", async () =
     );
   }
   assert.equal(ORDERS[0].reward, 216);
+  assert.equal(ORDERS.find((order) => order.id === "composites").reward, 792);
 });
 
 test("launch phases only require materials whose raw deposits can be reached in time", async () => {
