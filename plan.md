@@ -80,7 +80,7 @@ Rozsah základnej verzie:
 **4. Dokončiť kampaňové finále**
 - [ ] Zabezpečiť, aby kapitoly 1–7 tvorili súvislý oblúk: oprava → automatizácia → expanzia → obchod → prieskum → energetická nezávislosť.
 - [ ] Finále s reaktorom musí byť jasným a uspokojivým vyvrcholením, nie iba ďalšou položkou v checklist-e.
-- [ ] Po dokončení planéty zobraziť zrozumiteľné uzavretie príbehu a jasný stav „hlavná misia dokončená“.
+- [x] Po dokončení planéty sa zobrazuje trvalý stav „AETHEL-4 — MISIA DOKONČENÁ“ a záverečné rádiové hlásenie; stav vychádza z uloženého `campaign.chapterSevenCompleted` v `getTutorialPrompt`. Zostáva subjektívne overiť, či finále pôsobí dostatočne uspokojivo pri skutočnom hraní.
 
 **5. UI a pohodlie**
 - [ ] Upraviť iba konkrétne problémy zistené pri hraní: dotykové ciele, čitateľnosť, správa receptov, zásoby HUB-u, orientácia a nápoveda.
