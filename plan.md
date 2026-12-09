@@ -828,16 +828,17 @@ Presnú štruktúru vždy over v aktuálnom repozitári; názvy a zodpovednosti 
 - [x] 100-sekundový test spätného tlaku: plný sklad blokuje tri položky na páse počas 1 000 simulačných tickov; po uvoľnení kapacity sa všetky tri doručia bez straty.
 - [x] 30-minútový soak reprezentatívnej vetvenej linky (vrták → splitter → dve pece → merger → lis → sklad) s opakovaným spätným tlakom a odberom hotových výrobkov; test sleduje skutočný počet vyťažených položiek a overuje úplnú bilanciu bez strát.
 - [x] 30-minútový súbežný soak dvoch nezávislých ťažobných liniek (vrták → pásy → samostatné sklady) s nezávislým spätným tlakom a odberom hotovej suroviny; každá linka má vlastnú bilanciu a test potvrdzuje, že sa nič nestráca ani neduplikuje.
-- [ ] Dlhodobý soak celej výrobnej siete s viacerými kompletnými výrobnými linkami (pec, splitter/merger, lis) bežiacimi súčasne a opakovaným blokovaním rôznych výstupov zostáva otvorený.
+- [ ] Dlhodobý soak celej výrobnej siete zostáva otvorený, ale nie je aktuálnou vývojovou prioritou. Vrátiť sa k nemu iba pri konkrétnej chybe alebo pred vydávacou stabilizáciou.
 - [~] **Co-op okrajové prípady:** automaticky overené odpojenie hosťa, prijatie náhradného spojenia hostom a obnovenie hostom autoritatívneho snapshotu (inventár hosťa, kapacita batohu, upgrady, rýchlosť, kredity a budovy). Zostávajú automatické opakovanie spojenia po výpadku siete, reconnect relay streamu, súbežné akcie a dlhšie relácie.
 - [ ] **Relay deployment:** pripraviť samostatné produkčné nasadenie Node relay servera.
-- [ ] **Audit objednávok, transferov a úvodu hry:** úplné scenáre vrátane save/load a chybových stavov.
-- [ ] **Audit ekonomiky a progresu:** ceny, náklady, odmeny, soft-lock a tempo kampane.
-- [ ] **Kapitola 1 end-to-end:** kompletný priechod od nového save po prvú automatizovanú továreň.
+- [ ] **Kapitola 1 – dokončenie obsahu:** dotiahnuť dátovo definované ciele, príbehové správy, odmeny a jasné uzavretie prvej kapitoly.
+- [ ] **Ekonomika a progres Kapitoly 1:** upraviť ceny/náklady a poradie odomykania tak, aby hráč neuviazol pri stavbe prvej linky.
+- [ ] **Základné scenáre objednávok a transferov:** opravovať len konkrétne chyby, ktoré bránia postupu v kampani.
 
 ## P2 – Stredná: kompletnosť obsahu a použiteľnosť
 
-- [ ] Detailne implementovať quest/progress systém a päť kapitol.
+- [~] Základ dátovo definovaných cieľov Kapitoly 1 je implementovaný v `Data/quests.js`; zostáva príbehový obsah, odmeny a dokončenie kapitoly.
+- [ ] Rozšíriť quest/progress systém na päť kapitol.
 - [ ] Rozšíriť mapu a dokončiť biómy.
 - [ ] Výskumný strom so šiestimi vetvami.
 - [ ] Kolonisti a rozvoj osady.
@@ -880,15 +881,14 @@ Toto je odporúčané poradie práce. AI má pokračovať od prvého nedokončen
 6. [x] Pridané regresné testy a opravená kontrola bilancie tak, aby započítavala aj položky v medzibufferoch a na pásoch.
 7. [x] Plán aktualizovaný; ďalšia práca pokračuje na súbežnom zaťažení viacerých nezávislých výrobných liniek.
 
-## Krok 3 – Dokončiť základné herné scenáre
-1. Transfery batoh/HUB/stroje/sklady.
-2. Objednávky od prijatia po odovzdanie.
-3. Úvodná hra „Ručná drina“ v singleplayeri a logické co-op scenáre.
-4. Save/load uprostred úlohy.
-5. Plné a prázdne buffery, plný batoh, nedostatok energie.
-6. Zabezpečiť, aby žiadny scenár nestrácal ani neduplikoval suroviny.
+## Krok 3 – Dokončiť hrateľnú Kapitolu 1 (hlavná priorita)
+1. Rozšíriť dátové ciele v `Data/quests.js` o príbehové správy a odmeny.
+2. Dokončiť slučku: oprava pece → ručná výroba → výskum → generátor/vrták/pás → pec/lis → prvá objednávka.
+3. Doplniť jasný míľnik dokončenia kapitoly a odomknutie ďalšieho príbehového kontaktu.
+4. Upraviť ekonomiku tak, aby bol celý postup dosiahnuteľný bez grindovania alebo soft-locku.
+5. Save/load zachová rozpracovaný cieľ kapitoly.
 
-## Krok 4 – Vytvoriť hrateľnú vertikálnu ukážku Kapitoly 1
+## Krok 4 – Rozšíriť obsah AETHEL-4
 Pred tvorbou všetkých piatich biómov dokončiť jednu kapitolu od začiatku do konca:
 - nový save,
 - úvodný príbeh a tutoriál,
@@ -919,7 +919,7 @@ Kapitola 1 je akceptačná vzorka kvality pre zvyšok hry.
 - počasie a špeciálne prostredia,
 - drony a vzdialená logistika.
 
-## Krok 7 – Dokončiť co-op a relay prevádzku
+## Krok 7 – Dokončiť co-op a relay prevádzku (po hlavnom obsahu)
 - [x] Host prijme náhradné P2P spojenie po odpojení hosťa a odošle nový autoritatívny snapshot; test obnovuje inventár, upgrady, budovy a ekonomický stav.
 - [ ] Automatické opakovanie spojenia klienta po sieťovom výpadku a reconnect relay streamu.
 - [ ] Súbežné akcie a dlhšie relácie.
@@ -1188,21 +1188,29 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 - CI run 48296268490: 61/61 herných testov, 2/2 relay testov, syntax check a statický build úspešné.
 - Tento test pokrýva obnovu po tom, ako klient znovu nadviaže spojenie; automatické opakovanie pripojenia po sieťovom výpadku a reconnect relay streamu ešte nie sú implementované/overené.
 
+## 22.20 Prvý dátovo definovaný postup Kapitoly 1
+- Pridaný nový súbor `Data/quests.js` s definíciou Kapitoly 1 a poradím cieľov.
+- Po odomknutí základnej automatizácie už HUD neukazuje iba všeobecné „rozširuj továreň“; vedie hráča po konkrétnych míľnikoch: generátor, vrták, pás, priemyselná pec, lis a prvá dokončená obchodná zákazka.
+- Ciele sa odvodzujú z reálneho stavu sveta a počítadla dokončených objednávok, takže sa obnovia aj po načítaní existujúcej uloženej pozície.
+- Ide o prvý krok k plnohodnotnému quest systému, nie o hotovú päťkapitolovú kampaň. Príbehové dialógy, odmeny, kapitola 2 a fyzické hranie ešte nie sú hotové.
+- Herné commity: `6381f46fae0814cec410fec92d9dab576a84bcdf` (napojenie cieľov na tutoriál) a `5fd0039a1633e9a0dac7965417239b9d97e2c726` (dáta cieľov).
+- Ďalší krok: doplniť príbehové správy/odmeny a dokončiť hrateľný oblúk Kapitoly 1.
+
 ---
 
 # 23. POSLEDNÁ ZNÁMA TECHNICKÁ BASELINE
 
 - Repo: `nosayy/Factory-Tycoon`
 - Vetva: `main`
-- Aktuálny HEAD: `581dbd98040785d122b189a1bd08a29f01719570`.
+- Pred poslednou zmenou plánu bol HEAD `5fd0039a1633e9a0dac7965417239b9d97e2c726`; po aktualizácii plánu sa SHA zmení a treba ho znovu overiť.
 - Najnovší úspešný CI run: [48296354621](https://github.com/nosayy/Factory-Tycoon/actions/runs/48296354621) – 61/61 herných testov, 2/2 relay testov, syntax check OK a statický build OK.
-- Posledný potvrdený Pages deploy: [48296063580](https://github.com/nosayy/Factory-Tycoon/actions/runs/48296063580) – success; Pages deploy pre aktuálny HEAD ešte prebieha.
+- GitHub Pages run [48296433399](https://github.com/nosayy/Factory-Tycoon/actions/runs/48296433399) – success pre commit `1aab3807287785b7e861bef5c2cdd867bba39a7e`.
 - Logistika: 30-minútový soak vetvenej linky vrták → splitter → dve pece → merger → lis → sklad s opakovaným spätným tlakom a presnou bilanciou vyťažených kusov; samostatný 30-minútový test dvoch nezávislých ťažobných/pásových liniek. Splitter a merger otestované vo všetkých štyroch orientáciách. Zostáva súbežný soak viacerých kompletných výrobných liniek.
 - Co-op: automatický regresný test overuje, že host prijme náhradné spojenie a odošle autoritatívny snapshot obnovujúci inventár, upgrady, budovy a ekonomický stav. Automatické opakovanie spojenia po výpadku siete zostáva otvorené.
 - Fyzický playtest: nevykonaný.
 - Co-op na dvoch fyzických zariadeniach: nevykonaný.
 - Relay produkčné nasadenie: otvorené.
-- AETHEL-4 finálny obsah a päť kapitol: návrh, nie dokončená implementácia.
+- Kapitola 1: základné dátovo definované ciele implementované; príbehové správy, odmeny a finálne uzavretie kapitoly zostávajú otvorené. Kapitoly 2–5 sú zatiaľ návrh.
 - Hra: nie je pripravená na vydanie.
 
 **Pred ďalšou prácou znovu over najnovší HEAD a CI.** Historické runy vyššie dokazujú iba stav v čase ich vykonania.
@@ -1214,13 +1222,15 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 Poradie rozhodovania:
 1. Ochrana uložených dát a bezpečnosť.
 2. Reprodukovateľné chyby a blokujúce chyby.
-3. Správnosť simulácie, výroby, logistiky a ekonomiky.
-4. Funkčný priechod existujúcim obsahom.
-5. Co-op stabilita a obnova spojenia.
-6. Hrateľný obsah a príbehový progres.
+3. Hrateľný obsah a príbehový progres AETHEL-4.
+4. Ekonomika a priechodnosť aktuálnej kapitoly.
+5. Správnosť jadra iba v rozsahu potrebnom pre aktuálny obsah.
+6. Co-op stabilita a obnova spojenia.
 7. Mobilná použiteľnosť a výkon.
 8. Grafika, animácie, zvuk a kozmetika.
 9. Nový obsah po vydaní.
+
+**Pravidlo proti nekonečnému testovaniu:** po úspešnom CI sa neplánujú ďalšie umelé soak/regresné testy bez konkrétneho dôvodu. Každá pracovná etapa má priniesť viditeľný herný obsah alebo funkciu; testovanie je podporná činnosť, nie cieľ vývoja.
 
 Ak sa nájde chyba, ktorá môže spôsobiť stratu dát alebo nekonzistentný stav sveta, prerušiť menej dôležitú prácu a riešiť ju ako P0.
 
