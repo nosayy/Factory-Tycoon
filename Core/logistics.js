@@ -183,17 +183,6 @@ export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
     return total < 12 && Boolean(REFINERY_RECIPES[itemId]);
   }
 
-  const refinery = state.placedBuildings.find((b) => b.type === "refinery" && b.x === tx && b.y === ty);
-  if (refinery && REFINERY_RECIPES[itemId]) {
-    refinery.inputs = refinery.inputs || {};
-    const total = Object.values(refinery.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
-    if (total < 12) {
-      refinery.inputs[itemId] = (refinery.inputs[itemId] || 0) + 1;
-      return true;
-    }
-    return false;
-  }
-
   const assembler = state.placedBuildings.find((b) => b.type === "assembler" && b.x === tx && b.y === ty);
   if (assembler) {
     const recipe = ASSEMBLER_RECIPES[assembler.recipeId || "wire_coil"];
@@ -278,6 +267,17 @@ export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
     const curIn = Object.values(smelter.inputs).reduce((a, b) => a + b, 0);
     if (curIn < 12) {
       smelter.inputs[itemId] = (smelter.inputs[itemId] || 0) + 1;
+      return true;
+    }
+    return false;
+  }
+
+  const refinery = state.placedBuildings.find((b) => b.type === "refinery" && b.x === tx && b.y === ty);
+  if (refinery && REFINERY_RECIPES[itemId]) {
+    refinery.inputs = refinery.inputs || {};
+    const total = Object.values(refinery.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
+    if (total < 12) {
+      refinery.inputs[itemId] = (refinery.inputs[itemId] || 0) + 1;
       return true;
     }
     return false;
