@@ -390,7 +390,7 @@ export function setupManagementUi(state) {
               <option value="">Bez prideleného stroja</option>
               ${machines.map(b => `<option value="${b.id}" ${drone.targetBuildingId === b.id && drone.mode !== "logistics" ? "selected" : ""}>${BUILDINGS[b.type]?.name || b.type} • (${b.x}, ${b.y}) • ${Math.round(b.durability || 100)} %</option>`).join("")}
             </select>
-            <select data-drone-storage="${drone.id}" ${client || drone.mode !== "logistics" ? "disabled" : ""} style="width:100%;padding:8px;margin-top:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
+            <select data-drone-storage="${drone.id}" ${client || !["logistics","supply"].includes(drone.mode) ? "disabled" : ""} style="width:100%;padding:8px;margin-top:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
               <option value="">Vyber sklad</option>
               ${storages.map(b => `<option value="${b.id}" ${drone.targetBuildingId === b.id && drone.mode === "logistics" ? "selected" : ""}>Sklad (${b.x}, ${b.y})</option>`).join("")}
             </select>
@@ -1007,8 +1007,15 @@ export function setupManagementUi(state) {
       }));
       scrollEl.querySelectorAll("[data-drone-storage]").forEach((select) => select.addEventListener("change", () => {
         const droneId = select.getAttribute("data-drone-storage");
-        const itemId = scrollEl.querySelector("[data-drone-item=\"" + droneId + "\"]")?.value;
-        if (itemId) assignLogisticsDrone(state, droneId, select.value, itemId); else renderDrawer();
+        const drone = state.drones?.units?.find(d => d.id === droneId);
+        if (drone?.mode === "logistics") {
+          const itemId = scrollEl.querySelector("[data-drone-item=\"" + droneId + "\"]")?.value;
+          if (itemId) assignLogisticsDrone(state, droneId, select.value, itemId); else renderDrawer();
+        } else if (drone?.mode === "supply") {
+          const itemId = scrollEl.querySelector("[data-drone-supply-item=\"" + droneId + "\"]")?.value;
+          const targetId = scrollEl.querySelector("[data-drone-supply-target=\"" + droneId + "\"]")?.value;
+          if (itemId && targetId) assignProductionDrone(state, droneId, select.value, targetId, itemId); else renderDrawer();
+        }
       }));
 
       scrollEl.querySelectorAll("[data-drone-supply-item]").forEach(select => select.addEventListener("change", () => {
