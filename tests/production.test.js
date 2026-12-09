@@ -511,6 +511,38 @@ test("processing recipes retain a controlled sale premium over raw inputs", asyn
   }
 });
 
+test("basic automation materials can be prepared before production machines are unlocked", async () => {
+  const { ITEMS, SMELTER_RECIPES, MANUAL_CRAFT_RECIPES } = await import("../Data/items.js");
+  const { RESEARCH_NODES } = await import("../Data/research.js");
+  const { canUnlockResearch, craftManualRecipe } = await import("../Core/simulation.js");
+  const state = createInitialState();
+
+  assert.equal(canUnlockResearch(state, "basic_automation"), true);
+  assert.deepEqual(RESEARCH_NODES.basic_automation.cost, {
+    iron_plate: 8,
+    wire_coil: 8,
+    coal: 4
+  });
+
+  for (const itemId of ["iron_plate", "wire_coil"]) {
+    const recipe = MANUAL_CRAFT_RECIPES[itemId];
+    assert.ok(recipe, itemId + " must have a manual recipe before automation is unlocked");
+    assert.equal(recipe.outputQty * 4, RESEARCH_NODES.basic_automation.cost[itemId]);
+    for (const inputId of Object.keys(recipe.inputs)) {
+      assert.ok(
+        Object.values(SMELTER_RECIPES).some((smelt) => smelt.output === inputId),
+        inputId + " must be obtainable from the repaired central furnace"
+      );
+    }
+  }
+  assert.equal(ITEMS.coal.category, "ore");
+
+  state.player.inventory.iron_ingot = 2;
+  assert.equal(craftManualRecipe(state, "iron_plate"), 2);
+  state.player.inventory.copper_ingot = 2;
+  assert.equal(craftManualRecipe(state, "wire_coil"), 2);
+});
+
 test("starter machine prices fit the early-game credit budget", async () => {
   const { STARTER_CONFIG } = await import("../Data/items.js");
   const { RESEARCH_NODES } = await import("../Data/research.js");
