@@ -1425,8 +1425,8 @@ export function getTutorialPrompt(state) {
       };
     }
     return {
-      step: `${phase.title.toUpperCase()} (${lp.phaseIndex + 1}/${LAUNCH_PHASES.length})`,
-      text: `${reqText} — Odomykaj zóny (Východná meď, Severný kremík, Juh) a stavaj linky.`
+      step: `${CHAPTER_TWO.title} • ${phase.title.toUpperCase()} (${lp.phaseIndex + 1}/${LAUNCH_PHASES.length})`,
+      text: `${CHAPTER_TWO.phaseBriefings[lp.phaseIndex] || ""} ${reqText} — Odomykaj zóny (Východná meď, Severný kremík, Juh) a stavaj linky.`
     };
   }
 
