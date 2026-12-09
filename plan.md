@@ -627,3 +627,15 @@ Základná hra je pripravená na vydanie, keď:
 - Prepojenie pohybu pásov commit: 910832ce69733082572b78b901e5ed856ce81846.
 - [ ] CI a Pages pre túto vrstvu a aktualizáciu plánu sa ešte vyhodnocujú.
 - [ ] Zvuky počasia, ambient a hudba zostávajú otvorené; veľký test celej hry až po dokončení všetkých piatich biómov.
+
+
+## 48. Planetárny cyklus dňa, noci a počasia
+- [x] Nový Core/environment.js spravuje herný čas a deterministickú sekvenciu počasia (jasno, vietor, dážď, búrka); cyklus sa počíta zo simulovaného času, nie zo systémových hodín.
+- [x] Denný cyklus trvá 240 herných sekúnd a plynulo mení intenzitu nočného prekrytia.
+- [x] Počasie má vlastné dĺžky fáz a prechádza opakovateľnou sekvenciou; stav sa ukladá v save a staršie pozície dostanú bezpečné predvolené hodnoty.
+- [x] Renderer pridáva lacné obrazovkové efekty noci, dažďa, búrky a vetra. Počet kvapiek/čiar je obmedzený podľa rozlíšenia, bez časticových objektov a bez samostatných časovačov.
+- [x] Pridal som krátke, tiché zvukové signály pri prechode do vetra, dažďa alebo búrky; prehrávajú sa iba pri zmene počasia a rešpektujú globálnu hlasitosť/mute.
+- [x] Cielené testy pokrývajú štart počasia, deterministický prechod, denný cyklus a neplatné časové kroky.
+- Commity: prostredie f46dc79e6043384ba749ec25fb3d2ba0d3431226, save 6bf1dd1a48a1134066c367acf1806aefe1003b5b, simulácia df7372e5765b691e245df32d99bb9d4a1e448d55, renderer 16984b8d8e8800c4c04355de480788bde128fb51, test 56c39328bca72a5872edcb68913f79cc819e92fa, počasie audio 8997f9a32e806c89644268015f26378188eb0dd6, prepojenie 1ee99726da3c1894ce9254fd73e506089d109b70.
+- [ ] CI a Pages pre túto vrstvu a plán sa vyhodnotia po poslednom commite.
+- [ ] Ide o prvú vrstvu atmosféry: samostatné biome-špecifické poveternostné správanie a plnohodnotný ambient/hudba zostávajú otvorené. Veľký test celej hry až po dokončení všetkých piatich biómov.
