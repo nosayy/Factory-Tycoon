@@ -29,7 +29,7 @@ Rozsah základnej verzie:
 - Energia, výkon strojov, opotrebovanie a opravy.
 - Základné a pokročilé suroviny vrátane paliva, polyméru, titánu, kryštálu a uránových článkov.
 - Obchodné zákazky, kredity, výskum a odomykanie sektorov.
-- Kampaňové kapitoly 1 a 3–7 vrátane kompozitnej zákazky, prieskumu štyroch vzácnych ložísk a finále s jadrovým reaktorom.
+- Kampaňové kapitoly 1–7 vrátane štartovacieho modulu, kompozitnej zákazky, prieskumu štyroch vzácnych ložísk, jednorazových odmien a finále s jadrovým reaktorom.
 - Hlavné menu, päť slotov uloženia, pokračovanie, sprievodca a manažment továrne.
 - Základná podpora telefónu, tabletu a desktopu; existuje co-op implementácia, ale nie je fyzicky overená na dvoch zariadeniach.
 
@@ -180,7 +180,7 @@ Základná hra je pripravená na vydanie, keď:
 
 ## 10. Posledný overený stav
 
-- Commit `0658a4af811f581465bf8f3c2a0a142df85fb1f9`: sektorové briefingy a plán; CI run `48369844989` a Pages run `48369844646` úspešne dokončili.
+- Commit `e386402afedcc32e0e5afdc0d98f67b52f02dc0e`: jednorazová odmena kapitoly 2 vo výške 200 CR; CI run `48373845314` a Pages run `48373844237` úspešne dokončili.
 - Predchádzajúca diagnostika logistiky: CI run `48369454995` a Pages run `48369454150` úspešne dokončili.
 - Sektorové briefingy majú cielený test, ktorý overuje vysvetlenie surovinovej úlohy všetkých piatich sektorov.
 - Fyzické hranie na telefóne/tablete a co-op na dvoch zariadeniach: nevykonané.
