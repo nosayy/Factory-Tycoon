@@ -99,6 +99,7 @@ export function setupTransferModal(state) {
 
     const p = state.player || {};
     const inv = p.inventory || {};
+    const store = state.hub?.storage || {};
     const carried = getTotalCarried(p);
     const carryMax = Number(p.carryMax) || STARTER_CONFIG.carryMax || 12;
     const freeBag = Math.max(0, carryMax - carried);
@@ -230,7 +231,7 @@ export function setupTransferModal(state) {
         </div>
       `;
     } else if (kind === "expedition") {
-      title = "EXPEDÍCIA — PREDAJ SUROVÍN";
+      title = "EXPEDIČNÉ CENTRUM";
       subtitle = `Batoh: ${carried}/${carryMax} • Kredity: ${state.credits} CR`;
       const sellRows = Object.entries(inv)
         .filter(([, q]) => (Number(q) || 0) > 0)
@@ -247,7 +248,7 @@ export function setupTransferModal(state) {
       const mission = state.expeditionPad?.mission || { status: "idle", remaining: 0, completedRuns: 0 };
       const canLaunch = state.launchPad?.completed && state.research?.unlocked?.thermal_suit && (Number(state.research?.archaeologyData) || 0) >= 2 && (Number(inv.fuel) || 0) + (Number(store.fuel) || 0) >= 4 && (Number(inv.wire_coil) || 0) + (Number(store.wire_coil) || 0) >= 4;
       const missionStatus = mission.status === "active" ? `Tím je v teréne. Zostáva približne ${Math.ceil(mission.remaining)} s herného času.` : mission.status === "ready" ? "Tím sa vrátil. Návratová zásielka čaká na prevzatie." : "Vyžaduje Štartovací modul, Termálnu ochranu, 2 archívne dáta, 4× Palivo a 4× Drôtovú cievku.";
-      const missionAction = mission.status === "ready" ? `<button type="button" data-claim-expedition ${isCoopClient ? "disabled" : ""} style="padding:8px 12px;border-radius:8px;border:1px solid #fbbf24;background:#92400e;color:#fff;font-weight:700;">PREVZIAŤ NÁVRATOVÚ ZÁSIELKU</button>` : mission.status === "active" ? `<span style="color:#fbbf24;font-weight:700;">EXPEDÍCIA PREBIEHA</span>` : `<button type="button" data-start-expedition ${canLaunch && !isCoopClient ? "" : "disabled"} style="padding:8px 12px;border-radius:8px;border:1px solid ${canLaunch && !isCoopClient ? "#38bdf8" : "#475569"};background:${canLaunch && !isCoopClient ? "#0369a1" : "#334155"};color:#fff;font-weight:700;">VYSL AŤ TÍM — 120 s</button>`;
+      const missionAction = mission.status === "ready" ? `<button type="button" data-claim-expedition ${isCoopClient ? "disabled" : ""} style="padding:8px 12px;border-radius:8px;border:1px solid #fbbf24;background:#92400e;color:#fff;font-weight:700;">PREVZIAŤ NÁVRATOVÚ ZÁSIELKU</button>` : mission.status === "active" ? `<span style="color:#fbbf24;font-weight:700;">EXPEDÍCIA PREBIEHA</span>` : `<button type="button" data-start-expedition ${canLaunch && !isCoopClient ? "" : "disabled"} style="padding:8px 12px;border-radius:8px;border:1px solid ${canLaunch && !isCoopClient ? "#38bdf8" : "#475569"};background:${canLaunch && !isCoopClient ? "#0369a1" : "#334155"};color:#fff;font-weight:700;">VYSLAŤ TÍM — 120 s</button>`;
       const missionCard = `
         <div style="background:#172554;border:1px solid #3b82f6;border-radius:10px;padding:10px;margin-bottom:10px;">
           <div style="color:#93c5fd;font-weight:700;margin-bottom:6px;">EXPEDÍCIA: STOPA STARÉHO SIGNÁLU</div>
