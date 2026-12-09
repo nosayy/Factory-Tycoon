@@ -134,7 +134,8 @@ Rozsah základnej verzie:
 - [x] Energetický audit pokročilej linky: štyri vzácne vrtáky (4 × 4 MW), tavná pec (8 MW), rafinéria (16 MW) a lis (12 MW) predstavujú spolu 52 MW pri súčasnej prevádzke. Jeden generátor po výskume Energetická optimalizácia dodáva 40 × 1,3 = 52 MW; ide teda o nulovú rezervu, nie o pohodlnú kapacitu na ďalšie aktívne stroje.
 - [x] Karta Energia v manažmente teraz pri presne nulovej rezerve zobrazuje stav „BEZ REZERVY“ a upozorňuje, že ďalší aktívny stroj môže spomaliť výrobu; pri preťažení používa výraznejšie varovanie.
 - [x] Výkon generátorov a reaktora v rozpiske aj pri jednotlivých zariadeniach zohľadňuje výskumový násobiteľ +30 %, stav opotrebovania a palivovú podmienku reaktora. Predtým rozpis ukazoval základných 40 MW generátora aj po výskumnom zvýšení, čo bolo v rozpore s celkovou výrobou siete.
-- [ ] Zatiaľ ide o zlepšenie diagnostiky UI, nie o zmenu výkonu alebo cien. Prakticky overiť pri súvislom hraní, či hráč rozumie tomu, ktoré stroje vytvárajú odber a kedy potrebuje ďalší generátor.
+- [x] Briefingy všetkých štyroch vzácnych stanovíšť v kapitole 6 teraz vysvetľujú, že po prvej vyťaženej jednotke môže hráč vrták vypnúť v karte Energia. Cieľ prieskumu ostáva splnený, pretože sa kontroluje historické `minedTotal`, nie aktuálny stav zapnutia; vypnutie jedného vrtáka uvoľní 4 MW.
+- [ ] Zatiaľ ide o zlepšenie diagnostiky a nápovedy, nie o zmenu výkonu alebo cien. Prakticky overiť pri súvislom hraní, či hráč rozumie tomu, ktoré stroje vytvárajú odber a kedy potrebuje ďalší generátor.
 
 ## 5. Rebalans — rozhodovacie pravidlá
 
