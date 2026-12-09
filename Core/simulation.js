@@ -1278,11 +1278,14 @@ export function claimExpeditionReward(state) {
   return true;
 }
 export function getPlayerTerrainSpeedMultiplier(state, x, y) {
-  const inVolcanicZone = (state?.zones || []).some((item) =>
-    item.unlocked && item.biome === "volcanic_rift" &&
-    x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
+  const zoneAt = (state?.zones || []).find((item) =>
+    item.unlocked && x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
   );
-  if (inVolcanicZone && !state?.research?.unlocked?.thermal_suit) return 0.72;
+  if (zoneAt?.biome === "volcanic_rift" && !state?.research?.unlocked?.thermal_suit) return 0.72;
+  // Uhoľná panva má roztrúsené mäkké rašeliniská; iba označené dlaždice spomaľujú pohyb.
+  const tileX = Math.floor(x);
+  const tileY = Math.floor(y);
+  if (zoneAt?.biome === "carbon_basin" && ((tileX * 7 + tileY * 11) % 9 === 0)) return 0.82;
   return 1;
 }
 export function isPlayerPositionBlocked(state, x, y) {
