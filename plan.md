@@ -1796,7 +1796,7 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 
 ## 22.55 Pomalší a dôkladnejší úvod pred základnou automatizáciou — 9. 12. 2026
 
-**Stav: implementované; CI a Pages kontrola čakajú.**
+**Stav: implementované; CI a Pages úspešné.**
 
 - Základná automatizácia už nevyžaduje iba 4 pláty, 4 drôty a 2 uhlia.
 - Nová požiadavka je 8 konštrukčných plátov, 8 medených drôtov a 4 uhlia.
@@ -1811,7 +1811,7 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 
 ## 22.56 Výskumná progresia zosúladená s kapitolami — 9. 12. 2026
 
-**Stav: implementované; CI a Pages kontrola čakajú.**
+**Stav: implementované; CI a Pages úspešné.**
 
 - Pokročilý výskum je uzamknutý až do dokončenia Štartovacieho modulu.
 - Technológie majú nadväzujúce požiadavky podľa príbehových kapitol: Pokročilá ťažba → Zliatinové tavenie → Expresné pásy → Energetická optimalizácia → Údržba → Prieskumný radar.
@@ -1825,7 +1825,7 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 
 ## 22.57 Ekonomický rebalans – predajné hodnoty a zákazky — 9. 12. 2026
 
-**Stav: implementované; CI a Pages kontrola čakajú.**
+**Stav: implementované; CI a Pages úspešné.**
 
 - Znížené predajné hodnoty viacerých spracovaných komponentov, pri ktorých bol výnos z predaja neprimerane vyšší než súčet vstupných materiálov.
 - Výstupné ceny receptúr Lisu sú teraz približne o 18–25 % vyššie než hodnota vstupov; odmena tak stále oceňuje spracovanie, ale obmedzuje jednoduché ekonomické zneužitie.
