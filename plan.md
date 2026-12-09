@@ -616,3 +616,14 @@ Základná hra je pripravená na vydanie, keď:
 - Prepojenie výrobných udalostí commit: 152cae2326c6b33aefc630e1f53220878e0a4ecc.
 - [ ] CI a GitHub Pages pre túto implementáciu sú rozbehnuté; úspešné nasadenie zatiaľ nepotvrdzovať.
 - [ ] Zvukové vrstvy pásov, počasia, ambient a hudba zostávajú otvorené. Veľký test hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+
+## 47. Jemná zvuková odozva dopravníkov
+- [x] Dopravníky dostali samostatný veľmi tichý dvojtónový mechanický signál.
+- [x] Pohyb sa vyhodnocuje z postupu prvého predmetu alebo nárastu počtu predmetov na páse v existujúcom 0,5-sekundovom synchronizačnom intervale.
+- [x] Globálny odstup 1,8 s medzi zvukmi pásov zabraňuje zahlteniu pri dlhých výrobných linkách; v jednom kontrolnom intervale má zvuk stroja prednosť pred zvukom pásu.
+- [x] Sledovanie používa mapu podľa ID pásu a odstraňuje z nej zrušené dopravníky.
+- Audio commit: 6180849659b3002c4e1f1757c5ac50926e48646e.
+- Prepojenie pohybu pásov commit: 910832ce69733082572b78b901e5ed856ce81846.
+- [ ] CI a Pages pre túto vrstvu a aktualizáciu plánu sa ešte vyhodnocujú.
+- [ ] Zvuky počasia, ambient a hudba zostávajú otvorené; veľký test celej hry až po dokončení všetkých piatich biómov.
