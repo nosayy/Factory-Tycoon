@@ -386,9 +386,9 @@ export function setupManagementUi(state) {
               <option value="logistics" ${drone.mode === "logistics" ? "selected" : ""}>Preprava do HUB-u</option>
               <option value="supply" ${drone.mode === "supply" ? "selected" : ""}>Zásobovanie výroby</option>
             </select>
-            <select data-drone-target="${drone.id}" ${client || drone.mode === "logistics" ? "disabled" : ""} style="width:100%;padding:8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
+            <select data-drone-target="${drone.id}" ${client || drone.mode !== "repair" ? "disabled" : ""} style="width:100%;padding:8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
               <option value="">Bez prideleného stroja</option>
-              ${machines.map(b => `<option value="${b.id}" ${drone.targetBuildingId === b.id && drone.mode !== "logistics" ? "selected" : ""}>${BUILDINGS[b.type]?.name || b.type} • (${b.x}, ${b.y}) • ${Math.round(b.durability || 100)} %</option>`).join("")}
+              ${machines.map(b => `<option value="${b.id}" ${drone.targetBuildingId === b.id && drone.mode === "repair" ? "selected" : ""}>${BUILDINGS[b.type]?.name || b.type} • (${b.x}, ${b.y}) • ${Math.round(b.durability || 100)} %</option>`).join("")}
             </select>
             <select data-drone-storage="${drone.id}" ${client || !["logistics","supply"].includes(drone.mode) ? "disabled" : ""} style="width:100%;padding:8px;margin-top:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
               <option value="">Vyber sklad</option>
