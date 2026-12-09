@@ -20,7 +20,7 @@ import {
   getResearchMultiplier
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
-import { ORDERS } from "../Data/orders.js";
+import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, getChapterOneObjective, getChapterThreeObjective, getChapterFourObjective, getChapterFiveObjective, getChapterSixObjective, getChapterSevenObjective } from "../Data/quests.js";
 
 export { getResearchMultiplier };
@@ -2039,8 +2039,7 @@ export function applyHostCoopAction(state, payload) {
     state.credits += o.reward;
     state.orders.activeId = null;
     state.orders.completed += 1;
-    state.orders.completedIds = Array.isArray(state.orders.completedIds) ? state.orders.completedIds : [];
-    if (!state.orders.completedIds.includes(o.id)) state.orders.completedIds.push(o.id);
+    markOrderCompleted(state, o.id);
     return { ok: true, message: `Zákazka splnená: +${o.reward} CR` };
   }
 
