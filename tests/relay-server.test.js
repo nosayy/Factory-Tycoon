@@ -108,3 +108,22 @@ test("relay sessions authenticate host and client identities", async () => {
   assert.equal(thirdClient.event, "relay_error");
   assert.equal(thirdClient.data.error, "room_full");
 });
+
+
+test("relay limits message bursts per authenticated client", async () => {
+  const room = "AE4-RATE1";
+  await openStream(`room=${room}&role=host&peerId=host_rate`);
+  const client = await openStream(`room=${room}&role=client&peerId=client_rate`);
+
+  const requests = Array.from({ length: 31 }, (_, index) => postMessage({
+    room,
+    fromRole: "client",
+    peerId: "client_rate",
+    token: client.data.token,
+    payload: { type: "player_move", x: 10 + index / 100, y: 10 }
+  }));
+  const responses = await Promise.all(requests);
+  const statuses = responses.map((response) => response.status);
+  assert.equal(statuses.filter((status) => status === 200).length, 30);
+  assert.equal(statuses.filter((status) => status === 429).length, 1);
+});
