@@ -4,8 +4,13 @@ import { RESEARCH_NODES } from "../Data/research.js";
 
 export const MAP_SIZE = 34;
 export const BASE_TILE = 44;
+export const SAVE_SLOT_COUNT = 5;
 export const SAVE_KEY_A = "factory_tycoon_save_slotA_v3";
 export const SAVE_KEY_B = "factory_tycoon_save_slotB_v3";
+const getSlotKeys = (slot) => {
+  const index = Math.max(1, Math.min(SAVE_SLOT_COUNT, Number(slot) || 1));
+  return [`factory_tycoon_slot_${index}_a_v1`, `factory_tycoon_slot_${index}_b_v1`];
+};
 
 export function getExpectedCarryMax(state) {
   let cap = STARTER_CONFIG.carryMax || 12;
@@ -368,10 +373,27 @@ function readSaveSlot(key) {
   }
 }
 
-function getSaveSlots() {
-  return [readSaveSlot(SAVE_KEY_A), readSaveSlot(SAVE_KEY_B)]
-    .filter(Boolean)
-    .sort((a, b) => b.sequence - a.sequence);
+function getSaveSlots(slot = 1) {
+  const keys = getSlotKeys(slot);
+  const candidates = keys.map(readSaveSlot);
+  // Preserve saves created before the five-slot menu existed.
+  if (Number(slot) === 1) candidates.push(readSaveSlot(SAVE_KEY_A), readSaveSlot(SAVE_KEY_B));
+  return candidates.filter(Boolean).sort((a, b) => b.sequence - a.sequence);
+}
+
+export function getSaveSlotInfo(slot = 1) {
+  const saved = getSaveSlots(slot)[0] || null;
+  if (!saved) return { slot: Number(slot), occupied: false, credits: 0, buildings: 0 };
+  const payload = saved.payload || {};
+  return {
+    slot: Number(slot),
+    occupied: true,
+    credits: Number(payload.credits) || 0,
+    buildings: Array.isArray(payload.placedBuildings) ? payload.placedBuildings.length : 0,
+    planetName: payload.planetName || "AETHEL-4",
+    chapter: Number(payload.campaign?.chapter) || (payload.campaign?.chapterOneCompleted ? 1 : 0),
+    sequence: saved.sequence || 0
+  };
 }
 
 function buildSavePayload(state) {
@@ -408,7 +430,7 @@ function buildSavePayload(state) {
   };
 }
 
-export function saveGame(state) {
+export function saveGame(state, slot = 1) {
   try {
     if (!state?.player || !state.player.inventory) return false;
 
@@ -416,19 +438,18 @@ export function saveGame(state) {
     if (!validateSavePayload(payload)) return false;
 
     const payloadJson = JSON.stringify(payload);
-    const slots = getSaveSlots();
+    const keys = getSlotKeys(slot);
+    const slots = getSaveSlots(slot);
     const newest = slots[0] || null;
     const sequence = (newest?.sequence || 0) + 1;
 
     // Always write to the other slot, preserving the newest valid save.
-    let targetKey = SAVE_KEY_A;
-    if (newest?.key === SAVE_KEY_A) targetKey = SAVE_KEY_B;
-    else if (newest?.key === SAVE_KEY_B) targetKey = SAVE_KEY_A;
+    let targetKey = keys[0];
+    if (newest?.key === keys[0]) targetKey = keys[1];
+    else if (newest?.key === keys[1]) targetKey = keys[0];
     else {
       try {
-        const rawA = localStorage.getItem(SAVE_KEY_A);
-        const rawB = localStorage.getItem(SAVE_KEY_B);
-        targetKey = rawA && !rawB ? SAVE_KEY_B : SAVE_KEY_A;
+        targetKey = localStorage.getItem(keys[0]) && !localStorage.getItem(keys[1]) ? keys[1] : keys[0];
       } catch (_) {
         return false;
       }
@@ -454,9 +475,10 @@ export function saveGame(state) {
   }
 }
 
-export function loadGame() {
-  const keys = [SAVE_KEY_A, SAVE_KEY_B];
-  const slots = getSaveSlots();
+export function loadGame(slot = 1) {
+  const keys = getSlotKeys(slot);
+  if (Number(slot) === 1) keys.push(SAVE_KEY_A, SAVE_KEY_B);
+  const slots = getSaveSlots(slot);
   let invalidSlotFound = false;
 
   try {
@@ -484,10 +506,13 @@ export function loadGame() {
   return null;
 }
 
-export function clearSave() {
+export function clearSave(slot = 1) {
   try {
-    localStorage.removeItem(SAVE_KEY_A);
-    localStorage.removeItem(SAVE_KEY_B);
-    localStorage.removeItem("factory_tycoon_aethel4_v3"); // legacy key cleanup
+    for (const key of getSlotKeys(slot)) localStorage.removeItem(key);
+    if (Number(slot) === 1) {
+      localStorage.removeItem(SAVE_KEY_A);
+      localStorage.removeItem(SAVE_KEY_B);
+      localStorage.removeItem("factory_tycoon_aethel4_v3");
+    }
   } catch (_) {}
 }
