@@ -1,0 +1,90 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+globalThis.window = globalThis.window || {};
+const { createInitialState } = await import("../Core/state.js");
+const { updateSimulation, getTutorialPrompt } = await import("../Core/simulation.js");
+const { getChapterSevenObjective } = await import("../Data/quests.js");
+
+function createLateCampaignState() {
+  const state = createInitialState();
+  state.launchPad.completed = true;
+  state.research.unlocked = {
+    advanced_mining: true,
+    alloy_smelting: true,
+    express_belts: true,
+    grid_optimization: true,
+    maintenance_tech: true,
+    exploration_radar: true
+  };
+  state.orders.completed = 4;
+  state.zones.forEach((zone) => { zone.unlocked = true; });
+  state.placedBuildings = [
+    { id: "splitter", type: "splitter", x: 2, y: 2 },
+    { id: "storage", type: "storage", x: 3, y: 2 },
+    { id: "merger", type: "merger", x: 4, y: 2 },
+    ...["dep_oil_1", "dep_ti_1", "dep_cr_1", "dep_ur_1"].map((id, i) => {
+      const deposit = state.deposits.find((item) => item.id === id);
+      return { id: "outpost-" + i, type: "miner", x: deposit.x, y: deposit.y };
+    })
+  ];
+  return state;
+}
+
+test("final chapter stays locked until every exploration outpost is built", () => {
+  const state = createLateCampaignState();
+  state.placedBuildings = state.placedBuildings.filter((b) => b.id !== "outpost-3");
+  assert.equal(getChapterSevenObjective(state), null);
+
+  const uranium = state.deposits.find((item) => item.id === "dep_ur_1");
+  state.placedBuildings.push({
+    id: "uranium-outpost", type: "miner", x: uranium.x, y: uranium.y
+  });
+  assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
+});
+
+test("reactor activation completes AETHEL-4 once and grants the finale reward", () => {
+  const state = createLateCampaignState();
+  state.placedBuildings.push({
+    id: "final-reactor",
+    type: "nuclear_reactor",
+    x: 5,
+    y: 5,
+    enabled: true,
+    inputs: { crystal_capacitor: 1, uranium_cell: 1 },
+    outputs: {}
+  });
+  const startingCredits = state.credits;
+
+  updateSimulation(state, 0);
+
+  assert.equal(state.planetCompleted, true);
+  assert.equal(state.campaign.chapterSevenCompleted, true);
+  assert.equal(state.campaign.chapterSevenRewardClaimed, true);
+  assert.equal(state.credits, startingCredits + 3000);
+  assert.match(getTutorialPrompt(state).step, /MISIA DOKONČENÁ/);
+  assert.match(getTutorialPrompt(state).text, /energetickú nezávislosť/);
+
+  updateSimulation(state, 0);
+  assert.equal(state.credits, startingCredits + 3000);
+});
+
+test("finale cannot be claimed before chapters three through six are complete", () => {
+  const state = createInitialState();
+  state.launchPad.completed = true;
+  state.placedBuildings.push({
+    id: "premature-reactor",
+    type: "nuclear_reactor",
+    x: 5,
+    y: 5,
+    enabled: true,
+    inputs: { crystal_capacitor: 1, uranium_cell: 1 },
+    outputs: {}
+  });
+
+  updateSimulation(state, 0);
+
+  assert.equal(state.planetCompleted, false);
+  assert.equal(state.campaign.chapterSevenCompleted, false);
+  assert.equal(state.campaign.chapterSevenRewardClaimed, false);
+});
