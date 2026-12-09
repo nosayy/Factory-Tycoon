@@ -1219,7 +1219,7 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 - Repo: `nosayy/Factory-Tycoon`
 - Vetva: `main`
 - Aktuálny herný HEAD pred touto dokumentačnou úpravou: `5f8c677fd0f339af947f2e928f64345a90ddab3f`.
-- Posledný potvrdený úspešný CI pre príbehové ciele Kapitoly 1: [48297923083](https://github.com/nosayy/Factory-Tycoon/actions/runs/48297923083) – success. Zmeny Kapitoly 2 z commitov `7bf136d`, `958e840` a `5f8c677` ešte čakajú na CI.
+- Posledný potvrdený úspešný CI pre Kapitolu 2: [48298109790](https://github.com/nosayy/Factory-Tycoon/actions/runs/48298109790) – všetky kroky success (testy, relay, syntax aj statický build). Dokumentačný commit tohto plánu má samostatný CI run [48298146039](https://github.com/nosayy/Factory-Tycoon/actions/runs/48298146039), ktorý sa ešte dokončuje.
 - GitHub Pages run [48296433399](https://github.com/nosayy/Factory-Tycoon/actions/runs/48296433399) – success pre commit `1aab3807287785b7e861bef5c2cdd867bba39a7e`.
 - Logistika: 30-minútový soak vetvenej linky vrták → splitter → dve pece → merger → lis → sklad s opakovaným spätným tlakom a presnou bilanciou vyťažených kusov; samostatný 30-minútový test dvoch nezávislých ťažobných/pásových liniek. Splitter a merger otestované vo všetkých štyroch orientáciách. Zostáva súbežný soak viacerých kompletných výrobných liniek.
 - Co-op: automatický regresný test overuje, že host prijme náhradné spojenie a odošle autoritatívny snapshot obnovujúci inventár, upgrady, budovy a ekonomický stav. Automatické opakovanie spojenia po výpadku siete zostáva otvorené.
