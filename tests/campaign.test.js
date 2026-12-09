@@ -86,23 +86,27 @@ function createLateCampaignState() {
 
 test("trade chapter requires the advanced composite-panel contract", () => {
   const state = createLateCampaignState();
+  state.orders.completed = 4;
+  state.orders.completedIds = ["iron_start"];
+  assert.equal(getChapterFiveObjective(state)?.id, "trade_network");
+
   state.orders.completedIds = ["iron_start", "wires", "plates"];
-  assert.equal(getChapterFiveObjective(state)?.id, "composite_contract");
+  assert.equal(getChapterFiveObjective(state)?.id, "trade_network");
 
   state.orders.completedIds.push("composites");
   assert.equal(getChapterFiveObjective(state), null);
 });
 
-test("trade campaign objective displays live completed-order progress", () => {
+test("trade campaign objective displays progress for distinct completed order types", () => {
   const state = createLateCampaignState();
-  state.orders.completed = 2;
+  state.orders.completed = 9;
   state.orders.completedIds = ["iron_start", "wires"];
-  assert.match(getTutorialPrompt(state).text, /Dokončené zákazky: 2\/4/);
+  assert.match(getTutorialPrompt(state).text, /Rôzne dokončené zákazky: 2\/4/);
 
-  state.orders.completed = 3;
-  assert.match(getTutorialPrompt(state).text, /Dokončené zákazky: 3\/4/);
+  state.orders.completedIds = ["iron_start", "wires", "plates"];
+  assert.match(getTutorialPrompt(state).text, /Rôzne dokončené zákazky: 3\/4/);
 
-  state.orders.completed = 4;
+  state.orders.completedIds.push("composites");
   assert.match(getTutorialPrompt(state).text, /kompozitné panely/i);
 });
 
