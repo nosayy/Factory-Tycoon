@@ -1,7 +1,7 @@
 import { MAP_SIZE, getTileSize } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
-import { isTileUnlocked, getBuildingAt, canPlaceBuilding } from "../Core/simulation.js";
+import { isTileUnlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
 import { PLANETS } from "../Data/planets.js";
 
@@ -310,6 +310,21 @@ export function renderGame(ctx, state, vw, vh) {
     const cx = (dep.x + 0.5) * tile;
     const cy = (dep.y + 0.5) * tile;
     const r = tile * (dep.richness === 2 ? 0.34 : 0.28);
+    const biomeMiningBonus = getBiomeMiningMultiplier(state, dep);
+    if (biomeMiningBonus > 1 && inUnlockedZone) {
+      const zone = (state.zones || []).find((item) =>
+        item.unlocked && dep.x >= item.x1 && dep.x <= item.x2 &&
+        dep.y >= item.y1 && dep.y <= item.y2
+      );
+      ctx.save();
+      ctx.strokeStyle = zone?.biome === "carbon_basin" ? "#a3e6b5" : "#fb8b62";
+      ctx.globalAlpha = 0.9;
+      ctx.lineWidth = Math.max(1.5, tile * 0.045);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (radarDetected && !inUnlockedZone) {
       ctx.save();
