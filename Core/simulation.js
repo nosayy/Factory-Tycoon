@@ -1113,6 +1113,19 @@ export function isPlayerPositionBlocked(state, x, y) {
   return false;
 }
 
+export function isPlayerPathAllowed(state, fromX, fromY, toX, toY) {
+  const distance = Math.hypot(toX - fromX, toY - fromY);
+  const steps = Math.max(1, Math.ceil(distance / 0.1));
+  for (let step = 1; step <= steps; step++) {
+    const t = step / steps;
+    const x = fromX + (toX - fromX) * t;
+    const y = fromY + (toY - fromY) * t;
+    if (!isTileUnlocked(state, Math.floor(x), Math.floor(y)) ||
+        isPlayerPositionBlocked(state, x, y)) return false;
+  }
+  return true;
+}
+
 export function updateSimulation(state, dt) {
   const p = state.player;
   if (!state.input.keys || typeof state.input.keys.has !== "function") {
@@ -1141,16 +1154,10 @@ export function updateSimulation(state, dt) {
   const mapSize = state?.mapSize || MAP_SIZE;
   const nextX = Math.max(1, Math.min(mapSize - 1, p.x + mx * p.speed * dt));
   const nextY = Math.max(1, Math.min(mapSize - 1, p.y + my * p.speed * dt));
-  if (
-    isTileUnlocked(state, Math.floor(nextX), Math.floor(p.y)) &&
-    !isPlayerPositionBlocked(state, nextX, p.y)
-  ) {
+  if (isPlayerPathAllowed(state, p.x, p.y, nextX, p.y)) {
     p.x = nextX;
   }
-  if (
-    isTileUnlocked(state, Math.floor(p.x), Math.floor(nextY)) &&
-    !isPlayerPositionBlocked(state, p.x, nextY)
-  ) {
+  if (isPlayerPathAllowed(state, p.x, p.y, p.x, nextY)) {
     p.y = nextY;
   }
 
