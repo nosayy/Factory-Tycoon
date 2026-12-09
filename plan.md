@@ -274,6 +274,15 @@ Súbory: `Core/simulation.js`, `tests/building-recovery.test.js`.
 
 Súbory: `Core/logistics.js`, `tests/logistics.test.js`, `.github/workflows/ci.yml`.
 
+### 🟠 Deviata oprava – priechodnosť zmiešaných rúd v peci (implementované, CI úspešné)
+
+- [x] **Výber rudy:** pec vyberá iba vstupnú rudu, ktorej zodpovedajúci výstupný buffer ešte nie je plný. Plný buffer železných ingotov preto nezastaví spracovanie medi alebo kremíka.
+- [x] **Smerovanie výstupu:** miner, pec a lis odovzdávajú predmety pásom s informáciou o zdrojovej pozícii; pás tak vie overiť vstupnú stranu aj pri výstupe stroja.
+- [x] **Regresné testy:** plný výstup železa a dostupná meď; odmietnutie výstupu pece do pásu s nesprávnou vstupnou stranou.
+- [x] **Overenie CI:** testy simulácie/logistiky, relay testy a syntax check úspešné. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48286122353).
+
+Súbory: `Core/simulation.js`, `tests/production.test.js`, `.github/workflows/ci.yml`.
+
 ### 🟠 Funkčné chyby a nesúlad mechaník
 
 - [x] **Logistika – smer prijímania pásov:** `Core/logistics.js / acceptsBeltInput(), deliverItemToTarget(), acceptsItemAtTile()`. Pri automatickom presune pás odovzdá predmet iba pásu, ktorého vstupná strana susedí so zdrojom a zodpovedá jeho smeru. Neplatný vstup predmet nezmaže ani nepresunie.
@@ -297,7 +306,7 @@ Súbory: `Core/logistics.js`, `tests/logistics.test.js`, `.github/workflows/ci.y
 
 - [ ] Singleplayer: nová hra → ručná ťažba → oprava pece → ručná výroba → výskum → prvý generátor/vrták/pás → všetky 4 fázy modulu.
 - [ ] Ukladanie: uložiť, načítať, poškodiť primárny slot, obnoviť záložný slot, otestovať plné úložisko a staršiu verziu uloženia.
-- [ ] Logistika: rovné pásy, zákruty, opačné smery, plný výstup, splitter, merger, sklad a zmiešané rudy v peci.
+- [ ] Logistika: rovné pásy, zákruty, opačné smery, plný výstup, splitter, merger a sklad (zostáva širšie integračné testovanie). [x] Zmiešané rudy v peci: plný výstup jedného kovu už neblokuje spracovanie inej rudy, ak má jej výstup miesto.
 - [ ] Transfer: prázdny/plný batoh, prázdny/plný sklad, každá surovina, rýchle opakované kliknutia a zmena receptu.
 - [ ] Co-op P2P aj relay: host/klient, všetky akcie, súčasné akcie oboch hráčov, odpojenie, obnovenie spojenia, neplatná pozícia a prekročené množstvo.
 - [ ] Zariadenia: Android telefón, tablet na výšku aj šírku, desktop; dotyk, klávesnica, zoom, bezpečné okraje a návrat z pozadia.
