@@ -1255,9 +1255,12 @@ export function updateSimulation(state, dt) {
         b.timer = 0;
       }
 
-      const outKey = Object.keys(b.outputs || {}).find((k) => (b.outputs[k] || 0) > 0);
-      if (outKey && deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
-        b.outputs[outKey] -= 1;
+      for (const outKey of Object.keys(b.outputs || {})) {
+        if ((b.outputs[outKey] || 0) > 0 &&
+            deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
+          b.outputs[outKey] -= 1;
+          break;
+        }
       }
     }
 
@@ -1284,9 +1287,12 @@ export function updateSimulation(state, dt) {
         }
 
         // Najprv odíde aj výstup zo starého receptu.
-        const outKey = Object.keys(b.outputs).find((k) => b.outputs[k] > 0);
-        if (outKey && deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy)) {
-          b.outputs[outKey] -= 1;
+        for (const outKey of Object.keys(b.outputs)) {
+          if ((b.outputs[outKey] || 0) > 0 &&
+              deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
+            b.outputs[outKey] -= 1;
+            break;
+          }
         }
       }
     }
