@@ -692,3 +692,17 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy pokrývajú výťažnosť v daždi, vetre a búrke, ako aj pohyb v daždi na Planine železnej hrdze a počas búrky na Kremíkových výšinách.
 - Zmeny: `Core/simulation.js` pohyb commit `4e4f2f15577cf508eb87e2bb347c26977e967fd6`; pohybové testy commit `a3a939ec7b1d22a0caec75a4d7e2418afba8f3ce`; produktivita commit `a64871d2b28876462f9f1b4cc02cceefc4f1c0fd`; testy produktivity commit `cdf7a6667b1bd7ef5a83e3d5d47d39f5995dd827`.
 - Tento blok dopĺňa hernú vrstvu počasia naprieč všetkými piatimi biómami. Neznamená ešte úplné dokončenie biómov: stále zostáva obsah, vizuály, prieskum, prepojenie s kampaňou a finálne vyváženie.
+
+
+## 54. Expedície sa menia na výber kontraktov s rizikom počasia
+
+- Jediná opakovateľná výprava bola rozšírená na tri samostatné kontrakty s vlastnými nákladmi, časom, odmenami a podmienkami:
+  - **Stopa starého signálu:** 4× palivo + 4× drôtová cievka, 120 s; odmena 4× kremíková doštička, 1× kryštálové jadro, 2× titánový ingot a 180 CR.
+  - **Zber opusteného skladu:** 3× palivo + 2× drôtová cievka, 90 s; odmena 6× konštrukčný plát, 4× medený ingot a 110 CR.
+  - **Vedecký prieskum kryštálov:** 5× palivo + 3× drôtová cievka, 160 s; vyžaduje odomknuté Kremíkové výšiny; odmena 3× kremíková doštička, 2× kryštálové jadro, 260 CR a 1 archívny dátový záznam.
+- Riziko sa vyhodnotí pri vyslaní podľa aktuálneho počasia. Dážď/búrka môžu znížiť výťažok zberu skladu o 20 %, búrka môže znížiť výťažok signálovej výpravy o 25 % a vedeckého prieskumu o 15 %. Riziko aj počasie odchodu sa ukladajú do save stavu, takže reload nezmení výsledok výpravy.
+- Výsledok sa vyhodnocuje deterministicky pri prevzatí; každá misia môže byť v jednom čase len jedna. Neznámy kontrakt ani nedostatok zásob nespotrebujú materiál.
+- Expedičné centrum teraz zobrazuje tri kontrakty, náklady, odmeny, trvanie a rizikové počasie. Tlačidlá vyslania sú blokované pri nesplnených predpokladoch, nedostatku zásob, aktívnej výprave alebo na co-op klientovi (hostiteľská autorita ostáva zachovaná).
+- Save normalizácia má explicitné predvolené polia pre ID kontraktu, počasie odchodu, riziko a posledný výsledok; staršie uložené pozície sa bezpečne migrujú.
+- Zmeny: `Core/simulation.js` kontrakty commit `4fe50a9d4f0d9231c7f0efded7b4a30aac78ee5c`; časový krok commit `601b618746d6962091aeb4e5238e9684aef83d1c`; UI commit `505dd85fb81f85d25fb8663666cf74e4ffbf360d`; počiatočný save model commit `e62fcc81057eba2a708f0ba513eb67da6fce1434`; kontraktové testy commit `4fecc80d2bf5335232600ebbb673fce0ffd152b9`; save/load test commit `d5ecab1955666fb0925e4011d0b8a0e386abc41d`.
+- Cielené testy pokrývajú rozdielne náklady a odmeny, požiadavku na bióm, počasie/riziko, neznámy kontrakt a zachovanie aktívnej misie po save/load. Veľký test hry zostáva odložený do dokončenia všetkých piatich biómov.
