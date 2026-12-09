@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState } from "../Core/state.js";
-import { discoverRuin } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -58,4 +58,25 @@ test("ruin discovery rejects unsupported choice values without consuming the sit
   state.player.y = ruin.y + 0.5;
   assert.equal(discoverRuin(state, ruin.id, "destroy"), false);
   assert.equal(ruin.discovered, false);
+});
+
+
+test("thermal protection requires three archive scans and removes volcanic slowdown", () => {
+  const state = createInitialState();
+  state.launchPad.completed = true;
+  state.research.unlocked.exploration_radar = true;
+  state.zones.find((zone) => zone.id === "deep_volcano_zone").unlocked = true;
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 30, 25), 0.72);
+  assert.equal(canUnlockResearch(state, "thermal_suit"), false);
+  state.research.archaeologyData = 2;
+  assert.equal(canUnlockResearch(state, "thermal_suit"), false);
+  state.research.archaeologyData = 3;
+  assert.equal(canUnlockResearch(state, "thermal_suit"), true);
+  state.research.unlocked.thermal_suit = true;
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 30, 25), 1);
+});
+
+test("thermal slowdown is limited to volcanic terrain", () => {
+  const state = createInitialState();
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 12, 12), 1);
 });
