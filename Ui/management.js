@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -76,7 +76,7 @@ function getMachineStatusInfo(state, b) {
   if (b?.type === "miner") {
     const dep = (state?.deposits || []).find((d) => d.x === b.x && d.y === b.y);
     const itemId = dep?.item || "iron_ore";
-    const richMult = dep?.richness === 2 ? 1.25 : 1;
+    const richMult = (dep?.richness === 2 ? 1.25 : 1) * getBiomeMiningMultiplier(state, dep);
     const cycle = Number(BUILDING_META.miner.cycleSec) || 1.5;
     const maxBuf = Number(BUILDING_META.miner.bufferMax) || 12;
     const rate = +((60 / cycle) * eff * richMult).toFixed(1);
