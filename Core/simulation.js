@@ -1357,6 +1357,7 @@ export function updateSimulation(state, dt) {
         if (b.timer >= BUILDINGS.miner.cycleSec) {
           b.timer = 0;
           b.bufferOut += 1;
+          b.minedTotal = (Number(b.minedTotal) || 0) + 1;
         }
       }
 
