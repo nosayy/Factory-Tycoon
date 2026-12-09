@@ -123,6 +123,19 @@ function acceptsBeltInput(belt, sourceX, sourceY) {
   return sourceX === belt.x - dir.dx && sourceY === belt.y - dir.dy;
 }
 
+function acceptsMergerInput(merger, sourceX, sourceY) {
+  if (!Number.isFinite(sourceX) || !Number.isFinite(sourceY)) return true;
+  const dir = merger.dir || { dx: 1, dy: 0 };
+  const inputOffsets = [
+    { dx: -dir.dx, dy: -dir.dy },
+    { dx: dir.dy, dy: -dir.dx },
+    { dx: -dir.dy, dy: dir.dx }
+  ];
+  return inputOffsets.some((offset) =>
+    sourceX === merger.x + offset.dx && sourceY === merger.y + offset.dy
+  );
+}
+
 export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
   const f = state.furnaceSite;
   const lp = state.launchPad;
@@ -144,7 +157,8 @@ export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
 
   const merger = state.placedBuildings.find((b) => b.type === "merger" && b.x === tx && b.y === ty);
   if (merger) {
-    return merger.enabled !== false && !merger.bufferItem;
+    return acceptsMergerInput(merger, sourceX, sourceY) &&
+      merger.enabled !== false && !merger.bufferItem;
   }
 
   const storage = state.placedBuildings.find((b) => b.type === "storage" && b.x === tx && b.y === ty);
@@ -222,7 +236,8 @@ export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
 
   const merger = state.placedBuildings.find((b) => b.type === "merger" && b.x === tx && b.y === ty);
   if (merger) {
-    if (merger.enabled !== false && !merger.bufferItem) {
+    if (acceptsMergerInput(merger, sourceX, sourceY) &&
+        merger.enabled !== false && !merger.bufferItem) {
       merger.bufferItem = itemId;
       return true;
     }
