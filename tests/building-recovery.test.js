@@ -6,6 +6,7 @@ const { createInitialState } = await import("../Core/state.js");
 const { BUILDINGS } = await import("../Data/buildings.js");
 const {
   recoverBuildingContentsToHub,
+  isPlayerWithinBuildRange,
   placeBuildingAt,
   sellSelectedBuilding,
   applyHostCoopAction
@@ -16,6 +17,26 @@ function freshState() {
   state.credits = 1000;
   return state;
 }
+
+test("single-player building actions reject targets outside player range", () => {
+  const state = freshState();
+  state.player.x = 0;
+  state.player.y = 0;
+  state.research.unlocked.basic_automation = true;
+  assert.equal(isPlayerWithinBuildRange(state, 10, 10), false);
+
+  assert.equal(placeBuildingAt(state, "belt", 10, 10), false);
+  assert.match(state.statusMessage, /bližšie/);
+
+  state.placedBuildings.push({ id: "far", type: "storage", x: 10, y: 10, storage: { iron_ore: 2 } });
+  assert.equal(placeBuildingAt(state, "demolish", 10, 10), false);
+  assert.equal(state.hub.storage.iron_ore, 0);
+  state.movingBuildingId = "far";
+  assert.equal(placeBuildingAt(state, "belt", 12, 12), false);
+  state.selectedBuildingId = "far";
+  assert.equal(sellSelectedBuilding(state), false);
+  assert.equal(state.placedBuildings.some((b) => b.id === "far"), true);
+});
 
 test("building recovery returns machine inputs, outputs and storage exactly once", () => {
   const state = freshState();
