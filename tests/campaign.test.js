@@ -260,3 +260,24 @@ test("exploration sector briefings explain the resources and their campaign purp
     assert.match(objective.briefing, pattern, `unclear briefing for ${id}`);
   }
 });
+
+
+test("mid-campaign milestones grant one-time credits to fund continued expansion", () => {
+  const state = createLateCampaignState();
+  const startingCredits = state.credits;
+
+  updateSimulation(state, 0);
+
+  assert.equal(state.campaign.chapterThreeCompleted, true);
+  assert.equal(state.campaign.chapterFourCompleted, true);
+  assert.equal(state.campaign.chapterFiveCompleted, true);
+  assert.equal(state.campaign.chapterSixCompleted, true);
+  assert.equal(state.campaign.chapterThreeRewardClaimed, true);
+  assert.equal(state.campaign.chapterFourRewardClaimed, true);
+  assert.equal(state.campaign.chapterFiveRewardClaimed, true);
+  assert.equal(state.campaign.chapterSixRewardClaimed, true);
+  assert.equal(state.credits, startingCredits + 700);
+
+  updateSimulation(state, 0);
+  assert.equal(state.credits, startingCredits + 700);
+});
