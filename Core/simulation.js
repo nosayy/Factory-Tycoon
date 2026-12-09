@@ -1522,7 +1522,12 @@ export function updateSimulation(state, dt) {
   // Záverečná kapitola sa uzavrie až po skutočnom zásobení reaktora oboma vstupmi.
   // Odmena a stav dokončenia planéty sa zapisujú iba raz do uloženej kampane.
   const finalObjective = getChapterSevenObjective(state);
-  if (state.launchPad?.completed && !finalObjective && !state.campaign?.chapterSevenCompleted) {
+  const campaignPrerequisitesComplete = state.launchPad?.completed &&
+    !getChapterThreeObjective(state) &&
+    !getChapterFourObjective(state) &&
+    !getChapterFiveObjective(state) &&
+    !getChapterSixObjective(state);
+  if (campaignPrerequisitesComplete && !finalObjective && !state.campaign?.chapterSevenCompleted) {
     state.campaign = state.campaign || {};
     state.campaign.chapterSevenCompleted = true;
     if (!state.campaign.chapterSevenRewardClaimed) {
