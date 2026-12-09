@@ -281,11 +281,42 @@ test("advanced ores smelt into specialized materials and assembler components", 
     assert.equal(SMELTER_RECIPES[ore].output, output);
     assert.ok(ITEMS[output]);
   }
+  const { REFINERY_RECIPES } = await import("../Data/items.js");
+  assert.equal(REFINERY_RECIPES.oil.output, "fuel");
+  assert.ok(ITEMS.fuel);
+  assert.equal(BUILDINGS.refinery.powerUse, 20);
   for (const id of ["titanium_frame", "crystal_capacitor", "uranium_cell"]) {
     assert.ok(ASSEMBLER_RECIPES[id]);
     assert.ok(ITEMS[ASSEMBLER_RECIPES[id].output]);
     for (const inputId of Object.keys(ASSEMBLER_RECIPES[id].inputs)) assert.ok(ITEMS[inputId]);
   }
+});
+
+test("refinery converts crude oil into fuel using electricity and its output buffer", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 2, y: 2, enabled: true },
+    { id: "refinery", type: "refinery", x: 3, y: 2, enabled: true,
+      dir: { dx: 1, dy: 0 }, timer: 0, inputs: { oil: 1 }, outputs: {} }
+  ];
+  updateSimulation(state, 4.1);
+  const refinery = state.placedBuildings.find((b) => b.id === "refinery");
+  assert.equal(refinery.inputs.oil, 0);
+  assert.equal(refinery.outputs.fuel, 1);
+  assert.equal(state.powerUsed, BUILDINGS.refinery.powerUse);
+});
+
+test("refinery waits when its fuel output buffer is full", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 2, y: 2, enabled: true },
+    { id: "refinery", type: "refinery", x: 3, y: 2, enabled: true,
+      dir: { dx: 1, dy: 0 }, timer: 0, inputs: { oil: 1 }, outputs: { fuel: BUILDINGS.refinery.bufferMax } }
+  ];
+  updateSimulation(state, 8);
+  const refinery = state.placedBuildings.find((b) => b.id === "refinery");
+  assert.equal(refinery.inputs.oil, 1);
+  assert.equal(refinery.outputs.fuel, BUILDINGS.refinery.bufferMax);
 });
 
 test("smelter accepts and processes titanium, crystal and uranium ores", () => {
