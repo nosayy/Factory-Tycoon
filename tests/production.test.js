@@ -828,3 +828,50 @@ test("nuclear fuel assembly capacity comfortably exceeds one reactor's steady fu
   assert.ok(pelletPerMinute >= 60 / cellRecipe.time);
   assert.ok(titaniumPerMinute >= 60 / cellRecipe.time);
 });
+
+
+test("combined starter line and refinery exactly use one standard generator", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 0, y: 0, enabled: true },
+    { id: "miner", type: "miner", x: 1, y: 0, enabled: true, bufferOut: 0 },
+    { id: "smelter", type: "smelter", x: 2, y: 0, enabled: true,
+      inputs: { iron_ore: 1 }, outputs: {} },
+    { id: "assembler", type: "assembler", x: 3, y: 0, enabled: true,
+      recipeId: "wire_coil", inputs: { copper_ingot: 2 }, outputs: {} },
+    { id: "refinery", type: "refinery", x: 4, y: 0, enabled: true,
+      inputs: { oil: 1 }, outputs: {} }
+  ];
+
+  updateSimulation(state, 0);
+  assert.equal(state.powerGenerated, 40);
+  assert.equal(state.powerUsed, 4 + 8 + 12 + 16);
+  assert.equal(state.powerEfficiency, 1);
+});
+
+test("reactor supplies the expanded factory load while its fuel and capacitor are present", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 0, y: 0, enabled: true },
+    { id: "miner", type: "miner", x: 1, y: 0, enabled: true, bufferOut: 0 },
+    { id: "smelter", type: "smelter", x: 2, y: 0, enabled: true,
+      inputs: { iron_ore: 1 }, outputs: {} },
+    { id: "assembler", type: "assembler", x: 3, y: 0, enabled: true,
+      recipeId: "wire_coil", inputs: { copper_ingot: 2 }, outputs: {} },
+    { id: "refinery", type: "refinery", x: 4, y: 0, enabled: true,
+      inputs: { oil: 1 }, outputs: {} },
+    { id: "reactor", type: "nuclear_reactor", x: 5, y: 0, enabled: true,
+      inputs: { uranium_cell: 1, crystal_capacitor: 1 }, timer: 0 }
+  ];
+
+  updateSimulation(state, 0);
+  assert.equal(state.powerGenerated, BUILDINGS.generator.powerGen + BUILDINGS.nuclear_reactor.powerGen);
+  assert.equal(state.powerUsed, 4 + 8 + 12 + 16 + BUILDINGS.nuclear_reactor.powerUse);
+  assert.equal(state.powerEfficiency, 1);
+
+  state.placedBuildings.find((b) => b.id === "reactor").inputs.crystal_capacitor = 0;
+  updateSimulation(state, 0);
+  assert.equal(state.powerGenerated, BUILDINGS.generator.powerGen);
+  assert.equal(state.powerUsed, 4 + 8 + 12 + 16);
+  assert.equal(state.powerEfficiency, 1);
+});
