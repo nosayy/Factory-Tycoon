@@ -147,6 +147,44 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.restore();
       }
 
+      // Špeciálne povrchy biómov používajú rovnaké vzory ako pohybová simulácia.
+      if (unlocked && biome?.motif === "strata" && ((tx * 5 + ty * 3) % 13 === 0)) {
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.strokeStyle = "#d6a56c";
+        ctx.lineWidth = Math.max(1.5, tile * 0.055);
+        ctx.beginPath();
+        ctx.moveTo(px + tile * 0.18, py + tile * 0.42);
+        ctx.lineTo(px + tile * 0.82, py + tile * 0.42);
+        ctx.moveTo(px + tile * 0.24, py + tile * 0.62);
+        ctx.lineTo(px + tile * 0.76, py + tile * 0.62);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (unlocked && biome?.motif === "dune" && ((tx * 3 + ty * 5) % 8 === 0)) {
+        ctx.save();
+        ctx.globalAlpha = 0.38;
+        ctx.strokeStyle = "#f4b56b";
+        ctx.lineWidth = Math.max(1, tile * 0.035);
+        ctx.beginPath();
+        ctx.moveTo(px + tile * 0.08, py + tile * 0.32);
+        ctx.quadraticCurveTo(px + tile * 0.48, py + tile * 0.18, px + tile * 0.92, py + tile * 0.32);
+        ctx.moveTo(px + tile * 0.02, py + tile * 0.68);
+        ctx.quadraticCurveTo(px + tile * 0.5, py + tile * 0.54, px + tile * 0.84, py + tile * 0.68);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (unlocked && biome?.motif === "crystal" && ((tx * 11 + ty * 7) % 10 === 0)) {
+        ctx.save();
+        ctx.globalAlpha = 0.34;
+        ctx.strokeStyle = "#a5f3fc";
+        ctx.lineWidth = Math.max(1, tile * 0.035);
+        ctx.beginPath();
+        ctx.arc(px + tile * 0.5, py + tile * 0.5, tile * 0.28, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Mäkké rašeliniská v uhoľnej panve sú rovnakým deterministickým vzorom ako pohybový postih.
       if (unlocked && biome?.motif === "mire" && ((tx * 7 + ty * 11) % 9 === 0)) {
         ctx.save();
