@@ -1092,10 +1092,12 @@ body[data-layout="phone-landscape"] .build-btn{min-height:30px;padding:3px 6px;f
 
 /* CONTROL CLEARANCE: joystick and action edge align with the build bar's top */
 body[data-layout="phone-portrait"] {
-  --build-bar-clearance: 52px;
+  /* 9px bar offset + approx. 50px rendered bar height */
+  --build-bar-clearance: 59px;
 }
 body[data-layout="phone-landscape"] {
-  --build-bar-clearance: 42px;
+  /* 8px bar offset + approx. 44px rendered bar height */
+  --build-bar-clearance: 52px;
 }
 body[data-layout="tablet-portrait"],
 body[data-layout="tablet-landscape"],
