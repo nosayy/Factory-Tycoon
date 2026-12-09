@@ -38,7 +38,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - Objednávky, kredity, zóny a odomykanie technológií.
 
 ### Progres a rozhranie
-- Príbehové ciele v `Data/quests.js`: prvá výrobná kapitola, štartovací modul a nadväzujúce ciele kapitol 3 až 6.
+- Príbehové ciele v `Data/quests.js`: prvá výrobná kapitola, štartovací modul a nadväzujúce ciele kapitol 3 až 7.
 - Výskumný strom so základnou automatizáciou a šiestimi nadväzujúcimi technológiami.
 - Výskum po štartovacom module má vynútené poradie aj na strane hostiteľa v co-ope.
 - Hlavné menu, päť save slotov, pokračovanie a potvrdenie prepísania uloženia.
@@ -53,7 +53,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - CI kontroluje testy, syntax JavaScriptu a statický build.
 
 ### Čo ešte nie je hotové
-- Hra nemá dokončenú finálnu kampaň ani finálny príbeh a záver.
+- Kampaň má doplnené finále v kapitole 7; jej priechodnosť a tempo ešte neboli overené úplným fyzickým hraním od novej hry po záver.
 - Mapa je zatiaľ 34 × 34 s jednou planétou a šiestimi odomykateľnými sektormi; nie je to päť hotových biómov.
 - Kolonisti, profesie a živá osada nie sú implementované ako plnohodnotný systém.
 - Nie sú hotové ruiny, expedície, deň/noc, počasie, environmentálne prekážky a plnohodnotná minimapa.
@@ -79,9 +79,9 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 
 ### P0 — Dokončiť základnú hru AETHEL-4
 
-1. [ ] **Audit kampane a finále:** prejsť kapitoly 1–6, ich podmienky, rádiové správy, odmeny, uloženie postupu a väzby na štartovací modul; určiť presný chýbajúci záverečný cieľ a odmenu.
-2. [ ] **Audit herného obsahu:** skontrolovať, či výskumy, stavby, recepty, zdroje, sektory a zákazky majú účel v postupe; identifikovať nedokončené alebo slepé vetvy.
-3. [ ] **Implementovať chýbajúci obsah:** dokončiť príbehové briefingy, finálnu úlohu a uzavretie kampane; doplniť len tie mechaniky a odmeny, ktoré sú potrebné na funkčný a uspokojivý hlavný postup.
+1. [x] **Audit kampane a finále:** preverené kapitoly 1–6; doplnená kapitola 7 s cieľom aktivovať reaktor a jednorazovou odmenou 3 000 CR. Zostáva overiť celú priechodnosť pri súvislom hraní.
+2. [ ] **Audit herného obsahu:** skontrolovať, či výskumy, stavby, recepty, zdroje, sektory a zákazky majú účel v postupe; identifikovať nedokončené alebo slepé vetvy. Aktuálny nález: pokročilá výroba kompozitov nemala povinné miesto v kampani.
+3. [ ] **Implementovať chýbajúci obsah:** dokončiť a prepojiť pokročilé výrobné reťazce, ekonomické ciele a príbehové uzavretie; doplniť len mechaniky potrebné na funkčný a uspokojivý hlavný postup.
 4. [ ] **Dokončiť mapu a progres:** zabezpečiť význam všetkých šiestich sektorov, dostupnosť kritických surovín a zrozumiteľný začiatok, stred a koniec kampane.
 5. [ ] **Dokončiť používateľské rozhranie:** tabletové a mobilné ovládanie, zrozumiteľné ciele a tutoriál, prehľad výroby a spoľahlivé ukladanie/načítanie.
 6. [ ] **Finálny balans:** až po uzavretí obsahu doladiť čas postupu, ekonomiku, výrobné reťazce, energiu, odmeny a ceny.
@@ -103,9 +103,11 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Audit kapitol 1–6: po štartovacom module nasledujú výskumné a logistické míľniky, obchodné kontrakty a prieskum všetkých sektorov vrátane štyroch vzácnych ťažobných stanovíšť. Pôvodný stav však končil iba textom „kapitola 6 dokončená“ bez samostatného finálneho herného míľnika.
 - [x] Pridaná kapitola 7 „Energetická nezávislosť“: po dokončení kapitol 3–6 musí hráč postaviť jadrový reaktor a vložiť doň kryštálový kondenzátor aj uránový článok. Až potom sa uloží dokončenie planéty a jednorazová odmena 3 000 CR.
 - [x] Záverečný cieľ je uložený v kampani, vyhodnocuje sa v autoritatívnej simulácii a je zobrazený v tutoriálovom paneli. Predčasné dokončenie je blokované, ak niektorá predchádzajúca kapitola nie je hotová.
-- [ ] Overiť novú kapitolu testami vrátane poradia kapitol, jednorazovej odmeny a migrácie starších uložených pozícií; následne pokračovať auditom zvyšného herného obsahu.
+- [x] Kapitola 5 už neumožňuje splniť obchodnú sieť iba opakovaním najľahšej zákazky: vyžaduje aj samostatne dokončenú zákazku na kompozitné panely. Simulácia ukladá typy dokončených zákaziek do `orders.completedIds`; staršie uloženia sa bezpečne doplnia prázdnou históriou.
+- [x] Priebežné testy pokrývajú záznam typu zákazky, požiadavku kompozitnej zákazky v kampani, finálne poradie kapitol a jednorazovú odmenu.
+- [ ] Overiť celú kampaň od novej hry po finále, vrátane ekonomiky a uloženia/načítania počas jednotlivých kapitol.
 
-**Najbližší konkrétny krok:** potvrdiť CI a Pages pre novú kapitolu, opraviť prípadné regresie a potom auditovať, či majú všetky výskumy, stavby, recepty, zdroje, sektory a zákazky jasný účel v hlavnej kampani.
+**Najbližší konkrétny krok:** skontrolovať využitie všetkých výskumných efektov a pokročilých výrobných reťazcov v reálnej simulácii; potom doplniť zmysluplný cieľ pre prípadné osirelé mechaniky.
 
 ## 5. Rebalans — čo presne kontrolovať
 
