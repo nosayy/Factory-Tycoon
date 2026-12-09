@@ -1,6 +1,7 @@
 import { ITEMS, LAUNCH_PHASES, STARTER_CONFIG } from "../Data/items.js";
 import { PLANETS } from "../Data/planets.js";
 import { RESEARCH_NODES } from "../Data/research.js";
+import { createEnvironmentState } from "./environment.js";
 
 export const MAP_SIZE = 34;
 export const BASE_TILE = 44;
@@ -54,6 +55,7 @@ export function createInitialState() {
     planetName: planetDef.name,
     mapSize: mapSize,
     planetCompleted: false,
+    environment: createEnvironmentState(),
     credits: STARTER_CONFIG.credits ?? 150,
     powerGenerated: 0,
     powerUsed: 0,
@@ -234,6 +236,7 @@ function normalizeState(raw) {
     ...base,
     ...raw,
     version: 3,
+    environment: { ...createEnvironmentState(), ...(raw.environment || {}) },
     mapSize: raw.mapSize || MAP_SIZE,
     upgrades: { ...base.upgrades, ...(raw.upgrades || {}) },
     player: {
