@@ -1977,6 +1977,22 @@ body[data-layout="desktop"] #btn-action {
 }
 
 
+/* Touch-first menu controls: do not inherit the page's global touch-action:none. */
+#main-menu,
+#main-menu * {
+  pointer-events: auto;
+}
+#main-menu button,
+#main-menu input {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: rgba(120, 220, 245, .22);
+}
+#main-menu button {
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+}
+
 /* AETHEL-4 main menu — full-screen colony command interface */
 #main-menu{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vw,34px);background:radial-gradient(ellipse at 18% 18%,rgba(0,177,210,.16),transparent 42%),radial-gradient(ellipse at 85% 82%,rgba(207,151,47,.12),transparent 38%),linear-gradient(135deg,rgba(2,8,15,.97),rgba(4,17,29,.97));backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
 #main-menu.hidden{display:none!important}
