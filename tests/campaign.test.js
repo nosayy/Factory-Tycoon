@@ -121,7 +121,7 @@ test("reactor activation completes AETHEL-4 once and grants the finale reward", 
     x: 5,
     y: 5,
     enabled: true,
-    inputs: { crystal_capacitor: 1, uranium_cell: 1 },
+    inputs: { crystal_capacitor: 1, uranium_cell: 6 },
     outputs: {}
   });
   const startingCredits = state.credits;
