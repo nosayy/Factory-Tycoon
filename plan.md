@@ -85,7 +85,8 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [ ] Vyvážiť štartovací modul vo všetkých štyroch fázach. Každá fáza musí nadväzovať na dostupné zdroje, recepty a možnosti hráča.
 - [ ] Preveriť ceny stavieb, predajné ceny, odmeny výskumu, odmeny zákaziek, vylepšenia a ceny odomykania sektorov ako jeden ekonomický celok.
 - [ ] Overiť, že výroba a predaj nesmú vytvárať jednoduchú nekonečnú ziskovú slučku, ale hráč má stále férový spôsob získavania kreditov.
-- [ ] Skontrolovať všetky recepty z hľadiska hodnoty vstupov, času, energetickej náročnosti a užitočnosti výstupu.
+- [x] Zaviesť kontrolovaný cenový rozdiel medzi surovinami a spracovanými výstupmi: tavenie/rafinácia 20–45 %, montáž najviac 30 %; automatický test pokrýva všetky recepty.
+- [ ] Doplniť do kontroly receptov ešte čas, energetickú náročnosť, priepustnosť liniek a užitočnosť výstupu.
 - [ ] Overiť energetickú bilanciu pri reálnych kombináciách strojov; generátor nesmie vytvoriť neprimeraný nadbytok ani nútiť hráča stavať neúmerné množstvo generátorov.
 - [ ] Preveriť ceny opráv a opotrebovanie, aby údržba bola zaujímavá, nie otravná.
 - [ ] Po zmenách doplniť testy pre konkrétne nájdené ekonomické chyby a znovu skontrolovať existujúce save dáta.
@@ -96,7 +97,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - Základné stavby: generátor 150 CR, vrták 120 CR, pec 180 CR, lis 240 CR, pás 15 CR, sklad 90 CR, splitter/merger 45 CR.
 - Štartovací modul má štyri materiálové fázy a odmeny definované v `Data/items.js`.
 - Sektory majú rozdielne ceny definované v `Data/planets.js`.
-- Predajné ceny sú v `Data/items.js`; opakovateľné zákazky počítajú odmenu z hodnoty materiálov. Aktuálna prémia zákazky je 20 %.
+- Predajné ceny sú v `Data/items.js`; suroviny sú nastavené tak, aby tavenie/rafinácia priniesli približne 20–45 % prirážku a montáž najviac 30 %. Opakovateľné zákazky počítajú odmenu z hodnoty materiálov; prémia je 20 %.
 
 Tieto hodnoty nie sú cieľ, ktorý sa musí zachovať. Sú len kontrolný bod pre systematický rebalans.
 
