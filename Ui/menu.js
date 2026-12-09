@@ -146,6 +146,33 @@ export function setupMainMenu(state, onReset, onLoadSlot) {
     state.statusMessage = "Prehliadač nedovolil automatické zatvorenie karty. Hru môžeš zavrieť ručne.";
   });
 
+  // Some mobile browsers in embedded/web-app contexts fail to synthesize a
+  // click after a touch on an overlay. Convert a clean touch pointer tap into
+  // one programmatic click so the existing button handlers remain the single
+  // source of menu actions.
+  const menuTouchStarts = new Map();
+  menuEl?.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch") return;
+    const button = event.target?.closest?.("button");
+    if (!button || button.disabled) return;
+    menuTouchStarts.set(event.pointerId, { button, x: event.clientX, y: event.clientY });
+  }, true);
+  menuEl?.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "touch") return;
+    const start = menuTouchStarts.get(event.pointerId);
+    menuTouchStarts.delete(event.pointerId);
+    if (!start || start.button.disabled) return;
+    const button = event.target?.closest?.("button");
+    const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+    if (button !== start.button || moved > 14) return;
+    // Cancel the browser's synthetic click and dispatch exactly one click
+    // through the existing handlers (including dynamically rendered save slots).
+    event.preventDefault();
+    start.button.click();
+  }, true);
+  menuEl?.addEventListener("pointercancel", (event) => {
+    menuTouchStarts.delete(event.pointerId);
+  }, true);
   menuEl?.addEventListener("click", (event) => { if (event.target === menuEl) closeMenu(); });
   menuEl?.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMenu(); });
   const syncTimer = window.setInterval(() => { if (isMenuOpen()) refreshMenuUi(); }, 500);
