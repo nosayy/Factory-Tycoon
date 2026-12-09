@@ -657,3 +657,21 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Test používa existujúci izolovaný MemoryStorage a nevyžaduje zmenu formátu save ani reset existujúcich slotov.
 - Commit: 33a9ad4c43a67f8ed5f26ad2fe10352025d13373.
 - [ ] CI a Pages sa vyhodnotia na najnovšom commite.
+
+
+## 51. Oprava perzistencie planetárneho cyklu
+
+- CI po pridaní počasia odhalilo, že `normalizeState()` vedel načítať `environment`, ale explicitný whitelist v `buildSavePayload()` ho pri ukladaní vynechával.
+- Dôsledok: čas planéty a počasie sa po reload-e vracali na predvolený stav, hoci samotná migrácia starších pozícií fungovala.
+- Oprava: do bezpečného save payloadu sa teraz zapisuje úplný normalizovaný environment objekt vrátane elapsed, weatherIndex, weatherRemaining a weather; staršie saves stále dostanú predvolené hodnoty.
+- Zmena: commit `26de2a39888f669ee446478f8627179286ef2d94`.
+- Cielený test, ktorý chybu odhalil: `persists planetary time and weather while migrating old saves` v `tests/state.test.js`. Po oprave čaká na nové CI potvrdenie.
+
+## 52. Vulkanická búrka ako herný environmentálny efekt
+
+- Vulkanická roklina dostala samostatnú interakciu počasia: počas búrky popol a nárazový vietor znižujú rýchlosť pohybu o ďalších 10 %.
+- Bez tepelného obleku sa efekt násobí s existujúcim 28 % tepelným postihom (0,72 × 0,9 = 0,648). Tepelný oblek odstráni tepelný postih, ale nie fyzickú prekážku búrky (výsledok 0,9).
+- Ostatné biómy ostávajú nezmenené; existujúce efekty vetra v Medených dunách a dažďa v Uhoľnej panve sa zachovávajú.
+- Cielené regresné pokrytie je doplnené do existujúceho testu piatich biómov v `tests/exploration.test.js`, bez vytvárania duplicitnej testovacej sady.
+- Zmeny: `Core/simulation.js` commit `3d382b244ab78c5900c8c05b9b964089c3cb25f1`; test commit `332ad5d215542b16d8a155420794455d6e3c474a`.
+- Zostáva priebežne rozširovať rozdiely počasia medzi biómami; tento efekt sám osebe neznamená dokončenie piatich biómov.
