@@ -547,5 +547,14 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Spresnil som terénneho sprievodcu v ruinách: biome bonus nie je vyššia dávka suroviny za jeden cyklus, ale vyššia rýchlosť automatickej ťažiarne. Text teraz uvádza presné hodnoty +10 % / +15 % / +20 % podľa biómu.
 - [x] V detaile každého ťažiarenského stroja sa teraz zobrazuje samostatný riadok s lokálnym biome bonusom, ak je na príslušnom ložisku aktívny.
 - [x] Výpočet používa tú istú funkciu getBiomeMiningMultiplier ako simulácia a existujúci výpočet produkčnej rýchlosti; nevzniká druhý paralelný vzorec.
-- [ ] Zmeny UI sú commitnuté v 162477b9ddc909d675246b2860ca213cde317d35 (sprievodca) a cb00aaef523426ee64101051a87411166d592ad0 (detail ťažiarne); automatické kontroly a nasadenie najnovšieho commitu sa ešte spracúvajú.
+- [x] Zmeny UI sú commitnuté v 162477b9ddc909d675246b2860ca213cde317d35 (sprievodca) a cb00aaef523426ee64101051a87411166d592ad0 (detail ťažiarne); Factory Tycoon checks aj GitHub Pages deployment pre commit plánu 7117d9fd4e7166e88f5a198caf515860b1ad8b5e úspešne skončili (runy 48422266682 a 48422263804).
 - [ ] Veľký test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+
+## 40. Kontextová termálna ochrana v terénnom sprievodcovi
+- [x] Sprievodca Vulkanickej rokliny teraz kontroluje skutočný stav výskumu Termálny oblek.
+- [x] Pred odomknutím vysvetľuje presný postih pohybu -28 % a ako ho odstrániť; po odomknutí potvrdí, že termálna ochrana horúčavu neutralizuje.
+- [x] Informácia tak reaguje na progres hráča a neukazuje zastarané varovanie po získaní ochrany. Nezmenil som samotné pravidlá pohybu ani výskumu.
+- Commit UI: 3f98135a7fc51d7d8e1477e4cff67ab86488c67a.
+- [ ] Čaká na automatické CI a GitHub Pages deployment.
+- [ ] Päť biómov ešte nie je uzavretých ako hotový obsah; veľký test celej hry sa vykoná až po ich dokončení.
