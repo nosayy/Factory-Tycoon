@@ -1628,10 +1628,14 @@ export function getTutorialPrompt(state) {
 
   const chapterSixObjective = getChapterSixObjective(state);
   if (chapterSixObjective) {
-    const explorationProgress = CHAPTER_SIX.objectives.filter((objective) => objective.complete(state)).length;
+    const completedObjectives = CHAPTER_SIX.objectives.filter((objective) => objective.complete(state));
+    const sectorObjectives = CHAPTER_SIX.objectives.filter((objective) => objective.id.endsWith("_sector"));
+    const outpostObjectives = CHAPTER_SIX.objectives.filter((objective) => objective.id.endsWith("_outpost"));
+    const completedSectors = sectorObjectives.filter((objective) => objective.complete(state)).length;
+    const completedOutposts = outpostObjectives.filter((objective) => objective.complete(state)).length;
     return {
       step: CHAPTER_SIX.title,
-      text: `${CHAPTER_SIX.radioIntro} ${chapterSixObjective.briefing} Prieskum planéty: ${explorationProgress}/${CHAPTER_SIX.objectives.length} cieľov.`
+      text: `${CHAPTER_SIX.radioIntro} ${chapterSixObjective.briefing} Prieskum planéty: ${completedObjectives.length}/${CHAPTER_SIX.objectives.length} cieľov (sektory ${completedSectors}/${sectorObjectives.length}, ťažobné stanovištia ${completedOutposts}/${outpostObjectives.length}).`
     };
   }
 
