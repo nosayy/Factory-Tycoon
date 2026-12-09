@@ -35,6 +35,29 @@ export function getBuildingDurabilityMultiplier(building) {
   return durability >= 50 ? 1 : durability / 50;
 }
 
+function isBuildingUnderLoad(building) {
+  if (!building || building.enabled === false) return false;
+  if (building.type === "generator") return true;
+  if (building.type === "miner") {
+    return (Number(building.bufferOut) || 0) < (BUILDINGS.miner.bufferMax || 12);
+  }
+  if (building.type === "smelter") {
+    const inputs = building.inputs || {};
+    const outputs = building.outputs || {};
+    return Object.entries(SMELTER_RECIPES).some(([ore, recipe]) =>
+      (Number(inputs[ore]) || 0) > 0 &&
+      (Number(outputs[recipe.output]) || 0) < (BUILDINGS.smelter.bufferMax || 20)
+    );
+  }
+  if (building.type === "assembler") {
+    const recipe = ASSEMBLER_RECIPES[building.recipeId || "wire_coil"];
+    return Boolean(recipe) &&
+      (Number(building.outputs?.[recipe.output]) || 0) < (BUILDINGS.assembler.bufferMax || 24) &&
+      Object.entries(recipe.inputs).every(([item, amount]) => (Number(building.inputs?.[item]) || 0) >= amount);
+  }
+  return false;
+}
+
 export function repairBuilding(state, buildingId) {
   const building = (state?.placedBuildings || []).find((item) => item.id === buildingId);
   if (!building || !MAINTAINABLE_BUILDING_TYPES.has(building.type)) {
@@ -1231,7 +1254,7 @@ export function updateSimulation(state, dt) {
   for (const b of state.placedBuildings) {
     if (!MAINTAINABLE_BUILDING_TYPES.has(b.type)) continue;
     if (!Number.isFinite(Number(b.durability))) b.durability = 100;
-    if (b.enabled !== false && b.durability > 0) {
+    if (b.durability > 0 && isBuildingUnderLoad(b)) {
       b.durability = Math.max(0, b.durability - dt * 0.0008 / maintenanceMult);
     }
   }
