@@ -26,12 +26,15 @@ function nextDir(dir) {
   return { ...DIRS[(idx + 1) % DIRS.length] };
 }
 
-export function rotateBuildDirection(state) {
+// Ak je zvolený stavebný nástroj, R/OTOČIŤ mení len smer pre ĎALŠIU stavbu.
+// Postavenú stavbu otáča len v režime POHYB alebo cez ↻ nad vybranou stavbou (forceSelected).
+export function rotateBuildDirection(state, forceSelected = false) {
   const next = nextDir(state.buildDir || state.beltDir);
   state.beltDir = { ...next };
   state.buildDir = { ...next };
 
-  if (state.selectedBuildingId) {
+  const rotateSelected = forceSelected || state.selectedTool === "move";
+  if (rotateSelected && state.selectedBuildingId) {
     const b = state.placedBuildings.find((item) => item.id === state.selectedBuildingId);
     if (b) {
       b.dir = { ...next };
