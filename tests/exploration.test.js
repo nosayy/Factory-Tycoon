@@ -301,3 +301,18 @@ test("volcanic terrain penalty is removed by thermal suit research", () => {
   state.research.unlocked.thermal_suit = true;
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1);
 });
+
+
+test("all five biome terrain modifiers match their intended movement effects", () => {
+  const state = createInitialState();
+  for (const zone of state.zones) zone.unlocked = true;
+
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1.08, "rustlands service strip");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5), 0.9, "copper dunes sandy corridor");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1.12, "silicon highlands crystal plate");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 2.5, 11.5), 0.82, "carbon basin peat");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 0.72, "volcanic rift without thermal suit");
+
+  state.research.unlocked.thermal_suit = true;
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1, "thermal suit protects in volcanic rift");
+});
