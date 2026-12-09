@@ -121,6 +121,12 @@ Rozsah základnej verzie:
 - [x] Príznaky dokončenia a vyplatenia sú uložené v `campaign`; každá odmena sa vyplatí iba raz. Staršie uloženia dostanú chýbajúci príznak bezpečne a pri už splnených kapitolách môžu získať jednorazovú odmenu pri najbližšom update simulácie.
 - [x] Jedno cielené kampaňové overenie kontroluje všetky štyri odmeny aj ochranu pred opakovaným vyplatením. Nepridávali sa samostatné testy na jednotlivé kapitoly. Po prvom CI behu sa upravil neskorokampaňový testovací fixture, aby reprezentoval už vyplatené kapitoly 3–6; herná logika sa nemenila.
 
+### Oprava úplného prehľadu kapitálových odmien a nasadenie (9. 12. 2026)
+- [x] Overené nasadenie obchodnej kampane: GitHub Pages run `48375985685` úspešne publikoval commit `40a29c5532fcafeb5b536869334b226bb76b68fb`.
+- [x] Pri rozšírení ekonomického auditu sa našla vynechaná odmena kapitoly 1: `CHAPTER_ONE.completionReward = 500 CR`, vyplácaná jednorazovo po dokončení prvej obchodnej zákazky. Predchádzajúci súhrn uvádzal iba kapitoly 2–5 (650 CR) a preto nepredstavoval všetky odmeny kampane.
+- [x] Celkové jednorazové odmeny kapitol 1–6 sú 500 + 200 + 100 + 150 + 200 + 250 = **1 400 CR**. Samotné kapitoly 2–5 naďalej dávajú 650 CR; ich výpočet 650 − 580 = 70 CR pred rafinériou zostáva aritmeticky správny, ale nie je úplným obrazom cashflow, pretože nezahŕňa obchodné príjmy ani odmenu prvej kapitoly.
+- [ ] Ďalší ekonomický krok: zostaviť časovú os hotovosti podľa skutočného poradia odmien a nákupov (vrátane toho, že 500 CR príde až po prvej zákazke), a potom overiť financovanie rafinérie, vzácnych vrtákov a reaktora bez núteného opakovania jednej ľahkej zákazky. Zatiaľ nemeníme ceny ani odmeny.
+
 ## 5. Rebalans — rozhodovacie pravidlá
 
 Pri úprave ekonomiky posudzovať celý postup, nie iba jednu cenu.
