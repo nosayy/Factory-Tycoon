@@ -741,3 +741,16 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy: obstaranie drona a odpočet surovín, priradenie stroja, automatická oprava a spotreba batérie, validácia cieľa, uloženie rozloženia, úspešné hromadné umiestnenie, odmietnutie kolízie bez čiastočnej stavby a save/load flotily aj blueprintov.
 - Súvisiace commity: save model `9b0b619e7d628ecdcd75416df3c1115c98f35d3a`; simulácia dronov a blueprintov `fad7e99f2cae0933a3566bce657df58e56299814`; UI `dd66d68daa1bce13b90abd6b840a73d5b02c961c`; testy `fd8c674aaf92efc86256e0b1022396a19b7787a1`; vizuál dronov `8a92d28eadc5f99a22600205be70da95a9b7b97b`; vyváženie batérie a ochrana blueprintov `1613c343b8f0940a595db5cfa143988645cb4e12`; oprava podmienky nákupu v UI `038d8d7f7561ee0946d44ab3fa94de22aa28ed2b`.
 - Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+
+## 57. Automatická logistika medzi skladmi a HUB-om
+
+- Servisné drony získali druhý pracovný režim **Logistika**. V správe dronov možno prepínať medzi servisom strojov a prepravou surovín.
+- Logistický dron sa priradí ku konkrétnemu postavenému skladu a surovine, ktorá je v ňom dostupná. Každých 10 sekúnd prepraví zo skladu do centrálneho HUB-u najviac 5 kusov vybratej suroviny.
+- Jeden sklad + surovina môže mať iba jedného aktívneho logistického drona, aby sa flotila zbytočne neduplikovala. Dron pri každej úspešnej preprave spotrebuje 5 % batérie; pri nedostatočnej energii sa zastaví a dobíja.
+- Servisná a logistická služba sa navzájom neprekrývajú: logistický dron počas prepravy nevykonáva opravy ani nezískava servisné dobíjanie. Po zmene režimu sa jeho predchádzajúci cieľ a časovač vymažú.
+- Karta Drony teraz zobrazuje režim, zdrojový sklad, zvolenú surovinu, batériu a cieľ. Výber surovín vychádza z aktuálnych zásob v existujúcich skladoch. Všetky zmeny nastavenia sú hostiteľské.
+- Logistické priradenia (režim, sklad, surovina, časovač a batéria) sa zachovávajú pri uložení a načítaní hry.
+- Cielené testy pokrývajú časovanie prepravy, presun 5 kusov do HUB-u, odpočet zásob zdroja, spotrebu batérie, neplatný sklad, zákaz duplicitnej úlohy a persistenciu nastavenia.
+- Súvisiace commity: simulácia `7d5299acf3166e93c688b4797a6cdef996aed873`; save migrácia `d9bd109b55b1fc56550d56d4b70fda520f217e79`; UI `3c9f9ee48298fd14457b29f80198e544b0cb64da`; oddelenie režimov a dobíjania `11fbe432f43891a968388cf2f7478fa457e06a0e`; testy `897a4299f4a2952d4e8b2cdc87ad5f2b4dc21bf9`.
+- Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
