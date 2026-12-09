@@ -273,7 +273,7 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Dopĺňanie cez pásy: `deliverItemToTarget` teraz prijíma iba `uranium_cell` a `crystal_capacitor`, s celkovou kapacitou vstupu 12 kusov.
 - [x] Ručné zásobovanie: reaktor sa dá otvoriť akčným tlačidlom, panel ukazuje stav článkov/kondenzátora a povoľuje vložiť iba tieto dva materiály. Hostiteľská validácia kontroluje vzdialenosť, identitu budovy, typ materiálu a kapacitu; podporený je aj co-op transfer.
 - [x] Pridaný cielený test interakcie, ručného zásobovania, odmietnutia nesprávneho materiálu a logistického doručenia.
-- [x] CI run `48389006375` na commite `b03aa049` úspešný (testy, co-op relay, syntax a build). Neskorší testovací commit `daec2d1f` ešte čaká na vlastný výsledok CI.
+- [x] CI run `48389067446` na commite `daec2d1f` úspešný (vrátane testu ručného zásobovania a logistického doručenia).
 - [ ] Praktické hranie na tablete a úplné fyzické prejdenie pásovej linky až do reaktora zostáva neoverené.
 
 ## 12. Spresnenie pokynov k finále reaktora (9. 12. 2026)
@@ -291,7 +291,9 @@ Základná hra je pripravená na vydanie, keď:
 
 ## 14. Posledný overený stav
 
-- Commit `e386402afedcc32e0e5afdc0d98f67b52f02dc0e`: jednorazová odmena kapitoly 2 vo výške 200 CR; CI run `48373845314` a Pages run `48373844237` úspešne dokončili.
+- CI run `48389916625` pre commit `fea0e6cd` úspešný: testy, syntax a build prešli po oprave zásobovania reaktora a pridaní vizuálneho základu biómov.
+- CI run `48389067446` pre commit `daec2d1f` úspešný: cielený test ručného a logistického zásobovania reaktora prešiel.
+- Pages deployment run `48389915991` pre commit `fea0e6cd` bol pri poslednej kontrole vo fáze nasadzovania; finálny úspech ešte nepotvrdený.
 - Predchádzajúca diagnostika logistiky: CI run `48369454995` a Pages run `48369454150` úspešne dokončili.
 - Sektorové briefingy majú cielený test, ktorý overuje vysvetlenie surovinovej úlohy všetkých piatich sektorov.
 - Fyzické hranie na telefóne/tablete a co-op na dvoch zariadeniach: nevykonané.
