@@ -362,7 +362,14 @@ export function renderGame(ctx, state, vw, vh) {
         dep.y >= item.y1 && dep.y <= item.y2
       );
       ctx.save();
-      ctx.strokeStyle = zone?.biome === "carbon_basin" ? "#a3e6b5" : "#fb8b62";
+      const biomeRingColors = {
+        rustlands: "#d7a36c",
+        copper_dunes: "#f4b56b",
+        silicon_highlands: "#8be9f5",
+        carbon_basin: "#a3e6b5",
+        volcanic_rift: "#fb8b62"
+      };
+      ctx.strokeStyle = biomeRingColors[zone?.biome] || "#fb8b62";
       ctx.globalAlpha = 0.9;
       ctx.lineWidth = Math.max(1.5, tile * 0.045);
       ctx.beginPath();
