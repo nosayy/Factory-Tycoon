@@ -19,7 +19,7 @@ import { CoopManager } from "./Coop/coopManager.js";
 import { setupMobile } from "./Ui/mobile.js";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
-import { playGameCue, playMachineCue } from "./Core/audio.js";
+import { playGameCue, playMachineCue, playEnvironmentCue } from "./Core/audio.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
@@ -373,10 +373,16 @@ const machineAudioLevels = new Map();
 const beltAudioLevels = new Map();
 let machineAudioPrimed = false;
 let lastBeltAudioAt = -Infinity;
+let lastWeatherCue = null;
 
 function syncMachineAudio() {
   let cue = null;
   let beltMoved = false;
+  const weather = state.environment?.weather || "clear";
+  if (lastWeatherCue !== null && weather !== lastWeatherCue && ["wind", "rain", "storm"].includes(weather)) {
+    playEnvironmentCue(weather);
+  }
+  lastWeatherCue = weather;
   const activeIds = new Set();
   for (const building of state.placedBuildings || []) {
     if (!["miner", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(building.type)) continue;
