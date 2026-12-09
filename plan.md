@@ -1697,3 +1697,17 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Tlačidlá potvrdenia novej hry a pokračovania majú zachované pohodlné dotykové plochy; doplnený je viditeľný focus stav aj pre vstup kódu.
 - Zachované všetky existujúce DOM ID, texty, co-op handlery a reset hry. Zmena je výhradne CSS; nemení multiplayer, ukladanie ani hernú logiku.
 - Fyzické overenie na telefónoch zatiaľ neprebehlo.
+
+
+---
+
+## 22.49 Mobilné herné ovládanie — dotykové ciele a stavebná lišta — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- Joystick a akčné tlačidlo majú na telefónoch jasnejšie oddelený okraj a čitateľnejší kontrast voči mape.
+- Akčné tlačidlo má stabilné centrovanie textu, výrazný focus stav a zachovaný dotykový vstup.
+- Spodná kategorizácia a podponuka stavieb majú konzistentnú minimálnu výšku dotykových cieľov; horizontálne posúvanie a výber nástrojov zostávajú zachované.
+- V nízkom landscape režime sa joystick, akčné tlačidlo a spodná lišta zmenšia, aby ostalo viac viditeľnej mapy.
+- Zachované existujúce ID, event handlery, joystick input, akcie, stavanie, kamera a simulácia. Zmena je výhradne CSS a obmedzená na telefónne profily.
+- Fyzické overenie na telefónoch zatiaľ neprebehlo.
