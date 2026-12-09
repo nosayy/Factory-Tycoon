@@ -311,11 +311,21 @@ Súbory: `Core/simulation.js`, `tests/production.test.js`.
 
 Súbory: `Core/simulation.js`, `tests/movement.test.js`, `.github/workflows/ci.yml`.
 
+### 🟠 Trinásta oprava – férové poradie spracovania rúd v peci (implementované, CI úspešné)
+
+- [x] **Round-robin výber:** pri viacerých dostupných rudách sa po dokončení receptu posunie kurzor na ďalší druh, takže železo nemôže trvalo vytláčať meď a kremík.
+- [x] **Stabilný časovač:** `activeOreKey` drží rovnaký recept počas celého cyklu; čiastočne odpracovaný čas sa neprenesie na inú rudu s odlišným časom tavenia.
+- [x] **Plné buffery:** výber preskakuje rudy, ktorých príslušný výstup je plný.
+- [x] **Regresné testy:** čiastočný cyklus železa pokračuje bez zmeny receptu, potom sa spracuje meď; predchádzajúci test plného výstupného buffra zostáva.
+- [x] **Overenie CI:** 38 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48287250746).
+
+Súbory: `Core/simulation.js`, `tests/production.test.js`.
+
 ### 🟠 Funkčné chyby a nesúlad mechaník
 
 - [x] **Logistika – smer prijímania pásov:** `Core/logistics.js / acceptsBeltInput(), deliverItemToTarget(), acceptsItemAtTile()`. Pri automatickom presune pás odovzdá predmet iba pásu, ktorého vstupná strana susedí so zdrojom a zodpovedá jeho smeru. Neplatný vstup predmet nezmaže ani nepresunie.
 - [x] **Logistika – závislosť od poradia stavania:** `Core/logistics.js / updateBelts()`. Aktualizácia má dve fázy: najprv posunie iba predmety, ktoré boli na pásoch na začiatku tik-u, potom vykoná odovzdanie vedúceho predmetu. Novo prijatý predmet sa začne pohybovať až v ďalšom tik-u, takže výsledok nezávisí od poradia `placedBuildings`.
-- [ ] **Tavná pec – priorita surovín:** `Core/simulation.js / updateSimulation()`. Pri zmiešaných vstupoch sa vždy vyberá prvá dostupná ruda v poradí železo, meď, kremík; meď a kremík môžu čakať neprimerane dlho. Časovač sa pri zmene aktívnej rudy neresetuje. **Oprava:** FIFO/round-robin fronta a správne časovanie receptu.
+- [x] **Tavná pec – priorita surovín:** `Core/simulation.js / updateSimulation()`. Výber rudy používa round-robin kurzor; rozpracovaný recept si drží `activeOreKey`, takže časovač sa nemieša medzi rôznymi časmi tavenia. Po dokončení receptu sa priorita posunie na ďalší druh rudy, ktorý má vstup aj miesto vo výstupnom buffri.
 - [x] **Energia – núdzová prevádzka 20 %:** `Core/simulation.js / updateSimulation()`. Odstránené umelé minimum 20 %: pri nulovej výrobe je efektivita 0 % a stroje nespracúvajú vstupy; pri čiastočnej výrobe sa výkon škáluje pomerom výroba/spotreba (max. 100 %).
 - [ ] **Výrobné pomery a energia:** `Data/buildings.js`, `Data/items.js`. Vrták Mk1 má cyklus 1,5 s (40 ks/min; na bohatšom ložisku 50 ks/min), zatiaľ čo plán stanovuje 30 ks/min. Časy tavenia dávajú odlišné takty podľa rudy; generátor a spotreby sa tiež líšia od plánovaných hodnôt. **Oprava:** zosúladiť dáta s pomermi 15/30/60 ks/min a plánovanými MW pred rozšírením výroby.
 - [x] **Kolízie postavy:** `Core/simulation.js / isPlayerPositionBlocked(), updateSimulation()`. Postava už neprechádza cez umiestnené budovy; kolízia zohľadňuje obdĺžnikový pôdorys stavby a umožňuje kĺzanie pozdĺž steny pri diagonálnom pohybe.
