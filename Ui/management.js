@@ -321,7 +321,7 @@ export function setupManagementUi(state) {
     const rows = people.map((person) => `
       <article style="display:grid;grid-template-columns:minmax(90px,1fr) minmax(130px,1.2fr);gap:10px;align-items:center;padding:10px;background:#172554;border:1px solid #334155;border-radius:9px;margin-bottom:8px;">
         <div><strong style="display:block;color:#e2e8f0;">${person.name}</strong><small style="color:#94a3b8;">Morálka ${Math.round(Number(person.morale) || 0)} %</small></div>
-        <select data-colonist-role="${person.id}" style="width:100%;min-width:0;padding:8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
+        <select data-colonist-role="${person.id}" ${client ? "disabled" : ""} style="width:100%;min-width:0;padding:8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
           ${Object.entries(COLONIST_PROFESSIONS).map(([id, role]) => `<option value="${id}" ${person.profession === id ? "selected" : ""}>${role.name}</option>`).join("")}
         </select>
       </article>
