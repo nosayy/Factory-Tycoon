@@ -596,3 +596,12 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Zmena nemení hlasitosť, mute ani uložené nastavenia.
 - Commit: 33923f1d3ff5c762318d66bb965e7b61fbe36356.
 - [ ] CI a Pages sa vyhodnotia na najnovšom commite.
+
+
+## 45. Herné zvukové signály
+- [x] Rozšíril som syntetický audio manager o krátke odlišné motívy pre ručnú ťažbu, objavenie ruiny, postavenie budovy a dokončenie výskumu.
+- [x] Zvuky sa spúšťajú iba pri zmene hernej stavovej správy s príslušným potvrdeným výsledkom; neopakujú sa v každom renderovacom snímku.
+- [x] Zvukové motívy sú krátke, generované cez Web Audio a prechádzajú spoločným ovládaním hlasitosti/stlmenia.
+- Commity: audio motívy ebb1f64049cb7ff6331e594b22de7501605adee8, prepojenie herných udalostí 8de481a45d0c7ca5285642294a24d046e7f7ea80.
+- [ ] CI a Pages sa vyhodnotia na najnovšej aktualizácii plánu.
+- [ ] Ďalšie zvukové kategórie (stroje, pásy, počasie, ambient a hudba) zostávajú súčasťou predvydanového rozsahu.
