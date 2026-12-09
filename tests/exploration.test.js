@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState } from "../Core/state.js";
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, startExpedition, advanceExpedition, claimExpeditionReward } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -80,4 +80,45 @@ test("thermal protection requires three archive scans and removes volcanic slowd
 test("thermal slowdown is limited to volcanic terrain", () => {
   const state = createInitialState();
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 12, 12), 1);
+});
+
+test("expedition validates prerequisites and materials before dispatch", () => {
+  const state = createInitialState();
+  state.player.x = 13.5; state.player.y = 12.5;
+  state.launchPad.completed = true;
+  state.research.unlocked.thermal_suit = true;
+  state.research.archaeologyData = 2;
+  state.hub.storage.fuel = 4;
+  assert.equal(startExpedition(state), false);
+  assert.equal(state.hub.storage.fuel, 4);
+  state.hub.storage.wire_coil = 4;
+  assert.equal(startExpedition(state), true);
+  assert.equal(state.expeditionPad.mission.status, "active");
+  assert.equal(state.expeditionPad.mission.remaining, 120);
+  assert.equal(state.hub.storage.fuel, 0);
+  assert.equal(state.hub.storage.wire_coil, 0);
+  assert.equal(startExpedition(state), false);
+});
+
+test("expedition returns once after its timer and deposits rewards into the HUB", () => {
+  const state = createInitialState();
+  state.player.x = 13.5; state.player.y = 12.5;
+  state.launchPad.completed = true;
+  state.research.unlocked.thermal_suit = true;
+  state.research.archaeologyData = 2;
+  state.hub.storage.fuel = 4;
+  state.hub.storage.wire_coil = 4;
+  const credits = state.credits;
+  assert.equal(startExpedition(state), true);
+  assert.equal(advanceExpedition(state, 119), false);
+  assert.equal(state.expeditionPad.mission.status, "active");
+  assert.equal(advanceExpedition(state, 1), true);
+  assert.equal(state.expeditionPad.mission.status, "ready");
+  assert.equal(claimExpeditionReward(state), true);
+  assert.equal(state.credits, credits + 180);
+  assert.equal(state.hub.storage.silicon_wafer, 4);
+  assert.equal(state.hub.storage.crystal_core, 1);
+  assert.equal(state.hub.storage.titanium_ingot, 2);
+  assert.equal(state.expeditionPad.mission.completedRuns, 1);
+  assert.equal(claimExpeditionReward(state), false);
 });
