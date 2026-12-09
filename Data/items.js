@@ -125,12 +125,70 @@ export const ITEMS = {
     sellPrice: 50,
     desc: "Rádioaktívna ruda pre vysokoenergetické jadrové reaktory."
   }
+
+  titanium_ingot: {
+    id: "titanium_ingot",
+    name: "Titánový ingot",
+    category: "ingot",
+    color: "#cbd5e1",
+    stackSize: 50,
+    sellPrice: 42,
+    desc: "Vytavený titán pre ľahké a odolné priemyselné konštrukcie."
+  },
+  crystal_core: {
+    id: "crystal_core",
+    name: "Energetické jadro",
+    category: "component",
+    color: "#22d3ee",
+    stackSize: 50,
+    sellPrice: 72,
+    desc: "Stabilizované jadro z energetického kryštálu pre pokročilé elektrické zostavy."
+  },
+  uranium_pellet: {
+    id: "uranium_pellet",
+    name: "Uránový pellet",
+    category: "component",
+    color: "#86efac",
+    stackSize: 50,
+    sellPrice: 85,
+    desc: "Spracovaná uránová surovina určená pre uzavreté energetické moduly."
+  },
+  titanium_frame: {
+    id: "titanium_frame",
+    name: "Titánový rám",
+    category: "component",
+    color: "#e2e8f0",
+    stackSize: 50,
+    sellPrice: 95,
+    desc: "Ľahký a pevný rám pre pokročilé stroje a rozšírenia kolónie."
+  },
+  crystal_capacitor: {
+    id: "crystal_capacitor",
+    name: "Kryštálový kondenzátor",
+    category: "component",
+    color: "#67e8f9",
+    stackSize: 50,
+    sellPrice: 125,
+    desc: "Vysokokapacitný prvok pre stabilizáciu energetických systémov."
+  },
+  uranium_cell: {
+    id: "uranium_cell",
+    name: "Uzavretý uránový článok",
+    category: "component",
+    color: "#4ade80",
+    stackSize: 50,
+    sellPrice: 150,
+    desc: "Tienený energetický článok pre budúce pokročilé zdroje energie."
+  },
 };
 
 export const SMELTER_RECIPES = {
   iron_ore: { input: "iron_ore", output: "iron_ingot", time: 2.0 },
   copper_ore: { input: "copper_ore", output: "copper_ingot", time: 2.0 },
-  silicon_ore: { input: "silicon_ore", output: "silicon_wafer", time: 2.0 }
+  silicon_ore: { input: "silicon_ore", output: "silicon_wafer", time: 2.0 },
+  titanium: { input: "titanium", output: "titanium_ingot", time: 2.0 },
+  crystal: { input: "crystal", output: "crystal_core", time: 2.0 },
+  uranium: { input: "uranium", output: "uranium_pellet", time: 2.0 }
 };
 
 export const ASSEMBLER_RECIPES = {
@@ -156,6 +214,30 @@ export const ASSEMBLER_RECIPES = {
     inputs: { wire_coil: 2, silicon_wafer: 1 },
     output: "power_coil",
     outputQty: 1,
+    time: 4.0
+  },
+  titanium_frame: {
+    id: "titanium_frame",
+    name: "Titánový rám (2× Ti ingot + 1× plát)",
+    inputs: { titanium_ingot: 2, iron_plate: 1 },
+    output: "titanium_frame",
+    outputQty: 2,
+    time: 4.0
+  },
+  crystal_capacitor: {
+    id: "crystal_capacitor",
+    name: "Kryštálový kondenzátor (jadro + drôt)",
+    inputs: { crystal_core: 1, wire_coil: 1 },
+    output: "crystal_capacitor",
+    outputQty: 2,
+    time: 4.0
+  },
+  uranium_cell: {
+    id: "uranium_cell",
+    name: "Uránový článok (pellet + titán)",
+    inputs: { uranium_pellet: 1, titanium_ingot: 1 },
+    output: "uranium_cell",
+    outputQty: 2,
     time: 4.0
   }
 };
