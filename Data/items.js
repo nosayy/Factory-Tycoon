@@ -128,9 +128,9 @@ export const ITEMS = {
 };
 
 export const SMELTER_RECIPES = {
-  iron_ore: { input: "iron_ore", output: "iron_ingot", time: 1.6 },
-  copper_ore: { input: "copper_ore", output: "copper_ingot", time: 1.8 },
-  silicon_ore: { input: "silicon_ore", output: "silicon_wafer", time: 2.2 }
+  iron_ore: { input: "iron_ore", output: "iron_ingot", time: 2.0 },
+  copper_ore: { input: "copper_ore", output: "copper_ingot", time: 2.0 },
+  silicon_ore: { input: "silicon_ore", output: "silicon_wafer", time: 2.0 }
 };
 
 export const ASSEMBLER_RECIPES = {
