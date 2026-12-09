@@ -384,3 +384,5 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Všetky tri efekty používajú deterministické celočíselné vzory a aktivujú sa iba v odomknutej zóne daného biómu. Vulkanická roklina si zachováva termálny postih a Uhoľná panva rašeliniská.
 - [x] Pridaný jeden cielený test pokrývajúci pozitívny aj neutrálny príklad pre každý nový bióm. Veľká regresná fáza je stále odložená do dokončenia všetkých piatich biómov.
 - [ ] Zostáva obsahovo doplniť jedinečnú hernú identitu Vulkanickej rokliny a Uhoľnej panvy nad rámec terénnych modifikátorov, vrátane strategických zdrojov a prieskumných rozhodnutí; následne dokončiť ich finálnu grafiku/animácie/zvuk.
+
+- [x] CI pre biome mechaniky, vizuálne značky a cielený test úspešne prešiel na commitoch `19941bd`, `738d500`, `420636d` a finálnom plánovacom commite `7963603` (run `48401510275`, `48401518328`, `48401528171`, `48401535238`). GitHub Pages deployment pre finálny commit `7963603` ešte prebieha (run `48401533274`).
