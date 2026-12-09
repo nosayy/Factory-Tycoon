@@ -122,3 +122,14 @@ test("expedition returns once after its timer and deposits rewards into the HUB"
   assert.equal(state.expeditionPad.mission.completedRuns, 1);
   assert.equal(claimExpeditionReward(state), false);
 });
+
+
+test("carbon basin mire patches slow movement while firm ground stays normal", () => {
+  const state = createInitialState();
+  const basin = state.zones.find((zone) => zone.id === "west_coal_zone");
+  basin.unlocked = true;
+  const mire = { x: 2.5, y: 10.5 }; // (2*7 + 10*11) % 9 === 0
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, mire.x, mire.y), 0.82);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 3.5, 10.5), 1);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 2.5, 11.5), 1);
+});
