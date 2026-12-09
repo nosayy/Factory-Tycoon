@@ -395,3 +395,5 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Pridaný cielený test všetkých štyroch strategických zdrojov, neutrálneho ložiska a uzamknutého sektora.
 - [x] Špeciálne ložiská sú vizuálne označené farebným kruhovým okrajom: zeleným v Uhoľnej panve a oranžovým vo Vulkanickej rokline. Označenie sa zobrazuje iba v odomknutom sektore a zodpovedá rovnakému výpočtu ako bonus ťažby.
 - [ ] Zostáva finálna zvuková identita špeciálnych ložísk a animácia biómových javov; veľký test až po kompletnom dokončení piatich biómov.
+
+- CI pre špecializované ložiská a ich cielené testy prešiel úspešne (run `48402273642`); renderer s vizuálnym označením tiež prešiel (run `48402392312`). Finálne workflow pre aktuálny plan commit `f1376059` sú v čase zápisu ešte rozbehnuté (checks `48402417498`, Pages `48402415914`). Predchádzajúce nasadenie Pages pre commit `6a9d8ecc` bolo úspešné (run `48401625188`).
