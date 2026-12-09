@@ -30,7 +30,9 @@ export function getBuildingDurabilityMultiplier(building) {
   const durability = Number.isFinite(Number(building?.durability))
     ? Math.max(0, Math.min(100, Number(building.durability)))
     : 100;
-  return durability / 100;
+  // Bežná prevádzka zostáva plná až do polovice životnosti;
+  // pod 50 % sa výkon postupne znižuje až na nulu.
+  return durability >= 50 ? 1 : durability / 50;
 }
 
 export function repairBuilding(state, buildingId) {
