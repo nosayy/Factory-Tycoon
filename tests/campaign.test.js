@@ -41,6 +41,16 @@ test("trade chapter requires the advanced composite-panel contract", () => {
   assert.equal(getChapterFiveObjective(state), null);
 });
 
+test("trade campaign objective displays live completed-order progress", () => {
+  const state = createLateCampaignState();
+  state.orders.completed = 2;
+  state.orders.completedIds = ["iron_start", "wires"];
+  assert.match(getTutorialPrompt(state).text, /Dokončené zákazky: 2\/4/);
+
+  state.orders.completed = 4;
+  assert.match(getTutorialPrompt(state).text, /Dokončené zákazky: 4\/4/);
+});
+
 test("final chapter stays locked until every exploration outpost is built", () => {
   const state = createLateCampaignState();
   state.placedBuildings = state.placedBuildings.filter((b) => b.id !== "outpost-3");
