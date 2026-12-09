@@ -262,7 +262,7 @@ export function setupControls(canvas, state, options = {}) {
   canvas.addEventListener("pointerup", (e) => {
     const hitId = hitFloatingButton(e.clientX, e.clientY);
     if (hitId) {
-      if (hitId === "rotate") rotateBuildDirection(state);
+      if (hitId === "rotate") rotateBuildDirection(state, true);
       else if (hitId === "confirm") confirmPlacement();
       else if (hitId === "move_b") startMoveSelectedBuilding(state);
       else if (hitId === "sell_b") sellSelectedBuilding(state);
