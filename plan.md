@@ -105,6 +105,8 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Záverečný cieľ je uložený v kampani, vyhodnocuje sa v autoritatívnej simulácii a je zobrazený v tutoriálovom paneli. Predčasné dokončenie je blokované, ak niektorá predchádzajúca kapitola nie je hotová.
 - [x] Kapitola 5 už neumožňuje splniť obchodnú sieť iba opakovaním najľahšej zákazky: vyžaduje aj samostatne dokončenú zákazku na kompozitné panely. Simulácia ukladá typy dokončených zákaziek do `orders.completedIds`; staršie uloženia sa bezpečne doplnia prázdnou históriou.
 - [x] Priebežné testy pokrývajú záznam typu zákazky, požiadavku kompozitnej zákazky v kampani, finálne poradie kapitol a jednorazovú odmenu.
+- [x] Finále teraz vyžaduje zapnutý reaktor s kladnou životnosťou a oboma vstupmi; vypnutý alebo zničený reaktor misiu neukončí.
+- [x] Audit výskumu: všetkých šesť efektov má aktívne použitie v simulácii, logistike alebo vykreslení (rýchlosť ťažby/tavenia/pásov, výkon, údržba a dosah radaru).
 - [ ] Overiť celú kampaň od novej hry po finále, vrátane ekonomiky a uloženia/načítania počas jednotlivých kapitol.
 
 **Najbližší konkrétny krok:** skontrolovať využitie všetkých výskumných efektov a pokročilých výrobných reťazcov v reálnej simulácii; potom doplniť zmysluplný cieľ pre prípadné osirelé mechaniky.
