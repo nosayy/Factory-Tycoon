@@ -567,6 +567,26 @@ test("starter machine prices fit the early-game credit budget", async () => {
 });
 
 
+test("starter production chain has balanced throughput and fits one generator", async () => {
+  const { ASSEMBLER_RECIPES } = await import("../Data/items.js");
+  const wireRecipe = ASSEMBLER_RECIPES.wire_coil;
+  const linePower = BUILDINGS.miner.powerUse + BUILDINGS.smelter.powerUse + BUILDINGS.assembler.powerUse;
+  const minerRate = 1 / BUILDINGS.miner.cycleSec;
+  const smelterRate = 1 / BUILDINGS.smelter.cycleSec;
+  const assemblerInputRate = wireRecipe.inputs.copper_ingot / wireRecipe.time;
+  const assemblerOutputRate = wireRecipe.outputQty / wireRecipe.time;
+
+  assert.equal(minerRate, 0.5);
+  assert.equal(smelterRate, 0.5);
+  assert.equal(assemblerInputRate, 0.5);
+  assert.equal(assemblerOutputRate, 0.5);
+  assert.ok(
+    linePower <= BUILDINGS.generator.powerGen,
+    "one generator should power a miner, smelter and assembler"
+  );
+  assert.equal(linePower, 24);
+});
+
 test("repeatable trade orders pay the documented 20 percent premium", async () => {
   const { ITEMS } = await import("../Data/items.js");
   const { ORDERS } = await import("../Data/orders.js");
