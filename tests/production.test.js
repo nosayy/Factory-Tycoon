@@ -763,3 +763,65 @@ test("launch module rewards cover the total cost of unlocking all AETHEL-4 secto
     `launch rewards ${launchRewards} CR should cover sector unlocks ${sectorUnlockCosts} CR`
   );
 });
+
+
+test("nuclear reactor requires both a uranium cell and a crystal capacitor to generate power", () => {
+  const state = createInitialState();
+  state.placedBuildings = [{
+    id: "reactor", type: "nuclear_reactor", x: 2, y: 2, enabled: true,
+    inputs: { uranium_cell: 1 }, timer: 0
+  }];
+
+  updateSimulation(state, 1);
+  assert.equal(state.powerGenerated, 0);
+  assert.equal(state.powerUsed, 0);
+
+  state.placedBuildings[0].inputs.crystal_capacitor = 1;
+  updateSimulation(state, 1);
+  assert.equal(state.powerGenerated, BUILDINGS.nuclear_reactor.powerGen);
+  assert.equal(state.powerUsed, BUILDINGS.nuclear_reactor.powerUse);
+  assert.equal(state.placedBuildings[0].inputs.uranium_cell, 1);
+  assert.equal(state.placedBuildings[0].inputs.crystal_capacitor, 1);
+});
+
+test("nuclear reactor consumes one uranium cell per 30 seconds and reuses its capacitor", () => {
+  const state = createInitialState();
+  state.placedBuildings = [{
+    id: "reactor", type: "nuclear_reactor", x: 2, y: 2, enabled: true,
+    inputs: { uranium_cell: 2, crystal_capacitor: 1 }, timer: 0
+  }];
+
+  updateSimulation(state, BUILDINGS.nuclear_reactor.cycleSec - 1);
+  const reactor = state.placedBuildings[0];
+  assert.equal(reactor.inputs.uranium_cell, 2);
+  assert.equal(reactor.inputs.crystal_capacitor, 1);
+  assert.equal(reactor.timer, BUILDINGS.nuclear_reactor.cycleSec - 1);
+
+  updateSimulation(state, 1);
+  assert.equal(reactor.inputs.uranium_cell, 1);
+  assert.equal(reactor.inputs.crystal_capacitor, 1);
+  assert.equal(reactor.timer, 0);
+
+  updateSimulation(state, BUILDINGS.nuclear_reactor.cycleSec);
+  assert.equal(reactor.inputs.uranium_cell, 0);
+  assert.equal(reactor.inputs.crystal_capacitor, 1);
+  assert.equal(state.powerGenerated, 0);
+  assert.equal(state.powerUsed, 0);
+});
+
+test("nuclear fuel assembly capacity comfortably exceeds one reactor's steady fuel demand", async () => {
+  const { ASSEMBLER_RECIPES, SMELTER_RECIPES } = await import("../Data/items.js");
+  const cellRecipe = ASSEMBLER_RECIPES.uranium_cell;
+  const cellsPerMinute = cellRecipe.outputQty * 60 / cellRecipe.time;
+  const reactorCellsPerMinute = 60 / BUILDINGS.nuclear_reactor.cycleSec;
+  const pelletPerMinute = 60 / SMELTER_RECIPES.uranium.time;
+  const titaniumPerMinute = 60 / SMELTER_RECIPES.titanium.time;
+
+  assert.equal(cellsPerMinute, 30);
+  assert.equal(reactorCellsPerMinute, 2);
+  assert.equal(pelletPerMinute, 30);
+  assert.equal(titaniumPerMinute, 30);
+  assert.ok(cellsPerMinute >= reactorCellsPerMinute);
+  assert.ok(pelletPerMinute >= 60 / cellRecipe.time);
+  assert.ok(titaniumPerMinute >= 60 / cellRecipe.time);
+});
