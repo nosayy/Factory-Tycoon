@@ -204,3 +204,24 @@ test("splitter only accepts items from its configured rear input", () => {
   assert.equal(deliverItemToTarget(state, "copper_ore", 2, 2, 2, 1), false);
   assert.equal(splitter.bufferItem, null);
 });
+
+
+test("merger accepts only its three configured input sides", () => {
+  const state = createInitialState();
+  const merger = {
+    id: "merger", type: "merger", x: 5, y: 5,
+    dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null
+  };
+  state.placedBuildings = [merger];
+
+  for (const [sx, sy] of [[4, 5], [5, 4], [5, 6]]) {
+    assert.equal(acceptsItemAtTile(state, "iron_ore", 5, 5, sx, sy), true);
+    assert.equal(deliverItemToTarget(state, "iron_ore", 5, 5, sx, sy), true);
+    assert.equal(merger.bufferItem, "iron_ore");
+    merger.bufferItem = null;
+  }
+
+  assert.equal(acceptsItemAtTile(state, "copper_ore", 5, 5, 6, 5), false);
+  assert.equal(deliverItemToTarget(state, "copper_ore", 5, 5, 6, 5), false);
+  assert.equal(merger.bufferItem, null);
+});
