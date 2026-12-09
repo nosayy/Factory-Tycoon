@@ -1790,3 +1790,18 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Responzívne rozloženie pre telefón, tablet aj desktop.
 - Texty popisujú existujúce herné funkcie; nepridávajú neexistujúce mechaniky.
 - Fyzické testovanie na zariadeniach zatiaľ neprebehlo.
+
+
+---
+
+## 22.55 Pomalší a dôkladnejší úvod pred základnou automatizáciou — 9. 12. 2026
+
+**Stav: implementované; CI a Pages kontrola čakajú.**
+
+- Základná automatizácia už nevyžaduje iba 4 pláty, 4 drôty a 2 uhlia.
+- Nová požiadavka je 8 konštrukčných plátov, 8 medených drôtov a 4 uhlia.
+- Hráč tak musí absolvovať viac ručnej ťažby, tavenia a výroby komponentov pred otvorením automatizácie.
+- Popis technológie vysvetľuje, že ide o prvý veľký krok po obnovení centrálnej pece.
+- Výpočet požiadaviek v úvodnom tutoriáli a výskumnom paneli číta náklady priamo z definície technológie, preto sa zobrazené počty aktualizujú automaticky.
+- Zmena sa týka nových výskumov; už odomknuté technológie v existujúcich uložených hrách zostávajú zachované.
+- Cieľom je predĺžiť a spriehľadniť prvú fázu bez umelého časovača.
