@@ -112,7 +112,9 @@ export function createInitialState() {
       inventory: {},
       activeItem: null,
       carryItem: null,
-      carryCount: 0
+      carryCount: 0,
+      carryMax: STARTER_CONFIG.carryMax || 12,
+      upgrades: { backpackTier: 1, exosuitTier: 1 }
     },
 
     zones: planetDef.zones.map((z) => ({ ...z })),
@@ -234,7 +236,9 @@ function normalizeState(raw) {
     },
     remotePlayer: {
       ...base.remotePlayer,
-      ...(raw.remotePlayer || {})
+      ...(raw.remotePlayer || {}),
+      inventory: { ...base.remotePlayer.inventory, ...((raw.remotePlayer && raw.remotePlayer.inventory) || {}) },
+      upgrades: { ...base.remotePlayer.upgrades, ...((raw.remotePlayer && raw.remotePlayer.upgrades) || {}) }
     },
     hub: {
       ...base.hub,
@@ -384,6 +388,11 @@ function buildSavePayload(state) {
       carryMax: state.player.carryMax,
       activeItem: state.player.activeItem,
       inventory: state.player.inventory
+    },
+    remotePlayer: {
+      inventory: state.remotePlayer?.inventory || {},
+      carryMax: state.remotePlayer?.carryMax || STARTER_CONFIG.carryMax || 12,
+      upgrades: state.remotePlayer?.upgrades || { backpackTier: 1, exosuitTier: 1 }
     },
     zones: state.zones,
     deposits: state.deposits,
