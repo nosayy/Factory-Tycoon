@@ -2035,6 +2035,8 @@ export function applyHostCoopAction(state, payload) {
     state.credits += o.reward;
     state.orders.activeId = null;
     state.orders.completed += 1;
+    state.orders.completedIds = Array.isArray(state.orders.completedIds) ? state.orders.completedIds : [];
+    if (!state.orders.completedIds.includes(o.id)) state.orders.completedIds.push(o.id);
     return { ok: true, message: `Zákazka splnená: +${o.reward} CR` };
   }
 
