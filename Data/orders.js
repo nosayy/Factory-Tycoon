@@ -12,5 +12,6 @@ export const ORDERS = [
   order("iron_start", "Stavebný materiál", { iron_ingot: 10 }),
   order("wires", "Elektrické vedenie", { wire_coil: 20 }),
   order("plates", "Konštrukčné pláty", { iron_plate: 20 }),
-  order("coils", "Energetické jadro", { power_coil: 8 })
+  order("coils", "Energetické jadro", { power_coil: 8 }),
+  order("composites", "Kompozitné panely", { composite_panel: 4 })
 ];
