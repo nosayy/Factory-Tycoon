@@ -13,7 +13,9 @@ const PEER_OPTIONS = {
 
 function normalizeRoomCode(raw) {
   let clean = String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
-  if (/^AE4[A-Z0-9]{5}$/.test(clean)) {
+  if (/^[A-Z0-9]{5}$/.test(clean)) {
+    clean = `AE4-${clean}`;
+  } else if (/^AE4[A-Z0-9]{5}$/.test(clean)) {
     clean = `AE4-${clean.slice(3)}`;
   }
   return clean;
@@ -146,8 +148,24 @@ export class CoopManager {
     } catch (_) {}
   }
 
-  _startHostRelay(roomCode) {
-    if (!this._canUseHttpRelay()) return Promise.resolve(false);
+  async _checkHttpRelayAvailable() {
+    if (!this._canUseHttpRelay()) return false;
+    if (this._relayAvailable !== undefined) return this._relayAvailable;
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 1800);
+      const res = await fetch("/api/coop/health", { signal: ctrl.signal });
+      clearTimeout(t);
+      const ct = res.headers.get("content-type") || "";
+      this._relayAvailable = res.ok && ct.includes("application/json");
+    } catch (_) {
+      this._relayAvailable = false;
+    }
+    return this._relayAvailable;
+  }
+
+  async _startHostRelay(roomCode) {
+    if (!(await this._checkHttpRelayAvailable())) return false;
     this._destroyRelayOnly();
     this._relayRoom = roomCode;
 
@@ -234,9 +252,9 @@ export class CoopManager {
     });
   }
 
-  _connectClientRelay(roomCode) {
-    if (!this._canUseHttpRelay()) {
-      return Promise.resolve({ ok: false, reason: "Záložný relay nie je v tomto prostredí dostupný" });
+  async _connectClientRelay(roomCode) {
+    if (!(await this._checkHttpRelayAvailable())) {
+      return { ok: false, reason: "Záložný relay nie je na tomto hostingu dostupný" };
     }
     this._destroyRelayOnly();
     this._relayRoom = roomCode;

@@ -16,7 +16,9 @@ const coopRooms = new Map();
 
 function normalizeRoomCode(raw) {
   let clean = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
-  if (/^AE4[A-Z0-9]{5}$/.test(clean)) {
+  if (/^[A-Z0-9]{5}$/.test(clean)) {
+    clean = `AE4-${clean}`;
+  } else if (/^AE4[A-Z0-9]{5}$/.test(clean)) {
     clean = `AE4-${clean.slice(3)}`;
   }
   return clean;
