@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, expandColonyHousing, advanceColony, purchaseServiceDrone, assignServiceDrone, advanceServiceDrones, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, expandColonyHousing, advanceColony, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -547,4 +547,44 @@ test("drone assignments and factory blueprints survive save and load", () => {
     if (previousStorage === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = previousStorage;
   }
+});
+
+
+test("logistics drones transfer selected stock from a local warehouse to the HUB", () => {
+  const state = createInitialState();
+  state.credits = 500;
+  state.hub.storage.wire_coil = 2;
+  state.hub.storage.power_coil = 1;
+  state.research.unlocked.basic_automation = true;
+  const warehouse = { id: "logistics-warehouse", type: "storage", x: 13, y: 13, storage: { iron_plate: 12, copper_ingot: 3 } };
+  state.placedBuildings.push(warehouse);
+  assert.equal(purchaseServiceDrone(state), true);
+  assert.equal(assignLogisticsDrone(state, "drone-1", warehouse.id, "iron_plate"), true);
+  advanceDroneLogistics(state, 5);
+  assert.equal(state.hub.storage.iron_plate || 0, 0);
+  advanceDroneLogistics(state, 5);
+  assert.equal(warehouse.storage.iron_plate, 7);
+  assert.equal(state.hub.storage.iron_plate, 5);
+  assert.equal(state.drones.units[0].battery, 95);
+  assert.equal(assignLogisticsDrone(state, "drone-1", "missing-storage", "iron_plate"), false);
+});
+
+test("only one logistics drone may handle the same warehouse item and assignments persist", () => {
+  const state = createInitialState();
+  state.credits = 1000;
+  state.hub.storage.wire_coil = 4;
+  state.hub.storage.power_coil = 2;
+  const warehouse = { id: "shared-warehouse", type: "storage", x: 13, y: 13, storage: { iron_plate: 10 } };
+  state.placedBuildings.push(warehouse);
+  assert.equal(purchaseServiceDrone(state), true);
+  assert.equal(purchaseServiceDrone(state), true);
+  assert.equal(assignLogisticsDrone(state, "drone-1", warehouse.id, "iron_plate"), true);
+  assert.equal(assignLogisticsDrone(state, "drone-2", warehouse.id, "iron_plate"), false);
+  state.drones.units[0].mode = "logistics";
+  assert.equal(saveGame(state, 1), true);
+  const restored = loadGame(1);
+  assert.equal(restored.drones.units[0].mode, "logistics");
+  assert.equal(restored.drones.units[0].targetBuildingId, warehouse.id);
+  assert.equal(restored.drones.units[0].itemId, "iron_plate");
+  clearSave(1);
 });
