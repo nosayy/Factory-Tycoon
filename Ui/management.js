@@ -67,7 +67,10 @@ function getMachineStatusInfo(state, b) {
   if (b?.enabled === false) {
     return { label: "VYPNUTÝ", color: "#94a3b8", ratePerMin: 0, recipeLabel: "—" };
   }
-  const workLabel = eff < 1 ? "SPOMALENÝ (ENERGIA)" : "PRACUJE";
+  const durability = Number.isFinite(Number(b?.durability)) ? Math.max(0, Math.min(100, Number(b.durability))) : 100;
+  if (durability <= 0) return { label: "PORUCHA", color: "#f87171", ratePerMin: 0, recipeLabel: "Vyžaduje opravu" };
+  const condition = durability >= 50 ? 1 : durability / 50;
+  const workLabel = durability < 50 ? "OPOTREBOVANÝ" : eff < 1 ? "SPOMALENÝ (ENERGIA)" : "PRACUJE";
 
   if (b?.type === "miner") {
     const dep = (state?.deposits || []).find((d) => d.x === b.x && d.y === b.y);
@@ -86,8 +89,8 @@ function getMachineStatusInfo(state, b) {
     }
     return {
       label: workLabel,
-      color: "#4ade80",
-      ratePerMin: rate,
+      color: durability < 50 ? "#f59e0b" : "#4ade80",
+      ratePerMin: +(rate * condition).toFixed(1),
       recipeLabel: ITEM_META[itemId]?.name || itemId
     };
   }
@@ -113,7 +116,7 @@ function getMachineStatusInfo(state, b) {
     return {
       label: workLabel,
       color: "#4ade80",
-      ratePerMin: +((60 / SMELTER_RECIPES[activeOre].time) * eff).toFixed(1),
+      ratePerMin: +((60 / SMELTER_RECIPES[activeOre].time) * eff * condition).toFixed(1),
       recipeLabel: `${ITEM_META[activeOre]?.name || activeOre} → ${ITEM_META[outId]?.name || outId}`
     };
   }
@@ -127,9 +130,12 @@ function getMachineStatusInfo(state, b) {
     if (!Object.entries(rec.inputs).every(([k, q]) => (Number(b.inputs?.[k]) || 0) >= q)) {
       return { label: "ČAKÁ NA VSTUP", color: "#facc15", ratePerMin: 0, recipeLabel };
     }
-    return { label: workLabel, color: "#4ade80", ratePerMin: +((60 / rec.time) * rec.outputQty * eff).toFixed(1), recipeLabel };
+    return { label: workLabel, color: durability < 50 ? "#f59e0b" : "#4ade80", ratePerMin: +((60 / rec.time) * rec.outputQty * eff * condition).toFixed(1), recipeLabel };
   }
 
+  if (b?.type === "generator") {
+    return { label: workLabel, color: durability < 50 ? "#f59e0b" : "#4ade80", ratePerMin: +((BUILDINGS.generator.powerGen || 0) * condition).toFixed(1), recipeLabel: "Výroba energie" };
+  }
   return { label: "AKTÍVNY", color: "#38bdf8", ratePerMin: 0, recipeLabel: "—" };
 }
 
@@ -290,7 +296,7 @@ export function setupManagementUi(state) {
 
   function renderProductionTab() {
     const prodBuildings = (Array.isArray(state?.placedBuildings) ? state.placedBuildings : []).filter(
-      (b) => ["miner", "smelter", "assembler"].includes(b?.type)
+      (b) => ["miner", "generator", "smelter", "assembler"].includes(b?.type)
     );
 
     if (prodBuildings.length === 0) {
@@ -316,6 +322,8 @@ export function setupManagementUi(state) {
         const stockSummary =
           b.type === "miner"
             ? `Výstup: <strong>${Number(b.bufferOut) || 0}</strong> / ${def.bufferMax}`
+            : b.type === "generator"
+            ? `Výkon: <strong>${def.powerGen || 0} MW</strong>`
             : `Vstup: <strong>${formatStockMap(b.inputs)}</strong> • Výstup: <strong>${formatStockMap(b.outputs)}</strong>`;
 
         const isDetail = detailMachineId === b.id;
@@ -353,7 +361,7 @@ export function setupManagementUi(state) {
             </div>
 
             <div style="color:#cbd5e1;">
-              ${stInfo.recipeLabel} • <strong>${stInfo.ratePerMin}/min</strong> • ${stockSummary}
+              ${stInfo.recipeLabel} • <strong>${stInfo.ratePerMin}${b.type === "generator" ? " MW" : "/min"}</strong> • ${stockSummary}
             </div>
             <div style="display:flex;align-items:center;gap:7px;color:#cbd5e1;">
               <span>ŽIVOTNOSŤ</span>
