@@ -4,6 +4,7 @@ import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlo
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
+import { getResearchMultiplier } from "../Core/logistics.js";
 
 const TABS = [
   { id: "overview", label: "Prehľad" },
@@ -426,6 +427,7 @@ export function setupManagementUi(state) {
     const used = Number(state?.powerUsed) || 0;
     const effPct = Math.round((Number(state?.powerEfficiency ?? 1)) * 100);
     const delta = gen - used;
+    const powerGenMult = getResearchMultiplier(state, "powerGenMult");
 
     let netStatus = "STABILNÁ";
     let netColor = "#4ade80";
@@ -434,6 +436,9 @@ export function setupManagementUi(state) {
       netColor = "#f87171";
     } else if (delta < 0) {
       netStatus = `PREŤAŽENIE (${delta} MW)`;
+      netColor = "#f87171";
+    } else if (used > 0 && delta <= 0) {
+      netStatus = "BEZ REZERVY";
       netColor = "#facc15";
     }
 
@@ -442,7 +447,14 @@ export function setupManagementUi(state) {
       if (b?.enabled === false) continue;
       const meta = BUILDING_META[b?.type];
       if (!meta) continue;
-      const pGen = Number(meta.powerGen) || 0;
+      const condition = Number.isFinite(Number(b.durability))
+        ? (Number(b.durability) >= 50 ? 1 : Math.max(0, Number(b.durability)) / 50)
+        : 1;
+      const fueledReactor = b.type !== "nuclear_reactor" ||
+        ((Number(b.inputs?.uranium_cell) || 0) > 0 && (Number(b.inputs?.crystal_capacitor) || 0) > 0);
+      const pGen = (Number(meta.powerGen) || 0) *
+        (b.type === "generator" || b.type === "nuclear_reactor" ? powerGenMult : 1) *
+        condition * (fueledReactor ? 1 : 0);
       const pUse = Number(meta.powerUse) || 0;
       if (pGen === 0 && pUse === 0) continue;
       if (!byType[b.type]) {
@@ -475,9 +487,17 @@ export function setupManagementUi(state) {
             .map((b) => {
               const meta = BUILDING_META[b.type] || { name: b.type, powerUse: 0, powerGen: 0 };
               const isEnabled = b.enabled !== false;
+              const durability = Number.isFinite(Number(b.durability))
+                ? (Number(b.durability) >= 50 ? 1 : Math.max(0, Number(b.durability)) / 50)
+                : 1;
+              const fueledReactor = b.type !== "nuclear_reactor" ||
+                ((Number(b.inputs?.uranium_cell) || 0) > 0 && (Number(b.inputs?.crystal_capacitor) || 0) > 0);
+              const effectiveGen = (Number(meta.powerGen) || 0) *
+                (b.type === "generator" || b.type === "nuclear_reactor" ? powerGenMult : 1) *
+                durability * (fueledReactor ? 1 : 0);
               const pLabel =
                 (Number(meta.powerGen) || 0) > 0
-                  ? `+${meta.powerGen} MW`
+                  ? `+${Math.round(effectiveGen)} MW`
                   : `-${meta.powerUse} MW`;
               return `
                 <div style="background:#1e293b;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);font-size:10.5px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -512,13 +532,14 @@ export function setupManagementUi(state) {
       <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);font-size:11px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <strong style="color:#7dd3fc;">BILANCIA PODĽA TYPU</strong>
-          <span style="font-size:10.5px;color:#cbd5e1;">Rezerva: <strong>${delta >= 0 ? `+${delta} MW` : `${delta} MW`}</strong></span>
+          <span style="font-size:10.5px;color:${delta <= 0 && used > 0 ? "#facc15" : "#cbd5e1"};">Rezerva: <strong>${delta >= 0 ? `+${delta} MW` : `${delta} MW`}</strong></span>
         </div>
         ${
           breakdownRows.length > 0
             ? breakdownRows.join("")
             : `<div style="font-size:10.5px;color:#94a3b8;">Žiadna aktívna záťaž ani výroba.</div>`
         }
+        ${used > 0 && delta <= 0 ? `<div style="margin-top:6px;color:#facc15;font-size:10.5px;">Sieť nemá výkonovú rezervu. Ďalší aktívny stroj môže spomaliť celú výrobu; zváž postavenie ďalšieho generátora alebo vypnutie nepotrebného spotrebiča.</div>` : ""}
       </div>
 
       <div style="display:flex;flex-direction:column;gap:5px;">
