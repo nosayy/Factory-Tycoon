@@ -195,7 +195,7 @@ export function createInitialState() {
 
     placedBuildings: [],
     orders: { activeId: null, completed: 0 },
-    campaign: { chapterOneCompleted: false, chapterOneRewardClaimed: false },
+    campaign: { chapterOneCompleted: false, chapterOneRewardClaimed: false, chapterSevenCompleted: false, chapterSevenRewardClaimed: false },
 
     input: {
       joyX: 0,
