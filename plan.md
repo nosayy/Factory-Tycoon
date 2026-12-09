@@ -1406,3 +1406,21 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Joystick hráča a akčné tlačidlo sú na telefónoch, tabletoch aj desktope posunuté tak, aby ich spodná hrana lícovala s hornou hranou spodnej lišty budovania. Bezpečné okraje zariadenia zostávajú započítané.
 - Zmenené sú `Ui/management.js`, `style.css` a tento plán. Herná simulácia, stavebné akcie a vstupy hráča sa nemenia.
 - Fyzické overenie na mobile/tablete vykonáva používateľ; v tejto etape sa neuvádza ako nami vykonaný test.
+
+
+---
+
+## 22.31 Kapitola 4 — Optimalizácia kolónie — 9. 12. 2026
+
+**Stav: implementované v dátach kampane a napojené na rádiový cieľ.**
+
+- Po dokončení kapitoly 3 sa odomkne pokračovanie kampane cez štyri existujúce technológie: Expresné pásy, Energetická optimalizácia, Údržba a opravárenské drony a Prieskumný radar.
+- Každý cieľ sa vyhodnocuje priamo podľa príslušného príznaku v `state.research.unlocked`; nevzniká paralelný ani duplicitný stav postupu.
+- Kapitola 4 sa zobrazí až po dokončení štartovacieho modulu a všetkých cieľov kapitoly 3. Rádiový briefing postupne ukazuje ďalší nesplnený cieľ.
+- Po dokončení všetkých štyroch výskumov sa zobrazí záverečné hlásenie kapitoly 4.
+- Používajú sa výhradne existujúce výskumné uzly a ich účinky, náklady a závislosti sa nemenia. Nepribudli fiktívne technológie, stavby ani odmeny.
+- Zmenené sú `Data/quests.js`, `Core/simulation.js` a tento plán.
+
+### Overenie
+- Kontrola zdrojových dát potvrdila, že všetky štyri výskumné ID existujú v `Data/research.js` a nadväzujú na Základnú automatizáciu.
+- CI/build sa kontroluje po commitoch; fyzický test na zariadení nebol vykonaný.
