@@ -754,3 +754,17 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy pokrývajú časovanie prepravy, presun 5 kusov do HUB-u, odpočet zásob zdroja, spotrebu batérie, neplatný sklad, zákaz duplicitnej úlohy a persistenciu nastavenia.
 - Súvisiace commity: simulácia `7d5299acf3166e93c688b4797a6cdef996aed873`; save migrácia `d9bd109b55b1fc56550d56d4b70fda520f217e79`; UI `3c9f9ee48298fd14457b29f80198e544b0cb64da`; oddelenie režimov a dobíjania `11fbe432f43891a968388cf2f7478fa457e06a0e`; testy `897a4299f4a2952d4e8b2cdc87ad5f2b4dc21bf9`.
 - Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+
+## 58. Zásobovanie výrobných liniek logistickými dronmi
+
+- Logistická flotila má tretí režim **Zásobovanie výroby**. Dron sa priradí k existujúcemu skladu, konkrétnemu stroju a vstupnej surovine.
+- Podporované sú vstupy taviarne podľa definovaných receptov, vstupy rafinérie, všetky vstupy aktuálneho receptu montážneho lisu a dva schválené vstupy jadrového reaktora (uránový článok a kryštálový kondenzátor).
+- Každých 10 sekúnd dron prepraví najviac 5 kusov priamo do vstupného zásobníka stroja. Zásobník má bezpečnostný limit 20 kusov na jednu surovinu; pri plnom zásobníku sa nič neodpočíta zo zdrojového skladu.
+- Jeden stroj + vstupná surovina môže mať iba jeden zásobovací dron. Neplatný typ suroviny alebo cieľový stroj sa odmietne ešte pred uložením úlohy.
+- Režimy servis / preprava do HUB-u / zásobovanie výroby sú oddelené. Servisný dron už nepreberá výrobné ani logistické ciele a naopak. Nové drony sa inicializujú explicitne v servisnom režime.
+- UI správy dronov poskytuje výber skladu, stroja a vstupnej suroviny; výber skladu funguje pre oba logistické režimy. Stav zdroja a cieľa sa obnovuje po opätovnom otvorení správy.
+- Save migrácia zachováva režim `supply` aj identifikátor zdrojového skladu; staršie uloženia naďalej predvolene používajú servisný režim.
+- Cielené testy: časovanie prepravy zo skladu priamo do vstupu taviarne, nulový pohyb pred uplynutím intervalu, odpočet zdroja, spotreba batérie, odmietnutie nesprávnej suroviny, výhradné pridelenie vstupu montážneho lisu a save/load priradenia.
+- Súvisiace commity: simulácia `5c5c86b1a08f5853b7959b2309212cd569d70911`; save migrácia `210828d76379b7e1322a5e109d48734c1df5cc5f`; izolácia servisných cieľov `21bf94b39641cff1ee4e76df5f830feff739ae5b`; UI `6d1ae4f5b689b89b9d0103ff687a925abc26c060`; oprava výberu skladu `2d8c623a24bfa59e66e76b2071e94dc847503238`; inicializácia režimu `87edfddc83a731c0078af91fb92abce2c230c9fe`; testy `ce17b54204e104bdfd4addac370ded6e235b8994`; UI stav a vysvetlenie `2cdb435e858f2474c191477db42edd7b3dd364c8`.
+- Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
