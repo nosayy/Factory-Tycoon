@@ -649,3 +649,11 @@ Základná hra je pripravená na vydanie, keď:
 - Commit mechaniky: aed9835ebeaa35230a73f62163a05246b49963e3; testy: 918dbc71724fdb21abda6b84e7dfb7d96347017a a ed72b47fba2785f72145b963eb0b0f9a911f94ce.
 - [ ] CI a Pages pre posledný testovací commit a plán sa vyhodnotia po dokončení behov.
 - [ ] Ďalšie biómy potrebujú vlastné aktívne udalosti a odmeny; samotné povrchové efekty, pasívne bonusy a táto prvá meteorologická interakcia ešte neuzatvárajú päťbiómový obsah. Veľký test zostáva odložený.
+
+
+## 50. Ukladanie atmosféry a migrácia starších pozícií
+- [x] Rozšíril som existujúce testy ukladania: čas planéty, index počasia, zostávajúca dĺžka fázy aj aktuálny stav sa po save/load obnovia bez straty.
+- [x] Otestovaná je aj migrácia staršej pozície bez poľa environment; dostane čistý denný cyklus a počiatočné jasné počasie.
+- [x] Test používa existujúci izolovaný MemoryStorage a nevyžaduje zmenu formátu save ani reset existujúcich slotov.
+- Commit: 33a9ad4c43a67f8ed5f26ad2fe10352025d13373.
+- [ ] CI a Pages sa vyhodnotia na najnovšom commite.
