@@ -102,6 +102,13 @@ Rozsah základnej verzie:
 - Ruiny, expedície, deň/noc, počasie, drony, blueprinty a ďalšie veľké systémy.
 - Online rozšírenia nad rámec stabilného co-op základu.
 
+### Druhá úprava ekonomiky — kapitál po štarte (9. 12. 2026)
+- [x] Audit toku kreditov potvrdil, že odmeny štyroch fáz Štartovacieho modulu (spolu 2 450 CR) presne pokrývajú odomknutie všetkých piatich sektorov (spolu 2 450 CR). Samotný štartovací míľnik teda nevytvára rezervu na ďalšiu infraštruktúru.
+- [x] Odmeny kapitol 3–5 (spolu 450 CR) prichádzajú pred povinnými štyrmi vzácnymi ťažobnými stanovišťami; ich samotné vrtáky stoja 400 CR. Zostáva iba 50 CR na opravy, pásy alebo ďalšiu energetiku — príliš tesná rezerva pre prechod do finále.
+- [x] Po dokončení štartovacieho modulu sa preto udeľuje jednorazová odmena kapitoly 2 vo výške 200 CR. Spolu s odmenami kapitol 3–5 vytvorí pred kapitolou 6 rezervu 650 CR; po kúpe štyroch vrtákov (400 CR) zostane 250 CR na prevádzkové a logistické potreby. Odmena nemení ceny surovín, budov ani zákaziek.
+- [x] Odmena sa ukladá v `campaign.chapterTwoRewardClaimed`, udeľuje sa iba raz a bezpečne sa doplní aj v starších uloženiach, ktoré už majú dokončený štartovací modul.
+- [x] Pridané jedno cielené kampaňové overenie jednorazového vyplatenia; existujúci finálový fixture označuje kapitolu 2 ako už vyplatenú, aby sa test sústredil na reaktorové finále.
+
 ### Prvá úprava ekonomiky (9. 12. 2026)
 - [x] Stredné kapitoly teraz vyplácajú jednorazové míľnikové odmeny: kapitola 3 = 100 CR, kapitola 4 = 150 CR, kapitola 5 = 200 CR, kapitola 6 = 250 CR (spolu 700 CR). Odmeny sa udeľujú až po splnení skutočných cieľov danej kapitoly, nie za samotné odomknutie kapitoly. Znižujú tlak opakovať ľahké zákazky a vytvárajú prirodzený kapitál na ďalšiu expanziu; nemenia ceny surovín ani 20 % bonus zákaziek.
 - [x] Príznaky dokončenia a vyplatenia sú uložené v `campaign`; každá odmena sa vyplatí iba raz. Staršie uloženia dostanú chýbajúci príznak bezpečne a pri už splnených kapitolách môžu získať jednorazovú odmenu pri najbližšom update simulácie.
