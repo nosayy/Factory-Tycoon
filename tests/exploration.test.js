@@ -67,6 +67,7 @@ test("thermal protection requires three archive scans and removes volcanic slowd
   state.research.unlocked.exploration_radar = true;
   state.zones.find((zone) => zone.id === "deep_volcano_zone").unlocked = true;
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 30, 25), 0.72);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 27.5, 25), 0.72);
   assert.equal(canUnlockResearch(state, "thermal_suit"), false);
   state.research.archaeologyData = 2;
   assert.equal(canUnlockResearch(state, "thermal_suit"), false);
