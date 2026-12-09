@@ -1269,3 +1269,48 @@ body[data-layout="desktop"] #btn-action {
     bottom: calc(43px + var(--safe-bottom));
   }
 }
+
+
+/* MOBILE RESOURCE STRIP — keep every live value reachable without wrapping over play space. */
+@media (max-width: 699px) {
+  body[data-layout="phone-portrait"] #hud-top,
+  body[data-layout="phone-landscape"] #hud-top {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: center;
+    max-height: 36px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 1px;
+    pointer-events: auto;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  body[data-layout="phone-portrait"] #hud-top::-webkit-scrollbar,
+  body[data-layout="phone-landscape"] #hud-top::-webkit-scrollbar {
+    display: none;
+    height: 0;
+  }
+
+  body[data-layout="phone-portrait"] #hud-top .hud-pill,
+  body[data-layout="phone-landscape"] #hud-top .hud-pill {
+    flex: 0 0 auto;
+    max-width: none;
+    min-height: 27px;
+    white-space: nowrap;
+  }
+
+  body[data-layout="phone-portrait"] #hud-top {
+    max-height: 36px;
+    right: calc(8px + var(--safe-right));
+  }
+
+  body[data-layout="phone-landscape"] #hud-top {
+    max-height: 36px;
+    right: calc(8px + var(--safe-right));
+  }
+}
