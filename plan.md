@@ -588,3 +588,11 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Zvuk nie je finálny: chýbajú samostatné zvuky strojov, ťažby, dopravníkov, počasia, ambient a hudba.
 - [ ] Automatické CI a Pages deployment pre túto sériu zmien.
 - [ ] Všetkých päť biómov ešte nie je dokončených; veľký test celej hry až po ich uzavretí.
+
+
+## 44. Obnovenie zvuku po návrate do hry
+- [x] Odstránil som jednorazové odomknutie audia: Chrome na tablete môže po prepnutí aplikácie alebo uspávaní stránky AudioContext pozastaviť.
+- [x] Každý ďalší používateľský dotyk alebo klávesová interakcia teraz znova požiada o obnovenie pozastaveného kontextu; nevytvára nový kontext pri každom vstupe.
+- [x] Zmena nemení hlasitosť, mute ani uložené nastavenia.
+- Commit: 33923f1d3ff5c762318d66bb965e7b61fbe36356.
+- [ ] CI a Pages sa vyhodnotia na najnovšom commite.
