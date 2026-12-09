@@ -149,7 +149,11 @@ test("active expedition progress survives save and load", () => {
     assert.equal(saveGame(state, 1), true);
     const restored = loadGame(1);
     assert.ok(restored);
-    assert.deepEqual(restored.expeditionPad.mission, { status: "active", remaining: 47.5, completedRuns: 2 });
+    assert.equal(restored.expeditionPad.mission.status, "active");
+    assert.equal(restored.expeditionPad.mission.remaining, 47.5);
+    assert.equal(restored.expeditionPad.mission.completedRuns, 2);
+    assert.equal(restored.expeditionPad.mission.missionId, null);
+    assert.equal(restored.expeditionPad.mission.riskPenalty, 0);
     clearSave(1);
   } finally {
     if (previousStorage === undefined) delete globalThis.localStorage;
