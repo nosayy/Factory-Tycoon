@@ -8,8 +8,10 @@ const { getChapterFiveObjective, getChapterSevenObjective } = await import("../D
 
 function createLateCampaignState() {
   const state = createInitialState();
+  state.furnaceSite.completed = true;
   state.launchPad.completed = true;
   state.research.unlocked = {
+    basic_automation: true,
     advanced_mining: true,
     alloy_smelting: true,
     express_belts: true,
