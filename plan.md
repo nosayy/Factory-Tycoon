@@ -1360,3 +1360,22 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - HUD v režime phone-landscape má kompaktnejší horný pás a ovládacie tlačidlá, menšie rohové ovládače a vyhradený priestor pre spodné stavebné prvky.
 - Cieľom je zmenšiť prekrytie hernej plochy pri hraní na šírku; presné správanie na konkrétnom fyzickom mobile ešte treba overiť pri najbližšom väčšom update.
 - Zmenené sú `Ui/management.js`, `style.css` a tento plán.
+
+
+---
+
+## 22.28 AETHEL-4 hlavné menu a stavebná paleta — 9. 12. 2026
+
+**Stav: vizuálne úpravy implementované; CI/Pages kontrola čaká.**
+
+- Hlavné menu dostalo vzhľad riadiaceho terminálu kolónie: tmavý sci-fi panel, technické označenie, jemné svetelné akcenty a jednotné akčné tlačidlá.
+- Co-op stav, kód miestnosti a vstup na pripojenie sú vizuálne oddelené a čitateľnejšie.
+- Potvrdzovacia sekcia novej hry má samostatný varovný vzhľad.
+- Stavebná paleta a spodné kategórie sú zjednotené s AETHEL-4 HUD: aktívna kategória aj vybraná stavba majú jasný stav.
+- Stavebné tlačidlá sa môžu zalamovať a paleta má obmedzenú výšku so scrollovaním, aby na mobile nezaberala neprimeranú časť mapy.
+- V landscape s nízkou výškou je hlavné menu kompaktnejšie.
+- Zmeny sú prezentačné; existujúce ID, event handlery, multiplayer a herné pravidlá sa nemenili.
+- Fyzické zariadenia sa priebežne overujú používateľom; neuvádzame ich ako nami otestované.
+
+### Nasledujúce obsahové úlohy
+- Pokračovať v hernom obsahu AETHEL-4 a v reálnych funkčných systémoch, nie pridávať dekoratívne ovládacie prvky.
