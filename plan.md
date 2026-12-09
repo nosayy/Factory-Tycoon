@@ -1285,3 +1285,21 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Vykonaná kontrola zdrojového HTML/CSS/JS cez GitHub API; nebol spustený lokálny prehliadač ani fyzický Android/tablet playtest.
 - Ďalší krok: overiť CI/build po commite a až potom dolaďovať prípadné prekrývanie prvkov na reálnych pomeroch obrazovky.
 - Neskoršia etapa: doplniť skutočnú minimapu/navigáciu a rádio/kolónia skratky až po napojení na existujúce mapové a herné systémy.
+
+
+---
+
+## 22.24 Responzívne profily HUD pre telefóny a tablety — 9. 12. 2026
+
+**Stav: implementované v CSS a klasifikácii viewportu; vizuálne overenie na fyzických zariadeniach čaká.**
+
+- `style.css`: doplnené samostatné rozloženia pre telefón na výšku, telefón na šírku, tablet na výšku, tablet na šírku a desktop.
+- Telefón na výšku: kompaktné zdrojové štítky, cieľ vľavo a ovládacie tlačidlá vpravo, väčšie dotykové ovládanie pri spodných rohoch a zúžené spodné menu.
+- Telefón na šírku: menší joystick a akčné tlačidlo, nižšie kategórie stavby, kompaktný horný pás a rozdelenie priestoru tak, aby stred zostal voľný pre svet.
+- Tablet a desktop: širšie informačné panely, väčšie ovládacie prvky a rozumnejšie obmedzenie šírky spodných ponúk.
+- `main.js`: hranica pre rozpoznanie kompaktného landscape zariadenia sa opiera o kratšiu stranu viewportu (560 CSS px), nie iba o pevnú výšku. Reagovanie na resize, otočenie a `visualViewport` zostáva zachované.
+- Zachované všetky existujúce ID, event handlery, joystick, akčné tlačidlo a stavba. Zmeny nemenia simuláciu ani kameru.
+
+### Overenie
+- Zdrojové zmeny sú commitnuté; treba vyčkať na GitHub Actions CI a Pages.
+- Reálne rozlíšenia, safe-area výrezy a prekrývanie prvkov na iOS/Android/tablete ešte neboli fyzicky otestované. Pred vydaním treba krátku kontrolu na skutočných zariadeniach; dlhý soak test nie je potrebný.
