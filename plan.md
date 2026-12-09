@@ -827,7 +827,8 @@ Presnú štruktúru vždy over v aktuálnom repozitári; názvy a zodpovednosti 
 - [x] Integračné testy: vrták → rovné pásy → pec → lis → sklad a vetvená trasa vrták → splitter → dve pece → merger → lis → sklad; pri 180-sekundovej simulácii sa kontroluje bilancia všetkých 90 položiek. Splitter a merger sú otestované vo všetkých štyroch orientáciách.
 - [x] 100-sekundový test spätného tlaku: plný sklad blokuje tri položky na páse počas 1 000 simulačných tickov; po uvoľnení kapacity sa všetky tri doručia bez straty.
 - [x] 30-minútový soak reprezentatívnej vetvenej linky (vrták → splitter → dve pece → merger → lis → sklad) s opakovaným spätným tlakom a odberom hotových výrobkov; test sleduje skutočný počet vyťažených položiek a overuje úplnú bilanciu bez strát.
-- [ ] Dlhodobý soak celej výrobnej siete s viacerými nezávislými linkami bežiacimi súčasne a opakovaným blokovaním rôznych výstupov zostáva otvorený.
+- [x] 30-minútový súbežný soak dvoch nezávislých ťažobných liniek (vrták → pásy → samostatné sklady) s nezávislým spätným tlakom a odberom hotovej suroviny; každá linka má vlastnú bilanciu a test potvrdzuje, že sa nič nestráca ani neduplikuje.
+- [ ] Dlhodobý soak celej výrobnej siete s viacerými kompletnými výrobnými linkami (pec, splitter/merger, lis) bežiacimi súčasne a opakovaným blokovaním rôznych výstupov zostáva otvorený.
 - [ ] **Co-op okrajové prípady:** súbežné akcie, odpojenie, reconnect, obnova stavu a dlhšie relácie.
 - [ ] **Relay deployment:** pripraviť samostatné produkčné nasadenie Node relay servera.
 - [ ] **Audit objednávok, transferov a úvodu hry:** úplné scenáre vrátane save/load a chybových stavov.
@@ -1166,7 +1167,17 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 - Prvý pokus odhalil nesprávny testovací predpoklad o pevnej produkcii 900 kusov pri spätnom tlaku; po úprave test meria skutočný počet ťažby. Následne sa opravila aj duplicitná deklarácia lokálnej premennej v teste.
 - Finálny testovací commit: `19769710a46f7b2141991d34b6b9d3a94630d28b`.
 - CI run 48295836625: 59/59 herných testov, 2/2 relay testov, JavaScript syntax OK a statický build OK.
-- Súbežný soak viacerých nezávislých liniek zostáva otvorený; tento test dokazuje odolnosť jednej reprezentatívnej vetvenej trasy.
+- Súbežný soak dvoch nezávislých ťažobných/pásových liniek je pokrytý samostatným testom; súbežný soak viacerých kompletných výrobných liniek s pecami, vetvením a lisovaním zostáva otvorený.
+
+## 22.18 Súbežný 30-minútový soak dvoch nezávislých liniek
+- Pridaný druhý 30-minútový test s 18 000 tickmi pri dt=0,1 s.
+- Simulujú sa dve samostatné trasy: vrták A → dva pásy → sklad A a vrták B → dva pásy → sklad B.
+- Každá linka má vlastný sklad, vlastný downstream odber každých päť minút a vlastnú bilanciu položiek.
+- Test sleduje reálny počet dokončených cyklov oboch vrtákov; nepredpokladá konštantnú výrobu pri spätnom tlaku.
+- Overuje, že obidve linky pokračujú v ťažbe a že všetky vyťažené položky sú v buffri vrtáka, na pásoch, v sklade alebo v downstream odbere.
+- Testovací commit: `65dddaef006e597843b10e4da6e7ff1ff97aaaa5`.
+- CI run 48296064445: 60/60 herných testov, 2/2 relay testov, JavaScript syntax OK a statický build OK.
+- Toto pokrýva súbeh dvoch ťažobných/pásových liniek; súbežná prevádzka viacerých kompletných liniek s pecami, splittermi, mergermi a lisovaním zostáva otvorená.
 
 ---
 
@@ -1174,10 +1185,10 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 
 - Repo: `nosayy/Factory-Tycoon`
 - Vetva: `main`
-- Aktuálny testovací commit: `19769710a46f7b2141991d34b6b9d3a94630d28b`.
-- Najnovší úspešný CI run: [48295836625](https://github.com/nosayy/Factory-Tycoon/actions/runs/48295836625) – 59/59 herných testov, 2/2 relay testov, syntax check OK a statický build OK.
-- GitHub Pages build/deploy pre tento commit: [48295834978](https://github.com/nosayy/Factory-Tycoon/actions/runs/48295834978) – pri aktualizácii plánu ešte prebieha.
-- Logistika: automaticky otestované rovné aj vetvené trasy vrták → splitter → dve pece → merger → lis → sklad; splitter a merger otestované vo všetkých štyroch orientáciách. Plný sklad blokuje položky 100 sekúnd bez straty. Vetvená linka prešla 30-minútovým soak testom s opakovaným odberom a spätným tlakom; počet vyťažených položiek sa počas celej simulácie bilancuje a nič sa nestráca. Zostáva dlhodobý súbežný soak viacerých nezávislých liniek.
+- Aktuálny testovací commit: `65dddaef006e597843b10e4da6e7ff1ff97aaaa5`.
+- Najnovší úspešný CI run: [48296064445](https://github.com/nosayy/Factory-Tycoon/actions/runs/48296064445) – 60/60 herných testov, 2/2 relay testov, syntax check OK a statický build OK.
+- Predchádzajúci Pages deploy: [48295834978](https://github.com/nosayy/Factory-Tycoon/actions/runs/48295834978) – success; Pages run pre aktuálny commit ešte prebieha.
+- Logistika: 30-minútový soak vetvenej linky vrták → splitter → dve pece → merger → lis → sklad s opakovaným spätným tlakom a presnou bilanciou vyťažených kusov; samostatný 30-minútový test dvoch nezávislých ťažobných/pásových liniek so samostatným spätným tlakom. Splitter a merger otestované vo všetkých štyroch orientáciách. Zostáva súbežný soak viacerých kompletných výrobných liniek.
 - Fyzický playtest: nevykonaný.
 - Co-op na dvoch fyzických zariadeniach: nevykonaný.
 - Relay produkčné nasadenie: otvorené.
