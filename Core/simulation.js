@@ -1094,6 +1094,25 @@ export function triggerPlayerAction(state, dt = 0.016) {
   }
 }
 
+const PLAYER_COLLISION_RADIUS = 0.22;
+
+export function isPlayerPositionBlocked(state, x, y) {
+  for (const building of state?.placedBuildings || []) {
+    const left = Number(building.x) || 0;
+    const top = Number(building.y) || 0;
+    const right = left + Math.max(1, Number(building.w) || 1);
+    const bottom = top + Math.max(1, Number(building.h) || 1);
+    const closestX = Math.max(left, Math.min(x, right));
+    const closestY = Math.max(top, Math.min(y, bottom));
+    const dx = x - closestX;
+    const dy = y - closestY;
+    if (dx * dx + dy * dy < PLAYER_COLLISION_RADIUS * PLAYER_COLLISION_RADIUS) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function updateSimulation(state, dt) {
   const p = state.player;
   if (!state.input.keys || typeof state.input.keys.has !== "function") {
@@ -1122,10 +1141,16 @@ export function updateSimulation(state, dt) {
   const mapSize = state?.mapSize || MAP_SIZE;
   const nextX = Math.max(1, Math.min(mapSize - 1, p.x + mx * p.speed * dt));
   const nextY = Math.max(1, Math.min(mapSize - 1, p.y + my * p.speed * dt));
-  if (isTileUnlocked(state, Math.floor(nextX), Math.floor(p.y))) {
+  if (
+    isTileUnlocked(state, Math.floor(nextX), Math.floor(p.y)) &&
+    !isPlayerPositionBlocked(state, nextX, p.y)
+  ) {
     p.x = nextX;
   }
-  if (isTileUnlocked(state, Math.floor(p.x), Math.floor(nextY))) {
+  if (
+    isTileUnlocked(state, Math.floor(p.x), Math.floor(nextY)) &&
+    !isPlayerPositionBlocked(state, p.x, nextY)
+  ) {
     p.y = nextY;
   }
 
