@@ -406,3 +406,16 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Zmeny sú commitnuté v Render/renderer.js (commit e824b098755fc6e9ba2a11681aa93fbd845b32fa).
 - [ ] CI a Pages pre tento commit čakajú na potvrdenie; fyzická čitateľnosť na tablete zostáva neoverená.
 - [ ] Biómy ako celok ešte nie sú dokončené: zostáva širší obsah, finálne animácie a zvuková identita; veľký test sa odkladá až po dokončení všetkých piatich.
+
+
+### 26. Ekonomická identita všetkých piatich biómov (9. 12. 2026)
+- [x] Planina železnej hrdze: ložiská železnej rudy poskytujú +10 % výkonu ťažby.
+- [x] Medené duny: ložiská medenej rudy poskytujú +15 % výkonu ťažby.
+- [x] Kremíkové výšiny: ložiská kremíkovej rudy poskytujú +15 % výkonu ťažby.
+- [x] Uhoľná panva zachováva +20 % ťažby ropy; Vulkanická roklina +15 % ťažby titánu, kryštálu a uránu.
+- [x] Bonusy sú viazané na správny typ suroviny a odomknutý sektor. Násobia sa s existujúcim bonusom bohatosti ložiska a výskumným bonusom ťažby.
+- [x] Cielený test pokrýva podpisovú surovinu všetkých piatich biómov, nesprávny typ suroviny a uzamknutý sektor.
+- [x] Kruhové značky bonusových ložísk majú odlišnú farbu podľa biómu (hrdzavá, piesková, azúrová, zelená, oranžová).
+- [ ] CI a Pages pre tento blok čakajú na potvrdenie; treba ďalej dopracovať environmentálne udalosti, animácie a zvuk, takže päť biómov ešte nemožno označiť za dokončené.
+- [ ] Veľký test hry zostáva odložený do dokončenia všetkých piatich biómov.
+- Commity: mechanika 263b12d, cielený test e401ffe, vizuálne farby eb0291d.
