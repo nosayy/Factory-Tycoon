@@ -77,11 +77,18 @@ export function setupMainMenu(state, onReset) {
         refreshMenuUi();
         return;
       }
-      if (typeof mgr.hostRoom === "function") await mgr.hostRoom();
-      else if (typeof mgr.createRoom === "function") await mgr.createRoom();
-      else if (typeof mgr.initHost === "function") await mgr.initHost();
+      if (mgr._busy) return;
+      btnCoopHost.disabled = true;
+      state.coopStatus = "Vytváram miestnosť...";
       refreshMenuUi();
-      setTimeout(refreshMenuUi, 800);
+      try {
+        if (typeof mgr.hostRoom === "function") await mgr.hostRoom();
+        else if (typeof mgr.createRoom === "function") await mgr.createRoom();
+        else if (typeof mgr.initHost === "function") await mgr.initHost();
+      } finally {
+        btnCoopHost.disabled = false;
+        refreshMenuUi();
+      }
     });
   }
 
@@ -107,8 +114,9 @@ export function setupMainMenu(state, onReset) {
   if (btnCoopJoin) {
     btnCoopJoin.addEventListener("click", async () => {
       const mgr = window.coopManager;
-      const code = (coopJoinInput?.value || "").trim();
+      const code = (coopJoinInput?.value || "").trim().toUpperCase();
       if (!code) {
+        state.coopStatus = "Zadaj kód miestnosti";
         state.statusMessage = "Zadaj kód miestnosti";
         refreshMenuUi();
         return;
@@ -118,11 +126,19 @@ export function setupMainMenu(state, onReset) {
         refreshMenuUi();
         return;
       }
-      if (typeof mgr.joinRoom === "function") await mgr.joinRoom(code);
-      else if (typeof mgr.connectTo === "function") await mgr.connectTo(code);
-      else if (typeof mgr.join === "function") await mgr.join(code);
+      if (mgr._busy) return;
+      if (coopJoinInput) coopJoinInput.value = code;
+      btnCoopJoin.disabled = true;
+      state.coopStatus = "Pripájam sa...";
       refreshMenuUi();
-      setTimeout(refreshMenuUi, 800);
+      try {
+        if (typeof mgr.joinRoom === "function") await mgr.joinRoom(code);
+        else if (typeof mgr.connectTo === "function") await mgr.connectTo(code);
+        else if (typeof mgr.join === "function") await mgr.join(code);
+      } finally {
+        btnCoopJoin.disabled = false;
+        refreshMenuUi();
+      }
     });
   }
 

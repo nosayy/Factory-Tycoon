@@ -1,3 +1,44 @@
+const PEER_OPTIONS = {
+  debug: 1,
+  config: {
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun2.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" }
+    ],
+    iceCandidatePoolSize: 4
+  }
+};
+
+function normalizeRoomCode(raw) {
+  let clean = String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  if (/^AE4[A-Z0-9]{5}$/.test(clean)) {
+    clean = `AE4-${clean.slice(3)}`;
+  }
+  return clean;
+}
+
+function formatPeerError(err) {
+  const type = err?.type || "";
+  switch (type) {
+    case "peer-unavailable":
+      return "Miestnosť sa nenašla (skontroluj kód alebo pripojenie hosta)";
+    case "unavailable-id":
+      return "Kód miestnosti je obsadený";
+    case "network":
+    case "socket-error":
+    case "socket-closed":
+      return "Výpadok signálovej siete";
+    case "webrtc":
+      return "Chyba WebRTC P2P spojenia";
+    case "browser-incompatible":
+      return "Prehliadač nepodporuje WebRTC";
+    default:
+      return err?.message || type || "Neznáma chyba spojenia";
+  }
+}
+
 export class CoopManager {
   constructor(state, onApplyRemoteAction, onApplyClientAck) {
     this.state = state;
@@ -8,9 +49,39 @@ export class CoopManager {
     this.connections = [];
     this.myId = "";
     this.role = "none"; // "host" | "client" | "none"
+    this.transport = "none"; // "p2p" | "relay" | "none"
     this.syncTimer = 0;
     this.snapshotTimer = 0;
+    this.idleHeartbeat = 0;
+    this._lastMoveSig = "";
     this._reqSeq = 1;
+    this._relaySource = null;
+    this._relayPeerId = `p_${Math.random().toString(36).slice(2, 9)}`;
+    this._relayRoom = "";
+    this._busy = false;
+
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          this._handleResume();
+        }
+      });
+    }
+  }
+
+  _handleResume() {
+    if (this.peer && !this.peer.destroyed && this.peer.disconnected) {
+      try {
+        this.peer.reconnect();
+      } catch (_) {}
+    }
+    if (
+      this.role === "host" &&
+      this._relayRoom &&
+      (!this._relaySource || this._relaySource.readyState === 2)
+    ) {
+      this._startHostRelay(this._relayRoom);
+    }
   }
 
   _generateRoomCode() {
@@ -22,9 +93,7 @@ export class CoopManager {
     return code;
   }
 
-  _destroyPeer() {
-    this.connections = [];
-    this.conn = null;
+  _destroyPeerOnly() {
     if (this.peer) {
       try {
         this.peer.destroy();
@@ -33,22 +102,249 @@ export class CoopManager {
     }
   }
 
-  _setupConnection(conn) {
+  _destroyRelayOnly() {
+    if (this._relaySource) {
+      try {
+        this._relaySource.close();
+      } catch (_) {}
+      this._relaySource = null;
+    }
+    this._relayRoom = "";
+  }
+
+  _destroyPeer() {
+    this.connections = [];
+    this.conn = null;
+    this.transport = "none";
+    this._destroyPeerOnly();
+    this._destroyRelayOnly();
+  }
+
+  _canUseHttpRelay() {
+    if (typeof window === "undefined" || typeof EventSource !== "function") return false;
+    const proto = window.location?.protocol || "";
+    const host = window.location?.hostname || "";
+    if (proto !== "http:" && proto !== "https:") return false;
+    // Capacitor WebView lokálne používa localhost bez Express servera
+    if (host === "localhost" && !window.location?.port) return false;
+    return true;
+  }
+
+  async _postRelay(fromRole, room, targetPeerId, payload) {
+    try {
+      await fetch("/api/coop/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          room,
+          fromRole,
+          peerId: this._relayPeerId,
+          targetPeerId: targetPeerId || "",
+          payload
+        })
+      });
+    } catch (_) {}
+  }
+
+  _startHostRelay(roomCode) {
+    if (!this._canUseHttpRelay()) return Promise.resolve(false);
+    this._destroyRelayOnly();
+    this._relayRoom = roomCode;
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const url = `/api/coop/stream?room=${encodeURIComponent(roomCode)}&role=host&peerId=${encodeURIComponent(this._relayPeerId)}`;
+      const es = new EventSource(url);
+      this._relaySource = es;
+
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          resolve(false);
+        }
+      }, 3500);
+
+      es.addEventListener("relay_ready", () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(true);
+        }
+      });
+
+      es.addEventListener("peer_join", (ev) => {
+        if (this.role !== "host") return;
+        let data = {};
+        try {
+          data = JSON.parse(ev.data || "{}");
+        } catch (_) {}
+        const cId = data.peerId;
+        if (!cId) return;
+
+        let vConn = this.connections.find((c) => c._isRelay && c.peerId === cId);
+        if (!vConn) {
+          vConn = {
+            _isRelay: true,
+            peerId: cId,
+            open: true,
+            send: (msg) => this._postRelay("host", roomCode, cId, msg)
+          };
+          this.connections.push(vConn);
+        }
+        vConn.open = true;
+        this.transport = "relay";
+        this.state.coopStatus = `Pripojený (${this.connections.length} hráč • Relay)`;
+        this.state.statusMessage = "Spoluhráč sa pripojil do miestnosti (Relay)";
+        this.sendStateSnapshot();
+      });
+
+      es.addEventListener("peer_leave", (ev) => {
+        let data = {};
+        try {
+          data = JSON.parse(ev.data || "{}");
+        } catch (_) {}
+        const cId = data.peerId;
+        this.connections = this.connections.filter((c) => !(c._isRelay && c.peerId === cId));
+        this.state.remotePlayer.active = this.connections.length > 0;
+        this.state.coopStatus = this.connections.length > 0
+          ? `Pripojený (${this.connections.length} hráč)`
+          : "Host (čaká na hráča)";
+      });
+
+      es.addEventListener("message", (ev) => {
+        let data = {};
+        try {
+          data = JSON.parse(ev.data || "{}");
+        } catch (_) {}
+        const vConn = this.connections.find((c) => c._isRelay && c.peerId === data.peerId) || null;
+        if (data.payload) {
+          this._handleMessage(data.payload, vConn);
+        }
+      });
+
+      es.onerror = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          es.close();
+          if (this._relaySource === es) this._relaySource = null;
+          resolve(false);
+        }
+      };
+    });
+  }
+
+  _connectClientRelay(roomCode) {
+    if (!this._canUseHttpRelay()) {
+      return Promise.resolve({ ok: false, reason: "Záložný relay nie je v tomto prostredí dostupný" });
+    }
+    this._destroyRelayOnly();
+    this._relayRoom = roomCode;
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const url = `/api/coop/stream?room=${encodeURIComponent(roomCode)}&role=client&peerId=${encodeURIComponent(this._relayPeerId)}`;
+      const es = new EventSource(url);
+      this._relaySource = es;
+
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          es.close();
+          if (this._relaySource === es) this._relaySource = null;
+          resolve({ ok: false, reason: "Časový limit pripojenia k miestnosti vypršal" });
+        }
+      }, 5000);
+
+      es.addEventListener("relay_ready", () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+
+        const vConn = {
+          _isRelay: true,
+          peerId: roomCode,
+          open: true,
+          send: (msg) => this._postRelay("client", roomCode, "", msg)
+        };
+        this.conn = vConn;
+        this.transport = "relay";
+        this.state.coopStatus = "Pripojený k hostovi (Relay)";
+        this.state.statusMessage = "Pripojené k Co-op miestnosti (záložné spojenie)";
+        resolve({ ok: true });
+      });
+
+      es.addEventListener("relay_error", (ev) => {
+        let data = {};
+        try {
+          data = JSON.parse(ev.data || "{}");
+        } catch (_) {}
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          es.close();
+          if (this._relaySource === es) this._relaySource = null;
+          resolve({ ok: false, reason: data.message || "Miestnosť sa nenašla" });
+        }
+      });
+
+      es.addEventListener("host_left", () => {
+        if (this.conn && this.conn._isRelay) {
+          this.conn.open = false;
+        }
+        this.state.remotePlayer.active = false;
+        this.state.coopStatus = "Host ukončil miestnosť";
+        this.state.statusMessage = "Host sa odpojil";
+      });
+
+      es.addEventListener("message", (ev) => {
+        let data = {};
+        try {
+          data = JSON.parse(ev.data || "{}");
+        } catch (_) {}
+        if (data.payload) {
+          this._handleMessage(data.payload, this.conn);
+        }
+      });
+
+      es.onerror = () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          es.close();
+          if (this._relaySource === es) this._relaySource = null;
+          resolve({ ok: false, reason: "Relay server neodpovedá" });
+        }
+      };
+    });
+  }
+
+  _setupConnection(conn, onFail) {
     conn.on("open", () => {
       if (this.role === "host") {
-        this.connections.push(conn);
-        this.state.coopStatus = `Pripojený (${this.connections.length} hráč)`;
+        if (!this.connections.includes(conn)) {
+          this.connections.push(conn);
+        }
+        this.transport = "p2p";
+        this.state.coopStatus = `Pripojený (${this.connections.length} hráč • P2P)`;
         this.state.statusMessage = "Spoluhráč sa pripojil do miestnosti";
         this.sendStateSnapshot();
       } else {
         this.conn = conn;
-        this.state.coopStatus = "Pripojený k hostovi";
+        this.transport = "p2p";
+        this.state.coopStatus = "Pripojený k hostovi (P2P)";
         this.state.statusMessage = "Pripojené k Co-op miestnosti";
       }
     });
 
     conn.on("data", (msg) => {
       this._handleMessage(msg, conn);
+    });
+
+    conn.on("iceStateChanged", (iceState) => {
+      if (iceState === "failed" && typeof onFail === "function") {
+        onFail("Chyba WebRTC P2P (ICE zlyhalo)");
+      }
     });
 
     conn.on("close", () => {
@@ -58,14 +354,19 @@ export class CoopManager {
         this.state.coopStatus = this.connections.length > 0
           ? `Pripojený (${this.connections.length} hráč)`
           : "Čaká na hráča";
-      } else {
+      } else if (this.conn === conn) {
+        this.conn = null;
         this.state.remotePlayer.active = false;
         this.state.coopStatus = "Odpojené od hosta";
       }
     });
 
-    conn.on("error", () => {
-      this.state.statusMessage = "Chyba Co-op spojenia";
+    conn.on("error", (err) => {
+      const reason = formatPeerError(err);
+      this.state.statusMessage = `Chyba Co-op spojenia: ${reason}`;
+      if (typeof onFail === "function") {
+        onFail(reason);
+      }
     });
   }
 
@@ -208,14 +509,14 @@ export class CoopManager {
     if (this.role !== "host" || this.connections.length === 0) return;
     const s = this.state;
     const snapshot = {
-      planetCompleted: s.planetCompleted,
-      credits: s.credits,
-      powerUsed: s.powerUsed,
-      powerGenerated: s.powerGenerated,
-      powerEfficiency: s.powerEfficiency,
+      planetCompleted: Boolean(s.planetCompleted),
+      credits: Number(s.credits) || 0,
+      powerUsed: Number(s.powerUsed) || 0,
+      powerGenerated: Number(s.powerGenerated) || 0,
+      powerEfficiency: Number(s.powerEfficiency ?? 1),
       logisticsTier: s.upgrades?.logisticsTier || 1,
-      zones: s.zones.map((z) => ({ id: z.id, unlocked: z.unlocked })),
-      hub: { storage: { ...s.hub.storage } },
+      zones: s.zones.map((z) => ({ id: z.id, unlocked: Boolean(z.unlocked) })),
+      hub: { storage: { ...(s.hub?.storage || {}) } },
       furnaceSite: { ...s.furnaceSite },
       launchPad: { ...s.launchPad },
       research: { unlocked: { ...(s.research?.unlocked || {}) } },
@@ -228,26 +529,39 @@ export class CoopManager {
   update(dt) {
     if (this.role === "none") return;
 
+    const isRelay = this.role === "client"
+      ? Boolean(this.conn?._isRelay)
+      : this.connections.some((c) => c._isRelay);
+
+    const moveInterval = isRelay ? 0.1 : 0.05;
+    const snapInterval = isRelay ? 0.22 : 0.12;
+
     this.syncTimer += dt;
-    if (this.syncTimer >= 0.05) {
+    this.idleHeartbeat += dt;
+    if (this.syncTimer >= moveInterval) {
       this.syncTimer = 0;
       const p = this.state.player;
-      this._sendRaw({
-        type: "player_move",
-        x: p.x,
-        y: p.y,
-        dirX: p.dirX ?? 1,
-        dirY: p.dirY ?? 0,
-        animState: p.animState || "idle",
-        mineProgress: p.mineProgress || 0,
-        carryItem: p.carryItem,
-        carryCount: p.carryCount
-      });
+      const sig = `${p.x.toFixed(2)},${p.y.toFixed(2)},${(p.dirX ?? 1).toFixed(2)},${(p.dirY ?? 0).toFixed(2)},${p.animState || "idle"},${(p.mineProgress || 0).toFixed(2)}`;
+      if (!isRelay || sig !== this._lastMoveSig || this.idleHeartbeat >= 0.6) {
+        this._lastMoveSig = sig;
+        this.idleHeartbeat = 0;
+        this._sendRaw({
+          type: "player_move",
+          x: p.x,
+          y: p.y,
+          dirX: p.dirX ?? 1,
+          dirY: p.dirY ?? 0,
+          animState: p.animState || "idle",
+          mineProgress: p.mineProgress || 0,
+          carryItem: p.carryItem,
+          carryCount: p.carryCount
+        });
+      }
     }
 
     if (this.role === "host" && this.connections.length > 0) {
       this.snapshotTimer += dt;
-      if (this.snapshotTimer >= 0.12) {
+      if (this.snapshotTimer >= snapInterval) {
         this.snapshotTimer = 0;
         this.sendStateSnapshot();
       }
@@ -255,70 +569,176 @@ export class CoopManager {
   }
 
   async hostRoom() {
-    if (typeof window.Peer !== "function") {
-      this.state.statusMessage = "PeerJS sa nenačítal (skontroluj internet)";
-      return;
-    }
+    if (this._busy) return this.myId || null;
+    this._busy = true;
 
-    this._destroyPeer();
-    this.role = "host";
-    const code = this._generateRoomCode();
-    this.myId = code;
-    this.state.coopStatus = "Vytváram miestnosť...";
+    try {
+      this._destroyPeer();
+      this.role = "host";
+      const code = this._generateRoomCode();
+      this.myId = code;
+      this.state.coopStatus = "Vytváram miestnosť...";
 
-    return new Promise((resolve) => {
-      const peer = new window.Peer(code);
-      this.peer = peer;
+      const relayPromise = this._startHostRelay(code);
 
-      peer.on("open", (id) => {
-        this.myId = id || code;
+      if (typeof window.Peer !== "function") {
+        const relayOk = await relayPromise;
+        if (relayOk) {
+          this.transport = "relay";
+          this.state.coopStatus = "Host (čaká na hráča • Relay)";
+          this.state.statusMessage = `Miestnosť vytvorená: ${this.myId}`;
+          return this.myId;
+        }
+        this.state.coopStatus = "Chyba hosta: PeerJS sa nenačítal";
+        this.state.statusMessage = "PeerJS sa nenačítal (skontroluj internet)";
+        return null;
+      }
+
+      const peerId = await new Promise((resolve) => {
+        let settled = false;
+        const peer = new window.Peer(code, PEER_OPTIONS);
+        this.peer = peer;
+
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            resolve(null);
+          }
+        }, 5500);
+
+        peer.on("open", (id) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(id || code);
+        });
+
+        peer.on("connection", (conn) => {
+          this._setupConnection(conn);
+        });
+
+        peer.on("disconnected", () => {
+          if (this.peer === peer && !peer.destroyed) {
+            setTimeout(() => {
+              if (this.peer === peer && !peer.destroyed && peer.disconnected) {
+                try {
+                  peer.reconnect();
+                } catch (_) {}
+              }
+            }, 900);
+          }
+        });
+
+        peer.on("error", (err) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(null);
+          } else {
+            this.state.statusMessage = `Co-op signál: ${formatPeerError(err)}`;
+          }
+        });
+      });
+
+      const relayOk = await relayPromise;
+      if (peerId) {
+        this.myId = peerId;
         this.state.coopStatus = "Host (čaká na hráča)";
         this.state.statusMessage = `Miestnosť vytvorená: ${this.myId}`;
-        resolve(this.myId);
-      });
+        return this.myId;
+      }
 
-      peer.on("connection", (conn) => {
-        this._setupConnection(conn);
-      });
+      if (relayOk) {
+        this.transport = "relay";
+        this.state.coopStatus = "Host (čaká na hráča • Relay)";
+        this.state.statusMessage = `Miestnosť vytvorená cez záložný server: ${this.myId}`;
+        return this.myId;
+      }
 
-      peer.on("error", (err) => {
-        this.state.coopStatus = "Chyba hosta";
-        this.state.statusMessage = `Co-op chyba: ${err?.type || err?.message || "neznáma"}`;
-        resolve(null);
-      });
-    });
+      this.state.coopStatus = "Chyba hosta (nedostupný server)";
+      this.state.statusMessage = "Nepodarilo sa vytvoriť Co-op miestnosť";
+      return null;
+    } finally {
+      this._busy = false;
+    }
   }
 
   async joinRoom(hostCode) {
-    if (typeof window.Peer !== "function") {
-      this.state.statusMessage = "PeerJS sa nenačítal (skontroluj internet)";
-      return;
+    if (this._busy) return false;
+    const cleanCode = normalizeRoomCode(hostCode);
+    if (!cleanCode) return false;
+
+    this._busy = true;
+    try {
+      this._destroyPeer();
+      this.role = "client";
+      this.state.coopStatus = "Pripájam sa...";
+      this.state.statusMessage = `Pripájam sa k ${cleanCode}...`;
+
+      let p2pError = "";
+      if (typeof window.Peer === "function") {
+        const p2pResult = await new Promise((resolve) => {
+          let settled = false;
+          const finish = (ok, reason = "") => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve({ ok, reason });
+          };
+
+          const peer = new window.Peer(PEER_OPTIONS);
+          this.peer = peer;
+
+          const timer = setTimeout(() => {
+            finish(false, "Časový limit P2P spojenia vypršal");
+          }, 4500);
+
+          peer.on("open", (id) => {
+            this.myId = id || "";
+            const conn = peer.connect(cleanCode, {
+              reliable: true,
+              serialization: "json"
+            });
+            this._setupConnection(conn, (reason) => finish(false, reason));
+            conn.on("open", () => finish(true));
+          });
+
+          peer.on("error", (err) => {
+            finish(false, formatPeerError(err));
+          });
+        });
+
+        if (p2pResult.ok) {
+          this.transport = "p2p";
+          return true;
+        }
+        p2pError = p2pResult.reason || "";
+        this._destroyPeerOnly();
+      } else {
+        p2pError = "PeerJS sa nenačítal";
+      }
+
+      // Ak P2P WebRTC zlyhá (napr. mobilná sieť vs Wi-Fi / prísny NAT), prepneme na Relay
+      if (this._canUseHttpRelay()) {
+        this.state.coopStatus = "Pripájam sa cez záložný server...";
+        const relayRes = await this._connectClientRelay(cleanCode);
+        if (relayRes.ok) {
+          return true;
+        }
+        const errText = relayRes.reason || p2pError || "Spojenie zlyhalo";
+        this.role = "none";
+        this.state.coopStatus = `Chyba pripojenia: ${errText}`;
+        this.state.statusMessage = `Nepodarilo sa pripojiť: ${errText}`;
+        return false;
+      }
+
+      this.role = "none";
+      const errText = p2pError || "Spojenie zlyhalo";
+      this.state.coopStatus = `Chyba pripojenia: ${errText}`;
+      this.state.statusMessage = `Nepodarilo sa pripojiť: ${errText}`;
+      return false;
+    } finally {
+      this._busy = false;
     }
-
-    const cleanCode = String(hostCode || "").trim().toUpperCase();
-    if (!cleanCode) return;
-
-    this._destroyPeer();
-    this.role = "client";
-    this.state.coopStatus = "Pripájam sa...";
-    this.state.statusMessage = `Pripájam sa k ${cleanCode}...`;
-
-    return new Promise((resolve) => {
-      const peer = new window.Peer();
-      this.peer = peer;
-
-      peer.on("open", (id) => {
-        this.myId = id || "";
-        const conn = peer.connect(cleanCode, { reliable: true });
-        this._setupConnection(conn);
-        resolve(true);
-      });
-
-      peer.on("error", (err) => {
-        this.state.coopStatus = "Chyba pripojenia";
-        this.state.statusMessage = `Nepodarilo sa pripojiť: ${err?.type || err?.message || "chyba"}`;
-        resolve(false);
-      });
-    });
   }
 }
