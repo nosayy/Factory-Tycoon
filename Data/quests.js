@@ -24,6 +24,8 @@ export function getChapterOneObjective(state) {
 export const CHAPTER_TWO = {
   id: "chapter_2",
   title: "KAPITOLA 2 — ŠTARTOVACÍ MODUL",
+  completionText: "RÁDIO // Štartovací modul úspešne opustil povrch AETHEL-4. Centrála uvoľňuje rozvojový kapitál na vybudovanie priemyselnej kolónie.",
+  completionReward: 200,
   phaseBriefings: [
     "RÁDIO // Trup modulu je poškodený. Dodaj železné a medené ingoty, aby sme obnovili jeho nosnú konštrukciu.",
     "RÁDIO // Konštrukcia drží. Potrebujeme rozvody a pláty; otvor medenú pláň a rozšír automatizovanú výrobu.",
