@@ -1283,6 +1283,9 @@ export function getBiomeMiningMultiplier(state, deposit) {
     item.unlocked && deposit.x >= item.x1 && deposit.x <= item.x2 &&
     deposit.y >= item.y1 && deposit.y <= item.y2
   );
+  if (zone?.biome === "rustlands" && deposit.item === "iron_ore") return 1.1;
+  if (zone?.biome === "copper_dunes" && deposit.item === "copper_ore") return 1.15;
+  if (zone?.biome === "silicon_highlands" && deposit.item === "silicon_ore") return 1.15;
   if (zone?.biome === "carbon_basin" && deposit.item === "oil") return 1.2;
   if (zone?.biome === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item)) return 1.15;
   return 1;
