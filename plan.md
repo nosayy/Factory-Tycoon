@@ -302,6 +302,15 @@ Súbory: `Core/logistics.js`, `Core/simulation.js`, `tests/production.test.js`.
 
 Súbory: `Core/simulation.js`, `tests/production.test.js`.
 
+### 🟠 Dvanásta oprava – kolízie postavy s budovami (implementované, CI úspešné)
+
+- [x] **Kolízie:** pohyb postavy kontroluje kruhový polomer voči pôdorysu každej postavenej budovy vrátane väčších footprintov.
+- [x] **Plynulý pohyb:** pohyb po osiach sa vyhodnocuje samostatne, takže postava sa môže kĺzať pozdĺž steny namiesto úplného zaseknutia pri diagonálnom pohybe.
+- [x] **Regresné testy:** blokovanie pohybu cez budovu, kĺzanie popri budove a kolízia väčšieho pôdorysu.
+- [x] **Overenie CI:** 37 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48287022758).
+
+Súbory: `Core/simulation.js`, `tests/movement.test.js`, `.github/workflows/ci.yml`.
+
 ### 🟠 Funkčné chyby a nesúlad mechaník
 
 - [x] **Logistika – smer prijímania pásov:** `Core/logistics.js / acceptsBeltInput(), deliverItemToTarget(), acceptsItemAtTile()`. Pri automatickom presune pás odovzdá predmet iba pásu, ktorého vstupná strana susedí so zdrojom a zodpovedá jeho smeru. Neplatný vstup predmet nezmaže ani nepresunie.
@@ -309,7 +318,7 @@ Súbory: `Core/simulation.js`, `tests/production.test.js`.
 - [ ] **Tavná pec – priorita surovín:** `Core/simulation.js / updateSimulation()`. Pri zmiešaných vstupoch sa vždy vyberá prvá dostupná ruda v poradí železo, meď, kremík; meď a kremík môžu čakať neprimerane dlho. Časovač sa pri zmene aktívnej rudy neresetuje. **Oprava:** FIFO/round-robin fronta a správne časovanie receptu.
 - [x] **Energia – núdzová prevádzka 20 %:** `Core/simulation.js / updateSimulation()`. Odstránené umelé minimum 20 %: pri nulovej výrobe je efektivita 0 % a stroje nespracúvajú vstupy; pri čiastočnej výrobe sa výkon škáluje pomerom výroba/spotreba (max. 100 %).
 - [ ] **Výrobné pomery a energia:** `Data/buildings.js`, `Data/items.js`. Vrták Mk1 má cyklus 1,5 s (40 ks/min; na bohatšom ložisku 50 ks/min), zatiaľ čo plán stanovuje 30 ks/min. Časy tavenia dávajú odlišné takty podľa rudy; generátor a spotreby sa tiež líšia od plánovaných hodnôt. **Oprava:** zosúladiť dáta s pomermi 15/30/60 ks/min a plánovanými MW pred rozšírením výroby.
-- [ ] **Kolízie postavy:** `Core/simulation.js / updateSimulation()`. Pohyb kontroluje hranice odomknutých zón, ale neblokuje pohyb cez postavené stroje a budovy. **Oprava:** pridať kolízne pravidlá a otestovať pohyb pri okrajoch budov a úzkych priechodoch.
+- [x] **Kolízie postavy:** `Core/simulation.js / isPlayerPositionBlocked(), updateSimulation()`. Postava už neprechádza cez umiestnené budovy; kolízia zohľadňuje obdĺžnikový pôdorys stavby a umožňuje kĺzanie pozdĺž steny pri diagonálnom pohybe.
 
 ### 🟡 Výkon a infraštruktúra testovania
 
