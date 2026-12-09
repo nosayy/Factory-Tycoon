@@ -399,7 +399,8 @@ export function renderGame(ctx, state, vw, vh) {
         hasDepositInfluence("uranium", tx, ty)
       )) {
         ctx.save();
-        ctx.globalAlpha = 0.42;
+        // Tepelný prieduch jemne pulzuje; fáza je viazaná na súradnice dlaždice.
+        ctx.globalAlpha = 0.3 + (Math.sin(animationTime * 2.2 + tx * 0.55 + ty * 0.8) + 1) * 0.09;
         ctx.strokeStyle = "#ffb08a";
         ctx.fillStyle = "rgba(251, 120, 74, 0.12)";
         ctx.lineWidth = Math.max(1, tile * 0.035);
