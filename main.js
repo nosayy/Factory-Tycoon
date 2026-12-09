@@ -25,8 +25,12 @@ const ctx = canvas ? canvas.getContext("2d") : null;
 
 let activeSaveSlot = 1;
 let state = loadGame(1) || createInitialState();
-setupMobile(state);
 let fatalError = "";
+try {
+  setupMobile(state);
+} catch (err) {
+  fatalError = `Mobile: ${err?.message || err}`;
+}
 
 window.addEventListener("error", (e) => {
   fatalError = e.message || "Chyba skriptu";
@@ -193,8 +197,12 @@ try {
     updateHud();
     return true;
   });
+  window.__factoryMenuReady = true;
+  window.dispatchEvent(new Event("factory-menu-ready"));
 } catch (err) {
   fatalError = `Menu: ${err?.message || err}`;
+  const diagnostic = document.getElementById("menu-diagnostic");
+  if (diagnostic) diagnostic.textContent = `CHYBA MENU: ${fatalError}`;
 }
 
 try {
