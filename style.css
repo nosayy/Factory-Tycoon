@@ -886,7 +886,7 @@ body[data-layout="desktop"] #transfer-modal {
 }
 
 @media (max-height: 460px) {
-  body[data-layout="phone-landscape"] #tutorial-box { display: none; }
+  body[data-layout="phone-landscape"] #tutorial-box { max-height: 76px; overflow: hidden; }
   body[data-layout="phone-landscape"] #hud-controls { top: calc(var(--hud-safe-top) + 1px); }
   body[data-layout="phone-landscape"] #joystick-zone { width: 72px; height: 72px; }
   body[data-layout="phone-landscape"] #btn-action { width: 60px; height: 60px; }
