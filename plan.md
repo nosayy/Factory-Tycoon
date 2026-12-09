@@ -1613,3 +1613,16 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Odstup je nastavený osobitne pre phone-portrait a phone-landscape podľa reálnej výšky príslušnej lišty.
 - Zmena je výhradne CSS; nedotýka sa joystick inputu, klávesnice, akcie, stavania, simulácie ani co-op.
 - Fyzické overenie na mobilných zariadeniach ešte neprebehlo.
+
+
+---
+
+## 22.43 Čitateľnosť mobilnej karty cieľa — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- Karta aktuálneho cieľa má na telefóne na výšku vyhradenú šírku vedľa pravého bloku rýchlych ovládacích prvkov.
+- Dlhší text cieľa sa zobrazuje v obmedzenom počte riadkov, aby neprekrýval zbytočne veľkú časť hernej mapy.
+- V režime phone-landscape je karta kompaktnejšia a text má najviac dva riadky; existujúce skrytie pri veľmi nízkej výške obrazovky zostáva zachované.
+- Zmena je výhradne CSS. Text cieľa, jeho aktualizácia, ovládacie prvky, simulácia a co-op logika sa nemenia.
+- Fyzické overenie na telefónoch zatiaľ neprebehlo.
