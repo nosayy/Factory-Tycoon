@@ -488,3 +488,15 @@ Základná hra je pripravená na vydanie, keď:
 - Doplnila sa aj ľahká animácia vetra v medených dunách: pieskové ryhy sa pomaly posúvajú a menia intenzitu podľa zdieľaného času rámca a súradníc dlaždice. Zachováva sa deterministické rozmiestnenie efektov, bez particle systému a bez ďalších timerov. Commit: cce71d9082d60b9c2a3bf0ef1703dce92f98d7ab.
 
 - CI výsledok tejto časti: kontrola kódu pre UI commity 716eb9ae9e8daa70cd95b3f9ff8598828d516d1e a 953dbfbf7b37fea34aec7085f22aad678d17589e prešla úspešne. Ich Pages behy boli zrušené novším nasadením. Kontrola kódu a Pages pre animáciu dún a poslednú aktualizáciu plánu (cce71d90…, 29103d42…) sú pri poslednej kontrole ešte vo fronte; úspešné nasadenie sa potvrdí až po ich dokončení.
+
+
+## 33. Animácie železnej planiny a uhoľnej panvy
+- [x] Železné servisné pásy a žilové ryhy v Planine železnej hrdze dostali jemný kovový záblesk. Intenzita sa mení plynulo podľa zdieľaného času rámca a súradníc dlaždice.
+- [x] Ropné priesaky v Uhoľnej panve majú pomalý pulz a menšiu meniacu sa vnútornú vlnku, čím sa odlišujú od statických dekorácií a lepšie označujú strategické ropné polia.
+- [x] Oba efekty používajú existujúce riedke dlaždicové vzory, bez časticových objektov, intervalov alebo nových render slučiek. Sú určené aj pre tabletový výkon.
+- Commit: 8c35119e8be2569ebcee669949f91e7de9ae05e3. CI/Pages čakajú na potvrdenie.
+
+## 34. Overenie predchádzajúceho nasadenia
+- [x] Factory Tycoon checks a GitHub Pages deployment pre commit 5080c66b1a85ecc96bafc32a7784ca5e05e03d1c (aktualizácia plánu po UI a dune animáciách) skončili úspešne.
+- [x] Kódové kontroly pre 29103d429c7475b6845d2bae77c90bb6a1127445 tiež skončili úspešne; Pages beh bol nahradený novším deploymentom, ktorý následne úspešne dokončil 5080c66….
+- [ ] Nové animácie železnej planiny a ropných priesakov ešte čakajú na CI a Pages.
