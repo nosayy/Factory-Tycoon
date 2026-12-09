@@ -857,7 +857,7 @@ export function discoverRuin(state, ruinId, choice = "recover") {
   return true;
 }
 
-function triggerPlayerAction(state, dt = 0.016) {
+export function triggerPlayerAction(state, dt = 0.016) {
   const p = state.player;
   p.inventory = p.inventory || {};
   p.carryMax = p.carryMax || getExpectedCarryMax(state);
