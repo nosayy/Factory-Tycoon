@@ -25,7 +25,7 @@ import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CH
 
 export { getResearchMultiplier };
 
-const MAINTAINABLE_BUILDING_TYPES = new Set(["miner", "generator", "smelter", "refinery", "assembler"]);
+const MAINTAINABLE_BUILDING_TYPES = new Set(["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"]);
 
 export function getBuildingDurabilityMultiplier(building) {
   const durability = Number.isFinite(Number(building?.durability))
@@ -39,6 +39,10 @@ export function getBuildingDurabilityMultiplier(building) {
 function isBuildingUnderLoad(building) {
   if (!building || building.enabled === false) return false;
   if (building.type === "generator") return true;
+  if (building.type === "nuclear_reactor") {
+    return (Number(building.inputs?.uranium_cell) || 0) > 0 &&
+      (Number(building.inputs?.crystal_capacitor) || 0) > 0;
+  }
   if (building.type === "miner") {
     return (Number(building.bufferOut) || 0) < (BUILDINGS.miner.bufferMax || 12);
   }
@@ -1272,7 +1276,13 @@ export function updateSimulation(state, dt) {
     const def = BUILDINGS[b.type];
     if (!def) continue;
     const condition = getBuildingDurabilityMultiplier(b);
-    gen += (def.powerGen || 0) * (b.type === "generator" ? powerGenMult * condition : 1);
+    if (b.type === "nuclear_reactor") {
+      const fueled = (Number(b.inputs?.uranium_cell) || 0) > 0 &&
+        (Number(b.inputs?.crystal_capacitor) || 0) > 0;
+      if (fueled) gen += (def.powerGen || 0) * powerGenMult * condition;
+    } else {
+      gen += (def.powerGen || 0) * (b.type === "generator" ? powerGenMult * condition : 1);
+    }
     used += def.powerUse || 0;
   }
   state.powerGenerated = gen;
@@ -1392,6 +1402,24 @@ export function updateSimulation(state, dt) {
           b.outputs[outKey] -= 1;
           break;
         }
+      }
+    }
+
+    if (b.type === "nuclear_reactor") {
+      b.inputs = b.inputs || {};
+      b.timer = Number(b.timer) || 0;
+      const fueled = (Number(b.inputs.uranium_cell) || 0) > 0 &&
+        (Number(b.inputs.crystal_capacitor) || 0) > 0;
+      if (fueled) {
+        b.timer += dt;
+        if (b.timer >= BUILDINGS.nuclear_reactor.cycleSec) {
+          const cycles = Math.floor(b.timer / BUILDINGS.nuclear_reactor.cycleSec);
+          const consumed = Math.min(Number(b.inputs.uranium_cell) || 0, cycles);
+          b.inputs.uranium_cell -= consumed;
+          b.timer -= consumed * BUILDINGS.nuclear_reactor.cycleSec;
+        }
+      } else {
+        b.timer = 0;
       }
     }
 
