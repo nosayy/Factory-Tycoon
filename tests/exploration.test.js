@@ -237,3 +237,23 @@ test("scientific surveys work at ruins in all five unlocked biomes", () => {
   assert.equal(state.research.archaeologyData, ruins.length);
   assert.ok(state.credits > initialCredits);
 });
+
+
+test("material recovery at all five biome ruins grants the configured salvage", () => {
+  const state = createInitialState();
+  for (const zone of state.zones) zone.unlocked = true;
+  const ruins = [...state.ruins];
+
+  for (const ruin of ruins) {
+    state.player.x = ruin.x + 0.5;
+    state.player.y = ruin.y + 0.5;
+    const beforeCredits = state.credits;
+    const beforeSalvage = state.hub.storage[ruin.salvageItem] || 0;
+
+    assert.equal(discoverRuin(state, ruin.id, "recover"), true, ruin.id);
+    assert.equal(state.credits, beforeCredits + ruin.rewardCredits, ruin.id);
+    assert.equal(state.hub.storage[ruin.salvageItem], beforeSalvage + ruin.salvageQuantity, ruin.id);
+    assert.equal(ruin.choice, "recover", ruin.id);
+    assert.equal(discoverRuin(state, ruin.id, "survey"), false, ruin.id);
+  }
+});
