@@ -236,12 +236,13 @@ setInterval(() => {
         entry.hostRes.write(': ping\n\n');
       } catch (_) {}
     }
-    for (const [cid, cRes] of entry.clients.entries()) {
+    for (const [cid, client] of entry.clients.entries()) {
+      const cRes = client?.res;
       if (!cRes || cRes.writableEnded) {
         entry.clients.delete(cid);
       } else {
         try {
-          cRes.write(': ping\n\n');
+          cRes.write(': ping\\n\\n');
         } catch (_) {}
       }
     }
