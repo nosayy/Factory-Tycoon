@@ -124,8 +124,7 @@ export const ITEMS = {
     stackSize: 50,
     sellPrice: 50,
     desc: "Rádioaktívna ruda pre vysokoenergetické jadrové reaktory."
-  }
-
+  },
   titanium_ingot: {
     id: "titanium_ingot",
     name: "Titánový ingot",
