@@ -9,7 +9,7 @@ import {
 import { BUILDINGS } from "../Data/buildings.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { getTotalCarried } from "../Core/state.js";
-import { buyUpgrade, cycleAssemblerRecipe, craftManualRecipe } from "../Core/simulation.js";
+import { buyUpgrade, cycleAssemblerRecipe, craftManualRecipe, getBiomeMiningMultiplier } from "../Core/simulation.js";
 import { getActiveLaunchRequirement } from "../Core/logistics.js";
 
 function setGameplayOverlaysHidden(hidden) {
@@ -63,9 +63,11 @@ function formatBuildingDetails(state, b) {
   if (b.type === "miner") {
     const dep = (state.deposits || []).find((d) => d.x === b.x && d.y === b.y);
     const itemName = ITEMS[dep?.item || "iron_ore"]?.name || "Ruda";
+    const biomeBonus = Math.round((getBiomeMiningMultiplier(state, dep) - 1) * 100);
     return `
       <div>Typ: <strong>${def.name}</strong> (${b.x}, ${b.y}) • Smer výstupu: <strong>${dirLabel}</strong></div>
       <div>Ťaží: <strong>${itemName}</strong> • Zásobník: <strong>${b.bufferOut || 0} / ${def.bufferMax || 12}</strong></div>
+      ${biomeBonus > 0 ? `<div>Bonus biómu: <strong>+${biomeBonus} % rýchlosť ťažby</strong></div>` : ""}
     `;
   }
   
