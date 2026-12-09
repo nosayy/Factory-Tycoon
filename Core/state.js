@@ -194,7 +194,7 @@ export function createInitialState() {
     },
 
     placedBuildings: [],
-    orders: { activeId: null, completed: 0 },
+    orders: { activeId: null, completed: 0, completedIds: [] },
     campaign: { chapterOneCompleted: false, chapterOneRewardClaimed: false, chapterSevenCompleted: false, chapterSevenRewardClaimed: false },
 
     input: {
@@ -258,6 +258,11 @@ function normalizeState(raw) {
     furnaceSite: { ...base.furnaceSite, ...(raw.furnaceSite || {}) },
     expeditionPad: { ...base.expeditionPad, ...(raw.expeditionPad || {}) },
     launchPad: { ...base.launchPad, ...(raw.launchPad || {}) },
+    orders: {
+      ...base.orders,
+      ...(raw.orders || {}),
+      completedIds: Array.isArray(raw.orders?.completedIds) ? [...new Set(raw.orders.completedIds)] : []
+    },
     campaign: { ...base.campaign, ...(raw.campaign || {}) },
     zones: mergedZones,
     deposits: mergedDeposits,
