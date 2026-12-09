@@ -361,7 +361,7 @@ function loop(now) {
     const isCoopActive =
       Boolean(state.remotePlayer?.active) ||
       Boolean(coopManager && (coopManager.connections?.length > 0 || coopManager.role === "client"));
-    const isPausedByUi = !isCoopActive && Boolean(managementApi?.isOpen?.() || transferApi?.isOpen?.());
+    const isPausedByUi = !isCoopActive && Boolean(menuApi?.isMenuOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.());
 
     if (!isPausedByUi) {
       updateSimulation(state, dt);
@@ -383,7 +383,7 @@ function loop(now) {
   saveTimer += dt;
   if (saveTimer >= 3) {
     saveTimer = 0;
-    if (!coopManager || coopManager.role !== "client") {
+    if ((!coopManager || coopManager.role !== "client") && !menuApi?.isMenuOpen?.()) {
       saveGame(state, activeSaveSlot);
     }
   }
