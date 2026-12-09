@@ -773,46 +773,66 @@ export function setupManagementUi(state) {
         let drag = null, pinchStart = null;
         const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
         const paint = () => {
-          treeStage.style.transform = `translate(${offsetX}px,${offsetY}px) scale(${scale})`;
+          treeStage.style.transform = `translate3d(${offsetX}px,${offsetY}px,0) scale(${scale})`;
           const reset = scrollEl.querySelector('[data-tree-zoom="reset"]');
           if (reset) reset.textContent = `${Math.round(scale * 100)}%`;
         };
-        const zoomAt = (next, x, y) => {
+        const zoomAt = (requested, x, y) => {
+          const next = clamp(requested, .35, 2.5);
           const rect = treeViewport.getBoundingClientRect();
           const px = x - rect.left, py = y - rect.top;
           const ratio = next / scale;
           offsetX = px - (px - offsetX) * ratio;
           offsetY = py - (py - offsetY) * ratio;
-          scale = clamp(next, .45, 2.2);
+          scale = next;
           paint();
         };
         treeViewport.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button")) return;
+          e.preventDefault();
           pointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
+          try { treeViewport.setPointerCapture(e.pointerId); } catch {}
           if (pointers.size === 2) {
             const pts = [...pointers.values()];
             pinchStart = {distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),scale};
             drag = null;
-          } else if (pointers.size === 1 && !e.target.closest("button")) {
+          } else if (pointers.size === 1) {
             drag = {id:e.pointerId,x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY};
             treeViewport.classList.add("is-panning");
           }
-          treeViewport.setPointerCapture?.(e.pointerId);
-        });
+        }, {passive:false});
         treeViewport.addEventListener("pointermove", (e) => {
           if (!pointers.has(e.pointerId)) return;
+          e.preventDefault();
           pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
           if (pointers.size === 2 && pinchStart) {
             const pts=[...pointers.values()];
             const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-            zoomAt(clamp(pinchStart.scale*distance/Math.max(1,pinchStart.distance),.45,2.2),e.clientX,e.clientY);
+            const midpoint={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};
+            zoomAt(pinchStart.scale*distance/Math.max(1,pinchStart.distance),midpoint.x,midpoint.y);
           } else if (drag && drag.id===e.pointerId) {
-            offsetX=drag.ox+e.clientX-drag.x; offsetY=drag.oy+e.clientY-drag.y; paint();
+            offsetX=drag.ox+e.clientX-drag.x;
+            offsetY=drag.oy+e.clientY-drag.y;
+            paint();
           }
-        });
-        const endPointer=(e)=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(!pointers.size){drag=null;treeViewport.classList.remove("is-panning");}};
+        }, {passive:false});
+        const endPointer=(e)=>{
+          pointers.delete(e.pointerId);
+          if (treeViewport.hasPointerCapture?.(e.pointerId)) treeViewport.releasePointerCapture(e.pointerId);
+          if (pointers.size<2) pinchStart=null;
+          if (!pointers.size) {drag=null;treeViewport.classList.remove("is-panning");}
+          else if (pointers.size===1) {
+            const [id,p]=[...pointers.entries()][0];
+            drag={id,x:p.x,y:p.y,ox:offsetX,oy:offsetY};
+          }
+        };
         treeViewport.addEventListener("pointerup",endPointer);
         treeViewport.addEventListener("pointercancel",endPointer);
-        treeViewport.addEventListener("wheel",(e)=>{e.preventDefault();zoomAt(scale*(e.deltaY<0?1.1:.9),e.clientX,e.clientY);},{passive:false});
+        treeViewport.addEventListener("lostpointercapture",endPointer);
+        treeViewport.addEventListener("wheel",(e)=>{
+          e.preventDefault();
+          zoomAt(scale*(e.deltaY<0?1.12:.89),e.clientX,e.clientY);
+        },{passive:false});
         scrollEl.querySelectorAll("[data-tree-zoom]").forEach((btn)=>btn.addEventListener("click",()=>{
           const mode=btn.dataset.treeZoom;
           if(mode==="reset"){scale=1;offsetX=0;offsetY=0;paint();}
