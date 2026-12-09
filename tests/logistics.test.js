@@ -60,3 +60,47 @@ test("belt accepts an item from the side opposite its travel direction", () => {
   assert.equal(target.items.length, 1);
   assert.equal(target.items[0].id, "copper_ore");
 });
+
+
+test("splitter alternates between its forward and side outputs", () => {
+  const state = createInitialState();
+  const splitter = {
+    id: "splitter", type: "splitter", x: 0, y: 1,
+    dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, splitToggle: 0
+  };
+  const forward = { id: "forward", type: "storage", x: 1, y: 1, storage: {} };
+  const side = { id: "side", type: "storage", x: 0, y: 2, storage: {} };
+  state.placedBuildings = [splitter, forward, side];
+
+  for (let i = 0; i < 4; i++) {
+    splitter.bufferItem = "iron_ore";
+    updateBelts(state, 0);
+    assert.equal(splitter.bufferItem, null);
+  }
+  assert.equal(forward.storage.iron_ore, 2);
+  assert.equal(side.storage.iron_ore, 2);
+});
+
+test("merger pulls from all three correctly oriented input sides", () => {
+  const state = createInitialState();
+  const merger = {
+    id: "merger", type: "merger", x: 1, y: 1,
+    dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, mergeCursor: 0
+  };
+  const back = { id: "back", type: "belt", x: 0, y: 1, dir: { dx: 1, dy: 0 }, items: [{ id: "iron_ore", progress: 1 }] };
+  const upper = { id: "upper", type: "belt", x: 1, y: 0, dir: { dx: 0, dy: 1 }, items: [{ id: "copper_ore", progress: 1 }] };
+  const lower = { id: "lower", type: "belt", x: 1, y: 2, dir: { dx: 0, dy: -1 }, items: [{ id: "silicon_ore", progress: 1 }] };
+  const output = { id: "output", type: "storage", x: 2, y: 1, storage: {} };
+  state.placedBuildings = [back, upper, lower, merger, output];
+
+  updateBelts(state, 0);
+  updateBelts(state, 0);
+  updateBelts(state, 0);
+
+  assert.equal(back.items.length, 0);
+  assert.equal(upper.items.length, 0);
+  assert.equal(lower.items.length, 0);
+  assert.equal(output.storage.iron_ore, 1);
+  assert.equal(output.storage.copper_ore, 1);
+  assert.equal(output.storage.silicon_ore, 1);
+});
