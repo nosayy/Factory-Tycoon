@@ -19,3 +19,15 @@ export function getChapterOneObjective(state) {
   if (!state?.research?.unlocked?.basic_automation) return null;
   return CHAPTER_ONE.objectives.find((item) => !item.complete(state)) || null;
 }
+
+// Druhá kapitola nadväzuje na existujúce štyri fázy štartovacieho modulu.
+export const CHAPTER_TWO = {
+  id: "chapter_2",
+  title: "KAPITOLA 2 — ŠTARTOVACÍ MODUL",
+  phaseBriefings: [
+    "RÁDIO // Trup modulu je poškodený. Dodaj železné a medené ingoty, aby sme obnovili jeho nosnú konštrukciu.",
+    "RÁDIO // Konštrukcia drží. Potrebujeme rozvody a pláty; otvor medenú pláň a rozšír automatizovanú výrobu.",
+    "RÁDIO // Napájanie modulu je kritické. Vyrob energetické cievky a kremíkové wafery zo severného hrebeňa.",
+    "RÁDIO // Posledná príprava. Doplň finálne rozvody a energetické komponenty. Po dokončení bude modul pripravený na štart."
+  ]
+};
