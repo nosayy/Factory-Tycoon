@@ -805,6 +805,9 @@ test("nuclear reactor consumes one uranium cell per 30 seconds and reuses its ca
   updateSimulation(state, BUILDINGS.nuclear_reactor.cycleSec);
   assert.equal(reactor.inputs.uranium_cell, 0);
   assert.equal(reactor.inputs.crystal_capacitor, 1);
+  // The final powered interval is reported until the next simulation tick.
+  assert.equal(state.powerGenerated, BUILDINGS.nuclear_reactor.powerGen);
+  updateSimulation(state, 0.01);
   assert.equal(state.powerGenerated, 0);
   assert.equal(state.powerUsed, 0);
 });
