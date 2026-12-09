@@ -79,6 +79,8 @@
         <div class="menu-page-heading"><button type="button" class="menu-back" data-menu-back>← SPÄŤ</button><div class="menu-kicker">SYSTEM CONFIGURATION</div><h2>Nastavenia</h2><p>Rýchle nastavenia zobrazenia a informácie o ovládaní.</p></div>
         <div class="menu-settings-panel">
           <div class="menu-setting-row"><div><b>Režim celej obrazovky</b><small>Rozšíri hernú plochu na celú obrazovku.</small></div><button id="btn-menu-fullscreen" type="button">PREPNÚŤ</button></div>
+          <div class="menu-setting-row menu-audio-row"><div><b>Hlasitosť zvukov</b><small>Krátke syntetické zvuky rozhrania. Zvuk sa aktivuje po prvom dotyku alebo stlačení klávesu.</small><input id="audio-volume" type="range" min="0" max="100" step="1" value="65" aria-label="Hlasitosť zvukov" /></div><output id="audio-volume-value" for="audio-volume">65 %</output></div>
+          <div class="menu-setting-row"><div><b>Stlmiť zvuky</b><small>Vypne všetky zvuky bez zmeny nastavenej hlasitosti.</small></div><label class="audio-mute-control"><input id="audio-muted" type="checkbox" /> STLMENÉ</label></div>
           <div class="menu-setting-row"><div><b>Ovládanie</b><small>PC: WASD / šípky, akcia E, otočenie R. Mobil: joystick a akčné tlačidlo.</small></div></div>
           <div class="menu-setting-row"><div><b>Ukladanie</b><small>Hra automaticky ukladá postup do aktívneho slotu.</small></div></div>
         </div>
