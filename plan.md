@@ -172,8 +172,9 @@ Aby sa vývoj nerozbiehal do strán, tieto veci teraz nie sú prioritou:
 
 ### Stav poslednej overenej verzie
 
-- Posledný overený obsahový commit pred aktuálnou prácou: `0f96c14` — testy jadrového reaktora a jeho palivovej bilancie; CI aj GitHub Pages úspešné.
-- Nový test kombinovanej energetickej kapacity je v commite `ac3733f`; CI a Pages sa spustia po aktualizácii plánu.
+- Posledný obsahový commit: `15abae845401426467dbe2b69847d833657706fc` — história dokončených typov zákaziek sa ukladá a migruje; kampaň vyžaduje kompozitný kontrakt a funkčný jadrový reaktor.
+- CI pre tento obsahový commit: run `48350332168` — **úspech**, 96 testov bez zlyhania, kontrola syntaxe aj statický build úspešné.
+- GitHub Pages pre plán a obsah v commite `1e04603677419f5f346ba5febe1d170711e7cc98`: run `48350397925` — **úspešné nasadenie**.
 - Fyzické hranie na telefóne/tablete a co-op na dvoch zariadeniach: **nevykonané**.
 
 Pri ďalšej práci vždy znovu over HEAD a Actions; uvedené SHA sú orientačný historický bod, nie náhrada aktuálnej kontroly.
