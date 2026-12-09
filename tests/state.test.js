@@ -93,3 +93,30 @@ test("returns null when both slots are invalid", () => {
   localStorage.setItem(SAVE_KEY_B, JSON.stringify({ version: 3 }));
   assert.equal(loadGame(), null);
 });
+
+
+test("persists chapter completion flags so reloads cannot replay its credit reward", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  state.campaign.chapterOneCompleted = true;
+  state.campaign.chapterOneRewardClaimed = true;
+  state.orders.completed = 1;
+
+  assert.equal(saveGame(state), true);
+  const restored = loadGame();
+  assert.equal(restored.campaign.chapterOneCompleted, true);
+  assert.equal(restored.campaign.chapterOneRewardClaimed, true);
+});
+
+test("migrates older completed chapter-one saves without replaying the reward", () => {
+  localStorage.clear();
+  const legacy = createInitialState();
+  legacy.research.unlocked.basic_automation = true;
+  legacy.orders.completed = 1;
+  delete legacy.campaign;
+  localStorage.setItem(SAVE_KEY_A, JSON.stringify(legacy));
+
+  const restored = loadGame();
+  assert.equal(restored.campaign.chapterOneCompleted, true);
+  assert.equal(restored.campaign.chapterOneRewardClaimed, true);
+});
