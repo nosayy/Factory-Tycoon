@@ -59,7 +59,7 @@
 
 - [x] **1. Upratanie a audit kódu:**
   - *Postup:* Skontrolovať súbory `Core/storage.js`, `Net/coop.js` a `Ui/hud.js` (HUD momentálne vykresľuje `main.js`). Ak sú nepoužívané, bezpečne ich odstrániť alebo zlúčiť, aby v projekte nezostával mŕtvy kód mätúci pri ďalšom vývoji. *(Hotovo: `Core/storage.js`, `Net/coop.js` aj nepoužívané `Ui/hud.js` odstránené).*
-- [x] **2. Kompletná Co-op synchronizácia postáv a sveta (Host-Klient architektúra):**
+- [ ] **2. Kompletná Co-op synchronizácia postáv a sveta (Host-Klient architektúra):**
   - *Ako to funguje:*
     - **Pohyb a prítomnosť oboch postáv:** Obaja hráči majú na mape svoju fyzickú postavu (`player1` a `player2`), vlastný batoh a nezávislú kameru. Pozícia `[x, y]`, smer natočenia a aktuálna animácia (beh, ťažba, stavanie) sa posielajú cez PeerJS (~20× za sekundu) s plynulou interpoláciou pohybu druhého hráča na obrazovke (plus ukazovateľ smeru/vzdialenosti na okraji obrazovky, ak je spoluhráč mimo záber).
     - **Autorita Hosta:** Host je jediná autorita (source of truth) pre svet, budovy a HUB. Klient neposiela zmeny stavu priamo, ale posiela *požiadavky na akciu* (napr. `MINE_TILE`, `BUILD_REQUEST`, `TRANSFER_ITEM`, `ACCEPT_ORDER`). Host overí vzdialenosť postavy klienta a suroviny, vykoná akciu a rozpošle aktualizovaný stav.
@@ -172,3 +172,45 @@ Mapa sa zväčší **4× (na cca 70×70 až 80×80 políčok)**, pribudne **mini
 *Tieto nápady sa nebudú riešiť skôr, kým nebude prvá mapa AETHEL-4 na 100 % dokončená, plne naanimovaná, vyladená a vydaná na Google Play:*
 
 - [ ] **Rozšírenie o novú planétu (KALT-7):** Využitie pripravenej štruktúry v `Data/planets.js` na vytvorenie novej ľadovej/extrémnej planéty s vlastnými unikátnymi surovinami, zamŕzaním potrubí/pásov, novými animáciami snehových víchric a novým príbehom pre hráčov, ktorí dohrali základnú hru.
+
+
+---
+
+## 🧪 7. Technický audit – 9. 12. 2026
+
+*Audit bol vykonaný nad zdrojovým kódom vetvy `main` (commit `097dba0`). V tejto etape neboli menené herné mechaniky. Ide o statickú kontrolu kódu; hranie na dvoch fyzických zariadeniach sa musí otestovať samostatne.*
+
+### 🔴 Kritické opravy pred ďalším rozširovaním
+
+- [ ] **Co-op – autorita hosta a validácia akcií:** `Core/simulation.js / applyHostCoopAction()`, `Coop/coopManager.js`. Host preberá `clientPos`, `clientHave`, `clientFreeBag`, `clientInv` a `clientCarryMax` z klientovej správy bez nezávislého overenia. Viaceré akcie (stavanie, búranie, presun/otočenie/predaj budovy, prepnutie stroja, zmena receptu a transfery) nemajú dôslednú kontrolu dosahu. Klient môže sfalšovať polohu alebo množstvo; pri výbere môže host odobrať viac zo skladu, než sa zmestí do skutočného batohu. **Oprava:** host musí používať poslednú prijatú a limitovanú pozíciu klienta, overovať dosah, množstvá a typy vstupov; osobný inventár a osobné vylepšenia musia byť vedené autoritatívne pre každého hráča. Pridať ochranu proti opakovaniu požiadaviek.
+- [ ] **Stavanie a búranie – dosah postavy:** `Core/simulation.js / canPlaceBuilding(), placeBuildingAt()`. V singleplayeri ani v hostiteľskej vetve sa pri stavbe, búraní a presune budovy nekontroluje vzdialenosť od postavy. **Oprava:** jednotná kontrola dosahu pre všetky tieto akcie v singleplayeri aj co-ope; host ju musí opakovať nezávisle od klienta.
+- [ ] **Búranie – strata obsahu:** `Core/simulation.js / placeBuildingAt(), sellSelectedBuilding()`. Odstránenie budovy vymaže jej sklad, vstupy, výstupy, zásobník vrtáka alebo predmety na páse; vráti sa iba časť ceny. **Oprava:** pred odstránením bezpečne vrátiť celý obsah do HUB-u alebo ho preniesť do batohu, s ošetrením kapacity a plného HUB-u.
+- [ ] **Ukladanie – nefunkčná obnova zo zálohy:** `Core/state.js / saveGame(), loadGame()`. Sloty A a B dostávajú identický zápis; načítanie skúša A a pri poškodenom JSON skončí bez pokusu o obnovu z B. Chyby zápisu sa potichu ignorujú. **Oprava:** nezávislé verziované sloty, kontrolný súčet/validácia, bezpečné poradie zápisu, fallback na posledný platný slot a viditeľná chyba pri zlyhaní.
+
+### 🟠 Funkčné chyby a nesúlad mechaník
+
+- [ ] **Logistika – smer prijímania pásov:** `Core/logistics.js / deliverItemToTarget()`. Pás prijíma predmet z ľubovoľnej susednej strany bez overenia smeru vstupu. **Oprava:** kontrolovať smer prichádzajúcej linky a povolené vstupné strany.
+- [ ] **Logistika – závislosť od poradia stavania:** `Core/logistics.js / updateBelts()`. Pásy sa aktualizujú v poradí poľa `placedBuildings`; predmet môže v tom istom tik-u postúpiť inak podľa poradia, v akom boli pásy postavené. **Oprava:** dvojfázový update alebo spracovanie od konca liniek tak, aby výsledok nezávisel od poradia poľa.
+- [ ] **Tavná pec – priorita surovín:** `Core/simulation.js / updateSimulation()`. Pri zmiešaných vstupoch sa vždy vyberá prvá dostupná ruda v poradí železo, meď, kremík; meď a kremík môžu čakať neprimerane dlho. Časovač sa pri zmene aktívnej rudy neresetuje. **Oprava:** FIFO/round-robin fronta a správne časovanie receptu.
+- [ ] **Energia – núdzová prevádzka 20 %:** `Core/simulation.js / updateSimulation()`. Ak výroba energie nestačí alebo je nulová, stroje stále bežia aspoň na 20 % výkonu. To sa nezhoduje s plánovaným výpadkom pri nedostatku energie. **Oprava:** potvrdiť zámer; následne buď zastaviť stroje pri nedostatku energie, alebo núdzový režim výslovne definovať v pravidlách a UI.
+- [ ] **Výrobné pomery a energia:** `Data/buildings.js`, `Data/items.js`. Vrták Mk1 má cyklus 1,5 s (40 ks/min; na bohatšom ložisku 50 ks/min), zatiaľ čo plán stanovuje 30 ks/min. Časy tavenia dávajú odlišné takty podľa rudy; generátor a spotreby sa tiež líšia od plánovaných hodnôt. **Oprava:** zosúladiť dáta s pomermi 15/30/60 ks/min a plánovanými MW pred rozšírením výroby.
+- [ ] **Kolízie postavy:** `Core/simulation.js / updateSimulation()`. Pohyb kontroluje hranice odomknutých zón, ale neblokuje pohyb cez postavené stroje a budovy. **Oprava:** pridať kolízne pravidlá a otestovať pohyb pri okrajoch budov a úzkych priechodoch.
+
+### 🟡 Výkon a infraštruktúra testovania
+
+- [ ] **Výkon hlavnej slučky:** `main.js`. Každý snímok sa volá `resizeCanvas()` a `updateHud()`; zbytočne sa opakujú merania rozloženia a DOM aktualizácie. **Oprava:** reagovať na skutočnú zmenu rozmerov a prekresľovať HUD len pri zmene dát.
+- [ ] **Co-op prenos dát:** `Coop/coopManager.js / sendStateSnapshot()`. Celé pole `placedBuildings` sa posiela približne každých 0,12 s. Pri veľkej továrni to bude zbytočne zaťažovať sieť. **Oprava:** najprv stabilizovať správnosť, potom zaviesť zmenové/delta správy a obmedzené snapshoty.
+- [ ] **Počet hráčov:** host prijíma ďalšie spojenia bez vynútenia limitu dvoch hráčov, hoci dizajn počíta s dvojčlenným co-opom. **Oprava:** vynútiť limit a bezpečne odmietať ďalších klientov.
+- [ ] **Automatické testy a build:** v repozitári nie je testovacia sada; `npm run lint` kontroluje iba syntax JS a `npm run build` iba vypíše správu „Static site ready“. **Oprava:** pridať testy pre inventár, transfer, recepty, logistiku, ukladanie a host/klient akcie; build/CI musí kontrolovať skutočný výstup.
+- [ ] **Co-op relay pri statickom hostingu:** `server.js` poskytuje relay cez Express, ale pri nasadení iba na GitHub Pages sa tento Node server nespúšťa. Záložné `/api/coop/*` spojenie preto vyžaduje samostatný Node hosting; pri statickom hostingu zostáva dostupné iba priame P2P, ak sieť dovolí spojenie.
+
+### Overovacie scenáre pred uzavretím auditu
+
+- [ ] Singleplayer: nová hra → ručná ťažba → oprava pece → ručná výroba → výskum → prvý generátor/vrták/pás → všetky 4 fázy modulu.
+- [ ] Ukladanie: uložiť, načítať, poškodiť primárny slot, obnoviť záložný slot, otestovať plné úložisko a staršiu verziu uloženia.
+- [ ] Logistika: rovné pásy, zákruty, opačné smery, plný výstup, splitter, merger, sklad a zmiešané rudy v peci.
+- [ ] Transfer: prázdny/plný batoh, prázdny/plný sklad, každá surovina, rýchle opakované kliknutia a zmena receptu.
+- [ ] Co-op P2P aj relay: host/klient, všetky akcie, súčasné akcie oboch hráčov, odpojenie, obnovenie spojenia, neplatná pozícia a prekročené množstvo.
+- [ ] Zariadenia: Android telefón, tablet na výšku aj šírku, desktop; dotyk, klávesnica, zoom, bezpečné okraje a návrat z pozadia.
+
+*Poznámka: starší súbor `public/assets/aistudio/audit_33d2a479.txt` obsahuje aj už opravené zistenia (napr. potvrdenie Novej hry, klikateľnosť inventára a safe-area). Tento nový audit je kontrolou aktuálneho commitu a staršie zistenia sa nesmú automaticky považovať za stále platné.*
