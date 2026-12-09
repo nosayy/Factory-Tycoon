@@ -69,7 +69,7 @@ Rozsah základnej verzie:
 - [ ] Overiť, že hráč má pred povinnou investíciou primeranú rezervu, nie iba teoretickú možnosť získať peniaze.
 - [ ] Až potom upraviť ceny stavieb, odmeny zákaziek, predajné ceny, náklady sektorov alebo kapitálové odmeny. Nerobiť izolované zmeny cien.
 
-**Známe riziko na preverenie:** štart + základný výskum dáva približne 300 CR, základná zostava stojí približne 585 CR, takže úvod vyžaduje predaj surovín. Odmeny štartovacieho modulu spolu 2 450 CR sa rovnajú celkovým cenám piatich sektorov; po ich odomknutí nevznikne z tejto odmeny žiadna rezerva. Predbežný minimálny kapitálový rozpočet celej kampane je približne 2 285 CR a nezahŕňa dodatočné generátory, pásy, opravy ani paralelné stroje. Toto je priorita balansu, nie dôkaz soft-locku.
+**Známe riziko na preverenie:** štart + základný výskum dáva približne 300 CR, základná zostava stojí približne 585 CR, takže úvod vyžaduje predaj surovín. Odmeny štartovacieho modulu spolu 2 450 CR sa rovnajú celkovým cenám piatich sektorov. Po štarte je pridaná jednorazová odmena kapitoly 2 vo výške 200 CR; kapitoly 2–5 spolu dávajú 650 CR, no povinné stavby splitter + sklad + merger + štyri vzácne vrtáky stoja 580 CR ešte pred rafinériou. Štyri typy zákaziek prinášajú spolu 2 160 CR pri jednom dokončení každého typu, ale odmena za kompozitnú zákazku príde až po financovaní jej výroby. Zostatok preto závisí od načasovania objednávok, predaja surovín a investícií; bez súvislého priechodu ho nemožno zhrnúť jedným minimálnym číslom. Toto je priorita balansu, nie dôkaz soft-locku.
 
 **3. Dokončiť význam výroby a sektorov**
 - [ ] Skontrolovať, že každý povinný recept má jasné využitie v zákazke, kampani alebo užitočnom vylepšení.
@@ -104,8 +104,9 @@ Rozsah základnej verzie:
 
 ### Druhá úprava ekonomiky — kapitál po štarte (9. 12. 2026)
 - [x] Audit toku kreditov potvrdil, že odmeny štyroch fáz Štartovacieho modulu (spolu 2 450 CR) presne pokrývajú odomknutie všetkých piatich sektorov (spolu 2 450 CR). Samotný štartovací míľnik teda nevytvára rezervu na ďalšiu infraštruktúru.
-- [x] Odmeny kapitol 3–5 (spolu 450 CR) prichádzajú pred povinnými štyrmi vzácnymi ťažobnými stanovišťami; ich samotné vrtáky stoja 400 CR. Zostáva iba 50 CR na opravy, pásy alebo ďalšiu energetiku — príliš tesná rezerva pre prechod do finále.
-- [x] Po dokončení štartovacieho modulu sa preto udeľuje jednorazová odmena kapitoly 2 vo výške 200 CR. Spolu s odmenami kapitol 3–5 vytvorí pred kapitolou 6 rezervu 650 CR; po kúpe štyroch vrtákov (400 CR) zostane 250 CR na prevádzkové a logistické potreby. Odmena nemení ceny surovín, budov ani zákaziek.
+- [x] Presnejší audit povinných nákupov doplnil aj budovy, ktoré predchádzajúci hrubý odhad vynechal: Rozdeľovač 45 CR + Sklad 90 CR + Zlučovač 45 CR + štyri vzácne ťažobné vrtáky 400 CR = 580 CR. Samotné míľniky kapitol 2–5 dávajú 650 CR, takže po týchto nákupoch zostáva 70 CR, nie 250 CR. Rafinéria stojí ďalších 320 CR a musí byť dostupná pred dokončením kompozitnej zákazky.
+- [x] Ekonomika však obsahuje aj povinné obchodné príjmy: štyri typy zákaziek majú pri aktuálnych cenách odmeny 216, 624, 528 a 792 CR (spolu 2 160 CR pri jednom dokončení každého typu). Najmä odmena 792 CR za kompozitnú zákazku prichádza až po investícii do jej výroby, preto ju nemožno počítať ako počiatočný kapitál na rafinériu. Ďalšie opakovanie zákaziek je možné, ale nemá byť nutnou stratégiou.
+- [x] Odmena kapitoly 2 vo výške 200 CR zostáva primeranou prvou korekciou kapitálu po štarte; nezdvíhame ju naslepo. Ďalšie rozhodnutie o cenách rafinérie, vrtákov či reaktora odkladáme do uceleného priechodu kampane, pretože príjmy zo zákaziek a predaj surovín výrazne menia skutočný zostatok. Odmena nemení ceny surovín, budov ani zákaziek.
 - [x] Odmena sa ukladá v `campaign.chapterTwoRewardClaimed`, udeľuje sa iba raz a bezpečne sa doplní aj v starších uloženiach, ktoré už majú dokončený štartovací modul.
 - [x] Pridané jedno cielené kampaňové overenie jednorazového vyplatenia; existujúci finálový fixture označuje kapitolu 2 ako už vyplatenú, aby sa test sústredil na reaktorové finále.
 
