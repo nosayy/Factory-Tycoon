@@ -75,71 +75,32 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 
 ## 4. Aktuálne priority — podľa tohto poradia pokračovať
 
-### P0 — Vyvážiť a dokončiť základný herný postup
+> **Zmena priority podľa požiadavky hráča (9. 12. 2026):** najprv dokončiť hru a jej kampaň, až potom vykonať kompletnú záverečnú testovaciu fázu. Cielené testy sa naďalej dopĺňajú priebežne pri konkrétnych zmenách, aby sa nerozbíjala existujúca funkčnosť.
 
-**Toto je najbližšia hlavná etapa.** Nepridávať ďalší veľký obsah, kým nie je jasné, že existujúca hra má dobrý rytmus a hráč sa nezasekne.
+### P0 — Dokončiť základnú hru AETHEL-4
 
-- [ ] Prejsť celú cestu nového hráča: štart → ručná ťažba → oprava pece → ručná výroba → základná automatizácia → prvá výrobná linka → prvá zákazka.
-- [ ] Prepočítať čas, množstvá, náklady a kredity každej úvodnej úlohy; odstrániť zbytočné opakovanie a hluché miesta.
-- [x] Overiť, že základný výskum nie je soft-locknutý pred odomknutím strojov: pláty a drôty majú ručné recepty a ich ingoty sa dajú vytaviť v opravenej centrálnej peci; pokryté regresným testom.
-- [x] Znížiť ceny štyroch základných výrobných strojov tak, aby prvá dvojica (generátor + vrták) bola dostupná zo štartovacích a výskumných kreditov a celý základný výrobný set nevyžadoval neprimeraný grind; pokryté ekonomickým testom.
-- [x] Rozšíriť ekonomické testy o celý prvý stavebný balík vrátane pásu (585 CR oproti 300 CR štartovaciemu + výskumnému rozpočtu) a kontrolu 20 % prémie všetkých štyroch opakovateľných zákaziek; prvá zákazka za 10 železných ingotov vypláca 216 CR.
-- [x] Vyčísliť úvodný finančný rozdiel: na celý prvý balík chýba 285 CR, čo zodpovedá predaju 22 železných rúd; pri 4 s na kus ide o 88 s čistej ťažby. Výpočet je chránený testom; reálny čas presunov a vykladania treba ešte overiť hraním.
-- [x] Upraviť odmenu poslednej fázy štartovacieho modulu tak, aby súčet štyroch odmien pokryl aj súčet cien všetkých piatich sektorov; chránené ekonomickým testom.
-- [x] Overiť dostupnosť surovín pre každú fázu štartovacieho modulu cez skutočné ložiská a výrobné recepty: fázy 1–2 sa dajú zásobovať zo štartovacej zóny; pred fázou 3 už odmeny prvých dvoch fáz (650 CR) umožňujú odomknúť severný kremíkový hrebeň za 360 CR. Kontroluje to regresný test.
-- [ ] Preveriť ceny stavieb, predajné ceny, odmeny výskumu, odmeny zákaziek, vylepšenia a ceny odomykania sektorov ako jeden ekonomický celok.
-- [x] Overiť opakovateľné zákazky proti bezplatnému generovaniu kreditov: odmena sa vyplatí iba pri aktívnej zákazke, vyžaduje celý skladový objem a pri odovzdaní sa všetok tovar odpočíta; opakované odovzdanie bez nového tovaru odmenu nepridelí. Pokryté regresným testom.
-- [x] Zaviesť kontrolovaný cenový rozdiel medzi surovinami a spracovanými výstupmi: tavenie/rafinácia 20–45 %, montáž najviac 30 %; automatický test pokrýva všetky recepty.
-- [x] Overiť priepustnosť štartovacej linky: vrták 1 ruda/2 s, pec 1 ingot/2 s a lis 2 komponenty/4 s; tok je vyvážený a celá linka odoberá 24 zo 40 jednotiek generátora. Pokryté automatickým testom.
-- [x] Overiť priepustnosť všetkých nadväzujúcich montážnych receptov voči výstupu ich predchádzajúcich stupňov; kompozitný panel bol spomalený zo 4 s na 5 s, aby spotreba polyméru neprekračovala jeho výrobu. Automatický test teraz kontroluje dopyt každého vstupu za minútu oproti kapacite jeho výrobcu.
-- [x] Overiť energetickú bilanciu jadrového reaktora a jeho palivového reťazca: reaktor vyrába 120 energie, pri prevádzke spotrebuje 5 (čistý prírastok 115), potrebuje uránový článok aj kondenzátor; článok spotrebuje každých 30 s a kondenzátor je opakovane použiteľný. Jeden montážny lis vyrobí 30 článkov/min oproti spotrebe reaktora 2/min; samostatná pec na urán aj titán zvládne po 30 vstupov/min, kým lis potrebuje 15/min z každého. Cielené regresné testy kontrolujú palivové podmienky, spotrebu a kapacitu reťazca.
-- [x] Doplniť kombinovanú kontrolu energetickej kapacity: štartovacia linka (vrták + pec + lis = 24) spolu s jednou rafinériou (16) presne vyťaží generátor 40; ďalší aktívny stroj už spôsobí pomerné zníženie výkonu. S funkčným reaktorom (120 výroby, 5 vlastnej spotreby) má táto zostava spolu 160 výroby a 45 spotreby. Test kontroluje aj vypnutie reaktora pri chýbajúcom kondenzátore.
-- [x] Audit pokročilých výstupov odhalil slepú vetvu kompozitného panelu: titánový rám a polymér mali jediný účel v jeho výrobe, ale panel nemal odberateľa. Pridaná opakovateľná zákazka na 4 kompozitné panely s odmenou 792 CR (20 % nad priamou predajnou hodnotou); test kontroluje počet zákaziek aj výpočet odmeny. Cievky zostávajú použité v štartovacom module/výskume/objednávkach a uránové články s kondenzátorom v jadrovom reaktore.\n- [x] Doplniť integrovaný kapacitný a energetický test: pri cieli 12 kompozitných panelov/min potrebuje polymér 24/min, palivo 12/min, kremík 12/min, titán 12/min a železo 6/min. Reaktor spotrebuje 2 uránové články/min; uránová linka potrebuje 1 pellet/min a spoločná spotreba titánu ostáva 13/min oproti kapacite 30/min. Modelovaná zostava (5 vrtákov, 4 pece, rafinéria, 5 lisov a reaktor) odoberá 133 energie oproti kombinovanej výrobe 160. Test je kapacitný model receptov, nie časová simulácia pásov ani fyzický test hry.
-- [x] Zrebalansovať základnú energetickú sieť: generátor 40 jednotiek; vrták 4, pec 8, lis 12 a rafinéria 16. Spotrebu majú iba stroje, ktoré práve spracúvajú vstupy alebo ťažia do voľného výstupného bufferu; nečinné stroje energiu neodoberajú.
-- [x] Zjemniť opotrebovanie na 0,0025 bodu životnosti za sekundu aktívnej prevádzky; generátor sa opotrebúva iba pri skutočnom odbere energie. Výskum údržby naďalej predlžuje životnosť 1,5× a oprava stojí 25 % pomernej ceny stroja podľa chýbajúcej životnosti.
-- [x] Uložiť stav dokončenia prvej kapitoly a odmeny; migrácia starších uložených hier zabraňuje opätovnému získaniu 500 CR po načítaní. Pokryté testami.
-- [ ] Po zmenách doplniť testy pre konkrétne nájdené ekonomické chyby a znovu skontrolovať existujúce save dáta.
+1. [ ] **Audit kampane a finále:** prejsť kapitoly 1–6, ich podmienky, rádiové správy, odmeny, uloženie postupu a väzby na štartovací modul; určiť presný chýbajúci záverečný cieľ a odmenu.
+2. [ ] **Audit herného obsahu:** skontrolovať, či výskumy, stavby, recepty, zdroje, sektory a zákazky majú účel v postupe; identifikovať nedokončené alebo slepé vetvy.
+3. [ ] **Implementovať chýbajúci obsah:** dokončiť príbehové briefingy, finálnu úlohu a uzavretie kampane; doplniť len tie mechaniky a odmeny, ktoré sú potrebné na funkčný a uspokojivý hlavný postup.
+4. [ ] **Dokončiť mapu a progres:** zabezpečiť význam všetkých šiestich sektorov, dostupnosť kritických surovín a zrozumiteľný začiatok, stred a koniec kampane.
+5. [ ] **Dokončiť používateľské rozhranie:** tabletové a mobilné ovládanie, zrozumiteľné ciele a tutoriál, prehľad výroby a spoľahlivé ukladanie/načítanie.
+6. [ ] **Finálny balans:** až po uzavretí obsahu doladiť čas postupu, ekonomiku, výrobné reťazce, energiu, odmeny a ceny.
+7. [ ] **Záverečné testovanie a vydanie:** po dokončení hry pripraviť testovacie pozície pre začiatok/stred/koniec, vykonať kompletné automatické regresné, integračné a kampaňové testy, fyzické hranie na telefóne/tablete, co-op testy, opravy a kontrolované nasadenie.
 
-**Známe východiskové hodnoty — pred úpravou vždy načítať aktuálne dáta:**
-- Začiatok: 150 CR, batoh 12 miest; oprava pece potrebuje 4 železné rudy a 2 uhlia.
-- Základná automatizácia: 8 plátov, 8 medených drôtov, 4 uhlia; odmena +150 CR a +12 miest batoha.
-- Základné stavby: generátor 120 CR (40 energie), vrták 100 CR (4), pec 150 CR (8), lis 200 CR (12), rafinéria 320 CR (16), pás 15 CR, sklad 90 CR, splitter/merger 45 CR.
-- Štartovací modul má štyri materiálové fázy; odmeny spolu 2 450 CR pokrývajú 2 450 CR za odomknutie všetkých piatich sektorov (bez započítania ostatných výdavkov).
-- Sektory majú rozdielne ceny definované v `Data/planets.js`.
-- Predajné ceny sú v `Data/items.js`; suroviny sú nastavené tak, aby tavenie/rafinácia priniesli približne 20–45 % prirážku a montáž najviac 30 %. Opakovateľné zákazky počítajú odmenu z hodnoty materiálov; prémia je 20 %.
+### Priebežná ochrana existujúcej funkčnosti
 
-Tieto hodnoty nie sú cieľ, ktorý sa musí zachovať. Sú len kontrolný bod pre systematický rebalans.
+- Cielené automatické testy pridávať pri zmenách, ktoré upravujú pravidlá, ukladanie, ekonomiku, progres alebo co-op. Nejde o záverečnú testovaciu fázu.
+- [x] Overiť, že základný výskum nie je soft-locknutý pred odomknutím strojov: pláty a drôty majú ručné recepty a ich ingoty sa dajú vytaviť v opravenej centrálnej peci.
+- [x] Znížiť ceny základných výrobných strojov a preveriť štartovací rozpočet; celý prvý balík vrátane pásu stojí 585 CR oproti 300 CR štartovaciemu a výskumnému rozpočtu.
+- [x] Overiť dostupnosť surovín pre fázy štartovacieho modulu a pokrytie cien sektorov jeho odmenami.
+- [x] Opraviť ochranu opakovateľných zákaziek proti opakovanému získaniu odmeny bez dodania tovaru.
+- [x] Skontrolovať ekonomické prirážky spracovania a montáže.
+- [x] Overiť priepustnosť základnej aj pokročilej výroby a upraviť čas kompozitného panelu na 5 s.
+- [x] Overiť energetickú bilanciu základnej siete, jadrového reaktora a jeho palivového reťazca vrátane kombinovanej kapacity.
+- [x] Pridať opakovateľnú zákazku na kompozitné panely, aby pokročilý výrobný reťazec mal odberateľa.
+- [x] Uložiť stav dokončenia prvej kapitoly a odmeny; migrácia starších uložených hier zabraňuje opätovnému získaniu odmeny po načítaní.
 
-### P1 — Urobiť z AETHEL-4 ucelenú hrateľnú mapu
-
-Po stabilizácii progresu:
-- [ ] Dokončiť význam a účel všetkých šiestich sektorov; každý musí mať jasný dôvod, prečo ho hráč odomyká.
-- [ ] Doplniť skutočné mapové objekty, orientačné body a environmentálne rozdiely. Zatiaľ nevytvárať päť samostatných biómov, ak ich súčasná mapa a herné systémy nepodporujú.
-- [ ] Zabezpečiť, aby každá kritická surovina mala dostupný zdroj a hráč sa nemohol zablokovať jej predajom alebo spotrebovaním.
-- [ ] Prepojiť kapitoly 1 až 6 do zrozumiteľného a uloženého postupu; jasne označiť, ktoré kapitoly sú len technologické míľniky a ktoré príbehové kapitoly.
-- [ ] Dokončiť príbehové briefingy, odmeny a jasné uzavretie aktuálnej kampane.
-- [ ] Rozšíriť mapu až vtedy, keď bude známy obsah a výkon; cieľová veľkosť nie je pevne stanovená.
-
-### P2 — Obsah, ktorý rozširuje základnú hru
-
-Realizovať postupne, vždy po dokončení a otestovaní súvisiaceho základu:
-- [ ] Ruiny, prieskumné lokality a bezpečné expedície.
-- [ ] Kolonisti, profesie, bývanie a viditeľný rozvoj osady.
-- [ ] Deň/noc a počasie, ak budú mať jasný herný účel a férové varovanie.
-- [ ] Diagnostika výrobných liniek a pohodlnejšie riadenie veľkej továrne.
-- [ ] Drony a vzdialená logistika.
-- [ ] Ďalšie výskumy a výrobné reťazce iba vtedy, ak podporujú kampaň.
-
-### P3 — Stabilizácia, co-op a vydanie
-
-- [ ] Dokončiť automatické opätovné pripojenie co-op klienta a obnovu relay spojenia.
-- [ ] Overiť relay server a pripraviť jeho samostatné produkčné nasadenie.
-- [ ] Pripraviť testovacie uložené pozície pre začiatok, stred a koniec kampane, veľkú továreň a co-op.
-- [ ] Po dokončení hlavného obsahu vykonať fyzické testovanie na telefóne a tablete.
-- [ ] Otestovať co-op na dvoch fyzických zariadeniach cez lokálnu Wi-Fi aj mobilné dáta.
-- [ ] Opraviť mobilné problémy zistené pri hraní; optimalizovať podľa meraní, nie odhadov.
-- [ ] Pripraviť Capacitor/Android balík, životný cyklus aplikácie, Android back button, povolenia, licencie, privacy policy a store materiály.
-- [ ] Až potom uzavreté testovanie a vydanie.
+**Najbližší konkrétny krok:** preveriť dátovú štruktúru kapitol 1–6, vyhodnocovanie ich cieľov a stav launchPad; potom navrhnúť a implementovať jednoznačný záverečný cieľ kampane bez rozbitia existujúcich uložených hier.
 
 ## 5. Rebalans — čo presne kontrolovať
 
