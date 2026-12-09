@@ -1255,7 +1255,7 @@ export function updateSimulation(state, dt) {
     if (!MAINTAINABLE_BUILDING_TYPES.has(b.type)) continue;
     if (!Number.isFinite(Number(b.durability))) b.durability = 100;
     if (b.durability > 0 && isBuildingUnderLoad(b)) {
-      b.durability = Math.max(0, b.durability - dt * 0.0008 / maintenanceMult);
+      b.durability = Math.max(0, b.durability - dt * 0.003 / maintenanceMult);
     }
   }
   for (const b of state.placedBuildings) {
