@@ -136,7 +136,7 @@ function acceptsMergerInput(merger, sourceX, sourceY) {
   );
 }
 
-export export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
+export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
   const f = state.furnaceSite;
   const lp = state.launchPad;
 
