@@ -1357,6 +1357,19 @@ export function updateSimulation(state, dt) {
 
   updateBelts(state, dt);
 
+  // Odmena kapitoly sa udeľuje iba raz na autoritatívnej simulácii hosta/singleplayera.
+  if (state.research?.unlocked?.basic_automation) {
+    state.campaign = state.campaign || { chapterOneCompleted: false, chapterOneRewardClaimed: false };
+    if (!state.campaign.chapterOneCompleted && !getChapterOneObjective(state)) {
+      state.campaign.chapterOneCompleted = true;
+      if (!state.campaign.chapterOneRewardClaimed) {
+        state.credits = (Number(state.credits) || 0) + CHAPTER_ONE.completionReward;
+        state.campaign.chapterOneRewardClaimed = true;
+        state.statusMessage = `${CHAPTER_ONE.completionText} +${CHAPTER_ONE.completionReward} CR`;
+      }
+    }
+  }
+
   // Zameranie zo správy drží kameru, kým sa hráč nepohne.
   if (len > 0.1) state.cameraFocus = null;
   const target = state.cameraFocus || p;
@@ -1396,7 +1409,7 @@ export function getTutorialPrompt(state) {
   if (chapterObjective) {
     return {
       step: CHAPTER_ONE.title,
-      text: `${chapterObjective.label} — ${CHAPTER_ONE.description}`
+      text: `${CHAPTER_ONE.radioIntro} ${chapterObjective.briefing}`
     };
   }
 
