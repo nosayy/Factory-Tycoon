@@ -638,7 +638,9 @@ export function setupManagementUi(state) {
       const action = isUnlocked
         ? `<span class="research-state researched">✓ VYSKÚMANÉ</span>`
         : !reqMet
-        ? `<span class="research-state locked">◈ NAJPRV ZÁKLADNÁ AUTOMATIZÁCIA</span>`
+        ? `<span class="research-state locked">${node.requiresLaunchPad && !state.launchPad?.completed
+            ? "◈ NAJPRV DOKONČI ŠTARTOVACÍ MODUL"
+            : `◈ VYŽADUJE: ${RESEARCH_NODES[node.requires]?.name || "PREDCHÁDZAJÚCI VÝSKUM"}`}</span>`
         : `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}>${canAfford ? "VYSKÚMAŤ TECHNOLÓGIU" : "CHÝBAJÚ ZDROJE"}</button>`;
       return `
         <article class="research-node research-node--${status}${rootNode ? " research-node--root" : ""}" data-research-state="${status}">
