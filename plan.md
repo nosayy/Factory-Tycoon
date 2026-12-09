@@ -1324,3 +1324,23 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 ### Overenie
 - Zmena je commitnutá v style.css; CI a Pages kontrola sa spúšťajú.
 - Nebol vykonaný fyzický test na telefóne/tablete. Pred vydaním treba krátko skontrolovať čitateľnosť a scrollovanie panelov na reálnych pomeroch strán.
+
+
+---
+
+## 22.26 Holografický technologický strom AETHEL-4 — 9. 12. 2026
+
+**Stav: implementované v obrazovke manažmentu; CI/Pages kontrola po commitoch čaká.**
+
+- Záložka Výskum už nezobrazuje technológie ako obyčajný zvislý zoznam. Je prerobená na holografický technologický strom s koreňovou technológiou a nadväzujúcimi vetvami.
+- Každý uzol zobrazuje názov, popis, výskumné náklady, prípadnú kreditovú odmenu a reálny stav technológie.
+- Stavy sú odlíšené vizuálne: preskúmané (zelená), dostupné (cyan) a zamknuté (tlmená).
+- Pridaný indikátor celkového postupu výskumu a legenda.
+- Výskumné uzly aj ich závislosti sa naďalej generujú z `Data/research.js`; ceny, požiadavky, odomykanie a účinky výskumu sa nemenia.
+- Existujúci `data-unlock-research` handler a volanie `unlockResearch()` zostávajú zachované.
+- Strom má horizontálne posúvanie na úzkych displejoch; uzly si zachovávajú čitateľnú šírku namiesto stlačenia do nečitateľných kariet.
+- Zmenené sú `Ui/management.js` a `style.css`; fyzické hranie na telefóne/tablete zatiaľ neprebehlo.
+
+### Ďalší obsahový smer
+- Preniesť rovnaký AETHEL-4 vizuálny jazyk do hlavného menu a stavebného rozhrania.
+- Rozšíriť technologické vetvy až spolu s reálnymi novými technológiami a ich hernými efektmi; nepridávať dekoratívne uzly bez funkcie.
