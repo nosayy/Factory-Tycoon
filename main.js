@@ -71,6 +71,7 @@ function resetClientGuestAvatar() {
 let lastCanvasW = 0;
 let lastCanvasH = 0;
 let lastCanvasDpr = 0;
+let lastLayoutSig = "";
 
 function getCanvasViewport() {
   if (!canvas) return { vw: window.innerWidth, vh: window.innerHeight };
@@ -81,12 +82,52 @@ function getCanvasViewport() {
   };
 }
 
+function updateDisplayLayout(vw, vh) {
+  if (typeof document === "undefined" || !document.body) return;
+  let layout = "phone-portrait";
+  if (vh < 540 && vw > vh) {
+    layout = "phone-landscape";
+  } else if (vw < 620 && vh >= vw) {
+    layout = "phone-portrait";
+  } else if (vw >= 1100 && vh >= 660) {
+    layout = "desktop";
+  } else if (vw > vh) {
+    layout = "tablet-landscape";
+  } else {
+    layout = "tablet-portrait";
+  }
+
+  if (document.body.dataset.layout !== layout) {
+    document.body.dataset.layout = layout;
+  }
+
+  const hudTopEl = document.getElementById("hud-top");
+  const topRect = hudTopEl ? hudTopEl.getBoundingClientRect() : null;
+  const safeTop = topRect && topRect.bottom > 0 ? Math.ceil(topRect.bottom) + 6 : 68;
+
+  const subEl = document.getElementById("build-submenu");
+  const botEl = document.getElementById("hud-bottom");
+  const subOpen = subEl && !subEl.classList.contains("hidden") && subEl.style.display !== "none";
+  const topEdgeEl = subOpen ? subEl : botEl;
+  const botRect = topEdgeEl ? topEdgeEl.getBoundingClientRect() : null;
+  const safeBottom = botRect && botRect.height > 0 ? Math.ceil(vh - botRect.top) + 8 : 88;
+
+  state._hudSafeTop = safeTop;
+  state._hudSafeBottom = safeBottom;
+
+  const sig = `${layout}:${safeTop}`;
+  if (sig !== lastLayoutSig) {
+    lastLayoutSig = sig;
+    document.documentElement.style.setProperty("--hud-safe-top", `${safeTop}px`);
+  }
+}
+
 function resizeCanvas() {
   if (!canvas || !ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const { vw, vh } = getCanvasViewport();
-  const targetW = Math.max(1, Math.floor(vw * dpr));
-  const targetH = Math.max(1, Math.floor(vh * dpr));
+  const targetW = Math.max(1, Math.round(vw * dpr));
+  const targetH = Math.max(1, Math.round(vh * dpr));
   if (targetW !== lastCanvasW || targetH !== lastCanvasH || dpr !== lastCanvasDpr) {
     lastCanvasW = targetW;
     lastCanvasH = targetH;
@@ -94,11 +135,16 @@ function resizeCanvas() {
     canvas.width = targetW;
     canvas.height = targetH;
   }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.setTransform(targetW / vw, 0, 0, targetH / vh, 0, 0);
+  updateDisplayLayout(vw, vh);
 }
 
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
+window.addEventListener("orientationchange", () => {
+  resizeCanvas();
+  setTimeout(resizeCanvas, 150);
+});
 if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", resizeCanvas);
 }
@@ -132,8 +178,8 @@ try {
   fatalError = `Transfer: ${err?.message || err}`;
 }
 
-function handleActionTap() {
-  const target = getPlayerInteractionTarget(state);
+function handleActionTap(explicitTarget = null) {
+  const target = explicitTarget || getPlayerInteractionTarget(state);
   if (!target) return false;
   if (["hub", "expedition", "furnace", "assembler", "launchPad", "storage"].includes(target.kind)) {
     if (transferApi) {

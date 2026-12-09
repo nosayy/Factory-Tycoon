@@ -6,6 +6,15 @@ export const BASE_TILE = 44;
 export const SAVE_KEY_A = "factory_tycoon_save_slotA_v3";
 export const SAVE_KEY_B = "factory_tycoon_save_slotB_v3";
 
+export function getTileSize(state, vw = 800, vh = 600) {
+  const minDim = Math.max(240, Math.min(vw || 800, vh || 600));
+  const adaptiveBase =
+    minDim <= 500
+      ? BASE_TILE
+      : Math.min(56, Math.round(BASE_TILE + (minDim - 500) * 0.025));
+  return adaptiveBase * (state?.zoom || 1);
+}
+
 export function getTotalCarried(player) {
   if (!player) return 0;
   if (player.inventory && typeof player.inventory === "object") {

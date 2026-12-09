@@ -1,10 +1,11 @@
-import { BASE_TILE } from "../Core/state.js";
+import { getTileSize } from "../Core/state.js";
 import {
   placeBuildingAt,
   triggerPlayerAction,
   rotateBuildDirection,
   startMoveSelectedBuilding,
-  sellSelectedBuilding
+  sellSelectedBuilding,
+  distToRect
 } from "../Core/simulation.js";
 import { floatingActionButtons } from "../Render/renderer.js";
 import { handleBack } from "./mobile.js";
@@ -42,7 +43,7 @@ export function setupControls(canvas, state, options = {}) {
 
   function screenToTile(clientX, clientY) {
     const pt = toCanvasCoords(clientX, clientY);
-    const tile = BASE_TILE * state.zoom;
+    const tile = getTileSize(state, pt.vw, pt.vh);
     const ox = pt.vw / 2 - state.camera.x * tile;
     const oy = pt.vh / 2 - state.camera.y * tile;
     return {
@@ -275,8 +276,24 @@ export function setupControls(canvas, state, options = {}) {
   let lastDragTileKey = "";
   let primaryDragPointerId = null;
   let downHitButtonId = null;
+  let downClientX = 0;
+  let downClientY = 0;
+  let downTilePos = null;
+  let hadMoved = false;
+  let hadMultiTouch = false;
+  let actedInMove = false;
   const activeCanvasPointers = new Map();
   let lastPinchDist = null;
+
+  function resetPointerState() {
+    isCanvasDragging = false;
+    primaryDragPointerId = null;
+    lastDragTileKey = "";
+    downHitButtonId = null;
+    downTilePos = null;
+    hadMoved = false;
+    actedInMove = false;
+  }
 
   canvas.addEventListener("pointerdown", (e) => {
     activeCanvasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -284,39 +301,27 @@ export function setupControls(canvas, state, options = {}) {
       canvas.setPointerCapture(e.pointerId);
     } catch (_) {}
 
-    if (activeCanvasPointers.size === 2) {
+    if (activeCanvasPointers.size >= 2) {
+      hadMultiTouch = true;
       const pts = Array.from(activeCanvasPointers.values());
       lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      isCanvasDragging = false;
-      primaryDragPointerId = null;
-      downHitButtonId = null;
+      resetPointerState();
       return;
     }
-
-    if (activeCanvasPointers.size > 1) return;
 
     primaryDragPointerId = e.pointerId;
     isCanvasDragging = true;
     lastDragTileKey = "";
+    hadMoved = false;
+    hadMultiTouch = false;
+    actedInMove = false;
+    downClientX = e.clientX;
+    downClientY = e.clientY;
     downHitButtonId = hitFloatingButton(e.clientX, e.clientY);
+    downTilePos = screenToTile(e.clientX, e.clientY);
 
     if (!downHitButtonId) {
-      const tilePos = screenToTile(e.clientX, e.clientY);
-      state.hoverTile = tilePos;
-      if (state.selectedTool !== "move" && state.selectedTool !== "demolish" && !state.movingBuildingId) {
-        const existingBuilding = state.placedBuildings.find((b) => b.x === tilePos.x && b.y === tilePos.y);
-        if (existingBuilding) {
-          state.selectedBuildingId = existingBuilding.id;
-          state._explicitBuildingSelect = true;
-          isCanvasDragging = false;
-        } else {
-          lastDragTileKey = `${tilePos.x}:${tilePos.y}`;
-          placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
-        }
-      } else if (state.selectedTool === "demolish" && !state.movingBuildingId) {
-        lastDragTileKey = `${tilePos.x}:${tilePos.y}`;
-        placeBuildingAt(state, "demolish", tilePos.x, tilePos.y);
-      }
+      state.hoverTile = downTilePos;
     }
   });
 
@@ -329,6 +334,7 @@ export function setupControls(canvas, state, options = {}) {
     }
 
     if (activeCanvasPointers.size === 2) {
+      hadMultiTouch = true;
       const pts = Array.from(activeCanvasPointers.values());
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       if (lastPinchDist && lastPinchDist > 10) {
@@ -346,17 +352,29 @@ export function setupControls(canvas, state, options = {}) {
     const tilePos = screenToTile(e.clientX, e.clientY);
     state.hoverTile = tilePos;
 
-    if (
-      isCanvasDragging &&
-      e.pointerId === primaryDragPointerId &&
-      !downHitButtonId &&
-      !state.movingBuildingId &&
-      (state.selectedTool === "belt" || state.selectedTool === "demolish")
-    ) {
-      const tKey = `${tilePos.x}:${tilePos.y}`;
-      if (tKey !== lastDragTileKey) {
-        lastDragTileKey = tKey;
-        placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
+    if (isCanvasDragging && e.pointerId === primaryDragPointerId) {
+      if (Math.hypot(e.clientX - downClientX, e.clientY - downClientY) > 12) {
+        hadMoved = true;
+      }
+      if (
+        hadMoved &&
+        !hadMultiTouch &&
+        !downHitButtonId &&
+        !state.movingBuildingId &&
+        (state.selectedTool === "belt" || state.selectedTool === "demolish")
+      ) {
+        if (!actedInMove && downTilePos) {
+          const startKey = `${downTilePos.x}:${downTilePos.y}`;
+          lastDragTileKey = startKey;
+          actedInMove = true;
+          placeBuildingAt(state, state.selectedTool, downTilePos.x, downTilePos.y);
+        }
+        const tKey = `${tilePos.x}:${tilePos.y}`;
+        if (tKey !== lastDragTileKey) {
+          lastDragTileKey = tKey;
+          actedInMove = true;
+          placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
+        }
       }
     }
   });
@@ -372,25 +390,36 @@ export function setupControls(canvas, state, options = {}) {
     if (activeCanvasPointers.size < 2) {
       lastPinchDist = null;
     }
-    if (e.pointerId !== primaryDragPointerId) return;
-
-    const wasDraggingKey = lastDragTileKey;
-    const hitOnDown = downHitButtonId;
-    isCanvasDragging = false;
-    primaryDragPointerId = null;
-    lastDragTileKey = "";
-    downHitButtonId = null;
-
-    const hitId = hitFloatingButton(e.clientX, e.clientY) || hitOnDown;
-    if (hitId) {
-      if (hitId === "rotate") rotateBuildDirection(state, true);
-      else if (hitId === "confirm") confirmPlacement();
-      else if (hitId === "move_b") startMoveSelectedBuilding(state);
-      else if (hitId === "sell_b") sellSelectedBuilding(state);
+    if (e.pointerId !== primaryDragPointerId) {
+      if (activeCanvasPointers.size === 0) hadMultiTouch = false;
       return;
     }
 
-    const tilePos = screenToTile(e.clientX, e.clientY);
+    const hitOnDown = downHitButtonId;
+    const savedDownTile = downTilePos;
+    const movedDist = Math.hypot(e.clientX - downClientX, e.clientY - downClientY);
+    const wasMultiTouch = hadMultiTouch;
+    const wasActedInMove = actedInMove;
+    const wasMoved = hadMoved || movedDist > 14;
+
+    resetPointerState();
+    if (activeCanvasPointers.size === 0) hadMultiTouch = false;
+
+    if (wasMultiTouch) return;
+
+    if (hitOnDown) {
+      const hitUp = hitFloatingButton(e.clientX, e.clientY);
+      if (hitUp === hitOnDown || movedDist < 22) {
+        if (hitOnDown === "rotate") rotateBuildDirection(state, true);
+        else if (hitOnDown === "confirm") confirmPlacement();
+        else if (hitOnDown === "move_b") startMoveSelectedBuilding(state);
+        else if (hitOnDown === "sell_b") sellSelectedBuilding(state);
+      }
+      return;
+    }
+
+    const tilePos = movedDist <= 8 && savedDownTile ? savedDownTile : screenToTile(e.clientX, e.clientY);
+    state.hoverTile = tilePos;
 
     if (state.movingBuildingId) {
       placeBuildingAt(state, "move", tilePos.x, tilePos.y);
@@ -398,58 +427,126 @@ export function setupControls(canvas, state, options = {}) {
     }
 
     if (state.selectedTool === "move") {
+      if (wasMoved) return;
       const clickedBuilding = state.placedBuildings.find((b) => b.x === tilePos.x && b.y === tilePos.y);
       if (clickedBuilding) {
+        const wasAlreadySelected = state.selectedBuildingId === clickedBuilding.id;
         state.selectedBuildingId = clickedBuilding.id;
         state._explicitBuildingSelect = true;
+        if (wasAlreadySelected && (clickedBuilding.type === "storage" || clickedBuilding.type === "assembler")) {
+          const distB = Math.hypot(
+            state.player.x - (clickedBuilding.x + 0.5),
+            state.player.y - (clickedBuilding.y + 0.5)
+          );
+          if (distB <= 3.2) {
+            options.onActionTap?.({ kind: clickedBuilding.type, building: clickedBuilding });
+          } else {
+            state.statusMessage = `Príď bližšie k ${clickedBuilding.type === "assembler" ? "Lisu" : "Skladu"} pre otvorenie`;
+          }
+        }
         return;
       }
       state.selectedBuildingId = null;
       state._explicitBuildingSelect = false;
 
       const hitRect = (r) => r && tilePos.x >= r.x && tilePos.x < r.x + r.w && tilePos.y >= r.y && tilePos.y < r.y + r.h;
-      if (
-        hitRect(state.hub) ||
-        hitRect(state.furnaceSite) ||
-        hitRect(state.expeditionPad) ||
-        hitRect(state.launchPad)
-      ) {
-        if (!options.onActionTap?.()) {
+      let clickedWorld = null;
+      if (hitRect(state.hub)) {
+        clickedWorld = { rect: state.hub, label: "HUB-u", target: { kind: "hub", hub: state.hub } };
+      } else if (hitRect(state.furnaceSite)) {
+        clickedWorld = {
+          rect: state.furnaceSite,
+          label: "Peci",
+          target: { kind: state.furnaceSite.completed ? "furnace" : "furnaceSite", furnace: state.furnaceSite }
+        };
+      } else if (hitRect(state.expeditionPad)) {
+        clickedWorld = { rect: state.expeditionPad, label: "Expedícii", target: { kind: "expedition", expedition: state.expeditionPad } };
+      } else if (state.launchPad && !state.launchPad.completed && hitRect(state.launchPad)) {
+        clickedWorld = { rect: state.launchPad, label: "Štartovaciemu modulu", target: { kind: "launchPad", launchPad: state.launchPad } };
+      }
+
+      if (clickedWorld) {
+        const dist = distToRect(
+          state.player.x,
+          state.player.y,
+          clickedWorld.rect.x,
+          clickedWorld.rect.y,
+          clickedWorld.rect.w,
+          clickedWorld.rect.h
+        );
+        if (dist <= 3.2) {
+          if (clickedWorld.target.kind === "furnaceSite") {
+            triggerPlayerAction(state, 0.25);
+          } else if (!options.onActionTap?.(clickedWorld.target)) {
+            triggerPlayerAction(state, 0.25);
+          }
+        } else {
+          state.statusMessage = `Príď bližšie k ${clickedWorld.label} pre otvorenie`;
+        }
+        return;
+      }
+
+      const zonePad = (state.zones || []).find(
+        (z) => !z.unlocked && z.padX !== null && z.padY !== null && tilePos.x === z.padX && tilePos.y === z.padY
+      );
+      if (zonePad) {
+        const distPad = Math.hypot(state.player.x - (zonePad.padX + 0.5), state.player.y - (zonePad.padY + 0.5));
+        if (distPad <= 1.6) {
           triggerPlayerAction(state, 0.25);
+        } else {
+          state.statusMessage = `Príď k bodu zóny ${zonePad.name} (${zonePad.cost} CR)`;
         }
       }
       return;
     }
 
     if (state.selectedTool === "demolish") {
-      const tKey = `${tilePos.x}:${tilePos.y}`;
-      if (tKey !== wasDraggingKey) {
+      if (!wasActedInMove && !wasMoved) {
         placeBuildingAt(state, "demolish", tilePos.x, tilePos.y);
       }
       return;
     }
+
+    if (state.selectedTool === "belt") {
+      if (wasActedInMove) return;
+      const existingBelt = state.placedBuildings.find((b) => b.x === tilePos.x && b.y === tilePos.y);
+      if (existingBelt) {
+        state.selectedBuildingId = existingBelt.id;
+        state._explicitBuildingSelect = true;
+      } else {
+        placeBuildingAt(state, "belt", tilePos.x, tilePos.y);
+      }
+      return;
+    }
+
+    if (wasMoved) return;
+
+    const existingBuilding = state.placedBuildings.find((b) => b.x === tilePos.x && b.y === tilePos.y);
+    if (existingBuilding) {
+      state.selectedBuildingId = existingBuilding.id;
+      state._explicitBuildingSelect = true;
+      return;
+    }
+
+    placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
   });
 
   window.addEventListener("pointerup", (e) => {
     activeCanvasPointers.delete(e.pointerId);
     if (activeCanvasPointers.size < 2) lastPinchDist = null;
     if (e.pointerId === primaryDragPointerId) {
-      isCanvasDragging = false;
-      primaryDragPointerId = null;
-      lastDragTileKey = "";
-      downHitButtonId = null;
+      resetPointerState();
     }
+    if (activeCanvasPointers.size === 0) hadMultiTouch = false;
   });
 
   canvas.addEventListener("pointercancel", (e) => {
     activeCanvasPointers.delete(e.pointerId);
     if (activeCanvasPointers.size < 2) lastPinchDist = null;
     if (e.pointerId === primaryDragPointerId) {
-      isCanvasDragging = false;
-      primaryDragPointerId = null;
-      lastDragTileKey = "";
-      downHitButtonId = null;
+      resetPointerState();
     }
+    if (activeCanvasPointers.size === 0) hadMultiTouch = false;
   });
 
   function setupHorizontalBarScroll(el) {

@@ -284,7 +284,7 @@ export function isTileUnlocked(state, tx, ty) {
   return false;
 }
 
-function distToRect(px, py, rx, ry, rw, rh) {
+export function distToRect(px, py, rx, ry, rw, rh) {
   const cx = Math.max(rx, Math.min(px, rx + rw));
   const cy = Math.max(ry, Math.min(py, ry + rh));
   return Math.hypot(px - cx, py - cy);

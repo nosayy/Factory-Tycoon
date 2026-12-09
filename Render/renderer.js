@@ -1,4 +1,4 @@
-import { MAP_SIZE, BASE_TILE } from "../Core/state.js";
+import { MAP_SIZE, getTileSize } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, getBuildingAt, canPlaceBuilding } from "../Core/simulation.js";
@@ -82,7 +82,7 @@ function formatHubStorageLines(storage) {
 
 export function renderGame(ctx, state, vw, vh) {
   floatingActionButtons.length = 0;
-  const tile = BASE_TILE * (state.zoom || 1);
+  const tile = getTileSize(state, vw, vh);
   const ox = vw / 2 - (state.camera?.x || 0) * tile;
   const oy = vh / 2 - (state.camera?.y || 0) * tile;
 
@@ -514,16 +514,20 @@ export function renderGame(ctx, state, vw, vh) {
     }
   }
 
+  const safeTop = Math.max(58, Number(state._hudSafeTop) || 76);
+  const safeBottom = Math.max(76, Number(state._hudSafeBottom) || 96);
   const activeId = state.movingBuildingId || state.selectedBuildingId;
   if (activeId) {
     const b = state.placedBuildings.find((item) => item.id === activeId);
     if (b) {
       const rawBx = ox + (b.x + 0.5) * tile;
       const rawBy = oy + b.y * tile - 24;
-      const bx = Math.max(96, Math.min(vw - 96, rawBx));
-      const by = rawBy < 78
-        ? Math.min(vh - 96, oy + (b.y + 1) * tile + 26)
-        : Math.min(vh - 96, rawBy);
+      const bx = Math.max(98, Math.min(vw - 98, rawBx));
+      const minY = safeTop + 22;
+      const maxY = Math.max(minY, vh - safeBottom - 22);
+      const by = rawBy < minY
+        ? Math.min(maxY, oy + (b.y + 1) * tile + 26)
+        : Math.min(maxY, rawBy);
       const buttons = [
         { id: "rotate", label: "↻", x: bx - 72, y: by, r: 20, bg: "#0284c7" },
         { id: "move_b", label: "✥", x: bx - 24, y: by, r: 20, bg: "#0369a1" },
@@ -552,9 +556,11 @@ export function renderGame(ctx, state, vw, vh) {
     const rawBx = ox + (previewTile.x + 0.5) * tile;
     const rawBy = oy + previewTile.y * tile - 24;
     const bx = Math.max(54, Math.min(vw - 54, rawBx));
-    const by = rawBy < 78
-      ? Math.min(vh - 96, oy + (previewTile.y + 1) * tile + 26)
-      : Math.min(vh - 96, rawBy);
+    const minY = safeTop + 22;
+    const maxY = Math.max(minY, vh - safeBottom - 22);
+    const by = rawBy < minY
+      ? Math.min(maxY, oy + (previewTile.y + 1) * tile + 26)
+      : Math.min(maxY, rawBy);
     const buttons = [
       { id: "rotate", label: "↻", x: bx - 26, y: by, r: 20, bg: "#0284c7" },
       { id: "confirm", label: "✓", x: bx + 26, y: by, r: 20, bg: "#15803d" }
