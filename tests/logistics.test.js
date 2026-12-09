@@ -463,3 +463,66 @@ test("branched production line survives a 30-minute soak with repeated storage b
   assert.equal(accountedFor, minedTotal, "every mined item must remain accounted for across machines, belts, storage and downstream consumption");
   assert.equal(state.powerEfficiency, 1);
 });
+
+
+test("two independent mining lines preserve inventory through a 30-minute shared simulation", async () => {
+  const { updateSimulation } = await import("../Core/simulation.js");
+  const { BUILDINGS } = await import("../Data/buildings.js");
+  const state = createInitialState();
+  state.deposits = [
+    { x: 0, y: 0, item: "copper_ore", richness: 1 },
+    { x: 0, y: 5, item: "copper_ore", richness: 1 }
+  ];
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 10, y: 10, enabled: true },
+    { id: "miner-a", type: "miner", x: 0, y: 0, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    { id: "belt-a1", type: "belt", x: 1, y: 0, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "belt-a2", type: "belt", x: 2, y: 0, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "storage-a", type: "storage", x: 3, y: 0, dir: { dx: 1, dy: 0 }, storage: {} },
+    { id: "miner-b", type: "miner", x: 0, y: 5, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    { id: "belt-b1", type: "belt", x: 1, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "belt-b2", type: "belt", x: 2, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "storage-b", type: "storage", x: 3, y: 5, dir: { dx: 1, dy: 0 }, storage: {} }
+  ];
+
+  const miners = ["miner-a", "miner-b"].map((id) =>
+    state.placedBuildings.find((b) => b.id === id)
+  );
+  const sinks = { a: 0, b: 0 };
+  const mined = { a: 0, b: 0 };
+
+  for (let tick = 0; tick < 18000; tick++) {
+    const before = miners.map((m) => m.timer || 0);
+    updateSimulation(state, 0.1);
+    miners.forEach((m, i) => {
+      if (before[i] >= BUILDINGS.miner.cycleSec - 0.1 && m.timer < before[i]) {
+        mined[i === 0 ? "a" : "b"] += 1;
+      }
+    });
+
+    if ((tick + 1) % 3000 === 0) {
+      for (const key of ["a", "b"]) {
+        const storage = state.placedBuildings.find((b) => b.id === `storage-${key}`);
+        const available = storage.storage.copper_ore || 0;
+        const consumed = Math.min(25, available);
+        storage.storage.copper_ore = available - consumed;
+        sinks[key] += consumed;
+      }
+    }
+  }
+
+  for (const key of ["a", "b"]) {
+    const miner = state.placedBuildings.find((b) => b.id === `miner-${key}`);
+    const belts = state.placedBuildings.filter((b) => b.id.startsWith(`belt-${key}`));
+    const storage = state.placedBuildings.find((b) => b.id === `storage-${key}`);
+    const accounted =
+      miner.bufferOut +
+      belts.reduce((sum, belt) => sum + belt.items.length, 0) +
+      (storage.storage.copper_ore || 0) +
+      sinks[key];
+    assert.ok(mined[key] > 100, `line ${key} must continue mining during the soak`);
+    assert.equal(accounted, mined[key], `line ${key} must not lose or duplicate ore`);
+    assert.ok((storage.storage.copper_ore || 0) <= BUILDINGS.storage.bufferMax);
+  }
+  assert.equal(state.powerEfficiency, 1);
+});
