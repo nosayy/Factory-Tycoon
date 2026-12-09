@@ -91,6 +91,7 @@ function formatHubStorageLines(storage) {
 }
 
 export function renderGame(ctx, state, vw, vh) {
+  const animationTime = performance.now() * 0.001;
   floatingActionButtons.length = 0;
   const tile = getTileSize(state, vw, vh);
   const ox = vw / 2 - (state.camera?.x || 0) * tile;
@@ -200,7 +201,8 @@ export function renderGame(ctx, state, vw, vh) {
       }
       if (unlocked && biome?.motif === "crystal" && ((tx * 11 + ty * 7) % 10 === 0)) {
         ctx.save();
-        ctx.globalAlpha = 0.34;
+        // Pomalý pulz kryštálových žíl; jediný časový vzor na rámec, bez časticových objektov.
+        ctx.globalAlpha = 0.22 + (Math.sin(animationTime * 1.8 + tx * 0.7 + ty * 0.45) + 1) * 0.07;
         ctx.strokeStyle = "#a5f3fc";
         ctx.lineWidth = Math.max(1, tile * 0.035);
         ctx.beginPath();
@@ -756,7 +758,7 @@ export function renderGame(ctx, state, vw, vh) {
     ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
   }
 
-  const nowSec = performance.now() * 0.001;
+  const nowSec = animationTime;
   const drawEngineerAvatar = (x, y, opts) => {
     const {
       fillColor,
