@@ -315,4 +315,12 @@ test("all five biome terrain modifiers match their intended movement effects", (
 
   state.research.unlocked.thermal_suit = true;
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1, "thermal suit protects in volcanic rift");
+
+  state.environment.weather = "wind";
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5), 0.846, "wind intensifies exposed copper dune corridors");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1.08, "wind does not alter rustlands service strips");
+
+  state.environment.weather = "rain";
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 2.5, 11.5), 0.7544, "rain softens carbon basin peat");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1.12, "rain does not alter silicon crystal plates");
 });
