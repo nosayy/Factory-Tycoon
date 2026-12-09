@@ -101,11 +101,13 @@ test("persists chapter completion flags so reloads cannot replay its credit rewa
   state.campaign.chapterOneCompleted = true;
   state.campaign.chapterOneRewardClaimed = true;
   state.orders.completed = 1;
+  state.orders.completedIds = ["composites"];
 
   assert.equal(saveGame(state), true);
   const restored = loadGame();
   assert.equal(restored.campaign.chapterOneCompleted, true);
   assert.equal(restored.campaign.chapterOneRewardClaimed, true);
+  assert.deepEqual(restored.orders.completedIds, ["composites"]);
 });
 
 test("migrates older completed chapter-one saves without replaying the reward", () => {
@@ -113,10 +115,12 @@ test("migrates older completed chapter-one saves without replaying the reward", 
   const legacy = createInitialState();
   legacy.research.unlocked.basic_automation = true;
   legacy.orders.completed = 1;
+  delete legacy.orders.completedIds;
   delete legacy.campaign;
   localStorage.setItem(SAVE_KEY_A, JSON.stringify(legacy));
 
   const restored = loadGame();
   assert.equal(restored.campaign.chapterOneCompleted, true);
   assert.equal(restored.campaign.chapterOneRewardClaimed, true);
+  assert.deepEqual(restored.orders.completedIds, []);
 });
