@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,6 +14,17 @@ app.use(express.json({ limit: '1mb' }));
 
 // Záložný Co-op relay pre mobilné siete / prísny NAT, ak zlyhá priame WebRTC P2P
 const coopRooms = new Map();
+
+function createRelayToken() {
+  return randomBytes(32).toString('hex');
+}
+
+function tokenMatches(provided, expected) {
+  if (typeof provided !== 'string' || typeof expected !== 'string') return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && a.length > 0 && timingSafeEqual(a, b);
+}
 
 function normalizeRoomCode(raw) {
   let clean = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
@@ -42,9 +54,10 @@ app.get('/api/coop/stream', (req, res) => {
   const room = normalizeRoomCode(req.query.room);
   const role = req.query.role === 'host' ? 'host' : 'client';
   const peerId = String(req.query.peerId || `${role}_${Math.random().toString(36).slice(2, 8)}`);
+  const authToken = String(req.query.authToken || '');
 
-  if (!room) {
-    res.status(400).json({ error: 'missing_room' });
+  if (!room || !/^[A-Za-z0-9_-]{1,48}$/.test(peerId)) {
+    res.status(400).json({ error: 'invalid_room_or_peer' });
     return;
   }
 
@@ -62,10 +75,17 @@ app.get('/api/coop/stream', (req, res) => {
         createdAt: Date.now(),
         lastActive: Date.now(),
         hostRes: res,
+        hostPeerId: peerId,
+        hostToken: createRelayToken(),
         clients: new Map()
       };
       coopRooms.set(room, entry);
     } else {
+      if (peerId !== entry.hostPeerId || !tokenMatches(authToken, entry.hostToken)) {
+        writeSse(res, 'relay_error', { error: 'host_auth_failed', message: 'Host miestnosti už existuje alebo overenie zlyhalo' });
+        res.end();
+        return;
+      }
       if (entry.hostRes && entry.hostRes !== res && !entry.hostRes.writableEnded) {
         try {
           entry.hostRes.end();
@@ -75,9 +95,14 @@ app.get('/api/coop/stream', (req, res) => {
       entry.lastActive = Date.now();
     }
 
-    writeSse(res, 'relay_ready', { ok: true, role: 'host', room, peerId });
+    writeSse(res, 'relay_ready', {
+      ok: true,
+      role: 'host',
+      room,
+      peerId,
+      token: entry.hostToken
+    });
 
-    // Ak už v miestnosti čakajú klienti, nahlásime ich znova
     for (const cId of entry.clients.keys()) {
       writeSse(res, 'peer_join', { peerId: cId });
     }
@@ -85,8 +110,8 @@ app.get('/api/coop/stream', (req, res) => {
     req.on('close', () => {
       if (entry.hostRes === res) {
         entry.hostRes = null;
-        for (const cRes of entry.clients.values()) {
-          writeSse(cRes, 'host_left', { room });
+        for (const client of entry.clients.values()) {
+          writeSse(client.res, 'host_left', { room });
         }
       }
     });
@@ -104,7 +129,14 @@ app.get('/api/coop/stream', (req, res) => {
   }
 
   entry.lastActive = Date.now();
-  if (!entry.clients.has(peerId) && entry.clients.size >= 1) {
+  if (entry.clients.has(peerId)) {
+    const existing = entry.clients.get(peerId);
+    if (!tokenMatches(authToken, existing.token)) {
+      writeSse(res, 'relay_error', { error: 'client_auth_failed', message: 'Overenie klienta zlyhalo' });
+      res.end();
+      return;
+    }
+  } else if (entry.clients.size >= 1) {
     writeSse(res, 'relay_error', {
       error: 'room_full',
       message: 'Miestnosť je plná (max. 2 hráči)'
@@ -112,19 +144,21 @@ app.get('/api/coop/stream', (req, res) => {
     res.end();
     return;
   }
+
   const prevClient = entry.clients.get(peerId);
-  if (prevClient && prevClient !== res && !prevClient.writableEnded) {
+  if (prevClient && prevClient.res !== res && !prevClient.res.writableEnded) {
     try {
-      prevClient.end();
+      prevClient.res.end();
     } catch (_) {}
   }
-  entry.clients.set(peerId, res);
+  const clientToken = prevClient?.token || createRelayToken();
+  entry.clients.set(peerId, { res, token: clientToken });
 
-  writeSse(res, 'relay_ready', { ok: true, role: 'client', room, peerId });
+  writeSse(res, 'relay_ready', { ok: true, role: 'client', room, peerId, token: clientToken });
   writeSse(entry.hostRes, 'peer_join', { peerId });
 
   req.on('close', () => {
-    if (entry.clients.get(peerId) === res) {
+    if (entry.clients.get(peerId)?.res === res) {
       entry.clients.delete(peerId);
       if (entry.hostRes && !entry.hostRes.writableEnded) {
         writeSse(entry.hostRes, 'peer_leave', { peerId });
@@ -136,20 +170,34 @@ app.get('/api/coop/stream', (req, res) => {
 app.post('/api/coop/send', (req, res) => {
   const body = req.body || {};
   const room = normalizeRoomCode(body.room);
-  const fromRole = body.fromRole === 'host' ? 'host' : 'client';
+  const fromRole = body.fromRole;
   const peerId = String(body.peerId || '');
+  const token = String(body.token || '');
   const targetPeerId = body.targetPeerId ? String(body.targetPeerId) : '';
   const payload = body.payload;
 
   const entry = coopRooms.get(room);
-  if (!entry || !payload) {
+  if (!entry || !payload || typeof payload !== 'object' || Array.isArray(payload)) {
     res.status(404).json({ ok: false, error: 'room_not_found' });
+    return;
+  }
+  if (JSON.stringify(payload).length > 65536) {
+    res.status(413).json({ ok: false, error: 'payload_too_large' });
     return;
   }
 
   entry.lastActive = Date.now();
 
   if (fromRole === 'client') {
+    const client = entry.clients.get(peerId);
+    if (!client || !tokenMatches(token, client.token)) {
+      res.status(403).json({ ok: false, error: 'client_auth_failed' });
+      return;
+    }
+    if (!['player_move', 'client_action'].includes(payload.type)) {
+      res.status(400).json({ ok: false, error: 'client_message_type_denied' });
+      return;
+    }
     if (!entry.hostRes || entry.hostRes.writableEnded) {
       res.status(410).json({ ok: false, error: 'host_offline' });
       return;
@@ -159,16 +207,25 @@ app.post('/api/coop/send', (req, res) => {
     return;
   }
 
-  let sent = 0;
-  if (targetPeerId) {
-    const targetRes = entry.clients.get(targetPeerId);
-    if (targetRes && writeSse(targetRes, 'message', { payload })) sent += 1;
-  } else {
-    for (const cRes of entry.clients.values()) {
-      if (writeSse(cRes, 'message', { payload })) sent += 1;
-    }
+  if (fromRole !== 'host' || peerId !== entry.hostPeerId || !tokenMatches(token, entry.hostToken)) {
+    res.status(403).json({ ok: false, error: 'host_auth_failed' });
+    return;
   }
-  res.json({ ok: sent > 0, sent });
+  if (!['state_sync', 'client_action_ack', 'room_full'].includes(payload.type)) {
+    res.status(400).json({ ok: false, error: 'host_message_type_denied' });
+    return;
+  }
+  if (!targetPeerId) {
+    res.status(400).json({ ok: false, error: 'missing_target_peer' });
+    return;
+  }
+  const target = entry.clients.get(targetPeerId);
+  if (!target) {
+    res.status(404).json({ ok: false, error: 'client_not_found' });
+    return;
+  }
+  const ok = writeSse(target.res, 'message', { payload });
+  res.json({ ok, sent: ok ? 1 : 0 });
 });
 
 setInterval(() => {
