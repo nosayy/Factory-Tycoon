@@ -289,58 +289,176 @@ function normalizeState(raw) {
   return merged;
 }
 
-export function saveGame(state) {
-  try {
-    const payload = {
-      version: 3,
-      planetId: state.planetId,
-      planetName: state.planetName,
-      mapSize: state.mapSize,
-      planetCompleted: state.planetCompleted,
-      credits: state.credits,
-      upgrades: state.upgrades,
-      player: {
-        x: state.player.x,
-        y: state.player.y,
-        speed: state.player.speed,
-        carryMax: state.player.carryMax,
-        activeItem: state.player.activeItem,
-        inventory: state.player.inventory
-      },
-      zones: state.zones,
-      deposits: state.deposits,
-      hub: state.hub,
-      furnaceSite: state.furnaceSite,
-      expeditionPad: state.expeditionPad,
-      launchPad: state.launchPad,
-      placedBuildings: state.placedBuildings,
-      orders: state.orders,
-      research: state.research
-    };
-    const jsonStr = JSON.stringify(payload);
-    // A/B slot redundancy saving for data protection
-    localStorage.setItem(SAVE_KEY_A, jsonStr);
-    localStorage.setItem(SAVE_KEY_B, jsonStr);
-  } catch (_) {}
+const SAVE_FORMAT = "factory-tycoon-save";
+const SAVE_FORMAT_VERSION = 1;
+
+function checksumSavePayload(payloadJson) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < payloadJson.length; i += 1) {
+    hash ^= payloadJson.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-export function loadGame() {
+function validateSavePayload(payload) {
+  return Boolean(
+    payload &&
+    typeof payload === "object" &&
+    !Array.isArray(payload) &&
+    Number.isFinite(Number(payload.version)) &&
+    payload.player &&
+    typeof payload.player === "object" &&
+    !Array.isArray(payload.player) &&
+    payload.player.inventory &&
+    typeof payload.player.inventory === "object" &&
+    Array.isArray(payload.zones) &&
+    Array.isArray(payload.placedBuildings) &&
+    Number.isFinite(Number(payload.credits))
+  );
+}
+
+function readSaveSlot(key) {
+  let raw;
   try {
-    let raw = null;
-    try {
-      raw = localStorage.getItem(SAVE_KEY_A);
-      if (!raw) raw = localStorage.getItem(SAVE_KEY_B);
-    } catch (_) {
-      try {
-        raw = localStorage.getItem(SAVE_KEY_B);
-      } catch (_) {}
-    }
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return normalizeState(parsed);
+    raw = localStorage.getItem(key);
   } catch (_) {
     return null;
   }
+  if (!raw) return null;
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+
+    if (parsed.format === SAVE_FORMAT) {
+      if (
+        parsed.formatVersion !== SAVE_FORMAT_VERSION ||
+        !Number.isSafeInteger(parsed.sequence) ||
+        parsed.sequence < 1 ||
+        typeof parsed.checksum !== "string" ||
+        !parsed.payload ||
+        typeof parsed.payload !== "object" ||
+        Array.isArray(parsed.payload)
+      ) return null;
+
+      const payloadJson = JSON.stringify(parsed.payload);
+      if (checksumSavePayload(payloadJson) !== parsed.checksum) return null;
+      if (!validateSavePayload(parsed.payload)) return null;
+
+      return {
+        key,
+        sequence: parsed.sequence,
+        payload: parsed.payload,
+        legacy: false
+      };
+    }
+
+    // Compatibility with existing v3 saves, which stored the payload directly.
+    if (!validateSavePayload(parsed)) return null;
+    return { key, sequence: 0, payload: parsed, legacy: true };
+  } catch (_) {
+    return null;
+  }
+}
+
+function getSaveSlots() {
+  return [readSaveSlot(SAVE_KEY_A), readSaveSlot(SAVE_KEY_B)]
+    .filter(Boolean)
+    .sort((a, b) => b.sequence - a.sequence);
+}
+
+function buildSavePayload(state) {
+  return {
+    version: 3,
+    planetId: state.planetId,
+    planetName: state.planetName,
+    mapSize: state.mapSize,
+    planetCompleted: state.planetCompleted,
+    credits: state.credits,
+    upgrades: state.upgrades,
+    player: {
+      x: state.player.x,
+      y: state.player.y,
+      speed: state.player.speed,
+      carryMax: state.player.carryMax,
+      activeItem: state.player.activeItem,
+      inventory: state.player.inventory
+    },
+    zones: state.zones,
+    deposits: state.deposits,
+    hub: state.hub,
+    furnaceSite: state.furnaceSite,
+    expeditionPad: state.expeditionPad,
+    launchPad: state.launchPad,
+    placedBuildings: state.placedBuildings,
+    orders: state.orders,
+    research: state.research
+  };
+}
+
+export function saveGame(state) {
+  try {
+    if (!state?.player || !state.player.inventory) return false;
+
+    const payload = buildSavePayload(state);
+    if (!validateSavePayload(payload)) return false;
+
+    const payloadJson = JSON.stringify(payload);
+    const slots = getSaveSlots();
+    const newest = slots[0] || null;
+    const sequence = (newest?.sequence || 0) + 1;
+
+    // Always write to the other slot, preserving the newest valid save.
+    let targetKey = SAVE_KEY_A;
+    if (newest?.key === SAVE_KEY_A) targetKey = SAVE_KEY_B;
+    else if (newest?.key === SAVE_KEY_B) targetKey = SAVE_KEY_A;
+    else {
+      try {
+        const rawA = localStorage.getItem(SAVE_KEY_A);
+        const rawB = localStorage.getItem(SAVE_KEY_B);
+        targetKey = rawA && !rawB ? SAVE_KEY_B : SAVE_KEY_A;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    const envelope = {
+      format: SAVE_FORMAT,
+      formatVersion: SAVE_FORMAT_VERSION,
+      sequence,
+      checksum: checksumSavePayload(payloadJson),
+      payload
+    };
+    const encoded = JSON.stringify(envelope);
+
+    localStorage.setItem(targetKey, encoded);
+
+    // Read-after-write verification: do not report success for a truncated or corrupt write.
+    const verified = readSaveSlot(targetKey);
+    if (!verified || verified.sequence !== sequence) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+export function loadGame() {
+  const slots = getSaveSlots();
+  for (const slot of slots) {
+    try {
+      const restored = normalizeState(slot.payload);
+      if (slot.legacy) {
+        restored.statusMessage = "Načítaná staršia pozícia — pri ďalšom ukladaní sa prevedie na nový bezpečný formát.";
+      } else if (slots.length > 1 && slots[0].key !== slot.key) {
+        restored.statusMessage = "Obnovená záložná pozícia po kontrole uložených dát.";
+      }
+      return restored;
+    } catch (_) {
+      // Try the other slot if this payload cannot be migrated.
+    }
+  }
+  return null;
 }
 
 export function clearSave() {
