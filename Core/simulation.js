@@ -20,7 +20,7 @@ import {
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { ORDERS } from "../Data/orders.js";
-import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, getChapterOneObjective, getChapterThreeObjective, getChapterFourObjective, getChapterFiveObjective } from "../Data/quests.js";
+import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, getChapterOneObjective, getChapterThreeObjective, getChapterFourObjective, getChapterFiveObjective, getChapterSixObjective } from "../Data/quests.js";
 
 export { getResearchMultiplier };
 
@@ -1519,10 +1519,18 @@ export function getTutorialPrompt(state) {
     };
   }
 
+  const chapterSixObjective = getChapterSixObjective(state);
+  if (chapterSixObjective) {
+    return {
+      step: CHAPTER_SIX.title,
+      text: `${CHAPTER_SIX.radioIntro} ${chapterSixObjective.briefing}`
+    };
+  }
+
   if (state.launchPad?.completed) {
     return {
-      step: CHAPTER_FIVE.title + " — DOKONČENÁ",
-      text: CHAPTER_FIVE.completionText
+      step: CHAPTER_SIX.title + " — DOKONČENÁ",
+      text: CHAPTER_SIX.completionText
     };
   }
 
