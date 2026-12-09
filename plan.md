@@ -1194,7 +1194,16 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 - Ciele sa odvodzujú z reálneho stavu sveta a počítadla dokončených objednávok, takže sa obnovia aj po načítaní existujúcej uloženej pozície.
 - Ide o prvý krok k plnohodnotnému quest systému, nie o hotovú päťkapitolovú kampaň. Príbehové dialógy, odmeny, kapitola 2 a fyzické hranie ešte nie sú hotové.
 - Herné commity: `6381f46fae0814cec410fec92d9dab576a84bcdf` (napojenie cieľov na tutoriál) a `5fd0039a1633e9a0dac7965417239b9d97e2c726` (dáta cieľov).
-- Ďalší krok: doplniť príbehové správy/odmeny a dokončiť hrateľný oblúk Kapitoly 1.
+- Ďalší krok: dotiahnuť uzavretie kapitoly a nadviazať na prvú fázu štartovacieho modulu.
+
+## 22.21 Príbehové vedenie a odmena za Kapitolu 1
+- Ciele Kapitoly 1 teraz obsahujú samostatné krátke briefingy, ktoré sa zobrazujú v existujúcom HUD tutoriáli ako rádiové pokyny Centrály.
+- Pridaný príbehový kontext AETHEL-4 a konkrétne inštrukcie ku generátoru, vrtáku, pásu, priemyselnej peci, lisu a prvej obchodnej zákazke.
+- Po splnení všetkých šiestich cieľov sa kapitola automaticky označí ako dokončená a hráč dostane jednorazovú odmenu 500 CR.
+- Stav dokončenia a vyplatenia odmeny sa ukladá v `state.campaign`; staršie uložené pozície dostanú predvolené hodnoty pri migrácii.
+- Odmenu udeľuje iba autoritatívna simulácia singleplayer/host, nie hosťovský klient.
+- Commity: `d9168b3` (rádiové briefingy a ciele), `5a05e82` (jednorazová odmena), `74d0759` (uloženie progresu), `068e00b` (jazykové doladenie).
+- Ďalší obsahový krok: po dokončení Kapitoly 1 vytvoriť úvodný príbehový oblúk Kapitoly 2 a nové odomykateľné výrobné ciele. Nevracať sa k ďalším soak testom bez konkrétneho dôvodu.
 
 ---
 
