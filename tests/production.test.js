@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
-const { updateSimulation } = await import("../Core/simulation.js");
+const { updateSimulation, applyHostCoopAction } = await import("../Core/simulation.js");
 const { BUILDINGS } = await import("../Data/buildings.js");
 
 test("smelter skips an ore whose output buffer is full and processes another ore", () => {
@@ -640,6 +640,31 @@ test("every advanced assembler recipe is supplied by its upstream production rat
   }
 
   assert.equal(ASSEMBLER_RECIPES.composite_panel.time, 5);
+});
+
+test("trade order rewards require and consume the full delivered stock", () => {
+  const state = createInitialState();
+  state.orders.activeId = "iron_start";
+  state.hub.storage.iron_ingot = 10;
+  const startingCredits = state.credits;
+
+  const delivered = applyHostCoopAction(state, {
+    kind: "order_deliver",
+    orderId: "iron_start"
+  });
+  assert.equal(delivered.ok, true);
+  assert.equal(state.hub.storage.iron_ingot, 0);
+  assert.equal(state.credits, startingCredits + 216);
+  assert.equal(state.orders.completed, 1);
+  assert.equal(state.orders.activeId, null);
+
+  const repeated = applyHostCoopAction(state, {
+    kind: "order_deliver",
+    orderId: "iron_start"
+  });
+  assert.equal(repeated.ok, false);
+  assert.equal(state.credits, startingCredits + 216);
+  assert.equal(state.orders.completed, 1);
 });
 
 test("repeatable trade orders pay the documented 20 percent premium", async () => {
