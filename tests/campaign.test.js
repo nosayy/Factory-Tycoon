@@ -169,3 +169,13 @@ test("finale cannot be claimed before chapters three through six are complete", 
   assert.equal(state.campaign.chapterSevenCompleted, false);
   assert.equal(state.campaign.chapterSevenRewardClaimed, false);
 });
+
+
+test("exploration chapter text describes outpost placement accurately", async () => {
+  const { CHAPTER_SIX } = await import("../Data/quests.js");
+  const uranium = CHAPTER_SIX.objectives.find((objective) => objective.id === "uranium_outpost");
+  assert.match(uranium.briefing, /umiestni Vrták priamo na uránové ložisko/i);
+  assert.doesNotMatch(uranium.briefing, /napoj.*logistik/i);
+  assert.match(CHAPTER_SIX.completionText, /vybudované ťažobné stanovištia/i);
+  assert.doesNotMatch(CHAPTER_SIX.completionText, /ložiská sú napojené/i);
+});
