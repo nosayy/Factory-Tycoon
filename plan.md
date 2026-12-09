@@ -1254,3 +1254,34 @@ Ak sa nájde chyba, ktorá môže spôsobiť stratu dát alebo nekonzistentný s
 Ak plán navrhuje funkciu, ktorú súčasná architektúra nevie bezpečne podporiť, najprv navrhnúť a otestovať architektonický krok. Nepridávať iba UI, ktoré predstiera neexistujúcu mechaniku.
 
 **Hlavný princíp:** Factory Tycoon sa považuje za hotovú až vtedy, keď je to ucelená, zrozumiteľná, stabilná a otestovaná hra – nie iba zbierka implementovaných systémov.
+
+
+---
+
+## 22.23 Vizuálna obnova HUD pre hru s ovládanou postavou — 9. 12. 2026
+
+**Stav: prvá vizuálna implementačná vrstva dokončená; funkčné a fyzické overenie čaká.**
+
+### Rozhodnutý smer
+HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovláda inžiniera v 2.5D izometrickom svete AETHEL-4, pohybuje sa po mape, ručne ťaží, stavia a interaguje. Nejde o strategickú hru s kamerou výhradne nad továrňou.
+
+### Zmeny v tejto etape
+- `style.css`: zavedená jednotná sci-fi terénna/kolonizačná vizuálna identita HUD (tmavé sklenené panely, cyan akcenty, jantárové upozornenia a jemné odlesky).
+- Horný pás zdrojov, kredity, inventár, energia a objednávka dostali jednotnejšiu hierarchiu a čitateľnosť.
+- Panel aktuálneho cieľa dostal výraznejší quest/mission vzhľad.
+- Joystick a akčné tlačidlo dostali výraznejšie dotykové spracovanie.
+- Spodné kategórie pohybu, budov, logistiky a búrania a podponuka stavieb dostali jednotný vzhľad.
+- Menu, inventár, manažment a transfer panely dostali zladený vizuálny základ.
+- Pridané responzívne úpravy pre malé telefóny a väčšie obrazovky.
+- Neboli pridané falošné prvky minimapy, navigácie ani rádio panelu, pretože ich aktuálny HUD/herná logika ešte neposkytuje. Tieto prvky sú samostatná budúca funkčná etapa, nie iba dekorácia.
+
+### Zachované správanie
+- `gameCanvas`, simulácia, kamera a ovládanie postavy sa nemenia.
+- Existujúce DOM ID a dátové väzby HUD zostávajú zachované.
+- Joystick, akčné tlačidlo, kategórie stavania, otočenie, položenie, zoom, menu a existujúce panely používajú pôvodné event handlery.
+- Zmena je zatiaľ prevažne prezentačná; nejde o kompletný redizajn všetkých vnútorných obrazoviek.
+
+### Overenie a otvorené úlohy
+- Vykonaná kontrola zdrojového HTML/CSS/JS cez GitHub API; nebol spustený lokálny prehliadač ani fyzický Android/tablet playtest.
+- Ďalší krok: overiť CI/build po commite a až potom dolaďovať prípadné prekrývanie prvkov na reálnych pomeroch obrazovky.
+- Neskoršia etapa: doplniť skutočnú minimapu/navigáciu a rádio/kolónia skratky až po napojení na existujúce mapové a herné systémy.
