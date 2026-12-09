@@ -66,6 +66,8 @@ export class CoopManager {
     this._relaySource = null;
     this._relayPeerId = `p_${Math.random().toString(36).slice(2, 9)}`;
     this._relayRoom = "";
+    this._relayHostToken = "";
+    this._relayClientToken = "";
     this._relayMoveBusy = false;
     this._relaySyncBusy = false;
     this._busy = false;
@@ -133,6 +135,8 @@ export class CoopManager {
     this._lastMoveSig = "";
     this._destroyPeerOnly();
     this._destroyRelayOnly();
+    this._relayHostToken = "";
+    this._relayClientToken = "";
   }
 
   disconnect() {
@@ -212,6 +216,7 @@ export class CoopManager {
           room,
           fromRole,
           peerId: this._relayPeerId,
+          token: fromRole === "host" ? this._relayHostToken : this._relayClientToken,
           targetPeerId: targetPeerId || "",
           payload
         })
@@ -230,7 +235,7 @@ export class CoopManager {
 
     return new Promise((resolve) => {
       let settled = false;
-      const url = `/api/coop/stream?room=${encodeURIComponent(roomCode)}&role=host&peerId=${encodeURIComponent(this._relayPeerId)}`;
+      const url = `/api/coop/stream?room=${encodeURIComponent(roomCode)}&role=host&peerId=${encodeURIComponent(this._relayPeerId)}&authToken=${encodeURIComponent(this._relayHostToken)}`;
       const es = new EventSource(url);
       this._relaySource = es;
 
@@ -241,7 +246,12 @@ export class CoopManager {
         }
       }, 3500);
 
-      es.addEventListener("relay_ready", () => {
+      es.addEventListener("relay_ready", (ev) => {
+        let data = {};
+        try {
+          data = JSON.parse(ev.data || "{}");
+        } catch (_) {}
+        if (typeof data.token === "string") this._relayHostToken = data.token;
         if (!settled) {
           settled = true;
           clearTimeout(timer);
@@ -321,7 +331,7 @@ export class CoopManager {
 
     return new Promise((resolve) => {
       let settled = false;
-      const url = `/api/coop/stream?room=${encodeURIComponent(roomCode)}&role=client&peerId=${encodeURIComponent(this._relayPeerId)}`;
+      const url = `/api/coop/stream?room=${encodeURIComponent(roomCode)}&role=client&peerId=${encodeURIComponent(this._relayPeerId)}&authToken=${encodeURIComponent(this._relayClientToken)}`;
       const es = new EventSource(url);
       this._relaySource = es;
 
@@ -334,7 +344,12 @@ export class CoopManager {
         }
       }, 5000);
 
-      es.addEventListener("relay_ready", () => {
+      es.addEventListener("relay_ready", (ev) => {
+        let data = {};
+        try {
+          data = JSON.parse(ev.data || "{}");
+        } catch (_) {}
+        if (typeof data.token === "string") this._relayClientToken = data.token;
         if (settled) return;
         settled = true;
         clearTimeout(timer);
