@@ -89,7 +89,8 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [ ] Overiť, že výroba a predaj nesmú vytvárať jednoduchú nekonečnú ziskovú slučku, ale hráč má stále férový spôsob získavania kreditov.
 - [x] Zaviesť kontrolovaný cenový rozdiel medzi surovinami a spracovanými výstupmi: tavenie/rafinácia 20–45 %, montáž najviac 30 %; automatický test pokrýva všetky recepty.
 - [x] Overiť priepustnosť štartovacej linky: vrták 1 ruda/2 s, pec 1 ingot/2 s a lis 2 komponenty/4 s; tok je vyvážený a celá linka odoberá 24 zo 40 jednotiek generátora. Pokryté automatickým testom.
-- [ ] Doplniť do kontroly receptov ešte čas, energetickú náročnosť, priepustnosť liniek a užitočnosť výstupu pre všetky pokročilé recepty.
+- [x] Overiť priepustnosť všetkých nadväzujúcich montážnych receptov voči výstupu ich predchádzajúcich stupňov; kompozitný panel bol spomalený zo 4 s na 5 s, aby spotreba polyméru neprekračovala jeho výrobu. Automatický test teraz kontroluje dopyt každého vstupu za minútu oproti kapacite jeho výrobcu.
+- [ ] Doplniť do kontroly receptov aj súhrnnú energetickú náročnosť viackrokových liniek a užitočnosť výstupov v kampani.
 - [x] Zrebalansovať základnú energetickú sieť: generátor 40 jednotiek; vrták 4, pec 8, lis 12 a rafinéria 16. Spotrebu majú iba stroje, ktoré práve spracúvajú vstupy alebo ťažia do voľného výstupného bufferu; nečinné stroje energiu neodoberajú.
 - [x] Zjemniť opotrebovanie na 0,0025 bodu životnosti za sekundu aktívnej prevádzky; generátor sa opotrebúva iba pri skutočnom odbere energie. Výskum údržby naďalej predlžuje životnosť 1,5× a oprava stojí 25 % pomernej ceny stroja podľa chýbajúcej životnosti.
 - [x] Uložiť stav dokončenia prvej kapitoly a odmeny; migrácia starších uložených hier zabraňuje opätovnému získaniu 500 CR po načítaní. Pokryté testami.
