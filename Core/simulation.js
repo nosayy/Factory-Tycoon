@@ -20,6 +20,7 @@ import {
   getResearchMultiplier
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
+import { updateEnvironment } from "./environment.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, FINAL_REACTOR_FUEL_RESERVE, getChapterOneObjective, getChapterThreeObjective, getChapterFourObjective, getChapterFiveObjective, getChapterSixObjective, getChapterSevenObjective } from "../Data/quests.js";
 
@@ -1339,6 +1340,7 @@ export function isPlayerPathAllowed(state, fromX, fromY, toX, toY) {
 }
 
 export function updateSimulation(state, dt) {
+  updateEnvironment(state, dt);
   const p = state.player;
   if (!state.input.keys || typeof state.input.keys.has !== "function") {
     state.input.keys = new Set();
