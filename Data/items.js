@@ -59,7 +59,7 @@ export const ITEMS = {
     category: "component",
     color: "#facc15",
     stackSize: 50,
-    sellPrice: 32,
+    sellPrice: 26,
     desc: "Navinutý medený drôt vyrobený v lise z medeného ingotu."
   },
   iron_plate: {
@@ -68,7 +68,7 @@ export const ITEMS = {
     category: "component",
     color: "#e2e8f0",
     stackSize: 50,
-    sellPrice: 36,
+    sellPrice: 22,
     desc: "Lisovaný železný plát pre trupy, držiaky a rozvodné konštrukcie."
   },
   power_coil: {
@@ -77,7 +77,7 @@ export const ITEMS = {
     category: "component",
     color: "#c084fc",
     stackSize: 50,
-    sellPrice: 65,
+    sellPrice: 100,
     desc: "Pokročilá cievka kombinujúca medený drôt a kremíkový blok."
   },
   coal: {
@@ -158,7 +158,7 @@ export const ITEMS = {
     category: "component",
     color: "#e2e8f0",
     stackSize: 50,
-    sellPrice: 95,
+    sellPrice: 65,
     desc: "Ľahký a pevný rám pre pokročilé stroje a rozšírenia kolónie."
   },
   crystal_capacitor: {
@@ -167,7 +167,7 @@ export const ITEMS = {
     category: "component",
     color: "#67e8f9",
     stackSize: 50,
-    sellPrice: 125,
+    sellPrice: 60,
     desc: "Vysokokapacitný prvok pre stabilizáciu energetických systémov."
   },
   fuel: {
@@ -185,7 +185,7 @@ export const ITEMS = {
     category: "component",
     color: "#fbbf24",
     stackSize: 50,
-    sellPrice: 55,
+    sellPrice: 34,
     desc: "Odolná polymérová surovina vyrábaná z rafinovaného paliva a kremíka."
   },
   composite_panel: {
@@ -194,7 +194,7 @@ export const ITEMS = {
     category: "component",
     color: "#a5b4fc",
     stackSize: 50,
-    sellPrice: 145,
+    sellPrice: 165,
     desc: "Ľahký konštrukčný panel spájajúci polymér a titánový rám."
   },
   uranium_cell: {
@@ -203,7 +203,7 @@ export const ITEMS = {
     category: "component",
     color: "#4ade80",
     stackSize: 50,
-    sellPrice: 150,
+    sellPrice: 76,
     desc: "Tienený energetický článok pre budúce pokročilé zdroje energie."
   },
 };
