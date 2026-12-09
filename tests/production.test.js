@@ -269,3 +269,42 @@ test("idle machines do not accumulate maintenance wear", () => {
   updateSimulation(state, 3600);
   assert.equal(state.placedBuildings[0].durability, 100);
 });
+
+
+test("advanced ores smelt into specialized materials and assembler components", async () => {
+  const { SMELTER_RECIPES, ASSEMBLER_RECIPES, ITEMS } = await import("../Data/items.js");
+  for (const [ore, output] of [
+    ["titanium", "titanium_ingot"],
+    ["crystal", "crystal_core"],
+    ["uranium", "uranium_pellet"]
+  ]) {
+    assert.equal(SMELTER_RECIPES[ore].output, output);
+    assert.ok(ITEMS[output]);
+  }
+  for (const id of ["titanium_frame", "crystal_capacitor", "uranium_cell"]) {
+    assert.ok(ASSEMBLER_RECIPES[id]);
+    assert.ok(ITEMS[ASSEMBLER_RECIPES[id].output]);
+    for (const inputId of Object.keys(ASSEMBLER_RECIPES[id].inputs)) assert.ok(ITEMS[inputId]);
+  }
+});
+
+test("smelter accepts and processes titanium, crystal and uranium ores", () => {
+  for (const [ore, output] of [
+    ["titanium", "titanium_ingot"],
+    ["crystal", "crystal_core"],
+    ["uranium", "uranium_pellet"]
+  ]) {
+    const state = createInitialState();
+    state.placedBuildings = [
+      { id: "generator", type: "generator", x: 2, y: 2, enabled: true },
+      {
+        id: "smelter", type: "smelter", x: 3, y: 2, enabled: true,
+        dir: { dx: 1, dy: 0 }, timer: 0, inputs: { [ore]: 1 }, outputs: {}
+      }
+    ];
+    updateSimulation(state, 2.1);
+    const smelter = state.placedBuildings.find((b) => b.id === "smelter");
+    assert.equal(smelter.inputs[ore], 0);
+    assert.equal(smelter.outputs[output], 1);
+  }
+});
