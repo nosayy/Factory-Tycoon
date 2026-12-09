@@ -11,7 +11,7 @@
 - **Aktuálny stav:** momentálne nie je potvrdený žiadny otvorený P0. To neznamená, že systémy sú fyzicky otestované na zariadeniach.
 
 ### P1 – Vysoká priorita (správnosť herného jadra a vydávacie blokery)
-- [ ] **Zosúladiť výrobné pomery a energiu** – `Data/buildings.js`, `Data/items.js`. Aktuálny kód: vrták 1,5 s (40 ks/min; podľa ložiska môže byť viac), pec 1,6/1,8/2,2 s podľa rudy, generátor 45 výkonu; plán cieľovo uvádza 30 ks/min pre vrták/pec a iné MW. Najprv pripraviť konzistentnú tabuľku receptov, taktov a výkonov, potom meniť dáta a regresné testy.
+- [x] **Základné výrobné pomery a energia zosúladené** – `Data/buildings.js`, `Data/items.js`: vrták Mk1 2,0 s = 30 ks/min; všetky základné tavné recepty 2,0 s = 30 ks/min; generátor 30 MW, vrták 5 MW, pec 10 MW, lis 15 MW. Pridané regresné testy dátových pomerov a skutočného cyklu vrtáka. Richness 2 na ložisku stále dáva bonus 25 % a výskum môže rýchlosť ďalej zvýšiť; tieto bonusy sú zámerné nadstavby nad základným taktom. CI po tejto zmene čaká na výsledok.
 - [ ] **Logistika end-to-end pri plnom zaťažení** – automatické testy pokrývajú smerovanie, dvojfázový update, splitter/merger a vybrané buffery; zostáva širšie testovanie dlhých liniek, zákrut, plných výstupov a skladov.
 - [ ] **Rozšíriť co-op okrajové testy** – testovať všetky typy akcií, súbežné požiadavky, odpojenie a obnovu; reálny test dvoch zariadení je odložený do veľkého update.
 - [ ] **Skutočný produkčný build** – `npm run build` je stále iba placeholder vypisujúci „Static site ready“; pred vydaním musí vzniknúť overiteľný build a kontrola jeho výstupu.
