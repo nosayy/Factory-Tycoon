@@ -518,3 +518,10 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Pridal som cielený regresný test pre vedecký sken kremíkovej ruiny: po uložení a načítaní zostane lokalita objavená, voľba survey zachovaná, kreditová odmena aj archeologické dáta sa nemenia a ruinu nemožno znovu obnoviť.
 - [x] Test používa izolované localStorage a uprace testovací slot aj pri chybe.
 - [ ] Čaká sa na CI; veľký test celej hry sa naďalej odkladá do dokončenia všetkých piatich biómov.
+
+### Stav po bloku 36
+- [x] Factory Tycoon checks pre úpravu okna ruín (commit 9382b4c6ff56976b6071aa799ab48d6c1908fa02) skončili úspešne.
+- [x] GitHub Pages deployment pre commit 9382b4c6 skončil úspešne; starší Pages beh pre 57bb702d bol zrušený novším nasadením.
+- [x] Nový regresný test ukladania ruín je commitnutý v 273bd2f839eeddeb91f345fe14cd06982e1082d9; jeho CI aj Pages sú pri poslednej kontrole vo fronte.
+- [x] Aktualizácia tohto plánu je commitnutá v 87910aa43ddc6a96cf38838f14e69bbf6482b18a; Pages beh je vo fronte.
+- [ ] Obsah AETHEL-4 stále potrebuje ďalšie biome-specific udalosti a herné interakcie; samotné definície piatich biómov, ich pasívne bonusy a dekorácie ešte neznamenajú dokončený obsah.
