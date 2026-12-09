@@ -77,9 +77,10 @@ function getMachineStatusInfo(state, b) {
     const dep = (state?.deposits || []).find((d) => d.x === b.x && d.y === b.y);
     const itemId = dep?.item || "iron_ore";
     const richMult = (dep?.richness === 2 ? 1.25 : 1) * getBiomeMiningMultiplier(state, dep);
+    const researchMult = getResearchMultiplier(state, "miningMult");
     const cycle = Number(BUILDING_META.miner.cycleSec) || 1.5;
     const maxBuf = Number(BUILDING_META.miner.bufferMax) || 12;
-    const rate = +((60 / cycle) * eff * richMult).toFixed(1);
+    const rate = +((60 / cycle) * eff * richMult * researchMult).toFixed(1);
     if ((Number(b.bufferOut) || 0) >= maxBuf) {
       return {
         label: "PLNÝ VÝSTUP",
