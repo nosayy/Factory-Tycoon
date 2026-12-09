@@ -817,7 +817,7 @@ export function getActionButtonLabel(state) {
   }
 }
 
-export export function discoverRuin(state, ruinId) {
+export function discoverRuin(state, ruinId) {
   const ruin = (state?.ruins || []).find((item) => item.id === ruinId);
   if (!ruin || ruin.discovered || !isTileUnlocked(state, ruin.x, ruin.y)) return false;
   const player = state.player;
