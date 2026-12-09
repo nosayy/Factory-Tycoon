@@ -99,12 +99,11 @@ function getMachineStatusInfo(state, b) {
     const inputs = b.inputs || {};
     const outputs = b.outputs || {};
     const maxOut = Number(BUILDING_META.smelter.bufferMax) || 20;
-    const activeOre = ["iron_ore", "copper_ore", "silicon_ore"].find((k) => (Number(inputs[k]) || 0) > 0);
+    const activeOre = Object.keys(SMELTER_RECIPES).find((k) => (Number(inputs[k]) || 0) > 0);
     if (!activeOre) {
       return { label: "ČAKÁ NA VSTUP", color: "#facc15", ratePerMin: 0, recipeLabel: "Čaká na rudu" };
     }
-    const outMap = { iron_ore: "iron_ingot", copper_ore: "copper_ingot", silicon_ore: "silicon_wafer" };
-    const outId = outMap[activeOre] || "iron_ingot";
+    const outId = SMELTER_RECIPES[activeOre].output;
     if ((Number(outputs[outId]) || 0) >= maxOut) {
       return {
         label: "PLNÝ VÝSTUP",
