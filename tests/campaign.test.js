@@ -23,6 +23,10 @@ function createLateCampaignState() {
   state.orders.completedIds = ["iron_start", "wires", "plates", "composites"];
   state.zones.forEach((zone) => { zone.unlocked = true; });
   state.placedBuildings = [
+    { id: "campaign-generator", type: "generator", x: 0, y: 0 },
+    { id: "campaign-belt", type: "belt", x: 1, y: 0 },
+    { id: "campaign-smelter", type: "smelter", x: 2, y: 0 },
+    { id: "campaign-assembler", type: "assembler", x: 3, y: 0 },
     { id: "splitter", type: "splitter", x: 2, y: 2 },
     { id: "storage", type: "storage", x: 3, y: 2 },
     { id: "merger", type: "merger", x: 4, y: 2 },
