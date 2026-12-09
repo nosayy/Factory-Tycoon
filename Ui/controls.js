@@ -154,7 +154,7 @@ export function setupControls(canvas, state, options = {}) {
   }
 
   function isOverlayModalOpen() {
-    const ids = ["main-menu", "transfer-modal", "management-drawer", "satisfactory-drawer"];
+    const ids = ["main-menu", "colony-guide", "transfer-modal", "management-drawer", "satisfactory-drawer"];
     return ids.some((id) => {
       const el = document.getElementById(id);
       return Boolean(el) && !el.classList.contains("hidden") && el.style.display !== "none";
