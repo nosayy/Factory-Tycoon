@@ -3,6 +3,7 @@ import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, getBuildingAt, canPlaceBuilding } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
+import { PLANETS } from "../Data/planets.js";
 
 export const floatingActionButtons = [];
 
@@ -101,9 +102,50 @@ export function renderGame(ctx, state, vw, vh) {
       const unlocked = isTileUnlocked(state, tx, ty);
       const px = ox + tx * tile;
       const py = oy + ty * tile;
+      const zone = (state.zones || []).find((z) =>
+        tx >= z.x1 && tx <= z.x2 && ty >= z.y1 && ty <= z.y2
+      );
+      const biome = zone?.biome ? PLANETS[state.planetId]?.biomes?.[zone.biome] : null;
+      const tileVariant = ((tx * 13 + ty * 7) % 5) === 0;
 
-      ctx.fillStyle = unlocked ? "#172030" : "#0e131d";
+      ctx.fillStyle = unlocked
+        ? (tileVariant ? biome?.alternate || "#202c3b" : biome?.base || "#172030")
+        : "#0e131d";
       ctx.fillRect(px, py, tile, tile);
+
+      if (unlocked && biome && ((tx * 3 + ty * 5) % 4 === 0)) {
+        ctx.save();
+        ctx.globalAlpha = 0.2;
+        ctx.strokeStyle = biome.accent;
+        ctx.lineWidth = Math.max(1, tile * 0.025);
+        ctx.beginPath();
+        if (biome.motif === "dune") {
+          ctx.moveTo(px + tile * 0.12, py + tile * 0.68);
+          ctx.quadraticCurveTo(px + tile * 0.5, py + tile * 0.38, px + tile * 0.88, py + tile * 0.62);
+          ctx.moveTo(px + tile * 0.18, py + tile * 0.82);
+          ctx.quadraticCurveTo(px + tile * 0.52, py + tile * 0.58, px + tile * 0.82, py + tile * 0.76);
+        } else if (biome.motif === "crystal") {
+          ctx.moveTo(px + tile * 0.5, py + tile * 0.2);
+          ctx.lineTo(px + tile * 0.66, py + tile * 0.58);
+          ctx.lineTo(px + tile * 0.5, py + tile * 0.82);
+          ctx.lineTo(px + tile * 0.34, py + tile * 0.58);
+          ctx.closePath();
+        } else if (biome.motif === "mire") {
+          ctx.ellipse(px + tile * 0.5, py + tile * 0.55, tile * 0.24, tile * 0.12, -0.2, 0, Math.PI * 2);
+        } else if (biome.motif === "lava") {
+          ctx.moveTo(px + tile * 0.25, py + tile * 0.2);
+          ctx.lineTo(px + tile * 0.44, py + tile * 0.48);
+          ctx.lineTo(px + tile * 0.34, py + tile * 0.68);
+          ctx.lineTo(px + tile * 0.72, py + tile * 0.88);
+        } else {
+          ctx.moveTo(px + tile * 0.2, py + tile * 0.36);
+          ctx.lineTo(px + tile * 0.8, py + tile * 0.36);
+          ctx.moveTo(px + tile * 0.3, py + tile * 0.68);
+          ctx.lineTo(px + tile * 0.7, py + tile * 0.68);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
 
       ctx.strokeStyle = unlocked ? "rgba(148, 163, 184, 0.14)" : "rgba(71, 85, 105, 0.12)";
       ctx.lineWidth = 1;
