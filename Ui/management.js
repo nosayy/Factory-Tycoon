@@ -582,37 +582,60 @@ export function setupManagementUi(state) {
     const unlocked = state.research?.unlocked || {};
     const stock = state.hub?.storage || {};
     const inv = state.player?.inventory || {};
-
-    return Object.values(RESEARCH_NODES).map((node) => {
+    const nodes = Object.values(RESEARCH_NODES);
+    const root = nodes.find((node) => !node.requires);
+    const branches = nodes.filter((node) => node.requires);
+    const getNodeMarkup = (node, rootNode = false) => {
       const isUnlocked = Boolean(unlocked[node.id]);
       const reqMet = !node.requires || Boolean(unlocked[node.requires]);
       const canAfford = reqMet && Object.entries(node.cost).every(
         ([k, q]) => (stock[k] || 0) + (inv[k] || 0) >= q
       );
-      const costStr = Object.entries(node.cost).map(([k, q]) => `${ITEMS[k]?.name || k}: ${q}`).join(", ");
-      const rewardStr = node.rewardCredits ? ` • Odmena: +${node.rewardCredits} CR` : "";
-
-      let btnHtml = "";
+      const costStr = Object.entries(node.cost).map(([k, q]) => `${ITEMS[k]?.name || k}: ${q}`).join(" · ");
+      const rewardStr = node.rewardCredits ? ` · +${node.rewardCredits} CR` : "";
+      const status = isUnlocked ? "researched" : reqMet ? "available" : "locked";
+      let action = "";
       if (isUnlocked) {
-        btnHtml = `<span style="color:#4ade80;font-weight:700;">VYSKÚMANÉ</span>`;
+        action = `<span class="research-state researched">✓ VYSKÚMANÉ</span>`;
       } else if (!reqMet) {
-        const reqName = RESEARCH_NODES[node.requires]?.name || node.requires;
-        btnHtml = `<span style="color:#fbbf24;font-weight:700;font-size:10px;">VYŽADUJE: ${reqName}</span>`;
+        action = `<span class="research-state locked">◈ ZAMKNUTÉ</span>`;
       } else {
-        btnHtml = `<button type="button" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"} style="padding:4px 12px;border-radius:6px;border:1px solid ${canAfford ? "#4ade80" : "#475569"};background:${canAfford ? "#15803d" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">VYSKÚMAŤ</button>`;
+        action = `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}>${canAfford ? "SPUSTIŤ VÝSKUM" : "NEDOSTATOK ZDROJOV"}</button>`;
       }
-
+      const icon = rootNode ? "◉" : ({
+        advanced_mining: "⛏", alloy_smelting: "⚒", express_belts: "⇢",
+        grid_optimization: "ϟ", maintenance_tech: "⌬", exploration_radar: "⌖"
+      }[node.id] || "◇");
       return `
-        <div style="background:#1e293b;border:1px solid ${isUnlocked ? "#4ade80" : reqMet ? "#334155" : "rgba(251,191,36,0.3)"};border-radius:10px;padding:10px;margin-bottom:8px;font-size:11px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-            <strong style="color:#7dd3fc;">${node.name}</strong>
-            ${btnHtml}
-          </div>
-          <div style="color:#cbd5e1;margin-bottom:4px;">${node.desc}</div>
-          <div style="color:#94a3b8;font-size:10px;">Cena (HUB + Batoh): <strong>${costStr}</strong>${rewardStr}</div>
-        </div>
+        <article class="research-node research-node--${status} ${rootNode ? "research-node--root" : ""}" data-research-state="${status}">
+          <div class="research-node__top"><span class="research-node__icon">${icon}</span><span class="research-node__index">${rootNode ? "CORE / 00" : "TECH / 0${branches.indexOf(node) + 1}"}</span><span class="research-node__signal"></span></div>
+          <h3>${node.name}</h3>
+          <p>${node.desc}</p>
+          <div class="research-node__cost"><span>VÝSKUMNÉ NÁKLADY</span><strong>${costStr}${rewardStr}</strong></div>
+          <div class="research-node__footer">${action}</div>
+        </article>
       `;
-    }).join("");
+    };
+    const total = nodes.length;
+    const completed = nodes.filter((node) => unlocked[node.id]).length;
+    return `
+      <section class="research-console">
+        <header class="research-console__hero">
+          <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Neurálna sieť vývoja kolónie · vyber dostupnú technológiu na odomknutie.</p></div>
+          <div class="research-progress"><strong>${completed}<small> / ${total}</small></strong><span>TECHNOLÓGIE</span><div><i style="width:${Math.round(completed / Math.max(1,total) * 100)}%"></i></div></div>
+        </header>
+        <div class="research-tree-viewport">
+          <div class="research-tree">
+            <div class="research-tree__root">${root ? getNodeMarkup(root, true) : ""}</div>
+            <div class="research-tree__trunk" aria-hidden="true"></div>
+            <div class="research-tree__branches" style="--research-branch-count:${branches.length}">
+              ${branches.map((node) => getNodeMarkup(node)).join("")}
+            </div>
+          </div>
+        </div>
+        <footer class="research-legend"><span><i class="is-researched"></i> VYSKÚMANÉ</span><span><i class="is-available"></i> DOSTUPNÉ</span><span><i class="is-locked"></i> ZAMKNUTÉ</span><span class="research-legend__hint">↔ POSÚVAJ STROM</span></footer>
+      </section>
+    `;
   }
 
   function renderUpgradesTab() {
