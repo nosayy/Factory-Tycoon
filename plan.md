@@ -5,17 +5,17 @@
 > Tento prehľad má prednosť pri výbere ďalšej práce. Priority sa prehodnocujú po každom audite a väčšej oprave. Automatické CI testy nie sú náhradou fyzického hrania.
 
 ### P0 – Kritické (strata dát, bezpečnosť, blokujúce chyby)
-- [ ] **Co-op pohybové pakety – kritická oprava v práci:** host teraz musí overiť odosielateľa pohybu proti aktuálne registrovanému spojeniu a odmietnuť pakety rýchlejšie než 30 ms; maximálny posun sa počíta z reálneho času a rýchlosti hosťa, nie z voľného minima na každý paket. Regresné testy sú doplnené, CI čaká na výsledok.
+- [x] **Co-op pohybové pakety – kritická oprava:** host prijíma pohyb iba od aktuálne registrovaného otvoreného spojenia; pakety s odstupom pod 30 ms odmieta a povolený posun počíta podľa reálneho času a úrovne exoskeletu. Aj prvý paket sa overuje od deterministickej spawn pozície hosťa (11,5; 12,2), takže nemožno teleportovať pri pripojení. Regresné testy pokrývajú neautorizované spojenie, rýchle pakety a prvý pohyb. CI: [run 48290566396](https://github.com/nosayy/Factory-Tycoon/actions/runs/48290566396) – 51 herných testov + 2 relay testy úspešné.
 - [x] **Co-op dosah stavieb – kritická oprava:** host pri stavbe/búraní používa autoritatívnu pozíciu hosťa; pri presune overuje dosah pôvodnej aj cieľovej pozície. Smer budovy je obmedzený na štyri platné svetové smery a neplatný smer nemení stav hosta. Regresné testy pokrývajú hosta vzdialeného od hosťa, vzdialený/cieľový presun aj neplatný smer. CI: [run 48289879160](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289879160) – 48 herných testov + 2 relay testy úspešné.
 - [x] **Základná ochrana uložených pozícií:** A/B sloty, checksum, overenie zápisu a obnova z platného slotu – implementované; regresné testy v `tests/state.test.js`.
 - [x] **Základná co-op bezpečnosť:** hostiteľská autorita inventára a akcií, autentifikácia relay, ochrana proti replay a validácia celej trasy pohybu – automatické testy úspešné.
 - [ ] **Regresný dohľad:** pri každej ďalšej zmene spustiť CI; pri chybe save/security okamžite zastaviť menej dôležitú prácu.
-- **Aktuálny stav:** otvorený P0 je kontrola autorizácie a frekvencie co-op pohybových paketov; ostatné vyššie uvedené P0 opravy sú uzavreté a otestované. Po úspešnom CI znovu prehodnotiť, či zostáva niektorý P0.
+- **Aktuálny stav:** momentálne nie je potvrdený žiadny otvorený P0. Opravy dosahu stavieb a autorizácie/rýchlosti pohybových paketov sú uzavreté automatickými regresnými testami; fyzické hranie zostáva odložené.
 
 ### P1 – Vysoká priorita (správnosť herného jadra a vydávacie blokery)
 - [x] **Základné výrobné pomery a energia zosúladené** – `Data/buildings.js`, `Data/items.js`: vrták Mk1 2,0 s = 30 ks/min; všetky základné tavné recepty 2,0 s = 30 ks/min; lis má 4,0 s cyklus a recepty dávajú 15–30 ks/min; generátor 30 MW, vrták 5 MW, pec 10 MW, lis 15 MW. Pridané regresné testy dátových pomerov, skutočného cyklu vrtáka a priepustnosti všetkých receptov lisu. Richness 2 na ložisku stále dáva bonus 25 % a výskum môže rýchlosť ďalej zvýšiť; tieto bonusy sú zámerné nadstavby nad základným taktom. CI po poslednom doladení lisu čaká na výsledok.
 - [ ] **Logistika end-to-end pri plnom zaťažení** – automatické testy pokrývajú smerovanie, dvojfázový update, splitter/merger, dlhú šesťpásovú linku s tromi položkami a spätný tlak pri plnom sklade. CI: [run 48289242291](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289242291), 44 testov simulácie/hry + 2 relay testy úspešné. Zostáva pokryť zákruty, opačné orientácie celej linky, dlhodobé plné zaťaženie a kombináciu viacerých strojov/splitterov/mergerov.
-- [ ] **Rozšíriť co-op okrajové testy** – nové regresné testy už pokrývajú dosah stavby/búrania/presunu a validáciu smeru. Zostávajú okrajové prípady ostatných akcií, súbežné požiadavky, odpojenie a obnova spojenia; reálny test dvoch zariadení je odložený do veľkého update.
+- [ ] **Rozšíriť co-op okrajové testy** – automatické testy teraz pokrývajú dosah stavby/búrania/presunu, validáciu smeru, autorizáciu pohybových paketov, obmedzenie ich frekvencie a prvý pohyb po pripojení. Zostávajú okrajové prípady ostatných akcií, súbežné požiadavky, odpojenie a obnova spojenia; reálny test dvoch zariadení je odložený do veľkého update.
 - [x] **Skutočný produkčný build** – `scripts/build.js` balí browserové súbory do `dist/`, kontroluje povinné assety aj relatívne JS importy. CI vykonáva `npm run build`; úspešné overenie: [run 48289023360](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289023360), 17 JS modulov skontrolovaných.
 - [ ] **Nasadenie co-op relay** – relay vyžaduje samostatný Node hosting; samotný statický hosting `server.js` nespustí.
 
@@ -29,7 +29,7 @@
 - [ ] Finálne mobilné/tabletové fyzické hranie a co-op test dvoch zariadení vykonať až po veľkom update; dovtedy sa spoliehať na automatické testy a jasne označovať ich rozsah.
 
 ### Posledné overenie
-- **GitHub Actions:** [run 48289879160](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289879160) – úspešný beh po oprave co-op dosahu; 48 testov simulácie/hry, 2 relay testy, syntax check a statický build (17 JS modulov), všetko úspešné.
+- **GitHub Actions:** [run 48290566396](https://github.com/nosayy/Factory-Tycoon/actions/runs/48290566396) – úspešný beh po oprave co-op pohybu; 51 testov simulácie/hry, 2 relay testy, syntax check a statický build (17 JS modulov), všetko úspešné.
 - **Build:** úspešný statický build v CI [run 48289242291](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289242291); 17 JS modulov a vstupné assety skontrolované.
 - **Fyzický playtest:** nevykonaný, zámerne odložený podľa dohody.
 
