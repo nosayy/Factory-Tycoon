@@ -105,7 +105,7 @@ Rozsah základnej verzie:
 ### Prvá úprava ekonomiky (9. 12. 2026)
 - [x] Stredné kapitoly teraz vyplácajú jednorazové míľnikové odmeny: kapitola 3 = 100 CR, kapitola 4 = 150 CR, kapitola 5 = 200 CR, kapitola 6 = 250 CR (spolu 700 CR). Odmeny sa udeľujú až po splnení skutočných cieľov danej kapitoly, nie za samotné odomknutie kapitoly. Znižujú tlak opakovať ľahké zákazky a vytvárajú prirodzený kapitál na ďalšiu expanziu; nemenia ceny surovín ani 20 % bonus zákaziek.
 - [x] Príznaky dokončenia a vyplatenia sú uložené v `campaign`; každá odmena sa vyplatí iba raz. Staršie uloženia dostanú chýbajúci príznak bezpečne a pri už splnených kapitolách môžu získať jednorazovú odmenu pri najbližšom update simulácie.
-- [x] Jedno cielené kampaňové overenie kontroluje všetky štyri odmeny aj ochranu pred opakovaným vyplatením. Nepridávali sa samostatné testy na jednotlivé kapitoly.
+- [x] Jedno cielené kampaňové overenie kontroluje všetky štyri odmeny aj ochranu pred opakovaným vyplatením. Nepridávali sa samostatné testy na jednotlivé kapitoly. Po prvom CI behu sa upravil neskorokampaňový testovací fixture, aby reprezentoval už vyplatené kapitoly 3–6; herná logika sa nemenila.
 
 ## 5. Rebalans — rozhodovacie pravidlá
 
