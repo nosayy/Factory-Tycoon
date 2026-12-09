@@ -824,7 +824,7 @@ Presnú štruktúru vždy over v aktuálnom repozitári; názvy a zodpovednosti 
 - [x] Logistické pravidlá pre vstupné strany pásu, splittera a mergeru pokryté regresnými testami.
 - [x] Statický build `dist/` a kontrola 17 JavaScript modulov.
 - [ ] **End-to-end logistika pri dlhom a plnom zaťažení:** overiť celé výrobné trasy, opačné orientácie, kombinácie strojov a bilanciu surovín.
-- [~] Prvý automatický integračný základ: vrták → rovné pásy → pec → lis → sklad; kontrola bilancie všetkých 90 položiek. Samostatne otestované otočenie splittera a mergera do všetkých štyroch svetových strán. Zostáva kombinovaná vetvená linka splitter → viac pecí → merger a dlhodobé plné zaťaženie.
+- [x] Integračné testy: vrták → rovné pásy → pec → lis → sklad a vetvená trasa vrták → splitter → dve pece → merger → lis → sklad; pri 180-sekundovej simulácii sa kontroluje bilancia všetkých 90 položiek. Splitter a merger sú otestované vo všetkých štyroch orientáciách. Zostáva dlhodobý soak test pri plných bufferoch a širšie kombinácie liniek.
 - [ ] **Co-op okrajové prípady:** súbežné akcie, odpojenie, reconnect, obnova stavu a dlhšie relácie.
 - [ ] **Relay deployment:** pripraviť samostatné produkčné nasadenie Node relay servera.
 - [ ] **Audit objednávok, transferov a úvodu hry:** úplné scenáre vrátane save/load a chybových stavov.
@@ -870,7 +870,7 @@ Toto je odporúčané poradie práce. AI má pokračovať od prvého nedokončen
 ## Krok 2 – Dokončiť logistický audit
 1. [x] Načítané a skontrolované aktuálne `Core/logistics.js`, `Core/simulation.js`, `Data/buildings.js`, `Data/items.js` a existujúce testy.
 2. [x] Potvrdené, že súčasný dátový model má rovný pás s jedným zo štyroch smerov; samostatný diel zákruty/curve v `BUILDINGS` neexistuje. Zákruty preto zatiaľ nepovažovať za podporovanú funkciu.
-3. [~] Pridaná integračná trasa vrták → pásy → pec → lis → sklad. Kombinovaná vetvená trasa splitter → viac pecí → merger zostáva otvorená.
+3. [x] Pridané integračné trasy vrták → pásy → pec → lis → sklad aj vrták → splitter → dve pece → merger → lis → sklad.
 4. [x] Splitter a merger otestované vo všetkých štyroch orientáciách; existujúce testy pokrývajú spätný tlak pri plnom sklade a dlhšiu rovno vedenú linku.
 5. [x] CI prešlo: 57/57 herných testov, 2/2 relay testov, syntax check a statický build.
 6. [x] Pridané regresné testy a opravená kontrola bilancie tak, aby započítavala aj položky v medzibufferoch a na pásoch.
@@ -1129,14 +1129,17 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 
 ## 22.15 Integračné testy logistiky a smerovania
 - Pridaný test celej rovnej výrobnej trasy: vrták → pásy → pec → lis → sklad.
+- Pridaný kombinovaný vetvený integračný test: vrták → splitter → dve pece → merger → lis → sklad. Simulácia trvá 180 sekúnd, rozdeľovač strieda dve vetvy a test overuje, že všetkých 90 vyťažených položiek zostane započítaných.
 - Test simuluje 180 sekúnd výroby a kontroluje bilanciu: všetkých 90 vyťažených položiek musí byť v sklade, strojoch, bufferoch alebo na pásoch; žiadna sa nesmie stratiť ani zdvojiť.
 - Splitter otestovaný pri vstupe a striedaní výstupov vo všetkých štyroch kardinálnych orientáciách.
 - Merger otestovaný pri príjme z troch povolených vstupných strán vo všetkých štyroch orientáciách.
 - Existujúce testy naďalej pokrývajú plnú kapacitu skladu, spätný tlak a dlhšiu rovno vedenú pásovú linku.
-- Rozšírenie ešte nie je úplným end-to-end testom vetvenej linky so splitterom, viacerými pecami a mergerom; táto úloha zostáva otvorená.
+- Zostáva dlhodobý soak test pri plných bufferoch, spätnom tlaku a dlhších výrobných reláciách. Aktuálne integračné testy potvrdzujú správnosť dvoch reprezentatívnych trás, nie všetkých možných topológií.
 - Test commit f2eb865f470732c53cdfec5cf9fc30c5984989ec najprv odhalil nesprávny predpoklad v teste o prázdnom buffri pece. Test bol upravený tak, aby započítal položky v procese.
 - Opravný test commit: 146957aa7484297dc9261861047d4dc8db6aa6ae.
+- Vetvený integračný test commit: 91938e3231412d82250be828617d3cd3bae30340.
 - CI run 48294129575: 57/57 herných testov, 2/2 relay testov, JavaScript syntax OK a statický build OK.
+- CI run 48294493082: 58/58 herných testov, 2/2 relay testov, JavaScript syntax OK a statický build OK; zahŕňa aj vetvenú linku splitter → dve pece → merger.
 - GitHub Pages build run 48294128479: success.
 
 ---
@@ -1145,10 +1148,10 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 
 - Repo: `nosayy/Factory-Tycoon`
 - Vetva: `main`
-- Aktuálny testovací commit: `146957aa7484297dc9261861047d4dc8db6aa6ae`.
-- Najnovší úspešný CI run: [48294129575](https://github.com/nosayy/Factory-Tycoon/actions/runs/48294129575) – 57/57 herných testov, 2/2 relay testov, syntax check OK a statický build OK.
-- GitHub Pages build: [48294128479](https://github.com/nosayy/Factory-Tycoon/actions/runs/48294128479) – success.
-- Logistika: automaticky otestovaná rovná výrobná trasa vrták → pec → lis → sklad s bilanciou 90 položiek; splitter a merger otestované vo všetkých štyroch orientáciách. Vetvená linka splitter → viac pecí → merger a dlhodobé plné zaťaženie zostávajú otvorené.
+- Aktuálny testovací commit: `91938e3231412d82250be828617d3cd3bae30340`.
+- Najnovší úspešný CI run: [48294493082](https://github.com/nosayy/Factory-Tycoon/actions/runs/48294493082) – 58/58 herných testov, 2/2 relay testov, syntax check OK a statický build OK.
+- GitHub Pages build: [48294128479](https://github.com/nosayy/Factory-Tycoon/actions/runs/48294128479) – success; nový Pages run pre aktuálny commit treba ešte overiť.
+- Logistika: automaticky otestované rovné aj vetvené trasy vrták → splitter → dve pece → merger → lis → sklad s bilanciou 90 položiek; splitter a merger otestované vo všetkých štyroch orientáciách. Zostáva dlhodobé plné zaťaženie a širšie kombinácie topológií.
 - Fyzický playtest: nevykonaný.
 - Co-op na dvoch fyzických zariadeniach: nevykonaný.
 - Relay produkčné nasadenie: otvorené.
