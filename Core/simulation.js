@@ -1541,6 +1541,50 @@ export function assignServiceDrone(state, droneId, buildingId) {
   return true;
 }
 
+export function assignLogisticsDrone(state, droneId, storageId, itemId) {
+  if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Logistiku dronov môže meniť iba hostiteľ."; return false; }
+  const drone = state?.drones?.units?.find((d) => d.id === droneId);
+  const source = (state?.placedBuildings || []).find((b) => b.id === storageId && b.type === "storage");
+  if (!drone) return false;
+  if (!source || !itemId || !ITEMS[itemId]) { state.statusMessage = "Vyber platný sklad a surovinu."; return false; }
+  if (state.drones.units.some((d) => d.id !== droneId && d.mode === "logistics" && d.targetBuildingId === storageId && d.itemId === itemId)) {
+    state.statusMessage = "Túto surovinu z daného skladu už prepravuje iný dron.";
+    return false;
+  }
+  drone.mode = "logistics";
+  drone.targetBuildingId = storageId;
+  drone.itemId = itemId;
+  drone.timer = 0;
+  state.statusMessage = drone.name + " bude automaticky prevážať " + (ITEMS[itemId]?.name || itemId) + " zo skladu do HUB-u.";
+  return true;
+}
+
+export function advanceDroneLogistics(state, dt) {
+  const drones = state?.drones?.units;
+  if (!Array.isArray(drones) || !drones.length) return;
+  const step = Math.max(0, Math.min(5, Number(dt) || 0));
+  for (const drone of drones) {
+    if (drone.mode !== "logistics") continue;
+    const source = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId && b.type === "storage");
+    if (!source || !ITEMS[drone.itemId]) { drone.mode = "repair"; drone.targetBuildingId = null; drone.itemId = null; drone.timer = 0; continue; }
+    if ((Number(drone.battery) || 0) < 5) {
+      drone.battery = Math.min(100, (Number(drone.battery) || 0) + step * 0.8);
+      continue;
+    }
+    drone.timer = (Number(drone.timer) || 0) + step;
+    if (drone.timer < 10) continue;
+    drone.timer %= 10;
+    const available = Math.max(0, Math.floor(Number(source.storage?.[drone.itemId]) || 0));
+    const moved = Math.min(5, available);
+    if (moved <= 0) continue;
+    source.storage[drone.itemId] -= moved;
+    state.hub = state.hub || { storage: {} };
+    state.hub.storage = state.hub.storage || {};
+    state.hub.storage[drone.itemId] = (Number(state.hub.storage[drone.itemId]) || 0) + moved;
+    drone.battery = Math.max(0, drone.battery - 5);
+  }
+}
+
 export function advanceServiceDrones(state, dt) {
   const drones = state?.drones?.units;
   if (!Array.isArray(drones) || !drones.length) return;
@@ -1707,6 +1751,7 @@ export function updateSimulation(state, dt) {
   advanceExpedition(state, dt);
   advanceColony(state, dt);
   advanceServiceDrones(state, dt);
+  advanceDroneLogistics(state, dt);
 
   let gen = 0;
   let used = 0;
