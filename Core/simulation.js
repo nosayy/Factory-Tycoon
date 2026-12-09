@@ -1460,7 +1460,7 @@ export const COLONIST_PROFESSIONS = {
 export function recruitColonist(state) {
   const colony = state?.colony;
   if (!colony) return false;
-  if (window.coopManager?.role === "client") { state.statusMessage = "Nových kolonistov môže verbovať iba hostiteľ."; return false; }
+  if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Nových kolonistov môže verbovať iba hostiteľ."; return false; }
   if (colony.colonists.length >= colony.housing) { state.statusMessage = "Obytná kapacita je plná. Najprv rozšír obytný modul."; return false; }
   const cost = 100 + colony.colonists.length * 40;
   if ((Number(state.credits) || 0) < cost) { state.statusMessage = `Nábor potrebuje ${cost} CR.`; return false; }
@@ -1477,7 +1477,7 @@ export function recruitColonist(state) {
 export function assignColonistProfession(state, colonistId, profession) {
   const colony = state?.colony;
   if (!colony || !COLONIST_PROFESSIONS[profession]) return false;
-  if (window.coopManager?.role === "client") { state.statusMessage = "Pracovné zaradenie môže meniť iba hostiteľ."; return false; }
+  if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Pracovné zaradenie môže meniť iba hostiteľ."; return false; }
   const colonist = colony.colonists.find((c) => c.id === colonistId);
   if (!colonist) return false;
   colonist.profession = profession;
@@ -1765,7 +1765,7 @@ export function updateSimulation(state, dt) {
       );
       if (activeInput) {
         const [inputId, recipe] = activeInput;
-        b.timer = (Number(b.timer) || 0) + dt * eff * condition;
+        b.timer = (Number(b.timer) || 0) + dt * eff * condition * (1 + Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "technician").length) * 0.05);
         if (b.timer >= recipe.time) {
           b.timer = 0;
           b.inputs[inputId] -= 1;
@@ -1793,7 +1793,7 @@ export function updateSimulation(state, dt) {
           Object.entries(rec.inputs).every(([inKey, req]) => (b.inputs[inKey] || 0) >= req);
 
         if (canCraft) {
-          b.timer = (b.timer || 0) + dt * eff * condition;
+          b.timer = (b.timer || 0) + dt * eff * condition * (1 + Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "technician").length) * 0.05);
           if (b.timer >= rec.time) {
             b.timer = 0;
             for (const [inKey, req] of Object.entries(rec.inputs)) {
