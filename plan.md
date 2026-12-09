@@ -136,6 +136,7 @@ Rozsah základnej verzie:
 - [x] Výkon generátorov a reaktora v rozpiske aj pri jednotlivých zariadeniach zohľadňuje výskumový násobiteľ +30 %, stav opotrebovania a palivovú podmienku reaktora. Predtým rozpis ukazoval základných 40 MW generátora aj po výskumnom zvýšení, čo bolo v rozpore s celkovou výrobou siete.
 - [x] Briefingy všetkých štyroch vzácnych stanovíšť v kapitole 6 teraz vysvetľujú, že po prvej vyťaženej jednotke môže hráč vrták vypnúť v karte Energia. Cieľ prieskumu ostáva splnený, pretože sa kontroluje historické `minedTotal`, nie aktuálny stav zapnutia; vypnutie jedného vrtáka uvoľní 4 MW.
 - [ ] Zatiaľ ide o zlepšenie diagnostiky a nápovedy, nie o zmenu výkonu alebo cien. Prakticky overiť pri súvislom hraní, či hráč rozumie tomu, ktoré stroje vytvárajú odber a kedy potrebuje ďalší generátor.
+- [x] Opravený aj individuálny výkon v zozname strojov: generátor aj reaktor teraz zobrazujú násobiteľ výskumu Energetická optimalizácia (+30 %) a stav opotrebovania, takže karta Výroba už neuvádza základných 40/120 MW, keď sieť reálne produkuje 52/156 MW. Bez zmeny simulácie a bez nového testovacieho balíka.
 
 ## 5. Rebalans — rozhodovacie pravidlá
 
