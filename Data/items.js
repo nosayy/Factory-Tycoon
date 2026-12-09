@@ -179,6 +179,24 @@ export const ITEMS = {
     sellPrice: 28,
     desc: "Energeticky husté palivo vyrobené rafináciou surovej ropy."
   },
+  polymer: {
+    id: "polymer",
+    name: "Priemyselný polymér",
+    category: "component",
+    color: "#fbbf24",
+    stackSize: 50,
+    sellPrice: 55,
+    desc: "Odolná polymérová surovina vyrábaná z rafinovaného paliva a kremíka."
+  },
+  composite_panel: {
+    id: "composite_panel",
+    name: "Kompozitný panel",
+    category: "component",
+    color: "#a5b4fc",
+    stackSize: 50,
+    sellPrice: 145,
+    desc: "Ľahký konštrukčný panel spájajúci polymér a titánový rám."
+  },
   uranium_cell: {
     id: "uranium_cell",
     name: "Uzavretý uránový článok",
@@ -243,6 +261,22 @@ export const ASSEMBLER_RECIPES = {
     output: "crystal_capacitor",
     outputQty: 2,
     time: 4.0
+  },
+  polymer: {
+    id: "polymer",
+    name: "Priemyselný polymér (palivo + kremík)",
+    inputs: { fuel: 1, silicon_wafer: 1 },
+    output: "polymer",
+    outputQty: 2,
+    time: 5.0
+  },
+  composite_panel: {
+    id: "composite_panel",
+    name: "Kompozitný panel (polymér + titánový rám)",
+    inputs: { polymer: 2, titanium_frame: 1 },
+    output: "composite_panel",
+    outputQty: 1,
+    time: 6.0
   },
   uranium_cell: {
     id: "uranium_cell",
