@@ -220,3 +220,5 @@ Hru nepovažovať za hotovú, kým:
 
 
 - [x] Zlepšenie čitateľnosti finále kampane: HUD kapitoly 7 teraz zobrazuje živý stav uránovej rezervy `x/6` a informáciu, či je v reaktore vložený kryštálový kondenzátor. Hráč tak vidí presne, čo ešte chýba, namiesto opakovania všeobecného pokynu. Pridaný cielený test pre 5/6, 6/6 a stav kondenzátora.
+
+- [x] Oprava zobrazenia finálneho cieľa: konštanta rezervy uránových článkov sa teraz importuje priamo z `Data/quests.js`; CI odhalilo chýbajúci import v novom HUD teste a oprava je odoslaná v commite `5003b003`. Predchádzajúci Pages deploy pre commit `2d6439b` uspel, ale CI preň zlyhalo na tomto `ReferenceError`; výsledok CI pre opravený commit treba ešte overiť.
