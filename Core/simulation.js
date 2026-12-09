@@ -1616,9 +1616,12 @@ export function getTutorialPrompt(state) {
 
   const chapterFiveObjective = getChapterFiveObjective(state);
   if (chapterFiveObjective) {
+    const tradeProgress = chapterFiveObjective.id === "trade_network"
+      ? ` Dokončené zákazky: ${Math.min(4, Math.max(0, Number(state.orders?.completed) || 0))}/4.`
+      : "";
     return {
       step: CHAPTER_FIVE.title,
-      text: `${CHAPTER_FIVE.radioIntro} ${chapterFiveObjective.briefing}`
+      text: `${CHAPTER_FIVE.radioIntro} ${chapterFiveObjective.briefing}${tradeProgress}`
     };
   }
 
