@@ -136,7 +136,7 @@ function acceptsMergerInput(merger, sourceX, sourceY) {
   );
 }
 
-export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
+export export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
   const f = state.furnaceSite;
   const lp = state.launchPad;
 
@@ -181,6 +181,13 @@ export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
     refinery.inputs = refinery.inputs || {};
     const total = Object.values(refinery.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
     return total < 12 && Boolean(REFINERY_RECIPES[itemId]);
+  }
+
+  const reactor = state.placedBuildings.find((b) => b.type === "nuclear_reactor" && b.x === tx && b.y === ty);
+  if (reactor) {
+    reactor.inputs = reactor.inputs || {};
+    const total = Object.values(reactor.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
+    return total < 12 && ["uranium_cell", "crystal_capacitor"].includes(itemId);
   }
 
   const assembler = state.placedBuildings.find((b) => b.type === "assembler" && b.x === tx && b.y === ty);
