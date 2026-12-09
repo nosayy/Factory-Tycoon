@@ -1,4 +1,4 @@
-import { ITEMS, ASSEMBLER_RECIPES, LAUNCH_PHASES } from "../Data/items.js";
+import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES, LAUNCH_PHASES } from "../Data/items.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { getTotalCarried } from "./state.js";
