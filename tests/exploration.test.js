@@ -13,9 +13,12 @@ test("ruins are discovered once and grant their configured credits", () => {
   assert.equal(discoverRuin(state, ruin.id), true);
   assert.equal(ruin.discovered, true);
   assert.equal(state.credits, before + ruin.rewardCredits);
+  assert.equal(state.hub.storage.iron_plate, 2);
   assert.match(state.statusMessage, /Archív prvej kolónie/);
+  assert.match(state.statusMessage, /HUB: \+2× Konštrukčný plát/);
   assert.equal(discoverRuin(state, ruin.id), false);
   assert.equal(state.credits, before + ruin.rewardCredits);
+  assert.equal(state.hub.storage.iron_plate, 2);
 });
 
 test("ruins cannot be discovered from far away or inside locked sectors", () => {
