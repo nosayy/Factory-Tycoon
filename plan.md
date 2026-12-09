@@ -1669,3 +1669,17 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Pridané jemné zachytávanie posúvania po jednotlivých informačných kartách; inventár zostáva klikateľný.
 - Zmena je výhradne CSS; ID, dátové aktualizácie HUD-u, inventár, energia a herná logika sa nemenia. Desktop/tablet rozloženie sa nemení.
 - Fyzické overenie na telefónoch ešte neprebehlo.
+
+
+---
+
+## 22.47 Mobilné rýchle ovládacie prvky — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- V pravom hornom rohu je vyhradený priestor pre MENU, otočenie, položenie a zoom; horný informačný pás sa posúva v zostávajúcej šírke.
+- V režime na výšku majú tlačidlá väčšiu výšku a dvojstĺpcové rozloženie; zoom má jasne odlíšené symboly.
+- V režime na šírku zostáva trojstĺpcové kompaktné rozloženie, ale tlačidlá majú väčšiu dotykovú výšku.
+- Text tlačidiel sa môže zalomiť namiesto odrezania; focus stav je viditeľný.
+- Zachované pôvodné ID a handlery pre MENU, otočenie, položenie a zoom. Bez zmeny kamery, stavania alebo simulácie.
+- Úprava je obmedzená na profily phone-portrait a phone-landscape. Fyzické overenie na zariadeniach ešte neprebehlo.
