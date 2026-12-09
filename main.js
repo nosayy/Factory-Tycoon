@@ -1,4 +1,4 @@
-import { createInitialState, loadGame, saveGame, clearSave, getSaveSlotInfo, getTotalCarried, getExpectedCarryMax } from "./Core/state.js";
+import { createInitialState, loadGame, saveGame, clearSave, getTotalCarried, getExpectedCarryMax } from "./Core/state.js";
 import {
   updateSimulation,
   getTutorialPrompt,
