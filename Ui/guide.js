@@ -73,6 +73,7 @@ const GUIDE_SECTIONS = [
     lead: "Príbehové ciele ti ukazujú, čo máš urobiť ďalej. Objednávky a výskum otvárajú ďalšie možnosti rozvoja.",
     items: [
       ["KAPITOLY", "Sleduj panel CIEĽ. Kampaň vedie od opravy pece a prvej zákazky cez štartovací modul, expanziu a optimalizáciu až po obchodnú sieť, prieskum všetkých sektorov a aktiváciu jadrového reaktora. Štartovací modul nie je koniec misie."],
+      ["JADROVÝ REAKTOR", "Pri reaktore stlač AKCIA (E) a otvor zásobovanie. Vlož kryštálový kondenzátor a uránové články; kondenzátor zostáva opakovane použiteľný, reaktor spotrebúva jeden článok každých 30 sekúnd. Rovnaké materiály môžeš privádzať aj dopravníkmi."],
       ["OBJEDNÁVKY", "V HUB-e prijmi dostupnú zákazku, priprav požadované suroviny alebo komponenty a odovzdaj ich. Za splnenie dostaneš kredity."],
       ["VÝSKUM", "V manažmente otvor Výskum. Každá technológia vyžaduje konkrétne materiály; kredity sa za niektoré výskumy naopak získavajú ako odmena. Výskum odomyká nové možnosti."],
       ["ULOŽENIE", "Hra automaticky ukladá postup do aktívneho slotu. Cez MENU môžeš pokračovať v uloženej hre alebo založiť novú kolóniu v inom slote."]
