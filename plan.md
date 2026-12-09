@@ -1482,7 +1482,7 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Ui/management.js: prehľad výroby zobrazuje aj generátory, stav stroja, ukazovateľ životnosti a tlačidlo OPRAVIŤ. Oprava odčíta kredity a okamžite obnoví stroj.
 - Data/research.js: popis výskumu údržby zosúladený s reálnym účinkom (servisné intervaly výrobných strojov).
 - Testy v tests/production.test.js pokrývajú opotrebovanie, výskumný bonus, opravu, poruchu generátora a neopotrebovanie nečinného stroja.
-- Hlavné commity: 4d8173c (životnosť/opravy), d009f6f (opotrebovanie len pod záťažou), 4ae5d3b a 98dd8db (manažérske rozhranie), dfeff49 (popis výskumu), 25e596b a 170912e (testy údržby a servisný interval).
+- Hlavné commity: 4d8173c (životnosť/opravy), d009f6f (opotrebovanie len pod záťažou), 4ae5d3b a 98dd8db (manažérske rozhranie), dfeff49 (popis výskumu), 25e596b a 170912e (testy údržby a servisný interval), 4fa4ce7 (co-op autorizácia opráv).
 - Otvorené: automatické CI/Pages výsledky; fyzické overenie ovládania a rozhrania na mobiloch zostáva na neskoršiu spoločnú kontrolu.
 
 ### Nasledujúci krok
