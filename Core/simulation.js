@@ -1474,6 +1474,24 @@ export function recruitColonist(state) {
   return true;
 }
 
+export function expandColonyHousing(state) {
+  const colony = state?.colony;
+  if (!colony) return false;
+  if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Obytný modul môže rozšíriť iba hostiteľ."; return false; }
+  const cost = 180 + Math.max(0, (Number(colony.housing) || 3) - 3) * 60;
+  const needs = { iron_plate: 6, wire_coil: 4 };
+  const stock = state.hub?.storage || {};
+  if ((Number(state.credits) || 0) < cost || !Object.entries(needs).every(([id, qty]) => (Number(stock[id]) || 0) >= qty)) {
+    state.statusMessage = `Rozšírenie obytného modulu potrebuje ${cost} CR, 6× Konštrukčný plát a 4× Medený drôt v HUB-e.`;
+    return false;
+  }
+  state.credits -= cost;
+  for (const [id, qty] of Object.entries(needs)) stock[id] -= qty;
+  colony.housing = Math.max(3, Number(colony.housing) || 3) + 2;
+  state.statusMessage = `Obytný modul rozšírený. Kapacita kolónie je teraz ${colony.housing} osôb.`;
+  return true;
+}
+
 export function assignColonistProfession(state, colonistId, profession) {
   const colony = state?.colony;
   if (!colony || !COLONIST_PROFESSIONS[profession]) return false;
@@ -1664,7 +1682,7 @@ export function updateSimulation(state, dt) {
       b.bufferOut = b.bufferOut || 0;
 
       if (b.bufferOut < (BUILDINGS.miner.bufferMax || 12)) {
-        const miningMult = getResearchMultiplier(state, "miningSpeedMult") * (1 + Math.min(3, (state.colony?.colonists || []).filter((c) => c.profession === "miner").length) * 0.12) * (0.65 + 0.35 * Math.max(0, Math.min(100, Number(state.colony?.morale) || 82)) / 100);
+        const miningMult = getResearchMultiplier(state, "miningSpeedMult") * (1 + Math.min(3, (state.colony?.colonists || []).filter((c) => c.profession === "miner").length) * 0.12) * (0.65 + 0.35 * Math.min(1, Math.max(0, Number(state.colony?.morale) || 0) / 80));
         b.timer = (b.timer || 0) + dt * eff * richMult * miningMult * condition;
         if (b.timer >= BUILDINGS.miner.cycleSec) {
           b.timer = 0;
