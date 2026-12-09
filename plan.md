@@ -293,12 +293,21 @@ Súbory: `Core/simulation.js`, `tests/production.test.js`, `.github/workflows/ci
 
 Súbory: `Core/logistics.js`, `Core/simulation.js`, `tests/production.test.js`.
 
+### 🟠 Jedenásta oprava – správne správanie pri nedostatku energie (implementované, CI úspešné)
+
+- [x] **Nulová energia:** stroje majú 0 % efektivitu a nespracúvajú vstupy; odstránený predchádzajúci núdzový výkon 20 %.
+- [x] **Čiastočná energia:** efektivita sa vypočíta ako výroba/spotreba, ohraničená na 0–100 %.
+- [x] **Regresné testy:** nulová výroba zastaví pec; čiastočná výroba 45/60 jednotiek energie dáva 75 % efektivitu a zodpovedajúci postup výroby.
+- [x] **Overenie CI:** 34 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48286688926).
+
+Súbory: `Core/simulation.js`, `tests/production.test.js`.
+
 ### 🟠 Funkčné chyby a nesúlad mechaník
 
 - [x] **Logistika – smer prijímania pásov:** `Core/logistics.js / acceptsBeltInput(), deliverItemToTarget(), acceptsItemAtTile()`. Pri automatickom presune pás odovzdá predmet iba pásu, ktorého vstupná strana susedí so zdrojom a zodpovedá jeho smeru. Neplatný vstup predmet nezmaže ani nepresunie.
 - [x] **Logistika – závislosť od poradia stavania:** `Core/logistics.js / updateBelts()`. Aktualizácia má dve fázy: najprv posunie iba predmety, ktoré boli na pásoch na začiatku tik-u, potom vykoná odovzdanie vedúceho predmetu. Novo prijatý predmet sa začne pohybovať až v ďalšom tik-u, takže výsledok nezávisí od poradia `placedBuildings`.
 - [ ] **Tavná pec – priorita surovín:** `Core/simulation.js / updateSimulation()`. Pri zmiešaných vstupoch sa vždy vyberá prvá dostupná ruda v poradí železo, meď, kremík; meď a kremík môžu čakať neprimerane dlho. Časovač sa pri zmene aktívnej rudy neresetuje. **Oprava:** FIFO/round-robin fronta a správne časovanie receptu.
-- [ ] **Energia – núdzová prevádzka 20 %:** `Core/simulation.js / updateSimulation()`. Ak výroba energie nestačí alebo je nulová, stroje stále bežia aspoň na 20 % výkonu. To sa nezhoduje s plánovaným výpadkom pri nedostatku energie. **Oprava:** potvrdiť zámer; následne buď zastaviť stroje pri nedostatku energie, alebo núdzový režim výslovne definovať v pravidlách a UI.
+- [x] **Energia – núdzová prevádzka 20 %:** `Core/simulation.js / updateSimulation()`. Odstránené umelé minimum 20 %: pri nulovej výrobe je efektivita 0 % a stroje nespracúvajú vstupy; pri čiastočnej výrobe sa výkon škáluje pomerom výroba/spotreba (max. 100 %).
 - [ ] **Výrobné pomery a energia:** `Data/buildings.js`, `Data/items.js`. Vrták Mk1 má cyklus 1,5 s (40 ks/min; na bohatšom ložisku 50 ks/min), zatiaľ čo plán stanovuje 30 ks/min. Časy tavenia dávajú odlišné takty podľa rudy; generátor a spotreby sa tiež líšia od plánovaných hodnôt. **Oprava:** zosúladiť dáta s pomermi 15/30/60 ks/min a plánovanými MW pred rozšírením výroby.
 - [ ] **Kolízie postavy:** `Core/simulation.js / updateSimulation()`. Pohyb kontroluje hranice odomknutých zón, ale neblokuje pohyb cez postavené stroje a budovy. **Oprava:** pridať kolízne pravidlá a otestovať pohyb pri okrajoch budov a úzkych priechodoch.
 
