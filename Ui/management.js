@@ -383,7 +383,7 @@ export function setupManagementUi(state) {
             </select>
           </article>`;
         }).join("") || '<p style="color:#94a3b8;">Zatiaľ nemáš servisný dron.</p>'}
-        <button type="button" data-drone-buy ${client || drones.length >= 2 || Number(state.credits) < 220 || Number(state.hub?.storage?.wire_coil) < 2 || Number(state.hub?.storage?.power_coil) < 1 ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #22d3ee;background:#155e75;color:white;font-weight:800;">OBSTARAŤ DRON — 220 CR + 2 DRÔTOVÉ + 1 ENERGETICKÁ CIEVKA</button>
+        <button type="button" data-drone-buy ${client || drones.length >= 2 || Number(state.credits) < 220 || (Number(state.hub?.storage?.wire_coil) || 0) < 2 || (Number(state.hub?.storage?.power_coil) || 0) < 1 ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #22d3ee;background:#155e75;color:white;font-weight:800;">OBSTARAŤ DRON — 220 CR + 2 DRÔTOVÉ + 1 ENERGETICKÁ CIEVKA</button>
         <p style="font-size:11px;color:#94a3b8;line-height:1.5;">Dron opravuje pridelený stroj rýchlosťou 0,22 % odolnosti za sekundu. Pri práci spotrebúva batériu; mimo servisu sa dobíja rýchlosťou 0,8 % za sekundu. Maximálne dva drony a jeden dron na jeden stroj.</p>
       </section>`;
   }
