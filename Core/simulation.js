@@ -1532,10 +1532,11 @@ export function assignServiceDrone(state, droneId, buildingId) {
     state.statusMessage = "Vybraný stroj nie je dostupný na servis.";
     return false;
   }
-  if (buildingId && state.drones.units.some((d) => d.id !== droneId && d.targetBuildingId === buildingId)) {
+  if (buildingId && state.drones.units.some((d) => d.id !== droneId && d.mode === "repair" && d.targetBuildingId === buildingId)) {
     state.statusMessage = "Tento stroj už obsluhuje iný dron.";
     return false;
   }
+  drone.mode = "repair"; drone.sourceStorageId = null; drone.itemId = null;
   drone.targetBuildingId = buildingId || null;
   state.statusMessage = buildingId ? drone.name + " bol pridelený na servis stroja." : drone.name + " čaká v HUB-e.";
   return true;
