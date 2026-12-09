@@ -189,6 +189,7 @@ export function createInitialState() {
 
     placedBuildings: [],
     orders: { activeId: null, completed: 0 },
+    campaign: { chapterOneCompleted: false, chapterOneRewardClaimed: false },
 
     input: {
       joyX: 0,
@@ -251,6 +252,7 @@ function normalizeState(raw) {
     furnaceSite: { ...base.furnaceSite, ...(raw.furnaceSite || {}) },
     expeditionPad: { ...base.expeditionPad, ...(raw.expeditionPad || {}) },
     launchPad: { ...base.launchPad, ...(raw.launchPad || {}) },
+    campaign: { ...base.campaign, ...(raw.campaign || {}) },
     zones: mergedZones,
     deposits: mergedDeposits,
     placedBuildings: Array.isArray(raw.placedBuildings) ? raw.placedBuildings : [],
