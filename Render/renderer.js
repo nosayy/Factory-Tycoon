@@ -269,6 +269,62 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.restore();
       }
 
+      // Železné, medené a kremíkové polia majú vlastné povrchové signály pri strategických ložiskách.
+      if (unlocked && biome?.motif === "strata" && (state.deposits || []).some((dep) =>
+        dep.item === "iron_ore" && Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 1
+      )) {
+        ctx.save();
+        ctx.globalAlpha = 0.48;
+        ctx.strokeStyle = "#e0b27d";
+        ctx.lineWidth = Math.max(1, tile * 0.035);
+        ctx.beginPath();
+        ctx.moveTo(px + tile * 0.22, py + tile * 0.34);
+        ctx.lineTo(px + tile * 0.42, py + tile * 0.24);
+        ctx.lineTo(px + tile * 0.72, py + tile * 0.34);
+        ctx.moveTo(px + tile * 0.28, py + tile * 0.72);
+        ctx.lineTo(px + tile * 0.68, py + tile * 0.72);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (unlocked && biome?.motif === "dune" && (state.deposits || []).some((dep) =>
+        dep.item === "copper_ore" && Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 1
+      )) {
+        ctx.save();
+        ctx.globalAlpha = 0.46;
+        ctx.fillStyle = "rgba(244, 181, 107, 0.16)";
+        ctx.strokeStyle = "#f4b56b";
+        ctx.lineWidth = Math.max(1, tile * 0.03);
+        ctx.beginPath();
+        ctx.ellipse(px + tile * 0.5, py + tile * 0.52, tile * 0.3, tile * 0.2, -0.16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(px + tile * 0.32, py + tile * 0.48);
+        ctx.quadraticCurveTo(px + tile * 0.5, py + tile * 0.34, px + tile * 0.7, py + tile * 0.49);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (unlocked && biome?.motif === "crystal" && (state.deposits || []).some((dep) =>
+        dep.item === "silicon_ore" && Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 1
+      )) {
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        ctx.strokeStyle = "#a5f3fc";
+        ctx.fillStyle = "rgba(165, 243, 252, 0.12)";
+        ctx.lineWidth = Math.max(1, tile * 0.03);
+        ctx.beginPath();
+        ctx.moveTo(px + tile * 0.5, py + tile * 0.16);
+        ctx.lineTo(px + tile * 0.72, py + tile * 0.52);
+        ctx.lineTo(px + tile * 0.5, py + tile * 0.82);
+        ctx.lineTo(px + tile * 0.28, py + tile * 0.52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Ropné priesaky a termálne prieduchy zvýrazňujú strategické polia bez ďalších particle slučiek.
       if (unlocked && biome?.motif === "mire" && (state.deposits || []).some((dep) =>
         dep.item === "oil" && Math.abs(dep.x - tx) + Math.abs(dep.y - ty) <= 2
