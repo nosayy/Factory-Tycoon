@@ -111,7 +111,7 @@ export function setupTransferModal(state) {
     }
 
     let liveBuilding = null;
-    if (kind === "storage" || kind === "assembler") {
+    if (kind === "storage" || kind === "assembler" || kind === "nuclear_reactor") {
       liveBuilding = getLiveTargetBuilding();
       if (!liveBuilding) {
         closeModal();
@@ -328,6 +328,28 @@ export function setupTransferModal(state) {
         <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
           <div style="color:#4ade80;font-weight:700;margin-bottom:6px;">VYBRAŤ VÝROBKY Z LISU</div>
           ${outRows || '<div style="color:#94a3b8;">Výstup je prázdny.</div>'}
+        </div>
+      `;
+    } else if (kind === "nuclear_reactor") {
+      const b = liveBuilding;
+      b.inputs = b.inputs || {};
+      title = `JADROVÝ REAKTOR (${b.x}, ${b.y})`;
+      const accepted = ["uranium_cell", "crystal_capacitor"];
+      subtitle = `Články: ${Number(b.inputs.uranium_cell) || 0} • Kondenzátor: ${Number(b.inputs.crystal_capacitor) || 0} • Batoh: ${carried}/${carryMax}`;
+      const rows = accepted.map((itemId) => {
+        const have = Number(inv[itemId]) || 0;
+        const total = Object.values(b.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
+        const amt = resolveAmount(have, Math.max(0, 12 - total));
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
+          <span><strong>${ITEMS[itemId]?.name || itemId}</strong> (v reaktore: ${Number(b.inputs[itemId]) || 0}, batoh: ${have})</span>
+          <button type="button" data-reactor-put="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid #4ade80;background:${amt > 0 ? "#15803d" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">VLOŽIŤ ${amt}×</button>
+        </div>`;
+      }).join("");
+      sectionsHtml = `
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+          <div style="color:#4ade80;font-weight:700;margin-bottom:6px;">PALIVO A STABILIZÁCIA REAKTORA</div>
+          ${rows}
+          <div style="color:#94a3b8;font-size:11px;margin-top:8px;">Kondenzátor sa používa opakovane. Reaktor spotrebúva jeden uránový článok za 30 sekúnd.</div>
         </div>
       `;
     } else if (kind === "launchPad") {
@@ -565,6 +587,36 @@ export function setupTransferModal(state) {
         if (!liveBuilding) return;
         cycleAssemblerRecipe(state, liveBuilding.id);
         render();
+      });
+
+      scrollEl.querySelectorAll("[data-reactor-put]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-reactor-put");
+          const have = Number(inv[itemId]) || 0;
+          const total = Object.values(liveBuilding?.inputs || {}).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
+          const amt = resolveAmount(have, Math.max(0, 12 - total));
+          if (amt <= 0 || !liveBuilding) return;
+          if (isCoopClient) {
+            if (window.coopManager.isPending("transfer")) return;
+            window.coopManager.sendClientAction({
+              kind: "transfer",
+              targetKind: "nuclear_reactor",
+              mode: "put",
+              itemId,
+              qty: amt,
+              buildingId: liveBuilding.id,
+              clientHave: have
+            }, "transfer");
+            state.statusMessage = "Zásobenie reaktora odoslané hostovi...";
+            return;
+          }
+          const taken = removeFromInventory(p, itemId, amt);
+          if (taken > 0) {
+            liveBuilding.inputs[itemId] = (Number(liveBuilding.inputs[itemId]) || 0) + taken;
+            state.statusMessage = `Vložené do reaktora: ${taken}× ${ITEMS[itemId]?.name || itemId}`;
+          }
+          render();
+        });
       });
 
       scrollEl.querySelectorAll("[data-asm-put]").forEach((btn) => {
