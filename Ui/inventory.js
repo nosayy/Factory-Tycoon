@@ -110,6 +110,7 @@ function formatBuildingDetails(state, b) {
 export function setupInventoryUi(state) {
   const drawer = document.getElementById("satisfactory-drawer");
   const hudInv = document.getElementById("hud-inv");
+  const backpackButton = document.getElementById("btn-backpack");
   let lastHeaderHtml = "";
   let lastBodyHtml = "";
 
@@ -146,10 +147,8 @@ export function setupInventoryUi(state) {
   
   closeDrawer();
   
-  if (hudInv) {
-    hudInv.style.cursor = "pointer";
-    hudInv.style.pointerEvents = "auto";
-    hudInv.addEventListener("click", (e) => {
+  if (backpackButton) {
+    backpackButton.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
       if (!drawer) return;
