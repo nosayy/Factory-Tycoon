@@ -348,6 +348,13 @@ export function setupManagementUi(state) {
           b.dir?.dx === 1 ? "VPRAVO" : b.dir?.dx === -1 ? "VĽAVO" : b.dir?.dy === 1 ? "DOLE" : "HORE";
         let detailHtml = "";
         if (isDetail) {
+          const minerDeposit = b.type === "miner"
+            ? (state?.deposits || []).find((d) => d.x === b.x && d.y === b.y)
+            : null;
+          const biomeMiningBonus = minerDeposit ? getBiomeMiningMultiplier(state, minerDeposit) : 1;
+          const biomeMiningNote = biomeMiningBonus > 1
+            ? `<div style="color:#99f6e4;margin-top:4px;">Bióm: +${Math.round((biomeMiningBonus - 1) * 100)} % k rýchlosti ťažby (započítané vo výkone stroja).</div>`
+            : "";
           const recipePicker =
             b.type === "assembler"
               ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
@@ -363,6 +370,7 @@ export function setupManagementUi(state) {
             <div style="margin-top:6px;padding:8px;border-radius:8px;background:#0f172a;border:1px solid rgba(56,189,248,0.35);font-size:11px;line-height:1.45;">
               <div><strong>Detail stroja:</strong> ${def.name} (${b.x}, ${b.y}) • Smer: <strong>${dirLabel}</strong> • Spotreba: <strong>${def.powerUse || 0} MW</strong></div>
               <div>${stockSummary}</div>
+              ${biomeMiningNote}
               ${b.type === "assembler" ? `<div style="color:#94a3b8;margin-top:4px;">Zmena receptu vráti nepoužité vstupné suroviny do HUB-u:</div>${recipePicker}` : ""}
             </div>
           `;
