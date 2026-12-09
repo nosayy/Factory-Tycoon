@@ -35,3 +35,27 @@ test("ruins cannot be discovered from far away or inside locked sectors", () => 
   state.zones.find((zone) => zone.id === "east_copper_zone").unlocked = true;
   assert.equal(discoverRuin(state, copper.id), true);
 });
+
+
+test("ruin scientific survey trades the material cache for persistent research data", () => {
+  const state = createInitialState();
+  const ruin = state.ruins.find((item) => item.id === "ruin_silicon_lab");
+  state.player.x = ruin.x + 0.5;
+  state.player.y = ruin.y + 0.5;
+  const before = state.credits;
+  assert.equal(discoverRuin(state, ruin.id, "survey"), true);
+  assert.equal(state.credits, before + Math.round(ruin.rewardCredits * 1.5));
+  assert.equal(state.research.archaeologyData, 1);
+  assert.equal(state.hub.storage.silicon_wafer || 0, 0);
+  assert.equal(ruin.choice, "survey");
+  assert.equal(discoverRuin(state, ruin.id, "recover"), false);
+});
+
+test("ruin discovery rejects unsupported choice values without consuming the site", () => {
+  const state = createInitialState();
+  const ruin = state.ruins.find((item) => item.id === "ruin_rust_archive");
+  state.player.x = ruin.x + 0.5;
+  state.player.y = ruin.y + 0.5;
+  assert.equal(discoverRuin(state, ruin.id, "destroy"), false);
+  assert.equal(ruin.discovered, false);
+});
