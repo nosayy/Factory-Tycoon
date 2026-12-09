@@ -130,6 +130,12 @@ Rozsah základnej verzie:
 - [x] Časová os pred kompozitnou zákazkou je priaznivejšia než hrubý odhad: prvá zákazka iron_start prinesie 216 CR a zároveň spustí odmenu kapitoly 1 vo výške 500 CR. Po dokončení štartovacieho modulu (+200 CR), kapitol 3–4 (+100 +150 CR) a ďalších dvoch najlacnejších nekompozitných typov zákaziek (plates 528 + wires 624 CR) predstavujú známe príjmy spolu 2 318 CR. Pred kompozitnou zákazkou treba z týchto kreditov kúpiť rozdeľovač, sklad, zlučovač a rafinériu spolu za 500 CR; zostáva 1 818 CR ešte pred započítaním štartovacieho zostatku a príjmov z predaja surovín. Štyri vzácne vrtáky a reaktor prichádzajú až v neskorších kapitolách, nie pred kompozitnou zákazkou.
 - [ ] Toto je statický rozpočtový model, nie dôkaz skutočného priechodu: nezahŕňa dodatočné generátory, pásy, opravy, voliteľné nákupy ani čas a logistiku výroby. Z dostupných odmien a troch odlišných skorých zákaziek však nevyplýva potreba opakovať tú istú ľahkú zákazku kvôli kúpe rafinérie. Ceny ani odmeny zatiaľ nemeníme; treba potvrdiť praktickú priechodnosť výrobného toku pri hraní.
 
+### Energetická rezerva a čitateľnosť siete (9. 12. 2026)
+- [x] Energetický audit pokročilej linky: štyri vzácne vrtáky (4 × 4 MW), tavná pec (8 MW), rafinéria (16 MW) a lis (12 MW) predstavujú spolu 52 MW pri súčasnej prevádzke. Jeden generátor po výskume Energetická optimalizácia dodáva 40 × 1,3 = 52 MW; ide teda o nulovú rezervu, nie o pohodlnú kapacitu na ďalšie aktívne stroje.
+- [x] Karta Energia v manažmente teraz pri presne nulovej rezerve zobrazuje stav „BEZ REZERVY“ a upozorňuje, že ďalší aktívny stroj môže spomaliť výrobu; pri preťažení používa výraznejšie varovanie.
+- [x] Výkon generátorov a reaktora v rozpiske aj pri jednotlivých zariadeniach zohľadňuje výskumový násobiteľ +30 %, stav opotrebovania a palivovú podmienku reaktora. Predtým rozpis ukazoval základných 40 MW generátora aj po výskumnom zvýšení, čo bolo v rozpore s celkovou výrobou siete.
+- [ ] Zatiaľ ide o zlepšenie diagnostiky UI, nie o zmenu výkonu alebo cien. Prakticky overiť pri súvislom hraní, či hráč rozumie tomu, ktoré stroje vytvárajú odber a kedy potrebuje ďalší generátor.
+
 ## 5. Rebalans — rozhodovacie pravidlá
 
 Pri úprave ekonomiky posudzovať celý postup, nie iba jednu cenu.
