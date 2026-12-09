@@ -1758,3 +1758,17 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Nastavenia obsahujú prepnutie celej obrazovky a prehľad existujúceho ovládania. Ukončenie sa pokúsi zavrieť okno; prehliadač môže takú požiadavku blokovať.
 - Zachované existujúce formáty uložených dát, herná simulácia, kooperatívny autoritatívny model a existujúce multiplayerové spojenie.
 - Fyzické testovanie na zariadeniach zatiaľ neprebehlo.
+
+
+---
+
+## 22.53 Samostatné a výrazné tlačidlo batoha v HUD — 9. 12. 2026
+
+**Stav: implementované; CI a nasadenie čakajú.**
+
+- Batoh už nie je iba malý textový ukazovateľ v hornej lište.
+- Prístup do inventára je presunutý do samostatného, výrazne označeného tlačidla BATOH v skupine herných ovládacích prvkov.
+- Tlačidlo zobrazuje aktuálny stav obsadenia inventára a zachováva pôvodné otvorenie/zatvorenie inventára.
+- Zachované existujúce ID hud-inv, inventárny drawer, aktualizácia počtu predmetov a všetky funkcie inventára.
+- Vizuálne zvýraznenie používa zlatý akcent, aby sa batoh odlíšil od bežných ovládacích prvkov.
+- Fyzické testovanie rozložení na telefóne a desktope zatiaľ neprebehlo.
