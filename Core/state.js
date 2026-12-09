@@ -444,13 +444,25 @@ export function saveGame(state) {
 }
 
 export function loadGame() {
+  const keys = [SAVE_KEY_A, SAVE_KEY_B];
   const slots = getSaveSlots();
+  let invalidSlotFound = false;
+
+  try {
+    invalidSlotFound = keys.some((key) => {
+      const raw = localStorage.getItem(key);
+      return Boolean(raw) && !readSaveSlot(key);
+    });
+  } catch (_) {
+    // A storage read failure is handled by returning the best valid slot, if any.
+  }
+
   for (const slot of slots) {
     try {
       const restored = normalizeState(slot.payload);
       if (slot.legacy) {
         restored.statusMessage = "Načítaná staršia pozícia — pri ďalšom ukladaní sa prevedie na nový bezpečný formát.";
-      } else if (slots.length > 1 && slots[0].key !== slot.key) {
+      } else if (invalidSlotFound || (slots.length > 1 && slots[0].key !== slot.key)) {
         restored.statusMessage = "Obnovená záložná pozícia po kontrole uložených dát.";
       }
       return restored;
