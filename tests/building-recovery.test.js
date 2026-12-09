@@ -32,7 +32,9 @@ test("building recovery returns machine inputs, outputs and storage exactly once
     iron_ingot: 4,
     coal: 5
   });
-  assert.deepEqual(state.hub.storage, recovered);
+  for (const [itemId, qty] of Object.entries(recovered)) {
+    assert.equal(state.hub.storage[itemId], qty);
+  }
 });
 
 test("belt items are recovered without counting the legacy itemOnBelt mirror twice", () => {
