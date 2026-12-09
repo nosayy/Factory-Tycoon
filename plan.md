@@ -74,7 +74,7 @@ Rozsah základnej verzie:
 **3. Dokončiť význam výroby a sektorov**
 - [ ] Skontrolovať, že každý povinný recept má jasné využitie v zákazke, kampani alebo užitočnom vylepšení.
 - [ ] Skontrolovať, že pokročilé reťazce ropa → palivo → polymér → kompozit, titánové rámy, kryštálový kondenzátor a uránové články dávajú zmysel a nie sú iba povinným čakaním.
-- [x] Opravené ručné zásobovanie lisu: prenos do vstupov teraz prijíma iba suroviny aktuálnej receptúry a obmedzuje každú surovinu na štvornásobok receptúrnej dávky, rovnako ako dopravný pás. Predtým bolo možné vložiť nesúvisiaci materiál alebo prekročiť kapacitu, čím vznikal neprehľadný vstupný sklad a zbytočné prepínanie receptov. Zmena zachováva v batohu všetko, čo lis neprijme. Pridaný jeden cielený test neplatného vstupu, kapacity a odmietnutia ďalšej dávky.
+- [x] Opravené ručné zásobovanie lisu: prenos do vstupov teraz prijíma iba suroviny aktuálnej receptúry a obmedzuje každú surovinu na štvornásobok receptúrnej dávky, rovnako ako dopravný pás. Predtým bolo možné vložiť nesúvisiaci materiál alebo prekročiť kapacitu, čím vznikal neprehľadný vstupný sklad a zbytočné prepínanie receptov. Zmena zachováva v batohu všetko, čo lis neprijme. Pridaný jeden cielený test neplatného vstupu, kapacity a odmietnutia ďalšej dávky. CI run `48386957116` a GitHub Pages deployment `48386955809` úspešne dokončené pre commit `ce40842`.
 - [ ] Sektory musia prinášať suroviny alebo strategickú výhodu v správnom čase. Juh má zatiaľ najmä rezervné ložiská; nepridávať mu samoúčelnú mechaniku.
 - [ ] Uistiť sa, že hráč má praktickú možnosť dopraviť a spracovať vzácne suroviny bez nejasných logistických prekážok.
 
