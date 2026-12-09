@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, advanceColony } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -409,4 +409,66 @@ test("unknown expedition contracts do not consume supplies", () => {
   assert.equal(startExpedition(state, "unknown_contract"), false);
   assert.equal(state.hub.storage.fuel, 10);
   assert.equal(state.hub.storage.wire_coil, 10);
+});
+
+
+test("colony recruitment respects housing and credits and professions can be reassigned", () => {
+  const state = createInitialState();
+  assert.equal(state.colony.colonists.length, 1);
+  assert.equal(recruitColonist(state), true);
+  assert.equal(state.credits, 50);
+  assert.equal(state.colony.colonists.length, 2);
+  assert.equal(assignColonistProfession(state, "colonist-2", "miner"), true);
+  assert.equal(state.colony.colonists[1].profession, "miner");
+  assert.equal(recruitColonist(state), false);
+  assert.equal(state.colony.colonists.length, 2);
+});
+
+test("botanists produce rations and colony upkeep improves morale when food is sufficient", () => {
+  const state = createInitialState();
+  const startingRations = state.colony.rations;
+  const startingMorale = state.colony.morale;
+  advanceColony(state, 60);
+  assert.equal(state.colony.rations, startingRations + 1);
+  assert.equal(state.colony.morale, startingMorale + 2);
+  assert.equal(state.colony.colonists[0].morale, 84);
+});
+
+test("food shortages lower colony morale and engineers repair damaged machines", () => {
+  const state = createInitialState();
+  state.colony.rations = 0;
+  state.colony.colonists[0].profession = "engineer";
+  state.placedBuildings.push({ id: "test-smelter", type: "smelter", durability: 50 });
+  advanceColony(state, 60);
+  assert.equal(state.colony.rations, 0);
+  assert.equal(state.colony.morale, 76);
+  assert.equal(state.colony.colonists[0].morale, 74);
+  assert.ok(state.placedBuildings[0].durability > 50);
+});
+
+test("colony population, assignments and supplies survive save and load", () => {
+  const previousStorage = globalThis.localStorage;
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: (key) => values.delete(key)
+  };
+  try {
+    const state = createInitialState();
+    state.colony.colonists.push({ id: "colonist-2", name: "Tomas", profession: "engineer", morale: 63 });
+    state.colony.rations = 17;
+    state.colony.morale = 69;
+    assert.equal(saveGame(state, 1), true);
+    const restored = loadGame(1);
+    assert.equal(restored.colony.colonists.length, 2);
+    assert.equal(restored.colony.colonists[1].profession, "engineer");
+    assert.equal(restored.colony.colonists[1].morale, 63);
+    assert.equal(restored.colony.rations, 17);
+    assert.equal(restored.colony.morale, 69);
+    clearSave(1);
+  } finally {
+    if (previousStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previousStorage;
+  }
 });
