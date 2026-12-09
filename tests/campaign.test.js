@@ -18,6 +18,7 @@ function createLateCampaignState() {
     exploration_radar: true
   };
   state.orders.completed = 4;
+  state.orders.completedIds = ["iron_start", "wires", "plates", "composites"];
   state.zones.forEach((zone) => { zone.unlocked = true; });
   state.placedBuildings = [
     { id: "splitter", type: "splitter", x: 2, y: 2 },
