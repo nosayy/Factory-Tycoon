@@ -624,16 +624,19 @@ export function setupManagementUi(state) {
           <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Neurálna sieť vývoja kolónie · vyber dostupnú technológiu na odomknutie.</p></div>
           <div class="research-progress"><strong>${completed}<small> / ${total}</small></strong><span>TECHNOLÓGIE</span><div><i style="width:${Math.round(completed / Math.max(1,total) * 100)}%"></i></div></div>
         </header>
-        <div class="research-tree-viewport">
-          <div class="research-tree">
-            <div class="research-tree__root">${root ? getNodeMarkup(root, true) : ""}</div>
-            <div class="research-tree__trunk" aria-hidden="true"></div>
-            <div class="research-tree__branches" style="--research-branch-count:${branches.length}">
-              ${branches.map((node) => getNodeMarkup(node)).join("")}
+        <div class="research-tree-tools"><span>MAPA TECHNOLÓGIÍ / VOĽNÝ POHYB</span><div><button type="button" data-tree-zoom="out" aria-label="Oddialiť">−</button><button type="button" data-tree-zoom="reset">100%</button><button type="button" data-tree-zoom="in" aria-label="Priblížiť">+</button></div></div>
+        <div class="research-tree-viewport" data-research-viewport>
+          <div class="research-tree-stage" data-research-stage>
+            <div class="research-tree">
+              <div class="research-tree__root">${root ? getNodeMarkup(root, true) : ""}</div>
+              <div class="research-tree__trunk" aria-hidden="true"></div>
+              <div class="research-tree__branches" style="--research-branch-count:${branches.length}">
+                ${branches.map((node) => getNodeMarkup(node)).join("")}
+              </div>
             </div>
           </div>
         </div>
-        <footer class="research-legend"><span><i class="is-researched"></i> VYSKÚMANÉ</span><span><i class="is-available"></i> DOSTUPNÉ</span><span><i class="is-locked"></i> ZAMKNUTÉ</span><span class="research-legend__hint">↔ POSÚVAJ STROM</span></footer>
+        <footer class="research-legend"><span><i class="is-researched"></i> VYSKÚMANÉ</span><span><i class="is-available"></i> DOSTUPNÉ</span><span><i class="is-locked"></i> ZAMKNUTÉ</span><span class="research-legend__hint">ŤAHANÍM POSÚVAJ · KOLIESKOM / GESTOM ZOOMUJ</span></footer>
       </section>
     `;
   }
@@ -761,6 +764,62 @@ export function setupManagementUi(state) {
           renderDrawer();
         });
       });
+
+      const treeViewport = scrollEl.querySelector("[data-research-viewport]");
+      const treeStage = scrollEl.querySelector("[data-research-stage]");
+      if (treeViewport && treeStage) {
+        let scale = 1, offsetX = 0, offsetY = 0;
+        const pointers = new Map();
+        let drag = null, pinchStart = null;
+        const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+        const paint = () => {
+          treeStage.style.transform = `translate(${offsetX}px,${offsetY}px) scale(${scale})`;
+          const reset = scrollEl.querySelector('[data-tree-zoom="reset"]');
+          if (reset) reset.textContent = `${Math.round(scale * 100)}%`;
+        };
+        const zoomAt = (next, x, y) => {
+          const rect = treeViewport.getBoundingClientRect();
+          const px = x - rect.left, py = y - rect.top;
+          const ratio = next / scale;
+          offsetX = px - (px - offsetX) * ratio;
+          offsetY = py - (py - offsetY) * ratio;
+          scale = clamp(next, .45, 2.2);
+          paint();
+        };
+        treeViewport.addEventListener("pointerdown", (e) => {
+          pointers.set(e.pointerId, {x:e.clientX,y:e.clientY});
+          if (pointers.size === 2) {
+            const pts = [...pointers.values()];
+            pinchStart = {distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),scale};
+            drag = null;
+          } else if (pointers.size === 1 && !e.target.closest("button")) {
+            drag = {id:e.pointerId,x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY};
+            treeViewport.classList.add("is-panning");
+          }
+          treeViewport.setPointerCapture?.(e.pointerId);
+        });
+        treeViewport.addEventListener("pointermove", (e) => {
+          if (!pointers.has(e.pointerId)) return;
+          pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+          if (pointers.size === 2 && pinchStart) {
+            const pts=[...pointers.values()];
+            const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+            zoomAt(clamp(pinchStart.scale*distance/Math.max(1,pinchStart.distance),.45,2.2),e.clientX,e.clientY);
+          } else if (drag && drag.id===e.pointerId) {
+            offsetX=drag.ox+e.clientX-drag.x; offsetY=drag.oy+e.clientY-drag.y; paint();
+          }
+        });
+        const endPointer=(e)=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(!pointers.size){drag=null;treeViewport.classList.remove("is-panning");}};
+        treeViewport.addEventListener("pointerup",endPointer);
+        treeViewport.addEventListener("pointercancel",endPointer);
+        treeViewport.addEventListener("wheel",(e)=>{e.preventDefault();zoomAt(scale*(e.deltaY<0?1.1:.9),e.clientX,e.clientY);},{passive:false});
+        scrollEl.querySelectorAll("[data-tree-zoom]").forEach((btn)=>btn.addEventListener("click",()=>{
+          const mode=btn.dataset.treeZoom;
+          if(mode==="reset"){scale=1;offsetX=0;offsetY=0;paint();}
+          else {const rect=treeViewport.getBoundingClientRect();zoomAt(scale*(mode==="in"?1.2:.8333),rect.left+rect.width/2,rect.top+rect.height/2);}
+        }));
+        paint();
+      }
 
       scrollEl.querySelectorAll("[data-unlock-research]").forEach((btn) => {
         btn.addEventListener("click", () => {
