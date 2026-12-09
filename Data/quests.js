@@ -31,3 +31,44 @@ export const CHAPTER_TWO = {
     "RÁDIO // Posledná príprava. Doplň finálne rozvody a energetické komponenty. Po dokončení bude modul pripravený na štart."
   ]
 };
+
+
+// Pokračovanie po dokončení štartovacieho modulu. Ciele vychádzajú z existujúcich
+// technológií a stavieb, preto nevyžadujú nové nefunkčné herné systémy.
+export const CHAPTER_THREE = {
+  id: "chapter_3",
+  title: "KAPITOLA 3 — EXPANZIA KOLÓNIE",
+  radioIntro: "RÁDIO // Centrála: Štartovací modul je pripravený. Teraz premeň základňu na sebestačnú priemyselnú kolóniu.",
+  completionText: "RÁDIO // Kolónia AETHEL-4 má stabilnú logistiku a optimalizovanú výrobu. Dobrá práca, inžinier.",
+  objectives: [
+    {
+      id: "advanced_mining",
+      label: "Preskúmaj Pokročilú ťažbu",
+      briefing: "Rozšír ťažobnú kapacitu kolónie výskumom Pokročilá ťažba.",
+      complete: (s) => Boolean(s.research?.unlocked?.advanced_mining)
+    },
+    {
+      id: "alloy_smelting",
+      label: "Preskúmaj Zliatinové tavenie",
+      briefing: "Zrýchli spracovanie surovín. Dokonči výskum Zliatinové tavenie.",
+      complete: (s) => Boolean(s.research?.unlocked?.alloy_smelting)
+    },
+    {
+      id: "splitter",
+      label: "Postav Rozdeľovač",
+      briefing: "Rozdeľ výrobný tok a priprav paralelné linky. Postav Rozdeľovač.",
+      complete: (s) => s.placedBuildings?.some((b) => b.type === "splitter")
+    },
+    {
+      id: "storage",
+      label: "Postav Sklad",
+      briefing: "Vybuduj rezervu materiálu pre ďalšiu expanziu. Postav Sklad.",
+      complete: (s) => s.placedBuildings?.some((b) => b.type === "storage")
+    }
+  ]
+};
+
+export function getChapterThreeObjective(state) {
+  if (!state?.launchPad?.completed) return null;
+  return CHAPTER_THREE.objectives.find((item) => !item.complete(state)) || null;
+}
