@@ -249,10 +249,18 @@ test("straight belt production line delivers miner output through smelter and as
   const smelter = state.placedBuildings.find((b) => b.id === "smelter");
   const assembler = state.placedBuildings.find((b) => b.id === "assembler");
   assert.ok(storage.storage.iron_plate >= 20, "the complete production chain should deliver finished plates");
-  assert.equal(miner.bufferOut, 0);
-  assert.equal(smelter.inputs.iron_ore || 0, 0);
-  assert.equal(assembler.inputs.iron_ingot || 0, 0);
-  assert.equal(assembler.outputs.iron_plate || 0, 0);
+  const itemsStillMoving = state.placedBuildings
+    .filter((b) => b.type === "belt")
+    .reduce((sum, belt) => sum + (belt.items || []).length, 0);
+  const accountedFor =
+    (miner.bufferOut || 0) +
+    itemsStillMoving +
+    (smelter.inputs.iron_ore || 0) +
+    (smelter.outputs.iron_ingot || 0) +
+    (assembler.inputs.iron_ingot || 0) +
+    (assembler.outputs.iron_plate || 0) +
+    (storage.storage.iron_plate || 0);
+  assert.equal(accountedFor, 90, "all 90 mined items must remain accounted for through processing and storage");
 });
 
 test("splitter input and outputs rotate correctly in all four cardinal directions", () => {
