@@ -19,6 +19,7 @@ import { CoopManager } from "./Coop/coopManager.js";
 import { setupMobile } from "./Ui/mobile.js";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
+import { playGameCue } from "./Core/audio.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
@@ -343,6 +344,10 @@ function updateHud() {
   if (state.statusMessage !== lastStatusMsg) {
     lastStatusMsg = state.statusMessage || "";
     lastStatusAt = performance.now();
+    if (/^Vyťažené:/.test(lastStatusMsg)) playGameCue("mining");
+    else if (/^Objavené:/.test(lastStatusMsg)) playGameCue("discovery");
+    else if (/^Postavené:/.test(lastStatusMsg)) playGameCue("construction");
+    else if (/výskum dokončený|technológia odomknutá/i.test(lastStatusMsg)) playGameCue("research");
   } else if (lastStatusMsg && performance.now() - lastStatusAt > 4000) {
     state.statusMessage = "";
     lastStatusMsg = "";
