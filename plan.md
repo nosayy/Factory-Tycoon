@@ -1194,10 +1194,11 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 
 - Repo: `nosayy/Factory-Tycoon`
 - Vetva: `main`
-- Aktuálny testovací commit: `65dddaef006e597843b10e4da6e7ff1ff97aaaa5`.
-- Najnovší úspešný CI run: [48296064445](https://github.com/nosayy/Factory-Tycoon/actions/runs/48296064445) – 60/60 herných testov, 2/2 relay testov, syntax check OK a statický build OK.
-- Predchádzajúci Pages deploy: [48295834978](https://github.com/nosayy/Factory-Tycoon/actions/runs/48295834978) – success; Pages run pre aktuálny commit ešte prebieha.
-- Logistika: 30-minútový soak vetvenej linky vrták → splitter → dve pece → merger → lis → sklad s opakovaným spätným tlakom a presnou bilanciou vyťažených kusov; samostatný 30-minútový test dvoch nezávislých ťažobných/pásových liniek so samostatným spätným tlakom. Splitter a merger otestované vo všetkých štyroch orientáciách. Zostáva súbežný soak viacerých kompletných výrobných liniek.
+- Aktuálny HEAD: `581dbd98040785d122b189a1bd08a29f01719570`.
+- Najnovší úspešný CI run: [48296354621](https://github.com/nosayy/Factory-Tycoon/actions/runs/48296354621) – 61/61 herných testov, 2/2 relay testov, syntax check OK a statický build OK.
+- Posledný potvrdený Pages deploy: [48296063580](https://github.com/nosayy/Factory-Tycoon/actions/runs/48296063580) – success; Pages deploy pre aktuálny HEAD ešte prebieha.
+- Logistika: 30-minútový soak vetvenej linky vrták → splitter → dve pece → merger → lis → sklad s opakovaným spätným tlakom a presnou bilanciou vyťažených kusov; samostatný 30-minútový test dvoch nezávislých ťažobných/pásových liniek. Splitter a merger otestované vo všetkých štyroch orientáciách. Zostáva súbežný soak viacerých kompletných výrobných liniek.
+- Co-op: automatický regresný test overuje, že host prijme náhradné spojenie a odošle autoritatívny snapshot obnovujúci inventár, upgrady, budovy a ekonomický stav. Automatické opakovanie spojenia po výpadku siete zostáva otvorené.
 - Fyzický playtest: nevykonaný.
 - Co-op na dvoch fyzických zariadeniach: nevykonaný.
 - Relay produkčné nasadenie: otvorené.
