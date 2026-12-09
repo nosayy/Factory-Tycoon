@@ -303,7 +303,7 @@ export function setupManagementUi(state) {
 
   function renderProductionTab() {
     const prodBuildings = (Array.isArray(state?.placedBuildings) ? state.placedBuildings : []).filter(
-      (b) => ["miner", "generator", "smelter", "assembler"].includes(b?.type)
+      (b) => ["miner", "generator", "smelter", "refinery", "assembler"].includes(b?.type)
     );
 
     if (prodBuildings.length === 0) {
