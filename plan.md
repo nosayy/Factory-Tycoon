@@ -265,10 +265,19 @@ Súbory: `Core/simulation.js`, `tests/building-recovery.test.js`, `.github/workf
 
 Súbory: `Core/simulation.js`, `tests/building-recovery.test.js`.
 
+### 🟠 Ôsma oprava – smerovanie a deterministický pohyb pásov (implementované, CI úspešné)
+
+- [x] **Kontrola vstupnej strany:** pás neprijme automaticky dopravený predmet z nesprávnej strany; neplatný transfer zachová predmet na zdrojovom páse.
+- [x] **Dvojfázový update:** pohyb existujúcich predmetov je oddelený od odovzdávania; nový predmet sa v tom istom tik-u neposunie znova na ďalší pás.
+- [x] **Regresné testy:** rovnaká linka pri oboch poradiach `placedBuildings`, odmietnutie nesprávneho vstupu a prijatie zo správnej strany.
+- [x] **Overenie CI:** 25 testov simulácie a hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48285875778).
+
+Súbory: `Core/logistics.js`, `tests/logistics.test.js`, `.github/workflows/ci.yml`.
+
 ### 🟠 Funkčné chyby a nesúlad mechaník
 
-- [ ] **Logistika – smer prijímania pásov:** `Core/logistics.js / deliverItemToTarget()`. Pás prijíma predmet z ľubovoľnej susednej strany bez overenia smeru vstupu. **Oprava:** kontrolovať smer prichádzajúcej linky a povolené vstupné strany.
-- [ ] **Logistika – závislosť od poradia stavania:** `Core/logistics.js / updateBelts()`. Pásy sa aktualizujú v poradí poľa `placedBuildings`; predmet môže v tom istom tik-u postúpiť inak podľa poradia, v akom boli pásy postavené. **Oprava:** dvojfázový update alebo spracovanie od konca liniek tak, aby výsledok nezávisel od poradia poľa.
+- [x] **Logistika – smer prijímania pásov:** `Core/logistics.js / acceptsBeltInput(), deliverItemToTarget(), acceptsItemAtTile()`. Pri automatickom presune pás odovzdá predmet iba pásu, ktorého vstupná strana susedí so zdrojom a zodpovedá jeho smeru. Neplatný vstup predmet nezmaže ani nepresunie.
+- [x] **Logistika – závislosť od poradia stavania:** `Core/logistics.js / updateBelts()`. Aktualizácia má dve fázy: najprv posunie iba predmety, ktoré boli na pásoch na začiatku tik-u, potom vykoná odovzdanie vedúceho predmetu. Novo prijatý predmet sa začne pohybovať až v ďalšom tik-u, takže výsledok nezávisí od poradia `placedBuildings`.
 - [ ] **Tavná pec – priorita surovín:** `Core/simulation.js / updateSimulation()`. Pri zmiešaných vstupoch sa vždy vyberá prvá dostupná ruda v poradí železo, meď, kremík; meď a kremík môžu čakať neprimerane dlho. Časovač sa pri zmene aktívnej rudy neresetuje. **Oprava:** FIFO/round-robin fronta a správne časovanie receptu.
 - [ ] **Energia – núdzová prevádzka 20 %:** `Core/simulation.js / updateSimulation()`. Ak výroba energie nestačí alebo je nulová, stroje stále bežia aspoň na 20 % výkonu. To sa nezhoduje s plánovaným výpadkom pri nedostatku energie. **Oprava:** potvrdiť zámer; následne buď zastaviť stroje pri nedostatku energie, alebo núdzový režim výslovne definovať v pravidlách a UI.
 - [ ] **Výrobné pomery a energia:** `Data/buildings.js`, `Data/items.js`. Vrták Mk1 má cyklus 1,5 s (40 ks/min; na bohatšom ložisku 50 ks/min), zatiaľ čo plán stanovuje 30 ks/min. Časy tavenia dávajú odlišné takty podľa rudy; generátor a spotreby sa tiež líšia od plánovaných hodnôt. **Oprava:** zosúladiť dáta s pomermi 15/30/60 ks/min a plánovanými MW pred rozšírením výroby.
