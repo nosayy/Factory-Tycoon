@@ -192,9 +192,19 @@ Mapa sa zväčší **4× (na cca 70×70 až 80×80 políčok)**, pribudne **mini
 
 Súbory: `Core/state.js`, `tests/state.test.js`, `package.json`, `.github/workflows/ci.yml`.
 
+### 🟠 Druhá oprava – co-op validácia pozície (implementované, nové CI čaká)
+
+- [x] **Ignorovanie sfalšovanej polohy v akcii:** host používa remotePlayer.targetX/targetY a ignoruje payload.clientPos.
+- [x] **Dosah stavebných akcií:** host kontroluje dosah pri stavaní, búraní, presune, otočení, predaji, zapnutí/vypnutí stroja a zmene receptu.
+- [x] **Ochrana zmeny receptu:** kontrola typu a dosahu lisu sa vykoná pred zmenou receptu.
+- [x] **Validácia pohybu:** host odmieta nečíselné a mimo-mapové súradnice, ako aj skoky nezodpovedajúce povolenej rýchlosti; obmedzuje rozsah animácie a zobrazovaných údajov o batohu.
+- [x] **Regresné testy:** pridané testy sfalšovanej pozície, legitímnej akcie v dosahu a teleportu.
+- [ ] **Overenie CI:** testy pre novú co-op ochranu čakajú na GitHub Actions.
+
+Súbory: Core/simulation.js, Coop/coopManager.js, tests/coop-security.test.js.
 ### 🔴 Kritické opravy pred ďalším rozširovaním
 
-- [ ] **Co-op – autorita hosta a validácia akcií:** `Core/simulation.js / applyHostCoopAction()`, `Coop/coopManager.js`. Host preberá `clientPos`, `clientHave`, `clientFreeBag`, `clientInv` a `clientCarryMax` z klientovej správy bez nezávislého overenia. Viaceré akcie (stavanie, búranie, presun/otočenie/predaj budovy, prepnutie stroja, zmena receptu a transfery) nemajú dôslednú kontrolu dosahu. Klient môže sfalšovať polohu alebo množstvo; pri výbere môže host odobrať viac zo skladu, než sa zmestí do skutočného batohu. **Oprava:** host musí používať poslednú prijatú a limitovanú pozíciu klienta, overovať dosah, množstvá a typy vstupov; osobný inventár a osobné vylepšenia musia byť vedené autoritatívne pre každého hráča. Pridať ochranu proti opakovaniu požiadaviek.
+- [ ] **Co-op – autorita hosta a validácia akcií:** Core/simulation.js / applyHostCoopAction(), Coop/coopManager.js. Host ešte stále potrebuje autoritatívny osobný inventár a validáciu clientHave, clientFreeBag, clientInv a clientCarryMax; hrozí falšovanie množstiev pri presunoch a výrobe. **Čiastočne opravené:** clientPos sa už nepoužíva na rozhodovanie o dosahu; stavanie, búranie, presun, otočenie, predaj, prepnutie stroja a zmena receptu kontrolujú dosah podľa hostom prijatej pozície. Prichádzajúce pohybové pakety majú kontrolu hraníc mapy a rýchlosti pohybu. **Zostáva:** hostom vlastnený inventár hráča 2, validácia množstiev a kapacity, typov akcií a ochrana proti opakovaniu požiadaviek.
 - [ ] **Stavanie a búranie – dosah postavy:** `Core/simulation.js / canPlaceBuilding(), placeBuildingAt()`. V singleplayeri ani v hostiteľskej vetve sa pri stavbe, búraní a presune budovy nekontroluje vzdialenosť od postavy. **Oprava:** jednotná kontrola dosahu pre všetky tieto akcie v singleplayeri aj co-ope; host ju musí opakovať nezávisle od klienta.
 - [ ] **Búranie – strata obsahu:** `Core/simulation.js / placeBuildingAt(), sellSelectedBuilding()`. Odstránenie budovy vymaže jej sklad, vstupy, výstupy, zásobník vrtáka alebo predmety na páse; vráti sa iba časť ceny. **Oprava:** pred odstránením bezpečne vrátiť celý obsah do HUB-u alebo ho preniesť do batohu, s ošetrením kapacity a plného HUB-u.
 - [ ] **Ukladanie – nefunkčná obnova zo zálohy:** `Core/state.js / saveGame(), loadGame()`. Sloty A a B dostávajú identický zápis; načítanie skúša A a pri poškodenom JSON skončí bez pokusu o obnovu z B. Chyby zápisu sa potichu ignorujú. **Oprava:** nezávislé verziované sloty, kontrolný súčet/validácia, bezpečné poradie zápisu, fallback na posledný platný slot a viditeľná chyba pri zlyhaní.
