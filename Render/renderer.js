@@ -518,13 +518,17 @@ export function renderGame(ctx, state, vw, vh) {
   if (activeId) {
     const b = state.placedBuildings.find((item) => item.id === activeId);
     if (b) {
-      const bx = ox + (b.x + 0.5) * tile;
-      const by = oy + b.y * tile - 20;
+      const rawBx = ox + (b.x + 0.5) * tile;
+      const rawBy = oy + b.y * tile - 24;
+      const bx = Math.max(96, Math.min(vw - 96, rawBx));
+      const by = rawBy < 78
+        ? Math.min(vh - 96, oy + (b.y + 1) * tile + 26)
+        : Math.min(vh - 96, rawBy);
       const buttons = [
-        { id: "rotate", label: "↻", x: bx - 60, y: by, r: 18, bg: "#0284c7" },
-        { id: "move_b", label: "✥", x: bx - 20, y: by, r: 18, bg: "#0369a1" },
-        { id: "sell_b", label: "🗑", x: bx + 20, y: by, r: 18, bg: "#b91c1c" },
-        { id: "confirm", label: "✓", x: bx + 60, y: by, r: 18, bg: "#15803d" }
+        { id: "rotate", label: "↻", x: bx - 72, y: by, r: 20, bg: "#0284c7" },
+        { id: "move_b", label: "✥", x: bx - 24, y: by, r: 20, bg: "#0369a1" },
+        { id: "sell_b", label: "🗑", x: bx + 24, y: by, r: 20, bg: "#b91c1c" },
+        { id: "confirm", label: "✓", x: bx + 72, y: by, r: 20, bg: "#15803d" }
       ];
       for (const btn of buttons) {
         floatingActionButtons.push(btn);
@@ -533,11 +537,11 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.arc(btn.x, btn.y, btn.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8;
         ctx.stroke();
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "700 13px system-ui, sans-serif";
+        ctx.font = "700 14px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(btn.label, btn.x, btn.y + 0.5);
@@ -545,11 +549,15 @@ export function renderGame(ctx, state, vw, vh) {
       ctx.textBaseline = "alphabetic";
     }
   } else if (previewTile && previewType) {
-    const bx = ox + (previewTile.x + 0.5) * tile;
-    const by = oy + previewTile.y * tile - 20;
+    const rawBx = ox + (previewTile.x + 0.5) * tile;
+    const rawBy = oy + previewTile.y * tile - 24;
+    const bx = Math.max(54, Math.min(vw - 54, rawBx));
+    const by = rawBy < 78
+      ? Math.min(vh - 96, oy + (previewTile.y + 1) * tile + 26)
+      : Math.min(vh - 96, rawBy);
     const buttons = [
-      { id: "rotate", label: "↻", x: bx - 22, y: by, r: 18, bg: "#0284c7" },
-      { id: "confirm", label: "✓", x: bx + 22, y: by, r: 18, bg: "#15803d" }
+      { id: "rotate", label: "↻", x: bx - 26, y: by, r: 20, bg: "#0284c7" },
+      { id: "confirm", label: "✓", x: bx + 26, y: by, r: 20, bg: "#15803d" }
     ];
     for (const btn of buttons) {
       floatingActionButtons.push(btn);
@@ -558,11 +566,11 @@ export function renderGame(ctx, state, vw, vh) {
       ctx.arc(btn.x, btn.y, btn.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 13px system-ui, sans-serif";
+      ctx.font = "700 14px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(btn.label, btn.x, btn.y + 0.5);

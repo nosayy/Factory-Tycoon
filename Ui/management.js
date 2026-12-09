@@ -801,6 +801,7 @@ export function setupManagementUi(state) {
           const b = (state?.placedBuildings || []).find((item) => item.id === id);
           if (!b || !state) return;
           state.selectedBuildingId = b.id;
+          state._explicitBuildingSelect = true;
           state.camera = state.camera || { x: b.x + 0.5, y: b.y + 0.5 };
           state.camera.x = b.x + 0.5;
           state.camera.y = b.y + 0.5;

@@ -36,9 +36,12 @@ window.addEventListener("unhandledrejection", (e) => {
 });
 
 function resetGame() {
+  if (coopManager && coopManager.role === "client") {
+    coopManager.disconnect();
+  }
   clearSave();
   const fresh = createInitialState();
-  const prevCoopStatus = coopManager && coopManager.role !== "none" ? state.coopStatus : null;
+  const prevCoopStatus = coopManager && coopManager.role === "host" ? state.coopStatus : null;
   Object.keys(state).forEach((k) => delete state[k]);
   Object.assign(state, fresh);
   if (prevCoopStatus) {

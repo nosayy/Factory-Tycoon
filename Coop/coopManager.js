@@ -59,6 +59,7 @@ export class CoopManager {
     this._lastMoveSig = "";
     this._reqSeq = 1;
     this._pendingReqs = new Map();
+    this._optimisticBuildings = new Map();
     this._relaySource = null;
     this._relayPeerId = `p_${Math.random().toString(36).slice(2, 9)}`;
     this._relayRoom = "";
@@ -125,6 +126,7 @@ export class CoopManager {
     this.conn = null;
     this.transport = "none";
     this._pendingReqs.clear();
+    this._optimisticBuildings.clear();
     this._lastMoveSig = "";
     this._destroyPeerOnly();
     this._destroyRelayOnly();
@@ -152,6 +154,16 @@ export class CoopManager {
       }
     }
     return false;
+  }
+
+  setOptimisticBuildingPatch(buildingId, patch) {
+    if (!buildingId || !patch) return;
+    const prev = this._optimisticBuildings.get(buildingId) || {};
+    this._optimisticBuildings.set(buildingId, {
+      ...prev,
+      ...patch,
+      expiresAt: Date.now() + 1200
+    });
   }
 
   _canUseHttpRelay() {
@@ -478,7 +490,6 @@ export class CoopManager {
 
       if (s.hub?.storage) {
         this.state.hub.storage = {
-          ...this.state.hub.storage,
           ...s.hub.storage
         };
       }
@@ -510,7 +521,30 @@ export class CoopManager {
       }
 
       if (Array.isArray(s.placedBuildings)) {
+        const now = Date.now();
+        for (const [bId, patch] of this._optimisticBuildings.entries()) {
+          if (!patch || patch.expiresAt <= now) {
+            this._optimisticBuildings.delete(bId);
+            continue;
+          }
+          const target = s.placedBuildings.find((b) => b.id === bId);
+          if (target) {
+            if (patch.dir) target.dir = { ...patch.dir };
+            if (typeof patch.x === "number") target.x = patch.x;
+            if (typeof patch.y === "number") target.y = patch.y;
+            if (patch.recipeId) target.recipeId = patch.recipeId;
+          }
+        }
         this.state.placedBuildings = s.placedBuildings;
+
+        if (this.state._pendingSelectTile && Date.now() - this.state._pendingSelectTile.at < 2000) {
+          const pt = this.state._pendingSelectTile;
+          const found = s.placedBuildings.find((b) => b.x === pt.x && b.y === pt.y);
+          if (found) {
+            this.state.selectedBuildingId = found.id;
+            this.state._pendingSelectTile = null;
+          }
+        }
       }
       return;
     }
@@ -525,7 +559,8 @@ export class CoopManager {
             ok: Boolean(result.ok),
             message: result.message || "",
             invDelta: result.invDelta || null,
-            upgradeApplied: result.upgradeApplied || null
+            upgradeApplied: result.upgradeApplied || null,
+            createdBuildingId: result.createdBuildingId || null
           });
         } catch (_) {}
       }
@@ -536,6 +571,10 @@ export class CoopManager {
 
     if (msg.type === "client_action_ack" && this.role === "client") {
       if (msg.reqId != null) {
+        const reqInfo = this._pendingReqs.get(msg.reqId);
+        if (reqInfo?.buildingId) {
+          this._optimisticBuildings.delete(reqInfo.buildingId);
+        }
         this._pendingReqs.delete(msg.reqId);
       }
       if (this.onApplyClientAck) {
@@ -578,8 +617,12 @@ export class CoopManager {
   sendClientAction(payload, tag = "") {
     if (this.role === "client" && this.conn && this.conn.open) {
       const reqId = this._reqSeq++;
-      if (tag) {
-        this._pendingReqs.set(reqId, { tag, expiresAt: Date.now() + 1400 });
+      if (tag || payload?.buildingId) {
+        this._pendingReqs.set(reqId, {
+          tag,
+          buildingId: payload?.buildingId || "",
+          expiresAt: Date.now() + 1400
+        });
       }
       try {
         // Najprv pošleme čerstvú pozíciu klienta, aby mal host aktuálne súradnice pre kontrolu vzdialenosti

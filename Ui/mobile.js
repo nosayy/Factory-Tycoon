@@ -30,7 +30,11 @@ export function handleBack() {
 }
 
 export function setupMobile(state) {
-  const save = () => saveGame(state);
+  const save = () => {
+    if (!window.coopManager || window.coopManager.role !== "client") {
+      saveGame(state);
+    }
+  };
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") save();
   });

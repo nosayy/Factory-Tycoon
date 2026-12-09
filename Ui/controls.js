@@ -71,6 +71,7 @@ export function setupControls(canvas, state, options = {}) {
         btn.classList.add("active");
         state.selectedTool = item.tool;
         state.movingBuildingId = null;
+        state._explicitBuildingSelect = false;
         ensurePreviewTile();
       });
       submenuEl.appendChild(btn);
@@ -90,7 +91,13 @@ export function setupControls(canvas, state, options = {}) {
       }
       return;
     }
-    if (state.selectedTool === "move") return;
+    if (state.selectedTool === "move" || state._explicitBuildingSelect) {
+      if (state.selectedBuildingId) {
+        state.selectedBuildingId = null;
+        state._explicitBuildingSelect = false;
+      }
+      return;
+    }
     const target = state.hoverTile;
     if (!target) {
       state.statusMessage = "Najprv ťukni na políčko pre náhľad stavby";
@@ -100,12 +107,16 @@ export function setupControls(canvas, state, options = {}) {
   }
 
   function hitFloatingButton(clientX, clientY) {
+    let bestId = null;
+    let bestDist = Infinity;
     for (const btn of floatingActionButtons) {
-      if (Math.hypot(clientX - btn.x, clientY - btn.y) <= btn.r + 6) {
-        return btn.id;
+      const d = Math.hypot(clientX - btn.x, clientY - btn.y);
+      if (d <= btn.r + 6 && d < bestDist) {
+        bestDist = d;
+        bestId = btn.id;
       }
     }
-    return null;
+    return bestId;
   }
 
   const catBtns = Array.from(document.querySelectorAll(".cat-btn"));
@@ -224,6 +235,7 @@ export function setupControls(canvas, state, options = {}) {
       btn.classList.add("active");
       activeCategory = btn.dataset.cat;
       state.movingBuildingId = null;
+      state._explicitBuildingSelect = false;
 
       if (activeCategory === "move") {
         state.selectedTool = "move";
@@ -247,20 +259,46 @@ export function setupControls(canvas, state, options = {}) {
 
   let isCanvasDragging = false;
   let lastDragTileKey = "";
+  let primaryDragPointerId = null;
+  let downHitButtonId = null;
+  const activeCanvasPointers = new Map();
+  let lastPinchDist = null;
 
   canvas.addEventListener("pointerdown", (e) => {
-    isCanvasDragging = true;
-    lastDragTileKey = "";
+    activeCanvasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try {
       canvas.setPointerCapture(e.pointerId);
     } catch (_) {}
-    const hitId = hitFloatingButton(e.clientX, e.clientY);
-    if (!hitId) {
+
+    if (activeCanvasPointers.size === 2) {
+      const pts = Array.from(activeCanvasPointers.values());
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      isCanvasDragging = false;
+      primaryDragPointerId = null;
+      downHitButtonId = null;
+      return;
+    }
+
+    if (activeCanvasPointers.size > 1) return;
+
+    primaryDragPointerId = e.pointerId;
+    isCanvasDragging = true;
+    lastDragTileKey = "";
+    downHitButtonId = hitFloatingButton(e.clientX, e.clientY);
+
+    if (!downHitButtonId) {
       const tilePos = screenToTile(e.clientX, e.clientY);
       state.hoverTile = tilePos;
       if (state.selectedTool !== "move" && state.selectedTool !== "demolish" && !state.movingBuildingId) {
-        lastDragTileKey = `${tilePos.x}:${tilePos.y}`;
-        placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
+        const existingBuilding = state.placedBuildings.find((b) => b.x === tilePos.x && b.y === tilePos.y);
+        if (existingBuilding) {
+          state.selectedBuildingId = existingBuilding.id;
+          state._explicitBuildingSelect = true;
+          isCanvasDragging = false;
+        } else {
+          lastDragTileKey = `${tilePos.x}:${tilePos.y}`;
+          placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
+        }
       } else if (state.selectedTool === "demolish" && !state.movingBuildingId) {
         lastDragTileKey = `${tilePos.x}:${tilePos.y}`;
         placeBuildingAt(state, "demolish", tilePos.x, tilePos.y);
@@ -272,11 +310,32 @@ export function setupControls(canvas, state, options = {}) {
     if (e.pointerType === "mouse") {
       document.body.classList.add("mouse-mode");
     }
+    if (activeCanvasPointers.has(e.pointerId)) {
+      activeCanvasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (activeCanvasPointers.size === 2) {
+      const pts = Array.from(activeCanvasPointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist && lastPinchDist > 10) {
+        const delta = (dist - lastPinchDist) * 0.0045;
+        if (Math.abs(delta) > 0.005) {
+          state.zoom = Math.max(0.6, Math.min(1.8, +(state.zoom + delta).toFixed(2)));
+          lastPinchDist = dist;
+        }
+      } else {
+        lastPinchDist = dist;
+      }
+      return;
+    }
+
     const tilePos = screenToTile(e.clientX, e.clientY);
     state.hoverTile = tilePos;
 
     if (
       isCanvasDragging &&
+      e.pointerId === primaryDragPointerId &&
+      !downHitButtonId &&
       !state.movingBuildingId &&
       (state.selectedTool === "belt" || state.selectedTool === "demolish")
     ) {
@@ -295,10 +354,20 @@ export function setupControls(canvas, state, options = {}) {
   }, { passive: false });
 
   canvas.addEventListener("pointerup", (e) => {
+    activeCanvasPointers.delete(e.pointerId);
+    if (activeCanvasPointers.size < 2) {
+      lastPinchDist = null;
+    }
+    if (e.pointerId !== primaryDragPointerId) return;
+
     const wasDraggingKey = lastDragTileKey;
+    const hitOnDown = downHitButtonId;
     isCanvasDragging = false;
+    primaryDragPointerId = null;
     lastDragTileKey = "";
-    const hitId = hitFloatingButton(e.clientX, e.clientY);
+    downHitButtonId = null;
+
+    const hitId = hitFloatingButton(e.clientX, e.clientY) || hitOnDown;
     if (hitId) {
       if (hitId === "rotate") rotateBuildDirection(state, true);
       else if (hitId === "confirm") confirmPlacement();
@@ -317,6 +386,7 @@ export function setupControls(canvas, state, options = {}) {
     if (state.selectedTool === "move") {
       const clickedBuilding = state.placedBuildings.find((b) => b.x === tilePos.x && b.y === tilePos.y);
       state.selectedBuildingId = clickedBuilding ? clickedBuilding.id : null;
+      state._explicitBuildingSelect = Boolean(clickedBuilding);
       return;
     }
 
@@ -329,14 +399,26 @@ export function setupControls(canvas, state, options = {}) {
     }
   });
 
-  window.addEventListener("pointerup", () => {
-    isCanvasDragging = false;
-    lastDragTileKey = "";
+  window.addEventListener("pointerup", (e) => {
+    activeCanvasPointers.delete(e.pointerId);
+    if (activeCanvasPointers.size < 2) lastPinchDist = null;
+    if (e.pointerId === primaryDragPointerId) {
+      isCanvasDragging = false;
+      primaryDragPointerId = null;
+      lastDragTileKey = "";
+      downHitButtonId = null;
+    }
   });
 
-  canvas.addEventListener("pointercancel", () => {
-    isCanvasDragging = false;
-    lastDragTileKey = "";
+  canvas.addEventListener("pointercancel", (e) => {
+    activeCanvasPointers.delete(e.pointerId);
+    if (activeCanvasPointers.size < 2) lastPinchDist = null;
+    if (e.pointerId === primaryDragPointerId) {
+      isCanvasDragging = false;
+      primaryDragPointerId = null;
+      lastDragTileKey = "";
+      downHitButtonId = null;
+    }
   });
 
   function setupHorizontalBarScroll(el) {

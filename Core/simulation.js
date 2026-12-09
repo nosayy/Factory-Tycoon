@@ -77,32 +77,39 @@ function nextDir(dir) {
   return { ...DIRS[(idx + 1) % DIRS.length] };
 }
 
-// Ak je zvolený stavebný nástroj, R/OTOČIŤ mení len smer pre ĎALŠIU stavbu.
-// Postavenú stavbu otáča len v režime POHYB alebo cez ↻ nad vybranou stavbou (forceSelected).
+// Ak je zvolený stavebný nástroj, R/OTOČIŤ mení smer pre ĎALŠIU stavbu (ak hráč ručne nevybral existujúcu budovu).
+// Postavenú stavbu otáča v režime POHYB, pri ručne vybranej budove alebo cez ↻ nad vybranou stavbou (forceSelected).
 export function rotateBuildDirection(state, forceSelected = false) {
-  const next = nextDir(state.buildDir || state.beltDir);
-  state.beltDir = { ...next };
-  state.buildDir = { ...next };
+  const targetId = state.movingBuildingId || state.selectedBuildingId;
+  const rotateSelected = forceSelected || state.selectedTool === "move" || Boolean(state._explicitBuildingSelect);
 
-  const rotateSelected = forceSelected || state.selectedTool === "move";
-  if (rotateSelected && state.selectedBuildingId) {
-    if (window.coopManager?.role === "client") {
-      window.coopManager.sendClientAction({
-        kind: "rotate_building",
-        buildingId: state.selectedBuildingId,
-        dir: { ...next }
-      });
-      state.statusMessage = "Otáčam stavbu u hosta...";
-      return;
-    }
-    const b = state.placedBuildings.find((item) => item.id === state.selectedBuildingId);
+  if (rotateSelected && targetId) {
+    const b = state.placedBuildings.find((item) => item.id === targetId);
     if (b) {
+      const next = nextDir(b.dir || state.buildDir || state.beltDir);
       b.dir = { ...next };
+      state.beltDir = { ...next };
+      state.buildDir = { ...next };
+
+      if (window.coopManager?.role === "client") {
+        window.coopManager.setOptimisticBuildingPatch?.(b.id, { dir: { ...next } });
+        window.coopManager.sendClientAction({
+          kind: "rotate_building",
+          buildingId: b.id,
+          dir: { ...next }
+        }, "rotate");
+        state.statusMessage = "Otočená stavba";
+        return;
+      }
+
       state.statusMessage = "Otočená postavená stavba";
       return;
     }
   }
 
+  const next = nextDir(state.buildDir || state.beltDir);
+  state.beltDir = { ...next };
+  state.buildDir = { ...next };
   const label = next.dx === 1 ? "VPRAVO" : next.dx === -1 ? "VĽAVO" : next.dy === 1 ? "DOLE" : "HORE";
   state.statusMessage = `Smer stavby: ${label}`;
 }
@@ -110,12 +117,17 @@ export function rotateBuildDirection(state, forceSelected = false) {
 export function setAssemblerRecipe(state, buildingId, nextId) {
   const targetId = buildingId || state.selectedBuildingId;
   if (window.coopManager?.role === "client") {
+    if (window.coopManager.isPending("recipe")) return false;
+    const b = state.placedBuildings.find((item) => item.id === targetId && item.type === "assembler");
+    if (!b || !ASSEMBLER_RECIPES[nextId] || b.recipeId === nextId) return false;
+    b.recipeId = nextId;
+    window.coopManager.setOptimisticBuildingPatch?.(b.id, { recipeId: nextId });
     window.coopManager.sendClientAction({
       kind: "set_recipe",
       buildingId: targetId,
       recipeId: nextId
-    });
-    state.statusMessage = "Zmena receptúry odoslaná hostovi...";
+    }, "recipe");
+    state.statusMessage = `Receptúra Lisu: ${ASSEMBLER_RECIPES[nextId]?.name || nextId}`;
     return true;
   }
   const b = state.placedBuildings.find((item) => item.id === targetId && item.type === "assembler");
@@ -174,6 +186,7 @@ export function sellSelectedBuilding(state) {
     });
     state.selectedBuildingId = null;
     state.movingBuildingId = null;
+    state._explicitBuildingSelect = false;
     state.statusMessage = "Predaj odoslaný hostovi...";
     return;
   }
@@ -183,6 +196,7 @@ export function sellSelectedBuilding(state) {
   state.placedBuildings.splice(idx, 1);
   if (state.movingBuildingId === removed.id) state.movingBuildingId = null;
   state.selectedBuildingId = null;
+  state._explicitBuildingSelect = false;
 
   const refund = Math.max(5, Math.floor((BUILDINGS[removed.type]?.cost || 10) * 0.7));
   state.credits += refund;
@@ -320,6 +334,9 @@ export function placeBuildingAt(state, type, tx, ty) {
           movingB?.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť";
         return false;
       }
+      movingB.x = tx;
+      movingB.y = ty;
+      window.coopManager.setOptimisticBuildingPatch?.(movingB.id, { x: tx, y: ty });
       window.coopManager.sendClientAction({
         kind: "move_building",
         buildingId: state.movingBuildingId,
@@ -327,7 +344,8 @@ export function placeBuildingAt(state, type, tx, ty) {
         y: ty
       }, "move_building");
       state.movingBuildingId = null;
-      state.statusMessage = "Presun odoslaný hostovi...";
+      state.selectedBuildingId = movingB.id;
+      state.statusMessage = "Stavba posunutá";
       return true;
     }
 
@@ -343,6 +361,10 @@ export function placeBuildingAt(state, type, tx, ty) {
       }
       state._lastClientBuildKey = key;
       state._lastClientBuildAt = Date.now();
+      if (state.selectedBuildingId === target.id) {
+        state.selectedBuildingId = null;
+        state._explicitBuildingSelect = false;
+      }
       window.coopManager.sendClientAction({
         kind: "demolish",
         tool: "demolish",
@@ -376,12 +398,14 @@ export function placeBuildingAt(state, type, tx, ty) {
     state._lastClientBuildKey = key;
     state._lastClientBuildAt = Date.now();
 
+    state._explicitBuildingSelect = false;
+    state._pendingSelectTile = { x: tx, y: ty, at: Date.now() };
     window.coopManager.sendClientAction({
       kind: "build",
       tool: type,
       x: tx,
       y: ty,
-      dir: state.buildDir
+      dir: state.buildDir || state.beltDir || { dx: 1, dy: 0 }
     });
     state.statusMessage = `Staviam ${def.name}...`;
     return true;
@@ -415,7 +439,10 @@ export function placeBuildingAt(state, type, tx, ty) {
     const removed = state.placedBuildings[idx];
     state.placedBuildings.splice(idx, 1);
     if (state.movingBuildingId === removed.id) state.movingBuildingId = null;
-    if (state.selectedBuildingId === removed.id) state.selectedBuildingId = null;
+    if (state.selectedBuildingId === removed.id) {
+      state.selectedBuildingId = null;
+      state._explicitBuildingSelect = false;
+    }
     const refund = Math.max(5, Math.floor((BUILDINGS[removed.type]?.cost || 10) * 0.7));
     state.credits += refund;
     state.statusMessage = `Predané za +${refund} CR`;
@@ -464,6 +491,7 @@ export function placeBuildingAt(state, type, tx, ty) {
   };
   state.placedBuildings.push(created);
   state.selectedBuildingId = created.id;
+  state._explicitBuildingSelect = false;
   state.statusMessage = `Postavené: ${def.name}`;
   return true;
 }
@@ -1166,6 +1194,11 @@ export function applyClientCoopAck(state, ack) {
     }
   }
 
+  if (ack.createdBuildingId) {
+    state.selectedBuildingId = ack.createdBuildingId;
+    state._pendingSelectTile = null;
+  }
+
   if (ack.message) {
     state.statusMessage = ack.message;
   }
@@ -1185,19 +1218,30 @@ export function applyHostCoopAction(state, payload) {
     const prevDir = state.buildDir;
     const prevSel = state.selectedBuildingId;
     const prevMove = state.movingBuildingId;
+    const prevExplicit = state._explicitBuildingSelect;
+    state.movingBuildingId = null;
     if (payload.dir) state.buildDir = payload.dir;
     const ok = placeBuildingAt(state, payload.tool, payload.x, payload.y);
+    const createdId = ok ? state.selectedBuildingId : null;
     state.buildDir = prevDir;
     state.selectedBuildingId = prevSel;
     state.movingBuildingId = prevMove;
-    return { ok, message: state.statusMessage };
+    state._explicitBuildingSelect = prevExplicit;
+    return { ok, message: state.statusMessage, createdBuildingId: createdId };
   }
 
   if (payload.kind === "demolish") {
     const prevSel = state.selectedBuildingId;
+    const prevMove = state.movingBuildingId;
+    const prevExplicit = state._explicitBuildingSelect;
+    state.movingBuildingId = null;
     const ok = placeBuildingAt(state, "demolish", payload.x, payload.y);
+    state.movingBuildingId = prevMove;
     if (prevSel && state.placedBuildings.some((b) => b.id === prevSel)) {
       state.selectedBuildingId = prevSel;
+      state._explicitBuildingSelect = prevExplicit;
+    } else {
+      state._explicitBuildingSelect = false;
     }
     return { ok, message: state.statusMessage };
   }
