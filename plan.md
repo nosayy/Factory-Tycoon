@@ -419,3 +419,13 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] CI a Pages pre tento blok čakajú na potvrdenie; treba ďalej dopracovať environmentálne udalosti, animácie a zvuk, takže päť biómov ešte nemožno označiť za dokončené.
 - [ ] Veľký test hry zostáva odložený do dokončenia všetkých piatich biómov.
 - Commity: mechanika 263b12d, cielený test e401ffe, vizuálne farby eb0291d.
+
+
+### 27. Povrchové signály strategických ložísk v prvých troch biómoch (9. 12. 2026)
+- [x] Planina železnej hrdze: pri ložiskách železnej rudy sa zobrazujú vrstvené kovové žily a spevnené ryhy v hrdzavých tónoch.
+- [x] Medené duny: medené polia majú pieskový minerálny prstenec a zvlnenú medenú žilu.
+- [x] Kremíkové výšiny: pri kremíkovej rude sa vykresľuje azúrový kryštálový obrys.
+- [x] Všetky značky sú deterministické, obmedzené na odomknuté dlaždice do vzdialenosti jedného políčka od príslušného ložiska a používajú existujúci renderer bez animovaných častíc.
+- [ ] Overiť čitateľnosť týchto detailov na tablete; finálne animácie a zvukové vrstvy biómov ešte nie sú hotové.
+- [ ] Päť biómov preto ešte nie je možné vyhlásiť za dokončené. Veľký test zostáva odložený do ich kompletného dokončenia.
+- Renderer commit: `7d76d630fc75e93d3ae7100438df45cfcc88cd94`.
