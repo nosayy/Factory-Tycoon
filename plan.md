@@ -113,9 +113,10 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Audit účelu surovín: uhlie sa v aktuálnej hre nepoužíva v generátore ani ako palivo výrobných strojov; slúži na opravu centrálnej pece a výskum základnej automatizácie. Opravený zavádzajúci popis suroviny, aby hráč nehľadal neexistujúci uhoľný generátor. Samostatná uhoľná energetika sa nepridáva, pretože by rozširovala rozsah mimo dokončenia základnej kampane.
 - [x] Spevnenie finále: pôvodne stačil jediný uránový článok, ktorý reaktor spotrebuje za 30 sekúnd. Záverečný cieľ teraz vyžaduje šesť článkov (približne tri minúty počiatočnej prevádzky) a kryštálový kondenzátor; text finále otvorene uvádza, že palivo treba priebežne dopĺňať. Pridaný test hranice 5/6 článkov a upravené testy jednorazového dokončenia kampane.
 - [x] Oprava CI: `tests/campaign.test.js` sa predtým nespúšťal v automatickom workflow. Teraz je zahrnutý v hlavnom testovacom kroku, takže poradie kapitol, ciele prieskumu a záverečné podmienky sa kontrolujú pri každom pushi. Testovacie uloženie teraz korektne reprezentuje dokončenú úvodnú kapitolu a jej už vyplatenú odmenu; opravené aj očakávania po dosiahnutí 4/4 zákaziek, keď sa kampaň posúva na kompozitný kontrakt. CI po zapojení kampanových testov prešlo.
+- [x] Oprava evidencie zákaziek: sólo odovzdanie cez panel manažmentu zvyšovalo celkový počet splnených zákaziek, ale nezapisovalo ID konkrétnej zákazky do `completedIds`. Tým sa dala zablokovať kapitola 5 pri kompozitnom kontrakte. Evidencia je teraz centralizovaná v `markOrderCompleted()` a používa sa pri sólo aj autoritatívnom/co-op spracovaní. Pridané testy jedinečnosti histórie a obnovy chýbajúceho poľa; nový test je zapojený do CI. Celkový počet opakovaných zákaziek zostáva oddelený od histórie typov.
 - [ ] Overiť celú kampaň od novej hry po finále, vrátane ekonomiky a uloženia/načítania počas jednotlivých kapitol.
 
-**Najbližší konkrétny krok:** skontrolovať využitie všetkých výskumných efektov a pokročilých výrobných reťazcov v reálnej simulácii; potom doplniť zmysluplný cieľ pre prípadné osirelé mechaniky.
+**Najbližší konkrétny krok:** dokončiť audit objednávok a ekonomiky: overiť odmeny voči priamemu predaju, náklady receptúr a to, či sa každá zákazka dá rozumne splniť v čase, keď sa hráčovi ponúkne.
 
 ## 5. Rebalans — čo presne kontrolovať
 
@@ -183,7 +184,7 @@ Aby sa vývoj nerozbiehal do strán, tieto veci teraz nie sú prioritou:
 - GitHub Pages pre plán a obsah v commite `1e04603677419f5f346ba5febe1d170711e7cc98`: run `48350397925` — **úspešné nasadenie**.
 - Fyzické hranie na telefóne/tablete a co-op na dvoch zariadeniach: **nevykonané**.
 
-Pri ďalšej práci vždy znovu over HEAD a Actions; uvedené SHA sú orientačný historický bod, nie náhrada aktuálnej kontroly.
+Pri ďalšej práci vždy znovu over HEAD a Actions; uvedené SHA sú orientačný historický bod, nie náhrada aktuálnej kontroly. Najnovšia zmena evidencie zákaziek je v commitoch `4dffd601`, `cad8ab99`, `cd060506`, `551f6a51` a `a012062c`; CI a Pages workflow pre finálny commit `a012062c` boli pri poslednej kontrole zaradené do fronty, preto ich výsledok zatiaľ nie je potvrdený.
 
 ---
 
