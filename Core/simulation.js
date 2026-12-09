@@ -1524,14 +1524,14 @@ export function updateSimulation(state, dt) {
   // Každá odmena sa udeľuje raz; pri starších uloženiach sa chýbajúci príznak bezpečne doplní.
   const campaignMilestones = [
     { objective: getChapterThreeObjective(state), chapter: CHAPTER_THREE, completed: "chapterThreeCompleted", claimed: "chapterThreeRewardClaimed" },
-    { objective: getChapterFourObjective(state), chapter: CHAPTER_FOUR, completed: "chapterFourCompleted", claimed: "chapterFourRewardClaimed" },
-    { objective: getChapterFiveObjective(state), chapter: CHAPTER_FIVE, completed: "chapterFiveCompleted", claimed: "chapterFiveRewardClaimed" },
-    { objective: getChapterSixObjective(state), chapter: CHAPTER_SIX, completed: "chapterSixCompleted", claimed: "chapterSixRewardClaimed" }
+    { objective: getChapterFourObjective(state), requires: "chapterThreeCompleted", chapter: CHAPTER_FOUR, completed: "chapterFourCompleted", claimed: "chapterFourRewardClaimed" },
+    { objective: getChapterFiveObjective(state), requires: "chapterFourCompleted", chapter: CHAPTER_FIVE, completed: "chapterFiveCompleted", claimed: "chapterFiveRewardClaimed" },
+    { objective: getChapterSixObjective(state), requires: "chapterFiveCompleted", chapter: CHAPTER_SIX, completed: "chapterSixCompleted", claimed: "chapterSixRewardClaimed" }
   ];
   if (state.launchPad?.completed) {
     state.campaign = state.campaign || {};
     for (const milestone of campaignMilestones) {
-      if (milestone.objective || state.campaign[milestone.completed]) continue;
+      if ((milestone.requires && !state.campaign[milestone.requires]) || milestone.objective || state.campaign[milestone.completed]) continue;
       state.campaign[milestone.completed] = true;
       if (!state.campaign[milestone.claimed]) {
         const reward = Number(milestone.chapter.completionReward) || 0;
