@@ -639,3 +639,13 @@ Základná hra je pripravená na vydanie, keď:
 - Commity: prostredie f46dc79e6043384ba749ec25fb3d2ba0d3431226, save 6bf1dd1a48a1134066c367acf1806aefe1003b5b, simulácia df7372e5765b691e245df32d99bb9d4a1e448d55, renderer 16984b8d8e8800c4c04355de480788bde128fb51, test 56c39328bca72a5872edcb68913f79cc819e92fa, počasie audio 8997f9a32e806c89644268015f26378188eb0dd6, prepojenie 1ee99726da3c1894ce9254fd73e506089d109b70.
 - [ ] CI a Pages pre túto vrstvu a plán sa vyhodnotia po poslednom commite.
 - [ ] Ide o prvú vrstvu atmosféry: samostatné biome-špecifické poveternostné správanie a plnohodnotný ambient/hudba zostávajú otvorené. Veľký test celej hry až po dokončení všetkých piatich biómov.
+
+
+## 49. Počasie ako lokálna mechanika biómov
+- [x] Vietor teraz zosilňuje pohybový postih exponovaných pieskových koridorov v Medených dunách (násobiteľ 0,94 k bežnému terénnemu efektu).
+- [x] Dážď a búrka rozmáčajú rašeliniská v Uhoľnej panve (násobiteľ 0,92); mimo príslušného biómu počasie nemení rýchlosť pohybu.
+- [x] Existujúce efekty ostatných biómov zostávajú zachované a násobia sa s počasím iba tam, kde to dáva tematický zmysel. Termálny oblek naďalej odstraňuje základný tepelný postih vulkanickej rokliny.
+- [x] Rozšíril som existujúci cielený biome test o kombinácie vietor/piesok a dážď/rašelina a o kontrolné prípady, že počasie neovplyvní železné pásy ani kremíkové platne.
+- Commit mechaniky: aed9835ebeaa35230a73f62163a05246b49963e3; testy: 918dbc71724fdb21abda6b84e7dfb7d96347017a a ed72b47fba2785f72145b963eb0b0f9a911f94ce.
+- [ ] CI a Pages pre posledný testovací commit a plán sa vyhodnotia po dokončení behov.
+- [ ] Ďalšie biómy potrebujú vlastné aktívne udalosti a odmeny; samotné povrchové efekty, pasívne bonusy a táto prvá meteorologická interakcia ešte neuzatvárajú päťbiómový obsah. Veľký test zostáva odložený.
