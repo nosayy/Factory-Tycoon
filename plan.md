@@ -14,7 +14,7 @@
 - [x] **Základné výrobné pomery a energia zosúladené** – `Data/buildings.js`, `Data/items.js`: vrták Mk1 2,0 s = 30 ks/min; všetky základné tavné recepty 2,0 s = 30 ks/min; lis má 4,0 s cyklus a recepty dávajú 15–30 ks/min; generátor 30 MW, vrták 5 MW, pec 10 MW, lis 15 MW. Pridané regresné testy dátových pomerov, skutočného cyklu vrtáka a priepustnosti všetkých receptov lisu. Richness 2 na ložisku stále dáva bonus 25 % a výskum môže rýchlosť ďalej zvýšiť; tieto bonusy sú zámerné nadstavby nad základným taktom. CI po poslednom doladení lisu čaká na výsledok.
 - [ ] **Logistika end-to-end pri plnom zaťažení** – automatické testy pokrývajú smerovanie, dvojfázový update, splitter/merger a vybrané buffery; zostáva širšie testovanie dlhých liniek, zákrut, plných výstupov a skladov.
 - [ ] **Rozšíriť co-op okrajové testy** – testovať všetky typy akcií, súbežné požiadavky, odpojenie a obnovu; reálny test dvoch zariadení je odložený do veľkého update.
-- [ ] **Skutočný produkčný build** – `npm run build` je stále iba placeholder vypisujúci „Static site ready“; pred vydaním musí vzniknúť overiteľný build a kontrola jeho výstupu.
+- [ ] **Skutočný produkčný build** – nahradený placeholder skriptom `scripts/build.js`, ktorý balí browserové súbory do `dist/` a kontroluje vstupné assety aj relatívne JS importy. CI krok `npm run build` je pridaný; čaká sa na potvrdenie aktuálneho CI behu.
 - [ ] **Nasadenie co-op relay** – relay vyžaduje samostatný Node hosting; samotný statický hosting `server.js` nespustí.
 
 ### P2 – Stredná priorita (obsah, použiteľnosť, kvalita)
@@ -28,7 +28,7 @@
 
 ### Posledné overenie
 - **GitHub Actions:** [run 48288649046](https://github.com/nosayy/Factory-Tycoon/actions/runs/48288649046) – úspešný beh po commite `1dcddfcbde98fbacec201b28c803ef87d9e5181d`; 42 testov simulácie/hry, 2 relay testy a syntax check. Základné pomery vrtáka, pece, lisu a energie sú overené aj po doladení lisu: [run 48288805899](https://github.com/nosayy/Factory-Tycoon/actions/runs/48288805899), 42 + 2 testy bez zlyhania.
-- **Build:** neoverený/neexistujúci produkčný build; placeholder je potvrdený v `package.json`.
+- **Build:** implementovaný `scripts/build.js` a CI krok `npm run build`; výsledok ešte čaká na aktuálny GitHub Actions beh.
 - **Fyzický playtest:** nevykonaný, zámerne odložený podľa dohody.
 
 ---
@@ -380,7 +380,7 @@ Súbory: `Core/simulation.js`, `Coop/coopManager.js`, `tests/movement.test.js`, 
 - [x] **Počet hráčov:** P2P aj relay vynucujú limit host + jeden hosť; ďalší klient je odmietnutý.
 - [x] **Relay server – falšovanie rolí a neautorizované správy:** `server.js /api/coop/stream`, `/api/coop/send`. Server vydáva náhodné session tokeny hostovi aj klientovi, viaže ich na peerId/rolu, overuje token pri každom odoslaní a povoľuje iba očakávané typy správ. Hostiteľský token chráni aj opätovné pripojenie hosta. Payload je limitovaný na 64 KB. **Opravené:** rate limiting na 30 správ/s pre klienta a 60 správ/s pre hosta.
 - [x] **Relay server – životnosť aktívnej miestnosti:** `server.js` obnovuje `lastActive` pri každom heartbeat-e, keď je host alebo klient pripojený; miestnosť sa odstráni až po odpojení všetkých účastníkov a uplynutí 2 minút.
-- [ ] **Automatické testy a build:** základná sada automatických testov už pokrýva ukladanie, obnovu, co-op inventár, pozície, replay ochranu a relay autentifikáciu/rate limit. Stále chýbajú testy logistických vetiev, receptov, elektriny a kompletných výrobných reťazcov. `npm run build` je zatiaľ iba placeholder, nie produkčný build. **Oprava:** rozšíriť testy simulácie a vytvoriť skutočný build/test balík.
+- [ ] **Automatické testy a build:** testy pokrývajú ukladanie, obnovu, co-op inventár, pozície, replay ochranu, relay autentifikáciu/rate limit, logistiku a základné výrobné pomery. `scripts/build.js` už vytvára statický balík v `dist/` a overuje lokálne importy/asset-y; nový CI krok zatiaľ čaká na výsledok. Stále zostáva rozširovať integračné testy kompletných výrobných reťazcov.
 - [ ] **Co-op relay pri statickom hostingu:** `server.js` poskytuje relay cez Express, ale pri nasadení iba na GitHub Pages sa tento Node server nespúšťa. Záložné `/api/coop/*` spojenie preto vyžaduje samostatný Node hosting; pri statickom hostingu zostáva dostupné iba priame P2P, ak sieť dovolí spojenie.
 
 ### Overovacie scenáre pred uzavretím auditu
