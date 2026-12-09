@@ -243,3 +243,20 @@ test("final chapter HUD shows live reactor fuel and capacitor requirements", () 
   prompt = getTutorialPrompt(state);
   assert.match(prompt.text, /Misia na AETHEL-4 je dokončená/i);
 });
+
+
+test("exploration sector briefings explain the resources and their campaign purpose", async () => {
+  const { CHAPTER_SIX } = await import("../Data/quests.js");
+  const expected = {
+    east_sector: /meden.*drôty.*cievky/i,
+    north_sector: /kremík.*cievky.*polymér/i,
+    south_sector: /železa.*medi.*kremíka.*rezerv/i,
+    west_sector: /uhlie.*oprave.*ropa.*paliva.*polyméru/i,
+    volcano_sector: /titán.*rámy.*uránové články.*kryštál.*kondenzátor/i
+  };
+  for (const [id, pattern] of Object.entries(expected)) {
+    const objective = CHAPTER_SIX.objectives.find((item) => item.id === id);
+    assert.ok(objective, `missing sector objective: ${id}`);
+    assert.match(objective.briefing, pattern, `unclear briefing for ${id}`);
+  }
+});
