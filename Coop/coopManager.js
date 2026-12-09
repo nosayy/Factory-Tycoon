@@ -482,6 +482,11 @@ export class CoopManager {
     }
 
     if (msg.type === "player_move") {
+      if (this.role === "host" &&
+          (!senderConn || !senderConn.open || !this.connections.includes(senderConn))) return;
+      if (this.role === "client" &&
+          (!senderConn || senderConn !== this.conn || !senderConn.open)) return;
+
       const rp = this.state.remotePlayer;
       const nx = Number(msg.x);
       const ny = Number(msg.y);
@@ -493,9 +498,15 @@ export class CoopManager {
       const now = Date.now();
       const previousX = Number.isFinite(rp.targetX) ? rp.targetX : rp.x;
       const previousY = Number.isFinite(rp.targetY) ? rp.targetY : rp.y;
-      if (rp.active) {
-        const elapsed = Math.max(0, Math.min(1, (now - (rp._lastMoveAt || now)) / 1000));
-        const maxStep = Math.min(2, 0.2 + elapsed * 7.5);
+      if (this.role === "host" && rp.active && rp._lastMoveAt) {
+        const elapsedMs = now - rp._lastMoveAt;
+        // P2P normally sends every 50 ms; reject bursts instead of granting
+        // a free minimum movement allowance for every received packet.
+        if (elapsedMs < 30) return;
+        const elapsed = Math.max(0, Math.min(1, elapsedMs / 1000));
+        const exosuitTier = Math.max(1, Number(rp.upgrades?.exosuitTier) || 1);
+        const maxSpeed = 4.5 + (exosuitTier - 1) * 0.6;
+        const maxStep = Math.min(2, 0.02 + elapsed * maxSpeed * 1.05);
         if (Math.hypot(nx - previousX, ny - previousY) > maxStep) {
           return;
         }
