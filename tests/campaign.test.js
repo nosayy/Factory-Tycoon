@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
 const { updateSimulation, getTutorialPrompt } = await import("../Core/simulation.js");
-const { getChapterSevenObjective } = await import("../Data/quests.js");
+const { getChapterFiveObjective, getChapterSevenObjective } = await import("../Data/quests.js");
 
 function createLateCampaignState() {
   const state = createInitialState();
@@ -31,6 +31,15 @@ function createLateCampaignState() {
   ];
   return state;
 }
+
+test("trade chapter requires the advanced composite-panel contract", () => {
+  const state = createLateCampaignState();
+  state.orders.completedIds = ["iron_start", "wires", "plates"];
+  assert.equal(getChapterFiveObjective(state)?.id, "composite_contract");
+
+  state.orders.completedIds.push("composites");
+  assert.equal(getChapterFiveObjective(state), null);
+});
 
 test("final chapter stays locked until every exploration outpost is built", () => {
   const state = createLateCampaignState();
