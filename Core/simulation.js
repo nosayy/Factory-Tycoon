@@ -761,6 +761,9 @@ export function getPlayerInteractionTarget(state) {
     }
   }
 
+  const nearbyRuin = (state.ruins || []).find((ruin) => !ruin.discovered && isTileUnlocked(state, ruin.x, ruin.y) && Math.hypot(p.x - (ruin.x + 0.5), p.y - (ruin.y + 0.5)) < 1.5);
+  if (nearbyRuin) return { kind: "ruin", ruin: nearbyRuin };
+
   const lp = state.launchPad;
   if (lp && !lp.completed && distToRect(p.x, p.y, lp.x, lp.y, lp.w, lp.h) < 1.2) {
     return { kind: "launchPad", launchPad: lp };
@@ -804,6 +807,7 @@ export function getActionButtonLabel(state) {
   if (!target) return "AKCIA (E)";
   switch (target.kind) {
     case "deposit": return "ŤAŽIŤ (E)";
+    case "ruin": return "PRESKÚMAŤ (E)";
     case "zone": return `ODOMKNÚŤ (${target.zone.cost})`;
     case "launchPad": return "MODUL (E)";
     case "nuclear_reactor": return "REAKTOR (E)";
@@ -825,7 +829,15 @@ export function discoverRuin(state, ruinId) {
   ruin.discovered = true;
   const reward = Math.max(0, Math.floor(Number(ruin.rewardCredits) || 0));
   state.credits = (Number(state.credits) || 0) + reward;
-  state.statusMessage = `Objavené: ${ruin.name} • ${ruin.lore} • +${reward} CR`;
+  const salvageId = ruin.salvageItem;
+  const salvageQty = Math.max(0, Math.floor(Number(ruin.salvageQuantity) || 0));
+  const salvageName = salvageQty > 0 && ITEMS[salvageId] ? ITEMS[salvageId].name : null;
+  if (salvageName) {
+    state.hub = state.hub || { storage: {} };
+    state.hub.storage = state.hub.storage || {};
+    state.hub.storage[salvageId] = (Number(state.hub.storage[salvageId]) || 0) + salvageQty;
+  }
+  state.statusMessage = "Objavené: " + ruin.name + " • " + ruin.lore + " • +" + reward + " CR" + (salvageName ? " • HUB: +" + salvageQty + "× " + salvageName : "");
   return true;
 }
 
