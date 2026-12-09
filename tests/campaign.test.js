@@ -270,6 +270,21 @@ test("exploration sector briefings explain the resources and their campaign purp
 });
 
 
+test("later campaign rewards stay locked until the preceding chapter is complete", () => {
+  const state = createInitialState();
+  state.launchPad.completed = true;
+
+  updateSimulation(state, 0);
+
+  assert.equal(state.campaign.chapterThreeCompleted, false);
+  assert.equal(state.campaign.chapterFourCompleted, false);
+  assert.equal(state.campaign.chapterFiveCompleted, false);
+  assert.equal(state.campaign.chapterSixCompleted, false);
+  assert.equal(state.campaign.chapterFourRewardClaimed, false);
+  assert.equal(state.campaign.chapterFiveRewardClaimed, false);
+  assert.equal(state.campaign.chapterSixRewardClaimed, false);
+});
+
 test("mid-campaign milestones grant one-time credits to fund continued expansion", () => {
   const state = createLateCampaignState();
   for (const chapter of ["Three", "Four", "Five", "Six"]) {
