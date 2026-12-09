@@ -339,7 +339,7 @@ export function setupManagementUi(state) {
           b.type === "miner"
             ? `Výstup: <strong>${Number(b.bufferOut) || 0}</strong> / ${def.bufferMax}`
             : b.type === "generator"
-            ? `Výkon: <strong>${def.powerGen || 0} MW</strong>`
+            ? `Výkon: <strong>${stInfo.ratePerMin} MW</strong>`
             : `Vstup: <strong>${formatStockMap(b.inputs)}</strong> • Výstup: <strong>${formatStockMap(b.outputs)}</strong>`;
 
         const isDetail = detailMachineId === b.id;
@@ -455,7 +455,7 @@ export function setupManagementUi(state) {
       const pGen = (Number(meta.powerGen) || 0) *
         (b.type === "generator" || b.type === "nuclear_reactor" ? powerGenMult : 1) *
         condition * (fueledReactor ? 1 : 0);
-      const pUse = Number(meta.powerUse) || 0;
+      const pUse = isBuildingUnderLoad(b, state) ? (Number(meta.powerUse) || 0) : 0;
       if (pGen === 0 && pUse === 0) continue;
       if (!byType[b.type]) {
         byType[b.type] = { name: meta.name, count: 0, gen: 0, use: 0 };
@@ -492,13 +492,14 @@ export function setupManagementUi(state) {
                 : 1;
               const fueledReactor = b.type !== "nuclear_reactor" ||
                 ((Number(b.inputs?.uranium_cell) || 0) > 0 && (Number(b.inputs?.crystal_capacitor) || 0) > 0);
+              const effectiveUse = isBuildingUnderLoad(b, state) ? (Number(meta.powerUse) || 0) : 0;
               const effectiveGen = (Number(meta.powerGen) || 0) *
                 (b.type === "generator" || b.type === "nuclear_reactor" ? powerGenMult : 1) *
                 durability * (fueledReactor ? 1 : 0);
               const pLabel =
                 (Number(meta.powerGen) || 0) > 0
                   ? `+${Math.round(effectiveGen)} MW`
-                  : `-${meta.powerUse} MW`;
+                  : effectiveUse > 0 ? `-${effectiveUse} MW` : "0 MW";
               return `
                 <div style="background:#1e293b;padding:6px 8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);font-size:10.5px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
                   <div>
