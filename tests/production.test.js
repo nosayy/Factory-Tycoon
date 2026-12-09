@@ -238,7 +238,7 @@ test("base production data follows the 30 items-per-minute target", async () => 
   }
   for (const recipe of Object.values(ASSEMBLER_RECIPES)) {
     const outputPerMinute = (recipe.outputQty / recipe.time) * 60;
-    assert.ok(outputPerMinute >= 15 && outputPerMinute <= 30, `${recipe.id} output rate ${outputPerMinute} is outside 15–30/min`);
+    assert.ok(outputPerMinute >= 12 && outputPerMinute <= 30, `${recipe.id} output rate ${outputPerMinute} is outside 12–30/min`);
   }
 });
 
@@ -585,6 +585,40 @@ test("starter production chain has balanced throughput and fits one generator", 
     "one generator should power a miner, smelter and assembler"
   );
   assert.equal(linePower, 24);
+});
+
+test("every advanced assembler recipe is supplied by its upstream production rate", async () => {
+  const { SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES } = await import("../Data/items.js");
+  const producerRates = new Map();
+
+  for (const recipe of Object.values(SMELTER_RECIPES)) {
+    producerRates.set(recipe.output, 60 / recipe.time);
+  }
+  for (const recipe of Object.values(REFINERY_RECIPES)) {
+    producerRates.set(recipe.output, 60 / recipe.time);
+  }
+  for (const recipe of Object.values(ASSEMBLER_RECIPES)) {
+    producerRates.set(recipe.output, (recipe.outputQty / recipe.time) * 60);
+  }
+
+  for (const recipe of Object.values(ASSEMBLER_RECIPES)) {
+    const cyclesPerMinute = 60 / recipe.time;
+    for (const [inputId, quantity] of Object.entries(recipe.inputs)) {
+      const demandPerMinute = quantity * cyclesPerMinute;
+      const supplyPerMinute = producerRates.get(inputId);
+      assert.ok(
+        Number.isFinite(supplyPerMinute),
+        recipe.id + " has no production source for " + inputId
+      );
+      assert.ok(
+        demandPerMinute <= supplyPerMinute,
+        recipe.id + " needs " + demandPerMinute + " " + inputId +
+          "/min but upstream only supplies " + supplyPerMinute + "/min"
+      );
+    }
+  }
+
+  assert.equal(ASSEMBLER_RECIPES.composite_panel.time, 5);
 });
 
 test("repeatable trade orders pay the documented 20 percent premium", async () => {
