@@ -431,6 +431,7 @@ function buildSavePayload(state) {
     planetName: state.planetName,
     mapSize: state.mapSize,
     planetCompleted: state.planetCompleted,
+    environment: { ...createEnvironmentState(), ...(state.environment || {}) },
     credits: state.credits,
     upgrades: state.upgrades,
     player: {
