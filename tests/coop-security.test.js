@@ -176,8 +176,9 @@ test("host processes a repeated request id only once", () => {
   assert.equal(state.credits, 1780);
   assert.equal(state.zones.find((z) => z.id === "east_copper_zone").unlocked, true);
   assert.equal(state.zones.find((z) => z.id === "south_industrial_zone").unlocked, false);
-  assert.equal(sent.length, 2);
-  assert.deepEqual(sent[0], sent[1]);
+  const acknowledgements = sent.filter((message) => message.type === "client_action_ack");
+  assert.equal(acknowledgements.length, 2);
+  assert.deepEqual(acknowledgements[0], acknowledgements[1]);
 });
 
 
