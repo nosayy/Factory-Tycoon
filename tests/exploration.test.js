@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, expandColonyHousing, advanceColony, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, expandColonyHousing, advanceColony, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -586,5 +586,47 @@ test("only one logistics drone may handle the same warehouse item and assignment
   assert.equal(restored.drones.units[0].mode, "logistics");
   assert.equal(restored.drones.units[0].targetBuildingId, warehouse.id);
   assert.equal(restored.drones.units[0].itemId, "iron_plate");
+  clearSave(1);
+});
+
+
+test("production drones replenish only valid machine inputs from warehouses", () => {
+  const state = createInitialState();
+  state.credits = 500;
+  state.hub.storage.wire_coil = 2;
+  state.hub.storage.power_coil = 1;
+  const warehouse = { id: "supply-warehouse", type: "storage", x: 13, y: 13, storage: { iron_ore: 12, copper_ore: 8 } };
+  const smelter = { id: "supply-smelter", type: "smelter", x: 15, y: 13, inputs: {}, outputs: {} };
+  state.placedBuildings.push(warehouse, smelter);
+  assert.equal(purchaseServiceDrone(state), true);
+  assert.equal(assignProductionDrone(state, "drone-1", warehouse.id, smelter.id, "iron_ore"), true);
+  advanceDroneLogistics(state, 5);
+  assert.equal(smelter.inputs.iron_ore || 0, 0);
+  advanceDroneLogistics(state, 5);
+  assert.equal(warehouse.storage.iron_ore, 7);
+  assert.equal(smelter.inputs.iron_ore, 5);
+  assert.equal(state.hub.storage.iron_ore || 0, 0);
+  assert.equal(state.drones.units[0].battery, 95);
+  assert.equal(assignProductionDrone(state, "drone-1", warehouse.id, smelter.id, "copper_ingot"), false);
+});
+
+test("production supply is exclusive per machine input and survives save migration", () => {
+  const state = createInitialState();
+  state.credits = 1000;
+  state.hub.storage.wire_coil = 4;
+  state.hub.storage.power_coil = 2;
+  const warehouse = { id: "supply-warehouse-2", type: "storage", x: 13, y: 13, storage: { copper_ingot: 10 } };
+  const assembler = { id: "supply-assembler", type: "assembler", x: 15, y: 13, recipeId: "wire_coil", inputs: {}, outputs: {} };
+  state.placedBuildings.push(warehouse, assembler);
+  assert.equal(purchaseServiceDrone(state), true);
+  assert.equal(purchaseServiceDrone(state), true);
+  assert.equal(assignProductionDrone(state, "drone-1", warehouse.id, assembler.id, "copper_ingot"), true);
+  assert.equal(assignProductionDrone(state, "drone-2", warehouse.id, assembler.id, "copper_ingot"), false);
+  assert.equal(saveGame(state, 1), true);
+  const restored = loadGame(1);
+  assert.equal(restored.drones.units[0].mode, "supply");
+  assert.equal(restored.drones.units[0].sourceStorageId, warehouse.id);
+  assert.equal(restored.drones.units[0].targetBuildingId, assembler.id);
+  assert.equal(restored.drones.units[0].itemId, "copper_ingot");
   clearSave(1);
 });
