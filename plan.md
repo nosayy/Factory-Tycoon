@@ -1424,3 +1424,21 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 ### Overenie
 - Kontrola zdrojových dát potvrdila, že všetky štyri výskumné ID existujú v `Data/research.js` a nadväzujú na Základnú automatizáciu.
 - CI/build sa kontroluje po commitoch; fyzický test na zariadení nebol vykonaný.
+
+
+---
+
+## 22.32 Kapitola 5 — Obchodná sieť — 9. 12. 2026
+
+**Stav: implementované v dátach kampane a napojené na rádiový cieľ.**
+
+- Po dokončení optimalizačných výskumov kapitoly 4 pokračuje kampaň budovaním obchodnej siete.
+- Prvý cieľ vyžaduje postaviť existujúci Zlučovač (`merger`), ktorý je súčasťou stavebného systému a slúži na konsolidáciu výrobných vetiev.
+- Druhý cieľ vyžaduje dokončiť aspoň štyri obchodné zákazky; postup sa číta z existujúceho čítača `state.orders.completed`.
+- Ciele sa vyhodnocujú z aktuálneho herného stavu, bez pridávania duplicitných príznakov, nových cien, odmien alebo neexistujúcich herných systémov.
+- Kapitola sa aktivuje až po dokončení kapitol 3 a 4. Po splnení oboch cieľov sa zobrazí záverečné rádiové hlásenie.
+- Zmenené sú `Data/quests.js`, `Core/simulation.js` a tento plán.
+
+### Overenie
+- Zlučovač a obchodné zákazky existujú v aktuálnych herných dátach; cieľ používa existujúci čítač dokončených zákaziek.
+- CI a Pages sa kontrolujú po commitoch. Fyzický test na zariadení nebol vykonaný.
