@@ -102,6 +102,12 @@ Rozsah základnej verzie:
 - Ruiny, expedície, deň/noc, počasie, drony, blueprinty a ďalšie veľké systémy.
 - Online rozšírenia nad rámec stabilného co-op základu.
 
+### Úprava obchodnej kampane — rozmanitosť zákaziek (9. 12. 2026)
+- [x] Kapitola 5 už nepočíta štyri opakovania ľubovoľnej zákazky. Vyžaduje štyri rôzne typy dokončených zákaziek; samostatná povinná kompozitná zákazka zostáva zachovaná.
+- [x] Postup v HUD teraz zobrazuje počet rôznych dokončených typov (napr. 2/4), nie celkový počet opakovaných dodávok. Opakované plnenie tej istej zákazky stále vypláca odmenu, ale samo neposúva tento kampaňový cieľ.
+- [x] Používa sa už existujúce `orders.completedIds`, ktoré eviduje jedinečné ID zákaziek; bez zmeny formátu uloženia a bez nových herných systémov.
+- [x] Cielené kampaňové overenie pokrýva opakovanie jednej zákazky, tri rôzne typy a splnenie štvrtého odlišného typu.
+
 ### Druhá úprava ekonomiky — kapitál po štarte (9. 12. 2026)
 - [x] Audit toku kreditov potvrdil, že odmeny štyroch fáz Štartovacieho modulu (spolu 2 450 CR) presne pokrývajú odomknutie všetkých piatich sektorov (spolu 2 450 CR). Samotný štartovací míľnik teda nevytvára rezervu na ďalšiu infraštruktúru.
 - [x] Presnejší audit povinných nákupov doplnil aj budovy, ktoré predchádzajúci hrubý odhad vynechal: Rozdeľovač 45 CR + Sklad 90 CR + Zlučovač 45 CR + štyri vzácne ťažobné vrtáky 400 CR = 580 CR. Samotné míľniky kapitol 2–5 dávajú 650 CR, takže po týchto nákupoch zostáva 70 CR, nie 250 CR. Rafinéria stojí ďalších 320 CR a musí byť dostupná pred dokončením kompozitnej zákazky.
