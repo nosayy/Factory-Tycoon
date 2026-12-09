@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, expandColonyHousing, advanceColony } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, expandColonyHousing, advanceColony, purchaseServiceDrone, assignServiceDrone, advanceServiceDrones, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -486,4 +486,65 @@ test("colony habitat expansion consumes its materials and adds two housing slots
   assert.equal(state.hub.storage.wire_coil, 0);
   assert.equal(expandColonyHousing(state), false);
   assert.equal(state.colony.housing, 5);
+});
+
+
+test("service drones can be purchased, assigned and autonomously repair machinery", () => {
+  const state = createInitialState();
+  state.credits = 500;
+  state.hub.storage.wire_coil = 2;
+  state.hub.storage.power_coil = 1;
+  state.placedBuildings.push({ id: "drone-test-smelter", type: "smelter", x: 13, y: 13, durability: 50 });
+  assert.equal(purchaseServiceDrone(state), true);
+  assert.equal(state.credits, 280);
+  assert.equal(assignServiceDrone(state, "drone-1", "drone-test-smelter"), true);
+  advanceServiceDrones(state, 10);
+  assert.ok(state.placedBuildings[0].durability > 50);
+  assert.ok(state.drones.units[0].battery < 100);
+  assert.equal(assignServiceDrone(state, "drone-1", "missing-building"), false);
+});
+
+test("factory blueprints preserve layout and deploy atomically at a valid location", () => {
+  const state = createInitialState();
+  state.credits = 500;
+  state.research.unlocked.basic_automation = true;
+  state.placedBuildings.push({ id: "bp-source-smelter", type: "smelter", x: 13, y: 13, dir: { dx: 0, dy: 1 }, recipeId: null });
+  state.placedBuildings.push({ id: "bp-source-belt", type: "belt", x: 14, y: 13, dir: { dx: 1, dy: 0 }, recipeId: null });
+  assert.equal(saveFactoryBlueprint(state, "Základná linka"), true);
+  const blueprint = state.blueprints[0];
+  assert.equal(blueprint.buildings.length, 2);
+  assert.equal(blueprint.width, 2);
+  assert.equal(deployFactoryBlueprint(state, blueprint.id, 15, 16), true);
+  assert.equal(state.placedBuildings.length, 4);
+  assert.equal(state.credits, 335);
+  assert.equal(state.placedBuildings[2].x, 15);
+  assert.equal(state.placedBuildings[2].y, 16);
+  const countBefore = state.placedBuildings.length;
+  assert.equal(deployFactoryBlueprint(state, blueprint.id, 15, 16), false);
+  assert.equal(state.placedBuildings.length, countBefore);
+});
+
+test("drone assignments and factory blueprints survive save and load", () => {
+  const previousStorage = globalThis.localStorage;
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: (key) => values.delete(key)
+  };
+  try {
+    const state = createInitialState();
+    state.drones.units.push({ id: "drone-1", name: "Servisný dron 1", targetBuildingId: "smelter-1", battery: 62, timer: 4 });
+    state.blueprints.push({ id: "bp-1", name: "Test linka", width: 1, height: 1, buildings: [{ type: "smelter", dx: 0, dy: 0, dir: { dx: 1, dy: 0 }, recipeId: null }] });
+    assert.equal(saveGame(state, 1), true);
+    const restored = loadGame(1);
+    assert.equal(restored.drones.units[0].targetBuildingId, "smelter-1");
+    assert.equal(restored.drones.units[0].battery, 62);
+    assert.equal(restored.blueprints[0].name, "Test linka");
+    assert.equal(restored.blueprints[0].buildings[0].type, "smelter");
+    clearSave(1);
+  } finally {
+    if (previousStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previousStorage;
+  }
 });
