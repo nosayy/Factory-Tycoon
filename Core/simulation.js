@@ -1244,10 +1244,11 @@ function triggerPlayerAction(state, dt = 0.016) {
 const PLAYER_COLLISION_RADIUS = 0.22;
 
 export function getPlayerTerrainSpeedMultiplier(state, x, y) {
-  const zone = (state?.zones || []).find((item) =>
-    item.unlocked && x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
+  const inVolcanicZone = (state?.zones || []).some((item) =>
+    item.unlocked && item.biome === "volcanic_rift" &&
+    x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
   );
-  if (zone?.biome === "volcanic_rift" && !state?.research?.unlocked?.thermal_suit) return 0.72;
+  if (inVolcanicZone && !state?.research?.unlocked?.thermal_suit) return 0.72;
   return 1;
 }
 export function isPlayerPositionBlocked(state, x, y) {
