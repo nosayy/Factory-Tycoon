@@ -1601,3 +1601,15 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Pás sa dá posúvať prstom do strán; jednotlivé informačné položky sa nezalamujú ani nestrihajú do nečitateľnej výšky.
 - Úprava ponecháva existujúce ID a dátové aktualizácie HUD-u. Nepridáva žiadne nové zdroje ani herné systémy a nemení ovládanie postavy.
 - Desktop a tablet rozloženie zostáva nedotknuté. Fyzické overenie na telefóne ešte neprebehlo.
+
+
+---
+
+## 22.42 Presné zarovnanie mobilných ovládacích prvkov — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- Spodná hrana joysticku a akčného tlačidla je výškovo zosúladená s hornou hranou spodnej stavebnej lišty.
+- Odstup je nastavený osobitne pre phone-portrait a phone-landscape podľa reálnej výšky príslušnej lišty.
+- Zmena je výhradne CSS; nedotýka sa joystick inputu, klávesnice, akcie, stavania, simulácie ani co-op.
+- Fyzické overenie na mobilných zariadeniach ešte neprebehlo.
