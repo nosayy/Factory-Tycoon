@@ -1226,7 +1226,7 @@ export function updateSimulation(state, dt) {
       }
 
       if (b.bufferOut > 0) {
-        if (deliverItemToTarget(state, itemType, b.x + dir.dx, b.y + dir.dy)) {
+        if (deliverItemToTarget(state, itemType, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
           b.bufferOut -= 1;
         }
       }
@@ -1235,7 +1235,11 @@ export function updateSimulation(state, dt) {
     if (b.type === "smelter") {
       b.inputs = b.inputs || {};
       b.outputs = b.outputs || {};
-      const oreKey = Object.keys(SMELTER_RECIPES).find((k) => (b.inputs[k] || 0) > 0);
+      const oreKey = Object.keys(SMELTER_RECIPES).find((k) => {
+        const recipe = SMELTER_RECIPES[k];
+        return (b.inputs[k] || 0) > 0 &&
+          (b.outputs[recipe.output] || 0) < (BUILDINGS.smelter.bufferMax || 20);
+      });
       if (oreKey) {
         const rec = SMELTER_RECIPES[oreKey];
         if ((b.outputs[rec.output] || 0) < (BUILDINGS.smelter.bufferMax || 20)) {
@@ -1252,7 +1256,7 @@ export function updateSimulation(state, dt) {
       }
 
       const outKey = Object.keys(b.outputs || {}).find((k) => (b.outputs[k] || 0) > 0);
-      if (outKey && deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy)) {
+      if (outKey && deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
         b.outputs[outKey] -= 1;
       }
     }
