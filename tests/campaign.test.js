@@ -71,7 +71,7 @@ test("exploration campaign objective displays live sector and outpost progress",
   assert.match(prompt.text, /kryštálové ložisko|kryštál/i);
 
   const crystal = state.deposits.find((item) => item.id === "dep_cr_1");
-  state.placedBuildings.push({ id: "crystal-outpost-restored", type: "miner", x: crystal.x, y: crystal.y });
+  state.placedBuildings.push({ id: "crystal-outpost-restored", type: "miner", x: crystal.x, y: crystal.y, minedTotal: 1 });
   assert.match(getTutorialPrompt(state).text, /Prieskum planéty: 8\/9 cieľov/);
 });
 
@@ -177,7 +177,7 @@ test("exploration chapter requires actual mining and describes outpost objective
   assert.match(uranium.briefing, /umiestni Vrták priamo na uránové ložisko/i);
   assert.match(uranium.briefing, /vyťaží aspoň jednu jednotku uránu/i);
   assert.doesNotMatch(uranium.briefing, /napoj.*logistik/i);
-  assert.match(CHAPTER_SIX.completionText, /vybudované ťažobné stanovištia/i);
+  assert.match(CHAPTER_SIX.completionText, /všetky štyri strategické stanovištia už vyťažili prvé suroviny/i);
   assert.doesNotMatch(CHAPTER_SIX.completionText, /ložiská sú napojené/i);
 });
 
@@ -190,9 +190,9 @@ test("exploration outposts must mine at least one unit from each rare deposit", 
     const miner = state.placedBuildings.find((b) => b.x === deposit.x && b.y === deposit.y);
     miner.minedTotal = 0;
   }
-  assert.equal(getTutorialPrompt(state).text.includes("Vyťaž prvú dávku ropy"), true);
+  assert.equal(getTutorialPrompt(state).text.includes("vyťaží aspoň jednu jednotku ropy"), true);
   state.placedBuildings.find((b) => b.x === state.deposits.find((d) => d.id === "dep_oil_1").x && b.y === state.deposits.find((d) => d.id === "dep_oil_1").y).minedTotal = 1;
-  assert.equal(getTutorialPrompt(state).text.includes("Vyťaž prvú dávku titánu"), true);
+  assert.equal(getTutorialPrompt(state).text.includes("vyťaží aspoň jednu jednotku titánu"), true);
   for (const id of ids.slice(1)) {
     const deposit = state.deposits.find((item) => item.id === id);
     const miner = state.placedBuildings.find((b) => b.x === deposit.x && b.y === deposit.y);
