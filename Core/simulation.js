@@ -821,23 +821,33 @@ export function getActionButtonLabel(state) {
   }
 }
 
-export function discoverRuin(state, ruinId) {
+export function discoverRuin(state, ruinId, choice = "recover") {
   const ruin = (state?.ruins || []).find((item) => item.id === ruinId);
   if (!ruin || ruin.discovered || !isTileUnlocked(state, ruin.x, ruin.y)) return false;
   const player = state.player;
   if (!player || Math.hypot(player.x - (ruin.x + 0.5), player.y - (ruin.y + 0.5)) >= 1.5) return false;
+  if (choice !== "recover" && choice !== "survey") return false;
   ruin.discovered = true;
-  const reward = Math.max(0, Math.floor(Number(ruin.rewardCredits) || 0));
+  ruin.choice = choice;
+  const baseReward = Math.max(0, Math.floor(Number(ruin.rewardCredits) || 0));
+  const reward = choice === "survey" ? Math.round(baseReward * 1.5) : baseReward;
   state.credits = (Number(state.credits) || 0) + reward;
-  const salvageId = ruin.salvageItem;
-  const salvageQty = Math.max(0, Math.floor(Number(ruin.salvageQuantity) || 0));
-  const salvageName = salvageQty > 0 && ITEMS[salvageId] ? ITEMS[salvageId].name : null;
-  if (salvageName) {
-    state.hub = state.hub || { storage: {} };
-    state.hub.storage = state.hub.storage || {};
-    state.hub.storage[salvageId] = (Number(state.hub.storage[salvageId]) || 0) + salvageQty;
+  if (choice === "recover") {
+    const salvageId = ruin.salvageItem;
+    const salvageQty = Math.max(0, Math.floor(Number(ruin.salvageQuantity) || 0));
+    const salvageName = salvageQty > 0 && ITEMS[salvageId] ? ITEMS[salvageId].name : null;
+    if (salvageName) {
+      state.hub = state.hub || { storage: {} };
+      state.hub.storage = state.hub.storage || {};
+      state.hub.storage[salvageId] = (Number(state.hub.storage[salvageId]) || 0) + salvageQty;
+    }
+    state.statusMessage = "Objavené: " + ruin.name + " • " + ruin.lore + " • Obnova: +" + reward + " CR" + (salvageName ? " • HUB: +" + salvageQty + "× " + salvageName : "");
+  } else {
+    state.research = state.research || { unlocked: {} };
+    state.research.unlocked = state.research.unlocked || {};
+    state.research.archaeologyData = Math.max(0, Number(state.research.archaeologyData) || 0) + 1;
+    state.statusMessage = "Objavené: " + ruin.name + " • Prieskumný sken uložený do výskumu • +" + reward + " CR • Dáta starých civilizácií: " + state.research.archaeologyData;
   }
-  state.statusMessage = "Objavené: " + ruin.name + " • " + ruin.lore + " • +" + reward + " CR" + (salvageName ? " • HUB: +" + salvageQty + "× " + salvageName : "");
   return true;
 }
 
