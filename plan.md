@@ -231,9 +231,9 @@ Súbory: Coop/coopManager.js, server.js, tests/coop-security.test.js.
 - [x] **Veľkosť dát:** relay odmieta payloady nad 64 KB.
 - [x] **Obnova hosta:** host sa môže znovu pripojiť iba s pôvodným tokenom a peerId.
 - [x] **Heartbeat:** aktívne SSE spojenia udržiavajú miestnosť živú; neaktívna miestnosť sa odstráni po 2 minútach bez účastníkov.
-- [x] **Integračné testy:** overené tokeny, falšovanie peerId/role, zakázané typy správ a limit miestnosti.
-- [x] **Overenie CI:** GitHub Actions prešiel vrátane relay integračných testov a syntaxe. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48283605314).
-- [ ] **Zostáva:** doplniť rate limiting pre klientské a hostiteľské správy.
+- [x] **Integračné testy:** overené tokeny, falšovanie peerId/role, zakázané typy správ, limit miestnosti a rate limiting.
+- [x] **Overenie CI:** GitHub Actions prešiel vrátane relay integračných testov, rate limitu a syntaxe. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48283745385).
+- [x] **Rate limiting:** 30 správ/s na klientsku session a 60 správ/s na host session; prekročenie vráti HTTP 429. Integračný test overuje limit klienta.
 
 Súbory: server.js, Coop/coopManager.js, tests/relay-server.test.js, .github/workflows/ci.yml.
 ### 🔴 Kritické opravy pred ďalším rozširovaním
@@ -257,7 +257,7 @@ Súbory: server.js, Coop/coopManager.js, tests/relay-server.test.js, .github/wor
 - [ ] **Výkon hlavnej slučky:** `main.js`. Každý snímok sa volá `resizeCanvas()` a `updateHud()`; zbytočne sa opakujú merania rozloženia a DOM aktualizácie. **Oprava:** reagovať na skutočnú zmenu rozmerov a prekresľovať HUD len pri zmene dát.
 - [ ] **Co-op prenos dát:** `Coop/coopManager.js / sendStateSnapshot()`. Celé pole `placedBuildings` sa posiela približne každých 0,12 s. Pri veľkej továrni to bude zbytočne zaťažovať sieť. **Oprava:** najprv stabilizovať správnosť, potom zaviesť zmenové/delta správy a obmedzené snapshoty.
 - [ ] **Počet hráčov:** host prijíma ďalšie spojenia bez vynútenia limitu dvoch hráčov, hoci dizajn počíta s dvojčlenným co-opom. **Oprava:** vynútiť limit a bezpečne odmietať ďalších klientov.
-- [x] **Relay server – falšovanie rolí a neautorizované správy:** `server.js /api/coop/stream`, `/api/coop/send`. Server vydáva náhodné session tokeny hostovi aj klientovi, viaže ich na peerId/rolu, overuje token pri každom odoslaní a povoľuje iba očakávané typy správ. Hostiteľský token chráni aj opätovné pripojenie hosta. Payload je limitovaný na 64 KB. **Zostáva:** rate limiting správ na jednu session.
+- [x] **Relay server – falšovanie rolí a neautorizované správy:** `server.js /api/coop/stream`, `/api/coop/send`. Server vydáva náhodné session tokeny hostovi aj klientovi, viaže ich na peerId/rolu, overuje token pri každom odoslaní a povoľuje iba očakávané typy správ. Hostiteľský token chráni aj opätovné pripojenie hosta. Payload je limitovaný na 64 KB. **Opravené:** rate limiting na 30 správ/s pre klienta a 60 správ/s pre hosta.
 - [x] **Relay server – životnosť aktívnej miestnosti:** `server.js` obnovuje `lastActive` pri každom heartbeat-e, keď je host alebo klient pripojený; miestnosť sa odstráni až po odpojení všetkých účastníkov a uplynutí 2 minút.
 - [ ] **Automatické testy a build:** v repozitári nie je testovacia sada; `npm run lint` kontroluje iba syntax JS a `npm run build` iba vypíše správu „Static site ready“. **Oprava:** pridať testy pre inventár, transfer, recepty, logistiku, ukladanie a host/klient akcie; build/CI musí kontrolovať skutočný výstup.
 - [ ] **Co-op relay pri statickom hostingu:** `server.js` poskytuje relay cez Express, ale pri nasadení iba na GitHub Pages sa tento Node server nespúšťa. Záložné `/api/coop/*` spojenie preto vyžaduje samostatný Node hosting; pri statickom hostingu zostáva dostupné iba priame P2P, ak sieť dovolí spojenie.
