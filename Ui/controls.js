@@ -738,7 +738,9 @@ export function setupControls(canvas, state, options = {}) {
   setupVerticalPanelDragScroll(document.getElementById("management-drawer"), "#mgmt-scroll-body");
   setupVerticalPanelDragScroll(document.getElementById("satisfactory-drawer"), "#inv-scroll-body");
   setupVerticalPanelDragScroll(document.getElementById("transfer-modal"), "#transfer-scroll-body");
-  setupVerticalPanelDragScroll(document.getElementById("menu-card"), null);
+  // The main menu uses native overflow scrolling. Do not attach the generic
+  // drag-to-scroll click-cancelling handler here: it can swallow button clicks
+  // when a pointer moves slightly between pointerdown and click.
 
   document.getElementById("btn-zoom-in").addEventListener("click", () => {
     state.zoom = Math.min(1.8, +(state.zoom + 0.15).toFixed(2));
