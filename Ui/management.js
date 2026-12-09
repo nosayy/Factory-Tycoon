@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, COLONIST_PROFESSIONS } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -15,7 +15,9 @@ const TABS = [
   { id: "orders", label: "Objednávky" },
   { id: "upgrades", label: "Vylepšenia" },
   { id: "research", label: "Výskum" },
-  { id: "colony", label: "Kolónia" }
+  { id: "colony", label: "Kolónia" },
+  { id: "drones", label: "Drony" },
+  { id: "blueprints", label: "Blueprinty" }
 ];
 
 // Všetky čísla sa berú z Data/, aby manažment ukazoval to isté čo simulácia.
@@ -352,6 +354,68 @@ export function setupManagementUi(state) {
         <p style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:10px;">Botanik pestuje dávky (1 každých 30 s), každý kolonista spotrebuje 1 dávku za 60 s. Obytný modul pridá 2 miesta za 180 CR + 6 plátov + 4 drôty. Baníci zrýchľujú vrtáky, technici výrobu a inžinieri opravujú poškodené stroje. Nedostatok jedla znižuje morálku a výkon baníkov.</p>
       </section>
     `;
+  }
+
+  function renderDronesTab() {
+    const drones = state.drones?.units || [];
+    const machines = (state.placedBuildings || []).filter((b) => ["miner","generator","smelter","refinery","assembler","nuclear_reactor"].includes(b.type));
+    const client = window.coopManager?.role === "client";
+    return `
+      <section style="color:#e2e8f0;">
+        <header style="padding:14px;background:linear-gradient(120deg,#123047,#164e63);border:1px solid #0e7490;border-radius:12px;margin-bottom:12px;">
+          <div style="font-size:10px;letter-spacing:1.5px;color:#67e8f9;font-weight:800;">AUTONÓMNA ÚDRŽBA</div>
+          <h2 style="margin:5px 0;font-size:21px;">SERVISNÉ DRONY</h2>
+          <p style="margin:0;color:#cbd5e1;font-size:12px;">Priraď dron k stroju. Dron automaticky obnovuje jeho odolnosť a po práci sa dobíja v HUB-e.</p>
+        </header>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;">
+          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">FLOTILA</small><strong style="display:block;font-size:22px;">${drones.length} / 2</strong></div>
+          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">STROJE NA SERVISE</small><strong style="display:block;font-size:22px;">${drones.filter(d => d.targetBuildingId).length}</strong></div>
+        </div>
+        ${drones.map((drone) => {
+          const target = machines.find(b => b.id === drone.targetBuildingId);
+          return `<article style="padding:11px;background:#172554;border:1px solid #334155;border-radius:9px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;"><strong>${drone.name}</strong><strong style="color:#67e8f9;">${Math.round(drone.battery)} % batérie</strong></div>
+            <div style="height:6px;background:#334155;border-radius:6px;margin:8px 0 10px;overflow:hidden;"><div style="height:100%;width:${Math.max(0,Math.min(100,drone.battery))}%;background:#22d3ee;"></div></div>
+            <small style="display:block;color:#94a3b8;margin-bottom:7px;">${target ? "Servisuje: " + (BUILDINGS[target.type]?.name || target.type) + " • " + Math.round(target.durability || 100) + " %" : "Čaká alebo sa dobíja v HUB-e"}</small>
+            <select data-drone-target="${drone.id}" ${client ? "disabled" : ""} style="width:100%;padding:8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
+              <option value="">Bez prideleného stroja</option>
+              ${machines.map(b => `<option value="${b.id}" ${drone.targetBuildingId === b.id ? "selected" : ""}>${BUILDINGS[b.type]?.name || b.type} • (${b.x}, ${b.y}) • ${Math.round(b.durability || 100)} %</option>`).join("")}
+            </select>
+          </article>`;
+        }).join("") || '<p style="color:#94a3b8;">Zatiaľ nemáš servisný dron.</p>'}
+        <button type="button" data-drone-buy ${client || drones.length >= 2 || Number(state.credits) < 220 || Number(state.hub?.storage?.wire_coil) < 2 || Number(state.hub?.storage?.power_coil) < 1 ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #22d3ee;background:#155e75;color:white;font-weight:800;">OBSTARAŤ DRON — 220 CR + 2 DRÔTOVÉ + 1 ENERGETICKÁ CIEVKA</button>
+        <p style="font-size:11px;color:#94a3b8;line-height:1.5;">Dron opravuje pridelený stroj rýchlosťou 0,22 % odolnosti za sekundu. Pri práci spotrebúva batériu; mimo servisu sa dobíja rýchlosťou 0,8 % za sekundu. Maximálne dva drony a jeden dron na jeden stroj.</p>
+      </section>`;
+  }
+
+  function renderBlueprintsTab() {
+    const blueprints = state.blueprints || [];
+    const buildings = state.placedBuildings || [];
+    const client = window.coopManager?.role === "client";
+    return `
+      <section style="color:#e2e8f0;">
+        <header style="padding:14px;background:linear-gradient(120deg,#312e81,#1e3a8a);border:1px solid #6366f1;border-radius:12px;margin-bottom:12px;">
+          <div style="font-size:10px;letter-spacing:1.5px;color:#c4b5fd;font-weight:800;">KONŠTRUKČNÝ ARCHÍV</div>
+          <h2 style="margin:5px 0;font-size:21px;">FACTORY BLUEPRINTY</h2>
+          <p style="margin:0;color:#cbd5e1;font-size:12px;">Ulož rozloženie existujúcej továrne a postav jeho kópiu na inom mieste. Blueprint zachová typy budov, smer pásov a recepty lisov.</p>
+        </header>
+        <div style="padding:12px;background:#172554;border-radius:9px;margin-bottom:12px;">
+          <strong style="display:block;margin-bottom:8px;">ULOŽIŤ AKTUÁLNU ZOSTAVU</strong>
+          <small style="display:block;color:#94a3b8;margin-bottom:8px;">Zachytí všetky ${buildings.length} umiestnené budovy v ich vzájomných pozíciách.</small>
+          <input data-blueprint-name maxlength="32" placeholder="Názov blueprintu" value="Výrobná zostava" style="box-sizing:border-box;width:100%;padding:9px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;margin-bottom:8px;">
+          <button type="button" data-blueprint-save ${client || !buildings.length || blueprints.length >= 12 ? "disabled" : ""} style="width:100%;padding:10px;border-radius:8px;background:#4338ca;color:white;border:1px solid #818cf8;font-weight:800;">ULOŽIŤ BLUEPRINT</button>
+        </div>
+        <strong style="display:block;margin:10px 0;color:#c4b5fd;">ULOŽENÉ ZOSTAVY (${blueprints.length}/12)</strong>
+        ${blueprints.map(bp => `<article style="padding:11px;background:#172554;border:1px solid #334155;border-radius:9px;margin-bottom:9px;">
+          <strong>${bp.name}</strong><small style="display:block;color:#94a3b8;margin:4px 0 8px;">${bp.buildings.length} budov • ${bp.width} × ${bp.height} polí</small>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            <label style="font-size:11px;color:#94a3b8;">X <input type="number" data-blueprint-x="${bp.id}" value="15" min="0" max="${(state.mapSize || 34)-1}" style="width:100%;box-sizing:border-box;padding:8px;background:#0f172a;color:white;border:1px solid #475569;border-radius:6px;"></label>
+            <label style="font-size:11px;color:#94a3b8;">Y <input type="number" data-blueprint-y="${bp.id}" value="15" min="0" max="${(state.mapSize || 34)-1}" style="width:100%;box-sizing:border-box;padding:8px;background:#0f172a;color:white;border:1px solid #475569;border-radius:6px;"></label>
+          </div>
+          <button type="button" data-blueprint-deploy="${bp.id}" ${client || Number(state.credits) < bp.buildings.reduce((sum,b)=>sum+(BUILDINGS[b.type]?.cost || 0),0) ? "disabled" : ""} style="width:100%;padding:10px;margin-top:8px;border-radius:8px;background:#3730a3;color:white;border:1px solid #818cf8;font-weight:800;">POSTAVIŤ KÓPIU • ${bp.buildings.reduce((sum,b)=>sum+(BUILDINGS[b.type]?.cost || 0),0)} CR</button>
+        </article>`).join("") || '<p style="color:#94a3b8;">Archív je prázdny. Ulož svoju prvú výrobnú zostavu.</p>'}
+        <p style="font-size:11px;color:#94a3b8;line-height:1.5;">Umiestnenie sa vykoná celé alebo vôbec: hra najprv skontroluje všetky polia, výskum, ložiská a kredity. Blueprinty neobsahujú zásoby ani rozpracovanú výrobu. Maximálne 12 zostáv.</p>
+      </section>`;
   }
 
   function renderProductionTab() {
@@ -819,7 +883,7 @@ export function setupManagementUi(state) {
 
     const tabMeta = {
       overview: ["◈", "CENTRÁLA"], production: ["⚙", "VÝROBA"],
-      energy: ["ϟ", "ENERGIA"], logistics: ["⇢", "LOGISTIKA"], colony: ["♙", "KOLÓNIA"],
+      energy: ["ϟ", "ENERGIA"], logistics: ["⇢", "LOGISTIKA"], colony: ["♙", "KOLÓNIA"], drones: ["✧", "DRONY"], blueprints: ["▦", "BLUEPRINTY"],
       storages: ["▤", "SKLADY"], orders: ["◆", "ZÁKAZKY"],
       upgrades: ["⌬", "MODULY"], research: ["⌖", "VÝSKUM"]
     };
@@ -863,6 +927,10 @@ export function setupManagementUi(state) {
         ? renderResearchTab()
         : activeTab === "colony"
         ? renderColonyTab()
+        : activeTab === "drones"
+        ? renderDronesTab()
+        : activeTab === "blueprints"
+        ? renderBlueprintsTab()
         : renderPlaceholderTab(activeTab);
 
     if (headerHtml !== lastHeaderHtml) {
@@ -897,6 +965,17 @@ export function setupManagementUi(state) {
           renderDrawer();
         });
       });
+
+      scrollEl.querySelector("[data-drone-buy]")?.addEventListener("click", () => { purchaseServiceDrone(state); renderDrawer(); });
+      scrollEl.querySelectorAll("[data-drone-target]").forEach((select) => select.addEventListener("change", () => { assignServiceDrone(state, select.getAttribute("data-drone-target"), select.value || null); renderDrawer(); }));
+      scrollEl.querySelector("[data-blueprint-save]")?.addEventListener("click", () => { saveFactoryBlueprint(state, scrollEl.querySelector("[data-blueprint-name]")?.value); renderDrawer(); });
+      scrollEl.querySelectorAll("[data-blueprint-deploy]").forEach((button) => button.addEventListener("click", () => {
+        const id = button.getAttribute("data-blueprint-deploy");
+        const x = Number(scrollEl.querySelector("[data-blueprint-x='" + id + "']")?.value);
+        const y = Number(scrollEl.querySelector("[data-blueprint-y='" + id + "']")?.value);
+        deployFactoryBlueprint(state, id, x, y);
+        renderDrawer();
+      }));
 
       scrollEl.querySelectorAll("[data-colonist-role]").forEach((select) => {
         select.addEventListener("change", () => {
