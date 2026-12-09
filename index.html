@@ -32,39 +32,56 @@
   </div>
 
   <div id="main-menu" class="hidden">
-    <div id="menu-card">
-      <div id="menu-title">FACTORY TYCOON — AETHEL-4</div>
+    <div id="menu-card" class="menu-shell">
+      <header class="menu-brand">
+        <div class="menu-brand__mark">AT<span>/04</span></div>
+        <div><div class="menu-kicker">COLONY OPERATING SYSTEM</div><div id="menu-title">FACTORY TYCOON</div><div class="menu-subtitle">AETHEL-4 // INDUSTRIAL FRONTIER</div></div>
+        <div class="menu-live"><i></i> SYSTEM ONLINE</div>
+      </header>
 
-      <div class="menu-section">
-        <div class="menu-section-title">CO-OP MULTIPLAYER</div>
-        <div id="coop-status-line">Stav: Singleplayer</div>
-        <div class="coop-row">
-          <button id="btn-coop-host" type="button">VYTVORIŤ MIESTNOSŤ</button>
-          <button id="btn-coop-copy" type="button">KÓD</button>
-          <button id="btn-coop-disconnect" type="button" class="danger-btn hidden">ODPOJIŤ</button>
-        </div>
-        <div id="coop-my-id">Môj kód: —</div>
-        <div class="coop-row">
-          <input id="coop-join-input" type="text" placeholder="Zadaj kód hosta..." autocomplete="off" />
-          <button id="btn-coop-join" type="button">PRIPOJIŤ</button>
-        </div>
-      </div>
+      <section class="menu-page" data-menu-page="home">
+        <div class="menu-hero"><div class="menu-hero__eyebrow">WELCOME, ENGINEER</div><h1>Nový začiatok.<br><span>Nová kolónia.</span></h1><p>Riadiace centrum planéty AETHEL-4 je pripravené.</p></div>
+        <nav class="menu-main-actions" aria-label="Hlavné menu">
+          <button type="button" class="menu-primary" data-menu-go="new"><span class="menu-action-icon">＋</span><span><b>NOVÁ HRA</b><small>Vytvoriť novú kolóniu</small></span><i>›</i></button>
+          <button type="button" data-menu-go="continue"><span class="menu-action-icon">▶</span><span><b>POKRAČOVAŤ</b><small>Načítať uloženú pozíciu</small></span><i>›</i></button>
+          <button type="button" data-menu-go="multiplayer"><span class="menu-action-icon">⌘</span><span><b>MULTIPLAYER</b><small>Spoločná výprava pre dvoch</small></span><i>›</i></button>
+          <button type="button" data-menu-go="settings"><span class="menu-action-icon">⚙</span><span><b>NASTAVENIA</b><small>Možnosti hry a ovládania</small></span><i>›</i></button>
+          <button type="button" class="menu-exit" id="btn-menu-exit"><span class="menu-action-icon">⏻</span><span><b>UKONČIŤ HRU</b><small>Zavrieť hernú aplikáciu</small></span><i>›</i></button>
+        </nav>
+        <footer class="menu-footer"><span>AETHEL-4 / COLONY DIVISION</span><span>BUILD 01.04</span></footer>
+      </section>
 
-      <div class="menu-section menu-actions">
-        <button id="btn-menu-close" type="button">POKRAČOVAŤ</button>
-        <button id="btn-menu-reset" class="danger-btn" type="button">NOVÁ HRA</button>
-      </div>
+      <section class="menu-page hidden" data-menu-page="new">
+        <div class="menu-page-heading"><button type="button" class="menu-back" data-menu-back>← SPÄŤ</button><div class="menu-kicker">NEW COLONY INITIALIZATION</div><h2>Nová hra</h2><p>Vyber prázdny slot. Existujúca pozícia sa pri založení novej kolónie prepíše až po potvrdení.</p></div>
+        <div class="save-slot-list" id="new-save-slots"></div>
+      </section>
 
-      <div id="menu-reset-confirm" class="menu-section hidden">
-        <div class="menu-section-title" style="color:#fca5a5;">POTVRDIŤ NOVÚ HRU</div>
-        <div style="font-size:11.5px;color:#e2e8f0;line-height:1.35;">
-          Naozaj chceš spustiť novú hru? Doterajší postup sa vymaže a začneš od Kapitoly 0.
+      <section class="menu-page hidden" data-menu-page="continue">
+        <div class="menu-page-heading"><button type="button" class="menu-back" data-menu-back>← SPÄŤ</button><div class="menu-kicker">RECOVER COLONY DATA</div><h2>Pokračovať</h2><p>Vyber uloženú kolóniu, do ktorej chceš pokračovať.</p></div>
+        <div class="save-slot-list" id="continue-save-slots"></div>
+      </section>
+
+      <section class="menu-page hidden" data-menu-page="multiplayer">
+        <div class="menu-page-heading"><button type="button" class="menu-back" data-menu-back>← SPÄŤ</button><div class="menu-kicker">CO-OP CONNECTION / MAX 2 PLAYERS</div><h2>Multiplayer</h2><p>Vytvor miestnosť a počkaj na druhého inžiniera, alebo sa pripoj pomocou jeho kódu.</p></div>
+        <div class="menu-multiplayer-panel">
+          <div class="menu-room-status"><span class="menu-status-dot"></span><div><b id="coop-status-line">Stav: Singleplayer</b><small>ROOM CONNECTION STATUS</small></div></div>
+          <div class="menu-room-code"><small>KÓD TVOJEJ MIESTNOSTI</small><strong id="coop-my-id">— — — — —</strong><button id="btn-coop-copy" type="button">KOPÍROVAŤ KÓD</button></div>
+          <button id="btn-coop-host" class="menu-primary menu-room-create" type="button">＋ VYTVORIŤ MIESTNOSŤ</button>
+          <div class="menu-join"><label for="coop-join-input">MÁŠ KÓD OD HOSTITEĽA?</label><div><input id="coop-join-input" type="text" placeholder="AE4-XXXXX" autocomplete="off" /><button id="btn-coop-join" type="button">PRIPOJIŤ</button></div></div>
+          <button id="btn-coop-disconnect" type="button" class="danger-btn hidden">ODPOJIŤ SA</button>
+          <p class="menu-note">Hostiteľ určuje stav kolónie. Druhý hráč sa pripojí do jeho aktuálnej hry.</p>
         </div>
-        <div class="coop-row">
-          <button id="btn-menu-reset-confirm" class="danger-btn" type="button" style="flex:1;">ÁNO, NOVÁ HRA</button>
-          <button id="btn-menu-reset-cancel" type="button" style="flex:1;background:#334155;border-color:#94a3b8;">ZRUŠIŤ</button>
+      </section>
+
+      <section class="menu-page hidden" data-menu-page="settings">
+        <div class="menu-page-heading"><button type="button" class="menu-back" data-menu-back>← SPÄŤ</button><div class="menu-kicker">SYSTEM CONFIGURATION</div><h2>Nastavenia</h2><p>Rýchle nastavenia zobrazenia a informácie o ovládaní.</p></div>
+        <div class="menu-settings-panel">
+          <div class="menu-setting-row"><div><b>Režim celej obrazovky</b><small>Rozšíri hernú plochu na celú obrazovku.</small></div><button id="btn-menu-fullscreen" type="button">PREPNÚŤ</button></div>
+          <div class="menu-setting-row"><div><b>Ovládanie</b><small>PC: WASD / šípky, akcia E, otočenie R. Mobil: joystick a akčné tlačidlo.</small></div></div>
+          <div class="menu-setting-row"><div><b>Ukladanie</b><small>Hra automaticky ukladá postup do aktívneho slotu.</small></div></div>
         </div>
-      </div>
+      </section>
+      <div id="menu-reset-confirm" class="menu-confirm hidden"><b>PREPÍSAŤ TENTO SLOT?</b><p>Táto akcia nahradí uloženú kolóniu novou hrou. Pokračovať?</p><div><button id="btn-menu-reset-confirm" class="danger-btn" type="button">ÁNO, VYTVORIŤ</button><button id="btn-menu-reset-cancel" type="button">ZRUŠIŤ</button></div></div>
     </div>
   </div>
 
