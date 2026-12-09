@@ -445,8 +445,32 @@ test("research progression is gated by launch pad completion and follows chapter
 });
 
 
-test("assembler products retain a modest sale premium over their input value", async () => {
-  const { ITEMS, ASSEMBLER_RECIPES } = await import("../Data/items.js");
+test("processing recipes retain a controlled sale premium over raw inputs", async () => {
+  const {
+    ITEMS,
+    SMELTER_RECIPES,
+    REFINERY_RECIPES,
+    ASSEMBLER_RECIPES
+  } = await import("../Data/items.js");
+
+  for (const recipe of Object.values(SMELTER_RECIPES)) {
+    const inputValue = ITEMS[recipe.input].sellPrice;
+    const outputValue = ITEMS[recipe.output].sellPrice;
+    assert.ok(
+      outputValue >= inputValue * 1.2 && outputValue <= inputValue * 1.45,
+      `smelting ${recipe.input}: output ${outputValue} vs input ${inputValue}`
+    );
+  }
+
+  for (const recipe of Object.values(REFINERY_RECIPES)) {
+    const inputValue = ITEMS[recipe.input].sellPrice;
+    const outputValue = ITEMS[recipe.output].sellPrice;
+    assert.ok(
+      outputValue >= inputValue * 1.2 && outputValue <= inputValue * 1.45,
+      `refining ${recipe.input}: output ${outputValue} vs input ${inputValue}`
+    );
+  }
+
   for (const recipe of Object.values(ASSEMBLER_RECIPES)) {
     const inputValue = Object.entries(recipe.inputs).reduce(
       (sum, [itemId, qty]) => sum + ITEMS[itemId].sellPrice * qty,
