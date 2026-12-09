@@ -1548,6 +1548,22 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 
 ---
 
+## 22.39 Jadrový reaktor a palivová energetika — 9. 12. 2026
+
+**Stav: implementované; čaká sa na CI.**
+
+- Pridaná budova Jadrový reaktor (900 CR, výroba 120 MW, vlastná spotreba 5 MW, servisná životnosť), dostupná po výskume Energetická optimalizácia.
+- Reaktor vyrába energiu iba vtedy, keď má v zásobníku aspoň jeden Kryštálový kondenzátor ako stabilizačný komponent a Uzavretý uránový článok ako palivo.
+- Jeden uránový článok sa spotrebuje za 30 sekúnd aktívnej prevádzky; kondenzátor zostáva v reaktore ako trvalý komponent. Pri chýbajúcom komponente alebo palive sa výroba energie zastaví.
+- Vstupná logistika prijíma iba oba definované materiály. Reaktor je zahrnutý do servisnej životnosti, manažmentu výroby a vykreslenia na mape; stavebná ponuka obsahuje aj rafinériu, ktorá predtým nebola v kategórii budov.
+- Pridané cielené testy pre podmienky výroby energie, spotrebu paliva a povolené vstupy. Fyzické hranie singleplayer/co-op zostáva odložené do dokončenia mapy 1.
+
+### Ďalší krok
+- Zaviesť energetický buffer/akumulátor, ktorý využije kondenzátory a umožní vyrovnávať špičky spotreby bez priameho navýšenia výroby.
+- Následne pokračovať mapovými objektmi a environmentálnymi prekážkami mapy 1.
+
+---
+
 ## 22.38 Polyméry a kompozitné konštrukčné diely — 9. 12. 2026
 
 **Stav: implementované; čaká sa na CI.**
