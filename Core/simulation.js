@@ -817,7 +817,19 @@ export function getActionButtonLabel(state) {
   }
 }
 
-export function triggerPlayerAction(state, dt = 0.016) {
+export export function discoverRuin(state, ruinId) {
+  const ruin = (state?.ruins || []).find((item) => item.id === ruinId);
+  if (!ruin || ruin.discovered || !isTileUnlocked(state, ruin.x, ruin.y)) return false;
+  const player = state.player;
+  if (!player || Math.hypot(player.x - (ruin.x + 0.5), player.y - (ruin.y + 0.5)) >= 1.5) return false;
+  ruin.discovered = true;
+  const reward = Math.max(0, Math.floor(Number(ruin.rewardCredits) || 0));
+  state.credits = (Number(state.credits) || 0) + reward;
+  state.statusMessage = `Objavené: ${ruin.name} • ${ruin.lore} • +${reward} CR`;
+  return true;
+}
+
+function triggerPlayerAction(state, dt = 0.016) {
   const p = state.player;
   p.inventory = p.inventory || {};
   p.carryMax = p.carryMax || getExpectedCarryMax(state);
@@ -854,6 +866,20 @@ export function triggerPlayerAction(state, dt = 0.016) {
           state.statusMessage = `Vyťažené: +1× ${ITEMS[nearDeposit.item]?.name} (Batoh: ${getTotalCarried(p)}/${p.carryMax})`;
         }
       }
+    }
+    return;
+  }
+
+  const nearbyRuin = (state.ruins || []).find((ruin) =>
+    !ruin.discovered &&
+    isTileUnlocked(state, ruin.x, ruin.y) &&
+    Math.hypot(p.x - (ruin.x + 0.5), p.y - (ruin.y + 0.5)) < 1.5
+  );
+  if (nearbyRuin) {
+    if (isCoopClient) {
+      state.statusMessage = "Objavovanie ruín vykonáva hostiteľ — počkaj na synchronizáciu.";
+    } else {
+      discoverRuin(state, nearbyRuin.id);
     }
     return;
   }
