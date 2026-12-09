@@ -1589,3 +1589,15 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Zachované sú existujúce DOM ID, event handlery, zdroje, kredity, inventár, energia, ciele, stavebné kategórie, výber stavby, otáčanie, zoom a co-op indikácia v názve planéty.
 - Neboli pridané neexistujúce HP/stamina, potrubia, čerpadlá, minimapa, fiktívne produkčné hodnoty ani nové herné akcie. Nezmenila sa simulácia, ekonomika, recepty ani multiplayer.
 - Ide o CSS prezentačnú zmenu; fyzické overenie na telefónoch/tabletoch zatiaľ neprebehlo.
+
+
+---
+
+## 22.41 Mobilný horný pás surovín — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- Horný pás s planétou, kreditmi, batohom, zásobami HUB-u, energiou a aktívnou zákazkou je na telefónoch v portrait aj landscape režime v jednom horizontálnom riadku.
+- Pás sa dá posúvať prstom do strán; jednotlivé informačné položky sa nezalamujú ani nestrihajú do nečitateľnej výšky.
+- Úprava ponecháva existujúce ID a dátové aktualizácie HUD-u. Nepridáva žiadne nové zdroje ani herné systémy a nemení ovládanie postavy.
+- Desktop a tablet rozloženie zostáva nedotknuté. Fyzické overenie na telefóne ešte neprebehlo.
