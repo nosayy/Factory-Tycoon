@@ -512,3 +512,9 @@ Základná hra je pripravená na vydanie, keď:
 - Commit UI: 57bb702d7f2d7bc46a5a250f9d1ab58b79703fed.
 - [x] Predchádzajúci blok: CI pre animácie železnej planiny (8c35119e), aktualizáciu plánu (bbcd4d28) a manažmentový výpočet ťažby (4b7d073c, a2201ae5) skončili úspešne. GitHub Pages deployment pre a2201ae5 skončil úspešne; staršie Pages behy boli zrušené novším nasadením.
 - [ ] Nový commit s úpravou okna ruín čaká na automatické CI a Pages. Päť biómov ešte nie je dokončených; veľký test zostáva odložený.
+
+## 36. Ukladanie rozhodnutí pri prieskume ruín
+- [x] Overil som migráciu uložených dát: normalizeState zlučuje ruiny podľa ID a zachováva ich discovered aj choice hodnoty, pričom dopĺňa nové ruiny zo základnej definície.
+- [x] Pridal som cielený regresný test pre vedecký sken kremíkovej ruiny: po uložení a načítaní zostane lokalita objavená, voľba survey zachovaná, kreditová odmena aj archeologické dáta sa nemenia a ruinu nemožno znovu obnoviť.
+- [x] Test používa izolované localStorage a uprace testovací slot aj pri chybe.
+- [ ] Čaká sa na CI; veľký test celej hry sa naďalej odkladá do dokončenia všetkých piatich biómov.
