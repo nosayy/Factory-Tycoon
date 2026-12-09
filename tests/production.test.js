@@ -483,3 +483,23 @@ test("processing recipes retain a controlled sale premium over raw inputs", asyn
     );
   }
 });
+
+test("starter machine prices fit the early-game credit budget", async () => {
+  const { STARTER_CONFIG } = await import("../Data/items.js");
+  const { RESEARCH_NODES } = await import("../Data/research.js");
+  const starterBudget = STARTER_CONFIG.credits + RESEARCH_NODES.basic_automation.rewardCredits;
+  const coreMachineCost =
+    BUILDINGS.generator.cost +
+    BUILDINGS.miner.cost +
+    BUILDINGS.smelter.cost +
+    BUILDINGS.assembler.cost;
+
+  assert.ok(
+    BUILDINGS.generator.cost + BUILDINGS.miner.cost <= starterBudget,
+    "the first powered mining pair should be affordable from starting and research credits"
+  );
+  assert.ok(
+    coreMachineCost <= starterBudget * 2,
+    "the four essential machines should not require an excessive early credit grind"
+  );
+});
