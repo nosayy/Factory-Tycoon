@@ -3,6 +3,7 @@ import { BUILDINGS } from "../Data/buildings.js";
 import {
   ITEMS,
   SMELTER_RECIPES,
+  REFINERY_RECIPES,
   ASSEMBLER_RECIPES,
   LAUNCH_PHASES,
   STARTER_CONFIG,
@@ -24,7 +25,7 @@ import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CH
 
 export { getResearchMultiplier };
 
-const MAINTAINABLE_BUILDING_TYPES = new Set(["miner", "generator", "smelter", "assembler"]);
+const MAINTAINABLE_BUILDING_TYPES = new Set(["miner", "generator", "smelter", "refinery", "assembler"]);
 
 export function getBuildingDurabilityMultiplier(building) {
   const durability = Number.isFinite(Number(building?.durability))
@@ -47,6 +48,14 @@ function isBuildingUnderLoad(building) {
     return Object.entries(SMELTER_RECIPES).some(([ore, recipe]) =>
       (Number(inputs[ore]) || 0) > 0 &&
       (Number(outputs[recipe.output]) || 0) < (BUILDINGS.smelter.bufferMax || 20)
+    );
+  }
+  if (building.type === "refinery") {
+    const inputs = building.inputs || {};
+    const outputs = building.outputs || {};
+    return Object.entries(REFINERY_RECIPES).some(([input, recipe]) =>
+      (Number(inputs[input]) || 0) > 0 &&
+      (Number(outputs[recipe.output]) || 0) < (BUILDINGS.refinery.bufferMax || 20)
     );
   }
   if (building.type === "assembler") {
@@ -1378,6 +1387,34 @@ export function updateSimulation(state, dt) {
       }
 
       for (const outKey of Object.keys(b.outputs || {})) {
+        if ((b.outputs[outKey] || 0) > 0 &&
+            deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
+          b.outputs[outKey] -= 1;
+          break;
+        }
+      }
+    }
+
+    if (b.type === "refinery") {
+      b.inputs = b.inputs || {};
+      b.outputs = b.outputs || {};
+      const recipeEntries = Object.entries(REFINERY_RECIPES);
+      const activeInput = recipeEntries.find(([input, recipe]) =>
+        (Number(b.inputs[input]) || 0) > 0 &&
+        (Number(b.outputs[recipe.output]) || 0) < (BUILDINGS.refinery.bufferMax || 20)
+      );
+      if (activeInput) {
+        const [inputId, recipe] = activeInput;
+        b.timer = (Number(b.timer) || 0) + dt * eff * condition;
+        if (b.timer >= recipe.time) {
+          b.timer = 0;
+          b.inputs[inputId] -= 1;
+          b.outputs[recipe.output] = (b.outputs[recipe.output] || 0) + 1;
+        }
+      } else {
+        b.timer = 0;
+      }
+      for (const outKey of Object.keys(b.outputs)) {
         if ((b.outputs[outKey] || 0) > 0 &&
             deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
           b.outputs[outKey] -= 1;
