@@ -503,3 +503,19 @@ test("starter machine prices fit the early-game credit budget", async () => {
     "the four essential machines should not require an excessive early credit grind"
   );
 });
+
+
+test("launch module rewards cover the total cost of unlocking all AETHEL-4 sectors", async () => {
+  const { LAUNCH_PHASES } = await import("../Data/items.js");
+  const { PLANETS } = await import("../Data/planets.js");
+  const launchRewards = LAUNCH_PHASES.reduce((sum, phase) => sum + phase.rewardCredits, 0);
+  const sectorUnlockCosts = PLANETS["aethel-4"].zones.reduce(
+    (sum, zone) => sum + (zone.unlocked ? 0 : zone.cost || 0),
+    0
+  );
+
+  assert.ok(
+    launchRewards >= sectorUnlockCosts,
+    `launch rewards ${launchRewards} CR should cover sector unlocks ${sectorUnlockCosts} CR`
+  );
+});
