@@ -1205,21 +1205,29 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 - Commity: `d9168b3` (rádiové briefingy a ciele), `5a05e82` (jednorazová odmena), `74d0759` (uloženie progresu), `068e00b` (jazykové doladenie).
 - Ďalší obsahový krok: po dokončení Kapitoly 1 vytvoriť úvodný príbehový oblúk Kapitoly 2 a nové odomykateľné výrobné ciele. Nevracať sa k ďalším soak testom bez konkrétneho dôvodu.
 
+## 22.22 Príbehová Kapitola 2 – obnova štartovacieho modulu
+- Existujúce štyri fázy štartovacieho modulu teraz dostali vlastné rádiové briefingy: obnova trupu, rozvody a konštrukcia, energetické jadro a finálna príprava štartu.
+- HUD pomenúva postup ako Kapitolu 2 a zachováva reálne počty požadovaných materiálov z `LAUNCH_PHASES`; nové texty nemenia ekonomické požiadavky ani existujúce odmeny fáz.
+- Príbehové dáta sú v `Data/quests.js`, zobrazenie je napojené cez `Core/simulation.js`.
+- Commity: `7bf136d` (príbehové texty), `958e840` (napojenie na fázy), `5f8c677` (doplnenie importu).
+- Ďalší obsahový krok: rozšíriť svet AETHEL-4 a pridať ciele pre odomykanie ďalších oblastí, aby fázy štartovacieho modulu prirodzene viedli hráča po mape.
+
 ---
 
 # 23. POSLEDNÁ ZNÁMA TECHNICKÁ BASELINE
 
 - Repo: `nosayy/Factory-Tycoon`
 - Vetva: `main`
-- Pred poslednou zmenou plánu bol HEAD `5fd0039a1633e9a0dac7965417239b9d97e2c726`; po aktualizácii plánu sa SHA zmení a treba ho znovu overiť.
-- Najnovší úspešný CI run: [48296354621](https://github.com/nosayy/Factory-Tycoon/actions/runs/48296354621) – 61/61 herných testov, 2/2 relay testov, syntax check OK a statický build OK.
+- Aktuálny herný HEAD pred touto dokumentačnou úpravou: `5f8c677fd0f339af947f2e928f64345a90ddab3f`.
+- Posledný potvrdený úspešný CI pre príbehové ciele Kapitoly 1: [48297923083](https://github.com/nosayy/Factory-Tycoon/actions/runs/48297923083) – success. Zmeny Kapitoly 2 z commitov `7bf136d`, `958e840` a `5f8c677` ešte čakajú na CI.
 - GitHub Pages run [48296433399](https://github.com/nosayy/Factory-Tycoon/actions/runs/48296433399) – success pre commit `1aab3807287785b7e861bef5c2cdd867bba39a7e`.
 - Logistika: 30-minútový soak vetvenej linky vrták → splitter → dve pece → merger → lis → sklad s opakovaným spätným tlakom a presnou bilanciou vyťažených kusov; samostatný 30-minútový test dvoch nezávislých ťažobných/pásových liniek. Splitter a merger otestované vo všetkých štyroch orientáciách. Zostáva súbežný soak viacerých kompletných výrobných liniek.
 - Co-op: automatický regresný test overuje, že host prijme náhradné spojenie a odošle autoritatívny snapshot obnovujúci inventár, upgrady, budovy a ekonomický stav. Automatické opakovanie spojenia po výpadku siete zostáva otvorené.
 - Fyzický playtest: nevykonaný.
 - Co-op na dvoch fyzických zariadeniach: nevykonaný.
 - Relay produkčné nasadenie: otvorené.
-- Kapitola 1: základné dátovo definované ciele implementované; príbehové správy, odmeny a finálne uzavretie kapitoly zostávajú otvorené. Kapitoly 2–5 sú zatiaľ návrh.
+- Kapitola 1: šesť dátovo definovaných cieľov, rádiové briefingy a jednorazová odmena 500 CR implementované; fyzické hranie ešte neoverené.
+- Kapitola 2: rádiové briefingy napojené na štyri existujúce fázy štartovacieho modulu; ďalší obsah a rozšírenie mapových cieľov zostávajú otvorené. Kapitoly 3–5 sú zatiaľ návrh.
 - Hra: nie je pripravená na vydanie.
 
 **Pred ďalšou prácou znovu over najnovší HEAD a CI.** Historické runy vyššie dokazujú iba stav v čase ich vykonania.
