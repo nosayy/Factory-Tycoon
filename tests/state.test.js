@@ -124,3 +124,26 @@ test("migrates older completed chapter-one saves without replaying the reward", 
   assert.equal(restored.campaign.chapterOneRewardClaimed, true);
   assert.deepEqual(restored.orders.completedIds, []);
 });
+
+
+test("persists planetary time and weather while migrating old saves", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  state.environment.elapsed = 137.5;
+  state.environment.weatherIndex = 2;
+  state.environment.weatherRemaining = 31;
+  state.environment.weather = "rain";
+  assert.equal(saveGame(state), true);
+  const restored = loadGame();
+  assert.equal(restored.environment.elapsed, 137.5);
+  assert.equal(restored.environment.weatherIndex, 2);
+  assert.equal(restored.environment.weatherRemaining, 31);
+  assert.equal(restored.environment.weather, "rain");
+
+  const legacy = createInitialState();
+  delete legacy.environment;
+  localStorage.clear();
+  localStorage.setItem(SAVE_KEY_A, JSON.stringify(legacy));
+  const migrated = loadGame();
+  assert.deepEqual(migrated.environment, { elapsed: 0, weatherIndex: 0, weatherRemaining: 78, weather: "clear" });
+});
