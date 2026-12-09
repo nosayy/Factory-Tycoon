@@ -1303,3 +1303,5 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 ### Overenie
 - Zdrojové zmeny sú commitnuté; treba vyčkať na GitHub Actions CI a Pages.
 - Reálne rozlíšenia, safe-area výrezy a prekrývanie prvkov na iOS/Android/tablete ešte neboli fyzicky otestované. Pred vydaním treba krátku kontrolu na skutočných zariadeniach; dlhý soak test nie je potrebný.
+
+- Dodato finálne doladenie úzkeho mobilného horného pásu: zdroje zostávajú v jednom horizontálne posúvateľnom riadku, takže sa na úzkych displejoch neodrežú pri zalomení do ďalšieho riadka.
