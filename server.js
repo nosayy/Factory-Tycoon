@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = process.env.PORT === '0' ? 0 : (Number(process.env.PORT) || 3000);
 const HOST = '0.0.0.0';
 
 app.use(express.json({ limit: '1mb' }));
@@ -228,7 +228,7 @@ app.post('/api/coop/send', (req, res) => {
   res.json({ ok, sent: ok ? 1 : 0 });
 });
 
-setInterval(() => {
+const relaySweepTimer = setInterval(() => {
   const now = Date.now();
   for (const [room, entry] of coopRooms.entries()) {
     if (entry.hostRes && !entry.hostRes.writableEnded) {
@@ -254,6 +254,7 @@ setInterval(() => {
     }
   }
 }, 15000);
+relaySweepTimer.unref();
 
 app.use(express.static(__dirname));
 
@@ -261,6 +262,6 @@ app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.listen(PORT, HOST, () => {
+export const server = app.listen(PORT, HOST, () => {
   console.log(`Factory Tycoon server running at http://${HOST}:${PORT}`);
 });
