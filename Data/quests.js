@@ -113,3 +113,31 @@ export function getChapterFourObjective(state) {
   if (!state?.launchPad?.completed || getChapterThreeObjective(state)) return null;
   return CHAPTER_FOUR.objectives.find((item) => !item.complete(state)) || null;
 }
+
+
+// Kapitola 5 prepája optimalizovanú výrobu s obchodnou sieťou a pokročilou logistikou.
+export const CHAPTER_FIVE = {
+  id: "chapter_5",
+  title: "KAPITOLA 5 — OBCHODNÁ SIEŤ",
+  radioIntro: "RÁDIO // Centrála: Výroba je optimalizovaná. Rozšír logistiku a preukáž, že kolónia dokáže spoľahlivo zásobovať externých partnerov.",
+  completionText: "RÁDIO // Obchodná sieť AETHEL-4 je aktívna. Kolónia zvláda konsolidovať materiál aj plniť opakované kontrakty. Ďalšia expanzia je povolená.",
+  objectives: [
+    {
+      id: "merger",
+      label: "Postav Zlučovač",
+      briefing: "Zjednoť paralelné výrobné vetvy do jedného toku. Postav Zlučovač.",
+      complete: (s) => s.placedBuildings?.some((b) => b.type === "merger")
+    },
+    {
+      id: "trade_network",
+      label: "Dokonči štyri obchodné zákazky",
+      briefing: "Vybuduj dôveryhodnú obchodnú sieť. Dokonči spolu aspoň štyri zákazky v HUB-e.",
+      complete: (s) => (Number(s.orders?.completed) || 0) >= 4
+    }
+  ]
+};
+
+export function getChapterFiveObjective(state) {
+  if (!state?.launchPad?.completed || getChapterThreeObjective(state) || getChapterFourObjective(state)) return null;
+  return CHAPTER_FIVE.objectives.find((item) => !item.complete(state)) || null;
+}
