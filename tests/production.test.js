@@ -258,3 +258,14 @@ test("broken production machines stop generating power", () => {
   updateSimulation(state, 1);
   assert.equal(state.powerGenerated, 0);
 });
+
+
+test("idle machines do not accumulate maintenance wear", () => {
+  const state = createInitialState();
+  state.placedBuildings = [{
+    id: "idle-miner", type: "miner", x: 2, y: 2, enabled: true,
+    bufferOut: BUILDINGS.miner.bufferMax
+  }];
+  updateSimulation(state, 3600);
+  assert.equal(state.placedBuildings[0].durability, 100);
+});
