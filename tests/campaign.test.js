@@ -179,3 +179,23 @@ test("exploration chapter text describes outpost placement accurately", async ()
   assert.match(CHAPTER_SIX.completionText, /vybudované ťažobné stanovištia/i);
   assert.doesNotMatch(CHAPTER_SIX.completionText, /ložiská sú napojené/i);
 });
+
+
+test("exploration outposts must mine at least one unit from each rare deposit", () => {
+  const state = createLateCampaignState();
+  const ids = ["dep_oil_1", "dep_ti_1", "dep_cr_1", "dep_ur_1"];
+  for (const id of ids) {
+    const deposit = state.deposits.find((item) => item.id === id);
+    const miner = state.placedBuildings.find((b) => b.x === deposit.x && b.y === deposit.y);
+    miner.minedTotal = 0;
+  }
+  assert.equal(getTutorialPrompt(state).text.includes("Vyťaž prvú dávku ropy"), true);
+  state.placedBuildings.find((b) => b.x === state.deposits.find((d) => d.id === "dep_oil_1").x && b.y === state.deposits.find((d) => d.id === "dep_oil_1").y).minedTotal = 1;
+  assert.equal(getTutorialPrompt(state).text.includes("Vyťaž prvú dávku titánu"), true);
+  for (const id of ids.slice(1)) {
+    const deposit = state.deposits.find((item) => item.id === id);
+    const miner = state.placedBuildings.find((b) => b.x === deposit.x && b.y === deposit.y);
+    miner.minedTotal = 1;
+  }
+  assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
+});
