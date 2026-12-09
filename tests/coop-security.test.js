@@ -280,6 +280,7 @@ test("host rejects moving a building to a destination outside guest range", () =
 
 test("host accepts moving a building to a nearby destination", () => {
   const state = createInitialState();
+  state.research.unlocked.basic_automation = true;
   state.remotePlayer.active = true;
   state.remotePlayer.targetX = 12.5;
   state.remotePlayer.targetY = 10.5;
