@@ -475,15 +475,25 @@ export function renderGame(ctx, state, vw, vh) {
     const ry = (ruin.y + 0.5) * tile;
     ctx.save();
     if (ruin.discovered) {
-      ctx.fillStyle = "rgba(45, 212, 191, 0.12)";
-      ctx.strokeStyle = "rgba(94, 234, 212, 0.72)";
+      const ruinColors = {
+        rustlands: ["rgba(155, 104, 64, 0.18)", "#d7a36c"],
+        copper_dunes: ["rgba(226, 138, 69, 0.18)", "#f4b56b"],
+        silicon_highlands: ["rgba(120, 216, 239, 0.18)", "#8be9f5"],
+        carbon_basin: ["rgba(141, 161, 139, 0.18)", "#a3e6b5"],
+        volcanic_rift: ["rgba(251, 120, 74, 0.18)", "#fb8b62"]
+      };
+      const colors = ruinColors[ruin.biome] || ["rgba(45, 212, 191, 0.12)", "#99f6e4"];
+      const surveyed = ruin.choice === "survey";
+      ctx.fillStyle = colors[0];
+      ctx.strokeStyle = colors[1];
       ctx.lineWidth = Math.max(1.2, tile * 0.035);
       ctx.beginPath();
       ctx.roundRect(rx - tile * 0.29, ry - tile * 0.2, tile * 0.58, tile * 0.4, tile * 0.07);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#99f6e4";
+      ctx.fillStyle = colors[1];
       ctx.font = `700 ${Math.max(9, Math.floor(tile * 0.22))}px system-ui, sans-serif`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✓", rx, ry);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(surveyed ? "S" : "R", rx, ry);
     } else {
       ctx.fillStyle = "rgba(251, 191, 36, 0.18)"; ctx.strokeStyle = "#fbbf24";
       ctx.lineWidth = Math.max(1.5, tile * 0.045); ctx.beginPath();
