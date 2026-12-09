@@ -48,7 +48,7 @@ export function setupMainMenu(state, onReset, onLoadSlot) {
         return `<article class="save-slot ${info.occupied ? "is-occupied" : "is-empty"}">
           <div class="save-slot__number">0${slot}</div>
           <div class="save-slot__info"><b>ULOŽENÁ POZÍCIA ${slot}</b><strong>${title}</strong><small>${detail}</small></div>
-          <button type="button" data-save-slot="${slot}" data-slot-new="${isNew ? "1" : "0}" ${!isNew && !info.occupied ? "disabled" : ""}>${action}<span>›</span></button>
+          <button type="button" data-save-slot="${slot}" data-slot-new="${isNew ? "1" : "0"}" ${!isNew && !info.occupied ? "disabled" : ""}>${action}<span>›</span></button>
         </article>`;
       }).join("");
       host.querySelectorAll("[data-save-slot]").forEach((button) => {
