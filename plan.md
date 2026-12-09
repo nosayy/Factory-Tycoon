@@ -1305,3 +1305,22 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Reálne rozlíšenia, safe-area výrezy a prekrývanie prvkov na iOS/Android/tablete ešte neboli fyzicky otestované. Pred vydaním treba krátku kontrolu na skutočných zariadeniach; dlhý soak test nie je potrebný.
 
 - Dodato finálne doladenie úzkeho mobilného horného pásu: zdroje zostávajú v jednom horizontálne posúvateľnom riadku, takže sa na úzkych displejoch neodrežú pri zalomení do ďalšieho riadka.
+
+
+---
+
+## 22.25 Jednotný vizuál interných herných panelov — 9. 12. 2026
+
+**Stav: vizuálna vrstva implementovaná; interakčné overenie na zariadeniach čaká.**
+
+- style.css: zjednotený sci-fi vzhľad inventára, manažmentu továrne a transfer panelov s hlavnou AETHEL-4 HUD identitou.
+- Hlavičky panelov majú jasnejšiu hierarchiu, výraznejšie názvy a jednotné zatváracie tlačidlá.
+- Navigácia manažmentu má jednotné taby; aktívna sekcia je vizuálne odlíšená.
+- Karty zásob, výrobných strojov, výskumu, energie, objednávok a vylepšení dostali spoločný povrch, okraje a kontrast.
+- Akčné tlačidlá a zakázané/neaktívne akcie majú zreteľnejší stav.
+- Panely sa na telefónoch roztiahnu takmer na celú bezpečnú plochu, na tabletoch využívajú väčší priestor a obsah zostáva v samostatnej posúvateľnej oblasti.
+- Zmeny sú prezentačné; žiadne recepty, ceny, výskumné náklady, zásoby ani herné event handlery sa nemenili.
+
+### Overenie
+- Zmena je commitnutá v style.css; CI a Pages kontrola sa spúšťajú.
+- Nebol vykonaný fyzický test na telefóne/tablete. Pred vydaním treba krátko skontrolovať čitateľnosť a scrollovanie panelov na reálnych pomeroch strán.
