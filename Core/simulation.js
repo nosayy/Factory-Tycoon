@@ -1339,15 +1339,23 @@ export function applyHostCoopAction(state, payload) {
   }
 
   const rp = state.remotePlayer || { x: state.player.x, y: state.player.y };
-  const hasPayloadPos =
-    payload.clientPos &&
-    typeof payload.clientPos.x === "number" &&
-    typeof payload.clientPos.y === "number";
-  const rpx = hasPayloadPos ? payload.clientPos.x : (typeof rp.targetX === "number" ? rp.targetX : rp.x);
-  const rpy = hasPayloadPos ? payload.clientPos.y : (typeof rp.targetY === "number" ? rp.targetY : rp.y);
+  // Never trust a position embedded in the action payload. Use only the
+  // host's last accepted movement packet for proximity checks.
+  const rpx = Number.isFinite(rp.targetX) ? rp.targetX : rp.x;
+  const rpy = Number.isFinite(rp.targetY) ? rp.targetY : rp.y;
   const MAX_DIST = 3.2;
+  const isNearPoint = (x, y) =>
+    Number.isFinite(x) &&
+    Number.isFinite(y) &&
+    Math.hypot(rpx - (x + 0.5), rpy - (y + 0.5)) <= MAX_DIST;
+  const isNearBuilding = (building) =>
+    Boolean(building) &&
+    distToRect(rpx, rpy, building.x, building.y, building.w || 1, building.h || 1) <= MAX_DIST;
 
   if (payload.kind === "build" && typeof payload.tool === "string") {
+    if (!Number.isInteger(payload.x) || !Number.isInteger(payload.y) || !isNearPoint(payload.x, payload.y)) {
+      return { ok: false, message: "Príď bližšie k miestu stavby" };
+    }
     const prevDir = state.buildDir;
     const prevSel = state.selectedBuildingId;
     const prevMove = state.movingBuildingId;
@@ -1364,6 +1372,9 @@ export function applyHostCoopAction(state, payload) {
   }
 
   if (payload.kind === "demolish") {
+    if (!Number.isInteger(payload.x) || !Number.isInteger(payload.y) || !isNearPoint(payload.x, payload.y)) {
+      return { ok: false, message: "Príď bližšie k budove, ktorú chceš zbúrať" };
+    }
     const prevSel = state.selectedBuildingId;
     const prevMove = state.movingBuildingId;
     const prevExplicit = state._explicitBuildingSelect;
@@ -1381,7 +1392,10 @@ export function applyHostCoopAction(state, payload) {
 
   if (payload.kind === "move_building" && payload.buildingId) {
     const b = state.placedBuildings.find((item) => item.id === payload.buildingId);
-    if (!b || !canPlaceBuilding(state, b.type, payload.x, payload.y, b.id)) {
+    if (!b || !isNearBuilding(b)) {
+      return { ok: false, message: "Príď bližšie k budove, ktorú chceš presunúť" };
+    }
+    if (!Number.isInteger(payload.x) || !Number.isInteger(payload.y) || !canPlaceBuilding(state, b.type, payload.x, payload.y, b.id)) {
       return {
         ok: false,
         message: b?.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť"
@@ -1394,6 +1408,8 @@ export function applyHostCoopAction(state, payload) {
 
   if (payload.kind === "rotate_building" && payload.buildingId) {
     const b = state.placedBuildings.find((item) => item.id === payload.buildingId);
+    const nearbyBuilding = state.placedBuildings.find((item) => item.id === payload.buildingId);
+    if (!isNearBuilding(nearbyBuilding)) return { ok: false, message: "Príď bližšie k budove, ktorú chceš otočiť" };
     if (!b) return { ok: false, message: "Stavba nenájdená" };
     b.dir = payload.dir ? { ...payload.dir } : nextDir(b.dir);
     return { ok: true, message: "Otočená postavená stavba" };
@@ -1401,6 +1417,8 @@ export function applyHostCoopAction(state, payload) {
 
   if (payload.kind === "sell_building" && payload.buildingId) {
     const idx = state.placedBuildings.findIndex((item) => item.id === payload.buildingId);
+    const nearbyBuilding = state.placedBuildings.find((item) => item.id === payload.buildingId);
+    if (!isNearBuilding(nearbyBuilding)) return { ok: false, message: "Príď bližšie k budove, ktorú chceš predať" };
     if (idx === -1) return { ok: false, message: "Stavba nenájdená" };
     const removed = state.placedBuildings[idx];
     state.placedBuildings.splice(idx, 1);
@@ -1411,6 +1429,8 @@ export function applyHostCoopAction(state, payload) {
 
   if (payload.kind === "toggle_machine" && payload.buildingId) {
     const b = state.placedBuildings.find((item) => item.id === payload.buildingId);
+    const nearbyBuilding = state.placedBuildings.find((item) => item.id === payload.buildingId);
+    if (!isNearBuilding(nearbyBuilding)) return { ok: false, message: "Príď bližšie k stroju" };
     if (!b) return { ok: false, message: "Stroj nenájdený" };
     b.enabled = b.enabled === false ? true : false;
     return { ok: true, message: `${BUILDINGS[b.type]?.name || b.type}: ${b.enabled ? "zapnutý" : "vypnutý"}` };
@@ -1418,6 +1438,8 @@ export function applyHostCoopAction(state, payload) {
 
   if (payload.kind === "set_recipe" && payload.buildingId && payload.recipeId) {
     const ok = setAssemblerRecipe(state, payload.buildingId, payload.recipeId);
+    const nearbyBuilding = state.placedBuildings.find((item) => item.id === payload.buildingId);
+    if (!isNearBuilding(nearbyBuilding)) return { ok: false, message: "Príď bližšie k lisu" };
     return { ok, message: state.statusMessage };
   }
 
