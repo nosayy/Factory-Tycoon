@@ -43,6 +43,17 @@ export const BUILDINGS = {
     requiredResearch: "basic_automation",
     color: "#f59e0b"
   },
+  nuclear_reactor: {
+    id: "nuclear_reactor",
+    name: "Jadrový reaktor",
+    cost: 900,
+    powerGen: 120,
+    powerUse: 5,
+    cycleSec: 30,
+    bufferMax: 20,
+    requiredResearch: "grid_optimization",
+    color: "#22c55e"
+  },
   assembler: {
     id: "assembler",
     name: "Lis",
