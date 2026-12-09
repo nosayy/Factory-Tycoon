@@ -1654,3 +1654,18 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Pridaný viditeľný focus stav pre ovládanie klávesnicou.
 - Zmena je výhradne CSS; nemení výber nástroja, odomykanie, ceny, stavanie ani ovládacie handlery. Desktop a tablet zostávajú nedotknuté.
 - Fyzické overenie na telefónoch ešte neprebehlo.
+
+
+---
+
+## 22.46 Čitateľnosť horného informačného pásu na mobile — 9. 12. 2026
+
+**Stav: implementované; automatická kontrola čaká.**
+
+- Horný pás zachováva horizontálne posúvanie a všetky existujúce živé údaje; nič sa neskrýva ani nezalamuje.
+- Karty získali kompaktnejšie rozostupy, čitateľnejšiu hierarchiu popisov a hodnôt a číselné zarovnanie.
+- Kredity majú jemný jantárový akcent, hodnota batoha svetlomodrý akcent a aktívna objednávka samostatný varovný povrch.
+- Na šírku sa používajú menšie rozmery, aby zostalo viac priestoru pre hernú mapu.
+- Pridané jemné zachytávanie posúvania po jednotlivých informačných kartách; inventár zostáva klikateľný.
+- Zmena je výhradne CSS; ID, dátové aktualizácie HUD-u, inventár, energia a herná logika sa nemenia. Desktop/tablet rozloženie sa nemení.
+- Fyzické overenie na telefónoch ešte neprebehlo.
