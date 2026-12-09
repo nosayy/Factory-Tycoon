@@ -141,3 +141,29 @@ export function getChapterFiveObjective(state) {
   if (!state?.launchPad?.completed || getChapterThreeObjective(state) || getChapterFourObjective(state)) return null;
   return CHAPTER_FIVE.objectives.find((item) => !item.complete(state)) || null;
 }
+
+
+// Kapitola 6 uzatvára prieskum mapy AETHEL-4.
+export const CHAPTER_SIX = {
+  id: "chapter_6",
+  title: "KAPITOLA 6 — KOMPLETNÝ PRIESKUM AETHEL-4",
+  radioIntro: "RÁDIO // Centrála: Obchodná sieť je stabilná. Potrebujeme kompletný prieskum povrchu a ťažobné stanovištia na strategických ložiskách.",
+  completionText: "RÁDIO // Všetky sektory AETHEL-4 sú preskúmané a vzácne ložiská sú napojené na priemyselnú sieť. Mapa 1 je zmapovaná a priemyselne sprístupnená.",
+  objectives: [
+    { id: "east_sector", label: "Odomkni Východnú medenú pláň", briefing: "Rozšír kolóniu na východ a sprístupni medené ložiská.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "east_copper_zone")?.unlocked) },
+    { id: "north_sector", label: "Odomkni Severný kremíkový hrebeň", briefing: "Sprístupni severný hrebeň a jeho kremíkové zdroje.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "north_silicon_zone")?.unlocked) },
+    { id: "south_sector", label: "Odomkni Južný priemyselný sektor", briefing: "Otvor južný sektor pre ďalšie priemyselné rozšírenie.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "south_industrial_zone")?.unlocked) },
+    { id: "west_sector", label: "Odomkni Západnú uhoľnú panvu", briefing: "Rozšír prieskum na západ a sprístupni uhoľnú panvu aj ropné ložisko.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "west_coal_zone")?.unlocked) },
+    { id: "volcano_sector", label: "Odomkni Vulkanickú roklinu", briefing: "Priprav prístup do vulkanickej rokliny so vzácnymi surovinami.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "deep_volcano_zone")?.unlocked) },
+    { id: "oil_outpost", label: "Vybuduj ropné ťažobné stanovište", briefing: "Umiestni Vrták na ropné ložisko v západnej panve.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_oil_1" && d.x === b.x && d.y === b.y)) },
+    { id: "titanium_outpost", label: "Vybuduj titánové ťažobné stanovište", briefing: "Umiestni Vrták na titánové ložisko vo vulkanickej rokline.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_ti_1" && d.x === b.x && d.y === b.y)) },
+    { id: "crystal_outpost", label: "Vybuduj kryštálové ťažobné stanovište", briefing: "Umiestni Vrták na energetický kryštál.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_cr_1" && d.x === b.x && d.y === b.y)) },
+    { id: "uranium_outpost", label: "Vybuduj uránové ťažobné stanovište", briefing: "Umiestni Vrták na uránové ložisko a napoj ťažbu na logistiku.", complete: (s) => s.placedBuildings?.some((b) => b.type === "miner" && s.deposits?.some((d) => d.id === "dep_ur_1" && d.x === b.x && d.y === b.y)) }
+  ]
+};
+
+export function getChapterSixObjective(state) {
+  if (!state?.launchPad?.completed) return null;
+  if (getChapterThreeObjective(state) || getChapterFourObjective(state) || getChapterFiveObjective(state)) return null;
+  return CHAPTER_SIX.objectives.find((item) => !item.complete(state)) || null;
+}
