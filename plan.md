@@ -567,3 +567,13 @@ Základná hra je pripravená na vydanie, keď:
 - Test commit: bf365d931d414a4e6c3716e3043cbfc528a1caf9.
 - [ ] Čaká na CI a GitHub Pages deployment.
 - [ ] Biómy zostávajú vo vývoji; veľký test až po ich dokončení.
+
+
+## 42. Regresné pokrytie pohybových efektov všetkých biómov
+- [x] Overil som presné deterministické súradnice terénnych efektov v piatich biómoch AETHEL-4.
+- [x] Pridal som jeden cielený regresný test pre všetkých päť efektov: servisné pásy železnej hrdze (1,08×), pieskové koridory medených dún (0,90×), kryštálové platne kremíkových výšin (1,12×), rašeliniská uhoľnej panvy (0,82×) a Vulkanickú roklinu (0,72× bez ochrany; 1,00× s termálnym oblekom).
+- [x] Test nemení herné pravidlá ani veľký test; iba chráni existujúce biome pohybové hodnoty pred regresiou.
+- Test commit: d994325bc33637f498a04537dcb019a088a7de89.
+- [x] Factory Tycoon checks a GitHub Pages deployment pre predchádzajúci commit cd0264fa06bacbd1b085bf4f0bffc165857cb6ba úspešne skončili (runy 48423404234 a 48423401722).
+- [ ] Nový test čaká na automatické CI; nasledujúci Pages deployment bude obsahovať aj túto zmenu.
+- [ ] Päť biómov ešte nie je dokončených ako celok. Veľký test zostáva odložený až po dokončení všetkých piatich.
