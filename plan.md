@@ -1442,3 +1442,25 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 ### Overenie
 - Zlučovač a obchodné zákazky existujú v aktuálnych herných dátach; cieľ používa existujúci čítač dokončených zákaziek.
 - CI a Pages sa kontrolujú po commitoch. Fyzický test na zariadení nebol vykonaný.
+
+
+---
+
+## 22.33 Funkčný dosah prieskumného radaru — 9. 12. 2026
+
+**Stav: radarové odhaľovanie ložísk implementované; overenie CI/build čaká.**
+
+- `Render/renderer.js`: vykresľovanie ložísk teraz používa výskumný násobiteľ `radarRange`.
+- Po odomknutí Prieskumného radaru sa zvýši dosah detekcie na 4 mapové polia od hráča (základný dosah 2 × výskumný násobiteľ 2.0).
+- Ložiská v neodomknutých zónach sa v dosahu zobrazia ako slabé cyan radarové značky s prerušovaným obrysom; po odomknutí zóny sa zobrazujú štandardným spôsobom.
+- Radar nemení pravidlá odomykania zón, staviteľnosť ani ťažbu. Ide o prieskumnú informáciu, nie o obídenie progresie.
+- Bez výskumu zostáva vykresľovanie ložísk v neodomknutých zónach skryté.
+- Účinok je odvodený z aktuálnej pozície hráča, takže funguje aj v uložených svetoch bez migrácie dát.
+- **Údržba a opravárenské drony zostávajú otvorené:** súčasná simulácia nemá systém opotrebovania/poškodzovania budov, preto sa nesmie predstierať, že výskum už znižuje opotrebovanie. Pred implementáciou treba navrhnúť bezpečný, spätne kompatibilný model životnosti a opráv.
+
+### Overenie a ďalší krok
+
+- Zdrojová zmena commitnutá: `9e1f675a70f71f994be9313274fec9789ccf67eb`.
+- Treba skontrolovať CI a Pages pre tento commit.
+- Automatický ani fyzický test zatiaľ nie je deklarovaný ako vykonaný.
+- Ďalší krok: navrhnúť a implementovať skutočný, nenásilný systém údržby budov s predvolenou plnou životnosťou pre staré uložené pozície.
