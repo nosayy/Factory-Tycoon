@@ -91,7 +91,9 @@ Rozsah vydania:
 Tieto systémy sú súčasťou cieľovej hry, nie post-launch bonus. Implementovať ich v poradí, ktoré umožní zdieľať dáta a herné slučky:
 
 1. **Päť plnohodnotných biómov**
-   - [ ] Navrhnúť päť jasne odlišných prostredí s vlastnou vizuálnou identitou, terénom, zdrojmi, prekážkami a strategickým dôvodom na návštevu.
+   - [x] Definovaná päťčlenná identita AETHEL-4: Planina železnej hrdze (štart + juh), Medené duny (východ), Kremíkové výšiny (sever), Uhoľná panva (západ) a Vulkanická roklina (hlboký juhovýchod).
+   - [x] Každá oblasť má samostatnú paletu a charakteristický povrchový motív v rendereri; ide o prvú vizuálnu vrstvu, nie o dokončený biome gameplay.
+   - [ ] Navrhnúť a implementovať pre každé prostredie vlastný terén, zdroje, prekážky, prieskumné nálezy a strategický dôvod na návštevu.
    - [ ] Každý bióm musí meniť spôsob prieskumu alebo výroby, nie iba farbu podlahy. Rozloženie zdrojov a výhody musia zapadať do kampane.
    - [ ] Prepojiť prechody medzi biómami, mapu, sektory, orientáciu a výkon na tablete.
 
@@ -126,7 +128,7 @@ Tieto systémy sú súčasťou cieľovej hry, nie post-launch bonus. Implementov
 
 Grafika a animácie sú súčasťou dokončenia každého biómu a veľkého systému. Tvoriť ich priebežne popri mechanikách.
 
-- [ ] **Art direction:** jednotný 2.5D izometrický sci-fi štýl, paleta, materiály, mierka, siluety, svetlo a čitateľnosť.
+- [ ] **Art direction:** jednotný top-down tile-based sci-fi štýl, paleta, materiály, mierka, siluety, svetlo a čitateľnosť.
 - [ ] **Prostredia:** päť vizuálne odlišných biómov s vlastným terénom, atmosférou, vegetáciou/minerálmi a charakteristickými prvkami.
 - [ ] **Assety:** konzistentná kvalita budov, strojov, pásov, HUB-u, ruín, kolonistov, dronov a objektov prieskumu; žiadne placeholdery v dôležitom vydávanom obsahu.
 - [ ] **Postavy:** animácie pohybu hráča a kolonistov, pracovných profesií, oddychu a reakcií osady.
@@ -280,7 +282,14 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Sprievodca opakuje ovládanie, opakovateľné použitie kondenzátora a spotrebu jedného uránového článku za 30 sekúnd.
 - [ ] Overiť text a zásobovací panel pri reálnom hraní celej kapitoly 7 na tablete.
 
-## 13. Posledný overený stav
+## 13. Prvý vizuálny základ piatich biómov (9. 12. 2026)
+
+- [x] AETHEL-4 má v dátach explicitne pomenovaných päť biómov a každá zóna je priradená k biome ID; južný priemyselný sektor rozširuje centrálnu planinu, aby sa päť biómov neplietlo so šiestimi odomykateľnými sektormi.
+- [x] Renderer používa pre jednotlivé biómy odlišné povrchové farby a ľahké deterministické motívy (vrstvy, duny, kryštály, močaristé škvrny a lávové praskliny). Kreslia sa iba viditeľné odomknuté dlaždice, bez náhodnosti pri každom frame.
+- [ ] Toto je vizuálny základ. Plnohodnotné biómy ešte potrebujú vlastné objekty, prekážky, počasie/efekty, herné pravidlá a prieskumné odmeny.
+- [ ] Výkon a čitateľnosť nových povrchov na tablete treba overiť po nasadení.
+
+## 14. Posledný overený stav
 
 - Commit `e386402afedcc32e0e5afdc0d98f67b52f02dc0e`: jednorazová odmena kapitoly 2 vo výške 200 CR; CI run `48373845314` a Pages run `48373844237` úspešne dokončili.
 - Predchádzajúca diagnostika logistiky: CI run `48369454995` a Pages run `48369454150` úspešne dokončili.
