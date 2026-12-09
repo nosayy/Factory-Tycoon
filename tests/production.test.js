@@ -553,7 +553,8 @@ test("starter machine prices fit the early-game credit budget", async () => {
     BUILDINGS.generator.cost +
     BUILDINGS.miner.cost +
     BUILDINGS.smelter.cost +
-    BUILDINGS.assembler.cost;
+    BUILDINGS.assembler.cost +
+    BUILDINGS.belt.cost;
 
   assert.ok(
     BUILDINGS.generator.cost + BUILDINGS.miner.cost <= starterBudget,
@@ -565,6 +566,25 @@ test("starter machine prices fit the early-game credit budget", async () => {
   );
 });
 
+
+test("repeatable trade orders pay the documented 20 percent premium", async () => {
+  const { ITEMS } = await import("../Data/items.js");
+  const { ORDERS } = await import("../Data/orders.js");
+
+  assert.equal(ORDERS.length, 4);
+  for (const order of ORDERS) {
+    const marketValue = Object.entries(order.needs).reduce(
+      (sum, [itemId, qty]) => sum + ITEMS[itemId].sellPrice * qty,
+      0
+    );
+    assert.equal(
+      order.reward,
+      Math.round(marketValue * 1.2),
+      order.id + " should pay a consistent 20% premium over direct sale"
+    );
+  }
+  assert.equal(ORDERS[0].reward, 216);
+});
 
 test("launch module rewards cover the total cost of unlocking all AETHEL-4 sectors", async () => {
   const { LAUNCH_PHASES } = await import("../Data/items.js");
