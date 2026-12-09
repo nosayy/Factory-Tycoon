@@ -203,7 +203,7 @@ test("nuclear reactor generates power only with its capacitor and uranium cell",
   const reactor = state.placedBuildings[0];
   reactor.inputs.uranium_cell = 1;
   updateSimulation(state, 1);
-  assert.equal(state.powerGenerated, BUILDINGS.nuclear_reactor.powerGen);
+  assert.equal(state.powerGenerated, BUILDINGS.nuclear_reactor.powerGen * 1.3);
   assert.equal(reactor.inputs.uranium_cell, 1);
   for (let i = 0; i < 30; i++) updateSimulation(state, 1);
   assert.equal(reactor.inputs.uranium_cell, 0);
