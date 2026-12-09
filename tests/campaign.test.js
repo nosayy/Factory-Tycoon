@@ -239,5 +239,5 @@ test("final chapter HUD shows live reactor fuel and capacitor requirements", () 
   assert.equal(state.campaign.chapterSevenCompleted, true);
   assert.equal(state.campaign.chapterSevenRewardClaimed, true);
   prompt = getTutorialPrompt(state);
-  assert.match(prompt.text, /MISIA DOKONČENÁ/);
+  assert.match(prompt.text, /Misia na AETHEL-4 je dokončená/i);
 });
