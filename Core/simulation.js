@@ -1547,7 +1547,7 @@ export function advanceServiceDrones(state, dt) {
   const step = Math.max(0, Math.min(5, Number(dt) || 0));
   for (const drone of drones) {
     const target = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId && MAINTAINABLE_BUILDING_TYPES.has(b.type));
-    if (!target || target.durability >= 100) {
+    if (!target || (Number.isFinite(Number(target.durability)) ? Number(target.durability) : 100) >= 100) {
       drone.targetBuildingId = target ? drone.targetBuildingId : null;
       drone.battery = Math.min(100, (Number(drone.battery) || 0) + step * 0.8);
       continue;
@@ -1556,15 +1556,16 @@ export function advanceServiceDrones(state, dt) {
       drone.battery = Math.min(100, (Number(drone.battery) || 0) + step * 0.8);
       continue;
     }
-    const repair = Math.min(100 - target.durability, step * 0.22, drone.battery * 0.08);
-    target.durability = Math.min(100, target.durability + repair);
-    drone.battery = Math.max(0, drone.battery - repair / 0.08);
+    const durability = Number.isFinite(Number(target.durability)) ? Number(target.durability) : 100;
+    const repair = Math.min(100 - durability, step * 0.22, (drone.battery / 0.12) * 0.22);
+    target.durability = Math.min(100, durability + repair);
+    drone.battery = Math.max(0, drone.battery - (repair / 0.22) * 0.12);
   }
 }
 
 export function saveFactoryBlueprint(state, name = "Výrobná zostava") {
   if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Blueprinty môže ukladať iba hostiteľ."; return false; }
-  const buildings = (state?.placedBuildings || []).filter((b) => BUILDINGS[b.type] && b.type !== "storage" || BUILDINGS[b.type]);
+  const buildings = (state?.placedBuildings || []).filter((b) => Boolean(BUILDINGS[b.type]));
   if (!buildings.length) { state.statusMessage = "Najprv postav aspoň jednu budovu, ktorú chceš uložiť."; return false; }
   if (!Array.isArray(state.blueprints)) state.blueprints = [];
   if (state.blueprints.length >= 12) { state.statusMessage = "Archív blueprintov je plný (12 zostáv)."; return false; }
