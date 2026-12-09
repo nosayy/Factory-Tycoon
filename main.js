@@ -10,7 +10,7 @@ import {
 } from "./Core/simulation.js";
 import { renderGame } from "./Render/renderer.js";
 import { setupControls } from "./Ui/controls.js";
-import { setupMainMenu } from "./Ui/menu.js?v=menu-fix-1";
+import { setupMainMenu } from "./Ui/menu.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
 import { setupManagementUi } from "./Ui/management.js";
 import { setupTransferModal } from "./Ui/transfer.js";
