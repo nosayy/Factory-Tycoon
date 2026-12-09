@@ -26,6 +26,18 @@ function tokenMatches(provided, expected) {
   return a.length === b.length && a.length > 0 && timingSafeEqual(a, b);
 }
 
+function allowRateLimit(bucket, limit) {
+  const now = Date.now();
+  if (!bucket || now - bucket.windowStart >= 1000) {
+    if (bucket) {
+      bucket.windowStart = now;
+      bucket.count = 0;
+    }
+  }
+  bucket.count += 1;
+  return bucket.count <= limit;
+}
+
 function normalizeRoomCode(raw) {
   let clean = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
   if (/^[A-Z0-9]{5}$/.test(clean)) {
@@ -77,6 +89,7 @@ app.get('/api/coop/stream', (req, res) => {
         hostRes: res,
         hostPeerId: peerId,
         hostToken: createRelayToken(),
+        hostRate: { windowStart: 0, count: 0 },
         clients: new Map()
       };
       coopRooms.set(room, entry);
@@ -152,7 +165,7 @@ app.get('/api/coop/stream', (req, res) => {
     } catch (_) {}
   }
   const clientToken = prevClient?.token || createRelayToken();
-  entry.clients.set(peerId, { res, token: clientToken });
+  entry.clients.set(peerId, { res, token: clientToken, rate: { windowStart: 0, count: 0 } });
 
   writeSse(res, 'relay_ready', { ok: true, role: 'client', room, peerId, token: clientToken });
   writeSse(entry.hostRes, 'peer_join', { peerId });
@@ -194,6 +207,10 @@ app.post('/api/coop/send', (req, res) => {
       res.status(403).json({ ok: false, error: 'client_auth_failed' });
       return;
     }
+    if (!allowRateLimit(client.rate, 30)) {
+      res.status(429).json({ ok: false, error: 'client_rate_limited' });
+      return;
+    }
     if (!['player_move', 'client_action'].includes(payload.type)) {
       res.status(400).json({ ok: false, error: 'client_message_type_denied' });
       return;
@@ -209,6 +226,10 @@ app.post('/api/coop/send', (req, res) => {
 
   if (fromRole !== 'host' || peerId !== entry.hostPeerId || !tokenMatches(token, entry.hostToken)) {
     res.status(403).json({ ok: false, error: 'host_auth_failed' });
+    return;
+  }
+  if (!allowRateLimit(entry.hostRate, 60)) {
+    res.status(429).json({ ok: false, error: 'host_rate_limited' });
     return;
   }
   if (!['state_sync', 'client_action_ack', 'room_full'].includes(payload.type)) {
