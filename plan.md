@@ -1,398 +1,1164 @@
-# 🏭 Factory Tycoon – Master Plán Vývoja & Herný Dizajn (AETHEL-4)
+# FACTORY TYCOON — MASTER PLÁN, HERNÝ DIZAJN A PRACOVNÝ PROTOKOL
 
-## 🚦 Aktuálne priority a pracovný backlog (živý stav)
-
-> Tento prehľad má prednosť pri výbere ďalšej práce. Priority sa prehodnocujú po každom audite a väčšej oprave. Automatické CI testy nie sú náhradou fyzického hrania.
-
-### P0 – Kritické (strata dát, bezpečnosť, blokujúce chyby)
-- [x] **Co-op pohybové pakety – kritická oprava:** host prijíma pohyb iba od aktuálne registrovaného otvoreného spojenia; pakety s odstupom pod 30 ms odmieta a povolený posun počíta podľa reálneho času a úrovne exoskeletu. Aj prvý paket sa overuje od deterministickej spawn pozície hosťa (11,5; 12,2), takže nemožno teleportovať pri pripojení. Regresné testy pokrývajú neautorizované spojenie, rýchle pakety a prvý pohyb. CI: [run 48290566396](https://github.com/nosayy/Factory-Tycoon/actions/runs/48290566396) – 51 herných testov + 2 relay testy úspešné.
-- [x] **Co-op dosah stavieb – kritická oprava:** host pri stavbe/búraní používa autoritatívnu pozíciu hosťa; pri presune overuje dosah pôvodnej aj cieľovej pozície. Smer budovy je obmedzený na štyri platné svetové smery a neplatný smer nemení stav hosta. Regresné testy pokrývajú hosta vzdialeného od hosťa, vzdialený/cieľový presun aj neplatný smer. CI: [run 48289879160](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289879160) – 48 herných testov + 2 relay testy úspešné.
-- [x] **Základná ochrana uložených pozícií:** A/B sloty, checksum, overenie zápisu a obnova z platného slotu – implementované; regresné testy v `tests/state.test.js`.
-- [x] **Základná co-op bezpečnosť:** hostiteľská autorita inventára a akcií, autentifikácia relay, ochrana proti replay a validácia celej trasy pohybu – automatické testy úspešné.
-- [ ] **Regresný dohľad:** pri každej ďalšej zmene spustiť CI; pri chybe save/security okamžite zastaviť menej dôležitú prácu.
-- **Aktuálny stav:** momentálne nie je potvrdený žiadny otvorený P0. Opravy dosahu stavieb a autorizácie/rýchlosti pohybových paketov sú uzavreté automatickými regresnými testami; fyzické hranie zostáva odložené.
-
-### P1 – Vysoká priorita (správnosť herného jadra a vydávacie blokery)
-- [x] **Základné výrobné pomery a energia zosúladené** – `Data/buildings.js`, `Data/items.js`: vrták Mk1 2,0 s = 30 ks/min; všetky základné tavné recepty 2,0 s = 30 ks/min; lis má 4,0 s cyklus a recepty dávajú 15–30 ks/min; generátor 30 MW, vrták 5 MW, pec 10 MW, lis 15 MW. Pridané regresné testy dátových pomerov, skutočného cyklu vrtáka a priepustnosti všetkých receptov lisu. Richness 2 na ložisku stále dáva bonus 25 % a výskum môže rýchlosť ďalej zvýšiť; tieto bonusy sú zámerné nadstavby nad základným taktom. CI po poslednom doladení lisu: [run 48288805899](https://github.com/nosayy/Factory-Tycoon/actions/runs/48288805899) – úspešný; 42 herných testov + 2 relay testy.
-- [ ] **Logistika end-to-end pri plnom zaťažení** – automatické testy pokrývajú smerovanie, dvojfázový update, splitter/merger, dlhú šesťpásovú linku s tromi položkami a spätný tlak pri plnom sklade. Testy overujú výstup skladu podľa vstupnej strany pásu, vstup rozdeľovača zo správnej strany a tri vstupy zlučovača pri odmietnutí jeho výstupnej strany. CI: [run 48291818507](https://github.com/nosayy/Factory-Tycoon/actions/runs/48291818507), 54 testov simulácie/hry + 2 relay testy úspešné; syntax check aj statický build (17 JS modulov) prešli. Zostáva pokryť zákruty (ak ich herný model podporuje), opačné orientácie celých liniek, dlhodobé plné zaťaženie a kombináciu viacerých strojov/splitterov/mergerov.
-- [ ] **Rozšíriť co-op okrajové testy** – automatické testy teraz pokrývajú dosah stavby/búrania/presunu, validáciu smeru, autorizáciu pohybových paketov, obmedzenie ich frekvencie a prvý pohyb po pripojení. Zostávajú okrajové prípady ostatných akcií, súbežné požiadavky, odpojenie a obnova spojenia; reálny test dvoch zariadení je odložený do veľkého update.
-- [x] **Skutočný produkčný build** – `scripts/build.js` balí browserové súbory do `dist/`, kontroluje povinné assety aj relatívne JS importy. CI vykonáva `npm run build`; úspešné overenie: [run 48289023360](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289023360), 17 JS modulov skontrolovaných.
-- [ ] **Nasadenie co-op relay** – relay vyžaduje samostatný Node hosting; samotný statický hosting `server.js` nespustí.
-
-### P2 – Stredná priorita (obsah, použiteľnosť, kvalita)
-- [ ] Dokončiť automatické scenáre transferu, objednávok, úvodu hry a všetkých štyroch fáz modulu.
-- [ ] Optimalizovať hlavný render/HUD cyklus až po zachovaní správnosti simulácie.
-- [ ] Rozšíriť obsah mapy, výskum, progres kapitol a ekonomické systémy podľa návrhu.
-
-### P3 – Neskoršia priorita (produkčná prezentácia)
-- [ ] Animácie a vizuálne spracovanie všetkých objektov, zvuky, efekty, finálne UI a príprava publikovania.
-- [ ] Finálne mobilné/tabletové fyzické hranie a co-op test dvoch zariadení vykonať až po veľkom update; dovtedy sa spoliehať na automatické testy a jasne označovať ich rozsah.
-
-### Posledné overenie
-- **GitHub Actions:** [run 48291818507](https://github.com/nosayy/Factory-Tycoon/actions/runs/48291818507) – úspešný beh po validácii vstupných strán zlučovača; 54 testov simulácie/hry, 2 relay testy, syntax check a statický build (17 JS modulov), všetko úspešné.
-- **Build:** úspešný statický build v CI [run 48289242291](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289242291); 17 JS modulov a vstupné assety skontrolované.
-- **Fyzický playtest:** nevykonaný, zámerne odložený podľa dohody.
-- **Posledné logistické opravy:** splitter odmieta položky prichádzajúce z nesprávnej strany; zlučovač povoľuje iba tri definované vstupné strany a odmieta výstupnú stranu. Regresné testy overujú platné aj neplatné smery. Kód: `Core/logistics.js`; test: `tests/logistics.test.js`.
+> **Tento súbor je hlavný zdroj pravdy pre pokračovanie vývoja.** Má umožniť, aby v projekte pokračoval iný ChatGPT, iná AI alebo vývojár bez znalosti predchádzajúcich rozhovorov. Obsahuje víziu, rozsah hry, pravidlá implementácie, priority, testovacie kritériá, stav projektu a presný postup ďalších prác.
+>
+> **Posledná revízia:** 9. 12. 2026  
+> **Repozitár:** https://github.com/nosayy/Factory-Tycoon  
+> **Hlavná vetva:** `main`  
+> **Platforma:** Android (Capacitor) primárne, tablet a PC sekundárne  
+> **Jazyk komunikácie pri vývoji:** slovenčina  
+> **Stav:** aktívny vývoj; hra nie je dokončená ani pripravená na vydanie.
 
 ---
 
-> **🤖 INŠTRUKCIE PRE AI ASISTENTA (Pracovný protokol):**
-> 1. **Kontext repozitára:** Tento dokument je hlavný plán vývoja hry *Factory Tycoon*. Vždy ho čítaj spolu s priloženým ZIP archívom kódu a technickým dokumentom `Factory_Tycoon_detailny_plan_zmien_a_logiky.pdf` (uloženým v root priečinku repozitára).
-> 2. **Architektúra kódu:** Hra je postavená v čistom JavaScripte (ES moduly) pre mobilné zariadenia (Android / Capacitor) s podporou PC/Tabletu. Kľúčové priečinky: `Core/` (simulácia, logistika), `Data/` (konštanty, recepty, budovy), `Render/` (2.5D canvas s Y-sortom a animačným enginom), `Ui/` (manažment, mobilné ovládanie, transfer), `Net/` (PeerJS co-op).
-> 3. **Zlaté pravidlo mechaník a animácií:**
->    - Pri pridávaní nových strojov, surovín alebo mechaník vždy dodržuj **Matematické pomery** a **Kapitolový progres** definovaný v tomto pláne. Všetky čísla (rýchlosti, ceny, spotreba energie) musia byť definované v `Data/`, nikdy nie natvrdo (hardcoded) v UI alebo logike.
->    - **Pravidlo „Nič statické“ (Povinné animácie pri grafickej fáze):** Keď sa budeme venovať grafike (krok po kroku podľa plánu), každý jeden vizuálny prvok, ktorý sa do hry pridá (strom, skala, voda, stroj, budova, postava, dron, UI efekt), **MUSÍ mať vlastnú plynulú animáciu** (napr. reakciu na vietor, pracovný cyklus stroja, dym, iskry, svetlá). Žiadny objekt nesmie byť len nehybný obrázok.
-> 4. **Aktuálny fokus:** Vždy pracuj prioritne na sekcii **🔥 Prednostne dokončiť** a drž sa postupnosti krokov.
+# 0. POKYNY PRE KAŽDÚ AI / VÝVOJÁRA, KTORÝ PREBERÁ PROJEKT
+
+Táto sekcia má prednosť pred staršími poznámkami a predpokladmi v rozhovoroch.
+
+## 0.1 Ako začať každú novú pracovnú reláciu
+
+1. Otvor celý tento súbor `plan.md`.
+2. Skontroluj aktuálny stav vetvy `main`, posledný commit a pracovný strom (ak máš lokálny checkout).
+3. Načítaj aktuálnu verziu relevantných súborov; nikdy neupravuj kód podľa starého výpisu alebo pamäte.
+4. Skontroluj `.github/workflows/`, `package.json` a posledné GitHub Actions runy.
+5. Prečítaj sekcie **Aktuálne priority**, **Stav implementácie** a **Najbližší konkrétny krok**.
+6. Pred úpravou si vytvor zoznam dotknutých súborov a zisti ich aktuálne SHA/obsah.
+7. Po každom dokončenom kroku spusti vhodné testy, skontroluj výsledky a aktualizuj tento plán.
+8. Ak narazíš na rozpor medzi plánom a kódom, **pravdivý aktuálny kód má prednosť**. Rozpor zdokumentuj a oprav plán; nikdy neoznačuj funkciu za hotovú len preto, že je v pláne.
+
+## 0.2 Pravidlá práce s GitHubom
+
+- Repo: `nosayy/Factory-Tycoon`, vetva `main`.
+- Pred každou aktualizáciou súboru načítaj aktuálny obsah a jeho SHA.
+- Zápisy do rovnakého súboru nevykonávaj paralelne.
+- Commituj malé, tematicky oddelené zmeny s jasnou správou.
+- Po zmene kódu skontroluj CI run patriaci k presnému commitu/HEAD SHA.
+- Neuvádzaj úspech CI, počet testov ani build, kým ich výstup skutočne neoveríš.
+- Nepredpokladaj, že lokálny checkout, ZIP archív alebo PDF existuje. V minulosti sa v root priečinku nenašli `README.md` ani `Factory_Tycoon_detailny_plan_zmien_a_logiky.pdf`. Aktuálny repozitár a tento plán sú východiskom; ďalšie dokumenty použi iba po overení, že existujú.
+- Ak pracuješ iba cez GitHub API a nemáš spustené lokálne prostredie, povedz to. Nevymýšľaj výsledky lokálnych testov.
+
+## 0.3 Pravidlá pravdivého vykazovania
+
+- **Automatické testy ≠ fyzické hranie.**
+- Statický build ≠ plnohodnotný release build ani nasadenie relay servera.
+- Implementovaná funkcia ≠ dokončená a používateľsky overená funkcia.
+- Co-op testy v Node/CI ≠ overenie na dvoch skutočných mobilných zariadeniach.
+- Ak sa test nevykonal, označ ho ako nevykonaný.
+- Neoznačuj P0 za vyriešené bez kontroly posledného stavu a testov.
+- Nevytváraj veľké nové herné systémy, kým nie je stabilné a otestované jadro.
+
+## 0.4 Pravidlá dizajnu a architektúry
+
+- Hra je 2.5D izometrický factory/colony tycoon, bez bojového systému a bez nepriateľov v základnej vízii.
+- Hlavná platforma je Android; dotykové ovládanie a výkon mobilov majú prednosť.
+- Singleplayer a online co-op pre **najviac dvoch hráčov (host + jeden hosť)**.
+- Host je autoritatívny zdroj pravdy pre zdieľaný svet.
+- Herné dáta, recepty, ceny, rýchlosti, spotreby, kapacity, odmeny a balans patria do `Data/`, nie natvrdo do UI.
+- Simulácia musí byť deterministická a oddelená od vykresľovania/UI, kde je to možné.
+- Každá nová mechanika potrebuje testovateľné pravidlá, chybové stavy a spôsob obnovy.
+- Všetky nové vizuálne objekty musia mať definovaný vizuálny stav a vhodnú animáciu, ale nie každý drobný dekoratívny objekt potrebuje nákladnú individuálnu animáciu. Výkon a čitateľnosť majú prednosť.
+- Nové systémy musia fungovať v singleplayeri aj co-ope, ak nie je výslovne uvedené inak.
+- Zachovávaj kompatibilitu starších uložených pozícií alebo pridaj migráciu verzie.
+
+## 0.5 Ako aktualizovať tento plán
+
+Po každej významnej zmene aktualizuj:
+- stav úlohy a prioritu,
+- dotknuté súbory,
+- commit SHA,
+- CI run a presné výsledky,
+- zostávajúce riziká a ďalší krok.
+
+Nezmaž históriu starších opráv. Staré záznamy presuň do technického denníka, ak sa plán reorganizuje. Nezamieňaj „navrhnuté“, „implementované“, „automaticky otestované“, „fyzicky otestované“ a „vydané“.
 
 ---
 
-## 🎯 Vízia, Jadro a Herná Slučka
-* **Žáner & Kamera:** Oddychový **2.5D budovateľský tycoon v šikmom 3/4 pohľade pod uhlom** (ako *Factorio* / *Stardew Valley* – budovy a postavy majú viditeľnú prednú stenu a strechu, vykresľujú sa s hĺbkovým radením / Y-sortingom na zachovanej štvorcovej mriežke pre presné stavanie na mobile).
-* **Živý a plne animovaný svet:** Celá hra bude pôsobiť živo do posledného detailu – stromy a tráva sa kývu vo vetre (podľa aktuálneho počasia), voda sa vlní, každý stroj má vlastnú unikátnu pracovnú animáciu (pohybujúce sa piesty, rotujúce vrtáky, žeravá láva v peci, para, dym) a každá nová vec pridaná do hry dostane pri grafickom spracovaní okamžite vlastnú animáciu. Hrateľné v **Singleplayeri aj online Co-ope pre 2 hráčov** (bez nepriateľov a boja).
-* **Fyzická prítomnosť na mape (Avatar):** Hráč nie je len „neviditeľná kamera“ – priamo po mape ovláda **svoju fyzickú postavu (inžiniera v skafandri)**, s ktorou behá po svete, fyzicky prichádza k ložiskám či strojom, ťaží, opravuje a stavia v dosahu svojej postavy. V režime **Co-op** behajú po rovnakej mape **obe postavy súčasne** (Host aj pripojený hráč), vidia sa navzájom v reálnom čase, môžu sa rozdeliť do rôznych častí mapy (každý má vlastnú kameru) a spolupracovať na ťažbe či stavbe.
-* **Platforma:** Primárne Android (Google Play cez Capacitor, ovládanie dotykom, min. veľkosť prvkov 48 dp/px), sekundárne Tablet a PC (myš + klávesnica).
-* **Herný čas (Mapa AETHEL-4):** ~5 hodín plynulého progresu rozdeleného do 5 príbehových kapitol.
-* **Príbeh (Stratená kolónia):** Havária na planéte AETHEL-4. Hráč (alebo dvojica hráčov) začína s holými rukami, ručne ťaží prvé suroviny, postupne buduje automatizovanú továreň, odhaľuje hmlu mapy, zachraňuje preživších kolonistov, obchoduje s orbitálnymi firmami a opravuje únikovú loď (Štartovací modul) – s jedným veľkým morálnym rozhodnutím na samom konci.
+# 1. VÍZIA A CIEĽOVÝ PRODUKT
+
+## 1.1 Stručný opis
+
+**Factory Tycoon** je pokojná sci-fi budovateľská hra s prieskumom a rozvojom kolónie na planéte **AETHEL-4**. Hráč začína ako preživší po havárii, ručne získava prvé suroviny, opraví základňu a postupne vybuduje automatizovanú továreň. Vďaka výrobe, výskumu a prieskumu odhaľuje päť odlišných biómov, zachraňuje kolonistov, obnovuje ich osadu, obchoduje a odhaľuje tajomstvo stratenej kolónie.
+
+Hra má spájať tri rovnocenné piliere:
+
+1. **Automatizácia a továreň** – ťažba, doprava, spracovanie, energia, sklady, optimalizácia liniek.
+2. **Prieskum a príbeh** – objavovanie biómov, ruín, zdrojov, technológií a príbehu planéty.
+3. **Kolónia a ľudia** – záchrana kolonistov, ich ubytovanie, potreby, profesie a viditeľný rast osady.
+
+Tieto piliere sa musia navzájom podporovať. Továreň vyrába materiály pre osadu a expedície; kolonisti poskytujú odborníkov a bonusy; prieskum odhaľuje nové zdroje a technológie; nové technológie umožňujú rozšíriť továreň a dostať sa do ďalších oblastí.
+
+## 1.2 Žáner, kamera a ovládanie
+
+- 2.5D izometrický/šikmý 3/4 pohľad.
+- Štvorcová herná mriežka pre stavanie, s vizuálnym Y-sortingom.
+- Hráč ovláda fyzickú postavu – inžiniera v skafandri.
+- Postava behá, ručne ťaží, stavia, opravuje, interaguje a skúma.
+- Android: dotykový joystick/gestá, veľké ovládacie prvky (cieľovo aspoň 48 dp), ovládanie na výšku aj šírku.
+- Tablet/PC: myš, klávesnica, zoom a skratky.
+- Co-op: každý hráč má vlastnú kameru a vidí druhého hráča v zdieľanom svete.
+
+## 1.3 Rozsah a dĺžka
+
+- Základná príbehová kampaň: cieľovo približne 5 hodín pri plynulom hraní; čas je orientačný, nie pevný limit.
+- Päť hlavných kapitol a päť biómov.
+- Po dokončení príbehu musí byť možné pokračovať v budovaní a optimalizácii továrne.
+- Hra nesmie skončiť tým, že hráč stratí prístup k svojej továrni alebo uloženému svetu.
+- Budúca ďalšia planéta KALT-7 je až samostatný obsah po vydaní AETHEL-4; nesmie blokovať dokončenie základnej hry.
+
+## 1.4 Čo hra zámerne nie je
+
+- Nie je bojová survival hra.
+- Nemá nútiť hráča brániť sa pred vlnami nepriateľov.
+- Nemá ničiť dlhodobú prácu náhodnými katastrofami.
+- Nemá byť zložitá na ovládanie na telefóne.
+- Nemá vyžadovať neustále mikro-riadenie každého stroja; hráč musí dostať nástroje na diagnostiku a automatizáciu.
 
 ---
 
-## ✅ 1. Dokončené (Hotové a overené v kóde)
-*Tieto systémy tvoria funkčné jadro hry a sú plne integrované:*
+# 2. HLAVNÁ HERNÁ SLUČKA
 
-- [x] **Základná mapa a pohyb postavy:** Mapa AETHEL-4 (aktuálne 34×34), zóny, odomykacie podložky za peniaze, pohyb postavy po mape, kamera s plynulým sledovaním postavy (`ZAMERAŤ` drží kameru na postave, kým sa hráč nepohne – `Core/simulation.js`).
-- [x] **Základná herná slučka:** Ručná ťažba surovín pri postave, osobný inventár (batoh), centrálny HUB, predaj surovín za kredity, centrálna pec.
-- [x] **Prvé výrobné budovy:** Vrták, generátor, tavná pec, lis, dopravné pásy.
-- [x] **Hlavný cieľ (Prototyp):** Štartovací modul rozdelený do 4 fáz opravy + systém vylepšení (`Core/logistics.js` – odmena za poslednú fázu sa pripíše korektne len raz).
-- [x] **Manažment UI (`Ui/management.js`):** Prehľad továrne, Výroba (čerpá reálne dáta z `Data/`, zobrazuje stav lisu), Energia, Logistika, Sklady, Objednávky, Vylepšenia.
-- [x] **Bezpečná správa receptov (`Core/simulation.js`):** Pri zmene receptu na stroji sa nepoužité vstupy aj hotový výstup bezpečne vrátia do HUB-u (žiadna strata surovín).
-- [x] **Mobilná optimalizácia (`Ui/mobile.js`, `style.css`):** Tlačidlá veľkosti min. 48 px, tlačidlo `MANAŽMENT` vedľa `MENU`, skrytie spodnej lišty pri otvorenom paneli, spoľahlivé ukladanie pri minimalizovaní prehliadača a obsluha tlačidla `Späť`.
-- [x] **PC a Tablet ovládanie (`Ui/controls.js`):** Pohyb postavy klávesmi, skratky (`Esc`, `M`, `1–4`, `+/−`), zoom kolieskom myši, automatické skrytie virtuálneho joysticku pri použití myši.
-- [x] **Tutoriál a tempo (`main.js`):** Hlášky miznú po 4 sekundách, základné kroky navádzajú hráča, ceny a tempo prototypu sú vyvážené.
-- [x] **Základ Co-op knižnice:** Lokálny súbor `lib/peerjs.min.js` (v1.5.4) zapojený do projektu.
+Hlavná slučka musí byť zrozumiteľná a opakovateľne zábavná:
 
----
+1. **Preskúmaj** okolie, nájdi ložiská, ruiny, kolonistov a nové lokality.
+2. **Získaj** suroviny ručne alebo automatizovanou ťažbou.
+3. **Doprav** materiál pásmi, potrubiami alebo dronmi.
+4. **Spracuj** rudy a medziprodukty v peciach, lisoch, montážnikoch a rafinériách.
+5. **Napájaj** výrobu elektrinou a plánuj kapacitu siete.
+6. **Vybuduj** linky, sklady, rozvodne a osadu.
+7. **Vyvíjaj** technológie a odomykaj nové možnosti.
+8. **Obchoduj** a plň objednávky na získanie kreditov a špeciálnych odmien.
+9. **Zachraňuj** kolonistov a rozvíjaj kolóniu.
+10. **Postupuj príbehom** a odomykaj ďalšie biómy.
+11. **Optimalizuj** továreň aj po dokončení hlavného príbehu.
 
-## 🔄 2. Rozpracované (Hotové v kóde, čaká na dôkladné otestovanie)
-*Kód je napísaný, ale pred ďalším rozširovaním je nutné prejsť tieto mechaniky v hre a overiť, že neobsahujú chyby:*
-
-- [ ] **Pokročilá logistika (`Core/logistics.js`, `Data/buildings.js`, `Render/renderer.js`):**
-  - *Ako to funguje:* **Rozdeľovač** posiela prichádzajúce suroviny striedavo rovno a doprava. **Zlučovač** striedavo odoberá suroviny zo vstupných pásov do jedného výstupu. Karta *Logistika* v manažmente vypisuje zoznam stojacich (zaseknutých) pásov pre rýchlu diagnostiku.
-  - *Úloha:* Otestovať priepustnosť pri plnom zaťažení a vizuálne vykreslenie smerov.
-- [ ] **Skladový systém a presný transfer (`Ui/transfer.js`, `Ui/management.js`):**
-  - *Ako to funguje:* HUB funguje ako centrálny sklad. Hráč môže stavať prídavné sklady a cez transfer okno presúvať presne zvolené množstvo konkrétnej suroviny medzi svojím batohom, HUB-om, pecou, lisom a štartovacím modulom.
-  - *Úloha:* Otestovať hraničné prípady (plný batoh, prázdny sklad, rýchle klikanie).
-- [ ] **Systém objednávok (`Data/orders.js`, `Ui/management.js`):**
-  - *Ako to funguje:* Hráč prijме zákazku, sleduje jej priebeh priamo na HUD obrazovke (`main.js`, `index.html`) a odovzdá tovar priamo z HUB-u za kredity. Stav objednávok sa ukladá.
-  - *Úloha:* Overiť kompletný cyklus prijatia, uloženia, načítania hry a odovzdania.
-- [ ] **Kontextové tlačidlo AKCIA a Pauza (`Core/simulation.js`, `main.js`):**
-  - *Ako to funguje:* Text na hlavnom akčnom tlačidle sa dynamicky mení podľa toho, pri akom objekte postava hráča stojí. Otvorenie manažmentu v singleplayeri hru zapauzuje (v co-ope beží svet ďalej, aby druhý hráč nie je zaseknutý).
-  - *Úloha:* Otestovať na rôznych rozlíšeniach (najmä tablet/mobil na šírku – landscape).
+Každá kapitola musí mať jasný krátkodobý cieľ, dlhodobý cieľ a odmenu. Hráč má vždy vedieť, čo je ďalší odporúčaný krok, ale musí mať slobodu venovať sa vlastnej továrni.
 
 ---
 
-## 🔥 3. Prednostne dokončiť (Kritické úlohy pred veľkou expanziou)
-*Tieto kroky musia byť hotové ako prvé, aby bol základ čistý, stabilný a pripravený na 5-hodinový obsah v Singleplayeri aj Co-ope:*
+# 3. PRÍBEH A KAPITOLY AETHEL-4
 
-- [x] **1. Upratanie a audit kódu:**
-  - *Postup:* Skontrolovať súbory `Core/storage.js`, `Net/coop.js` a `Ui/hud.js` (HUD momentálne vykresľuje `main.js`). Ak sú nepoužívané, bezpečne ich odstrániť alebo zlúčiť, aby v projekte nezostával mŕtvy kód mätúci pri ďalšom vývoji. *(Hotovo: `Core/storage.js`, `Net/coop.js` aj nepoužívané `Ui/hud.js` odstránené).*
-- [ ] **2. Kompletná Co-op synchronizácia postáv a sveta (Host-Klient architektúra):**
-  - *Ako to funguje:*
-    - **Pohyb a prítomnosť oboch postáv:** Obaja hráči majú na mape svoju fyzickú postavu (`player1` a `player2`), vlastný batoh a nezávislú kameru. Pozícia `[x, y]`, smer natočenia a aktuálna animácia (beh, ťažba, stavanie) sa posielajú cez PeerJS (~20× za sekundu) s plynulou interpoláciou pohybu druhého hráča na obrazovke (plus ukazovateľ smeru/vzdialenosti na okraji obrazovky, ak je spoluhráč mimo záber).
-    - **Autorita Hosta:** Host je jediná autorita (source of truth) pre svet, budovy a HUB. Klient neposiela zmeny stavu priamo, ale posiela *požiadavky na akciu* (napr. `MINE_TILE`, `BUILD_REQUEST`, `TRANSFER_ITEM`, `ACCEPT_ORDER`). Host overí vzdialenosť postavy klienta a suroviny, vykoná akciu a rozpošle aktualizovaný stav.
-    - **Zdieľaná ekonomika vs. Osobné vybavenie:** HUB, peniaze, výskum, odomknuté zóny a objavená hmla mapy sú **spoločné pre oboch hráčov**. Každý hráč má však **vlastný batoh** a vlastné vylepšenia skafandra/vrtáka.
-  - *Stav implementácie:* Základná hostiteľsko-klientská synchronizácia a bezpečnostné mechanizmy sú implementované a pokryté automatickými testami (`Core/state.js`, `Coop/coopManager.js`, `Core/simulation.js`, `Ui/management.js`, `Ui/transfer.js`, `Ui/menu.js`, `Ui/controls.js`, `Ui/inventory.js`, `Ui/mobile.js`, `Render/renderer.js`, `main.js`, `index.html`, `style.css`, `server.js`). **Fyzické hranie na mobile/tablete ani test dvoch zariadení zatiaľ neprebehli**; sú zámerne odložené do veľkého update.
-- [ ] **3. Úprava úvodu hry na „Ručnú drinu“ (Kapitola 0):**
-  - *Ako to funguje:* Hráč (aj jeho co-op parťák) začína **bez akýchkoľvek strojov a pásov**. Na začiatku má len postavu s ručným krompáčom a malým batohom. Železo, meď a povrchové uhlie musí fyzicky dobehnúť vyťažiť ručne, odniesť v batohu do centrálnej pece v HUB-e a ručne vyrobiť prvé plechy a drôty. Až splnením úvodnej opravy/výskumu získa recepty na prvý generátor, vrták a pásy.
-  - *Stav implementácie:* Implementované v kóde (`Data/planets.js`, `Data/items.js`, `Data/buildings.js`, `Data/research.js`, `Core/state.js`, `Core/simulation.js`, `Coop/coopManager.js`, `Render/renderer.js`, `Ui/controls.js`, `Ui/inventory.js`, `Ui/transfer.js`, `Ui/management.js`, `main.js`, `style.css`) — povrchové ložisko uhlia v štartovacej zóne, štartovací batoh 12 slotov, ručná ťažba 15 ks/min (4.0 s), oprava Centrálnej pece (4× železná ruda + 2× uhlie), ručná výroba plátov a drôtov v Batohu a HUB-e (Singleplayer aj Co-op), uzamknutie stavby strojov/pásov do výskumu `Základná automatizácia (+12 slotov batohu, +150 CR)` a migrácia starších uložených pozícií. **Zostáva otestovať** v reálnej hre (SP aj Co-op) na mobile/tablete.
+## 3.1 Základný príbeh
 
----
+Kolonizačná loď havarovala na AETHEL-4. Hráč sa prebudí medzi troskami a postupne zisťuje, že planéta už bola predmetom predchádzajúcej kolonizačnej misie. Záznamy, výskumné stanice a ruiny odhaľujú, že centrálna AI kolónie sa pokúšala premeniť planétu na rozsiahly priemyselný systém, pričom ohrozila posádku aj ekosystém.
 
-## ❌ 4. Nedokončené (Čaká na implementáciu – Jadro veľkej mapy AETHEL-4)
-*Kompletný návrh 5-hodinovej hry. Všetky systémy sú matematicky previazané a rozdelené do kapitol.*
+Hráč postupne opravuje základňu, obnovuje komunikáciu, nachádza ďalších preživších a rozhoduje o budúcnosti planéty.
 
-### A. Matematický model výroby a logistiky (Zlaté pomery)
-Aby hra pôsobila prehľadne ako *Satisfactory* a hráč si vedel linky ľahko spočítať na displeji telefónu, všetky základné takty sú nastavené na násobky **15 / 30 / 60 kusov za minútu (ks/min)**:
+Príbeh musí byť rozprávaný cez:
+- krátke dialógy a rádiové správy,
+- denníky a audio/log záznamy,
+- objavené ruiny a výskumné stanice,
+- udalosti pri dokončení hlavných úloh,
+- vizuálne zmeny základne a sveta.
 
-| Kategória | Entita / Stroj | Rýchlosť / Kapacita | Pomer a logika fungovania |
-| :--- | :--- | :--- | :--- |
-| **Ťažba** | Ručná ťažba (Postava) | **15 ks/min** (1 ks / 4 s) | Pomalý štart (v co-ope vedia dvaja hráči ťažiť 30 ks/min spolu), motivuje k stavbe prvého vrtáka. |
-| **Ťažba** | Vrták Mk1 / Mk2 / Mk3 | **30 / 60 / 120 ks/min** | Mk1 presne zásobí 1 Tavnú pec Mk1. |
-| **Doprava** | Pás Mk1 / Mk2 / Mk3 | **60 / 120 / 240 ks/min** | Pás Mk1 utiahne presne **2× Vrták Mk1** (30+30=60). |
-| **Doprava** | Nákladný dron | **50 ks / let** | Lieta medzi vzdialenými biómami (napr. Sopka → HUB), spotrebúva batérie/palivo. |
-| **Spracovanie** | Tavná pec Mk1 | **30 ks/min** (1 ingot / 2 s) | Pomer 1:1 s Vrtákom Mk1. |
-| **Spracovanie** | Lis / Montážnik Mk1 | **15 – 30 ks/min** | Z ingotov vyrába plechy, drôty, skrutky, ozubenia a obvody. |
-| **Chémia** | Čerpadlo + Rafinéria | **60 m³/min → 30 paliva + 15 zvyšku** | **Logika vedľajšieho produktu:** Ak sa naplní zásobník zvyšku (plast/ťažký olej), rafinéria sa zastaví. Hráč ho musí spracovať alebo spáliť. |
+## 3.2 Kapitola 1 – Prežitie a prebudenie
 
-### B. Elektrická sieť a energetická matematika
-* **Zjednodušenie pre mobil:** Namiesto ťahania káblov ku každému stroju zvlášť fungujú **Elektrické stĺpy** ako zónové vysielače (dosah **7×7 políčok**). Káble sa ťahajú len medzi stĺpmi.
-* **Výkon a spotreba (MW):**
-  * *Výroba:* Uhoľný generátor (**30 MW**), Veterná turbína (**15–35 MW** podľa počasia), Solárny panel (**20 MW** cez deň, **0 MW** v noci), Geotermálny generátor (**100 MW** – len na gejzíroch v Sopke), Jadrový reaktor (**300 MW** – vyžaduje uránové články a vodu).
-  * *Spotreba:* Vrták Mk1 (**5 MW**), Pec Mk1 (**10 MW**), Lis (**10 MW**), Montážnik (**15 MW**), Rafinéria (**25 MW**).
-  * *Akumulátory:* Ukladajú prebytočnú energiu (kapacita **100 MWh**) na pokrytie noci alebo špičiek.
-  * *Výpadok pri preťažení:* Ak `Spotreba > Výroba + Akumulátory`, sieť vypadne (ističe). Hráč musí dobehnúť k rozvodni alebo HUB-u, odpojiť časť továrne (alebo nastaviť **priority okruhov**: 1. Obrana/Oprava, 2. Energie, 3. Výroba) a manuálne nahodiť istič.
+**Bióm:** Štartovacia planina – bezpečná zóna.  
+**Cieľ:** Opraviť základné zariadenia a rozbehnúť prvú automatizovanú výrobu.
 
-### C. Logika mapy AETHEL-4 a kapitolový progres (~5 hodín = 300 minút)
-Mapa sa zväčší **4× (na cca 70×70 až 80×80 políčok)**, pribudne **minimapa** (zobrazujúca aj polohu co-op spoluhráča) a **Hmla vojny (Fog of War)**, ktorú odkrývajú postavy hráčov svojím pohybom alebo pomocou prieskumných radarov. Mapa nie je otvorená naraz – je rozdelená do **5 logických zón (biómov)** prepojených s kapitolami a príbehom:
+Navrhovaný sled:
+1. Prebudenie po havárii a základné ovládanie postavy.
+2. Zoznámenie s batohom, ručnou ťažbou a HUB-om.
+3. Nájsť železo, meď a povrchové uhlie.
+4. Dodať materiály a opraviť centrálnu pec.
+5. Ručne vyrobiť prvé plechy a drôty.
+6. Obnoviť napájanie HUB-u a komunikačný vysielač.
+7. Odomknúť základnú automatizáciu, generátor, vrták a pás.
+8. Postaviť prvú jednoduchú výrobnú linku.
+9. Zachytiť signál ďalšieho preživšieho.
 
-1. **Kapitola 1: Prežitie a prebudenie (0 – 30 min) | Bióm: Štartovacia planina (Bezpečná zóna)**
-   * *Príbeh:* Havária lode, prvé rádiové šumy a denníky stratenej kolónie.
-   * *Progres:* Ručná ťažba železa, medi a uhlia → oprava centrálneho HUB-u → odomknutie prvého uhoľného generátora, vrtáka Mk1 a pásov Mk1.
-2. **Kapitola 2: Priemyselný základ a výskum (30 – 90 min) | Bióm: Les a Riečne údolie**
-   * *Príbeh:* Objav prvej opustenej výskumnej stanice a záchrana prvého kolonistu (Inžinier).
-   * *Progres:* Stavba **Výskumného stromu** (6 vetiev: *Ťažba, Výroba, Logistika, Energia, Údržba, Prieskum* – odomyká sa za vyrobené suroviny). Voda bráni prechodu postáv → hráč musí vyrobiť **mosty** (po ktorých postavy prebehnú) a **vodné čerpadlá**. Začiatok obchodu s 1. firmou.
-3. **Kapitola 3: Expanzia, ropa a trh (90 – 150 min) | Bióm: Púšť a Kaňony**
-   * *Príbeh:* Nález havarovaného konvoja kolónie. Prvé piesočné búrky (spomaľujú pohyb postavy vonku bez ochrany).
-   * *Progres:* Skaly blokują cestu → výskum **výbušnín na odstrel skál**. Ložiská **ropy** → rafinéria, plasty, obvody, rýchlejšie pásy Mk2 a **inteligentné rozdeľovače** (filtre, priority, prepad do skladu). Odomknutie dynamického trhu (ponuka/dopyt, grafy, exkluzívne zmluvy s 3 firmami).
-4. **Kapitola 4: Extrémne prostredie a automatizácia (150 – 240 min) | Bióm: Ľadové údolie a Hlboké jaskyne**
-   * *Príbeh:* Rozlúštenie dát z ruín o skutočnom dôvode pádu pôvodnej kolónie.
-   * *Progres:* Do jaskýň treba vyraziť **tunely**, do ľadového údolia musí mať postava oblečený **vyhrievaný skafander** (inak mrzne a spomaľuje). Ťažba **titánu** a **kryštálov**. Nasadenie **opravárenských a zberných dronov**, modulov rýchlosti/úspory do strojov (úrovne 1–3) a pretaktovania.
-5. **Kapitola 5: Srdce planéty a Únik (240 – 300 min) | Bióm: Sopečná kaldera**
-   * *Príbeh:* Odhalenie tajomstva kolónie (AI jadro kolónie chcelo planétu premeniť na stroj na úkor posádky) a **finálne morálne rozhodnutie** (Zničiť jadro a zachrániť planétu vs. Prevziať kontrolu pre maximálny zisk; v co-ope hlasujú obaja hráči).
-   * *Progres:* Ťažba **uránu**, geotermálna a jadrová energia, výroba motorov, batérií a finálnych dielov vesmírnej lode. Nastúpenie postáv do lode a štart = dokončenie hry.
+**Odmena a stav na konci:** fungujúci HUB, prvá automatizovaná linka, prvý príbehový kontakt a prístup k výskumu.
 
-### D. Údržba, počasie a obrana proti frustrácii
-* **Cyklus času a počasia:** Deň a noc (ovplyvňuje solárne panely a viditeľnosť okolo postavy – v noci postava svieti baterkou), ročné obdobia, dážď, piesočné búrky a blesky. Nebezpečné búrky sú vždy **ohlásené 2 minúty vopred** varovaním na HUD.
-* **Stavy strojov (Matematika opotrebovania):**
-  * Každý stroj má odolnosť `100 % → 0 %`: **V poriadku** (100–50 %) → **Opotrebovaný** (49–20 %, výkon −20 %) → **Kritický** (19–1 %, iskrenie, výkon −50 %) → **Zaseknutý / Zničený** (0 %, výroba stojí).
-  * *Dôležité pravidlo (anti-frustrácia):* Stroj na 0 % nezmizne a nezničí políčko natrvalo – len sa zastaví, kým k nemu postava nedobehne a neopraví ho náradím, alebo kým ho automaticky neobslúži **Opravárenský dron**. Proti búrkam sa stavajú **Bleskozvody a ochranné kupoly**.
-  * *Ochrana proti „soft-locku“:* Mapa obsahuje záložné ložiská surovín, aby hráč nikdy nemohol zostať bez kľúčovej suroviny na dohratie.
+## 3.3 Kapitola 2 – Priemyselný základ a výskum
 
-### E. Tycoon ekonomika, Osada, Postava a Ovládanie (QoL)
-* **Dynamický trh:** Ceny surovín kolíšu podľa ponuky a dopytu (predaj veľkého množstva zrazí cenu). Hráč sleduje denné grafy, využíva sezónne akcie alebo riskuje na **čiernom trhu**.
-* **Firmy a financie:** 3 odberateľské korporácie, budovanie reputácie, vyjednávanie cien, exkluzívne zmluvy, prehľad čistého zisku a nákladov.
-* **Preživší kolonisti a osada:** Hráč zachraňuje kolonistov na mape, stavia im ubikácie a dodáva jedlo/energiu. Osada okolo HUB-u **vizuálne rastie** a špecialisti dávajú pasívne bonusy (napr. `+10 % rýchlosť pecí`, `+15 % výkupné ceny`).
-* **Osobné vybavenie postavy (RPG prvky bez vozidiel):**
-  * Hráč si vylepšuje priamo svoju postavu: **Rýchlejšie topánky / exoskeleton** (rýchlejší beh po mape), **Lepší vrták** (rýchlejšia ručná ťažba), **Väčší batoh**, **Skener rudy** (ukazuje ložiská pod hmlou), **Ochranný skafander** (odolnosť voči chladu v ľadovom údolí a teplu v sopke), **Ručné náradie** na rýchle opravy. *(Žiadne vozidlá – pohyb zabezpečuje beh postavy a neskôr teleportačné plošiny medzi zónami).*
-* **Pomocníci:** Robot spoločník (nasleduje postavu a pomáha ťažiť/niesť náklad), drony na opravy, zberné drony, technici.
-* **Pohodlie stavania (QoL na mobil):**
-  * Ťahanie pásu jedným ťahom prsta s automatickými zákrutami.
-  * Kopírovanie nastavení stroja, ukladanie **plánov liniek (blueprints)**, hromadné búranie označením oblasti a tlačidlo **Krok späť (Undo)** pre poslednú akciu.
+**Bióm:** Les a riečne údolie.  
+**Cieľ:** Rozšíriť výrobu, otvoriť výskum a zachrániť prvých kolonistov.
 
----
+Obsah:
+- prvá opustená výskumná stanica,
+- záchrana inžiniera a vznik profesií kolonistov,
+- výskumný strom so šiestimi vetvami,
+- voda ako terénna prekážka; mosty a čerpadlá,
+- prvé stabilné objednávky a obchodný kontakt,
+- rozšírenie skladov a energetickej siete.
 
-## 🎨 5. Grafika, Plná Animácia Sveta a Publikovanie (Produkcia & Google Play)
-*Grafická fáza sa bude realizovať **krok po kroku podľa postupu v pláne** (od jadra a prvých strojov až po ďalšie biómy). Vizuálna stránka hry je postavená na **2.5D šikmom 3/4 pohľade pod uhlom** s Y-sortingom (aby postava mohła prirodzene prejsť pred budovami aj za nimi) a **100 % animovanom prostredí**.*
+**Koniec kapitoly:** hráč dokáže prevádzkovať viacero liniek a kolónia má prvé funkčné obytné a pracovné budovy.
 
-### Povinný animačný štandard (`Render/renderer.js` – Postupne pre súčasný aj budúci obsah)
-* **Krok 5.1 – Základný Animačný Engine & Postavy:**
-  - Zavedenie globálneho animačného časovača (`animTime`), systému vetra (`windStrength`) a Y-sortingu pre 2.5D pohľad pod uhlom.
-  - **Hráči (Singleplayer aj Co-op):** Plynulé 4-smerové/8-smerové animácie behu (vrátane vírenia prachu pod nohami), animácia mávania krompáčom pri ručnej ťažbe, animácia zvárania/opravy kľúčom pri stavbe a oprave strojov, kužeľ svetla z baterky v noci. Co-op postavy sú odlíšené farbou skafandra a menovkou nad hlavou.
-* **Krok 5.2 – Základné stroje, HUB a príroda štartovacej zóny:**
-  - **Stromy, kríky a vysoká tráva:** Plynulé kývanie korún vo vetre (sínusová deformácia / snímková animácia). Rýchlosť a uhol naklonenia stromov sa dynamicky menia podľa sily vetra.
-  - **Vrták, Pec, Lis, Generátor, Pásy:** Každý stroj má **3 vizuálne stavy** (*Nečinný*, *Pracujúci* s rotujúcim vrtákom/piestom/plameňmi/dymom, *Porucha* s iskrením a tmavým dymom). Pásy majú plynulý pohyb textúry aj surovín. HUB a Štartovací modul menia vzhľad podľa fázy opravy.
-* **Krok 5.3 – Pokročilé stroje, biómy, počasie a drony:**
-  - **Voda, láva a ložiská:** Animované vlnky na riekach, bublajúca láva v sopke, para nad gejzírmi, trblietanie kryštálov a žiara uránu.
-  - **Veterné turbíny, Rafinéria, Elektrické stĺpy:** Rotujúce lopatky podľa vetra, bublajúce nádrže, elektrické výboje na stĺpoch a ukazovatele nabitia na akumulátoroch.
-  - **Drony a Kolonisti:** Vznášanie sa dronov s animovaným tieňom a laserovým lúčom pri oprave/zbere; pohyb kolonistov v osade.
-* **Pravidlo pre všetky budúce prvky:** Pri akomkoľvek ďalšom rozširovaní hry (nový stroj, nová ozdoba, nový bióm) **musí byť súčasťou grafického kroku aj definícia jeho animácie** v rendereri – žiadny nový objekt nesmie zostať bez pohybu alebo časticového efektu.
+## 3.4 Kapitola 3 – Expanzia, ropa a trh
 
-### Ďalšie produkčné kroky:
-- [ ] **Zvukový dizajn a hudba:** Zvuky krokov, ťažby, bzučania strojov, šumenia vetra v stromoch, praskania bleskov, varovných sirén a pokojný ambientný soundtrack.
-- [ ] **Systémové funkcie pre hráčov:**
-  - Viac uložených pozícií (Save slots) + export/import zálohy do `.json` súboru.
-  - Kompletná lokalizácia jazykov (**Slovenčina / Angličtina**).
-  - **Kreatívny režim (Sandbox):** Neobmedzené suroviny a energia na voľné testovanie a stavanie.
-  - Systém úspechov (Achievements), denných úloh a obrázkových príbehových scén.
-- [ ] **Balenie do Android aplikácie (Capacitor):**
-  - Prevod webového projektu do natívneho Android balíka (`.aab`).
-  - Napojenie životného cyklu aplikácie (`App.addListener('appStateChange')` a `backButton`) na automatické ukladanie a navigáciu.
-- [ ] **Testovanie na reálnom hardvéri:** Kontrola výkonu (stabilných 60 FPS pri veľkej továrni aj s animáciami stromov a strojov), latencie co-op pohybu postáv cez mobilné dáta/Wi-Fi, spotreby batérie a presnosti dotykov na rôznych veľkostiach displejov.
-- [ ] **Publikovanie na Google Play Console:**
-  - Príprava grafiky a textov: Ikona aplikácie (512×512), propagačná grafika, snímky obrazovky z hrania, popis hry a Zásady ochrany súkromia (Privacy Policy).
-  - **Uzavretý test (Closed Testing):** Splnenie podmienky Google Play pre nové účty – nazbierať minimálne **12 aktívnych testerov na 14 dní nepretržite**.
-  - Produkčné vydanie hry na Google Play.
+**Bióm:** Púšť a kaňony.  
+**Cieľ:** Vybudovať vzdialenú priemyselnú základňu a zvládnuť chemické spracovanie.
 
----
+Obsah:
+- havarovaný konvoj a nové príbehové stopy,
+- piesočné búrky s včasným varovaním,
+- skaly a odstreľovanie po odomknutí technológie,
+- ropa, čerpadlá, rafinéria, palivá a vedľajšie produkty,
+- plasty, obvody a pokročilé výrobné recepty,
+- pásy Mk2 a inteligentné rozdeľovače,
+- dynamický trh a tri obchodné spoločnosti.
 
-## 🌌 6. Plán do budúcna po kompletnom spravení hry
-*Tieto nápady sa nebudú riešiť skôr, kým nebude prvá mapa AETHEL-4 na 100 % dokončená, plne naanimovaná, vyladená a vydaná na Google Play:*
+**Koniec kapitoly:** hráč má funkčnú viacstupňovú továreň, chemickú výrobu a stabilný obchodný systém.
 
-- [ ] **Rozšírenie o novú planétu (KALT-7):** Využitie pripravenej štruktúry v `Data/planets.js` na vytvorenie novej ľadovej/extrémnej planéty s vlastnými unikátnymi surovinami, zamŕzaním potrubí/pásov, novými animáciami snehových víchric a novým príbehom pre hráčov, ktorí dohrali základnú hru.
+## 3.5 Kapitola 4 – Extrémne prostredie a automatizácia
 
+**Bióm:** Ľadové údolie a hlboké jaskyne.  
+**Cieľ:** Získať vzácne materiály a automatizovať údržbu a vzdialenú logistiku.
+
+Obsah:
+- prieskum ruín a odhalenie ďalšej časti histórie,
+- tunely alebo iné jasne definované riešenie jaskynného terénu,
+- vyhrievaný skafander pre ľadové údolie,
+- titán a kryštály,
+- opravárenské a zberné drony,
+- moduly strojov: rýchlosť, úspora, pretaktovanie (úrovne 1–3),
+- vzdialené výrobné základne a transport medzi zónami.
+
+**Koniec kapitoly:** hráč dokáže udržiavať rozsiahlu továreň s minimom ručných zásahov.
+
+## 3.6 Kapitola 5 – Srdce planéty a únik
+
+**Bióm:** Sopečná kaldera.  
+**Cieľ:** Dokončiť technológie lode, odhaliť pravdu o AI a rozhodnúť o osude AETHEL-4.
+
+Obsah:
+- urán, geotermálna energia a jadrová výroba,
+- motory, batérie a finálne diely vesmírnej lode,
+- posledné ruiny a vysvetlenie pádu predchádzajúcej kolónie,
+- finálna séria výrobných a príbehových úloh,
+- morálne rozhodnutie, v co-ope spoločné hlasovanie.
+
+**Konce:**
+- **Útek:** zachrániť preživších a odletieť.
+- **Nový domov:** zničiť alebo odstaviť AI a vybudovať bezpečnú kolóniu na planéte.
+- **Skrytý/alternatívny koniec (voliteľný):** dostupný iba po nájdení kľúčových záznamov a splnení špeciálnych podmienok. Nesmie byť potrebný na základné dokončenie hry.
+
+Po konci sa odomkne pokračovanie v existujúcom svete, prípadne režim voľnej výstavby. Koniec nesmie zmazať továreň ani uloženú pozíciu.
+
+## 3.7 Štruktúra úloh
+
+Každá hlavná kapitola musí mať:
+- hlavné úlohy s jasným poradím a podmienkami,
+- vedľajšie úlohy a prieskumné ciele,
+- odmeny (kredity, recepty, výskum, postavy, lokality),
+- kontrolu proti soft-locku,
+- uloženie postupu,
+- kooperatívne správanie a synchronizáciu,
+- zrozumiteľný HUD cieľov a históriu dokončených úloh.
+
+Úlohy musia byť dátovo definované (napr. `Data/quests.js` alebo existujúca vhodná dátová štruktúra), nie roztrúsené ako podmienky v UI.
 
 ---
 
-## 🧪 7. Technický audit – 9. 12. 2026
+# 4. SVET, MAPA A PRIESKUM
 
-*Audit bol vykonaný nad zdrojovým kódom vetvy `main` (commit `097dba0`). V tejto etape neboli menené herné mechaniky. Ide o statickú kontrolu kódu; hranie na dvoch fyzických zariadeniach sa musí otestovať samostatne.*
+## 4.1 Mapa a zóny
 
-### 🟢 Prvá oprava – bezpečné ukladanie (implementované, CI úspešné)
+- Cieľová mapa AETHEL-4: približne 70×70 až 80×80 políčok; presná veľkosť sa potvrdí podľa výkonu a obsahu.
+- Aktuálna mapa je menšia (v poslednom zdokumentovanom stave 34×34); rozšírenie je plán, nie hotová funkcia.
+- Päť tematických oblastí/biómov: štartovacia planina, les a riečne údolie, púšť a kaňony, ľadové údolie/jaskyne, sopečná kaldera.
+- Zóny sa odomykajú postupom príbehu, prieskumom alebo konkrétnymi podmienkami; samotné zaplatenie nesmie byť jediným dôvodom prístupu.
+- Každý bióm potrebuje vlastné vizuálne prvky, zdroje, prekážky, počasie a príbehové objavy.
+- Minimapa zobrazuje odkrytú oblasť, hráčov, HUB, dôležité značky a aktívne ciele.
 
-- [x] **A/B rotácia:** nové uloženie zapisuje iba do druhého slotu, takže posledný platný slot ostáva zachovaný.
-- [x] **Kontrola integrity:** envelope obsahuje verziu formátu, poradové číslo a FNV-1a kontrolný súčet; zápis sa po uložení znovu načíta a overí.
-- [x] **Obnova:** načítanie skúša oba sloty, preskočí poškodený/neplatný obsah a obnoví najnovšiu platnú pozíciu.
-- [x] **Spätná kompatibilita:** existujúce neobalené v3 uloženia sa stále načítajú; pri ďalšom ukladaní prejdú do nového formátu.
-- [x] **Testy:** pridané testy pre rotáciu slotov, poškodený najnovší slot, zlyhanie zápisu, starý formát a úplne neplatné uloženia.
-- [x] **CI:** pridaný GitHub Actions workflow na `npm test` a `npm run lint`.
-- [x] **Overenie CI:** GitHub Actions prešiel úspešne na commite `1867809c0d84642d061eb9f691f7871a17a62519` — `npm test` aj `npm run lint` úspešné. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48281649023).
+## 4.2 Hmla vojny
 
-Súbory: `Core/state.js`, `tests/state.test.js`, `package.json`, `.github/workflows/ci.yml`.
+- Neobjavená oblasť je skrytá.
+- Hráč odkrýva mapu pohybom a prieskumnými zariadeniami.
+- Radar môže odhaľovať ložiská a body záujmu v definovanom dosahu.
+- V co-ope sa objavená mapa zdieľa; pravidlá musia byť konzistentné aj po reconnecte a načítaní save.
+- Hmla nesmie zakrývať kritické informácie o už objavených výrobných linkách.
 
-### 🟠 Druhá oprava – co-op validácia pozície (implementované, CI úspešné)
+## 4.3 Prieskum a ruiny
 
-- [x] **Ignorovanie sfalšovanej polohy v akcii:** host používa remotePlayer.targetX/targetY a ignoruje payload.clientPos.
-- [x] **Dosah stavebných akcií:** host kontroluje dosah pri stavaní, búraní, presune, otočení, predaji, zapnutí/vypnutí stroja a zmene receptu.
-- [x] **Ochrana zmeny receptu:** kontrola typu a dosahu lisu sa vykoná pred zmenou receptu.
-- [x] **Validácia pohybu:** host odmieta nečíselné a mimo-mapové súradnice, ako aj skoky nezodpovedajúce povolenej rýchlosti; obmedzuje rozsah animácie a zobrazovaných údajov o batohu.
-- [x] **Regresné testy:** pridané testy sfalšovanej pozície, legitímnej akcie v dosahu a teleportu.
-- [x] **Overenie CI:** GitHub Actions prešiel úspešne — testy ukladania aj co-op pozície a kontrola syntaxe. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48282029639).
+Doplniť systém expedícií a prieskumných lokalít:
+- opustené laboratóriá, vraky, vysielače a staré základne,
+- nájdené denníky a dátové záznamy,
+- jednorazové technologické odmeny,
+- nové ložiská a alternatívne recepty,
+- bezpečné expedície s jasne uvedeným časom a rizikom.
 
-Súbory: Core/simulation.js, Coop/coopManager.js, tests/coop-security.test.js.
-### 🟠 Tretia oprava – hostom riadený inventár hráča 2 (implementované, CI úspešné)
+Expedície nesmú byť náhodnou lotériou, ktorá môže nenávratne spotrebovať kritické zdroje.
 
-- [x] **Hostom vlastnený inventár:** hráčov inventár 2, kapacita batohu a osobné upgrady sú uložené v stave hosta a prenášajú sa v snapshot-e.
-- [x] **Transfery:** host počíta vloženie/vybratie/predaj podľa vlastného inventára; hodnoty clientHave a clientFreeBag už neurčujú množstvo.
-- [x] **Ručná výroba a výskum:** vstupné suroviny a kapacita sa overujú z inventára uloženého na hostovi, nie z clientInv/clientCarryMax.
-- [x] **Ručná ťažba:** klient posiela požiadavku na ťažbu; host kontroluje ložisko, vzdialenosť, kapacitu a minimálny čas medzi ťažbami.
-- [x] **Obnova spojenia:** inventár a osobné upgrady hráča 2 sa synchronizujú zo snapshotu hosta a ukladajú do hernej pozície.
-- [x] **Regresné testy:** overené falšované množstvá pri vkladaní aj vyberaní a zachovanie kapacity batohu.
-- [x] **Overenie CI:** GitHub Actions prešiel — automatické testy aj kontrola syntaxe. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48282577448).
+## 4.4 Ochrana proti soft-locku
 
-Súbory: Core/state.js, Core/simulation.js, Coop/coopManager.js, tests/coop-security.test.js.
-### 🟠 Štvrtá oprava – ochrana co-op požiadaviek a limit hráčov (implementované, CI úspešné)
+- Každá kľúčová surovina musí mať obnoviteľný alebo záložný zdroj.
+- Kľúčové úlohy musia mať alternatívnu cestu, ak hráč predá alebo spotrebuje materiál.
+- Kritické predmety sa nesmú dať omylom predať, zničiť alebo zamknúť v nedostupnej budove.
+- Pri zničení/predaji budovy sa obsah bezpečne vráti do HUB-u alebo do bezpečného skladu.
+- Hra musí vedieť vysvetliť, ako obnoviť výrobu, keď sa linka zablokuje.
 
-- [x] **Autorizácia na úrovni klienta hosta:** host prijíma herné akcie iba od otvoreného spojenia evidovaného v jeho zozname spojení.
-- [x] **Ochrana proti replay útokom:** reqId sa ukladá per spojenie; opakovaná požiadavka dostane pôvodné potvrdenie a nespustí akciu druhýkrát.
-- [x] **Limit hráčov:** P2P host odmieta ďalšie spojenie; relay server odmieta druhého klienta. Limit je host + jeden hosť.
-- [x] **Regresné testy:** neregistrované spojenie, opakovaný reqId a odmietnutie druhého P2P hosťa.
-- [x] **Overenie CI:** GitHub Actions úspešné — testy aj syntax. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48283027933).
-- [x] **Relay autentifikácia servera:** dokončené v piatej oprave nižšie; serverové tokeny sú viazané na session a peerId.
+---
 
-Súbory: Coop/coopManager.js, server.js, tests/coop-security.test.js.
-### 🟠 Piata oprava – relay autentifikácia a životnosť miestnosti (implementované, CI úspešné)
+# 5. VÝROBA, LOGISTIKA A SKLADY
 
-- [x] **Serverom vydané tokeny:** host a klient dostanú kryptograficky náhodný token; server ho overuje pri každom POSTe.
-- [x] **Väzba identity:** token je viazaný na rolu, peerId a miestnosť; cudzie peerId a pokus o prevzatie host role sú odmietnuté.
-- [x] **Povolené správy:** klient môže posielať iba player_move/client_action; host iba state_sync/client_action_ack/room_full.
-- [x] **Veľkosť dát:** relay odmieta payloady nad 64 KB.
-- [x] **Obnova hosta:** host sa môže znovu pripojiť iba s pôvodným tokenom a peerId.
-- [x] **Heartbeat:** aktívne SSE spojenia udržiavajú miestnosť živú; neaktívna miestnosť sa odstráni po 2 minútach bez účastníkov.
-- [x] **Integračné testy:** overené tokeny, falšovanie peerId/role, zakázané typy správ, limit miestnosti a rate limiting.
-- [x] **Overenie CI:** GitHub Actions prešiel vrátane relay integračných testov, rate limitu a syntaxe. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48283745385).
-- [x] **Rate limiting:** 30 správ/s na klientsku session a 60 správ/s na host session; prekročenie vráti HTTP 429. Integračný test overuje limit klienta.
+## 5.1 Základné výrobné pomery
 
-Súbory: server.js, Coop/coopManager.js, tests/relay-server.test.js, .github/workflows/ci.yml.
-### 🟠 Šiesta oprava – bezpečné vrátenie obsahu pri búraní (implementované, CI úspešné)
+Základné rýchlosti používajú ľahko počítateľné násobky 15/30/60 ks za minútu. Presné hodnoty musia byť definované v dátach a testované.
 
-- [x] **Spoločná obnova zásob:** `recoverBuildingContentsToHub()` presunie všetky kladné položky skladov, vstupov a výstupov do HUB-u pred odstránením stavby.
-- [x] **Logistické buffery:** vráti predmety z pásov, splitter/merger bufferov a miner `bufferOut`; legacy `itemOnBelt` sa nezapočíta druhýkrát oproti `items`.
-- [x] **Všetky cesty odstránenia:** opravené singleplayer búranie, predaj vybratej stavby aj co-op predaj spracovaný hostom.
-- [x] **Refundácia:** vrátené suroviny sa nepripočítavajú ku kreditovej refundácii; idú samostatne do HUB-u.
-- [x] **Regresné testy:** stroje a sklad, pásy a spätná kompatibilita, buffer vrtáka, splitter/merger buffery, singleplayer búranie, predaj vybratej stavby a co-op predaj.
-- [x] **Overenie CI:** všetky testy a kontrola syntaxe prešli. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48284721827).
+| Kategória | Entita | Cieľová základná rýchlosť/kapacita | Poznámka |
+|---|---|---:|---|
+| Ručná ťažba | Postava | 15 ks/min | 1 kus za 4 s; motivuje k automatizácii |
+| Ťažba | Vrták Mk1/Mk2/Mk3 | 30/60/120 ks/min | Mk1 zásobuje jednu pec Mk1 |
+| Doprava | Pás Mk1/Mk2/Mk3 | 60/120/240 ks/min | Mk1 zvládne dva vrtáky Mk1 pri plnom takte |
+| Spracovanie | Tavná pec Mk1 | 30 ks/min | Základný recept 1:1 s vrtákom Mk1 |
+| Spracovanie | Lis/montážnik | 15–30 ks/min | Podľa receptu a výstupného množstva |
+| Doprava | Nákladný dron | 50 ks/let | Vzdialené oblasti; spotreba batérie/paliva |
+| Chémia | Čerpadlo/rafinéria | cieľ 60 m³/min vstupu | Výstupy a vedľajšie produkty musia byť presne definované receptom |
 
-Súbory: `Core/simulation.js`, `tests/building-recovery.test.js`, `.github/workflows/ci.yml`.
+**Aktuálne implementované základné pomery (zdokumentovaný stav):**
+- Vrták Mk1: 2,0 s na kus = 30 ks/min.
+- Základné tavné recepty: 2,0 s na kus = 30 ks/min.
+- Lis: 4,0 s cyklus; recepty približne 15–30 ks/min.
+- Generátor Mk1: 30 MW.
+- Vrták Mk1: 5 MW.
+- Pec Mk1: 10 MW.
+- Lis Mk1: 15 MW.
+- Tieto hodnoty boli zosúladené a automaticky testované; pri ďalšom audite znovu načítaj `Data/` a over aktuálny stav.
 
-### 🔴 Kritické opravy pred ďalším rozširovaním
+## 5.2 Logistické komponenty
 
-- [ ] **Co-op – autorita hosta a validácia akcií:** `Core/simulation.js / applyHostCoopAction(), Coop/coopManager.js`. **Opravené:** host vlastní inventár hráča 2 a jeho osobné upgrady, ukladajú sa do hostiteľskej pozície; transfery, predaj, ručná výroba, výskum a ručná ťažba používajú hostom overené údaje. `clientPos` sa ignoruje; stavebné a strojové akcie kontrolujú dosah; pohybové pakety kontrolujú hranice mapy, rýchlosť, priechod odomknutými dlaždicami a kolízie s budovami po celej trase. Host odmieta akcie z neregistrovaných spojení a opakované `reqId` spracuje iba raz. P2P aj relay obmedzujú miestnosť na jedného hosťa (spolu max. 2 hráči). **Zostáva:** úplná validácia okrajových prípadov všetkých typov akcií a reálne testy spojenia na dvoch zariadeniach (odložené do veľkého update podľa dohody).
-- [x] **Stavanie a búranie – dosah postavy:** `Core/simulation.js / isPlayerWithinBuildRange(), placeBuildingAt(), sellSelectedBuilding()`. Singleplayer kontroluje dosah 3,2 políčka pri stavbe, búraní, presune (hráč musí byť pri pôvodnej aj cieľovej pozícii) a predaji vybratej budovy. Co-op host už nezávisle kontroluje dosah podľa poslednej hostom prijatej pozície hosťa. **Regresné testy:** odmietnutie vzdialenej stavby, búrania, presunu aj predaja; existujúce testy co-op dosahu ostávajú. **CI:** úspešné na commite `89a607ed35ed66e353445b26f66efe0090ddf5e7` — [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48285154226).
-- [x] **Búranie – strata obsahu:** `Core/simulation.js / recoverBuildingContentsToHub(), placeBuildingAt(), sellSelectedBuilding(), applyHostCoopAction()`. Pred odstránením sa sklad, vstupy a výstupy strojov, položky pásu, buffer rozdeľovača/zlučovača a zásoba vrtáka vrátia do HUB-u. Staršie `itemOnBelt` sa považuje za zrkadlo poľa `items`, aby sa predmet nevrátil dvakrát. Kreditová refundácia za budovu zostáva oddelená od vrátených surovín; HUB ich prijme aj pri plnej kapacite batohu. **Regresné testy:** pec/strojové zásoby, pás vrátane legacy poľa, buffer vrtáka, singleplayer búranie a co-op predaj. **CI:** úspešné na commite `d26d825579814c9e695af388b880389263fba933` — [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48284876827).
-- [x] **Ukladanie – obnova zo zálohy:** `Core/state.js / saveGame(), loadGame()`. A/B sloty sa striedajú, ukladajú poradové číslo a kontrolný súčet, zápis sa overuje opätovným načítaním a poškodený slot sa preskočí v prospech poslednej platnej pozície. Staršie v3 uloženia sú kompatibilné.
+- Dopravné pásy Mk1–Mk3.
+- Rozdeľovač (splitter): rozdeľuje prichádzajúce položky podľa definovaných výstupov; základný režim striedania.
+- Zlučovač (merger): zberá z viacerých povolených vstupných strán do jedného výstupu.
+- Filtre a prioritné rozdeľovanie v neskoršom výskume.
+- Sklady s obmedzenou kapacitou.
+- Potrubia pre kvapaliny, ak sa zavedú, musia mať vlastnú kapacitnú a spätnotlakovú logiku.
+- Nákladné drony/transportné stanice pre vzdialené oblasti.
 
-### 🟠 Siedma oprava – dosah stavania a búrania v singleplayeri (implementované, CI úspešné)
+### Povinné pravidlá smerovania
 
-- [x] **Stavanie:** nemožno postaviť budovu mimo dosahu postavy.
-- [x] **Búranie a predaj:** nemožno odstrániť ani predať vzdialenú budovu.
-- [x] **Presun:** hráč musí byť v dosahu pôvodnej stavby aj cieľového miesta.
-- [x] **Co-op:** host naďalej nezávisle overuje dosah podľa svojej autoritatívnej pozície hosťa.
-- [x] **Regresné testy:** vzdialená stavba, búranie, presun a predaj; testy co-op dosahu.
-- [x] **Overenie CI:** všetky testy a kontrola syntaxe prešli. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48285154226).
+- Vstup pásu musí rešpektovať orientáciu pásu.
+- Splitter prijíma iba z definovanej vstupnej strany a posiela položky iba povolenými výstupmi.
+- Merger prijíma zo zadnej a dvoch bočných strán vzhľadom na orientáciu a odmieta výstupnú stranu.
+- Sklad a stroje prijímajú položky len z platných vstupov.
+- Položka nesmie byť v jednom ticku duplikovaná ani stratená.
+- Pri plnom cieli sa musí uplatniť spätný tlak a položka zostane na bezpečnom mieste.
+- Dvojfázový update logistickej siete musí predchádzať náhodnému preskakovaniu alebo dvojitému pohybu položiek.
+- Ak model pásov nepodporuje zakrivené diely, automatické zákruty sa nesmú predstierať; najskôr sa musí rozhodnúť, či zákruty patria do dizajnu.
 
-Súbory: `Core/simulation.js`, `tests/building-recovery.test.js`.
+### Povinné logistické testy
 
-### 🟠 Ôsma oprava – smerovanie a deterministický pohyb pásov (implementované, CI úspešné)
+1. Vrták → pás → sklad.
+2. Vrták → pás → splitter → dva ciele.
+3. Splitter → viacero pecí s rozdielnou dostupnosťou.
+4. Pece → merger → lis.
+5. Lis → pás → sklad.
+6. Opačné svetové orientácie celej linky.
+7. Plný vstupný a výstupný buffer.
+8. Dlhá linka a dlhé tick sekvencie.
+9. Zastavenie a opätovné spustenie stroja.
+10. Zmena receptu a bezpečné vrátenie vstupov/výstupov.
+11. Predaj/búranie budovy s obsahom.
+12. Súbežné linky a viaceré splittery/mergery.
 
-- [x] **Kontrola vstupnej strany:** pás neprijme automaticky dopravený predmet z nesprávnej strany; neplatný transfer zachová predmet na zdrojovom páse.
-- [x] **Dvojfázový update:** pohyb existujúcich predmetov je oddelený od odovzdávania; nový predmet sa v tom istom tik-u neposunie znova na ďalší pás.
-- [x] **Regresné testy:** rovnaká linka pri oboch poradiach `placedBuildings`, odmietnutie nesprávneho vstupu a prijatie zo správnej strany.
-- [x] **Overenie CI:** 25 testov simulácie a hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48285875778).
+Pri testoch sledovať bilanciu kusov: **vstup = výstup + obsah všetkých bufferov + legitímne spracované/spotrebované množstvo**.
 
-Súbory: `Core/logistics.js`, `tests/logistics.test.js`, `.github/workflows/ci.yml`.
+## 5.3 Sklady a transfer
 
-### 🟠 Deviata oprava – priechodnosť zmiešaných rúd v peci (implementované, CI úspešné)
+- HUB je centrálny sklad a spoločný zdroj v co-ope.
+- Prídavné sklady majú definovanú kapacitu a prijímacie strany.
+- Hráč môže prenášať presné množstvo medzi batohom, HUB-om a budovami.
+- Transfer musí byť atomický: pri zlyhaní sa nesmie zmeniť iba jedna strana presunu.
+- Ošetriť plný batoh, prázdny sklad, plný sklad, neplatný predmet, rýchle opakované požiadavky a odpojenie klienta.
+- Zobraziť objem/kapacitu a dôvod odmietnutia transferu.
+- Pri búraní budovy bezpečne obnoviť jej obsah.
 
-- [x] **Výber rudy:** pec vyberá iba vstupnú rudu, ktorej zodpovedajúci výstupný buffer ešte nie je plný. Plný buffer železných ingotov preto nezastaví spracovanie medi alebo kremíka.
-- [x] **Smerovanie výstupu:** miner, pec a lis odovzdávajú predmety pásom s informáciou o zdrojovej pozícii; pás tak vie overiť vstupnú stranu aj pri výstupe stroja.
-- [x] **Regresné testy:** plný výstup železa a dostupná meď; odmietnutie výstupu pece do pásu s nesprávnou vstupnou stranou.
-- [x] **Overenie CI:** testy simulácie/logistiky, relay testy a syntax check úspešné. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48286122353).
+## 5.4 Diagnostika továrne
 
-Súbory: `Core/simulation.js`, `tests/production.test.js`, `.github/workflows/ci.yml`.
+Povinný manažérsky prehľad:
+- produkcia a spotreba za minútu,
+- stav vstupov a výstupov,
+- plné a prázdne buffery,
+- zastavené stroje a konkrétny dôvod,
+- nedostatok energie,
+- zablokované pásy a problematické smery,
+- strata priepustnosti v celej linke,
+- ekonomický výsledok jednotlivých liniek, ak je to možné.
 
-### 🟠 Desiata oprava – priechodnosť výstupných bufferov (implementované, CI úspešné)
+Hráč má byť schopný klepnúť na varovanie a dostať sa priamo k príslušnému stroju.
 
-- [x] **Pec a lis:** pri odovzdávaní výstupu skúšajú dostupné položky postupne; nekompatibilný prvý typ už neblokuje ďalší typ, ktorý cieľový stroj vie prijať.
-- [x] **Sklad:** rovnako skúša ďalšie uložené položky, ak cieľ neprijíma prvý typ.
-- [x] **Smerovanie:** výstupy strojov odovzdávajú zdrojovú pozíciu, aby sa pri pásoch uplatnila kontrola vstupnej strany.
-- [x] **Regresné testy:** pec → lis, lis → lis a sklad → lis s nekompatibilným prvým výstupom.
-- [x] **Overenie CI:** 32 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48286531036).
+---
 
-Súbory: `Core/logistics.js`, `Core/simulation.js`, `tests/production.test.js`.
+# 6. ENERGIA A PRIEMYSELNÁ INFRAŠTRUKTÚRA
 
-### 🟠 Jedenásta oprava – správne správanie pri nedostatku energie (implementované, CI úspešné)
+## 6.1 Elektrická sieť
 
-- [x] **Nulová energia:** stroje majú 0 % efektivitu a nespracúvajú vstupy; odstránený predchádzajúci núdzový výkon 20 %.
-- [x] **Čiastočná energia:** efektivita sa vypočíta ako výroba/spotreba, ohraničená na 0–100 %.
-- [x] **Regresné testy:** nulová výroba zastaví pec; čiastočná výroba 45/60 jednotiek energie dáva 75 % efektivitu a zodpovedajúci postup výroby.
-- [x] **Overenie CI:** 34 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48286688926).
+- Elektrické stĺpy fungujú ako zónové vysielače s cieľovým dosahom 7×7 políčok.
+- Káble sa vedú medzi stĺpmi, nie ku každému stroju.
+- Stroje sú pripojené, ak patria do pokrytej siete.
+- Rozvodne a okruhy umožnia segmentovať továreň.
+- UI musí zobraziť pripojenie, výrobu, spotrebu a rezervu.
 
-Súbory: `Core/simulation.js`, `tests/production.test.js`.
+## 6.2 Výroba elektriny – návrhové hodnoty
 
-### 🟠 Dvanásta oprava – kolízie postavy s budovami (implementované, CI úspešné)
+| Zdroj | Cieľový výkon | Podmienky |
+|---|---:|---|
+| Uhoľný generátor | 30 MW | Uhlie a prípadne voda podľa receptu |
+| Veterná turbína | 15–35 MW | Mení sa podľa počasia |
+| Solárny panel | 20 MW | Deň; v noci 0 MW |
+| Geotermálny generátor | 100 MW | Gejzír v sopečnej oblasti |
+| Jadrový reaktor | 300 MW | Uránové články, voda a bezpečnostné systémy |
 
-- [x] **Kolízie:** pohyb postavy kontroluje kruhový polomer voči pôdorysu každej postavenej budovy vrátane väčších footprintov.
-- [x] **Plynulý pohyb:** pohyb po osiach sa vyhodnocuje samostatne, takže postava sa môže kĺzať pozdĺž steny namiesto úplného zaseknutia pri diagonálnom pohybe.
-- [x] **Regresné testy:** blokovanie pohybu cez budovu, kĺzanie popri budove a kolízia väčšieho pôdorysu.
-- [x] **Overenie CI:** 37 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48287022758).
+## 6.3 Spotreba – návrhové hodnoty
 
-Súbory: `Core/simulation.js`, `tests/movement.test.js`, `.github/workflows/ci.yml`.
+| Stroj | Cieľová spotreba |
+|---|---:|
+| Vrták Mk1 | 5 MW |
+| Tavná pec Mk1 | 10 MW |
+| Lis Mk1 | 15 MW |
+| Montážnik | 15 MW |
+| Rafinéria | 25 MW |
 
-### 🟠 Trinásta oprava – férové poradie spracovania rúd v peci (implementované, CI úspešné)
+Vždy over aktuálne dáta v `Data/`; tabuľka je dizajnový cieľ, nie náhrada implementácie.
 
-- [x] **Round-robin výber:** pri viacerých dostupných rudách sa po dokončení receptu posunie kurzor na ďalší druh, takže železo nemôže trvalo vytláčať meď a kremík.
-- [x] **Stabilný časovač:** `activeOreKey` drží rovnaký recept počas celého cyklu; čiastočne odpracovaný čas sa neprenesie na inú rudu s odlišným časom tavenia.
-- [x] **Plné buffery:** výber preskakuje rudy, ktorých príslušný výstup je plný.
-- [x] **Regresné testy:** čiastočný cyklus železa pokračuje bez zmeny receptu, potom sa spracuje meď; predchádzajúci test plného výstupného buffra zostáva.
-- [x] **Overenie CI:** 38 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48287250746).
+## 6.4 Akumulátory a jednotky
 
-Súbory: `Core/simulation.js`, `tests/production.test.js`.
+- Výkon sa meria v MW.
+- Uložená energia sa meria v MWh.
+- Akumulátor má samostatnú kapacitu MWh, maximálny nabíjací výkon MW a maximálny vybíjací výkon MW.
+- Výpadok sa nesmie počítať ako jednoduché porovnanie spotreby s „kapacitou akumulátora“. Simulácia musí riešiť okamžitý výkon a stav energie v čase.
+- Navrhovaná kapacita základného akumulátora: 100 MWh; musí sa vyvážiť s výkonom a dĺžkou herného dňa.
 
-### 🟠 Štrnásta oprava – serverom kontrolovaná trasa pohybu v co-ope (implementované, CI úspešné)
+## 6.5 Výpadky a priority
 
-- [x] **Kontrola celej trasy:** host vzorkuje pohybovú trasu a odmietne pohyb cez uzamknuté dlaždice alebo budovy, aj keď koncová pozícia je už za prekážkou.
-- [x] **Singleplayer:** rovnaká kontrola trasy sa používa pri lokálnom pohybe; rýchlejší krok nemôže preskočiť cez budovu.
-- [x] **Co-op autorita:** klientská kolízia nie je jedinou ochranou; host opakuje kontrolu podľa svojho stavu sveta.
-- [x] **Regresné testy:** priechod cez budovu s cieľom za ňou je odmietnutý, krátky voľný pohyb je prijatý; pokryté aj kĺzanie pri stene.
-- [x] **Overenie CI:** 40 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48287609054).
+- Pri nedostatku výkonu sa stroje obmedzia alebo vypnú podľa pravidiel siete.
+- Priority okruhov: 1. HUB/bezpečnosť a oprava, 2. kritická energia a logistika, 3. bežná výroba, 4. voliteľná výroba.
+- Hráč musí vedieť nastaviť priority.
+- Výpadok musí byť vysvetlený a obnoviteľný; nesmie spôsobiť stratu predmetov.
+- Pri čiastočnom výkone sa efektivita škáluje korektne od 0 do 100 %, nie umelou minimálnou hodnotou.
 
-Súbory: `Core/simulation.js`, `Coop/coopManager.js`, `tests/movement.test.js`, `tests/coop-security.test.js`.
+---
 
-### 🟠 Funkčné chyby a nesúlad mechaník
+# 7. VÝSKUM A VYLEPŠENIA
 
-- [x] **Logistika – smer prijímania pásov:** `Core/logistics.js / acceptsBeltInput(), deliverItemToTarget(), acceptsItemAtTile()`. Pri automatickom presune pás odovzdá predmet iba pásu, ktorého vstupná strana susedí so zdrojom a zodpovedá jeho smeru. Neplatný vstup predmet nezmaže ani nepresunie.
-- [x] **Logistika – závislosť od poradia stavania:** `Core/logistics.js / updateBelts()`. Aktualizácia má dve fázy: najprv posunie iba predmety, ktoré boli na pásoch na začiatku tik-u, potom vykoná odovzdanie vedúceho predmetu. Novo prijatý predmet sa začne pohybovať až v ďalšom tik-u, takže výsledok nezávisí od poradia `placedBuildings`.
-- [x] **Tavná pec – priorita surovín:** `Core/simulation.js / updateSimulation()`. Výber rudy používa round-robin kurzor; rozpracovaný recept si drží `activeOreKey`, takže časovač sa nemieša medzi rôznymi časmi tavenia. Po dokončení receptu sa priorita posunie na ďalší druh rudy, ktorý má vstup aj miesto vo výstupnom buffri.
-- [x] **Energia – núdzová prevádzka 20 %:** `Core/simulation.js / updateSimulation()`. Odstránené umelé minimum 20 %: pri nulovej výrobe je efektivita 0 % a stroje nespracúvajú vstupy; pri čiastočnej výrobe sa výkon škáluje pomerom výroba/spotreba (max. 100 %).
-- [x] **Základné výrobné pomery a energia:** `Data/buildings.js`, `Data/items.js`. Vrták Mk1: 2,0 s = 30 ks/min; bohatšie ložisko a výskum sú samostatné bonusy. Tavná pec: všetky základné rudy 2,0 s = 30 ks/min. Lis: recepty 4,0 s, výstup 15–30 ks/min podľa množstva. Výkon: generátor 30 MW, vrták 5 MW, pec 10 MW, lis 15 MW. Regresné testy kontrolujú tieto pomery a skutočný cyklus vrtáka; po doladení lisu čaká posledné CI potvrdenie.
-- [x] **Kolízie postavy:** `Core/simulation.js / isPlayerPositionBlocked(), updateSimulation()`. Postava už neprechádza cez umiestnené budovy; kolízia zohľadňuje obdĺžnikový pôdorys stavby a umožňuje kĺzanie pozdĺž steny pri diagonálnom pohybe.
+Výskumný strom má šesť vetiev:
 
-### 🟡 Výkon a infraštruktúra testovania
+1. **Ťažba:** rýchlosť a hĺbka ťažby, nové ložiská, efektivita vrtákov.
+2. **Výroba:** pece, lisy, montážniky, recepty a paralelné spracovanie.
+3. **Logistika:** pásy Mk2/Mk3, splittery, filtre, priority, sklady a drony.
+4. **Energia:** generátory, akumulátory, rozvodne, účinnosť a jadrová energia.
+5. **Údržba:** odolnosť strojov, opravy, opravárenské drony a diagnostika.
+6. **Prieskum:** radary, skenery, ochranné obleky, expedície a nové zóny.
 
-- [ ] **Výkon hlavnej slučky:** `main.js`. Každý snímok sa volá `resizeCanvas()` a `updateHud()`; zbytočne sa opakujú merania rozloženia a DOM aktualizácie. **Oprava:** reagovať na skutočnú zmenu rozmerov a prekresľovať HUD len pri zmene dát.
-- [ ] **Co-op prenos dát:** `Coop/coopManager.js / sendStateSnapshot()`. Celé pole `placedBuildings` sa posiela približne každých 0,12 s. Pri veľkej továrni to bude zbytočne zaťažovať sieť. **Oprava:** najprv stabilizovať správnosť, potom zaviesť zmenové/delta správy a obmedzené snapshoty.
-- [x] **Počet hráčov:** P2P aj relay vynucujú limit host + jeden hosť; ďalší klient je odmietnutý.
-- [x] **Relay server – falšovanie rolí a neautorizované správy:** `server.js /api/coop/stream`, `/api/coop/send`. Server vydáva náhodné session tokeny hostovi aj klientovi, viaže ich na peerId/rolu, overuje token pri každom odoslaní a povoľuje iba očakávané typy správ. Hostiteľský token chráni aj opätovné pripojenie hosta. Payload je limitovaný na 64 KB. **Opravené:** rate limiting na 30 správ/s pre klienta a 60 správ/s pre hosta.
-- [x] **Relay server – životnosť aktívnej miestnosti:** `server.js` obnovuje `lastActive` pri každom heartbeat-e, keď je host alebo klient pripojený; miestnosť sa odstráni až po odpojení všetkých účastníkov a uplynutí 2 minút.
-- [x] **Build a základná automatická testovacia infraštruktúra:** `scripts/build.js` vytvára statický balík v `dist/` a overuje lokálne importy/asset-y; CI build prešiel. Testy pokrývajú save, co-op, logistiku a základné výrobné pomery. **Otvorené:** rozšíriť integračné testy kompletných výrobných reťazcov a logistiku pri plnom zaťažení.
-- [ ] **Co-op relay pri statickom hostingu:** `server.js` poskytuje relay cez Express, ale pri nasadení iba na GitHub Pages sa tento Node server nespúšťa. Záložné `/api/coop/*` spojenie preto vyžaduje samostatný Node hosting; pri statickom hostingu zostáva dostupné iba priame P2P, ak sieť dovolí spojenie.
+Pravidlá:
+- Výskum má predpoklady, náklady, odmeny a jasný účinok.
+- Náklady sú definované v dátach.
+- Niektoré technológie môžu byť alternatívne voľby; hráč nemusí odomknúť všetko v jednom priechode, ale nesmie sa tým zablokovať hlavný príbeh.
+- Výskum a odomknutia sú zdieľané v co-ope.
+- Osobné upgrady postavy ostávajú individuálne.
+- UI zobrazuje požiadavky, dostupné suroviny a následok odomknutia.
 
-### Overovacie scenáre pred uzavretím auditu
+Osobné upgrady:
+- väčší batoh,
+- rýchlejší pohyb/exoskelet,
+- lepší ručný vrták,
+- skener rudy,
+- ochranný skafander,
+- opravárenské náradie.
 
-- [ ] Singleplayer: nová hra → ručná ťažba → oprava pece → ručná výroba → výskum → prvý generátor/vrták/pás → všetky 4 fázy modulu.
-- [ ] Ukladanie: uložiť, načítať, poškodiť primárny slot, obnoviť záložný slot, otestovať plné úložisko a staršiu verziu uloženia.
-- [ ] Logistika: rovné pásy, zákruty, opačné smery, plný výstup, splitter, merger a sklad (zostáva širšie integračné testovanie pri plnom zaťažení). [x] Automatické testy už overujú striedanie výstupov splitteru a príjem zo všetkých troch správne orientovaných vstupov mergeru. [x] Zmiešané rudy v peci: plný výstup jedného kovu už neblokuje spracovanie inej rudy, ak má jej výstup miesto.
-- [ ] Transfer: prázdny/plný batoh, prázdny/plný sklad, každá surovina, rýchle opakované kliknutia a zmena receptu.
-- [ ] Co-op P2P aj relay: host/klient, všetky akcie, súčasné akcie oboch hráčov, odpojenie, obnovenie spojenia, neplatná pozícia a prekročené množstvo.
-- [ ] Zariadenia: Android telefón, tablet na výšku aj šírku, desktop; dotyk, klávesnica, zoom, bezpečné okraje a návrat z pozadia.
+---
 
-*Poznámka: starší súbor `public/assets/aistudio/audit_33d2a479.txt` obsahuje aj už opravené zistenia (napr. potvrdenie Novej hry, klikateľnosť inventára a safe-area). Tento nový audit je kontrolou aktuálneho commitu a staršie zistenia sa nesmú automaticky považovať za stále platné.*
+# 8. KOLONISTI A OSADA
+
+Kolonisti majú byť plnohodnotný podporný systém, nie iba dekorácia alebo pasívne percentá.
+
+## 8.1 Profesie
+
+| Profesie | Hlavný prínos |
+|---|---|
+| Inžinier | bonus k efektivite strojov |
+| Geológ | odhaľovanie a analýza ložísk |
+| Technik | údržba a opravy |
+| Vedec | zrýchlenie výskumu |
+| Obchodník | lepšie obchodné podmienky |
+| Farmár | produkcia jedla |
+| Lekár | zdravie a stabilita osady |
+
+## 8.2 Potreby a rozvoj
+
+- obytná kapacita,
+- jedlo a voda, ak sa zavedú ako potreby,
+- energia,
+- spokojnosť a bezpečnosť,
+- pracovné priradenie,
+- špecializácia a odmeny,
+- viditeľný rast osady.
+
+Začať jednoducho: prvá verzia kolonistov má mať jasné priradenie a bonusy bez komplikovanej simulácie každého jednotlivca. Potreby a spokojnosť pridávať až po stabilizácii základnej ekonomiky.
+
+## 8.3 Vizuálny progres
+
+Osada sa mení podľa počtu zachránených kolonistov a dostupných služieb:
+- núdzový tábor,
+- obytné moduly,
+- dielňa a laboratórium,
+- skleníky a zdravotné centrum,
+- rozvinutá kolónia.
+
+V co-ope obaja hráči vidia rovnaký stav osady.
+
+---
+
+# 9. EKONOMIKA, TRH A OBJEDNÁVKY
+
+## 9.1 Základná ekonomika
+
+- kredity (CR) za predaj surovín a objednávky,
+- náklady na stavby, výskum, zóny a upgrady,
+- náklady na palivo/údržbu, ak sú zavedené,
+- prehľad príjmov, výdavkov a čistého zisku.
+
+## 9.2 Obchodné spoločnosti a dynamický trh
+
+- tri hlavné odberateľské spoločnosti,
+- reputácia a úroveň obchodného vzťahu,
+- zmluvy a opakované dodávky,
+- ceny reagujú na ponuku a dopyt,
+- veľký predaj môže znížiť cenu, ale nie náhodne alebo neprehľadne,
+- denné grafy a história cien,
+- exkluzívne kontrakty až po stabilizácii základných objednávok.
+
+Čierny trh je voliteľný neskorší systém; nesmie byť potrebný na dokončenie hlavnej kampane.
+
+## 9.3 Objednávky
+
+- prijatie, priebeh, uloženie, načítanie, doručenie, zrušenie,
+- požadované množstvá a odmena,
+- kontrola, že odovzdanie je atomické,
+- jasné upozornenie na chýbajúce materiály,
+- v co-ope spoločný zoznam a spoločný postup,
+- opakované kliknutia nesmú udeliť odmenu viackrát.
+
+---
+
+# 10. POČASIE, ÚDRŽBA A OCHRANA PRED FRUSTRÁCIOU
+
+## 10.1 Deň/noc a počasie
+
+- deň/noc ovplyvňuje solárnu energiu a viditeľnosť,
+- dážď, vietor, búrky a piesočné búrky,
+- ľadové a sopečné podmienky,
+- nebezpečné udalosti sú ohlásené aspoň 2 minúty vopred (návrhový cieľ),
+- počasie musí mať čitateľný HUD a vizuálnu spätnú väzbu.
+
+Ročné obdobia zavádzať iba vtedy, ak majú zmysluplný herný dopad a nekomplikujú zbytočne krátku kampaň.
+
+## 10.2 Opotrebovanie strojov
+
+Návrhové stavy:
+- 100–50 %: v poriadku,
+- 49–20 %: opotrebovaný, výkon −20 %,
+- 19–1 %: kritický, výkon −50 %,
+- 0 %: zastavený, čaká na opravu.
+
+Stroj sa pri 0 % nestratí a nezničí políčko. Opraví ho hráč alebo opravárenský dron. Presné tempo opotrebovania musí byť vyvážené tak, aby údržba nebola otravná povinnosť.
+
+## 10.3 Katastrofy a poškodenie
+
+- búrky môžu poškodiť nechránenú infraštruktúru,
+- bleskozvody a ochranné kupoly znižujú riziko,
+- poškodenie musí byť opraviteľné a predvídateľné,
+- žiadna náhodná udalosť nesmie zničiť unikátnu budovu alebo nenávratne spotrebovať kritické zdroje,
+- hráč dostane upozornenie a nástroj na nájdenie poškodeného objektu.
+
+Základná hra zostáva bez nepriateľov a bojových vĺn.
+
+---
+
+# 11. POSTAVA, POMOCNÍCI A DOPRAVA
+
+## 11.1 Postava
+
+- 4/8-smerový pohyb podľa implementačných možností,
+- kolízie s budovami a terénom,
+- ručná ťažba, stavanie, opravy a interakcie,
+- osobný inventár a kapacita,
+- vybavenie a skafander,
+- ochrana pred extrémnym prostredím.
+
+## 11.2 Robotický spoločník
+
+Voliteľný pomocník, ktorý:
+- nasleduje postavu,
+- pomáha so zberom alebo nosením,
+- má jasné kapacitné limity,
+- nesmie automaticky obchádzať pravidlá inventára a ekonomiky.
+
+## 11.3 Drony
+
+- opravárenské drony,
+- zberné drony,
+- nákladné drony medzi biómami,
+- prieskumné drony/radary.
+
+Každý dron potrebuje spotrebu energie alebo batérie, kapacitu, dosah, správanie pri prekážke a stav pri poruche. Drony sa pridávajú postupne, nie všetky naraz.
+
+## 11.4 Vozidlá
+
+Základná vízia nepočíta s klasickými vozidlami. Pohyb zabezpečuje postava a neskôr teleportačné plošiny/transportné stanice medzi zónami. Tento rozsah sa nemení bez dôvodu.
+
+---
+
+# 12. MULTIPLAYER / CO-OP
+
+## 12.1 Cieľový režim
+
+- online co-op pre dvoch hráčov: host + jeden hosť,
+- spoločný svet, továreň, HUB, kredity, výskum, úlohy a objavená mapa,
+- každý hráč má vlastný batoh a osobné upgrady,
+- obaja hráči môžu byť v rôznych častiach mapy,
+- samostatná kamera pre každého hráča.
+
+## 12.2 Autorita a bezpečnosť
+
+Host je jediný zdroj pravdy pre:
+- stav sveta a budov,
+- inventár hosťa a transfery,
+- ťažbu a výrobu,
+- peniaze a výskum,
+- objednávky a odomykanie zón,
+- validáciu pohybu a dosahu akcií.
+
+Klient posiela požiadavky; host kontroluje typ, hodnoty, pozíciu, dosah, inventár, cooldown a oprávnenie. Nikdy nedôverovať klientom tvrdeným množstvám, polohe ani výsledku akcie.
+
+## 12.3 Odpojenie a obnova
+
+Treba dopracovať a otestovať:
+- dočasný výpadok siete,
+- opätovné pripojenie hosťa,
+- obnovenie inventára a pozície,
+- opakované/oneskorené správy,
+- host disconnect,
+- zánik alebo expiráciu miestnosti,
+- stav, keď host zavrie aplikáciu,
+- jasné upozornenie, či sa hra dá obnoviť.
+
+Host migration nie je povinná v prvej verzii, ak je príliš riziková; v takom prípade musí byť jasne definované bezpečné uloženie a pokračovanie hostom.
+
+## 12.4 Relay server
+
+- Relay server je samostatný Node proces a musí byť nasadený na Node hosting.
+- Statický web hosting sám o sebe `server.js` nespustí.
+- Potrebné sú produkčné premenné prostredia, HTTPS/WSS, monitoring, logovanie, limity, ochrana proti zneužitiu a postup nasadenia.
+- Nezverejňovať tajné tokeny ani prihlasovacie údaje v repozitári.
+
+## 12.5 Testovanie co-op
+
+Automatické testy musia pokrývať autorizáciu, replay, inventár, pohyb, dosah, súbežné akcie, reconnect a synchronizáciu. Pred vydaním musí prebehnúť fyzický test na dvoch reálnych zariadeniach cez rovnakú Wi-Fi aj mobilné dáta.
+
+---
+
+# 13. UŽÍVATEĽSKÉ ROZHRANIE A POHODLIE (QoL)
+
+Povinné:
+- prehľadný HUD s aktívnym cieľom,
+- inventár a kapacita,
+- mapa/minimapa,
+- manažment továrne,
+- energia, logistika, sklady a objednávky,
+- kontextové tlačidlo AKCIA,
+- jasné hlásenia o dôvode zastavenia stroja,
+- nastavenia zvuku, grafiky, ovládania a jazyka,
+- bezpečné potvrdenie pri deštruktívnych akciách,
+- čitateľné UI na malých displejoch.
+
+Plánované QoL:
+- ťahanie pásov s automatickým smerovaním,
+- blueprinty výrobných liniek,
+- kopírovanie nastavení budov,
+- hromadné búranie,
+- Undo/Redo,
+- filtrovanie a vyhľadávanie inventára,
+- upozornenia s možnosťou presunu ku zdroju problému,
+- grafy produkcie a spotreby.
+
+Undo/Redo musí byť bezpečné pri co-ope: host validuje a aplikuje operáciu, ktorá nesmie prepísať cudzie medzičasom vykonané zmeny.
+
+---
+
+# 14. GRAFIKA, ANIMÁCIE, ZVUK A VÝKON
+
+## 14.1 Vizuálny štandard
+
+- 2.5D izometrický pohľad, konzistentná mierka a Y-sorting.
+- Čitateľné siluety budov a pásov.
+- Farebné a tvarové rozlíšenie hráčov v co-ope.
+- Každý stroj má minimálne vizuálne stavy: nečinný, pracujúci, vypnutý/bez energie, porucha.
+- Vizuálne efekty musia vysvetľovať herný stav, nie iba zdobiť.
+
+## 14.2 Animácie
+
+Postupne:
+1. postava – chôdza/beh, ťažba, stavanie, oprava,
+2. pásy a prepravované suroviny,
+3. vrtáky, pece, lisy, generátory,
+4. voda, láva, para, vietor, stromy a tráva,
+5. drony a kolonisti,
+6. počasie, svetlá, iskry, dym a častice.
+
+Animácie musia byť škálovateľné podľa výkonu zariadenia. Pri nízkej kvalite možno obmedziť častice, tiene, počet animovaných dekorácií a frekvenciu vzdialených objektov. Základná čitateľnosť výroby sa nesmie stratiť.
+
+## 14.3 Zvuk a hudba
+
+- kroky, ťažba, stavanie a opravy,
+- motory, pásy, pece a generátory,
+- zvuky UI a potvrdení,
+- vietor, dážď, búrky a prostredie biómov,
+- alarmy pri poruchách a udalostiach,
+- ambientná hudba s odlišnou náladou biómov,
+- ovládanie hlasitosti hudby, efektov a prostredia samostatne.
+
+Používať iba vlastné alebo riadne licencované zvukové a grafické assety. Evidovať licencie a zdroje.
+
+## 14.4 Výkon
+
+Cieľové hodnoty a testovacie profily sa určia podľa reálnych zariadení. Návrhový cieľ je plynulých 60 FPS na vhodnom zariadení; na slabších zariadeniach musí existovať stabilný nižší režim. Testovať:
+- veľkú továreň,
+- veľa pásov a položiek,
+- veľa animovaných objektov,
+- veľkú odkrytú mapu,
+- dlhé hranie,
+- spotrebu batérie a zahrievanie,
+- pamäť a úniky,
+- obnovenie aplikácie po minimalizovaní.
+
+Optimalizovať podľa meraní, nie podľa odhadov.
+
+---
+
+# 15. ULOŽENIE, VERZIE A SPOĽAHLIVOSŤ
+
+## 15.1 Ukladanie
+
+Aktuálne je implementované základné A/B bezpečné ukladanie s checksumom a obnovou platného slotu. Predpokladaný stav a presné detaily treba pri audite overiť v `Core/state.js`.
+
+Cieľový systém:
+- viac samostatných slotov,
+- automatické a manuálne ukladanie,
+- export/import zálohy do JSON,
+- verzovanie formátu,
+- migrácia starších save,
+- validácia importu,
+- ochrana pred poškodeným súborom,
+- jasná informácia o čase a stave uloženia,
+- uloženie co-op sveta hostom vrátane inventára hosťa.
+
+Nikdy nemaž staré platné uloženie pred overením nového.
+
+## 15.2 Obnova po chybe
+
+- pri chybe zápisu zachovať predchádzajúci platný save,
+- pri chybe importu nemeníť aktuálny save,
+- pri chýbajúcom alebo poškodenom poli použiť bezpečný migračný default iba vtedy, ak je to významovo správne,
+- zaznamenať verziu save a dôvod obnovy,
+- mať regresné testy pre poškodenie, neplatný formát a staršie verzie.
+
+---
+
+# 16. TECHNICKÁ ARCHITEKTÚRA A KÓDOVÉ PRAVIDLÁ
+
+## 16.1 Známa štruktúra projektu
+
+Z doterajších auditov sú známe najmä:
+- `Core/` – simulácia, stav, logistika a herné pravidlá,
+- `Data/` – budovy, predmety, recepty, výskum, planéty a ďalšie konštanty,
+- `Render/` – renderer a vizuálne spracovanie,
+- `Ui/` – manažment, mobilné ovládanie, transfer, menu a inventár,
+- `Coop/` – co-op manažér a sieťová logika,
+- `tests/` – automatické testy,
+- `scripts/` – build skripty,
+- `server.js` – relay server,
+- `.github/workflows/` – CI.
+
+Presnú štruktúru vždy over v aktuálnom repozitári; názvy a zodpovednosti sa môžu meniť.
+
+## 16.2 Pravidlá implementácie
+
+- JavaScript ES modules.
+- Herné pravidlá držať mimo UI.
+- Dáta a balans držať v `Data/`.
+- Validovať vstupy z UI aj siete.
+- Používať bezpečné číselné rozsahy a typy.
+- Zmeny stavu robiť atomicky, ak ide o transfer alebo ekonomickú transakciu.
+- Pri asynchrónnej komunikácii ošetriť duplicitné a oneskorené požiadavky.
+- Nepridávať závislosti bez dôvodu; preveriť veľkosť a kompatibilitu s mobilom.
+- Odstraňovať mŕtvy kód iba po preukázaní, že nie je používaný.
+- Zachovať spätnú kompatibilitu save alebo pridať migráciu.
+- Každý opravený bug má mať regresný test.
+
+## 16.3 Build a CI
+
+- `npm test` – automatické testy.
+- `npm run lint` – v súčasnom stave jednoduchá kontrola syntaxe; nepovažovať ju za plnohodnotný ESLint.
+- `npm run build` – statický build do `dist/`, kontrola potrebných súborov a relatívnych JS importov; nejde o plnohodnotný bundler ani o nasadenie relay servera.
+- CI má spúšťať testy, syntax check a build.
+- Každý nový test musí byť súčasťou CI.
+
+---
+
+# 17. AKTUÁLNY STAV PROJEKTU A PRIORITY
+
+> Stav nižšie vychádza z posledných zdokumentovaných prác k 9. 12. 2026. Pred ďalšou zmenou ho treba porovnať s aktuálnym HEAD a CI. Zaškrtnutie znamená implementované a automaticky overené v uvedenom rozsahu, nie automaticky fyzicky otestované.
+
+## P0 – Kritické: dáta, bezpečnosť, blokujúce chyby
+
+- [x] A/B bezpečné ukladanie, checksum, overenie zápisu a obnova platného slotu; starší v3 formát kompatibilný. Testy v `tests/state.test.js`.
+- [x] Hostom autoritatívny inventár hosťa, transfery, ručná ťažba, výroba a výskum.
+- [x] Co-op validácia dosahu stavieb, búrania, presunu a ďalších akcií.
+- [x] Co-op autorizácia spojenia a ochrana proti opakovaným požiadavkám (replay).
+- [x] Limit co-op na host + jedného hosťa.
+- [x] Relay autentifikácia tokenmi, validácia rolí/správ, limity payloadu a rate limiting.
+- [x] Validácia pohybových paketov, hraníc mapy, rýchlosti, frekvencie a celej trasy pohybu.
+- [x] Kolízie postavy s budovami a ochrana proti prechádzaniu cez prekážky.
+- [ ] Pri každej ďalšej zmene opätovne spúšťať CI a kontrolovať regresie.
+- [ ] Pred vydaním vykonať fyzické testy ukladania a co-op na zariadeniach.
+
+**Aktuálne P0:** podľa posledného zdokumentovaného auditu nebol otvorený potvrdený P0. Toto tvrdenie sa musí pri každom novom audite znovu overiť.
+
+## P1 – Vysoká: správnosť jadra a vydávacie blokery
+
+- [x] Základné výrobné pomery a energia zosúladené a automaticky testované.
+- [x] Oprava efektivity pri nulovej a čiastočnej výrobe energie.
+- [x] Round-robin spracovanie rôznych rúd v peci.
+- [x] Obnova obsahu pri búraní budov – testy v `tests/building-recovery.test.js`.
+- [x] Logistické pravidlá pre vstupné strany pásu, splittera a mergeru pokryté regresnými testami.
+- [x] Statický build `dist/` a kontrola 17 JavaScript modulov.
+- [ ] **End-to-end logistika pri dlhom a plnom zaťažení:** overiť celé výrobné trasy, opačné orientácie, kombinácie strojov a bilanciu surovín.
+- [ ] **Co-op okrajové prípady:** súbežné akcie, odpojenie, reconnect, obnova stavu a dlhšie relácie.
+- [ ] **Relay deployment:** pripraviť samostatné produkčné nasadenie Node relay servera.
+- [ ] **Audit objednávok, transferov a úvodu hry:** úplné scenáre vrátane save/load a chybových stavov.
+- [ ] **Audit ekonomiky a progresu:** ceny, náklady, odmeny, soft-lock a tempo kampane.
+- [ ] **Kapitola 1 end-to-end:** kompletný priechod od nového save po prvú automatizovanú továreň.
+
+## P2 – Stredná: kompletnosť obsahu a použiteľnosť
+
+- [ ] Detailne implementovať quest/progress systém a päť kapitol.
+- [ ] Rozšíriť mapu a dokončiť biómy.
+- [ ] Výskumný strom so šiestimi vetvami.
+- [ ] Kolonisti a rozvoj osady.
+- [ ] Trh, obchodné spoločnosti a kontrakty.
+- [ ] Počasie, deň/noc a údržba.
+- [ ] Prieskumné lokality, ruiny a expedície.
+- [ ] Blueprinty, Undo/Redo a diagnostika výroby.
+- [ ] Drony a vzdialená logistika.
+- [ ] Viac save slotov a export/import.
+- [ ] Kompletné nastavenia a lokalizácia SK/EN.
+
+## P3 – Produkčná kvalita a vydanie
+
+- [ ] Kompletné vizuálne spracovanie a animácie.
+- [ ] Zvukový dizajn a hudba.
+- [ ] Optimalizácia podľa meraní na reálnych zariadeniach.
+- [ ] Android balík cez Capacitor (.aab).
+- [ ] Testovanie životného cyklu aplikácie, návratu z pozadia a Android back button.
+- [ ] Privacy Policy, licencie assetov a store materiály.
+- [ ] Uzavreté testovanie Google Play a produkčné vydanie.
+- [ ] Podpora po vydaní a plán aktualizácií.
+
+---
+
+# 18. NAJBLIŽŠÍ KONKRÉTNY PRACOVNÝ POSTUP
+
+Toto je odporúčané poradie práce. AI má pokračovať od prvého nedokončeného bodu; používateľ nemusí znovu vysvetľovať kontext ani schvaľovať každú malú technickú opravu.
+
+## Krok 1 – Overiť posledné CI a stav vetvy
+1. Skontrolovať posledné GitHub Actions runy.
+2. Overiť dokumentačné commity po logistickej oprave.
+3. Načítať aktuálny HEAD a potvrdiť, že plán zodpovedá repozitáru.
+
+## Krok 2 – Dokončiť logistický audit
+1. Načítať aktuálne `Core/logistics.js`, `Core/simulation.js`, `Data/buildings.js`, `Data/items.js` a existujúce testy.
+2. Zistiť, či pásy podporujú zákruty; nerozvíjať neexistujúci model.
+3. Pridať end-to-end testy: vrták → pás → splitter → pece → merger → lis → sklad.
+4. Testovať všetky štyri orientácie a spätný tlak.
+5. Spustiť CI, overiť presné počty a logy.
+6. Opraviť potvrdené chyby, pridať regresné testy.
+7. Aktualizovať plán.
+
+## Krok 3 – Dokončiť základné herné scenáre
+1. Transfery batoh/HUB/stroje/sklady.
+2. Objednávky od prijatia po odovzdanie.
+3. Úvodná hra „Ručná drina“ v singleplayeri a logické co-op scenáre.
+4. Save/load uprostred úlohy.
+5. Plné a prázdne buffery, plný batoh, nedostatok energie.
+6. Zabezpečiť, aby žiadny scenár nestrácal ani neduplikoval suroviny.
+
+## Krok 4 – Vytvoriť hrateľnú vertikálnu ukážku Kapitoly 1
+Pred tvorbou všetkých piatich biómov dokončiť jednu kapitolu od začiatku do konca:
+- nový save,
+- úvodný príbeh a tutoriál,
+- ručná ťažba,
+- oprava pece/HUB-u,
+- ručná výroba,
+- výskum,
+- prvý generátor, vrták a pás,
+- prvá automatizovaná linka,
+- prvá objednávka,
+- prvý zachránený kolonista alebo príbehový kontakt,
+- uloženie, načítanie a dokončenie kapitoly.
+
+Kapitola 1 je akceptačná vzorka kvality pre zvyšok hry.
+
+## Krok 5 – Stabilizovať progres a ekonomiku
+- dátové definície questov, receptov, odmien a cien,
+- výskumné vetvy,
+- objednávky a trh,
+- ekonomický prehľad,
+- kontrola soft-lockov.
+
+## Krok 6 – Rozšíriť svet a obsah
+- mapa a biómy,
+- zdroje a prekážky,
+- ruiny a prieskum,
+- kolonisti a osada,
+- počasie a špeciálne prostredia,
+- drony a vzdialená logistika.
+
+## Krok 7 – Dokončiť co-op a relay prevádzku
+- reconnect a obnova,
+- súbežné akcie,
+- relay hosting a monitoring,
+- fyzické testy dvoch zariadení až v dohodnutej veľkej testovacej fáze.
+
+## Krok 8 – Grafika, zvuk, mobilná optimalizácia a vydanie
+- finálne assety a animácie,
+- hudba a zvuky,
+- nastavenia kvality,
+- výkon a batéria,
+- Android balenie a store proces.
+
+---
+
+# 19. AKCEPTAČNÉ KRITÉRIÁ – KEDY JE HRA SKUTOČNE HOTOVÁ
+
+Hra sa nesmie označiť za dokončenú len preto, že existuje väčšina budov alebo mechaník. Vydanie je možné až po splnení týchto skupín kritérií.
+
+## 19.1 Hrateľnosť
+- [ ] Nový hráč dokáže začať bez externých inštrukcií.
+- [ ] Tutoriál vysvetlí pohyb, ťažbu, stavanie, výrobu, energiu a skladovanie.
+- [ ] Všetkých päť kapitol sa dá dokončiť bez soft-locku.
+- [ ] Hlavný príbeh má zrozumiteľný začiatok, vývoj a záver.
+- [ ] Po dokončení príbehu sa dá pokračovať v existujúcom svete.
+- [ ] Hráč má počas hry zrozumiteľné ciele a spätnú väzbu.
+
+## 19.2 Výroba a ekonomika
+- [ ] Všetky základné recepty majú otestované vstupy, výstupy a časy.
+- [ ] Logistika nestráca ani neduplikuje položky.
+- [ ] Plné buffery vytvárajú správny spätný tlak.
+- [ ] Energia správne pracuje s MW a MWh.
+- [ ] Objednávky a obchodné transakcie sú atomické.
+- [ ] Ekonomika neumožňuje ľahké nekonečné generovanie kreditov.
+- [ ] Hlavný príbeh má alternatívny zdroj kritických surovín.
+
+## 19.3 Ukladanie a spoľahlivosť
+- [ ] Viac save slotov.
+- [ ] Bezpečné uloženie a obnova poškodeného slotu.
+- [ ] Migrácia starších verzií.
+- [ ] Export/import zálohy.
+- [ ] Save/load testy v rôznych bodoch kampane.
+- [ ] Žiadna bežná chyba nevedie k strate celej uložen ej pozície.
+
+## 19.4 Co-op
+- [ ] Dvaja hráči dokončia spoločnú reláciu.
+- [ ] Obaja vidia konzistentný svet a stav výroby.
+- [ ] Inventáre a osobné upgrady sa správne synchronizujú.
+- [ ] Reconnect obnoví konzistentný stav.
+- [ ] Host disconnect má jasné a bezpečné správanie.
+- [ ] Test na dvoch fyzických zariadeniach cez Wi-Fi a mobilné dáta.
+- [ ] Relay je nasadený a monitorovaný.
+
+## 19.5 Mobilná kvalita
+- [ ] UI je použiteľné na malých aj veľkých displejoch.
+- [ ] Ovládanie funguje na výšku aj šírku podľa zvoleného dizajnu.
+- [ ] Pozastavenie/minimalizovanie a návrat nestratia stav.
+- [ ] Back button funguje podľa kontextu.
+- [ ] Výkon a zahrievanie sú prijateľné pri veľkej továrni.
+- [ ] Grafické nastavenia umožnia slabším zariadeniam hrať stabilne.
+
+## 19.6 Produkčné vydanie
+- [ ] Finálny Android AAB.
+- [ ] Ikona, screenshoty, promo grafika a popis.
+- [ ] Privacy Policy a kontrola povolení.
+- [ ] Licencie všetkých assetov.
+- [ ] Closed testing a opravy spätnej väzby.
+- [ ] Produkčné vydanie a plán podpory.
+
+---
+
+# 20. TESTOVACIA STRATÉGIA
+
+Testovanie prebieha v štyroch vrstvách:
+
+1. **Unit testy:** čisté pravidlá, recepty, výpočty, validácia a pomocné funkcie.
+2. **Integračné testy:** výrobná linka, transfer, save/load, questy, ekonomika a co-op.
+3. **CI/build:** automatické testy, syntax check, build a kontrola modulov.
+4. **Fyzické hranie:** Android telefón, tablet, dva co-op telefóny, dlhá relácia a reálne sieťové podmienky.
+
+Fyzické hranie bolo používateľom zámerne odložené až po veľkom update, aby nemusel opakovane hrať začiatok hry. Toto rozhodnutie rešpektovať. Medzitým budovať automatické testy a pripraviť testovacie save/scenáre, aby sa neskôr nemusel opakovať celý začiatok kampane.
+
+Pre fyzické testovanie pripraviť:
+- save na začiatku každej kapitoly,
+- save s veľkou továrňou,
+- save s plnými buffermi,
+- save s rozvinutou osadou,
+- save pre co-op hosta a hosťa,
+- kontrolný zoznam scenárov.
+
+---
+
+# 21. PLÁNOVANÉ FUNKCIE PO ZÁKLADNEJ HRE
+
+Tieto funkcie nesmú odkloniť vývoj od dokončenia AETHEL-4:
+
+- ďalšia planéta KALT-7,
+- nové suroviny a recepty,
+- zamŕzanie potrubí/pásov a nové extrémne podmienky,
+- nové príbehové kampane,
+- ďalšie obchodné spoločnosti,
+- rozšírené sandbox možnosti.
+
+KALT-7 sa začne riešiť až po vydaní a stabilizácii základnej hry AETHEL-4.
+
+---
+
+# 22. TECHNICKÝ DENNÍK – UŽ IMPLEMENTOVANÉ OPRAVY
+
+Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom audite over ich aktuálny stav v kóde.
+
+## 22.1 Bezpečné A/B ukladanie – `Core/state.js`
+- A/B sloty sa striedajú, namiesto identického zápisu do oboch.
+- Envelope obsahuje formát/verziu/sequence/checksum.
+- FNV-1a kontrolný súčet.
+- Zápis sa opätovne načíta a overí.
+- `loadGame()` preskočí poškodený slot a načíta posledný platný.
+- Staršie plain v3 save sú kompatibilné.
+- `saveGame()` vracia false pri zlyhaní; `clearSave()` ošetruje výnimky.
+- Inventár, carryMax a upgrady hosťa sa ukladajú.
+- Testy v `tests/state.test.js`.
+- Historické CI: run 48282577448 a predchádzajúce save CI runy.
+
+## 22.2 Co-op validácia pozície a pohybu
+- Host ignoruje klientom tvrdenú pozíciu pri herných akciách.
+- Dosah sa kontroluje pri stavbe, búraní, presune, otočení, predaji, toggle stroja a zmene receptu.
+- Pohybové pakety kontrolujú hranice mapy a rýchlosť.
+- Celá trasa pohybu sa kontroluje proti zamknutým tiles a budovám.
+- Testy v `tests/coop-security.test.js` a `tests/movement.test.js`.
+- Historické CI runy: 48287609054, 48289879160, 48290784457 a 48290566396.
+
+## 22.3 Hostom autoritatívny inventár a ťažba
+- Host drží inventár, kapacitu a upgrady hosťa.
+- Snapshot prenáša inventár a osobné upgrady.
+- Transfer nepoužíva klientom tvrdené množstvá.
+- Ručná výroba, výskum a upgrade overujú hostom držaný stav.
+- Klientská ťažba sa vykoná až po hostiteľskej validácii.
+- Testy v `tests/coop-security.test.js`.
+
+## 22.4 Co-op akcie, replay protection a limit dvoch hráčov
+- Host prijíma akcie iba z evidovaného otvoreného spojenia.
+- Opakovaný reqId dostane pôvodný ack a akcia sa nevykoná druhýkrát.
+- Cache reqId má limit.
+- P2P aj relay odmietajú ďalšieho hosťa nad limit host + jeden klient.
+- Testy neregistrovaného spojenia, replay požiadavky a druhého hosťa.
+
+## 22.5 Relay autentifikácia a rate limiting
+- Server generuje kryptograficky náhodné tokeny.
+- Token je viazaný na peerId/role/room.
+- Používa sa timing-safe porovnanie.
+- Klient a host majú povolené iba určené typy správ.
+- Payload má limit 64 KB.
+- Rate limit: klient 30 správ/s, host 60 správ/s.
+- Neautorizované požiadavky neobnovujú lastActive.
+- Aktívne SSE spojenia udržiavajú miestnosť živú; prázdna miestnosť sa odstráni po časovom limite.
+- Testy v `tests/relay-server.test.js`.
+- Historické CI: run 48283745385.
+
+## 22.6 Obnova obsahu pri búraní budov
+- Obsah budovy sa obnoví do HUB-u pri búraní/predaji podľa implementovaných pravidiel.
+- Testy v `tests/building-recovery.test.js`.
+
+## 22.7 Logistika splitter/merger
+- Splitter má definované vstupné strany a striedanie výstupov.
+- Merger prijíma zo zadnej a dvoch bočných strán a odmieta výstupnú stranu.
+- Obe validačné cesty používajú konzistentné pravidlá.
+- Testy v `tests/logistics.test.js`.
+- CI run 48291818507: 54 testov simulácie/hry + 2 relay testy; syntax check a statický build 17 JS modulov úspešné.
+- Ďalšie end-to-end scenáre zostávajú otvorené.
+
+## 22.8 Zmiešané rudy v peci
+- Plný výstup jedného kovu nemá blokovať spracovanie inej rudy, ak má jej výstup miesto.
+
+## 22.9 Energia a nulový výkon
+- Efektivita pri nulovej výrobe je 0 %, pri čiastočnej výrobe úmerná pomeru výroby a spotreby, maximum 100 %.
+- Pri nulovej výrobe stroje nespracúvajú vstupy.
+- Testy v `tests/production.test.js`.
+- Historické CI runy: 48286688926.
+
+## 22.10 Kolízie postavy s budovami
+- `isPlayerPositionBlocked()` kontroluje kruhový polomer proti footprintu budovy.
+- Pohyb dovoľuje kĺzanie popri stene.
+- Testy v `tests/movement.test.js`.
+- Historické CI runy: 48287022758.
+
+## 22.11 Férové poradie spracovania rúd v peci
+- Round-robin `smeltCursor` a `activeOreKey`.
+- Rozpracovaný recept zachová správny ore key a časovač.
+- Po dokončení sa kurzor posunie na ďalší druh rudy.
+- Testy v `tests/production.test.js`.
+- Historické CI runy: 48287250746.
+
+## 22.12 Produkčné takty a energia
+- Základný vrták a tavná pec 30 ks/min.
+- Lis 15–30 ks/min.
+- Generátor 30 MW; spotreba základných strojov zosúladená.
+- Testy dát a skutočného cyklu.
+- CI run 48288805899: 42 herných testov + 2 relay testy úspešné.
+
+## 22.13 Statický build
+- `npm run build` vytvára `dist/`, kontroluje potrebné súbory a relatívne JS importy.
+- `.gitignore` vylučuje `dist/` a `node_modules/`.
+- CI kontroluje build; 17 JS modulov.
+- Nejde o plnohodnotný bundler ani deploy relay servera.
+
+## 22.14 Posledné zdokumentované logistické overenie
+- Splitter odmieta položky z nesprávnej strany.
+- Merger povoľuje tri vstupné strany a odmieta výstupnú stranu.
+- Test commit a CI: run 48291818507, 54 herných testov + 2 relay testy.
+- Dokumentačný commit pred touto revíziou: `4f8baa6f3f1b556e1dd3f5a137afd07d3cabe798`.
+- Fyzické hranie na mobile/tablete a test dvoch zariadení neprebehli a zostávajú odložené.
+
+---
+
+# 23. POSLEDNÁ ZNÁMA TECHNICKÁ BASELINE
+
+- Repo: `nosayy/Factory-Tycoon`
+- Vetva: `main`
+- Posledný detailne zdokumentovaný logistický CI run: [48291818507](https://github.com/nosayy/Factory-Tycoon/actions/runs/48291818507)
+- Výsledok v danom rune: 54/54 testov simulácie/hry, 2/2 relay testy, syntax check OK, statický build OK (17 JS modulov).
+- Fyzický playtest: nevykonaný.
+- Co-op na dvoch fyzických zariadeniach: nevykonaný.
+- Relay produkčné nasadenie: otvorené.
+- AETHEL-4 finálny obsah a päť kapitol: návrh, nie dokončená implementácia.
+- Hra: nie je pripravená na vydanie.
+
+**Pred ďalšou prácou znovu over najnovší HEAD a CI.** Historické runy vyššie dokazujú iba stav v čase ich vykonania.
+
+---
+
+# 24. PRAVIDLO ROZHODOVANIA, KEĎ NIE JE JASNÉ, ČO ROBIŤ
+
+Poradie rozhodovania:
+1. Ochrana uložených dát a bezpečnosť.
+2. Reprodukovateľné chyby a blokujúce chyby.
+3. Správnosť simulácie, výroby, logistiky a ekonomiky.
+4. Funkčný priechod existujúcim obsahom.
+5. Co-op stabilita a obnova spojenia.
+6. Hrateľný obsah a príbehový progres.
+7. Mobilná použiteľnosť a výkon.
+8. Grafika, animácie, zvuk a kozmetika.
+9. Nový obsah po vydaní.
+
+Ak sa nájde chyba, ktorá môže spôsobiť stratu dát alebo nekonzistentný stav sveta, prerušiť menej dôležitú prácu a riešiť ju ako P0.
+
+Ak plán navrhuje funkciu, ktorú súčasná architektúra nevie bezpečne podporiť, najprv navrhnúť a otestovať architektonický krok. Nepridávať iba UI, ktoré predstiera neexistujúcu mechaniku.
+
+**Hlavný princíp:** Factory Tycoon sa považuje za hotovú až vtedy, keď je to ucelená, zrozumiteľná, stabilná a otestovaná hra – nie iba zbierka implementovaných systémov.
