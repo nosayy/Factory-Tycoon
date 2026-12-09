@@ -62,6 +62,7 @@ export class CoopManager {
     this._reqSeq = 1;
     this._pendingReqs = new Map();
     this._optimisticBuildings = new Map();
+    this._seenActionReqs = new WeakMap();
     this._relaySource = null;
     this._relayPeerId = `p_${Math.random().toString(36).slice(2, 9)}`;
     this._relayRoom = "";
@@ -584,6 +585,22 @@ export class CoopManager {
     }
 
     if (msg.type === "client_action" && this.role === "host" && this.onApplyRemoteAction) {
+      // Only a connection registered by this host may submit gameplay actions.
+      if (!senderConn || !senderConn.open || !this.connections.includes(senderConn)) return;
+      if (!Number.isSafeInteger(msg.reqId) || msg.reqId < 1) return;
+
+      let seen = this._seenActionReqs.get(senderConn);
+      if (!seen) {
+        seen = new Map();
+        this._seenActionReqs.set(senderConn, seen);
+      }
+      if (seen.has(msg.reqId)) {
+        try {
+          senderConn.send(seen.get(msg.reqId));
+        } catch (_) {}
+        return;
+      }
+
       const result = this.onApplyRemoteAction(msg.payload) || {};
       if (result.ok && result.invDelta && this.state.remotePlayer) {
         const inventory = this.state.remotePlayer.inventory || (this.state.remotePlayer.inventory = {});
@@ -595,19 +612,22 @@ export class CoopManager {
         this.state.remotePlayer.carryItem =
           Object.keys(inventory).find((itemId) => (Number(inventory[itemId]) || 0) > 0) || null;
       }
-      if (senderConn && senderConn.open) {
-        try {
-          senderConn.send({
-            type: "client_action_ack",
-            reqId: msg.reqId,
-            ok: Boolean(result.ok),
-            message: result.message || "",
-            invDelta: result.invDelta || null,
-            upgradeApplied: result.upgradeApplied || null,
-            createdBuildingId: result.createdBuildingId || null
-          });
-        } catch (_) {}
-      }
+
+      const ack = {
+        type: "client_action_ack",
+        reqId: msg.reqId,
+        ok: Boolean(result.ok),
+        message: result.message || "",
+        invDelta: result.invDelta || null,
+        upgradeApplied: result.upgradeApplied || null,
+        createdBuildingId: result.createdBuildingId || null
+      };
+      seen.set(msg.reqId, ack);
+      if (seen.size > 256) seen.delete(seen.keys().next().value);
+      try {
+        senderConn.send(ack);
+      } catch (_) {}
+
       this._relaySyncBusy = false;
       this.sendStateSnapshot();
       return;
