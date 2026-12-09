@@ -38,7 +38,7 @@ export const BUILDINGS = {
     cost: 240,
     powerGen: 0,
     powerUse: 15,
-    cycleSec: 2.2,
+    cycleSec: 4.0,
     bufferMax: 24,
     requiredResearch: "basic_automation",
     color: "#c084fc"
