@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -355,6 +355,14 @@ export function setupManagementUi(state) {
             <div style="color:#cbd5e1;">
               ${stInfo.recipeLabel} • <strong>${stInfo.ratePerMin}/min</strong> • ${stockSummary}
             </div>
+            <div style="display:flex;align-items:center;gap:7px;color:#cbd5e1;">
+              <span>ŽIVOTNOSŤ</span>
+              <div style="height:6px;flex:1;background:#0f172a;border-radius:99px;overflow:hidden;border:1px solid #334155;">
+                <div style="height:100%;width:${Math.max(0, Math.min(100, Number.isFinite(Number(b.durability)) ? Number(b.durability) : 100))}%;background:${(Number(b.durability ?? 100)) < 25 ? "#ef4444" : (Number(b.durability ?? 100)) < 60 ? "#f59e0b" : "#22c55e"};"></div>
+              </div>
+              <strong>${Math.round(Number.isFinite(Number(b.durability)) ? Number(b.durability) : 100)}%</strong>
+            </div>
+
 
             <div style="display:flex;gap:6px;margin-top:1px;flex-wrap:wrap;">
               <button type="button" data-focus-machine="${b.id}" style="padding:3px 7px;border-radius:5px;border:1px solid #38bdf8;background:#0369a1;color:#fff;font-size:9.5px;font-weight:700;cursor:pointer;">
@@ -366,6 +374,10 @@ export function setupManagementUi(state) {
               <button type="button" data-toggle-machine="${b.id}" style="padding:3px 7px;border-radius:5px;border:1px solid ${isEnabled ? "#f59e0b" : "#22c55e"};background:${isEnabled ? "#78350f" : "#14532d"};color:#fff;font-size:9.5px;font-weight:700;cursor:pointer;">
                 ${isEnabled ? "VYPNÚŤ" : "ZAPNÚŤ"}
               </button>
+              <button type="button" data-repair-machine="${b.id}" ${Number(b.durability ?? 100) >= 99.99 ? "disabled" : ""} style="padding:3px 7px;border-radius:5px;border:1px solid ${Number(b.durability ?? 100) < 99.99 ? "#22d3ee" : "#475569"};background:${Number(b.durability ?? 100) < 99.99 ? "#164e63" : "#1e293b"};color:${Number(b.durability ?? 100) < 99.99 ? "#cffafe" : "#64748b"};font-size:9.5px;font-weight:700;cursor:pointer;">
+                OPRAVIŤ
+              </button>
+
             </div>
             ${detailHtml}
           </div>
@@ -932,6 +944,23 @@ export function setupManagementUi(state) {
           }
           b.enabled = b.enabled === false ? true : false;
           state.statusMessage = `${BUILDING_META[b.type]?.name || b.type}: ${b.enabled ? "zapnutý" : "vypnutý"}`;
+          renderDrawer();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-repair-machine]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-repair-machine");
+          if (!id || !state) return;
+          if (window.coopManager?.role === "client") {
+            if (window.coopManager.isPending("repair")) return;
+            window.coopManager.sendClientAction({ kind: "repair_building", buildingId: id }, "repair");
+            state.statusMessage = "Oprava stroja odoslaná hostovi...";
+            renderDrawer();
+            return;
+          }
+          const result = repairBuilding(state, id);
+          state.statusMessage = result.message;
           renderDrawer();
         });
       });
