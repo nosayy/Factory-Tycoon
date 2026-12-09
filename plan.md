@@ -455,3 +455,13 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Kontrola zdrojov projektu zatiaľ nenašla implementovaný audio systém ani zvukové súbory (iba jeden obrazový asset v public/assets/aistudio/). Zvuk preto zostáva otvorenou úlohou pred vydaním, nie hotovou funkciou.
 - Veľký test hry zostáva odložený do dokončenia všetkých piatich biómov.
 - Commity: f31e9d506fc090e05c040896babf307f366048e8 (značky podľa biómu a voľby), 5202992194112b5fa0ac3781adc257d5326743f1 (optimalizácia palety).
+
+
+### 30. Terénne dominanty planiny a medených dún (9. 12. 2026)
+- [x] Planina železnej hrdze dostala samostatné železité skalné výstupky s viditeľnou vrstvenou ryhou; nejde už o generický hranatý objekt z fallback vetvy.
+- [x] Medené duny dostali vetrom ohladené skalné hrebene s druhou kontúrou, odlišné od jednoduchého pieskového oválu.
+- [x] Opravená podmienka vykresľovania termálnych prieduchov: všetky tri typy vulkanických ložísk sú teraz správne obmedzené na odomknutý vulkanický bióm. Predtým sa časť kontroly kvôli priorite operátorov mohla vykresliť aj mimo vulkanickej zóny.
+- [x] Vzory sú deterministické a používajú existujúce riedke dekorácie dlaždíc; nepridávajú particle slučky ani časové animácie, takže zostávajú vhodné pre tablet.
+- [ ] Kremíkové výšiny majú už kryštálové motívy, ale potrebujú ďalšie výrazné terénne dominanty a hernú udalosť; všetkých päť biómov ešte nie je hotových.
+- [ ] Po commite rendereru treba potvrdiť CI a Pages. Veľký test zostáva odložený až po dokončení všetkých piatich biómov.
+- Commit rendereru: 9e11160fe697096992dde24c5071d1e61ce5edca.
