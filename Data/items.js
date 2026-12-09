@@ -87,7 +87,7 @@ export const ITEMS = {
     color: "#64748b",
     stackSize: 50,
     sellPrice: 12,
-    desc: "Fosílne palivo pre uhoľné generátory a tepelné spracovanie."
+    desc: "Uhlie potrebné na opravu centrálnej pece a výskum základnej automatizácie."
   },
   oil: {
     id: "oil",
