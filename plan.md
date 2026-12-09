@@ -386,3 +386,11 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Zostáva obsahovo doplniť jedinečnú hernú identitu Vulkanickej rokliny a Uhoľnej panvy nad rámec terénnych modifikátorov, vrátane strategických zdrojov a prieskumných rozhodnutí; následne dokončiť ich finálnu grafiku/animácie/zvuk.
 
 - [x] CI pre biome mechaniky, vizuálne značky a cielený test úspešne prešiel na commitoch `19941bd`, `738d500`, `420636d` a finálnom plánovacom commite `7963603` (run `48401510275`, `48401518328`, `48401528171`, `48401535238`). GitHub Pages deployment pre finálny commit `7963603` ešte prebieha (run `48401533274`).
+
+
+### 24. Špecializované ložiská Uhoľnej panvy a Vulkanickej rokliny (december 2026)
+- [x] Uhoľná panva poskytuje 20 % rýchlejšiu ťažbu ropy v jej odomknutej zóne. Odmeňuje vybudovanie ťažobnej infraštruktúry priamo pri ropných poliach.
+- [x] Vulkanická roklina poskytuje 15 % rýchlejšiu ťažbu titánu, kryštálu a uránu. Výhoda je viazaná na konkrétne ložisko a odomknutý sektor, nie na ľubovoľný stroj.
+- [x] Bonusy sa násobia existujúcim bonusom bohatosti ložiska a výskumným bonusom ťažby; ostatné suroviny a biómy ostávajú bez zmeny.
+- [x] Pridaný cielený test všetkých štyroch strategických zdrojov, neutrálneho ložiska a uzamknutého sektora.
+- [ ] Zostáva finálna vizuálna a zvuková identita špeciálnych ložísk a animácia biómových javov; veľký test až po kompletnom dokončení piatich biómov.
