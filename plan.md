@@ -824,6 +824,7 @@ Presnú štruktúru vždy over v aktuálnom repozitári; názvy a zodpovednosti 
 - [x] Logistické pravidlá pre vstupné strany pásu, splittera a mergeru pokryté regresnými testami.
 - [x] Statický build `dist/` a kontrola 17 JavaScript modulov.
 - [ ] **End-to-end logistika pri dlhom a plnom zaťažení:** overiť celé výrobné trasy, opačné orientácie, kombinácie strojov a bilanciu surovín.
+- [~] Prvý automatický integračný základ: vrták → rovné pásy → pec → lis → sklad; kontrola bilancie všetkých 90 položiek. Samostatne otestované otočenie splittera a mergera do všetkých štyroch svetových strán. Zostáva kombinovaná vetvená linka splitter → viac pecí → merger a dlhodobé plné zaťaženie.
 - [ ] **Co-op okrajové prípady:** súbežné akcie, odpojenie, reconnect, obnova stavu a dlhšie relácie.
 - [ ] **Relay deployment:** pripraviť samostatné produkčné nasadenie Node relay servera.
 - [ ] **Audit objednávok, transferov a úvodu hry:** úplné scenáre vrátane save/load a chybových stavov.
@@ -867,13 +868,13 @@ Toto je odporúčané poradie práce. AI má pokračovať od prvého nedokončen
 3. Načítať aktuálny HEAD a potvrdiť, že plán zodpovedá repozitáru.
 
 ## Krok 2 – Dokončiť logistický audit
-1. Načítať aktuálne `Core/logistics.js`, `Core/simulation.js`, `Data/buildings.js`, `Data/items.js` a existujúce testy.
-2. Zistiť, či pásy podporujú zákruty; nerozvíjať neexistujúci model.
-3. Pridať end-to-end testy: vrták → pás → splitter → pece → merger → lis → sklad.
-4. Testovať všetky štyri orientácie a spätný tlak.
-5. Spustiť CI, overiť presné počty a logy.
-6. Opraviť potvrdené chyby, pridať regresné testy.
-7. Aktualizovať plán.
+1. [x] Načítané a skontrolované aktuálne `Core/logistics.js`, `Core/simulation.js`, `Data/buildings.js`, `Data/items.js` a existujúce testy.
+2. [x] Potvrdené, že súčasný dátový model má rovný pás s jedným zo štyroch smerov; samostatný diel zákruty/curve v `BUILDINGS` neexistuje. Zákruty preto zatiaľ nepovažovať za podporovanú funkciu.
+3. [~] Pridaná integračná trasa vrták → pásy → pec → lis → sklad. Kombinovaná vetvená trasa splitter → viac pecí → merger zostáva otvorená.
+4. [x] Splitter a merger otestované vo všetkých štyroch orientáciách; existujúce testy pokrývajú spätný tlak pri plnom sklade a dlhšiu rovno vedenú linku.
+5. [x] CI prešlo: 57/57 herných testov, 2/2 relay testov, syntax check a statický build.
+6. [x] Pridané regresné testy a opravená kontrola bilancie tak, aby započítavala aj položky v medzibufferoch a na pásoch.
+7. [x] Plán aktualizovaný; ďalšia práca pokračuje na kombinovanej vetvenej linke a dlhodobom zaťažení.
 
 ## Krok 3 – Dokončiť základné herné scenáre
 1. Transfery batoh/HUB/stroje/sklady.
@@ -956,7 +957,7 @@ Hra sa nesmie označiť za dokončenú len preto, že existuje väčšina budov 
 - [ ] Migrácia starších verzií.
 - [ ] Export/import zálohy.
 - [ ] Save/load testy v rôznych bodoch kampane.
-- [ ] Žiadna bežná chyba nevedie k strate celej uložen ej pozície.
+- [ ] Žiadna bežná chyba nevedie k strate celej uloženej pozície.
 
 ## 19.4 Co-op
 - [ ] Dvaja hráči dokončia spoločnú reláciu.
@@ -1126,14 +1127,28 @@ Nasledujúce položky sú historický prehľad vykonaných prác. Pri ďalšom a
 - Dokumentačný commit pred touto revíziou: `4f8baa6f3f1b556e1dd3f5a137afd07d3cabe798`.
 - Fyzické hranie na mobile/tablete a test dvoch zariadení neprebehli a zostávajú odložené.
 
+## 22.15 Integračné testy logistiky a smerovania
+- Pridaný test celej rovnej výrobnej trasy: vrták → pásy → pec → lis → sklad.
+- Test simuluje 180 sekúnd výroby a kontroluje bilanciu: všetkých 90 vyťažených položiek musí byť v sklade, strojoch, bufferoch alebo na pásoch; žiadna sa nesmie stratiť ani zdvojiť.
+- Splitter otestovaný pri vstupe a striedaní výstupov vo všetkých štyroch kardinálnych orientáciách.
+- Merger otestovaný pri príjme z troch povolených vstupných strán vo všetkých štyroch orientáciách.
+- Existujúce testy naďalej pokrývajú plnú kapacitu skladu, spätný tlak a dlhšiu rovno vedenú pásovú linku.
+- Rozšírenie ešte nie je úplným end-to-end testom vetvenej linky so splitterom, viacerými pecami a mergerom; táto úloha zostáva otvorená.
+- Test commit f2eb865f470732c53cdfec5cf9fc30c5984989ec najprv odhalil nesprávny predpoklad v teste o prázdnom buffri pece. Test bol upravený tak, aby započítal položky v procese.
+- Opravný test commit: 146957aa7484297dc9261861047d4dc8db6aa6ae.
+- CI run 48294129575: 57/57 herných testov, 2/2 relay testov, JavaScript syntax OK a statický build OK.
+- GitHub Pages build run 48294128479: success.
+
 ---
 
 # 23. POSLEDNÁ ZNÁMA TECHNICKÁ BASELINE
 
 - Repo: `nosayy/Factory-Tycoon`
 - Vetva: `main`
-- Posledný detailne zdokumentovaný logistický CI run: [48291818507](https://github.com/nosayy/Factory-Tycoon/actions/runs/48291818507)
-- Výsledok v danom rune: 54/54 testov simulácie/hry, 2/2 relay testy, syntax check OK, statický build OK (17 JS modulov).
+- Aktuálny testovací commit: `146957aa7484297dc9261861047d4dc8db6aa6ae`.
+- Najnovší úspešný CI run: [48294129575](https://github.com/nosayy/Factory-Tycoon/actions/runs/48294129575) – 57/57 herných testov, 2/2 relay testov, syntax check OK a statický build OK.
+- GitHub Pages build: [48294128479](https://github.com/nosayy/Factory-Tycoon/actions/runs/48294128479) – success.
+- Logistika: automaticky otestovaná rovná výrobná trasa vrták → pec → lis → sklad s bilanciou 90 položiek; splitter a merger otestované vo všetkých štyroch orientáciách. Vetvená linka splitter → viac pecí → merger a dlhodobé plné zaťaženie zostávajú otvorené.
 - Fyzický playtest: nevykonaný.
 - Co-op na dvoch fyzických zariadeniach: nevykonaný.
 - Relay produkčné nasadenie: otvorené.
