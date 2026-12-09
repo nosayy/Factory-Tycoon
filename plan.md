@@ -675,3 +675,6 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené regresné pokrytie je doplnené do existujúceho testu piatich biómov v `tests/exploration.test.js`, bez vytvárania duplicitnej testovacej sady.
 - Zmeny: `Core/simulation.js` commit `3d382b244ab78c5900c8c05b9b964089c3cb25f1`; test commit `332ad5d215542b16d8a155420794455d6e3c474a`.
 - Zostáva priebežne rozširovať rozdiely počasia medzi biómami; tento efekt sám osebe neznamená dokončenie piatich biómov.
+
+- CI run `48429818718` prešiel úspešne pre commit `332ad5d215542b16d8a155420794455d6e3c474a`; tým je potvrdená aj oprava save payloadu (119/120 pôvodných testov sa zmenilo na úplný úspech vrátane nového vulkanického scenára).
+- Pages run pre tento medzi-commit bol zrušený novším nasadením; nasledujúci Pages run `48429846635` pre aktualizovaný plán `d6cf02829cdde89b66e0401758b44ad610578cfe` bol pri poslednej kontrole ešte vo fronte. Nasadenie finálneho commitu preto zatiaľ nepotvrdzujem.
