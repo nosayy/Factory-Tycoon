@@ -62,6 +62,27 @@ test("movement packets cannot teleport the remote player", () => {
 });
 
 
+test("host rejects co-op movement paths that cross factory buildings", () => {
+  const state = createInitialState();
+  const remote = state.remotePlayer;
+  remote.active = true;
+  remote.x = 11.5;
+  remote.y = 12.5;
+  remote.targetX = 11.5;
+  remote.targetY = 12.5;
+  remote._lastMoveAt = Date.now() - 1000;
+  state.placedBuildings.push({ id: "wall", type: "storage", x: 12, y: 12 });
+  const manager = new CoopManager(state);
+
+  manager._handleMessage({ type: "player_move", x: 13.5, y: 12.5 }, null);
+  assert.equal(remote.targetX, 11.5);
+  assert.equal(remote.targetY, 12.5);
+
+  manager._handleMessage({ type: "player_move", x: 11.7, y: 12.5 }, null);
+  assert.equal(remote.targetX, 11.7);
+  assert.equal(remote.targetY, 12.5);
+});
+
 test("host transfer uses its own inventory, not clientHave", () => {
   const state = createInitialState();
   state.remotePlayer.active = true;
