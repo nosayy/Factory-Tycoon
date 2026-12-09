@@ -76,7 +76,8 @@ export function createInitialState() {
     },
 
     research: {
-      unlocked: {}
+      unlocked: {},
+      archaeologyData: 0
     },
 
     player: {
@@ -272,7 +273,12 @@ function normalizeState(raw) {
       return saved ? { ...br, ...saved } : br;
     }),
     placedBuildings: Array.isArray(raw.placedBuildings) ? raw.placedBuildings : [],
-    research: { unlocked: { ...((raw.research && raw.research.unlocked) || {}) } },
+    research: {
+      ...base.research,
+      ...(raw.research || {}),
+      unlocked: { ...((raw.research && raw.research.unlocked) || {}) },
+      archaeologyData: Math.max(0, Number(raw.research?.archaeologyData) || 0)
+    },
     input: {
       joyX: 0,
       joyY: 0,
