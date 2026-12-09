@@ -175,26 +175,28 @@ export function getChapterSixObjective(state) {
 }
 
 
-// Záverečná kapitola premieňa prieskum na trvalú energetickú nezávislosť kolónie.
+// Záverečná kapitola premieňa prieskum na funkčný jadrový zdroj s úvodnou palivovou rezervou.
 // Aktivácia reaktora je skutočný herný míľnik: vyžaduje hotový prieskum a oba
 // prevádzkové vstupy, nie iba odomknutú technológiu.
+export const FINAL_REACTOR_FUEL_RESERVE = 6;
+
 export const CHAPTER_SEVEN = {
   id: "chapter_7",
   title: "KAPITOLA 7 — ENERGETICKÁ NEZÁVISLOSŤ",
   radioIntro: "RÁDIO // Centrála: AETHEL-4 je zmapovaná. Zostáva posledný krok — uviesť jadrový reaktor do prevádzky a zabezpečiť kolónii stabilnú energiu.",
-  completionText: "RÁDIO // Potvrdzujeme aktiváciu jadrového reaktora. AETHEL-4 má vlastný stabilný zdroj energie a kolónia je sebestačná. Výborne, inžinier — misia na AETHEL-4 je dokončená.",
+  completionText: "RÁDIO // Jadrový reaktor je aktívny a jeho zásobník obsahuje úvodnú rezervu šiestich uránových článkov. AETHEL-4 má funkčný vlastný zdroj energie; pravidelné dopĺňanie paliva udrží kolóniu v prevádzke. Misia na AETHEL-4 je dokončená.",
   completionReward: 3000,
   objectives: [
     {
       id: "activate_reactor",
-      label: "Uveď jadrový reaktor do prevádzky",
-      briefing: "Postav Jadrový reaktor a vlož doň Kryštálový kondenzátor aj Uránový článok. Keď bude mať oba vstupy, Centrála potvrdí energetickú nezávislosť kolónie.",
+      label: "Spusti jadrový reaktor s palivovou rezervou",
+      briefing: "Postav Jadrový reaktor, vlož doň Kryštálový kondenzátor a zásobu aspoň šiestich Uránových článkov. Šesť článkov predstavuje približne tri minúty prevádzky; potom treba palivo priebežne dopĺňať.",
       complete: (s) => s.placedBuildings?.some((b) =>
         b.type === "nuclear_reactor" &&
         b.enabled !== false &&
         (!Number.isFinite(Number(b.durability)) || Number(b.durability) > 0) &&
         (Number(b.inputs?.crystal_capacitor) || 0) > 0 &&
-        (Number(b.inputs?.uranium_cell) || 0) > 0
+        (Number(b.inputs?.uranium_cell) || 0) >= FINAL_REACTOR_FUEL_RESERVE
       )
     }
   ]
