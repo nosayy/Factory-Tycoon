@@ -202,9 +202,20 @@ Súbory: `Core/state.js`, `tests/state.test.js`, `package.json`, `.github/workfl
 - [x] **Overenie CI:** GitHub Actions prešiel úspešne — testy ukladania aj co-op pozície a kontrola syntaxe. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48282029639).
 
 Súbory: Core/simulation.js, Coop/coopManager.js, tests/coop-security.test.js.
+### 🟠 Tretia oprava – hostom riadený inventár hráča 2 (implementované, CI úspešné)
+
+- [x] **Hostom vlastnený inventár:** hráčov inventár 2, kapacita batohu a osobné upgrady sú uložené v stave hosta a prenášajú sa v snapshot-e.
+- [x] **Transfery:** host počíta vloženie/vybratie/predaj podľa vlastného inventára; hodnoty clientHave a clientFreeBag už neurčujú množstvo.
+- [x] **Ručná výroba a výskum:** vstupné suroviny a kapacita sa overujú z inventára uloženého na hostovi, nie z clientInv/clientCarryMax.
+- [x] **Ručná ťažba:** klient posiela požiadavku na ťažbu; host kontroluje ložisko, vzdialenosť, kapacitu a minimálny čas medzi ťažbami.
+- [x] **Obnova spojenia:** inventár a osobné upgrady hráča 2 sa synchronizujú zo snapshotu hosta a ukladajú do hernej pozície.
+- [x] **Regresné testy:** overené falšované množstvá pri vkladaní aj vyberaní a zachovanie kapacity batohu.
+- [x] **Overenie CI:** GitHub Actions prešiel — automatické testy aj kontrola syntaxe. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48282577448).
+
+Súbory: Core/state.js, Core/simulation.js, Coop/coopManager.js, tests/coop-security.test.js.
 ### 🔴 Kritické opravy pred ďalším rozširovaním
 
-- [ ] **Co-op – autorita hosta a validácia akcií:** Core/simulation.js / applyHostCoopAction(), Coop/coopManager.js. Host ešte stále potrebuje autoritatívny osobný inventár a validáciu clientHave, clientFreeBag, clientInv a clientCarryMax; hrozí falšovanie množstiev pri presunoch a výrobe. **Čiastočne opravené:** clientPos sa už nepoužíva na rozhodovanie o dosahu; stavanie, búranie, presun, otočenie, predaj, prepnutie stroja a zmena receptu kontrolujú dosah podľa hostom prijatej pozície. Prichádzajúce pohybové pakety majú kontrolu hraníc mapy a rýchlosti pohybu. **Zostáva:** hostom vlastnený inventár hráča 2, validácia množstiev a kapacity, typov akcií a ochrana proti opakovaniu požiadaviek.
+- [ ] **Co-op – autorita hosta a validácia akcií:** Core/simulation.js / applyHostCoopAction(), Coop/coopManager.js. **Opravené:** host vlastní inventár hráča 2 a jeho osobné upgrady, ukladajú sa do hostiteľskej pozície; transfery, predaj, ručná výroba a výskum používajú hostom overené množstvá a kapacitu; ručná ťažba klienta sa potvrdzuje hostom. clientPos sa ignoruje; stavanie, búranie, presun, otočenie, predaj, prepnutie stroja a zmena receptu kontrolujú dosah podľa hostom prijatej pozície. Pohybové pakety majú kontrolu hraníc mapy a rýchlosti. **Zostáva:** overenie identity spojenia pri každej akcii, ochrana proti opakovaniu požiadaviek, limit dvoch hráčov a dôsledná validácia všetkých typov požiadaviek.
 - [ ] **Stavanie a búranie – dosah postavy:** `Core/simulation.js / canPlaceBuilding(), placeBuildingAt()`. V singleplayeri ani v hostiteľskej vetve sa pri stavbe, búraní a presune budovy nekontroluje vzdialenosť od postavy. **Oprava:** jednotná kontrola dosahu pre všetky tieto akcie v singleplayeri aj co-ope; host ju musí opakovať nezávisle od klienta.
 - [ ] **Búranie – strata obsahu:** `Core/simulation.js / placeBuildingAt(), sellSelectedBuilding()`. Odstránenie budovy vymaže jej sklad, vstupy, výstupy, zásobník vrtáka alebo predmety na páse; vráti sa iba časť ceny. **Oprava:** pred odstránením bezpečne vrátiť celý obsah do HUB-u alebo ho preniesť do batohu, s ošetrením kapacity a plného HUB-u.
 - [ ] **Ukladanie – nefunkčná obnova zo zálohy:** `Core/state.js / saveGame(), loadGame()`. Sloty A a B dostávajú identický zápis; načítanie skúša A a pri poškodenom JSON skončí bez pokusu o obnovu z B. Chyby zápisu sa potichu ignorujú. **Oprava:** nezávislé verziované sloty, kontrolný súčet/validácia, bezpečné poradie zápisu, fallback na posledný platný slot a viditeľná chyba pri zlyhaní.
