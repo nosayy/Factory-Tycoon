@@ -238,7 +238,7 @@ function normalizeState(raw) {
     ...raw,
     version: 3,
     environment: { ...createEnvironmentState(), ...(raw.environment || {}) },
-    colony: { ...base.colony, ...(raw.colony || {}), colonists: Array.isArray(raw.colony?.colonists) ? raw.colony.colonists.map((c, i) => ({ id: c.id || `colonist-${i+1}`, name: c.name || `Kolonista ${i+1}`, profession: ["botanist","miner","engineer","technician"].includes(c.profession) ? c.profession : "technician", morale: Math.max(0, Math.min(100, Number(c.morale) || 70) ) })) : base.colony.colonists },
+    colony: { ...base.colony, ...(raw.colony || {}), colonists: Array.isArray(raw.colony?.colonists) ? raw.colony.colonists.map((c, i) => ({ id: c.id || `colonist-${i+1}`, name: c.name || `Kolonista ${i+1}`, profession: ["botanist","miner","engineer","technician"].includes(c.profession) ? c.profession : "technician", morale: Math.max(0, Math.min(100, Number.isFinite(Number(c.morale)) ? Number(c.morale) : 70) ) })) : base.colony.colonists },
     mapSize: raw.mapSize || MAP_SIZE,
     upgrades: { ...base.upgrades, ...(raw.upgrades || {}) },
     player: {
