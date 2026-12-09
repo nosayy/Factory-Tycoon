@@ -1357,3 +1357,80 @@ body[data-layout="desktop"] #btn-action {
     font-size: 9px;
   }
 }
+
+
+/* MOBILE BUILD PALETTE — compact horizontal rails keep the map visible. */
+@media (max-width: 699px) {
+  body[data-layout="phone-portrait"] #hud-bottom,
+  body[data-layout="phone-landscape"] #hud-bottom {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+  }
+
+  body[data-layout="phone-portrait"] #hud-bottom::-webkit-scrollbar,
+  body[data-layout="phone-landscape"] #hud-bottom::-webkit-scrollbar,
+  body[data-layout="phone-portrait"] #build-submenu::-webkit-scrollbar,
+  body[data-layout="phone-landscape"] #build-submenu::-webkit-scrollbar {
+    display: none;
+    height: 0;
+  }
+
+  body[data-layout="phone-portrait"] #hud-bottom .cat-btn,
+  body[data-layout="phone-landscape"] #hud-bottom .cat-btn {
+    flex: 0 0 auto;
+    min-width: max-content;
+    min-height: 36px;
+    padding: 5px 9px;
+    font-size: 9px;
+  }
+
+  body[data-layout="phone-portrait"] #build-submenu,
+  body[data-layout="phone-landscape"] #build-submenu {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-height: 58px;
+    padding: 4px;
+    gap: 5px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+  }
+
+  body[data-layout="phone-portrait"] #build-submenu {
+    width: calc(100vw - 180px - var(--safe-left) - var(--safe-right));
+    max-width: 420px;
+    min-width: 150px;
+  }
+
+  body[data-layout="phone-landscape"] #build-submenu {
+    width: calc(100vw - 160px - var(--safe-left) - var(--safe-right));
+    max-width: 620px;
+    min-width: 180px;
+    max-height: 48px;
+    bottom: calc(51px + var(--safe-bottom));
+  }
+
+  body[data-layout="phone-portrait"] #build-submenu .build-btn,
+  body[data-layout="phone-landscape"] #build-submenu .build-btn {
+    flex: 0 0 auto;
+    min-width: max-content;
+    min-height: 36px;
+    max-width: none;
+    padding: 5px 9px;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+}
