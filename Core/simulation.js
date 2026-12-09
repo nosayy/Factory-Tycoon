@@ -1172,7 +1172,7 @@ export function updateSimulation(state, dt) {
   }
   state.powerGenerated = gen;
   state.powerUsed = used;
-  const eff = used <= 0 ? 1 : gen >= used ? 1 : Math.max(0.2, gen / used);
+  const eff = used <= 0 ? 1 : Math.min(1, Math.max(0, gen / used));
   state.powerEfficiency = eff;
 
   const f = state.furnaceSite;
