@@ -36,9 +36,16 @@ export function getBuildingDurabilityMultiplier(building) {
   return durability >= 50 ? 1 : durability / 50;
 }
 
-function isBuildingUnderLoad(building) {
+function isBuildingUnderLoad(building, state = null) {
   if (!building || building.enabled === false) return false;
-  if (building.type === "generator") return true;
+  if (building.type === "generator") {
+    return (state?.placedBuildings || []).some((other) =>
+      other !== building && other.enabled !== false &&
+      MAINTAINABLE_BUILDING_TYPES.has(other.type) &&
+      (BUILDINGS[other.type]?.powerUse || 0) > 0 &&
+      isBuildingUnderLoad(other)
+    );
+  }
   if (building.type === "nuclear_reactor") {
     return (Number(building.inputs?.uranium_cell) || 0) > 0 &&
       (Number(building.inputs?.crystal_capacitor) || 0) > 0;
@@ -1279,8 +1286,8 @@ export function updateSimulation(state, dt) {
   for (const b of state.placedBuildings) {
     if (!MAINTAINABLE_BUILDING_TYPES.has(b.type)) continue;
     if (!Number.isFinite(Number(b.durability))) b.durability = 100;
-    if (b.durability > 0 && isBuildingUnderLoad(b)) {
-      b.durability = Math.max(0, b.durability - dt * 0.003 / maintenanceMult);
+    if (b.durability > 0 && isBuildingUnderLoad(b, state)) {
+      b.durability = Math.max(0, b.durability - dt * 0.0025 / maintenanceMult);
     }
   }
   for (const b of state.placedBuildings) {
@@ -1295,7 +1302,7 @@ export function updateSimulation(state, dt) {
     } else {
       gen += (def.powerGen || 0) * (b.type === "generator" ? powerGenMult * condition : 1);
     }
-    used += def.powerUse || 0;
+    if (isBuildingUnderLoad(b, state)) used += def.powerUse || 0;
   }
   state.powerGenerated = gen;
   state.powerUsed = used;
