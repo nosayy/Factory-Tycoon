@@ -19,7 +19,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Test save, co-op, building recovery and logistics
-        run: node --test tests/state.test.js tests/coop-security.test.js tests/building-recovery.test.js tests/logistics.test.js tests/production.test.js
+        run: node --test tests/state.test.js tests/coop-security.test.js tests/building-recovery.test.js tests/logistics.test.js tests/production.test.js tests/movement.test.js
       - name: Test authenticated relay server
         run: node --test tests/relay-server.test.js
       - name: Check JavaScript syntax
