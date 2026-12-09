@@ -170,7 +170,7 @@ test("host processes a repeated request id only once", () => {
   manager._handleMessage(request, sender);
   manager._handleMessage({
     ...request,
-    payload: { kind: "unlock_zone", zoneId: "south_industrial_zone" }
+    payload: { kind: "buy_upgrade", upgradeKind: "backpack" }
   }, sender);
 
   assert.equal(state.credits, 1780);
@@ -178,4 +178,26 @@ test("host processes a repeated request id only once", () => {
   assert.equal(state.zones.find((z) => z.id === "south_industrial_zone").unlocked, false);
   assert.equal(sent.length, 2);
   assert.deepEqual(sent[0], sent[1]);
+});
+
+
+test("host rejects a second P2P guest", () => {
+  const state = createInitialState();
+  const manager = new CoopManager(state);
+  manager.role = "host";
+  manager.connections.push({ open: true });
+
+  const handlers = {};
+  const conn = {
+    open: false,
+    closed: false,
+    on: (event, callback) => { handlers[event] = callback; },
+    send: () => {},
+    close: () => { conn.closed = true; conn.open = false; }
+  };
+  manager._setupConnection(conn);
+  handlers.open();
+
+  assert.equal(conn.closed, true);
+  assert.equal(manager.connections.length, 1);
 });
