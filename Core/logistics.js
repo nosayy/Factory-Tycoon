@@ -1,4 +1,4 @@
-import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES, LAUNCH_PHASES } from "../Data/items.js";
+import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, LAUNCH_PHASES } from "../Data/items.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { getTotalCarried } from "./state.js";
@@ -174,6 +174,24 @@ export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
     return (
       curIn < 12 && Boolean(SMELTER_RECIPES[itemId])
     );
+  }
+
+  const refinery = state.placedBuildings.find((b) => b.type === "refinery" && b.x === tx && b.y === ty);
+  if (refinery) {
+    refinery.inputs = refinery.inputs || {};
+    const total = Object.values(refinery.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
+    return total < 12 && Boolean(REFINERY_RECIPES[itemId]);
+  }
+
+  const refinery = state.placedBuildings.find((b) => b.type === "refinery" && b.x === tx && b.y === ty);
+  if (refinery && REFINERY_RECIPES[itemId]) {
+    refinery.inputs = refinery.inputs || {};
+    const total = Object.values(refinery.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
+    if (total < 12) {
+      refinery.inputs[itemId] = (refinery.inputs[itemId] || 0) + 1;
+      return true;
+    }
+    return false;
   }
 
   const assembler = state.placedBuildings.find((b) => b.type === "assembler" && b.x === tx && b.y === ty);
