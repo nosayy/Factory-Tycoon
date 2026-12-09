@@ -484,3 +484,5 @@ Základná hra je pripravená na vydanie, keď:
 - Detail vybraného minera v inventárnom/kontextovom paneli zobrazuje samostatný riadok „Bonus biómu“ s percentom, iba ak má konkrétne ložisko platný bonus.
 - Výpočet používa spoločnú funkciu `getBiomeMiningMultiplier`, takže UI sa nerozchádza s pravidlami simulácie; bežné ložiská neukazujú zavádzajúci bonus.
 - Zmeny UI sú implementované, čaká sa na automatické CI/Pages overenie. Veľký test celej hry sa odkladá do dokončenia všetkých piatich biómov.
+
+- Doplnila sa aj ľahká animácia vetra v medených dunách: pieskové ryhy sa pomaly posúvajú a menia intenzitu podľa zdieľaného času rámca a súradníc dlaždice. Zachováva sa deterministické rozmiestnenie efektov, bez particle systému a bez ďalších timerov. Commit: cce71d9082d60b9c2a3bf0ef1703dce92f98d7ab.
