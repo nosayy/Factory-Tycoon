@@ -334,4 +334,18 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Nálezy sa ukladajú priamo do HUB skladu; plný inventár hráča neblokuje ani nestráca odmenu.
 - [x] Kontextová akcia označuje blízku ruinu ako PRESKÚMAŤ a objavené lokality zostávajú vizuálne zachované na mape.
 - [x] Cielený test overuje jednorazovosť materiálového nálezu spolu s kreditovou odmenou.
-- [ ] Nasleduje vetvené rozhodovanie pri ruinách, expedície a hostiteľská validácia objavov v co-ope.
+- [x] Ruina teraz otvára prieskumnú konzolu s dvoma jednorazovými voľbami: obnova zásob (pôvodné kredity + tematický materiál do HUB-u) alebo vedecký sken (o 50 % vyššia kreditová odmena bez materiálu + 1 archívny dátový záznam).
+- [x] Archívne dáta sa ukladajú v stave výskumu, migrujú v existujúcich save súboroch a zobrazujú sa vo výskumnej konzole ako postup 0–5.
+- [x] Cielené testy pokrývajú vedeckú voľbu, vyššiu odmenu, uloženie dát, jednorazovosť a odmietnutie neplatnej voľby.
+- [ ] Archívne dáta zatiaľ slúžia ako zbierateľský prieskumný postup; neskoršie prepojenie na samostatnú archeologickú technológiu/expedície a hostiteľskú validáciu co-op akcie zostáva otvorené.
+
+
+## 19. Rozhodnutia pri ruinách a vedecký prieskum (9. 12. 2026)
+
+- [x] Interakcia s ruinou otvára samostatnú konzolu s príbehovým záznamom a voľbou medzi obnovou zásob a vedeckým skenom.
+- [x] Obnova zachováva pôvodnú kreditovú odmenu a tematický materiálový nález v HUB-e; vedecký sken vymieňa materiál za 50 % vyššiu kreditovú odmenu a jeden archívny dátový záznam.
+- [x] Zvolená vetva sa zapisuje do záznamu ruiny, preto lokalitu nemožno opätovne využiť na druhú odmenu.
+- [x] Počet archívnych dát sa ukladá v stave výskumu, migruje do existujúcich uložených hier a zobrazuje v konzole výskumu.
+- [x] Co-op klient má voľby zablokované; hostiteľská validácia samostatnej požiadavky objavenia zatiaľ nie je implementovaná a nesmie sa považovať za hotovú.
+- [ ] Archívne dáta ešte nie sú spotrebované samostatnou technológiou ani expedíciou. Nasleduje ich využitie v dlhodobom postupe, terénny gameplay biómov a bezpečná co-op synchronizácia.
+- [ ] CI a Pages pre tento blok čakajú na dokončenie workflow.
