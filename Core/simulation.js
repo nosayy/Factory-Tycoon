@@ -1566,7 +1566,7 @@ export function advanceDroneLogistics(state, dt) {
   for (const drone of drones) {
     if (drone.mode !== "logistics") continue;
     const source = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId && b.type === "storage");
-    if (!source || !ITEMS[drone.itemId]) { drone.mode = "repair"; drone.targetBuildingId = null; drone.itemId = null; drone.timer = 0; continue; }
+    if (!source || !ITEMS[drone.itemId]) continue;
     if ((Number(drone.battery) || 0) < 5) {
       drone.battery = Math.min(100, (Number(drone.battery) || 0) + step * 0.8);
       continue;
@@ -1590,6 +1590,7 @@ export function advanceServiceDrones(state, dt) {
   if (!Array.isArray(drones) || !drones.length) return;
   const step = Math.max(0, Math.min(5, Number(dt) || 0));
   for (const drone of drones) {
+    if (drone.mode === "logistics") continue;
     const target = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId && MAINTAINABLE_BUILDING_TYPES.has(b.type));
     if (!target || (Number.isFinite(Number(target.durability)) ? Number(target.durability) : 100) >= 100) {
       drone.targetBuildingId = target ? drone.targetBuildingId : null;
