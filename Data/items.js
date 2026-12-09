@@ -170,6 +170,15 @@ export const ITEMS = {
     sellPrice: 60,
     desc: "Vysokokapacitný prvok pre stabilizáciu energetických systémov."
   },
+  ration_pack: {
+    id: "ration_pack",
+    name: "Dávka potravín",
+    category: "component",
+    color: "#86efac",
+    stackSize: 50,
+    sellPrice: 8,
+    desc: "Nutrične vyvážená dávka pre posádku kolónie."
+  },
   fuel: {
     id: "fuel",
     name: "Rafinované palivo",
