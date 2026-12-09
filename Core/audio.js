@@ -91,3 +91,34 @@ if (typeof document !== "undefined") {
     if (event.target?.closest?.("button")) playUiSound();
   }, true);
 }
+
+export function playGameCue(kind) {
+  const audio = ensureContext();
+  if (!audio || !unlocked || muted || masterVolume <= 0) return false;
+  const patterns = {
+    mining: [520, 390],
+    discovery: [520, 700, 940],
+    construction: [440, 620],
+    research: [660, 880, 1100]
+  };
+  const notes = patterns[kind];
+  if (!notes) return false;
+  try {
+    const now = audio.currentTime;
+    notes.forEach((frequency, index) => {
+      const start = now + index * 0.075;
+      const oscillator = audio.createOscillator();
+      const envelope = audio.createGain();
+      oscillator.type = kind === "mining" ? "triangle" : "sine";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(0.075, start + 0.012);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.12);
+      oscillator.connect(envelope);
+      envelope.connect(masterGain);
+      oscillator.start(start);
+      oscillator.stop(start + 0.13);
+    });
+    return true;
+  } catch (_) { return false; }
+}
