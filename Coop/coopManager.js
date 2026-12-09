@@ -452,8 +452,25 @@ export class CoopManager {
 
     if (msg.type === "player_move") {
       const rp = this.state.remotePlayer;
-      const nx = typeof msg.x === "number" ? msg.x : rp.x;
-      const ny = typeof msg.y === "number" ? msg.y : rp.y;
+      const nx = Number(msg.x);
+      const ny = Number(msg.y);
+      const mapLimit = Math.max(1, Number(this.state.mapSize) || 34);
+      if (!Number.isFinite(nx) || !Number.isFinite(ny) || nx < 0 || ny < 0 || nx >= mapLimit || ny >= mapLimit) {
+        return;
+      }
+
+      const now = Date.now();
+      const previousX = Number.isFinite(rp.targetX) ? rp.targetX : rp.x;
+      const previousY = Number.isFinite(rp.targetY) ? rp.targetY : rp.y;
+      if (rp.active) {
+        const elapsed = Math.max(0, Math.min(1, (now - (rp._lastMoveAt || now)) / 1000));
+        const maxStep = Math.min(2, 0.2 + elapsed * 7.5);
+        if (Math.hypot(nx - previousX, ny - previousY) > maxStep) {
+          return;
+        }
+      }
+
+      rp._lastMoveAt = now;
       if (!rp.active || Math.hypot(nx - rp.x, ny - rp.y) > 4) {
         rp.x = nx;
         rp.y = ny;
@@ -461,12 +478,12 @@ export class CoopManager {
       rp.active = true;
       rp.targetX = nx;
       rp.targetY = ny;
-      rp.dirX = typeof msg.dirX === "number" ? msg.dirX : (rp.dirX ?? 1);
-      rp.dirY = typeof msg.dirY === "number" ? msg.dirY : (rp.dirY ?? 0);
-      rp.animState = typeof msg.animState === "string" ? msg.animState : "idle";
-      rp.mineProgress = typeof msg.mineProgress === "number" ? msg.mineProgress : 0;
-      rp.carryItem = msg.carryItem ?? null;
-      rp.carryCount = msg.carryCount ?? 0;
+      rp.dirX = Number.isFinite(msg.dirX) ? Math.max(-1, Math.min(1, msg.dirX)) : (rp.dirX ?? 1);
+      rp.dirY = Number.isFinite(msg.dirY) ? Math.max(-1, Math.min(1, msg.dirY)) : (rp.dirY ?? 0);
+      rp.animState = typeof msg.animState === "string" ? msg.animState.slice(0, 24) : "idle";
+      rp.mineProgress = Number.isFinite(msg.mineProgress) ? Math.max(0, Math.min(1, msg.mineProgress)) : 0;
+      rp.carryItem = typeof msg.carryItem === "string" ? msg.carryItem.slice(0, 48) : null;
+      rp.carryCount = Number.isFinite(msg.carryCount) ? Math.max(0, Math.min(999, Math.floor(msg.carryCount))) : 0;
       return;
     }
 
