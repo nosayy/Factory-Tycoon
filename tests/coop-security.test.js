@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+globalThis.window = globalThis.window || {};
+
 const { createInitialState } = await import("../Core/state.js");
 const { applyHostCoopAction } = await import("../Core/simulation.js");
 const { CoopManager } = await import("../Coop/coopManager.js");
@@ -261,6 +263,7 @@ test("host rejects moving a building to a destination outside guest range", () =
   state.remotePlayer.active = true;
   state.remotePlayer.targetX = 12.5;
   state.remotePlayer.targetY = 10.5;
+  state.research.unlocked.basic_automation = true;
   state.placedBuildings = [{ id: "storage-1", type: "storage", x: 12, y: 10 }];
 
   const result = applyHostCoopAction(state, {
