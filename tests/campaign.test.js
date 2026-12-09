@@ -34,7 +34,7 @@ function createLateCampaignState() {
     { id: "merger", type: "merger", x: 4, y: 2 },
     ...["dep_oil_1", "dep_ti_1", "dep_cr_1", "dep_ur_1"].map((id, i) => {
       const deposit = state.deposits.find((item) => item.id === id);
-      return { id: "outpost-" + i, type: "miner", x: deposit.x, y: deposit.y };
+      return { id: "outpost-" + i, type: "miner", x: deposit.x, y: deposit.y, minedTotal: 1 };
     })
   ];
   return state;
@@ -75,14 +75,14 @@ test("exploration campaign objective displays live sector and outpost progress",
   assert.match(getTutorialPrompt(state).text, /Prieskum planéty: 8\/9 cieľov/);
 });
 
-test("final chapter stays locked until every exploration outpost is built", () => {
+test("final chapter stays locked until every rare outpost has mined its deposit", () => {
   const state = createLateCampaignState();
   state.placedBuildings = state.placedBuildings.filter((b) => b.id !== "outpost-3");
   assert.equal(getChapterSevenObjective(state), null);
 
   const uranium = state.deposits.find((item) => item.id === "dep_ur_1");
   state.placedBuildings.push({
-    id: "uranium-outpost", type: "miner", x: uranium.x, y: uranium.y
+    id: "uranium-outpost", type: "miner", x: uranium.x, y: uranium.y, minedTotal: 1
   });
   assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
 });
@@ -171,10 +171,11 @@ test("finale cannot be claimed before chapters three through six are complete", 
 });
 
 
-test("exploration chapter text describes outpost placement accurately", async () => {
+test("exploration chapter requires actual mining and describes outpost objectives accurately", async () => {
   const { CHAPTER_SIX } = await import("../Data/quests.js");
   const uranium = CHAPTER_SIX.objectives.find((objective) => objective.id === "uranium_outpost");
   assert.match(uranium.briefing, /umiestni Vrták priamo na uránové ložisko/i);
+  assert.match(uranium.briefing, /vyťaží aspoň jednu jednotku uránu/i);
   assert.doesNotMatch(uranium.briefing, /napoj.*logistik/i);
   assert.match(CHAPTER_SIX.completionText, /vybudované ťažobné stanovištia/i);
   assert.doesNotMatch(CHAPTER_SIX.completionText, /ložiská sú napojené/i);
