@@ -7,6 +7,7 @@ const { BUILDINGS } = await import("../Data/buildings.js");
 const {
   recoverBuildingContentsToHub,
   placeBuildingAt,
+  sellSelectedBuilding,
   applyHostCoopAction
 } = await import("../Core/simulation.js");
 
@@ -56,6 +57,14 @@ test("legacy belt without an item array recovers its single item once", () => {
   assert.equal(state.hub.storage.copper_ore, 1);
 });
 
+test("splitter and merger buffers are returned to HUB", () => {
+  const state = freshState();
+  recoverBuildingContentsToHub(state, { type: "splitter", bufferItem: "iron_ore" });
+  recoverBuildingContentsToHub(state, { type: "merger", bufferItem: "copper_ore" });
+  assert.equal(state.hub.storage.iron_ore, 1);
+  assert.equal(state.hub.storage.copper_ore, 1);
+});
+
 test("miner output buffer is recovered using the deposit item", () => {
   const state = freshState();
   const deposit = state.deposits[0];
@@ -78,6 +87,22 @@ test("single-player demolition returns contents and keeps the separate credit re
   assert.equal(state.placedBuildings.some((b) => b.id === "test-storage"), false);
 });
 
+
+test("selling the selected building returns its inventory before removal", () => {
+  const state = freshState();
+  state.placedBuildings.push({
+    id: "selected-smelter", type: "smelter", x: 4, y: 4,
+    inputs: { iron_ore: 2 }, outputs: { iron_ingot: 1 }
+  });
+  state.selectedBuildingId = "selected-smelter";
+  const before = state.credits;
+
+  sellSelectedBuilding(state);
+  assert.equal(state.hub.storage.iron_ore, 2);
+  assert.equal(state.hub.storage.iron_ingot, 1);
+  assert.equal(state.credits, before + Math.max(5, Math.floor(BUILDINGS.smelter.cost * 0.7)));
+  assert.equal(state.placedBuildings.some((b) => b.id === "selected-smelter"), false);
+});
 
 test("co-op host sale returns contents to the shared HUB", () => {
   const state = freshState();
