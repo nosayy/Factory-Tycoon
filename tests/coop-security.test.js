@@ -379,3 +379,26 @@ test("host rejects rapid movement packets that exceed the packet interval", () =
     Date.now = realNow;
   }
 });
+
+
+test("host validates the first movement packet from the deterministic guest spawn", () => {
+  const realNow = Date.now;
+  let now = 200000;
+  Date.now = () => now;
+  try {
+    const state = createInitialState();
+    const manager = new CoopManager(state);
+    manager.role = "host";
+    const sender = { open: true, send: () => {} };
+    manager.connections.push(sender);
+    manager._activateRemotePlayer();
+
+    now += 50;
+    manager._handleMessage({ type: "player_move", x: 25, y: 25 }, sender);
+
+    assert.equal(state.remotePlayer.targetX, 11.5);
+    assert.equal(state.remotePlayer.targetY, 12.2);
+  } finally {
+    Date.now = realNow;
+  }
+});
