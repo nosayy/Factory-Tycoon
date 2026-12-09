@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -360,6 +360,8 @@ export function setupManagementUi(state) {
     const drones = state.drones?.units || [];
     const machines = (state.placedBuildings || []).filter((b) => ["miner","generator","smelter","refinery","assembler","nuclear_reactor"].includes(b.type));
     const storages = (state.placedBuildings || []).filter((b) => b.type === "storage");
+    const productionMachines = (state.placedBuildings || []).filter(b => ["smelter","refinery","assembler","nuclear_reactor"].includes(b.type));
+    const supplyItems = Object.entries(ITEMS).filter(([id]) => [...Object.values(SMELTER_RECIPES).map(r=>r.input), ...Object.values(REFINERY_RECIPES).map(r=>r.input), ...Object.values(ASSEMBLER_RECIPES).flatMap(r=>Object.keys(r.inputs || {})), "uranium_cell", "crystal_capacitor"].includes(id));
     const logisticsItems = Object.entries(ITEMS).filter(([id]) => storages.some(s => (Number(s.storage?.[id]) || 0) > 0));
     const client = window.coopManager?.role === "client";
     return `
@@ -378,10 +380,11 @@ export function setupManagementUi(state) {
           return `<article style="padding:11px;background:#172554;border:1px solid #334155;border-radius:9px;margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;gap:8px;"><strong>${drone.name}</strong><strong style="color:#67e8f9;">${Math.round(drone.battery)} % batérie</strong></div>
             <div style="height:6px;background:#334155;border-radius:6px;margin:8px 0 10px;overflow:hidden;"><div style="height:100%;width:${Math.max(0,Math.min(100,drone.battery))}%;background:#22d3ee;"></div></div>
-            <small style="display:block;color:#94a3b8;margin-bottom:7px;">${drone.mode === "logistics" ? "Logistika: " + (storages.find(s => s.id === drone.targetBuildingId) ? "Sklad (" + storages.find(s => s.id === drone.targetBuildingId).x + ", " + storages.find(s => s.id === drone.targetBuildingId).y + ")" : "Sklad nedostupný") + " • " + (ITEMS[drone.itemId]?.name || drone.itemId || "") : target ? "Servisuje: " + (BUILDINGS[target.type]?.name || target.type) + " • " + Math.round(target.durability || 100) + " %" : "Čaká alebo sa dobíja v HUB-e"}</small>
+            <small style="display:block;color:#94a3b8;margin-bottom:7px;">${drone.mode === "logistics" ? "Logistika → HUB: " + (ITEMS[drone.itemId]?.name || drone.itemId || "") : drone.mode === "supply" ? "Zásobuje: " + (BUILDINGS[target?.type]?.name || target?.type || "stroj") + " • " + (ITEMS[drone.itemId]?.name || drone.itemId || "") : target ? "Servisuje: " + (BUILDINGS[target.type]?.name || target.type) + " • " + Math.round(target.durability || 100) + " %" : "Čaká alebo sa dobíja v HUB-e"}</small>
             <select data-drone-mode="${drone.id}" ${client ? "disabled" : ""} style="width:100%;padding:8px;margin-bottom:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
               <option value="repair" ${drone.mode !== "logistics" ? "selected" : ""}>Servis strojov</option>
               <option value="logistics" ${drone.mode === "logistics" ? "selected" : ""}>Preprava do HUB-u</option>
+              <option value="supply" ${drone.mode === "supply" ? "selected" : ""}>Zásobovanie výroby</option>
             </select>
             <select data-drone-target="${drone.id}" ${client || drone.mode === "logistics" ? "disabled" : ""} style="width:100%;padding:8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
               <option value="">Bez prideleného stroja</option>
@@ -394,6 +397,14 @@ export function setupManagementUi(state) {
             <select data-drone-item="${drone.id}" ${client || drone.mode !== "logistics" ? "disabled" : ""} style="width:100%;padding:8px;margin-top:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
               <option value="">Vyber surovinu</option>
               ${logisticsItems.map(([id, item]) => `<option value="${id}" ${drone.itemId === id ? "selected" : ""}>${item.name} • ${id}</option>`).join("")}
+            </select>
+            <select data-drone-supply-target="${drone.id}" ${client || drone.mode !== "supply" ? "disabled" : ""} style="width:100%;padding:8px;margin-top:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
+              <option value="">Vyber výrobný stroj</option>
+              ${productionMachines.map(b => `<option value="${b.id}" ${drone.targetBuildingId === b.id && drone.mode === "supply" ? "selected" : ""}>${BUILDINGS[b.type]?.name || b.type} • (${b.x}, ${b.y})</option>`).join("")}
+            </select>
+            <select data-drone-supply-item="${drone.id}" ${client || drone.mode !== "supply" ? "disabled" : ""} style="width:100%;padding:8px;margin-top:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
+              <option value="">Vyber vstupnú surovinu</option>
+              ${supplyItems.map(([id, item]) => `<option value="${id}" ${drone.itemId === id && drone.mode === "supply" ? "selected" : ""}>${item.name} • ${id}</option>`).join("")}
             </select>
           </article>`;
         }).join("") || '<p style="color:#94a3b8;">Zatiaľ nemáš servisný dron.</p>'}
@@ -985,8 +996,8 @@ export function setupManagementUi(state) {
         const droneId = select.getAttribute("data-drone-mode");
         const drone = state.drones?.units?.find(d => d.id === droneId);
         if (!drone) return;
-        drone.mode = select.value === "logistics" ? "logistics" : "repair";
-        drone.targetBuildingId = null; drone.itemId = null; drone.timer = 0;
+        drone.mode = ["logistics","supply"].includes(select.value) ? select.value : "repair";
+        drone.targetBuildingId = null; drone.sourceStorageId = null; drone.itemId = null; drone.timer = 0;
         renderDrawer();
       }));
       scrollEl.querySelectorAll("[data-drone-item]").forEach((select) => select.addEventListener("change", () => {
@@ -998,6 +1009,20 @@ export function setupManagementUi(state) {
         const droneId = select.getAttribute("data-drone-storage");
         const itemId = scrollEl.querySelector("[data-drone-item=\"" + droneId + "\"]")?.value;
         if (itemId) assignLogisticsDrone(state, droneId, select.value, itemId); else renderDrawer();
+      }));
+
+      scrollEl.querySelectorAll("[data-drone-supply-item]").forEach(select => select.addEventListener("change", () => {
+        const droneId = select.getAttribute("data-drone-supply-item");
+        const storageId = scrollEl.querySelector('[data-drone-storage="' + droneId + '"]')?.value;
+        const targetId = scrollEl.querySelector('[data-drone-supply-target="' + droneId + '"]')?.value;
+        assignProductionDrone(state, droneId, storageId, targetId, select.value);
+        renderDrawer();
+      }));
+      scrollEl.querySelectorAll("[data-drone-supply-target]").forEach(select => select.addEventListener("change", () => {
+        const droneId = select.getAttribute("data-drone-supply-target");
+        const storageId = scrollEl.querySelector('[data-drone-storage="' + droneId + '"]')?.value;
+        const itemId = scrollEl.querySelector('[data-drone-supply-item="' + droneId + '"]')?.value;
+        if (itemId) assignProductionDrone(state, droneId, storageId, select.value, itemId); else renderDrawer();
       }));
       scrollEl.querySelectorAll("[data-drone-target]").forEach((select) => select.addEventListener("change", () => { assignServiceDrone(state, select.getAttribute("data-drone-target"), select.value || null); renderDrawer(); }));
       scrollEl.querySelector("[data-blueprint-save]")?.addEventListener("click", () => { saveFactoryBlueprint(state, scrollEl.querySelector("[data-blueprint-name]")?.value); renderDrawer(); });
