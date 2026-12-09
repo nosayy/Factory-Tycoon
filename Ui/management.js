@@ -565,8 +565,15 @@ export function setupManagementUi(state) {
       const active = orders.activeId === o.id;
       const ready = Object.entries(o.needs).every(([k, q]) => (stock[k] || 0) >= q);
       const needs = Object.entries(o.needs)
-        .map(([k, q]) => `${ITEMS[k].name}: ${active ? `${Math.min(stock[k] || 0, q)} / ` : ""}${q}`)
+        .map(([k, q]) => {
+          const available = Math.max(0, Number(stock[k]) || 0);
+          return `${ITEMS[k].name}: ${Math.min(available, q)} / ${q} v HUB-e`;
+        })
         .join("<br>");
+      const directSaleValue = Object.entries(o.needs)
+        .reduce((sum, [itemId, qty]) => sum + (Number(ITEMS[itemId]?.sellPrice) || 0) * qty, 0);
+      const orderPremium = o.reward - directSaleValue;
+      const completedBefore = Array.isArray(orders.completedIds) && orders.completedIds.includes(o.id);
       let button = "";
       if (active) {
         button = `<button type="button" data-order-deliver="${o.id}" ${ready ? "" : "disabled"} style="background:${ready ? "#15803d" : "#334155"};">ODOVZDAŤ Z HUB-u</button>
@@ -577,7 +584,8 @@ export function setupManagementUi(state) {
       return `<div style="background:#1e293b;border:1px solid ${active ? "#4ade80" : "#334155"};border-radius:10px;padding:12px;margin-bottom:10px;">
         <div style="color:#7dd3fc;font-weight:700;">${o.name}</div>
         <div style="margin:6px 0;">${needs}</div>
-        <div style="margin-bottom:8px;">Odmena: <b style="color:#4ade80;">${o.reward} CR</b></div>
+        <div style="margin-bottom:5px;">Odmena: <b style="color:#4ade80;">${o.reward} CR</b> <span style="color:#94a3b8;font-size:11px;">(+${orderPremium} CR oproti priamemu predaju hotového tovaru)</span></div>
+        ${completedBefore ? '<div style="color:#4ade80;font-size:11px;margin-bottom:6px;">✓ Tento typ zákazky už bol splnený; možno ho opakovať.</div>' : ""}
         <div style="display:flex;gap:8px;color:#fff;">${button.replaceAll('style="', 'style="color:#fff;border-radius:8px;padding:0 12px;border:1px solid #64748b;')}</div>
       </div>`;
     }).join("");
