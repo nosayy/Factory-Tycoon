@@ -116,3 +116,47 @@ test("storage output skips a blocked item and delivers the next compatible item"
   assert.equal(storage.storage.copper_ingot, 0);
   assert.equal(assembler.inputs.copper_ingot, 1);
 });
+
+
+test("machines stop when no electricity is generated", () => {
+  const state = createInitialState();
+  state.placedBuildings = [{
+    id: "smelter", type: "smelter", x: 3, y: 2, enabled: true,
+    dir: { dx: 1, dy: 0 }, timer: 0,
+    inputs: { iron_ore: 1 }, outputs: {}
+  }];
+
+  updateSimulation(state, 10);
+
+  const smelter = state.placedBuildings[0];
+  assert.equal(state.powerGenerated, 0);
+  assert.equal(state.powerUsed, BUILDINGS.smelter.powerUse);
+  assert.equal(state.powerEfficiency, 0);
+  assert.equal(smelter.inputs.iron_ore, 1);
+  assert.equal(smelter.outputs.iron_ingot || 0, 0);
+  assert.equal(smelter.timer, 0);
+});
+
+test("partial electricity scales machine production proportionally", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 0, y: 0, enabled: true },
+    {
+      id: "active-smelter", type: "smelter", x: 1, y: 0, enabled: true,
+      dir: { dx: 1, dy: 0 }, timer: 0,
+      inputs: { iron_ore: 1 }, outputs: {}
+    },
+    { id: "smelter-2", type: "smelter", x: 2, y: 0, enabled: true, inputs: {}, outputs: {} },
+    { id: "smelter-3", type: "smelter", x: 3, y: 0, enabled: true, inputs: {}, outputs: {} },
+    { id: "smelter-4", type: "smelter", x: 4, y: 0, enabled: true, inputs: {}, outputs: {} }
+  ];
+
+  updateSimulation(state, 2.2);
+
+  const smelter = state.placedBuildings.find((b) => b.id === "active-smelter");
+  assert.equal(state.powerGenerated, BUILDINGS.generator.powerGen);
+  assert.equal(state.powerUsed, BUILDINGS.smelter.powerUse * 4);
+  assert.equal(state.powerEfficiency, 0.75);
+  assert.equal(smelter.inputs.iron_ore, 0);
+  assert.equal(smelter.outputs.iron_ingot, 1);
+});
