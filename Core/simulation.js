@@ -2226,9 +2226,16 @@ export function applyHostCoopAction(state, payload) {
       b.inputs = b.inputs || {};
       b.outputs = b.outputs || {};
       if (mode === "put") {
-        const amt = Math.min(reqQty, remoteHave);
-        if (amt <= 0) return { ok: false, message: "Nemáš suroviny v batohu" };
-        b.inputs[itemId] = (b.inputs[itemId] || 0) + amt;
+        const recipe = ASSEMBLER_RECIPES[b.recipeId || "wire_coil"];
+        const required = Number(recipe?.inputs?.[itemId]) || 0;
+        if (!required) {
+          return { ok: false, message: "Tento materiál aktuálna receptúra lisu nepotrebuje" };
+        }
+        const current = Math.max(0, Number(b.inputs[itemId]) || 0);
+        const capacity = Math.max(0, required * 4 - current);
+        const amt = Math.min(reqQty, remoteHave, capacity);
+        if (amt <= 0) return { ok: false, message: capacity <= 0 ? "Vstupný zásobník pre túto surovinu je plný" : "Nemáš suroviny v batohu" };
+        b.inputs[itemId] = current + amt;
         return { ok: true, message: `Vložené do lisu: ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -amt } };
       }
       if (mode === "take") {
