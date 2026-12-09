@@ -500,3 +500,5 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Factory Tycoon checks a GitHub Pages deployment pre commit 5080c66b1a85ecc96bafc32a7784ca5e05e03d1c (aktualizácia plánu po UI a dune animáciách) skončili úspešne.
 - [x] Kódové kontroly pre 29103d429c7475b6845d2bae77c90bb6a1127445 tiež skončili úspešne; Pages beh bol nahradený novším deploymentom, ktorý následne úspešne dokončil 5080c66….
 - [ ] Nové animácie železnej planiny a ropných priesakov ešte čakajú na CI a Pages.
+
+- [x] Dodato zosúladenie manažmentu s výskumným bonusom ťažby: zobrazovaná rýchlosť minera teraz násobí aj `miningMult` z výskumu, rovnako ako simulácia. Predchádzajúca úprava započítala bióm a bohaté ložisko, ale vynechávala výskumné vylepšenie. Commit: 4b7d073c7b61d7d3408739247258f32971fdf689.
