@@ -414,6 +414,19 @@ export class CoopManager {
     });
   }
 
+  _activateRemotePlayer() {
+    const rp = this.state.remotePlayer;
+    if (!rp) return;
+    // The guest avatar is reset to this deterministic spawn on every join.
+    // Start the host-side movement clock here so the first packet is validated too.
+    rp.x = 11.5;
+    rp.y = 12.2;
+    rp.targetX = 11.5;
+    rp.targetY = 12.2;
+    rp.active = true;
+    rp._lastMoveAt = Date.now();
+  }
+
   _setupConnection(conn, onFail) {
     conn.on("open", () => {
       if (this.role === "host") {
