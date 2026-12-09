@@ -211,3 +211,29 @@ test("all five biomes improve mining of their signature resources only in unlock
   copper.unlocked = false;
   assert.equal(getBiomeMiningMultiplier(state, byItem("copper_ore")), 1);
 });
+
+
+test("scientific surveys work at ruins in all five unlocked biomes", () => {
+  const state = createInitialState();
+  for (const zone of state.zones) zone.unlocked = true;
+  const ruins = [...state.ruins];
+  const initialCredits = state.credits;
+
+  for (const [index, ruin] of ruins.entries()) {
+    state.player.x = ruin.x + 0.5;
+    state.player.y = ruin.y + 0.5;
+    const beforeCredits = state.credits;
+    const beforeData = state.research.archaeologyData || 0;
+    const beforeSalvage = state.hub.storage[ruin.salvageItem] || 0;
+
+    assert.equal(discoverRuin(state, ruin.id, "survey"), true, ruin.id);
+    assert.equal(state.credits, beforeCredits + Math.round(ruin.rewardCredits * 1.5), ruin.id);
+    assert.equal(state.research.archaeologyData, beforeData + 1, ruin.id);
+    assert.equal(state.hub.storage[ruin.salvageItem] || 0, beforeSalvage, ruin.id);
+    assert.equal(ruin.choice, "survey", ruin.id);
+    assert.equal(discoverRuin(state, ruin.id, "recover"), false, ruin.id);
+  }
+
+  assert.equal(state.research.archaeologyData, ruins.length);
+  assert.ok(state.credits > initialCredits);
+});
