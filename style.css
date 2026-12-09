@@ -886,3 +886,22 @@ body[data-layout="desktop"] #transfer-modal {
   body[data-layout="phone-landscape"] #btn-action { width: 60px; height: 60px; }
   body[data-layout="phone-landscape"] .cat-btn { min-height: 30px; }
 }
+
+/* Keep the resource strip on one scrollable row on narrow screens. */
+body[data-layout="phone-portrait"] #hud-top,
+body[data-layout="phone-landscape"] #hud-top {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+body[data-layout="phone-portrait"] #hud-top::-webkit-scrollbar,
+body[data-layout="phone-landscape"] #hud-top::-webkit-scrollbar {
+  display: none;
+}
+body[data-layout="phone-portrait"] #hud-top .hud-pill,
+body[data-layout="phone-landscape"] #hud-top .hud-pill {
+  flex: 0 0 auto;
+}
