@@ -347,6 +347,22 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Zvolená vetva sa zapisuje do záznamu ruiny, preto lokalitu nemožno opätovne využiť na druhú odmenu.
 - [x] Počet archívnych dát sa ukladá v stave výskumu, migruje do existujúcich uložených hier a zobrazuje v konzole výskumu.
 - [x] Co-op klient má voľby zablokované; hostiteľská validácia samostatnej požiadavky objavenia zatiaľ nie je implementovaná a nesmie sa považovať za hotovú.
-- [ ] Archívne dáta ešte nie sú spotrebované samostatnou technológiou ani expedíciou. Nasleduje ich využitie v dlhodobom postupe, terénny gameplay biómov a bezpečná co-op synchronizácia.
+- [x] Archívne dáta sú teraz podmienkou výskumu Termálna ochrana: hráč musí zvoliť vedecký sken aspoň na troch z piatich lokalít a dokončiť Prieskumný radar.
+- [x] Vulkanická roklina má prvý skutočný terénny efekt: bez termálnej ochrany sa hráč na jej povrchu pohybuje o 28 % pomalšie; efekt platí aj na prekrývajúcej sa hranici sektorov.
+- [x] Termálna ochrana (10 titánových ingotov + 1 kryštálové jadro) odstráni spomalenie; výskumná požiadavka je kontrolovaná aj pri autoritatívnom spracovaní požiadavky hostiteľom.
+- [x] Vizuálna vrstva zobrazuje na nechránenej vulkanickej pôde tepelné vlny; po výskume zmiznú.
+- [x] Cielené testy pokrývajú požiadavku troch dát, účinok ochrany, bežný terén aj prekrývajúcu sa hranicu zón.
+- [ ] Samostatné expedície a hostiteľská validácia objavovania ruín zostávajú otvorené.
 - [x] CI run `48396773912` pre kódový commit `d4f3c575` úspešný (testy a kontrola syntaxe prešli).
 - [ ] Pages deployment pre aktuálny plan commit `911a533e` je v poradí; úspešné nasadenie tejto vetvy zatiaľ nepotvrdené.
+
+
+## 20. Archívny výskum a vulkanický terén (9. 12. 2026)
+
+- [x] Nový výskum Termálna ochrana nadväzuje na Prieskumný radar a vyžaduje tri archívne dáta, 10 titánových ingotov a 1 kryštálové jadro.
+- [x] Nechránený hráč sa vo vulkanickej rokline pohybuje na 72 % bežnej rýchlosti. Termálna ochrana odstráni penalizáciu.
+- [x] Vulkanické dlaždice bez ochrany dostali jemný tepelný vizuálny efekt, ktorý sa po výskume vypne.
+- [x] Kontrola dát je súčasťou lokálneho výskumu aj autoritatívneho hostiteľského spracovania požiadavky v co-ope.
+- [x] Cielené testy pokrývajú dátovú podmienku, účinok ochrany a prekrytie hraníc zón.
+- [ ] Rozšíriť rovnaký princíp na ďalšie biómy a skutočné expedície; overiť celý kooperatívny tok objavovania ruín.
+- [ ] CI a Pages pre tento blok čakajú na dokončenie workflow.
