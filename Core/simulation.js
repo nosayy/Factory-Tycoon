@@ -1520,6 +1520,20 @@ export function updateSimulation(state, dt) {
     }
   }
 
+  // Dokončenie štartovacieho modulu uzatvára druhú kapitolu a uvoľní rezervu
+  // na prvé ťažobné stanovištia, opravy a rozšírenie výroby po odomknutí sektorov.
+  if (state.launchPad?.completed) {
+    state.campaign = state.campaign || {};
+    if (!state.campaign.chapterTwoCompleted) {
+      state.campaign.chapterTwoCompleted = true;
+      if (!state.campaign.chapterTwoRewardClaimed) {
+        state.credits = (Number(state.credits) || 0) + CHAPTER_TWO.completionReward;
+        state.campaign.chapterTwoRewardClaimed = true;
+        state.statusMessage = CHAPTER_TWO.completionText + " +" + CHAPTER_TWO.completionReward + " CR";
+      }
+    }
+  }
+
   // Odmeny za dokončenie stredných kapitol podporujú ďalšiu expanziu bez opakovania ľahkých zákaziek.
   // Každá odmena sa udeľuje raz; pri starších uloženiach sa chýbajúci príznak bezpečne doplní.
   const campaignMilestones = [
