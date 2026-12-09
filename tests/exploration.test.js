@@ -156,3 +156,21 @@ test("active expedition progress survives save and load", () => {
     else globalThis.localStorage = previousStorage;
   }
 });
+
+
+test("each remaining surface biome has a distinct deterministic movement effect", () => {
+  const state = createInitialState();
+  const rust = state.zones.find((zone) => zone.id === "start_zone");
+  const copper = state.zones.find((zone) => zone.id === "east_copper_zone");
+  const silicon = state.zones.find((zone) => zone.id === "north_silicon_zone");
+  rust.unlocked = true;
+  copper.unlocked = true;
+  silicon.unlocked = true;
+
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1.08);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 13.5, 6.5), 1);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5), 0.9);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 23.5, 6.5), 1);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1.12);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 7.5, 2.5), 1);
+});
