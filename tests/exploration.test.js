@@ -290,3 +290,14 @@ test("ruin discovery choice and reward state survive save/load without reopening
     else globalThis.localStorage = previousStorage;
   }
 });
+
+
+test("volcanic terrain penalty is removed by thermal suit research", () => {
+  const state = createInitialState();
+  const volcano = state.zones.find((zone) => zone.id === "deep_volcano_zone");
+  volcano.unlocked = true;
+
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 0.72);
+  state.research.unlocked.thermal_suit = true;
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1);
+});
