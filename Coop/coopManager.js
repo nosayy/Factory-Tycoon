@@ -573,7 +573,10 @@ export class CoopManager {
       if (msg.reqId != null) {
         const reqInfo = this._pendingReqs.get(msg.reqId);
         if (reqInfo?.buildingId) {
-          this._optimisticBuildings.delete(reqInfo.buildingId);
+          const patch = this._optimisticBuildings.get(reqInfo.buildingId);
+          if (!patch || !patch.reqId || patch.reqId === msg.reqId) {
+            this._optimisticBuildings.delete(reqInfo.buildingId);
+          }
         }
         this._pendingReqs.delete(msg.reqId);
       }
@@ -624,19 +627,24 @@ export class CoopManager {
           expiresAt: Date.now() + 1400
         });
       }
+      const p = this.state?.player;
+      const enrichedPayload = p && typeof p.x === "number" && typeof p.y === "number"
+        ? { ...payload, clientPos: { x: p.x, y: p.y } }
+        : payload;
       try {
-        // Najprv pošleme čerstvú pozíciu klienta, aby mal host aktuálne súradnice pre kontrolu vzdialenosti
         this._relayMoveBusy = false;
         this.conn.send(this._buildMovePacket());
         this.conn.send({
           type: "client_action",
           reqId,
-          payload
+          payload: enrichedPayload
         });
       } catch (_) {
-        if (tag) this._pendingReqs.delete(reqId);
+        if (tag || payload?.buildingId) this._pendingReqs.delete(reqId);
       }
+      return reqId;
     }
+    return null;
   }
 
   sendStateSnapshot() {

@@ -77,34 +77,43 @@ function nextDir(dir) {
   return { ...DIRS[(idx + 1) % DIRS.length] };
 }
 
-// Ak je zvolený stavebný nástroj, R/OTOČIŤ mení smer pre ĎALŠIU stavbu (ak hráč ručne nevybral existujúcu budovu).
-// Postavenú stavbu otáča v režime POHYB, pri ručne vybranej budove alebo cez ↻ nad vybranou stavbou (forceSelected).
+// Postavenú stavbu otáča vždy cez ↻ (forceSelected), v režime POHYB, pri ručne vybranej budove alebo pri ne-pásových budovách.
+// Pri pokladaní pásov (bez ručného výberu) R/OTOČIŤ mení smer pre ďalší pás a ukáže náhľad šípky.
 export function rotateBuildDirection(state, forceSelected = false) {
   const targetId = state.movingBuildingId || state.selectedBuildingId;
-  const rotateSelected = forceSelected || state.selectedTool === "move" || Boolean(state._explicitBuildingSelect);
+  const targetBuilding = targetId
+    ? state.placedBuildings.find((item) => item.id === targetId)
+    : null;
+  const rotateSelected =
+    Boolean(targetBuilding) &&
+    (forceSelected ||
+      state.selectedTool === "move" ||
+      Boolean(state._explicitBuildingSelect) ||
+      targetBuilding.type !== "belt");
 
-  if (rotateSelected && targetId) {
-    const b = state.placedBuildings.find((item) => item.id === targetId);
-    if (b) {
-      const next = nextDir(b.dir || state.buildDir || state.beltDir);
-      b.dir = { ...next };
-      state.beltDir = { ...next };
-      state.buildDir = { ...next };
+  if (rotateSelected && targetBuilding) {
+    const next = nextDir(targetBuilding.dir || state.buildDir || state.beltDir);
+    targetBuilding.dir = { ...next };
+    state.beltDir = { ...next };
+    state.buildDir = { ...next };
 
-      if (window.coopManager?.role === "client") {
-        window.coopManager.setOptimisticBuildingPatch?.(b.id, { dir: { ...next } });
-        window.coopManager.sendClientAction({
-          kind: "rotate_building",
-          buildingId: b.id,
-          dir: { ...next }
-        }, "rotate");
-        state.statusMessage = "Otočená stavba";
-        return;
-      }
-
-      state.statusMessage = "Otočená postavená stavba";
+    if (window.coopManager?.role === "client") {
+      const reqId = window.coopManager.sendClientAction({
+        kind: "rotate_building",
+        buildingId: targetBuilding.id,
+        dir: { ...next }
+      }, "rotate");
+      window.coopManager.setOptimisticBuildingPatch?.(targetBuilding.id, { dir: { ...next }, reqId });
+      state.statusMessage = "Otočená stavba";
       return;
     }
+
+    state.statusMessage = "Otočená postavená stavba";
+    return;
+  }
+
+  if (state.selectedBuildingId && !state._explicitBuildingSelect && state.selectedTool === "belt") {
+    state.selectedBuildingId = null;
   }
 
   const next = nextDir(state.buildDir || state.beltDir);
@@ -121,12 +130,12 @@ export function setAssemblerRecipe(state, buildingId, nextId) {
     const b = state.placedBuildings.find((item) => item.id === targetId && item.type === "assembler");
     if (!b || !ASSEMBLER_RECIPES[nextId] || b.recipeId === nextId) return false;
     b.recipeId = nextId;
-    window.coopManager.setOptimisticBuildingPatch?.(b.id, { recipeId: nextId });
-    window.coopManager.sendClientAction({
+    const reqId = window.coopManager.sendClientAction({
       kind: "set_recipe",
       buildingId: targetId,
       recipeId: nextId
     }, "recipe");
+    window.coopManager.setOptimisticBuildingPatch?.(b.id, { recipeId: nextId, reqId });
     state.statusMessage = `Receptúra Lisu: ${ASSEMBLER_RECIPES[nextId]?.name || nextId}`;
     return true;
   }
@@ -336,13 +345,13 @@ export function placeBuildingAt(state, type, tx, ty) {
       }
       movingB.x = tx;
       movingB.y = ty;
-      window.coopManager.setOptimisticBuildingPatch?.(movingB.id, { x: tx, y: ty });
-      window.coopManager.sendClientAction({
+      const reqId = window.coopManager.sendClientAction({
         kind: "move_building",
         buildingId: state.movingBuildingId,
         x: tx,
         y: ty
       }, "move_building");
+      window.coopManager.setOptimisticBuildingPatch?.(movingB.id, { x: tx, y: ty, reqId });
       state.movingBuildingId = null;
       state.selectedBuildingId = movingB.id;
       state.statusMessage = "Stavba posunutá";
@@ -1210,8 +1219,12 @@ export function applyHostCoopAction(state, payload) {
   }
 
   const rp = state.remotePlayer || { x: state.player.x, y: state.player.y };
-  const rpx = typeof rp.targetX === "number" ? rp.targetX : rp.x;
-  const rpy = typeof rp.targetY === "number" ? rp.targetY : rp.y;
+  const hasPayloadPos =
+    payload.clientPos &&
+    typeof payload.clientPos.x === "number" &&
+    typeof payload.clientPos.y === "number";
+  const rpx = hasPayloadPos ? payload.clientPos.x : (typeof rp.targetX === "number" ? rp.targetX : rp.x);
+  const rpy = hasPayloadPos ? payload.clientPos.y : (typeof rp.targetY === "number" ? rp.targetY : rp.y);
   const MAX_DIST = 3.2;
 
   if (payload.kind === "build" && typeof payload.tool === "string") {

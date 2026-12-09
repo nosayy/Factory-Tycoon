@@ -140,6 +140,7 @@ export function setupInventoryUi(state) {
   
   if (hudInv) {
     hudInv.style.cursor = "pointer";
+    hudInv.style.pointerEvents = "auto";
     hudInv.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();

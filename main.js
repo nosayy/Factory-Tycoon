@@ -68,18 +68,40 @@ function resetClientGuestAvatar() {
   state.hoverTile = null;
 }
 
+let lastCanvasW = 0;
+let lastCanvasH = 0;
+let lastCanvasDpr = 0;
+
+function getCanvasViewport() {
+  if (!canvas) return { vw: window.innerWidth, vh: window.innerHeight };
+  const rect = canvas.getBoundingClientRect();
+  return {
+    vw: rect.width > 0 ? rect.width : window.innerWidth,
+    vh: rect.height > 0 ? rect.height : window.innerHeight
+  };
+}
+
 function resizeCanvas() {
   if (!canvas || !ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  canvas.width = Math.floor(vw * dpr);
-  canvas.height = Math.floor(vh * dpr);
+  const { vw, vh } = getCanvasViewport();
+  const targetW = Math.max(1, Math.floor(vw * dpr));
+  const targetH = Math.max(1, Math.floor(vh * dpr));
+  if (targetW !== lastCanvasW || targetH !== lastCanvasH || dpr !== lastCanvasDpr) {
+    lastCanvasW = targetW;
+    lastCanvasH = targetH;
+    lastCanvasDpr = dpr;
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", resizeCanvas);
+}
 
 let menuApi = null;
 let inventoryApi = null;
@@ -251,7 +273,9 @@ function loop(now) {
       coopManager.update(dt);
     }
     if (ctx) {
-      renderGame(ctx, state, window.innerWidth, window.innerHeight);
+      resizeCanvas();
+      const { vw, vh } = getCanvasViewport();
+      renderGame(ctx, state, vw, vh);
     }
     updateHud();
   } catch (err) {

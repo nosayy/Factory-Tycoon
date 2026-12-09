@@ -28,13 +28,26 @@ export function setupControls(canvas, state, options = {}) {
   const submenuEl = document.getElementById("build-submenu");
   let activeCategory = "move";
 
-  function screenToTile(clientX, clientY) {
-    const tile = BASE_TILE * state.zoom;
-    const ox = window.innerWidth / 2 - state.camera.x * tile;
-    const oy = window.innerHeight / 2 - state.camera.y * tile;
+  function toCanvasCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const w = rect.width || window.innerWidth || 1;
+    const h = rect.height || window.innerHeight || 1;
     return {
-      x: Math.floor((clientX - ox) / tile),
-      y: Math.floor((clientY - oy) / tile)
+      x: clientX - rect.left,
+      y: clientY - rect.top,
+      vw: w,
+      vh: h
+    };
+  }
+
+  function screenToTile(clientX, clientY) {
+    const pt = toCanvasCoords(clientX, clientY);
+    const tile = BASE_TILE * state.zoom;
+    const ox = pt.vw / 2 - state.camera.x * tile;
+    const oy = pt.vh / 2 - state.camera.y * tile;
+    return {
+      x: Math.floor((pt.x - ox) / tile),
+      y: Math.floor((pt.y - oy) / tile)
     };
   }
 
@@ -107,10 +120,11 @@ export function setupControls(canvas, state, options = {}) {
   }
 
   function hitFloatingButton(clientX, clientY) {
+    const pt = toCanvasCoords(clientX, clientY);
     let bestId = null;
     let bestDist = Infinity;
     for (const btn of floatingActionButtons) {
-      const d = Math.hypot(clientX - btn.x, clientY - btn.y);
+      const d = Math.hypot(pt.x - btn.x, pt.y - btn.y);
       if (d <= btn.r + 6 && d < bestDist) {
         bestDist = d;
         bestId = btn.id;
@@ -385,8 +399,25 @@ export function setupControls(canvas, state, options = {}) {
 
     if (state.selectedTool === "move") {
       const clickedBuilding = state.placedBuildings.find((b) => b.x === tilePos.x && b.y === tilePos.y);
-      state.selectedBuildingId = clickedBuilding ? clickedBuilding.id : null;
-      state._explicitBuildingSelect = Boolean(clickedBuilding);
+      if (clickedBuilding) {
+        state.selectedBuildingId = clickedBuilding.id;
+        state._explicitBuildingSelect = true;
+        return;
+      }
+      state.selectedBuildingId = null;
+      state._explicitBuildingSelect = false;
+
+      const hitRect = (r) => r && tilePos.x >= r.x && tilePos.x < r.x + r.w && tilePos.y >= r.y && tilePos.y < r.y + r.h;
+      if (
+        hitRect(state.hub) ||
+        hitRect(state.furnaceSite) ||
+        hitRect(state.expeditionPad) ||
+        hitRect(state.launchPad)
+      ) {
+        if (!options.onActionTap?.()) {
+          triggerPlayerAction(state, 0.25);
+        }
+      }
       return;
     }
 
