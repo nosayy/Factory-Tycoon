@@ -556,7 +556,7 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Pred odomknutím vysvetľuje presný postih pohybu -28 % a ako ho odstrániť; po odomknutí potvrdí, že termálna ochrana horúčavu neutralizuje.
 - [x] Informácia tak reaguje na progres hráča a neukazuje zastarané varovanie po získaní ochrany. Nezmenil som samotné pravidlá pohybu ani výskumu.
 - Commit UI: 3f98135a7fc51d7d8e1477e4cff67ab86488c67a.
-- [ ] Čaká na automatické CI a GitHub Pages deployment.
+- [x] Factory Tycoon checks a GitHub Pages deployment pre commit cd0264fa06bacbd1b085bf4f0bffc165857cb6ba úspešne skončili (runy 48423404234 a 48423401722).
 - [ ] Päť biómov ešte nie je uzavretých ako hotový obsah; veľký test celej hry sa vykoná až po ich dokončení.
 
 
@@ -577,3 +577,14 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Factory Tycoon checks a GitHub Pages deployment pre predchádzajúci commit cd0264fa06bacbd1b085bf4f0bffc165857cb6ba úspešne skončili (runy 48423404234 a 48423401722).
 - [ ] Nový test čaká na automatické CI; nasledujúci Pages deployment bude obsahovať aj túto zmenu.
 - [ ] Päť biómov ešte nie je dokončených ako celok. Veľký test zostáva odložený až po dokončení všetkých piatich.
+
+
+## 43. Základ zvukového systému a nastavenia hlasitosti
+- [x] Pridal som samostatný Web Audio manager v Core/audio.js bez externých audio súborov; prvé zvuky sú krátke syntetické potvrdenia rozhrania.
+- [x] AudioContext sa vytvára až po používateľskom geste a pri nepodporovanom prehliadači alebo zablokovanom výstupe hra pokračuje bez zvuku.
+- [x] Nastavenia obsahujú posuvník hlasitosti 0–100 % a samostatné stlmenie. Obe hodnoty sa ukladajú nezávisle od herného save slotu.
+- [x] Ovládacie prvky sú upravené pre dotykové obrazovky.
+- Implementačné commity: 36cfd748ba37dfa2d81b57605711c980eeb7c86a, c6dfde2192dfa9dc6e2db564082eba786d8dce5a, 7a86abc413ab0fa8635065187f38c6baf2cb8c2a a dbea1e65270a9a75259d976945b275aef21290ed.
+- [ ] Zvuk nie je finálny: chýbajú samostatné zvuky strojov, ťažby, dopravníkov, počasia, ambient a hudba.
+- [ ] Automatické CI a Pages deployment pre túto sériu zmien.
+- [ ] Všetkých päť biómov ešte nie je dokončených; veľký test celej hry až po ich uzavretí.
