@@ -40,6 +40,7 @@ export const CHAPTER_THREE = {
   title: "KAPITOLA 3 — EXPANZIA KOLÓNIE",
   radioIntro: "RÁDIO // Centrála: Štartovací modul je pripravený. Teraz premeň základňu na sebestačnú priemyselnú kolóniu.",
   completionText: "RÁDIO // Kolónia AETHEL-4 má stabilnú logistiku a optimalizovanú výrobu. Dobrá práca, inžinier.",
+  completionReward: 100,
   objectives: [
     {
       id: "advanced_mining",
@@ -81,6 +82,7 @@ export const CHAPTER_FOUR = {
   title: "KAPITOLA 4 — OPTIMALIZÁCIA KOLÓNIE",
   radioIntro: "RÁDIO // Centrála: Výrobná základňa je stabilná. Teraz optimalizuj energetiku, logistiku a prieskum planéty.",
   completionText: "RÁDIO // Všetky dostupné optimalizačné protokoly sú aktívne. AETHEL-4 je pripravená na ďalšiu fázu expanzie.",
+  completionReward: 150,
   objectives: [
     {
       id: "express_belts",
@@ -120,6 +122,7 @@ export const CHAPTER_FIVE = {
   id: "chapter_5",
   title: "KAPITOLA 5 — OBCHODNÁ SIEŤ",
   radioIntro: "RÁDIO // Centrála: Výroba je optimalizovaná. Rozšír logistiku a preukáž, že kolónia dokáže spoľahlivo zásobovať externých partnerov.",
+  completionReward: 200,
   completionText: "RÁDIO // Obchodná sieť AETHEL-4 je aktívna. Kolónia zvláda konsolidovať materiál aj plniť opakované kontrakty. Ďalšia expanzia je povolená.",
   objectives: [
     {
@@ -154,6 +157,7 @@ export const CHAPTER_SIX = {
   id: "chapter_6",
   title: "KAPITOLA 6 — KOMPLETNÝ PRIESKUM AETHEL-4",
   radioIntro: "RÁDIO // Centrála: Obchodná sieť je stabilná. Potrebujeme kompletný prieskum povrchu a ťažobné stanovištia na strategických ložiskách.",
+  completionReward: 250,
   completionText: "RÁDIO // Všetky sektory AETHEL-4 sú preskúmané a všetky štyri strategické stanovištia už vyťažili prvé suroviny. Mapa 1 je zmapovaná a jej vzácne zdroje sú aktívne.",
   objectives: [
     { id: "east_sector", label: "Odomkni Východnú medenú pláň", briefing: "Odomkni Východnú medenú pláň. Jej bohaté medené ložiská rozšíria prísun ingotov pre drôty a indukčné cievky.", complete: (s) => Boolean(s.zones?.find((z) => z.id === "east_copper_zone")?.unlocked) },
