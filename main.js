@@ -14,6 +14,7 @@ import { setupMainMenu } from "./Ui/menu.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
 import { setupManagementUi } from "./Ui/management.js";
 import { setupTransferModal } from "./Ui/transfer.js";
+import { setupColonyGuide } from "./Ui/guide.js";
 import { CoopManager } from "./Coop/coopManager.js";
 import { setupMobile } from "./Ui/mobile.js";
 import { ORDERS } from "./Data/orders.js";
@@ -68,6 +69,7 @@ function resetGame(slot = activeSaveSlot) {
   state.statusMessage = "Spustená nová hra na Aethel-4";
   saveGame(state, activeSaveSlot);
   updateHud();
+  guideApi?.openIfFirstRun?.(activeSaveSlot);
 }
 
 function resetClientGuestAvatar() {
@@ -170,6 +172,7 @@ if (window.visualViewport) {
 }
 
 let menuApi = null;
+let guideApi = null;
 let inventoryApi = null;
 let managementApi = null;
 let transferApi = null;
@@ -196,6 +199,7 @@ try {
 
 try {
   inventoryApi = setupInventoryUi(state);
+  guideApi = setupColonyGuide(state);
 } catch (err) {
   fatalError = `Inventory: ${err?.message || err}`;
 }
@@ -361,7 +365,7 @@ function loop(now) {
     const isCoopActive =
       Boolean(state.remotePlayer?.active) ||
       Boolean(coopManager && (coopManager.connections?.length > 0 || coopManager.role === "client"));
-    const isPausedByUi = !isCoopActive && Boolean(menuApi?.isMenuOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.());
+    const isPausedByUi = !isCoopActive && Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.());
 
     if (!isPausedByUi) {
       updateSimulation(state, dt);
@@ -383,7 +387,7 @@ function loop(now) {
   saveTimer += dt;
   if (saveTimer >= 3) {
     saveTimer = 0;
-    if ((!coopManager || coopManager.role !== "client") && !menuApi?.isMenuOpen?.()) {
+    if ((!coopManager || coopManager.role !== "client") && !menuApi?.isMenuOpen?.() && !guideApi?.isOpen?.()) {
       saveGame(state, activeSaveSlot);
     }
   }
