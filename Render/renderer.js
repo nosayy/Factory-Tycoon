@@ -188,14 +188,16 @@ export function renderGame(ctx, state, vw, vh) {
       }
       if (unlocked && biome?.motif === "dune" && ((tx * 3 + ty * 5) % 8 === 0)) {
         ctx.save();
-        ctx.globalAlpha = 0.38;
+        const windPhase = (animationTime * 0.42 + tx * 0.31 + ty * 0.17) % 1;
+        const windShift = (windPhase - 0.5) * tile * 0.18;
+        ctx.globalAlpha = 0.26 + (Math.sin(animationTime * 1.4 + tx * 0.6 + ty * 0.35) + 1) * 0.08;
         ctx.strokeStyle = "#f4b56b";
         ctx.lineWidth = Math.max(1, tile * 0.035);
         ctx.beginPath();
-        ctx.moveTo(px + tile * 0.08, py + tile * 0.32);
-        ctx.quadraticCurveTo(px + tile * 0.48, py + tile * 0.18, px + tile * 0.92, py + tile * 0.32);
-        ctx.moveTo(px + tile * 0.02, py + tile * 0.68);
-        ctx.quadraticCurveTo(px + tile * 0.5, py + tile * 0.54, px + tile * 0.84, py + tile * 0.68);
+        ctx.moveTo(px + tile * 0.08 + windShift, py + tile * 0.32);
+        ctx.quadraticCurveTo(px + tile * 0.48 + windShift, py + tile * 0.18, px + tile * 0.92 + windShift, py + tile * 0.32);
+        ctx.moveTo(px + tile * 0.02 - windShift, py + tile * 0.68);
+        ctx.quadraticCurveTo(px + tile * 0.5 - windShift, py + tile * 0.54, px + tile * 0.84 - windShift, py + tile * 0.68);
         ctx.stroke();
         ctx.restore();
       }
