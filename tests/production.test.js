@@ -349,3 +349,34 @@ test("belt logistics can deliver crude oil into a refinery input buffer", async 
   assert.equal(state.placedBuildings[0].inputs.oil, 1);
   assert.equal(deliverItemToTarget(state, "iron_ore", 4, 3, 3, 3), false);
 });
+
+
+test("assembler produces polymer from refinery fuel and silicon", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 2, y: 2, enabled: true },
+    { id: "assembler", type: "assembler", x: 3, y: 2, enabled: true,
+      dir: { dx: 1, dy: 0 }, timer: 0, recipeId: "polymer",
+      inputs: { fuel: 1, silicon_wafer: 1 }, outputs: {} }
+  ];
+  updateSimulation(state, 5.1);
+  const assembler = state.placedBuildings.find((b) => b.id === "assembler");
+  assert.equal(assembler.inputs.fuel, 0);
+  assert.equal(assembler.inputs.silicon_wafer, 0);
+  assert.equal(assembler.outputs.polymer, 2);
+});
+
+test("assembler crafts composite panels from polymer and titanium frames", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 2, y: 2, enabled: true },
+    { id: "assembler", type: "assembler", x: 3, y: 2, enabled: true,
+      dir: { dx: 1, dy: 0 }, timer: 0, recipeId: "composite_panel",
+      inputs: { polymer: 2, titanium_frame: 1 }, outputs: {} }
+  ];
+  updateSimulation(state, 6.1);
+  const assembler = state.placedBuildings.find((b) => b.id === "assembler");
+  assert.equal(assembler.inputs.polymer, 0);
+  assert.equal(assembler.inputs.titanium_frame, 0);
+  assert.equal(assembler.outputs.composite_panel, 1);
+});
