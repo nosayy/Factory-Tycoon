@@ -45,7 +45,7 @@ const GUIDE_SECTIONS = [
       ["ŤAŽBA", "Vrták musí stáť priamo na ložisku. Ťaží surovinu do svojho výstupného zásobníka."],
       ["SPRACOVANIE", "Tavná pec mení rudu na ingoty. Lis vyrába komponenty podľa zvolenej receptúry. Rafinéria spracúva ropu na palivo."],
       ["TOK MATERIÁLU", "Prepoj výstup jedného stroja so vstupom ďalšieho pásmi alebo prenášaj materiál ručne cez zásobníky a HUB."],
-      ["STAV STROJOV", "Keď vyberieš stroj, zobrazia sa jeho informácie. Sleduj vstupy, výstupy a opotrebenie. Poškodené stroje treba opraviť, inak strácajú výkon alebo sa zastavia."]
+      ["STAV STROJOV", "Keď vyberieš stroj, zobrazia sa jeho informácie. Sleduj vstupy, výstupy, energiu a opotrebenie. Pri lise otvor detail stroja v MANAŽMENTE → VÝROBA a vyber jednu z dostupných receptúr; nepoužité vstupy sa pri zmene vrátia do HUB-u. Poškodené stroje treba opraviť, inak strácajú výkon alebo sa zastavia."]
     ]
   },
   {
@@ -63,7 +63,7 @@ const GUIDE_SECTIONS = [
     id: "energy", tab: "Energia", title: "Bez energie sa továreň zastaví.",
     lead: "Energetický panel v hornej lište ukazuje dostupnú a spotrebovanú energiu. Sleduj bilanciu pri každom rozšírení výroby.",
     items: [
-      ["GENERÁTOR", "Na začiatku postav Generátor. Výroba potrebuje palivo a jeho výkon závisí od prevádzkového stavu."],
+      ["GENERÁTOR", "Generátor vyrába elektrinu bez dopĺňania paliva. Jeho výkon sa znižuje pri poškodení; oprav ho v manažmente, keď sa opotrebuje."],
       ["SPOTREBA", "Ťažobné a výrobné stroje odoberajú energiu. Ak spotreba prevýši výrobu, zariadenia môžu pracovať pomalšie."],
       ["ROZŠIROVANIE", "Pred pridaním ďalších strojov skontroluj energetickú rezervu v manažmente. Neskôr môžeš odomknúť pokročilejšie zdroje energie."]
     ]
@@ -72,9 +72,9 @@ const GUIDE_SECTIONS = [
     id: "goals", tab: "Ciele", title: "Postupuj podľa úloh a výskumu.",
     lead: "Príbehové ciele ti ukazujú, čo máš urobiť ďalej. Objednávky a výskum otvárajú ďalšie možnosti rozvoja.",
     items: [
-      ["KAPITOLY", "Sleduj panel CIEĽ. Splnením úloh obnovíš výrobnú sieť, rozšíriš kolóniu a pripravíš štartovací modul."],
+      ["KAPITOLY", "Sleduj panel CIEĽ. Kampaň vedie od opravy pece a prvej zákazky cez štartovací modul, expanziu a optimalizáciu až po obchodnú sieť, prieskum všetkých sektorov a aktiváciu jadrového reaktora. Štartovací modul nie je koniec misie."],
       ["OBJEDNÁVKY", "V HUB-e prijmi dostupnú zákazku, priprav požadované suroviny alebo komponenty a odovzdaj ich. Za splnenie dostaneš kredity."],
-      ["VÝSKUM", "V manažmente otvor Výskum. Vyber dostupnú technológiu a zabezpeč požadované materiály aj kredity. Výskum odomyká nové možnosti."],
+      ["VÝSKUM", "V manažmente otvor Výskum. Každá technológia vyžaduje konkrétne materiály; kredity sa za niektoré výskumy naopak získavajú ako odmena. Výskum odomyká nové možnosti."],
       ["ULOŽENIE", "Hra automaticky ukladá postup do aktívneho slotu. Cez MENU môžeš pokračovať v uloženej hre alebo založiť novú kolóniu v inom slote."]
     ]
   }
