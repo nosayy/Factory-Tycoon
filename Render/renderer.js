@@ -261,16 +261,23 @@ export function renderGame(ctx, state, vw, vh) {
           ctx.quadraticCurveTo(cx + tile * 0.02, cy + tile * 0.04, cx + tile * 0.18, cy + tile * 0.15);
           ctx.stroke();
         } else if (biome.motif === "crystal") {
-          ctx.beginPath();
-          ctx.moveTo(cx, cy - tile * 0.27);
-          ctx.lineTo(cx + tile * 0.13, cy + tile * 0.12);
-          ctx.lineTo(cx + tile * 0.04, cy + tile * 0.2);
-          ctx.lineTo(cx - tile * 0.13, cy + tile * 0.12);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "rgba(224, 251, 255, 0.7)";
-          ctx.fillRect(cx - tile * 0.025, cy - tile * 0.17, tile * 0.035, tile * 0.22);
+          // Zhluky troch kryštálových ihiel vytvárajú siluetu kremíkových výšin.
+          const drawSpire = (sx, sy, height, width) => {
+            ctx.beginPath();
+            ctx.moveTo(sx, sy - height);
+            ctx.lineTo(sx + width * 0.5, sy - height * 0.24);
+            ctx.lineTo(sx + width * 0.34, sy);
+            ctx.lineTo(sx - width * 0.34, sy);
+            ctx.lineTo(sx - width * 0.5, sy - height * 0.24);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          };
+          drawSpire(cx, cy + tile * 0.16, tile * 0.43, tile * 0.2);
+          drawSpire(cx - tile * 0.16, cy + tile * 0.19, tile * 0.25, tile * 0.13);
+          drawSpire(cx + tile * 0.17, cy + tile * 0.19, tile * 0.3, tile * 0.14);
+          ctx.fillStyle = "rgba(224, 251, 255, 0.72)";
+          ctx.fillRect(cx - tile * 0.018, cy - tile * 0.2, tile * 0.035, tile * 0.25);
         } else if (biome.motif === "mire") {
           ctx.beginPath();
           ctx.ellipse(cx, cy + tile * 0.08, tile * 0.23, tile * 0.1, 0, 0, Math.PI * 2);
