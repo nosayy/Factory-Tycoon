@@ -174,10 +174,10 @@ test("smelter round-robins mixed ores without mixing recipe timers", () => {
   ];
   const smelter = state.placedBuildings.find((b) => b.id === "smelter");
 
-  updateSimulation(state, 0.8);
+  updateSimulation(state, 1.0);
   assert.equal(smelter.activeOreKey, "iron_ore");
-  assert.equal(smelter.timer, 0.8);
-  updateSimulation(state, 0.8);
+  assert.equal(smelter.timer, 1.0);
+  updateSimulation(state, 1.0);
   assert.equal(smelter.outputs.iron_ingot, 1);
   assert.equal(smelter.activeOreKey, null);
   assert.equal(smelter.smeltCursor, 1);
