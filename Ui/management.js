@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, COLONIST_PROFESSIONS } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -14,7 +14,8 @@ const TABS = [
   { id: "storages", label: "Sklady" },
   { id: "orders", label: "Objednávky" },
   { id: "upgrades", label: "Vylepšenia" },
-  { id: "research", label: "Výskum" }
+  { id: "research", label: "Výskum" },
+  { id: "colony", label: "Kolónia" }
 ];
 
 // Všetky čísla sa berú z Data/, aby manažment ukazoval to isté čo simulácia.
@@ -307,6 +308,47 @@ export function setupManagementUi(state) {
             <div><span>PREPOJENIE SIETE</span><strong>${state?.coopStatus || "Singleplayer"}</strong></div>
           </div>
         </section>
+      </section>
+    `;
+  }
+
+  function renderColonyTab() {
+    const colony = state.colony || { housing: 0, morale: 0, rations: 0, colonists: [] };
+    const people = Array.isArray(colony.colonists) ? colony.colonists : [];
+    const roleCounts = Object.fromEntries(Object.keys(COLONIST_PROFESSIONS).map((id) => [id, people.filter((p) => p.profession === id).length]));
+    const morale = Math.max(0, Math.min(100, Number(colony.morale) || 0));
+    const moraleLabel = morale >= 75 ? "STABILNÁ" : morale >= 45 ? "NAPÄTÁ" : "KRITICKÁ";
+    const rows = people.map((person) => `
+      <article style="display:grid;grid-template-columns:minmax(90px,1fr) minmax(130px,1.2fr);gap:10px;align-items:center;padding:10px;background:#172554;border:1px solid #334155;border-radius:9px;margin-bottom:8px;">
+        <div><strong style="display:block;color:#e2e8f0;">${person.name}</strong><small style="color:#94a3b8;">Morálka ${Math.round(Number(person.morale) || 0)} %</small></div>
+        <select data-colonist-role="${person.id}" style="width:100%;min-width:0;padding:8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
+          ${Object.entries(COLONIST_PROFESSIONS).map(([id, role]) => `<option value="${id}" ${person.profession === id ? "selected" : ""}>${role.name}</option>`).join("")}
+        </select>
+      </article>
+    `).join("");
+    const client = window.coopManager?.role === "client";
+    const cost = 100 + people.length * 40;
+    return `
+      <section style="color:#e2e8f0;">
+        <header style="padding:14px;background:linear-gradient(120deg,#123047,#172554);border:1px solid #25637a;border-radius:12px;margin-bottom:12px;">
+          <div style="font-size:10px;letter-spacing:1.5px;color:#7dd3fc;font-weight:800;">AETHEL-4 / SOCIÁLNA INFRAŠTRUKTÚRA</div>
+          <h2 style="margin:5px 0;font-size:21px;">ŽIVÁ KOLÓNIA</h2>
+          <p style="margin:0;color:#cbd5e1;font-size:12px;">Kolonisti zabezpečujú zásoby, zvyšujú výkon výroby a udržiavajú stroje v prevádzke.</p>
+        </header>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;">
+          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">OBYVATELIA</small><strong style="display:block;font-size:22px;">${people.length} / ${Number(colony.housing) || 0}</strong></div>
+          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">MORÁLKA • ${moraleLabel}</small><strong style="display:block;font-size:22px;">${Math.round(morale)} %</strong></div>
+          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">DÁVKY POTRAVÍN</small><strong style="display:block;font-size:22px;">${Math.floor(Number(colony.rations) || 0)}</strong></div>
+          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">VOĽNÉ MIESTA</small><strong style="display:block;font-size:22px;">${Math.max(0, (Number(colony.housing) || 0) - people.length)}</strong></div>
+        </div>
+        <div style="padding:12px;background:#0f172a;border:1px solid #334155;border-radius:10px;margin-bottom:12px;">
+          <strong style="display:block;margin-bottom:8px;color:#7dd3fc;">PRACOVNÉ PROFESIE</strong>
+          ${Object.entries(COLONIST_PROFESSIONS).map(([id, role]) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #263449;font-size:12px;"><span>${role.name}</span><strong>${roleCounts[id] || 0}</strong></div>`).join("")}
+        </div>
+        <strong style="display:block;margin:10px 0;color:#7dd3fc;">POSÁDKA A ZARADENIE</strong>
+        ${rows || '<p style="color:#94a3b8;">Zatiaľ nemáš žiadnych kolonistov.</p>'}
+        <button type="button" data-colony-recruit ${client || people.length >= colony.housing || Number(state.credits) < cost ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #38bdf8;background:#075985;color:white;font-weight:800;margin-top:8px;">VERBOVAŤ KOLONISTU — ${cost} CR</button>
+        <p style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:10px;">Botanik pestuje dávky (1 každých 30 s), každý kolonista spotrebuje 1 dávku za 60 s. Baníci zrýchľujú vrtáky, technici výrobu a inžinieri opravujú poškodené stroje. Nedostatok jedla znižuje morálku a výkon baníkov.</p>
       </section>
     `;
   }
@@ -776,7 +818,7 @@ export function setupManagementUi(state) {
 
     const tabMeta = {
       overview: ["◈", "CENTRÁLA"], production: ["⚙", "VÝROBA"],
-      energy: ["ϟ", "ENERGIA"], logistics: ["⇢", "LOGISTIKA"],
+      energy: ["ϟ", "ENERGIA"], logistics: ["⇢", "LOGISTIKA"], colony: ["♙", "KOLÓNIA"],
       storages: ["▤", "SKLADY"], orders: ["◆", "ZÁKAZKY"],
       upgrades: ["⌬", "MODULY"], research: ["⌖", "VÝSKUM"]
     };
@@ -818,6 +860,8 @@ export function setupManagementUi(state) {
         ? renderEnergyTab()
         : activeTab === "research"
         ? renderResearchTab()
+        : activeTab === "colony"
+        ? renderColonyTab()
         : renderPlaceholderTab(activeTab);
 
     if (headerHtml !== lastHeaderHtml) {
@@ -851,6 +895,17 @@ export function setupManagementUi(state) {
           buyUpgrade(state, btn.getAttribute("data-mgmt-upgrade"));
           renderDrawer();
         });
+      });
+
+      scrollEl.querySelectorAll("[data-colonist-role]").forEach((select) => {
+        select.addEventListener("change", () => {
+          assignColonistProfession(state, select.getAttribute("data-colonist-role"), select.value);
+          renderDrawer();
+        });
+      });
+      scrollEl.querySelector("[data-colony-recruit]")?.addEventListener("click", () => {
+        recruitColonist(state);
+        renderDrawer();
       });
 
       scrollEl.querySelectorAll("[data-unlock-research]").forEach((btn) => {
