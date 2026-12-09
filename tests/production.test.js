@@ -339,3 +339,13 @@ test("smelter accepts and processes titanium, crystal and uranium ores", () => {
     assert.equal(smelter.outputs[output], 1);
   }
 });
+
+
+test("belt logistics can deliver crude oil into a refinery input buffer", async () => {
+  const { deliverItemToTarget } = await import("../Core/logistics.js");
+  const state = createInitialState();
+  state.placedBuildings = [{ id: "refinery", type: "refinery", x: 4, y: 3, inputs: {}, outputs: {} }];
+  assert.equal(deliverItemToTarget(state, "oil", 4, 3, 3, 3), true);
+  assert.equal(state.placedBuildings[0].inputs.oil, 1);
+  assert.equal(deliverItemToTarget(state, "iron_ore", 4, 3, 3, 3), false);
+});
