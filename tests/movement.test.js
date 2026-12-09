@@ -7,32 +7,32 @@ const { updateSimulation, isPlayerPositionBlocked } = await import("../Core/simu
 
 test("player cannot move through a placed building", () => {
   const state = createInitialState();
-  state.player.x = 4.5;
-  state.player.y = 4.5;
+  state.player.x = 11.5;
+  state.player.y = 12.5;
   state.input.joyX = 1;
   state.input.joyY = 0;
-  state.placedBuildings = [{ id: "wall", type: "storage", x: 5, y: 4 }];
+  state.placedBuildings = [{ id: "wall", type: "storage", x: 12, y: 12 }];
 
-  updateSimulation(state, 0.1);
+  updateSimulation(state, 0.2);
 
-  assert.equal(state.player.x, 4.5);
-  assert.equal(state.player.y, 4.5);
-  assert.equal(isPlayerPositionBlocked(state, 5.1, 4.5), true);
+  assert.equal(state.player.x, 11.5);
+  assert.equal(state.player.y, 12.5);
+  assert.equal(isPlayerPositionBlocked(state, 12.1, 12.5), true);
 });
 
 test("player can slide along the side of a building", () => {
   const state = createInitialState();
-  state.player.x = 4.5;
-  state.player.y = 4.5;
+  state.player.x = 11.5;
+  state.player.y = 12.5;
   state.input.joyX = 1;
   state.input.joyY = 1;
-  state.placedBuildings = [{ id: "wall", type: "storage", x: 5, y: 4 }];
+  state.placedBuildings = [{ id: "wall", type: "storage", x: 12, y: 12 }];
 
-  updateSimulation(state, 0.1);
+  updateSimulation(state, 0.2);
 
-  assert.equal(state.player.x, 4.5);
-  assert.ok(state.player.y > 4.5);
-  assert.equal(isPlayerPositionBlocked(state, 4.5, state.player.y), false);
+  assert.equal(state.player.x, 11.5);
+  assert.ok(state.player.y > 12.5);
+  assert.equal(isPlayerPositionBlocked(state, 11.5, state.player.y), false);
 });
 
 test("collision uses the configured building footprint", () => {
