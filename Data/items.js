@@ -170,6 +170,15 @@ export const ITEMS = {
     sellPrice: 125,
     desc: "Vysokokapacitný prvok pre stabilizáciu energetických systémov."
   },
+  fuel: {
+    id: "fuel",
+    name: "Rafinované palivo",
+    category: "component",
+    color: "#f59e0b",
+    stackSize: 50,
+    sellPrice: 28,
+    desc: "Energeticky husté palivo vyrobené rafináciou surovej ropy."
+  },
   uranium_cell: {
     id: "uranium_cell",
     name: "Uzavretý uránový článok",
@@ -188,6 +197,10 @@ export const SMELTER_RECIPES = {
   titanium: { input: "titanium", output: "titanium_ingot", time: 2.0 },
   crystal: { input: "crystal", output: "crystal_core", time: 2.0 },
   uranium: { input: "uranium", output: "uranium_pellet", time: 2.0 }
+};
+
+export const REFINERY_RECIPES = {
+  oil: { input: "oil", output: "fuel", time: 4.0 }
 };
 
 export const ASSEMBLER_RECIPES = {
