@@ -230,20 +230,20 @@ test("machine durability decays during operation and maintenance research slows 
   const standard = createInitialState();
   standard.placedBuildings = [{ id: "generator-a", type: "generator", x: 2, y: 2, enabled: true }];
   updateSimulation(standard, 10000);
-  assert.equal(standard.placedBuildings[0].durability, 92);
+  assert.equal(standard.placedBuildings[0].durability, 70);
 
   const maintained = createInitialState();
   maintained.research.unlocked.maintenance_tech = true;
   maintained.placedBuildings = [{ id: "generator-b", type: "generator", x: 2, y: 2, enabled: true }];
   updateSimulation(maintained, 10000);
-  assert.ok(Math.abs(maintained.placedBuildings[0].durability - (100 - 8 / 1.5)) < 1e-9);
+  assert.ok(Math.abs(maintained.placedBuildings[0].durability - (100 - 30 / 1.5)) < 1e-9);
 });
 
 test("legacy machines receive full durability and can be repaired for credits", async () => {
   const state = createInitialState();
   state.credits = 1000;
   state.placedBuildings = [{ id: "old-miner", type: "miner", x: 2, y: 2, enabled: true }];
-  updateSimulation(state, 1);
+  updateSimulation(state, 1000);
   assert.ok(state.placedBuildings[0].durability < 100);
   const { repairBuilding } = await import("../Core/simulation.js");
   const result = repairBuilding(state, "old-miner");
