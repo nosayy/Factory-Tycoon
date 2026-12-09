@@ -927,8 +927,18 @@ test("integrated composite production and nuclear fuel line fit the combined pow
     5 * BUILDINGS.assembler.powerUse +
     BUILDINGS.nuclear_reactor.powerUse;
   assert.equal(integratedPower, 133);
+
+  // Grid optimization is a required predecessor of the reactor and boosts
+  // both generator types in updateSimulation, not just standard generators.
+  const { RESEARCH_NODES } = await import("../Data/research.js");
+  const gridMultiplier = RESEARCH_NODES.grid_optimization.effect.powerGenMult;
+  const combinedSupply =
+    (BUILDINGS.generator.powerGen + BUILDINGS.nuclear_reactor.powerGen) * gridMultiplier;
+  assert.equal(gridMultiplier, 1.3);
+  assert.equal(combinedSupply, 208);
+  assert.equal(combinedSupply - integratedPower, 75);
   assert.ok(
-    integratedPower <= BUILDINGS.generator.powerGen + BUILDINGS.nuclear_reactor.powerGen,
-    "one generator and one fueled reactor should support the composite and steady nuclear-fuel lines"
+    integratedPower <= combinedSupply,
+    "one grid-optimized generator and one fueled reactor should support the composite and steady nuclear-fuel lines"
   );
 });
