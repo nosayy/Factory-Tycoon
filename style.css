@@ -310,10 +310,10 @@ html, body {
 }
 
 /* Mobil: dotykové ciele aspoň 44-48 px */
-#hud-controls { display: grid; grid-template-columns: 1fr 1fr; width: 204px; max-width: 204px; }
+#hud-controls { display: grid; grid-template-columns: 1fr; width: 112px; max-width: 112px; }
 #hud-controls button, .cat-btn, .build-btn { min-height: 48px; font-size: 12px; }
 #btn-management { grid-column: span 1; border-color: #38bdf8 !important; font-size: 11px !important; }
-#tutorial-box { max-width: min(250px, calc(100vw - 228px)); }
+#tutorial-box { max-width: min(250px, calc(100vw - 136px)); }
 .hud-pill { font-size: 12px; }
 #build-submenu { bottom: 72px; }
 #joystick-zone { bottom: 140px; }
