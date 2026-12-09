@@ -57,6 +57,7 @@ export function createInitialState() {
     planetCompleted: false,
     environment: createEnvironmentState(),
     credits: STARTER_CONFIG.credits ?? 150,
+    colony: { housing: 3, morale: 82, rations: 8, rationTimer: 0, upkeepTimer: 0, nextColonistId: 2, colonists: [{ id: "colonist-1", name: "Mira", profession: "botanist", morale: 82 }] },
     powerGenerated: 0,
     powerUsed: 0,
     powerEfficiency: 1,
@@ -237,6 +238,7 @@ function normalizeState(raw) {
     ...raw,
     version: 3,
     environment: { ...createEnvironmentState(), ...(raw.environment || {}) },
+    colony: { ...base.colony, ...(raw.colony || {}), colonists: Array.isArray(raw.colony?.colonists) ? raw.colony.colonists.map((c, i) => ({ id: c.id || `colonist-${i+1}`, name: c.name || `Kolonista ${i+1}`, profession: ["botanist","miner","engineer","technician"].includes(c.profession) ? c.profession : "technician", morale: Math.max(0, Math.min(100, Number(c.morale) || 70) ) })) : base.colony.colonists },
     mapSize: raw.mapSize || MAP_SIZE,
     upgrades: { ...base.upgrades, ...(raw.upgrades || {}) },
     player: {
@@ -432,6 +434,7 @@ function buildSavePayload(state) {
     mapSize: state.mapSize,
     planetCompleted: state.planetCompleted,
     environment: { ...createEnvironmentState(), ...(state.environment || {}) },
+    colony: state.colony,
     credits: state.credits,
     upgrades: state.upgrades,
     player: {
