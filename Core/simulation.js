@@ -36,7 +36,7 @@ export function getBuildingDurabilityMultiplier(building) {
   return durability >= 50 ? 1 : durability / 50;
 }
 
-function isBuildingUnderLoad(building, state = null) {
+export function isBuildingUnderLoad(building, state = null) {
   if (!building || building.enabled === false) return false;
   if (building.type === "generator") {
     return (state?.placedBuildings || []).some((other) =>
