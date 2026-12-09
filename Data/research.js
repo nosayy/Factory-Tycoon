@@ -60,7 +60,8 @@ export const RESEARCH_NODES = {
     requiresLaunchPad: true,
     cost: { silicon_wafer: 15, power_coil: 10 },
     effect: { radarRange: 2.0 }
-  },  thermal_suit: {
+  },
+  thermal_suit: {
     id: "thermal_suit",
     name: "Termálna ochrana",
     desc: "Využíva archívne poznatky starých kolonistov na stabilizáciu obleku. Odstraňuje spomalenie pri pohybe po vulkanickom teréne.",
