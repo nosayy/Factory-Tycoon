@@ -27,12 +27,11 @@ function tokenMatches(provided, expected) {
 }
 
 function allowRateLimit(bucket, limit) {
+  if (!bucket) return false;
   const now = Date.now();
-  if (!bucket || now - bucket.windowStart >= 1000) {
-    if (bucket) {
-      bucket.windowStart = now;
-      bucket.count = 0;
-    }
+  if (now - bucket.windowStart >= 1000) {
+    bucket.windowStart = now;
+    bucket.count = 0;
   }
   bucket.count += 1;
   return bucket.count <= limit;
@@ -199,14 +198,13 @@ app.post('/api/coop/send', (req, res) => {
     return;
   }
 
-  entry.lastActive = Date.now();
-
   if (fromRole === 'client') {
     const client = entry.clients.get(peerId);
     if (!client || !tokenMatches(token, client.token)) {
       res.status(403).json({ ok: false, error: 'client_auth_failed' });
       return;
     }
+    entry.lastActive = Date.now();
     if (!allowRateLimit(client.rate, 30)) {
       res.status(429).json({ ok: false, error: 'client_rate_limited' });
       return;
@@ -228,6 +226,7 @@ app.post('/api/coop/send', (req, res) => {
     res.status(403).json({ ok: false, error: 'host_auth_failed' });
     return;
   }
+  entry.lastActive = Date.now();
   if (!allowRateLimit(entry.hostRate, 60)) {
     res.status(429).json({ ok: false, error: 'host_rate_limited' });
     return;
