@@ -223,3 +223,101 @@ test("host rejects a second P2P guest", () => {
   assert.equal(conn.closed, true);
   assert.equal(manager.connections.length, 1);
 });
+
+
+test("host validates guest build and demolition range using the guest position", () => {
+  const state = createInitialState();
+  state.player.x = 2;
+  state.player.y = 2;
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 12.5;
+  state.remotePlayer.targetY = 10.5;
+  state.research.unlocked.basic_automation = true;
+  state.credits = 1000;
+
+  const build = applyHostCoopAction(state, {
+    kind: "build",
+    tool: "storage",
+    x: 12,
+    y: 10,
+    dir: { dx: 1, dy: 0 }
+  });
+  assert.equal(build.ok, true);
+  assert.equal(state.placedBuildings.length, 1);
+  assert.equal(state.player.x, 2);
+  assert.equal(state.player.y, 2);
+
+  const demolish = applyHostCoopAction(state, {
+    kind: "demolish",
+    x: 12,
+    y: 10
+  });
+  assert.equal(demolish.ok, true);
+  assert.equal(state.placedBuildings.length, 0);
+});
+
+test("host rejects moving a building to a destination outside guest range", () => {
+  const state = createInitialState();
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 12.5;
+  state.remotePlayer.targetY = 10.5;
+  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 12, y: 10 }];
+
+  const result = applyHostCoopAction(state, {
+    kind: "move_building",
+    buildingId: "storage-1",
+    x: 16,
+    y: 16
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(state.placedBuildings[0].x, 12);
+  assert.equal(state.placedBuildings[0].y, 10);
+});
+
+test("host accepts moving a building to a nearby destination", () => {
+  const state = createInitialState();
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 12.5;
+  state.remotePlayer.targetY = 10.5;
+  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 12, y: 10 }];
+
+  const result = applyHostCoopAction(state, {
+    kind: "move_building",
+    buildingId: "storage-1",
+    x: 13,
+    y: 10
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(state.placedBuildings[0].x, 13);
+  assert.equal(state.placedBuildings[0].y, 10);
+});
+
+test("host rejects non-cardinal directions for co-op build and rotate actions", () => {
+  const state = createInitialState();
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 12.5;
+  state.remotePlayer.targetY = 10.5;
+  state.research.unlocked.basic_automation = true;
+  state.credits = 1000;
+  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 12, y: 10, dir: { dx: 1, dy: 0 } }];
+
+  const build = applyHostCoopAction(state, {
+    kind: "build",
+    tool: "belt",
+    x: 13,
+    y: 10,
+    dir: { dx: 5, dy: 5 }
+  });
+  const rotate = applyHostCoopAction(state, {
+    kind: "rotate_building",
+    buildingId: "storage-1",
+    dir: { dx: 0, dy: 0 }
+  });
+
+  assert.equal(build.ok, false);
+  assert.equal(rotate.ok, false);
+  assert.deepEqual(state.placedBuildings[0].dir, { dx: 1, dy: 0 });
+  assert.equal(state.placedBuildings.length, 1);
+});
