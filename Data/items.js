@@ -276,7 +276,7 @@ export const ASSEMBLER_RECIPES = {
     inputs: { polymer: 2, titanium_frame: 1 },
     output: "composite_panel",
     outputQty: 1,
-    time: 4.0
+    time: 5.0
   },
   uranium_cell: {
     id: "uranium_cell",
