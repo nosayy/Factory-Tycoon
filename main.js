@@ -19,7 +19,7 @@ import { CoopManager } from "./Coop/coopManager.js";
 import { setupMobile } from "./Ui/mobile.js";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
-import { playGameCue } from "./Core/audio.js";
+import { playGameCue, playMachineCue } from "./Core/audio.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
@@ -369,6 +369,31 @@ function updateHud() {
 let lastTime = performance.now();
 let saveTimer = 0;
 let uiSyncTimer = 0;
+const machineAudioLevels = new Map();
+let machineAudioPrimed = false;
+
+function syncMachineAudio() {
+  let cue = null;
+  const activeIds = new Set();
+  for (const building of state.placedBuildings || []) {
+    if (!["miner", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(building.type)) continue;
+    activeIds.add(building.id);
+    const output = building.type === "miner"
+      ? Math.max(0, Number(building.bufferOut) || 0)
+      : Object.values(building.outputs || {}).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0);
+    const previous = machineAudioLevels.get(building.id);
+    if (machineAudioPrimed && previous !== undefined && output > previous + 0.001 && !cue) {
+      cue = building.type === "miner" ? "mining_machine" : "processing_machine";
+    }
+    machineAudioLevels.set(building.id, output);
+  }
+  for (const id of machineAudioLevels.keys()) {
+    if (!activeIds.has(id)) machineAudioLevels.delete(id);
+  }
+  machineAudioPrimed = true;
+  if (cue) playMachineCue(cue);
+}
+
 
 function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -408,6 +433,7 @@ function loop(now) {
   uiSyncTimer += dt;
   if (uiSyncTimer >= 0.5) {
     uiSyncTimer = 0;
+    syncMachineAudio();
     const menuEl = document.getElementById("main-menu");
     if (menuEl && !menuEl.classList.contains("hidden") && menuApi?.refreshMenuUi) {
       menuApi.refreshMenuUi();
