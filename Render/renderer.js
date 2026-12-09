@@ -175,7 +175,8 @@ export function renderGame(ctx, state, vw, vh) {
       // Špeciálne povrchy biómov používajú rovnaké vzory ako pohybová simulácia.
       if (unlocked && biome?.motif === "strata" && ((tx * 5 + ty * 3) % 13 === 0)) {
         ctx.save();
-        ctx.globalAlpha = 0.42;
+        const glint = (Math.sin(animationTime * 1.15 + tx * 0.48 + ty * 0.29) + 1) * 0.5;
+        ctx.globalAlpha = 0.28 + glint * 0.28;
         ctx.strokeStyle = "#d6a56c";
         ctx.lineWidth = Math.max(1.5, tile * 0.055);
         ctx.beginPath();
@@ -379,7 +380,8 @@ export function renderGame(ctx, state, vw, vh) {
       // Ropné priesaky a termálne prieduchy zvýrazňujú strategické polia bez ďalších particle slučiek.
       if (unlocked && biome?.motif === "mire" && hasDepositInfluence("oil", tx, ty)) {
         ctx.save();
-        ctx.globalAlpha = 0.5;
+        const seepPulse = (Math.sin(animationTime * 1.05 + tx * 0.37 + ty * 0.61) + 1) * 0.5;
+        ctx.globalAlpha = 0.42 + seepPulse * 0.14;
         ctx.fillStyle = "#111c1b";
         ctx.strokeStyle = "#b5d7a8";
         ctx.lineWidth = Math.max(1, tile * 0.025);
@@ -387,10 +389,10 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.ellipse(px + tile * 0.5, py + tile * 0.52, tile * 0.3, tile * 0.17, 0.08, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.globalAlpha = 0.32;
+        ctx.globalAlpha = 0.2 + seepPulse * 0.22;
         ctx.strokeStyle = "#d6e8bd";
         ctx.beginPath();
-        ctx.arc(px + tile * 0.5, py + tile * 0.52, tile * 0.12, 0, Math.PI * 1.65);
+        ctx.arc(px + tile * 0.5, py + tile * 0.52, tile * (0.1 + seepPulse * 0.045), 0, Math.PI * 1.65);
         ctx.stroke();
         ctx.restore();
       }
