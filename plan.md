@@ -706,3 +706,5 @@ Základná hra je pripravená na vydanie, keď:
 - Save normalizácia má explicitné predvolené polia pre ID kontraktu, počasie odchodu, riziko a posledný výsledok; staršie uložené pozície sa bezpečne migrujú.
 - Zmeny: `Core/simulation.js` kontrakty commit `4fe50a9d4f0d9231c7f0efded7b4a30aac78ee5c`; časový krok commit `601b618746d6962091aeb4e5238e9684aef83d1c`; UI commit `505dd85fb81f85d25fb8663666cf74e4ffbf360d`; počiatočný save model commit `e62fcc81057eba2a708f0ba513eb67da6fce1434`; kontraktové testy commit `4fecc80d2bf5335232600ebbb673fce0ffd152b9`; save/load test commit `d5ecab1955666fb0925e4011d0b8a0e386abc41d`.
 - Cielené testy pokrývajú rozdielne náklady a odmeny, požiadavku na bióm, počasie/riziko, neznámy kontrakt a zachovanie aktívnej misie po save/load. Veľký test hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+- CI run `48430760995` prešiel úspešne pre commit `b2b6bafa912deed64b00cfb0c9ba2e1233df47b8`, vrátane troch nových kontraktových testov a zachovania rizika po save/load. Pages deployment pre tento commit bol pri poslednej kontrole ešte `in_progress`; nasadenie zatiaľ neoznačujem za dokončené.
