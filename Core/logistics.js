@@ -191,6 +191,17 @@ export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
     return total < 12 && ["uranium_cell", "crystal_capacitor"].includes(itemId);
   }
 
+  const reactor = state.placedBuildings.find((b) => b.type === "nuclear_reactor" && b.x === tx && b.y === ty);
+  if (reactor && ["uranium_cell", "crystal_capacitor"].includes(itemId)) {
+    reactor.inputs = reactor.inputs || {};
+    const total = Object.values(reactor.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
+    if (total < 12) {
+      reactor.inputs[itemId] = (Number(reactor.inputs[itemId]) || 0) + 1;
+      return true;
+    }
+    return false;
+  }
+
   const assembler = state.placedBuildings.find((b) => b.type === "assembler" && b.x === tx && b.y === ty);
   if (assembler) {
     const recipe = ASSEMBLER_RECIPES[assembler.recipeId || "wire_coil"];
