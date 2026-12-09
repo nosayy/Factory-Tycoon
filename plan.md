@@ -727,3 +727,17 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy: nábor a cenotvorba, kapacita, zmena profesie, botanická produkcia a spotreba dávok, morálka pri nedostatku, opravy inžinierom, rozšírenie obytného modulu a save/load populácie.
 - Súvisiace commity: stav a save `6659ea771ca20fa86303721a6c0f93d3a7d147cd`; profesie a simulácia `f3999b05f816dc3a7699dec045f8ab028016c2b7`; spracovanie času `ff5b676133efad2df1e55c3a908299eb2859210a`; UI `c56ff90c57a02e42a56a7e4c6e3571b3d5196a20`; kooperatívna ochrana a bonusy `72a3df6e7adde64a6fd96aeb9355af76519dba58`; migrácia morálky `e98eec0529404f56350051d4954403d54ef71b69`; rozšírenie kapacity `f41f2f933916bf88a9c58d2e3946266dc69a9193`; UI rozšírenia `4811826b80135efac2324de8a6a522e8848df9c6`; testy `68a964bd42fa183385a2a6e03a1b54aa0695cad6`; ochrana UI `00e0b650b2d09cc0ab7ba13f43ecd73495be69d5` a inicializácia `87209464a0f94a933683ed9736f700b1d3aa33d2`.
 - Veľký integračný test celej hry sa naďalej odkladá do dokončenia všetkých piatich biómov.
+
+
+## 56. Servisné drony a opakovateľné blueprinty továrne
+
+- Herný stav a save/load teraz obsahujú servisnú flotilu dronov a archív až 12 výrobných blueprintov. Staršie uložené hry dostanú prázdnu flotilu a prázdny archív bez straty existujúcej kolónie či budov.
+- Servisný dron sa obstará za 220 CR + 2 drôtové cievky + 1 energetickú cievku z HUB-u. Flotila je obmedzená na dva drony.
+- Dron možno priradiť k jednému udržiavateľnému stroju; jeden stroj nemôžu súčasne servisovať dva drony. Pri práci obnovuje odolnosť o 0,22 percentuálneho bodu za sekundu a spotrebúva batériu. V HUB-e sa dobíja rýchlosťou 0,8 % za sekundu. Po dosiahnutí plnej odolnosti zostáva priradený a čaká na ďalší pokles odolnosti.
+- Karta **Drony** zobrazuje stav batérie, cieľový stroj a jeho odolnosť; priraďovanie a nákup sú dostupné len hostiteľovi. V hernom svete sa pridelený dron zobrazuje ľahkou pulzujúcou značkou pri stroji, bez samostatných animačných slučiek alebo časovačov.
+- Karta **Blueprinty** ukladá aktuálne rozloženie továrne do relatívnych súradníc. Zostava uchováva typy budov, smery pásov a recepty lisov, nie zásoby, rozpracované cykly ani poškodenie. Názov možno upraviť; archív má limit 12 zostáv.
+- Umiestnenie blueprintu je transakčné: najprv sa overí celý footprint, odomknutie polí, výskum, ložiská pre vrtáky, kolízie a celková cena; až potom sa odpočítajú kredity a vytvoria všetky budovy. Neplatné alebo kolidujúce umiestnenie nezanechá čiastočne postavenú zostavu.
+- Blueprinty aj drony sa ukladajú do hry a obnovujú pri načítaní. Ovládacie akcie sú hostiteľské; co-op klienti nemôžu kupovať drony, meniť ich ciele ani vytvárať/umiestňovať blueprinty.
+- Cielené testy: obstaranie drona a odpočet surovín, priradenie stroja, automatická oprava a spotreba batérie, validácia cieľa, uloženie rozloženia, úspešné hromadné umiestnenie, odmietnutie kolízie bez čiastočnej stavby a save/load flotily aj blueprintov.
+- Súvisiace commity: save model `9b0b619e7d628ecdcd75416df3c1115c98f35d3a`; simulácia dronov a blueprintov `fad7e99f2cae0933a3566bce657df58e56299814`; UI `dd66d68daa1bce13b90abd6b840a73d5b02c961c`; testy `fd8c674aaf92efc86256e0b1022396a19b7787a1`; vizuál dronov `8a92d28eadc5f99a22600205be70da95a9b7b97b`; vyváženie batérie a ochrana blueprintov `1613c343b8f0940a595db5cfa143988645cb4e12`; oprava podmienky nákupu v UI `038d8d7f7561ee0946d44ab3fa94de22aa28ed2b`.
+- Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
