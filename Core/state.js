@@ -9,6 +9,7 @@ export const SAVE_KEY_A = "factory_tycoon_save_slotA_v3";
 export const SAVE_KEY_B = "factory_tycoon_save_slotB_v3";
 const getSlotKeys = (slot) => {
   const index = Math.max(1, Math.min(SAVE_SLOT_COUNT, Number(slot) || 1));
+  if (index === 1) return [SAVE_KEY_A, SAVE_KEY_B];
   return [`factory_tycoon_slot_${index}_a_v1`, `factory_tycoon_slot_${index}_b_v1`];
 };
 
@@ -375,10 +376,7 @@ function readSaveSlot(key) {
 
 function getSaveSlots(slot = 1) {
   const keys = getSlotKeys(slot);
-  const candidates = keys.map(readSaveSlot);
-  // Preserve saves created before the five-slot menu existed.
-  if (Number(slot) === 1) candidates.push(readSaveSlot(SAVE_KEY_A), readSaveSlot(SAVE_KEY_B));
-  return candidates.filter(Boolean).sort((a, b) => b.sequence - a.sequence);
+  return keys.map(readSaveSlot).filter(Boolean).sort((a, b) => b.sequence - a.sequence);
 }
 
 export function getSaveSlotInfo(slot = 1) {
@@ -477,7 +475,6 @@ export function saveGame(state, slot = 1) {
 
 export function loadGame(slot = 1) {
   const keys = getSlotKeys(slot);
-  if (Number(slot) === 1) keys.push(SAVE_KEY_A, SAVE_KEY_B);
   const slots = getSaveSlots(slot);
   let invalidSlotFound = false;
 
