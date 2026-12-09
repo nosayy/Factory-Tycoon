@@ -92,6 +92,14 @@ export function repairBuilding(state, buildingId) {
 }
 
 
+export function canUnlockResearch(state, nodeId) {
+  const node = RESEARCH_NODES[nodeId];
+  if (!node || state?.research?.unlocked?.[nodeId]) return false;
+  if (node.requires && !state?.research?.unlocked?.[node.requires]) return false;
+  if (node.requiresLaunchPad && !state?.launchPad?.completed) return false;
+  return true;
+}
+
 export function isBuildingUnlocked(state, type) {
   const req = BUILDINGS[type]?.requiredResearch;
   if (!req) return true;
@@ -159,6 +167,10 @@ export function craftManualRecipe(state, recipeId, allowHub = false) {
 export function unlockResearch(state, nodeId) {
   const node = RESEARCH_NODES[nodeId];
   if (!node || state.research?.unlocked?.[nodeId]) return false;
+  if (node.requiresLaunchPad && !state.launchPad?.completed) {
+    state.statusMessage = "Najprv dokonči Štartovací modul, až potom môžeš pokračovať vo výskume.";
+    return false;
+  }
   if (node.requires && !state.research?.unlocked?.[node.requires]) {
     state.statusMessage = `Najprv dokonči výskum: ${RESEARCH_NODES[node.requires]?.name || node.requires}`;
     return false;
@@ -1876,6 +1888,9 @@ export function applyHostCoopAction(state, payload) {
     const node = RESEARCH_NODES[payload.nodeId];
     if (!node || state.research?.unlocked?.[payload.nodeId]) {
       return { ok: false, message: "Výskum nedostupný" };
+    }
+    if (node.requiresLaunchPad && !state.launchPad?.completed) {
+      return { ok: false, message: "Najprv dokonči Štartovací modul, až potom môžeš pokračovať vo výskume." };
     }
     if (node.requires && !state.research?.unlocked?.[node.requires]) {
       return {
