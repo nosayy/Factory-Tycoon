@@ -151,7 +151,7 @@ test("partial electricity scales machine production proportionally", () => {
     { id: "smelter-4", type: "smelter", x: 4, y: 0, enabled: true, inputs: {}, outputs: {} }
   ];
 
-  updateSimulation(state, 2.2);
+  updateSimulation(state, 2.7);
 
   const smelter = state.placedBuildings.find((b) => b.id === "active-smelter");
   assert.equal(state.powerGenerated, BUILDINGS.generator.powerGen);
@@ -182,8 +182,38 @@ test("smelter round-robins mixed ores without mixing recipe timers", () => {
   assert.equal(smelter.activeOreKey, null);
   assert.equal(smelter.smeltCursor, 1);
 
-  updateSimulation(state, 1.8);
+  updateSimulation(state, 2.0);
   assert.equal(smelter.outputs.copper_ingot, 1);
   assert.equal(smelter.inputs.iron_ore, 0);
   assert.equal(smelter.inputs.copper_ore, 0);
+});
+
+
+test("base production data follows the 30 items-per-minute target", async () => {
+  const { SMELTER_RECIPES } = await import("../Data/items.js");
+  assert.equal(BUILDINGS.miner.cycleSec, 2);
+  assert.equal(60 / BUILDINGS.miner.cycleSec, 30);
+  assert.equal(BUILDINGS.generator.powerGen, 30);
+  assert.equal(BUILDINGS.miner.powerUse, 5);
+  assert.equal(BUILDINGS.smelter.powerUse, 10);
+  assert.equal(BUILDINGS.assembler.powerUse, 15);
+  for (const recipe of Object.values(SMELTER_RECIPES)) {
+    assert.equal(recipe.time, 2);
+    assert.equal(60 / recipe.time, 30);
+  }
+});
+
+test("standard miner produces one item per two seconds at full power", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "generator", type: "generator", x: 1, y: 1, enabled: true },
+    { id: "miner", type: "miner", x: 8, y: 10, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 }
+  ];
+
+  updateSimulation(state, 2);
+
+  const miner = state.placedBuildings.find((b) => b.id === "miner");
+  assert.equal(state.powerEfficiency, 1);
+  assert.equal(miner.bufferOut, 1);
+  assert.equal(miner.timer, 0);
 });
