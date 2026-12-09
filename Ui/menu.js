@@ -45,11 +45,14 @@ export function setupMainMenu(state, onReset, onLoadSlot) {
           ? `${info.planetName} · ${info.credits.toLocaleString("sk-SK")} CR · ${info.buildings} STROJOV`
           : "Zatiaľ bez uloženého postupu";
         const action = isNew ? (info.occupied ? "PREPÍSAŤ SLOT" : "VYTVORIŤ HRU") : "POKRAČOVAŤ";
-        return `<article class="save-slot ${info.occupied ? "is-occupied" : "is-empty"}">
-          <div class="save-slot__number">0${slot}</div>
-          <div class="save-slot__info"><b>ULOŽENÁ POZÍCIA ${slot}</b><strong>${title}</strong><small>${detail}</small></div>
-          <button type="button" data-save-slot="${slot}" data-slot-new="${isNew ? "1" : "0"}" ${!isNew && !info.occupied ? "disabled" : ""}>${action}<span>›</span></button>
-        </article>`;
+        const slotClass = info.occupied ? "is-occupied" : "is-empty";
+        const slotNewValue = isNew ? "1" : "0";
+        const disabledAttr = !isNew && !info.occupied ? "disabled" : "";
+        return '<article class="save-slot ' + slotClass + '">' +
+          '<div class="save-slot__number">0' + slot + '</div>' +
+          '<div class="save-slot__info"><b>ULOŽENÁ POZÍCIA ' + slot + '</b><strong>' + title + '</strong><small>' + detail + '</small></div>' +
+          '<button type="button" data-save-slot="' + slot + '" data-slot-new="' + slotNewValue + '" ' + disabledAttr + '>' + action + '<span>›</span></button>' +
+          '</article>';
       }).join("");
       host.querySelectorAll("[data-save-slot]").forEach((button) => {
         button.addEventListener("click", () => {
