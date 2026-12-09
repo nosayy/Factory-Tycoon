@@ -106,7 +106,7 @@ test("trade campaign objective displays progress for distinct completed order ty
   state.orders.completedIds = ["iron_start", "wires", "plates"];
   assert.match(getTutorialPrompt(state).text, /Rôzne dokončené zákazky: 3\/4/);
 
-  state.orders.completedIds.push("composites");
+  state.orders.completedIds.push("coils");
   assert.match(getTutorialPrompt(state).text, /kompozitné panely/i);
 });
 
