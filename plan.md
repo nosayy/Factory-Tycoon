@@ -502,3 +502,13 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Nové animácie železnej planiny a ropných priesakov ešte čakajú na CI a Pages.
 
 - [x] Dodato zosúladenie manažmentu s výskumným bonusom ťažby: zobrazovaná rýchlosť minera teraz násobí aj `miningMult` z výskumu, rovnako ako simulácia. Predchádzajúca úprava započítala bióm a bohaté ložisko, ale vynechávala výskumné vylepšenie. Commit: 4b7d073c7b61d7d3408739247258f32971fdf689.
+
+
+## 35. Zrozumiteľnejšie rozhodnutia pri prieskume ruín
+- [x] Okno ruiny teraz vždy uvádza konkrétny bióm a názov lokality, aby hráč vedel zasadiť nález do prostredia AETHEL-4.
+- [x] Obe voľby jasne porovnávajú výsledok: materiálová obnova pridá miestnu korisť do HUB-u a základné kredity; vedecký sken pridá archívne dáta a o 50 % vyššiu kreditovú odmenu, ale neposkytne materiál.
+- [x] Rozhranie výslovne upozorňuje, že rozhodnutie je trvalé a ruinu nemožno preskúmať druhýkrát. V kooperácii je vysvetlené, že potvrdenie musí vykonať hostiteľ.
+- [x] Existujúce cielené testy už pokrývajú obe voľby, jednorazovosť a všetkých päť ruín; táto úprava mení prezentáciu, nie ekonomické pravidlá.
+- Commit UI: 57bb702d7f2d7bc46a5a250f9d1ab58b79703fed.
+- [x] Predchádzajúci blok: CI pre animácie železnej planiny (8c35119e), aktualizáciu plánu (bbcd4d28) a manažmentový výpočet ťažby (4b7d073c, a2201ae5) skončili úspešne. GitHub Pages deployment pre a2201ae5 skončil úspešne; staršie Pages behy boli zrušené novším nasadením.
+- [ ] Nový commit s úpravou okna ruín čaká na automatické CI a Pages. Päť biómov ešte nie je dokončených; veľký test zostáva odložený.
