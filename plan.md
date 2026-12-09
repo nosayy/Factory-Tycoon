@@ -558,3 +558,12 @@ Základná hra je pripravená na vydanie, keď:
 - Commit UI: 3f98135a7fc51d7d8e1477e4cff67ab86488c67a.
 - [ ] Čaká na automatické CI a GitHub Pages deployment.
 - [ ] Päť biómov ešte nie je uzavretých ako hotový obsah; veľký test celej hry sa vykoná až po ich dokončení.
+
+
+## 41. Cielené overenie termálnej ochrany vo Vulkanickej rokline
+- [x] Sprievodca v okne ruiny rozlišuje stav pred/po výskume Termálny oblek (UI commit 3f98135a7fc51d7d8e1477e4cff67ab86488c67a).
+- [x] Pridal som cielený test herného pravidla: v odomknutej Vulkanickej rokline je bez obleku rýchlosť pohybu 72 % a po odomknutí termálnej ochrany sa vráti na 100 %.
+- [x] Test nemení ani nenahrádza veľký test hry; overuje iba priamo dotknuté pravidlo pohybu.
+- Test commit: bf365d931d414a4e6c3716e3043cbfc528a1caf9.
+- [ ] Čaká na CI a GitHub Pages deployment.
+- [ ] Biómy zostávajú vo vývoji; veľký test až po ich dokončení.
