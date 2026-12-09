@@ -20,7 +20,7 @@ import {
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { ORDERS } from "../Data/orders.js";
-import { CHAPTER_ONE, CHAPTER_TWO, getChapterOneObjective } from "../Data/quests.js";
+import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, getChapterOneObjective, getChapterThreeObjective } from "../Data/quests.js";
 
 export { getResearchMultiplier };
 
@@ -1427,6 +1427,21 @@ export function getTutorialPrompt(state) {
     return {
       step: `${CHAPTER_TWO.title} • ${phase.title.toUpperCase()} (${lp.phaseIndex + 1}/${LAUNCH_PHASES.length})`,
       text: `${CHAPTER_TWO.phaseBriefings[lp.phaseIndex] || ""} ${reqText} — Odomykaj zóny (Východná meď, Severný kremík, Juh) a stavaj linky.`
+    };
+  }
+
+  const chapterThreeObjective = getChapterThreeObjective(state);
+  if (chapterThreeObjective) {
+    return {
+      step: CHAPTER_THREE.title,
+      text: `${CHAPTER_THREE.radioIntro} ${chapterThreeObjective.briefing}`
+    };
+  }
+
+  if (state.launchPad?.completed) {
+    return {
+      step: CHAPTER_THREE.title + " — DOKONČENÁ",
+      text: CHAPTER_THREE.completionText
     };
   }
 
