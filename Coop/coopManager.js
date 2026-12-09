@@ -1,3 +1,4 @@
+import { isPlayerPathAllowed } from "../Core/simulation.js";
 import { getExpectedCarryMax, getTotalCarried } from "../Core/state.js";
 
 const PEER_OPTIONS = {
@@ -498,6 +499,9 @@ export class CoopManager {
         if (Math.hypot(nx - previousX, ny - previousY) > maxStep) {
           return;
         }
+      }
+      if (!isPlayerPathAllowed(this.state, previousX, previousY, nx, ny)) {
+        return;
       }
 
       rp._lastMoveAt = now;
