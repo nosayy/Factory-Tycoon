@@ -1544,3 +1544,18 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Zmenené: Data/items.js, Data/buildings.js, Core/simulation.js, Core/logistics.js, Ui/management.js, tests/production.test.js a tento plán.
 - Ďalší krok: nadviazať na rafinériu výrobou polymérov a komponentov, potom pridať pokročilé energetické zariadenia, ktoré tieto materiály reálne spotrebujú.
 - Fyzické hranie singleplayer/co-op zostáva odložené do dokončenia mapy 1.
+
+
+---
+
+## 22.38 Polyméry a kompozitné konštrukčné diely — 9. 12. 2026
+
+**Stav: implementované; čaká sa na CI.**
+
+- Pridané katalógové materiály Priemyselný polymér a Kompozitný panel.
+- Lis získal recept na polymér: 1 rafinované palivo + 1 kremíková doštička → 2 polyméry za 5 sekúnd.
+- Lis získal recept na kompozitný panel: 2 polyméry + 1 titánový rám → 1 panel za 6 sekúnd.
+- Recepty využívajú existujúci výber receptu v detaile lisu, vstupnú/výstupnú logistiku, energetiku a systém životnosti bez zmeny simulačných pravidiel.
+- Pridané cielené testy oboch výrobných krokov.
+- Ďalší krok: pokročilé energetické zariadenie, ktoré spotrebuje kryštálový kondenzátor, uránový článok a kompozitný panel.
+- Fyzické hranie singleplayer/co-op zostáva odložené do dokončenia mapy 1.
