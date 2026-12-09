@@ -149,6 +149,8 @@ export function setupMainMenu(state, onReset, onLoadSlot) {
   menuEl?.addEventListener("click", (event) => { if (event.target === menuEl) closeMenu(); });
   menuEl?.addEventListener("keydown", (event) => { if (event.key === "Escape") closeMenu(); });
   const syncTimer = window.setInterval(() => { if (isMenuOpen()) refreshMenuUi(); }, 500);
-  if (menuEl) closeMenu();
+  // The main menu is the entry screen on every page load.
+  // Keeping it open also pauses the simulation until the player chooses a slot.
+  if (menuEl) openMenu();
   return { openMenu, closeMenu, refreshMenuUi, isMenuOpen, destroy: () => window.clearInterval(syncTimer) };
 }
