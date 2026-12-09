@@ -247,9 +247,10 @@ const relaySweepTimer = setInterval(() => {
       }
     }
     const hasHost = Boolean(entry.hostRes && !entry.hostRes.writableEnded);
-    if (!hasHost && entry.clients.size === 0 && now - entry.lastActive > 120000) {
-      coopRooms.delete(room);
-    } else if (now - entry.lastActive > 1800000) {
+    const hasClients = entry.clients.size > 0;
+    if (hasHost || hasClients) {
+      entry.lastActive = now;
+    } else if (now - entry.lastActive > 120000) {
       coopRooms.delete(room);
     }
   }
