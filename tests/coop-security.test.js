@@ -301,6 +301,7 @@ test("host rejects non-cardinal directions for co-op build and rotate actions", 
   state.remotePlayer.targetY = 10.5;
   state.research.unlocked.basic_automation = true;
   state.credits = 1000;
+  state.buildDir = { dx: 0, dy: 1 };
   state.placedBuildings = [{ id: "storage-1", type: "storage", x: 12, y: 10, dir: { dx: 1, dy: 0 } }];
 
   const build = applyHostCoopAction(state, {
@@ -319,5 +320,6 @@ test("host rejects non-cardinal directions for co-op build and rotate actions", 
   assert.equal(build.ok, false);
   assert.equal(rotate.ok, false);
   assert.deepEqual(state.placedBuildings[0].dir, { dx: 1, dy: 0 });
+  assert.deepEqual(state.buildDir, { dx: 0, dy: 1 });
   assert.equal(state.placedBuildings.length, 1);
 });
