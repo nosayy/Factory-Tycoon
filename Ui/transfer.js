@@ -14,6 +14,9 @@ export function setupTransferModal(state) {
   const modal = document.getElementById("transfer-modal");
   let selectedQty = "all";
   let currentTarget = null;
+  let lastHeaderHtml = "";
+  let lastBodyHtml = "";
+  let lastTargetKey = "";
 
   function setOverlaysHidden(hidden) {
     const ids = [
@@ -39,9 +42,23 @@ export function setupTransferModal(state) {
     }
   }
 
+  function ensureShell() {
+    let headerEl = modal.querySelector("#transfer-header");
+    let scrollEl = modal.querySelector("#transfer-scroll-body");
+    if (!headerEl || !scrollEl) {
+      modal.innerHTML = `<div id="transfer-header"></div><div id="transfer-scroll-body"></div>`;
+      headerEl = modal.querySelector("#transfer-header");
+      scrollEl = modal.querySelector("#transfer-scroll-body");
+    }
+    return { headerEl, scrollEl };
+  }
+
   function closeModal() {
     if (!modal) return;
     currentTarget = null;
+    lastHeaderHtml = "";
+    lastBodyHtml = "";
+    lastTargetKey = "";
     modal.classList.add("hidden");
     modal.style.display = "none";
     modal.innerHTML = "";
@@ -51,6 +68,9 @@ export function setupTransferModal(state) {
   function openModal(target) {
     if (!modal || !target) return;
     currentTarget = target;
+    lastHeaderHtml = "";
+    lastBodyHtml = "";
+    lastTargetKey = "";
     modal.classList.remove("hidden");
     modal.style.display = "flex";
     setOverlaysHidden(true);
@@ -67,6 +87,12 @@ export function setupTransferModal(state) {
     return Math.min(cap, Number(selectedQty) || 1);
   }
 
+  function getLiveTargetBuilding() {
+    const bId = currentTarget?.building?.id;
+    if (!bId) return currentTarget?.building || null;
+    return (state.placedBuildings || []).find((x) => x.id === bId) || null;
+  }
+
   function render() {
     if (!isOpen() || !currentTarget) return;
 
@@ -75,6 +101,23 @@ export function setupTransferModal(state) {
     const carried = getTotalCarried(p);
     const carryMax = Number(p.carryMax) || 24;
     const freeBag = Math.max(0, carryMax - carried);
+    const kind = currentTarget.kind;
+    const isCoopClient = window.coopManager?.role === "client";
+
+    if (kind === "launchPad" && state.launchPad?.completed) {
+      closeModal();
+      return;
+    }
+
+    let liveBuilding = null;
+    if (kind === "storage" || kind === "assembler") {
+      liveBuilding = getLiveTargetBuilding();
+      if (!liveBuilding) {
+        closeModal();
+        return;
+      }
+      currentTarget.building = liveBuilding;
+    }
 
     const qtyBar = QTY_OPTIONS.map((opt) => {
       const active = selectedQty === opt;
@@ -86,11 +129,9 @@ export function setupTransferModal(state) {
     let subtitle = `Batoh: ${carried} / ${carryMax}`;
     let sectionsHtml = "";
 
-    const kind = currentTarget.kind;
-
     if (kind === "hub" || kind === "storage") {
       const isHub = kind === "hub";
-      const boxObj = isHub ? state.hub : currentTarget.building;
+      const boxObj = isHub ? state.hub : liveBuilding;
       boxObj.storage = boxObj.storage || {};
       const store = boxObj.storage;
       const maxStore = isHub ? Infinity : 100;
@@ -194,7 +235,7 @@ export function setupTransferModal(state) {
         </div>
       `;
     } else if (kind === "assembler") {
-      const b = currentTarget.building;
+      const b = liveBuilding;
       b.inputs = b.inputs || {};
       b.outputs = b.outputs || {};
       const rec = ASSEMBLER_RECIPES[b.recipeId || "wire_coil"];
@@ -255,7 +296,8 @@ export function setupTransferModal(state) {
       `;
     }
 
-    modal.innerHTML = `
+    const { headerEl, scrollEl } = ensureShell();
+    const headerHtml = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <strong style="color:#7dd3fc;">${title}</strong>
@@ -265,145 +307,272 @@ export function setupTransferModal(state) {
       </div>
 
       <div style="display:flex;gap:6px;">${qtyBar}</div>
-
-      ${sectionsHtml}
     `;
 
-    modal.querySelector("#btn-close-transfer")?.addEventListener("click", (e) => {
-      e.preventDefault();
-      closeModal();
-    });
+    if (headerHtml !== lastHeaderHtml) {
+      lastHeaderHtml = headerHtml;
+      headerEl.innerHTML = headerHtml;
 
-    modal.querySelectorAll("[data-qty-opt]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const val = btn.getAttribute("data-qty-opt");
-        selectedQty = val === "all" ? "all" : Number(val);
-        render();
+      headerEl.querySelector("#btn-close-transfer")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeModal();
       });
-    });
 
-    modal.querySelectorAll("[data-put-item]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const itemId = btn.getAttribute("data-put-item");
-        const boxObj = kind === "hub" ? state.hub : currentTarget.building;
-        const storeTotal = Object.values(boxObj.storage || {}).reduce((s, n) => s + (Number(n) || 0), 0);
-        const cap = kind === "hub" ? Infinity : 100 - storeTotal;
-        const amt = resolveAmount(inv[itemId] || 0, cap);
-        const taken = removeFromInventory(p, itemId, amt);
-        if (taken > 0) {
-          boxObj.storage[itemId] = (boxObj.storage[itemId] || 0) + taken;
-          state.statusMessage = `Vložené: +${taken}× ${ITEMS[itemId]?.name || itemId}`;
-        }
-        render();
+      headerEl.querySelectorAll("[data-qty-opt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-qty-opt");
+          selectedQty = val === "all" ? "all" : Number(val);
+          render();
+        });
       });
-    });
+    }
 
-    modal.querySelectorAll("[data-take-item]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const itemId = btn.getAttribute("data-take-item");
-        const boxObj = kind === "hub" ? state.hub : currentTarget.building;
-        const amt = resolveAmount(boxObj.storage?.[itemId] || 0, freeBag);
-        const added = addToInventory(p, itemId, amt);
-        if (added > 0) {
-          boxObj.storage[itemId] -= added;
-          state.statusMessage = `Vybraté: +${added}× ${ITEMS[itemId]?.name || itemId}`;
-        }
-        render();
-      });
-    });
+    const targetKey = `${kind}:${liveBuilding?.id || ""}`;
+    const targetChanged = lastTargetKey !== targetKey;
+    if (sectionsHtml !== lastBodyHtml || targetChanged) {
+      const prevScrollTop = targetChanged ? 0 : scrollEl.scrollTop;
+      lastBodyHtml = sectionsHtml;
+      lastTargetKey = targetKey;
+      scrollEl.innerHTML = sectionsHtml;
+      scrollEl.scrollTop = prevScrollTop;
 
-    modal.querySelectorAll("[data-sell-item]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const itemId = btn.getAttribute("data-sell-item");
-        const amt = resolveAmount(inv[itemId] || 0);
-        const qty = removeFromInventory(p, itemId, amt);
-        if (qty > 0) {
-          const earn = qty * (ITEMS[itemId]?.sellPrice || 10);
-          state.credits += earn;
-          state.statusMessage = `Predané: ${qty}× ${ITEMS[itemId]?.name || itemId} (+${earn} CR)`;
-        }
-        render();
-      });
-    });
-
-    modal.querySelectorAll("[data-furnace-put]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const itemId = btn.getAttribute("data-furnace-put");
-        const propMap = { iron_ore: "inputOre", copper_ore: "inputCopperOre", silicon_ore: "inputSiliconOre" };
-        const prop = propMap[itemId];
-        const amt = resolveAmount(inv[itemId] || 0);
-        const taken = removeFromInventory(p, itemId, amt);
-        if (taken > 0 && prop) {
-          state.furnaceSite[prop] = (state.furnaceSite[prop] || 0) + taken;
-          state.statusMessage = `Vložené do pece: ${taken}× ${ITEMS[itemId]?.name || itemId}`;
-        }
-        render();
-      });
-    });
-
-    modal.querySelectorAll("[data-furnace-take]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const itemId = btn.getAttribute("data-furnace-take");
-        const propMap = { iron_ingot: "outputIngot", copper_ingot: "outputCopperIngot", silicon_wafer: "outputSiliconWafer" };
-        const prop = propMap[itemId];
-        const amt = resolveAmount(state.furnaceSite[prop] || 0, freeBag);
-        const added = addToInventory(p, itemId, amt);
-        if (added > 0 && prop) {
-          state.furnaceSite[prop] -= added;
-          state.statusMessage = `Zobrané z pece: ${added}× ${ITEMS[itemId]?.name || itemId}`;
-        }
-        render();
-      });
-    });
-
-    modal.querySelector("#btn-modal-cycle-recipe")?.addEventListener("click", () => {
-      cycleAssemblerRecipe(state, currentTarget.building.id);
-      render();
-    });
-
-    modal.querySelectorAll("[data-asm-put]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const itemId = btn.getAttribute("data-asm-put");
-        const amt = resolveAmount(inv[itemId] || 0);
-        const taken = removeFromInventory(p, itemId, amt);
-        if (taken > 0) {
-          currentTarget.building.inputs[itemId] = (currentTarget.building.inputs[itemId] || 0) + taken;
-          state.statusMessage = `Vložené do lisu: ${taken}× ${ITEMS[itemId]?.name || itemId}`;
-        }
-        render();
-      });
-    });
-
-    modal.querySelectorAll("[data-asm-take]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const itemId = btn.getAttribute("data-asm-take");
-        const avail = currentTarget.building.outputs?.[itemId] || 0;
-        const amt = resolveAmount(avail, freeBag);
-        const added = addToInventory(p, itemId, amt);
-        if (added > 0) {
-          currentTarget.building.outputs[itemId] -= added;
-          state.statusMessage = `Zobrané z lisu: ${added}× ${ITEMS[itemId]?.name || itemId}`;
-        }
-        render();
-      });
-    });
-
-    modal.querySelectorAll("[data-launch-put]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const itemId = btn.getAttribute("data-launch-put");
-        const { missing } = getActiveLaunchRequirement(state);
-        const amt = resolveAmount(inv[itemId] || 0, missing[itemId] || 0);
-        const taken = removeFromInventory(p, itemId, amt);
-        if (taken > 0) {
-          deliverToLaunchPad(state, itemId, taken);
-          if (state.launchPad.completed) {
-            closeModal();
+      scrollEl.querySelectorAll("[data-put-item]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-put-item");
+          const boxObj = kind === "hub" ? state.hub : liveBuilding;
+          const storeTotal = Object.values(boxObj.storage || {}).reduce((s, n) => s + (Number(n) || 0), 0);
+          const cap = kind === "hub" ? Infinity : 100 - storeTotal;
+          const have = inv[itemId] || 0;
+          const amt = resolveAmount(have, cap);
+          if (amt <= 0) return;
+          if (isCoopClient) {
+            window.coopManager.sendClientAction({
+              kind: "transfer",
+              targetKind: kind,
+              mode: "put",
+              itemId,
+              qty: amt,
+              buildingId: liveBuilding?.id,
+              clientHave: have
+            });
+            state.statusMessage = "Presun odoslaný hostovi...";
             return;
           }
-        }
+          const taken = removeFromInventory(p, itemId, amt);
+          if (taken > 0) {
+            boxObj.storage[itemId] = (boxObj.storage[itemId] || 0) + taken;
+            state.statusMessage = `Vložené: +${taken}× ${ITEMS[itemId]?.name || itemId}`;
+          }
+          render();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-take-item]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-take-item");
+          const boxObj = kind === "hub" ? state.hub : liveBuilding;
+          const amt = resolveAmount(boxObj.storage?.[itemId] || 0, freeBag);
+          if (amt <= 0) return;
+          if (isCoopClient) {
+            window.coopManager.sendClientAction({
+              kind: "transfer",
+              targetKind: kind,
+              mode: "take",
+              itemId,
+              qty: amt,
+              buildingId: liveBuilding?.id,
+              clientFreeBag: freeBag
+            });
+            state.statusMessage = "Výber odoslaný hostovi...";
+            return;
+          }
+          const added = addToInventory(p, itemId, amt);
+          if (added > 0) {
+            boxObj.storage[itemId] -= added;
+            state.statusMessage = `Vybraté: +${added}× ${ITEMS[itemId]?.name || itemId}`;
+          }
+          render();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-sell-item]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-sell-item");
+          const have = inv[itemId] || 0;
+          const amt = resolveAmount(have);
+          if (amt <= 0) return;
+          if (isCoopClient) {
+            window.coopManager.sendClientAction({
+              kind: "transfer",
+              targetKind: "expedition",
+              mode: "sell",
+              itemId,
+              qty: amt,
+              clientHave: have
+            });
+            state.statusMessage = "Predaj odoslaný hostovi...";
+            return;
+          }
+          const qty = removeFromInventory(p, itemId, amt);
+          if (qty > 0) {
+            const earn = qty * (ITEMS[itemId]?.sellPrice || 10);
+            state.credits += earn;
+            state.statusMessage = `Predané: ${qty}× ${ITEMS[itemId]?.name || itemId} (+${earn} CR)`;
+          }
+          render();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-furnace-put]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-furnace-put");
+          const propMap = { iron_ore: "inputOre", copper_ore: "inputCopperOre", silicon_ore: "inputSiliconOre" };
+          const prop = propMap[itemId];
+          const have = inv[itemId] || 0;
+          const amt = resolveAmount(have);
+          if (amt <= 0 || !prop) return;
+          if (isCoopClient) {
+            window.coopManager.sendClientAction({
+              kind: "transfer",
+              targetKind: "furnace",
+              mode: "put",
+              itemId,
+              qty: amt,
+              clientHave: have
+            });
+            state.statusMessage = "Vloženie do pece odoslané hostovi...";
+            return;
+          }
+          const taken = removeFromInventory(p, itemId, amt);
+          if (taken > 0) {
+            state.furnaceSite[prop] = (state.furnaceSite[prop] || 0) + taken;
+            state.statusMessage = `Vložené do pece: ${taken}× ${ITEMS[itemId]?.name || itemId}`;
+          }
+          render();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-furnace-take]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-furnace-take");
+          const propMap = { iron_ingot: "outputIngot", copper_ingot: "outputCopperIngot", silicon_wafer: "outputSiliconWafer" };
+          const prop = propMap[itemId];
+          const amt = resolveAmount(state.furnaceSite[prop] || 0, freeBag);
+          if (amt <= 0 || !prop) return;
+          if (isCoopClient) {
+            window.coopManager.sendClientAction({
+              kind: "transfer",
+              targetKind: "furnace",
+              mode: "take",
+              itemId,
+              qty: amt,
+              clientFreeBag: freeBag
+            });
+            state.statusMessage = "Výber z pece odoslaný hostovi...";
+            return;
+          }
+          const added = addToInventory(p, itemId, amt);
+          if (added > 0) {
+            state.furnaceSite[prop] -= added;
+            state.statusMessage = `Zobrané z pece: ${added}× ${ITEMS[itemId]?.name || itemId}`;
+          }
+          render();
+        });
+      });
+
+      scrollEl.querySelector("#btn-modal-cycle-recipe")?.addEventListener("click", () => {
+        if (!liveBuilding) return;
+        cycleAssemblerRecipe(state, liveBuilding.id);
         render();
       });
-    });
+
+      scrollEl.querySelectorAll("[data-asm-put]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-asm-put");
+          const have = inv[itemId] || 0;
+          const amt = resolveAmount(have);
+          if (amt <= 0 || !liveBuilding) return;
+          if (isCoopClient) {
+            window.coopManager.sendClientAction({
+              kind: "transfer",
+              targetKind: "assembler",
+              mode: "put",
+              itemId,
+              qty: amt,
+              buildingId: liveBuilding.id,
+              clientHave: have
+            });
+            state.statusMessage = "Vloženie do lisu odoslané hostovi...";
+            return;
+          }
+          const taken = removeFromInventory(p, itemId, amt);
+          if (taken > 0) {
+            liveBuilding.inputs[itemId] = (liveBuilding.inputs[itemId] || 0) + taken;
+            state.statusMessage = `Vložené do lisu: ${taken}× ${ITEMS[itemId]?.name || itemId}`;
+          }
+          render();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-asm-take]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-asm-take");
+          const avail = liveBuilding?.outputs?.[itemId] || 0;
+          const amt = resolveAmount(avail, freeBag);
+          if (amt <= 0 || !liveBuilding) return;
+          if (isCoopClient) {
+            window.coopManager.sendClientAction({
+              kind: "transfer",
+              targetKind: "assembler",
+              mode: "take",
+              itemId,
+              qty: amt,
+              buildingId: liveBuilding.id,
+              clientFreeBag: freeBag
+            });
+            state.statusMessage = "Výber z lisu odoslaný hostovi...";
+            return;
+          }
+          const added = addToInventory(p, itemId, amt);
+          if (added > 0) {
+            liveBuilding.outputs[itemId] -= added;
+            state.statusMessage = `Zobrané z lisu: ${added}× ${ITEMS[itemId]?.name || itemId}`;
+          }
+          render();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-launch-put]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-launch-put");
+          const { missing } = getActiveLaunchRequirement(state);
+          const have = inv[itemId] || 0;
+          const amt = resolveAmount(have, missing[itemId] || 0);
+          if (amt <= 0) return;
+          if (isCoopClient) {
+            window.coopManager.sendClientAction({
+              kind: "transfer",
+              targetKind: "launchPad",
+              mode: "put",
+              itemId,
+              qty: amt,
+              clientHave: have
+            });
+            state.statusMessage = "Dodávka do modulu odoslaná hostovi...";
+            return;
+          }
+          const taken = removeFromInventory(p, itemId, amt);
+          if (taken > 0) {
+            deliverToLaunchPad(state, itemId, taken);
+            if (state.launchPad.completed) {
+              closeModal();
+              return;
+            }
+          }
+          render();
+        });
+      });
+    }
   }
 
   return { openModal, closeModal, isOpen, refreshModal: render };

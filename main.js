@@ -2,9 +2,10 @@ import { createInitialState, loadGame, saveGame, clearSave, getTotalCarried } fr
 import {
   updateSimulation,
   getTutorialPrompt,
-  placeBuildingAt,
   getActionButtonLabel,
-  getPlayerInteractionTarget
+  getPlayerInteractionTarget,
+  applyHostCoopAction,
+  applyClientCoopAck
 } from "./Core/simulation.js";
 import { renderGame } from "./Render/renderer.js";
 import { setupControls } from "./Ui/controls.js";
@@ -104,21 +105,18 @@ try {
   fatalError = `Controls: ${err?.message || err}`;
 }
 
-function applyRemoteCoopAction(payload) {
-  if (!payload || typeof payload !== "object") return;
-  if (payload.kind === "build" && typeof payload.tool === "string") {
-    const prevDir = state.buildDir;
-    if (payload.dir) state.buildDir = payload.dir;
-    placeBuildingAt(state, payload.tool, payload.x, payload.y);
-    state.buildDir = prevDir;
-  } else if (payload.kind === "demolish") {
-    placeBuildingAt(state, "demolish", payload.x, payload.y);
-  }
-}
-
 let coopManager = null;
 try {
-  coopManager = new CoopManager(state, applyRemoteCoopAction);
+  coopManager = new CoopManager(
+    state,
+    (payload) => applyHostCoopAction(state, payload),
+    (ack) => {
+      applyClientCoopAck(state, ack);
+      if (transferApi?.isOpen?.()) transferApi.refreshModal();
+      if (managementApi?.isOpen?.()) managementApi.refreshDrawer();
+      inventoryApi?.refreshDrawer?.();
+    }
+  );
   window.coopManager = coopManager;
 } catch (err) {
   fatalError = `Coop: ${err?.message || err}`;
@@ -250,6 +248,9 @@ function loop(now) {
     const mgmtPanel = document.getElementById("management-drawer");
     if (mgmtPanel && !mgmtPanel.classList.contains("hidden") && managementApi?.refreshDrawer) {
       managementApi.refreshDrawer();
+    }
+    if (transferApi?.isOpen?.()) {
+      transferApi.refreshModal();
     }
   }
 

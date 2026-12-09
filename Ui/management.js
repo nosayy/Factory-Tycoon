@@ -2,6 +2,7 @@ import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { buyUpgrade, setAssemblerRecipe, unlockResearch } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, ASSEMBLER_RECIPES } from "../Data/items.js";
+import { ORDERS } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 
 const TABS = [
@@ -160,26 +161,6 @@ function ensurePanelElement() {
   panel = document.createElement("div");
   panel.id = "management-drawer";
   panel.className = "hidden";
-  panel.style.cssText = [
-    "position:fixed",
-    "top:74px",
-    "left:8px",
-    "right:8px",
-    "bottom:8px",
-    "max-width:520px",
-    "margin:0 auto",
-    "background:#0f172a",
-    "border:1px solid rgba(56,189,248,0.75)",
-    "border-radius:12px",
-    "padding:10px",
-    "z-index:30",
-    "overflow-y:auto",
-    "display:none",
-    "flex-direction:column",
-    "gap:9px",
-    "touch-action:pan-y",
-    "color:#f8fafc"
-  ].join(";");
   document.body.appendChild(panel);
   return panel;
 }
@@ -223,17 +204,37 @@ export function setupManagementUi(state) {
   const triggerBtn = ensureTriggerButton();
   let activeTab = "overview";
   let detailMachineId = null;
+  let lastHeaderHtml = "";
+  let lastBodyHtml = "";
+  let lastRenderedTab = "";
+
+  function ensureShell() {
+    let headerEl = panel.querySelector("#mgmt-header");
+    let scrollEl = panel.querySelector("#mgmt-scroll-body");
+    if (!headerEl || !scrollEl) {
+      panel.innerHTML = `<div id="mgmt-header"></div><div id="mgmt-scroll-body"></div>`;
+      headerEl = panel.querySelector("#mgmt-header");
+      scrollEl = panel.querySelector("#mgmt-scroll-body");
+    }
+    return { headerEl, scrollEl };
+  }
 
   function closeDrawer() {
     if (!panel) return;
     panel.classList.add("hidden");
     panel.style.display = "none";
     panel.innerHTML = "";
+    lastHeaderHtml = "";
+    lastBodyHtml = "";
+    lastRenderedTab = "";
     setGameplayHudHidden(false);
   }
 
   function openDrawer() {
     if (!panel) return;
+    lastHeaderHtml = "";
+    lastBodyHtml = "";
+    lastRenderedTab = "";
     panel.classList.remove("hidden");
     panel.style.display = "flex";
     setGameplayHudHidden(true);
@@ -606,6 +607,43 @@ export function setupManagementUi(state) {
     }).join("");
   }
 
+  function renderUpgradesTab() {
+    const up = state.upgrades || {};
+    const bpTier = Number(up.backpackTier) || 1;
+    const exoTier = Number(up.exosuitTier) || 1;
+    const logTier = Number(up.logisticsTier) || 1;
+
+    return `
+      <div style="background:#1e293b;border:1px solid rgba(148,163,184,0.2);border-radius:10px;padding:10px;margin-bottom:8px;font-size:11px;">
+        <div style="font-weight:700;color:#fde047;margin-bottom:6px;">Vylepšenia postavy a logistiky</div>
+        
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.1);">
+          <div>
+            <div style="font-weight:700;color:#fff;">Batoh (Úr. ${bpTier})</div>
+            <div style="color:#94a3b8;font-size:10px;">Zväčšuje nosnosť postavy</div>
+          </div>
+          <button type="button" data-mgmt-upgrade="backpack" style="padding:4px 10px;border-radius:6px;border:1px solid #4ade80;background:#15803d;color:#fff;font-weight:700;cursor:pointer;">${bpTier * 160} CR</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.1);">
+          <div>
+            <div style="font-weight:700;color:#fff;">Exoskelet (Úr. ${exoTier})</div>
+            <div style="color:#94a3b8;font-size:10px;">Zvyšuje rýchlosť pohybu</div>
+          </div>
+          <button type="button" data-mgmt-upgrade="exosuit" style="padding:4px 10px;border-radius:6px;border:1px solid #4ade80;background:#15803d;color:#fff;font-weight:700;cursor:pointer;">${exoTier * 180} CR</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;">
+          <div>
+            <div style="font-weight:700;color:#fff;">Logistika pásov (Úr. ${logTier})</div>
+            <div style="color:#94a3b8;font-size:10px;">Zvyšuje priepustnosť a rýchlosť pásov</div>
+          </div>
+          <button type="button" data-mgmt-upgrade="logistics" style="padding:4px 10px;border-radius:6px;border:1px solid #4ade80;background:#15803d;color:#fff;font-weight:700;cursor:pointer;">${logTier * 200} CR</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderPlaceholderTab(tabId) {
     const tab = TABS.find((t) => t.id === tabId);
     return `
@@ -619,6 +657,8 @@ export function setupManagementUi(state) {
   function renderDrawer() {
     if (!panel || panel.classList.contains("hidden") || panel.style.display === "none") return;
 
+    const { headerEl, scrollEl } = ensureShell();
+
     const tabsHtml = TABS.map((t) => {
       const isAct = t.id === activeTab;
       return `
@@ -627,6 +667,17 @@ export function setupManagementUi(state) {
         </button>
       `;
     }).join("");
+
+    const headerHtml = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="font-size:12px;color:#7dd3fc;">MANAŽÉRSKE CENTRUM</strong>
+        <button type="button" id="btn-close-mgmt" style="padding:4px 9px;border-radius:6px;border:1px solid #94a3b8;background:#334155;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer;">ZAVRIEŤ</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
+        ${tabsHtml}
+      </div>
+    `;
 
     const bodyHtml =
       activeTab === "overview"
@@ -647,119 +698,146 @@ export function setupManagementUi(state) {
         ? renderResearchTab()
         : renderPlaceholderTab(activeTab);
 
-    panel.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <strong style="font-size:12px;color:#7dd3fc;">MANAŽÉRSKE CENTRUM</strong>
-        <button type="button" id="btn-close-mgmt" style="padding:4px 9px;border-radius:6px;border:1px solid #94a3b8;background:#334155;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer;">ZAVRIEŤ</button>
-      </div>
+    if (headerHtml !== lastHeaderHtml) {
+      lastHeaderHtml = headerHtml;
+      headerEl.innerHTML = headerHtml;
 
-      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
-        ${tabsHtml}
-      </div>
-
-      ${bodyHtml}
-    `;
-
-    panel.querySelector("#btn-close-mgmt")?.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      closeDrawer();
-    });
-
-    panel.querySelectorAll("[data-mgmt-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.getAttribute("data-mgmt-tab") || "overview";
-        renderDrawer();
-      });
-    });
-
-    panel.querySelectorAll("[data-mgmt-upgrade]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        buyUpgrade(state, btn.getAttribute("data-mgmt-upgrade"));
-        renderDrawer();
-      });
-    });
-
-    panel.querySelectorAll("[data-unlock-research]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        unlockResearch(state, btn.getAttribute("data-unlock-research"));
-        renderDrawer();
-      });
-    });
-
-    panel.querySelectorAll("[data-order-accept]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (state.orders.activeId) return;
-        state.orders.activeId = btn.getAttribute("data-order-accept");
-        renderDrawer();
-      });
-    });
-
-    panel.querySelectorAll("[data-order-cancel]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.orders.activeId = null;
-        renderDrawer();
-      });
-    });
-
-    panel.querySelectorAll("[data-order-deliver]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const o = ORDERS.find((x) => x.id === btn.getAttribute("data-order-deliver"));
-        const stock = state.hub.storage;
-        // Kontrola aktívnej zákazky bráni dvojitej odmene.
-        if (!o || state.orders.activeId !== o.id) return;
-        if (!Object.entries(o.needs).every(([k, q]) => (stock[k] || 0) >= q)) return;
-        for (const [k, q] of Object.entries(o.needs)) stock[k] -= q;
-        state.credits += o.reward;
-        state.orders.activeId = null;
-        state.orders.completed += 1;
-        state.statusMessage = `Zákazka splnená: +${o.reward} CR`;
-        renderDrawer();
-      });
-    });
-
-    panel.querySelectorAll("[data-focus-machine]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-focus-machine");
-        const b = (state?.placedBuildings || []).find((item) => item.id === id);
-        if (!b || !state) return;
-        state.selectedBuildingId = b.id;
-        state.camera = state.camera || { x: b.x + 0.5, y: b.y + 0.5 };
-        state.camera.x = b.x + 0.5;
-        state.camera.y = b.y + 0.5;
-        state.cameraFocus = { x: b.x + 0.5, y: b.y + 0.5 };
-        state.statusMessage = `Zamerané na ${BUILDING_META[b.type]?.name || b.type} (${b.x}, ${b.y})`;
+      headerEl.querySelector("#btn-close-mgmt")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         closeDrawer();
       });
-    });
 
-    panel.querySelectorAll("[data-toggle-machine]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-toggle-machine");
-        const b = (state?.placedBuildings || []).find((item) => item.id === id);
-        if (!b || !state) return;
-        b.enabled = b.enabled === false ? true : false;
-        state.statusMessage = `${BUILDING_META[b.type]?.name || b.type}: ${b.enabled ? "zapnutý" : "vypnutý"}`;
-        renderDrawer();
+      headerEl.querySelectorAll("[data-mgmt-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTab = btn.getAttribute("data-mgmt-tab") || "overview";
+          renderDrawer();
+        });
       });
-    });
+    }
 
-    panel.querySelectorAll("[data-detail-machine]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.getAttribute("data-detail-machine");
-        detailMachineId = detailMachineId === id ? null : id;
-        renderDrawer();
-      });
-    });
+    const tabChanged = lastRenderedTab !== activeTab;
+    if (bodyHtml !== lastBodyHtml || tabChanged) {
+      const prevScrollTop = tabChanged ? 0 : scrollEl.scrollTop;
+      lastBodyHtml = bodyHtml;
+      lastRenderedTab = activeTab;
+      scrollEl.innerHTML = bodyHtml;
+      scrollEl.scrollTop = prevScrollTop;
 
-    panel.querySelectorAll("[data-set-recipe]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const [id, recId] = (btn.getAttribute("data-set-recipe") || "").split(":");
-        if (!id || !recId) return;
-        setAssemblerRecipe(state, id, recId);
-        renderDrawer();
+      scrollEl.querySelectorAll("[data-mgmt-upgrade]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buyUpgrade(state, btn.getAttribute("data-mgmt-upgrade"));
+          renderDrawer();
+        });
       });
-    });
+
+      scrollEl.querySelectorAll("[data-unlock-research]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          unlockResearch(state, btn.getAttribute("data-unlock-research"));
+          renderDrawer();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-order-accept]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const orderId = btn.getAttribute("data-order-accept");
+          if (state.orders.activeId) return;
+          if (window.coopManager?.role === "client") {
+            window.coopManager.sendClientAction({ kind: "order_accept", orderId });
+            state.statusMessage = "Prijatie zákazky odoslané hostovi...";
+            renderDrawer();
+            return;
+          }
+          state.orders.activeId = orderId;
+          renderDrawer();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-order-cancel]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (window.coopManager?.role === "client") {
+            window.coopManager.sendClientAction({ kind: "order_cancel" });
+            state.statusMessage = "Zrušenie zákazky odoslané hostovi...";
+            renderDrawer();
+            return;
+          }
+          state.orders.activeId = null;
+          renderDrawer();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-order-deliver]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const orderId = btn.getAttribute("data-order-deliver");
+          if (window.coopManager?.role === "client") {
+            window.coopManager.sendClientAction({ kind: "order_deliver", orderId });
+            state.statusMessage = "Odovzdanie zákazky odoslané hostovi...";
+            renderDrawer();
+            return;
+          }
+          const o = ORDERS.find((x) => x.id === orderId);
+          const stock = state.hub.storage;
+          // Kontrola aktívnej zákazky bráni dvojitej odmene.
+          if (!o || state.orders.activeId !== o.id) return;
+          if (!Object.entries(o.needs).every(([k, q]) => (stock[k] || 0) >= q)) return;
+          for (const [k, q] of Object.entries(o.needs)) stock[k] -= q;
+          state.credits += o.reward;
+          state.orders.activeId = null;
+          state.orders.completed += 1;
+          state.statusMessage = `Zákazka splnená: +${o.reward} CR`;
+          renderDrawer();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-focus-machine]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-focus-machine");
+          const b = (state?.placedBuildings || []).find((item) => item.id === id);
+          if (!b || !state) return;
+          state.selectedBuildingId = b.id;
+          state.camera = state.camera || { x: b.x + 0.5, y: b.y + 0.5 };
+          state.camera.x = b.x + 0.5;
+          state.camera.y = b.y + 0.5;
+          state.cameraFocus = { x: b.x + 0.5, y: b.y + 0.5 };
+          state.statusMessage = `Zamerané na ${BUILDING_META[b.type]?.name || b.type} (${b.x}, ${b.y})`;
+          closeDrawer();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-toggle-machine]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle-machine");
+          const b = (state?.placedBuildings || []).find((item) => item.id === id);
+          if (!b || !state) return;
+          if (window.coopManager?.role === "client") {
+            window.coopManager.sendClientAction({ kind: "toggle_machine", buildingId: id });
+            state.statusMessage = "Prepnutie stroja odoslané hostovi...";
+            renderDrawer();
+            return;
+          }
+          b.enabled = b.enabled === false ? true : false;
+          state.statusMessage = `${BUILDING_META[b.type]?.name || b.type}: ${b.enabled ? "zapnutý" : "vypnutý"}`;
+          renderDrawer();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-detail-machine]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-detail-machine");
+          detailMachineId = detailMachineId === id ? null : id;
+          renderDrawer();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-set-recipe]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [id, recId] = (btn.getAttribute("data-set-recipe") || "").split(":");
+          if (!id || !recId) return;
+          setAssemblerRecipe(state, id, recId);
+          renderDrawer();
+        });
+      });
+    }
   }
 
   return {

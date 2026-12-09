@@ -4,7 +4,6 @@
   padding: 0;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
 }
 
 input, textarea {
@@ -20,6 +19,16 @@ html, body {
   background: #12151b;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   color: #f1f5f9;
+  touch-action: none;
+}
+
+#gameCanvas,
+#joystick-zone,
+#joystick-zone *,
+#btn-action,
+#hud-controls,
+#hud-controls * {
+  touch-action: none;
 }
 
 #gameCanvas {
@@ -92,8 +101,19 @@ html, body {
   display: none;
 }
 
+#main-menu,
+#main-menu *,
+#menu-card,
+#menu-card * {
+  touch-action: pan-y;
+}
+
 #menu-card {
   width: min(360px, 100%);
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: rgba(18, 26, 40, 0.98);
   border: 1px solid rgba(56, 189, 248, 0.45);
   border-radius: 12px;
@@ -257,13 +277,19 @@ html, body {
 
 #build-submenu {
   position: fixed;
-  bottom: 54px;
+  bottom: 72px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  justify-content: flex-start;
   gap: 6px;
   max-width: calc(100vw - 12px);
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.75) rgba(15, 23, 42, 0.6);
   background: rgba(24, 34, 52, 0.96);
   border: 1px solid rgba(56, 189, 248, 0.45);
   padding: 6px;
@@ -281,9 +307,15 @@ html, body {
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  justify-content: flex-start;
   gap: 5px;
   max-width: calc(100vw - 12px);
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.75) rgba(15, 23, 42, 0.6);
   background: rgba(15, 20, 30, 0.95);
   border: 1px solid rgba(148, 163, 184, 0.28);
   padding: 5px;
@@ -291,7 +323,15 @@ html, body {
   z-index: 15;
 }
 
+#build-submenu,
+#build-submenu *,
+#hud-bottom,
+#hud-bottom * {
+  touch-action: pan-x;
+}
+
 .cat-btn, .build-btn {
+  flex-shrink: 0;
   background: #243044;
   color: #e2e8f0;
   border: 1px solid rgba(148, 163, 184, 0.25);
@@ -315,7 +355,6 @@ html, body {
 #btn-management { grid-column: span 1; border-color: #38bdf8 !important; font-size: 11px !important; }
 #tutorial-box { max-width: min(250px, calc(100vw - 136px)); }
 .hud-pill { font-size: 12px; }
-#build-submenu { bottom: 72px; }
 #joystick-zone { bottom: 140px; }
 #btn-action { bottom: 142px; }
 #management-drawer button,
@@ -325,6 +364,7 @@ html, body {
 #satisfactory-drawer div, #satisfactory-drawer span,
 #transfer-modal div, #transfer-modal span { font-size: max(12px, 1em); }
 
+#management-drawer,
 #satisfactory-drawer,
 #transfer-modal {
   position: fixed;
@@ -339,18 +379,98 @@ html, body {
   border-radius: 12px;
   padding: 12px;
   z-index: 32;
-  overflow-y: auto;
+  overflow: hidden;
   display: none;
   flex-direction: column;
   gap: 10px;
-  touch-action: pan-y;
   color: #f8fafc;
 }
 
+#management-drawer,
+#management-drawer *,
+#satisfactory-drawer,
+#satisfactory-drawer *,
+#transfer-modal,
+#transfer-modal * {
+  touch-action: pan-y;
+}
+
+#mgmt-header,
+#inv-header,
+#transfer-header {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#mgmt-scroll-body,
+#inv-scroll-body,
+#transfer-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.75) rgba(15, 23, 42, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+
+#mgmt-scroll-body > *,
+#inv-scroll-body > *,
+#transfer-scroll-body > * {
+  flex-shrink: 0;
+}
+
+#build-submenu::-webkit-scrollbar,
+#hud-bottom::-webkit-scrollbar {
+  height: 5px;
+}
+
+#mgmt-scroll-body::-webkit-scrollbar,
+#inv-scroll-body::-webkit-scrollbar,
+#transfer-scroll-body::-webkit-scrollbar,
+#menu-card::-webkit-scrollbar {
+  width: 5px;
+}
+
+#build-submenu::-webkit-scrollbar-thumb,
+#hud-bottom::-webkit-scrollbar-thumb,
+#mgmt-scroll-body::-webkit-scrollbar-thumb,
+#inv-scroll-body::-webkit-scrollbar-thumb,
+#transfer-scroll-body::-webkit-scrollbar-thumb,
+#menu-card::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.7);
+  border-radius: 4px;
+}
+
+#management-drawer.hidden,
 #satisfactory-drawer.hidden,
 #transfer-modal.hidden,
 #hud-order.hidden {
   display: none !important;
+}
+
+@media (max-height: 500px) {
+  #management-drawer,
+  #satisfactory-drawer,
+  #transfer-modal {
+    top: 8px;
+    bottom: 8px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #mgmt-scroll-body,
+  #inv-scroll-body,
+  #transfer-scroll-body {
+    flex: none;
+    overflow-y: visible;
+  }
 }
 
 #hud-order {

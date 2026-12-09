@@ -57,14 +57,14 @@
 ## 🔥 3. Prednostne dokončiť (Kritické úlohy pred veľkou expanziou)
 *Tieto kroky musia byť hotové ako prvé, aby bol základ čistý, stabilný a pripravený na 5-hodinový obsah v Singleplayeri aj Co-ope:*
 
-- [ ] **1. Upratanie a audit kódu:**
-  - *Postup:* Skontrolovať súbory `Core/storage.js`, `Net/coop.js` a `Ui/hud.js` (HUD momentálne vykresľuje `main.js`). Ak sú nepoužívané, bezpečne ich odstrániť alebo zlúčiť, aby v projekte nezostával mŕtvy kód mätúci pri ďalšom vývoji.
+- [x] **1. Upratanie a audit kódu:**
+  - *Postup:* Skontrolovať súbory `Core/storage.js`, `Net/coop.js` a `Ui/hud.js` (HUD momentálne vykresľuje `main.js`). Ak sú nepoužívané, bezpečne ich odstrániť alebo zlúčiť, aby v projekte nezostával mŕtvy kód mätúci pri ďalšom vývoji. *(Hotovo: `Core/storage.js`, `Net/coop.js` aj nepoužívané `Ui/hud.js` odstránené).*
 - [ ] **2. Kompletná Co-op synchronizácia postáv a sveta (Host-Klient architektúra):**
   - *Ako to funguje:*
     - **Pohyb a prítomnosť oboch postáv:** Obaja hráči majú na mape svoju fyzickú postavu (`player1` a `player2`), vlastný batoh a nezávislú kameru. Pozícia `[x, y]`, smer natočenia a aktuálna animácia (beh, ťažba, stavanie) sa posielajú cez PeerJS (~20× za sekundu) s plynulou interpoláciou pohybu druhého hráča na obrazovke (plus ukazovateľ smeru/vzdialenosti na okraji obrazovky, ak je spoluhráč mimo záber).
     - **Autorita Hosta:** Host je jediná autorita (source of truth) pre svet, budovy a HUB. Klient neposiela zmeny stavu priamo, ale posiela *požiadavky na akciu* (napr. `MINE_TILE`, `BUILD_REQUEST`, `TRANSFER_ITEM`, `ACCEPT_ORDER`). Host overí vzdialenosť postavy klienta a suroviny, vykoná akciu a rozpošle aktualizovaný stav.
     - **Zdieľaná ekonomika vs. Osobné vybavenie:** HUB, peniaze, výskum, odomknuté zóny a objavená hmla mapy sú **spoločné pre oboch hráčov**. Každý hráč má však **vlastný batoh** a vlastné vylepšenia skafandra/vrtáka.
-  - *Úloha:* Otestovať cez lokálny PeerJS 1.5.4 a doplniť synchronizáciu pre všetky akcie postáv a nové systémy.
+  - *Stav implementácie:* Kód kompletne napojený (`Core/state.js`, `Coop/coopManager.js`, `Core/simulation.js`, `Ui/management.js`, `Ui/transfer.js`, `Render/renderer.js`, `main.js`) — 20 Hz pohyb, Host autorita s `client_action_ack`, menovka `SPOLUHRÁČ` a smerový ukazovateľ mimo záber. **Zostáva otestovať** v reálnej 2-hráčskej relácii cez PeerJS 1.5.4 (dve okná/zariadenia).
 - [ ] **3. Úprava úvodu hry na „Ručnú drinu“ (Kapitola 0):**
   - *Ako to funguje:* Hráč (aj jeho co-op parťák) začína **bez akýchkoľvek strojov a pásov**. Na začiatku má len postavu s ručným krompáčom a malým batohom. Železo, meď a povrchové uhlie musí fyzicky dobehnúť vyťažiť ručne, odniesť v batohu do centrálnej pece v HUB-e a ručne vyrobiť prvé plechy a drôty. Až splnením úvodnej opravy/výskumu získa recepty na prvý generátor, vrták a pásy.
 

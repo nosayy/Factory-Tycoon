@@ -102,16 +102,34 @@ function formatBuildingDetails(state, b) {
 export function setupInventoryUi(state) {
   const drawer = document.getElementById("satisfactory-drawer");
   const hudInv = document.getElementById("hud-inv");
+  let lastHeaderHtml = "";
+  let lastBodyHtml = "";
+
+  function ensureShell() {
+    let headerEl = drawer.querySelector("#inv-header");
+    let scrollEl = drawer.querySelector("#inv-scroll-body");
+    if (!headerEl || !scrollEl) {
+      drawer.innerHTML = `<div id="inv-header"></div><div id="inv-scroll-body"></div>`;
+      headerEl = drawer.querySelector("#inv-header");
+      scrollEl = drawer.querySelector("#inv-scroll-body");
+    }
+    return { headerEl, scrollEl };
+  }
   
   function closeDrawer() {
     if (!drawer) return;
     drawer.classList.add("hidden");
     drawer.style.display = "none";
+    drawer.innerHTML = "";
+    lastHeaderHtml = "";
+    lastBodyHtml = "";
     setGameplayOverlaysHidden(false);
   }
   
   function openDrawer() {
     if (!drawer) return;
+    lastHeaderHtml = "";
+    lastBodyHtml = "";
     drawer.classList.remove("hidden");
     drawer.style.display = "flex";
     setGameplayOverlaysHidden(true);
@@ -190,7 +208,9 @@ export function setupInventoryUi(state) {
       })
       .join(" • ");
     
-    drawer.innerHTML = `
+    const { headerEl, scrollEl } = ensureShell();
+
+    const headerHtml = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <strong style="font-size:12px;color:#7dd3fc;">BATOH A VÝBAVA</strong>
@@ -198,7 +218,9 @@ export function setupInventoryUi(state) {
         </div>
         <button type="button" id="btn-close-inv" style="padding:4px 9px;border-radius:6px;border:1px solid #94a3b8;background:#334155;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer;">ZAVRIEŤ</button>
       </div>
+    `;
 
+    const bodyHtml = `
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
         ${itemCardsHtml}
       </div>
@@ -231,37 +253,48 @@ export function setupInventoryUi(state) {
         Pece: ${Object.values(SMELTER_RECIPES || {}).map((r) => `${ITEMS[r.input]?.name || r.input} → ${ITEMS[r.output]?.name || r.output} (${r.time} s)`).join(" • ")}
       </div>
     `;
-    
-    drawer.querySelector("#btn-close-inv")?.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      closeDrawer();
-    });
-    
-    drawer.querySelectorAll("[data-select-item]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const itemId = btn.getAttribute("data-select-item");
-        if (!itemId || !state.player) return;
-        state.player.activeItem = itemId;
-        state.statusMessage = `Aktívny predmet: ${ITEMS[itemId]?.name || itemId}`;
+
+    if (headerHtml !== lastHeaderHtml) {
+      lastHeaderHtml = headerHtml;
+      headerEl.innerHTML = headerHtml;
+      headerEl.querySelector("#btn-close-inv")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeDrawer();
+      });
+    }
+
+    if (bodyHtml !== lastBodyHtml) {
+      const prevScrollTop = scrollEl.scrollTop;
+      lastBodyHtml = bodyHtml;
+      scrollEl.innerHTML = bodyHtml;
+      scrollEl.scrollTop = prevScrollTop;
+
+      scrollEl.querySelectorAll("[data-select-item]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const itemId = btn.getAttribute("data-select-item");
+          if (!itemId || !state.player) return;
+          state.player.activeItem = itemId;
+          state.statusMessage = `Aktívny predmet: ${ITEMS[itemId]?.name || itemId}`;
+          renderDrawer();
+        });
+      });
+      
+      scrollEl.querySelector("#btn-cycle-recipe")?.addEventListener("click", () => {
+        if (!selectedBuilding) return;
+        cycleAssemblerRecipe(state, selectedBuilding.id);
         renderDrawer();
       });
-    });
-    
-    drawer.querySelector("#btn-cycle-recipe")?.addEventListener("click", () => {
-      if (!selectedBuilding) return;
-      cycleAssemblerRecipe(state, selectedBuilding.id);
-      renderDrawer();
-    });
-    
-    drawer.querySelectorAll("[data-buy-up]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const kind = btn.getAttribute("data-buy-up");
-        if (!kind) return;
-        buyUpgrade(state, kind);
-        renderDrawer();
+      
+      scrollEl.querySelectorAll("[data-buy-up]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const kind = btn.getAttribute("data-buy-up");
+          if (!kind) return;
+          buyUpgrade(state, kind);
+          renderDrawer();
+        });
       });
-    });
+    }
   }
   
   return {

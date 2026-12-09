@@ -364,39 +364,155 @@ export function renderGame(ctx, state, vw, vh) {
     ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
   }
 
+  const nowSec = performance.now() * 0.001;
+  const drawEngineerAvatar = (x, y, opts) => {
+    const {
+      fillColor,
+      strokeColor,
+      dirX = 1,
+      dirY = 0,
+      animState = "idle",
+      mineProgress = 0,
+      label = ""
+    } = opts;
+    const walkBob = animState === "walk" ? Math.sin(nowSec * 14) * tile * 0.05 : 0;
+    const minePulse = animState === "mine" ? Math.sin(nowSec * 18) * tile * 0.04 : 0;
+    const cx = x * tile + minePulse;
+    const cy = y * tile + walkBob;
+    const radius = tile * 0.35;
+
+    // Tieň pod postavou
+    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    ctx.beginPath();
+    ctx.ellipse(x * tile, y * tile + radius * 0.72, radius * 0.9, radius * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Telo skafandra
+    ctx.fillStyle = fillColor;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Priezor v smere natočenia
+    const dLen = Math.hypot(dirX, dirY) || 1;
+    const vx = (dirX / dLen) * radius * 0.56;
+    const vy = (dirY / dLen) * radius * 0.56;
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(cx + vx, cy + vy, radius * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    if (mineProgress > 0) {
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, tile * 0.46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * mineProgress);
+      ctx.stroke();
+    }
+
+    if (label) {
+      const fontSize = Math.max(9, Math.floor(tile * 0.22));
+      ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
+      const textW = ctx.measureText(label).width + 10;
+      const boxH = fontSize + 6;
+      const tagX = cx - textW / 2;
+      const tagY = cy - radius - boxH - 6;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.fillRect(tagX, tagY, textW, boxH);
+      ctx.strokeStyle = fillColor;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(tagX, tagY, textW, boxH);
+      ctx.fillStyle = "#f8fafc";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, cx, tagY + boxH / 2 + 0.5);
+      ctx.textBaseline = "alphabetic";
+    }
+  };
+
   const rp = state.remotePlayer;
   if (rp && rp.active) {
-    const rpx = rp.x * tile;
-    const rpy = rp.y * tile;
-    ctx.fillStyle = "#f472b6";
-    ctx.beginPath();
-    ctx.arc(rpx, rpy, tile * 0.34, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    drawEngineerAvatar(rp.x, rp.y, {
+      fillColor: "#f472b6",
+      strokeColor: "#ffffff",
+      dirX: rp.dirX ?? 1,
+      dirY: rp.dirY ?? 0,
+      animState: rp.animState || "idle",
+      mineProgress: rp.mineProgress || 0,
+      label: "SPOLUHRÁČ"
+    });
   }
 
   const p = state.player;
-  const ppx = p.x * tile;
-  const ppy = p.y * tile;
-  ctx.fillStyle = "#38bdf8";
-  ctx.beginPath();
-  ctx.arc(ppx, ppy, tile * 0.36, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "#f8fafc";
-  ctx.lineWidth = 2.2;
-  ctx.stroke();
-
-  if ((p.mineProgress || 0) > 0) {
-    ctx.strokeStyle = "#fde047";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(ppx, ppy, tile * 0.46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.mineProgress);
-    ctx.stroke();
-  }
+  drawEngineerAvatar(p.x, p.y, {
+    fillColor: "#38bdf8",
+    strokeColor: "#f8fafc",
+    dirX: p.dirX ?? 1,
+    dirY: p.dirY ?? 0,
+    animState: p.animState || "idle",
+    mineProgress: p.mineProgress || 0
+  });
 
   ctx.restore();
+
+  // Ukazovateľ smeru a vzdialenosti na okraji obrazovky, ak je spoluhráč mimo záber
+  if (rp && rp.active) {
+    const rScreenX = ox + rp.x * tile;
+    const rScreenY = oy + rp.y * tile;
+    if (rScreenX < 18 || rScreenX > vw - 18 || rScreenY < 56 || rScreenY > vh - 76) {
+      const cx = vw / 2;
+      const cy = vh / 2;
+      const dx = rScreenX - cx;
+      const dy = rScreenY - cy;
+      const ang = Math.atan2(dy, dx);
+      const maxX = Math.max(40, vw / 2 - 42);
+      const maxY = Math.max(40, vh / 2 - 84);
+      const cos = Math.cos(ang);
+      const sin = Math.sin(ang);
+      const scale = Math.min(
+        Math.abs(cos) > 1e-4 ? maxX / Math.abs(cos) : Infinity,
+        Math.abs(sin) > 1e-4 ? maxY / Math.abs(sin) : Infinity
+      );
+      const ix = cx + cos * scale;
+      const iy = cy + sin * scale;
+      const distTiles = Math.max(1, Math.round(Math.hypot(rp.x - p.x, rp.y - p.y)));
+      const badgeLabel = `${distTiles}m`;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.beginPath();
+      ctx.arc(ix, iy, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#f472b6";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(ix + cos * 10, iy + sin * 10);
+      ctx.rotate(ang);
+      ctx.fillStyle = "#f472b6";
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.lineTo(-4, -4);
+      ctx.lineTo(-4, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#fdf2f8";
+      ctx.font = "700 10px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badgeLabel, ix - cos * 3, iy - sin * 3);
+      ctx.restore();
+    }
+  }
 
   const activeId = state.movingBuildingId || state.selectedBuildingId;
   if (activeId) {

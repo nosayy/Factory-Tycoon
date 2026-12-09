@@ -245,11 +245,32 @@ export function setupControls(canvas, state, options = {}) {
     });
   });
 
+  let isCanvasDragging = false;
+
+  canvas.addEventListener("pointerdown", (e) => {
+    isCanvasDragging = true;
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (_) {}
+    const hitId = hitFloatingButton(e.clientX, e.clientY);
+    if (!hitId) {
+      const tilePos = screenToTile(e.clientX, e.clientY);
+      state.hoverTile = tilePos;
+      if (state.selectedTool !== "move" && state.selectedTool !== "demolish" && !state.movingBuildingId) {
+        placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
+      }
+    }
+  });
+
   canvas.addEventListener("pointermove", (e) => {
     if (e.pointerType === "mouse") {
       document.body.classList.add("mouse-mode");
-      if (state.selectedTool === "move" && !state.movingBuildingId) return;
-      state.hoverTile = screenToTile(e.clientX, e.clientY);
+    }
+    const tilePos = screenToTile(e.clientX, e.clientY);
+    state.hoverTile = tilePos;
+
+    if (isCanvasDragging && state.selectedTool !== "move" && !state.movingBuildingId) {
+      placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
     }
   });
 
@@ -260,6 +281,7 @@ export function setupControls(canvas, state, options = {}) {
   }, { passive: false });
 
   canvas.addEventListener("pointerup", (e) => {
+    isCanvasDragging = false;
     const hitId = hitFloatingButton(e.clientX, e.clientY);
     if (hitId) {
       if (hitId === "rotate") rotateBuildDirection(state, true);
@@ -272,12 +294,7 @@ export function setupControls(canvas, state, options = {}) {
     const tilePos = screenToTile(e.clientX, e.clientY);
 
     if (state.movingBuildingId) {
-      const prev = state.hoverTile;
-      if (prev && prev.x === tilePos.x && prev.y === tilePos.y) {
-        placeBuildingAt(state, "move", tilePos.x, tilePos.y);
-      } else {
-        state.hoverTile = tilePos;
-      }
+      placeBuildingAt(state, "move", tilePos.x, tilePos.y);
       return;
     }
 
@@ -287,14 +304,128 @@ export function setupControls(canvas, state, options = {}) {
       return;
     }
 
-    const prev = state.hoverTile;
-    if (prev && prev.x === tilePos.x && prev.y === tilePos.y) {
-      placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
-    } else {
-      state.hoverTile = tilePos;
-      state.statusMessage = "Náhľad nastavený — použi ✓ alebo ťukni znova";
+    if (state.selectedTool === "demolish") {
+      placeBuildingAt(state, "demolish", tilePos.x, tilePos.y);
+      return;
     }
   });
+
+  window.addEventListener("pointerup", () => {
+    isCanvasDragging = false;
+  });
+
+  canvas.addEventListener("pointercancel", () => {
+    isCanvasDragging = false;
+  });
+
+  function setupHorizontalBarScroll(el) {
+    if (!el) return;
+    let down = false;
+    let dragged = false;
+    let startX = 0;
+    let startLeft = 0;
+
+    el.addEventListener("wheel", (e) => {
+      if (el.scrollWidth <= el.clientWidth) return;
+      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (delta !== 0) {
+        e.preventDefault();
+        el.scrollLeft += delta;
+      }
+    }, { passive: false });
+
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") return;
+      down = true;
+      dragged = false;
+      startX = e.clientX;
+      startLeft = el.scrollLeft;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) {
+        dragged = true;
+        el.scrollLeft = startLeft - dx;
+      }
+    });
+
+    const stop = () => {
+      down = false;
+    };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+
+    el.addEventListener("click", (e) => {
+      if (dragged) {
+        dragged = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  }
+
+  function setupVerticalPanelDragScroll(panelEl, innerScrollSelector) {
+    if (!panelEl) return;
+    let down = false;
+    let dragged = false;
+    let startY = 0;
+    let startTop = 0;
+    let activeScroller = null;
+
+    panelEl.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") return;
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+      const inner = innerScrollSelector ? panelEl.querySelector(innerScrollSelector) : null;
+      if (inner && inner.scrollHeight > inner.clientHeight + 2) {
+        activeScroller = inner;
+      } else if (panelEl.scrollHeight > panelEl.clientHeight + 2) {
+        activeScroller = panelEl;
+      } else {
+        activeScroller = null;
+        return;
+      }
+
+      down = true;
+      dragged = false;
+      startY = e.clientY;
+      startTop = activeScroller.scrollTop;
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!down || !activeScroller) return;
+      const dy = e.clientY - startY;
+      if (Math.abs(dy) > 6) {
+        dragged = true;
+        activeScroller.scrollTop = startTop - dy;
+      }
+    });
+
+    const stop = () => {
+      down = false;
+      activeScroller = null;
+    };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+
+    panelEl.addEventListener("click", (e) => {
+      if (dragged) {
+        dragged = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  }
+
+  setupHorizontalBarScroll(document.getElementById("build-submenu"));
+  setupHorizontalBarScroll(document.getElementById("hud-bottom"));
+  setupVerticalPanelDragScroll(document.getElementById("management-drawer"), "#mgmt-scroll-body");
+  setupVerticalPanelDragScroll(document.getElementById("satisfactory-drawer"), "#inv-scroll-body");
+  setupVerticalPanelDragScroll(document.getElementById("transfer-modal"), "#transfer-scroll-body");
+  setupVerticalPanelDragScroll(document.getElementById("menu-card"), null);
 
   document.getElementById("btn-zoom-in").addEventListener("click", () => {
     state.zoom = Math.min(1.8, +(state.zoom + 0.15).toFixed(2));

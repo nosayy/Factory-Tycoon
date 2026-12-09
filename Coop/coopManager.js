@@ -1,13 +1,16 @@
 export class CoopManager {
-  constructor(state, onApplyRemoteAction) {
+  constructor(state, onApplyRemoteAction, onApplyClientAck) {
     this.state = state;
     this.onApplyRemoteAction = onApplyRemoteAction || null;
+    this.onApplyClientAck = onApplyClientAck || null;
     this.peer = null;
     this.conn = null;
     this.connections = [];
     this.myId = "";
     this.role = "none"; // "host" | "client" | "none"
     this.syncTimer = 0;
+    this.snapshotTimer = 0;
+    this._reqSeq = 1;
   }
 
   _generateRoomCode() {
@@ -45,7 +48,7 @@ export class CoopManager {
     });
 
     conn.on("data", (msg) => {
-      this._handleMessage(msg);
+      this._handleMessage(msg, conn);
     });
 
     conn.on("close", () => {
@@ -66,14 +69,24 @@ export class CoopManager {
     });
   }
 
-  _handleMessage(msg) {
+  _handleMessage(msg, senderConn) {
     if (!msg || typeof msg !== "object") return;
 
     if (msg.type === "player_move") {
       const rp = this.state.remotePlayer;
+      const nx = typeof msg.x === "number" ? msg.x : rp.x;
+      const ny = typeof msg.y === "number" ? msg.y : rp.y;
+      if (!rp.active || Math.hypot(nx - rp.x, ny - rp.y) > 4) {
+        rp.x = nx;
+        rp.y = ny;
+      }
       rp.active = true;
-      rp.x = typeof msg.x === "number" ? msg.x : rp.x;
-      rp.y = typeof msg.y === "number" ? msg.y : rp.y;
+      rp.targetX = nx;
+      rp.targetY = ny;
+      rp.dirX = typeof msg.dirX === "number" ? msg.dirX : (rp.dirX ?? 1);
+      rp.dirY = typeof msg.dirY === "number" ? msg.dirY : (rp.dirY ?? 0);
+      rp.animState = typeof msg.animState === "string" ? msg.animState : "idle";
+      rp.mineProgress = typeof msg.mineProgress === "number" ? msg.mineProgress : 0;
       rp.carryItem = msg.carryItem ?? null;
       rp.carryCount = msg.carryCount ?? 0;
       return;
@@ -85,6 +98,12 @@ export class CoopManager {
       this.state.credits = typeof s.credits === "number" ? s.credits : this.state.credits;
       this.state.powerUsed = typeof s.powerUsed === "number" ? s.powerUsed : this.state.powerUsed;
       this.state.powerGenerated = typeof s.powerGenerated === "number" ? s.powerGenerated : this.state.powerGenerated;
+      this.state.powerEfficiency = typeof s.powerEfficiency === "number" ? s.powerEfficiency : this.state.powerEfficiency;
+
+      if (typeof s.logisticsTier === "number") {
+        this.state.upgrades = this.state.upgrades || {};
+        this.state.upgrades.logisticsTier = s.logisticsTier;
+      }
 
       if (Array.isArray(s.zones)) {
         for (const rz of s.zones) {
@@ -114,6 +133,18 @@ export class CoopManager {
         };
       }
 
+      if (s.research?.unlocked) {
+        this.state.research = this.state.research || {};
+        this.state.research.unlocked = { ...s.research.unlocked };
+      }
+
+      if (s.orders && typeof s.orders === "object") {
+        this.state.orders = {
+          activeId: s.orders.activeId ?? null,
+          completed: Number(s.orders.completed) || 0
+        };
+      }
+
       if (Array.isArray(s.placedBuildings)) {
         this.state.placedBuildings = s.placedBuildings;
       }
@@ -121,8 +152,27 @@ export class CoopManager {
     }
 
     if (msg.type === "client_action" && this.role === "host" && this.onApplyRemoteAction) {
-      this.onApplyRemoteAction(msg.payload);
+      const result = this.onApplyRemoteAction(msg.payload) || {};
+      if (senderConn && senderConn.open) {
+        try {
+          senderConn.send({
+            type: "client_action_ack",
+            reqId: msg.reqId,
+            ok: Boolean(result.ok),
+            message: result.message || "",
+            invDelta: result.invDelta || null,
+            upgradeApplied: result.upgradeApplied || null
+          });
+        } catch (_) {}
+      }
       this.sendStateSnapshot();
+      return;
+    }
+
+    if (msg.type === "client_action_ack" && this.role === "client") {
+      if (this.onApplyClientAck) {
+        this.onApplyClientAck(msg);
+      }
     }
   }
 
@@ -145,7 +195,11 @@ export class CoopManager {
   sendClientAction(payload) {
     if (this.role === "client" && this.conn && this.conn.open) {
       try {
-        this.conn.send({ type: "client_action", payload });
+        this.conn.send({
+          type: "client_action",
+          reqId: this._reqSeq++,
+          payload
+        });
       } catch (_) {}
     }
   }
@@ -158,29 +212,43 @@ export class CoopManager {
       credits: s.credits,
       powerUsed: s.powerUsed,
       powerGenerated: s.powerGenerated,
+      powerEfficiency: s.powerEfficiency,
+      logisticsTier: s.upgrades?.logisticsTier || 1,
       zones: s.zones.map((z) => ({ id: z.id, unlocked: z.unlocked })),
       hub: { storage: { ...s.hub.storage } },
       furnaceSite: { ...s.furnaceSite },
       launchPad: { ...s.launchPad },
+      research: { unlocked: { ...(s.research?.unlocked || {}) } },
+      orders: { ...(s.orders || { activeId: null, completed: 0 }) },
       placedBuildings: s.placedBuildings
     };
     this._sendRaw({ type: "state_sync", snapshot });
   }
 
   update(dt) {
+    if (this.role === "none") return;
+
     this.syncTimer += dt;
-    if (this.syncTimer >= 0.12) {
+    if (this.syncTimer >= 0.05) {
       this.syncTimer = 0;
       const p = this.state.player;
       this._sendRaw({
         type: "player_move",
         x: p.x,
         y: p.y,
+        dirX: p.dirX ?? 1,
+        dirY: p.dirY ?? 0,
+        animState: p.animState || "idle",
+        mineProgress: p.mineProgress || 0,
         carryItem: p.carryItem,
         carryCount: p.carryCount
       });
+    }
 
-      if (this.role === "host" && this.connections.length > 0) {
+    if (this.role === "host" && this.connections.length > 0) {
+      this.snapshotTimer += dt;
+      if (this.snapshotTimer >= 0.12) {
+        this.snapshotTimer = 0;
         this.sendStateSnapshot();
       }
     }

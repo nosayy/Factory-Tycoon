@@ -26,5 +26,19 @@ export const RESEARCH_NODES = {
     desc: "Zvyšuje efektivitu generátorov o 30 %.",
     cost: { power_coil: 10, silicon_wafer: 10 },
     effect: { powerGenMult: 1.3 }
+  },
+  maintenance_tech: {
+    id: "maintenance_tech",
+    name: "Údržba a opravárenské drony",
+    desc: "Znižuje opotrebovanie strojov a zvyšuje trvanlivosť konštrukcií.",
+    cost: { iron_plate: 30, wire_coil: 20 },
+    effect: { maintenanceDurability: 1.5 }
+  },
+  exploration_radar: {
+    id: "exploration_radar",
+    name: "Prieskumný radar",
+    desc: "Rozširuje dosah skenera a odhaľuje skryté ložiská pod hmlou.",
+    cost: { silicon_wafer: 15, power_coil: 10 },
+    effect: { radarRange: 2.0 }
   }
 };
