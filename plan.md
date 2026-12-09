@@ -1819,3 +1819,16 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 - Rovnaké podmienky sa overujú aj na hostiteľovi pri kooperatívnom výskume; klient nemôže obísť poradie technológií.
 - Pridaný test poradia odomykania a zámku pred dokončením modulu.
 - Zachované ID technológií, ich účinky, materiálové náklady a uložené odomknutia. Už odomknuté technológie sa existujúcim hráčom spätne nezamykajú.
+
+
+---
+
+## 22.57 Ekonomický rebalans – predajné hodnoty a zákazky — 9. 12. 2026
+
+**Stav: implementované; CI a Pages kontrola čakajú.**
+
+- Znížené predajné hodnoty viacerých spracovaných komponentov, pri ktorých bol výnos z predaja neprimerane vyšší než súčet vstupných materiálov.
+- Výstupné ceny receptúr Lisu sú teraz približne o 18–25 % vyššie než hodnota vstupov; odmena tak stále oceňuje spracovanie, ale obmedzuje jednoduché ekonomické zneužitie.
+- Odmena opakovateľných zákaziek sa mení z 130 % na 120 % hodnoty požadovaných predmetov.
+- Zákazky si zachovávajú prémiu oproti priamemu predaju a ich výpočet zostáva odvodený od aktuálnych cien predmetov.
+- Pridaný test, ktorý kontroluje primeraný predajný násobok všetkých receptúr Lisu.
