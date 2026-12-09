@@ -287,7 +287,7 @@ Základná hra je pripravená na vydanie, keď:
 - [x] AETHEL-4 má v dátach explicitne pomenovaných päť biómov a každá zóna je priradená k biome ID; južný priemyselný sektor rozširuje centrálnu planinu, aby sa päť biómov neplietlo so šiestimi odomykateľnými sektormi.
 - [x] Renderer používa pre jednotlivé biómy odlišné povrchové farby a ľahké deterministické motívy (vrstvy, duny, kryštály, močaristé škvrny a lávové praskliny). Kreslia sa iba viditeľné odomknuté dlaždice, bez náhodnosti pri každom frame.
 - [ ] Toto je vizuálny základ. Plnohodnotné biómy ešte potrebujú vlastné objekty, prekážky, počasie/efekty, herné pravidlá a prieskumné odmeny.
-- [ ] Výkon a čitateľnosť nových povrchov na tablete treba overiť po nasadení.
+- [ ] Výkon a čitateľnosť nových povrchov a environmentálnych objektov na tablete treba overiť fyzicky.
 
 ## 14. Posledný overený stav
 
@@ -297,3 +297,19 @@ Základná hra je pripravená na vydanie, keď:
 - Predchádzajúca diagnostika logistiky: CI run `48369454995` a Pages run `48369454150` úspešne dokončili.
 - Sektorové briefingy majú cielený test, ktorý overuje vysvetlenie surovinovej úlohy všetkých piatich sektorov.
 - Fyzické hranie na telefóne/tablete a co-op na dvoch zariadeniach: nevykonané.
+
+
+
+## 15. Environmentálne detaily biómov (9. 12. 2026)
+
+- [x] Renderer doplnený o drobné charakteristické objekty podľa motívu biómu: pieskové vyvýšeniny v Medených dunách, kryštálové výrastky v Kremíkových výšinách, močaristé jazierka a trstina v Uhoľnej panve, kovové trosky na Planine železnej hrdze a žeravé pukliny vo Vulkanickej rokline.
+- [x] Objekty sa generujú deterministicky z koordinátov dlaždíc, iba na odomknutom a práve viditeľnom teréne; nevytvárajú náhodné zmeny medzi snímkami ani nové uložené dáta.
+- [x] Zachovaná herná mriežka, mierka a kontrast budov; detaily sú dekoratívne a neblokujú pohyb ani stavanie.
+- [ ] Toto je environmentálna vizuálna vrstva, nie hotový biome gameplay. Ďalší krok: skutočné interaktívne terénne prvky/prekážky a jedinečné prieskumné nálezy s hernými dôsledkami.
+- [ ] Overiť čitateľnosť a výkon na fyzickom tablete; automatické CI to nepotvrdzuje.
+
+## 16. Posledné nasadenie a stav plánu
+
+- [x] CI run `48390134465` a Pages deployment `48390133385` pre commit `314c2bce` úspešne dokončené.
+- [x] Opravené doslovné escape sekvencie nových riadkov v pôvodnej kapitole 10; kapitola je teraz normálne formátovaný Markdown.
+- [ ] Aktuálny environmentálny renderer update ešte čaká na CI a Pages kontrolu.
