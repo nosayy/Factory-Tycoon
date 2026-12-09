@@ -5,11 +5,12 @@
 > Tento prehľad má prednosť pri výbere ďalšej práce. Priority sa prehodnocujú po každom audite a väčšej oprave. Automatické CI testy nie sú náhradou fyzického hrania.
 
 ### P0 – Kritické (strata dát, bezpečnosť, blokujúce chyby)
+- [ ] **Co-op pohybové pakety – kritická oprava v práci:** host teraz musí overiť odosielateľa pohybu proti aktuálne registrovanému spojeniu a odmietnuť pakety rýchlejšie než 30 ms; maximálny posun sa počíta z reálneho času a rýchlosti hosťa, nie z voľného minima na každý paket. Regresné testy sú doplnené, CI čaká na výsledok.
 - [x] **Co-op dosah stavieb – kritická oprava:** host pri stavbe/búraní používa autoritatívnu pozíciu hosťa; pri presune overuje dosah pôvodnej aj cieľovej pozície. Smer budovy je obmedzený na štyri platné svetové smery a neplatný smer nemení stav hosta. Regresné testy pokrývajú hosta vzdialeného od hosťa, vzdialený/cieľový presun aj neplatný smer. CI: [run 48289879160](https://github.com/nosayy/Factory-Tycoon/actions/runs/48289879160) – 48 herných testov + 2 relay testy úspešné.
 - [x] **Základná ochrana uložených pozícií:** A/B sloty, checksum, overenie zápisu a obnova z platného slotu – implementované; regresné testy v `tests/state.test.js`.
 - [x] **Základná co-op bezpečnosť:** hostiteľská autorita inventára a akcií, autentifikácia relay, ochrana proti replay a validácia celej trasy pohybu – automatické testy úspešné.
 - [ ] **Regresný dohľad:** pri každej ďalšej zmene spustiť CI; pri chybe save/security okamžite zastaviť menej dôležitú prácu.
-- **Aktuálny stav:** momentálne nie je potvrdený žiadny otvorený P0. To neznamená, že systémy sú fyzicky otestované na zariadeniach.
+- **Aktuálny stav:** otvorený P0 je kontrola autorizácie a frekvencie co-op pohybových paketov; ostatné vyššie uvedené P0 opravy sú uzavreté a otestované. Po úspešnom CI znovu prehodnotiť, či zostáva niektorý P0.
 
 ### P1 – Vysoká priorita (správnosť herného jadra a vydávacie blokery)
 - [x] **Základné výrobné pomery a energia zosúladené** – `Data/buildings.js`, `Data/items.js`: vrták Mk1 2,0 s = 30 ks/min; všetky základné tavné recepty 2,0 s = 30 ks/min; lis má 4,0 s cyklus a recepty dávajú 15–30 ks/min; generátor 30 MW, vrták 5 MW, pec 10 MW, lis 15 MW. Pridané regresné testy dátových pomerov, skutočného cyklu vrtáka a priepustnosti všetkých receptov lisu. Richness 2 na ložisku stále dáva bonus 25 % a výskum môže rýchlosť ďalej zvýšiť; tieto bonusy sú zámerné nadstavby nad základným taktom. CI po poslednom doladení lisu čaká na výsledok.
