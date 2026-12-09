@@ -32,6 +32,14 @@ function createLateCampaignState() {
   state.launchPad.completed = true;
   state.campaign.chapterOneCompleted = true;
   state.campaign.chapterOneRewardClaimed = true;
+  state.campaign.chapterThreeCompleted = true;
+  state.campaign.chapterThreeRewardClaimed = true;
+  state.campaign.chapterFourCompleted = true;
+  state.campaign.chapterFourRewardClaimed = true;
+  state.campaign.chapterFiveCompleted = true;
+  state.campaign.chapterFiveRewardClaimed = true;
+  state.campaign.chapterSixCompleted = true;
+  state.campaign.chapterSixRewardClaimed = true;
   state.research.unlocked = {
     basic_automation: true,
     advanced_mining: true,
@@ -264,6 +272,10 @@ test("exploration sector briefings explain the resources and their campaign purp
 
 test("mid-campaign milestones grant one-time credits to fund continued expansion", () => {
   const state = createLateCampaignState();
+  for (const chapter of ["Three", "Four", "Five", "Six"]) {
+    state.campaign[`chapter${chapter}Completed`] = false;
+    state.campaign[`chapter${chapter}RewardClaimed`] = false;
+  }
   const startingCredits = state.credits;
 
   updateSimulation(state, 0);
