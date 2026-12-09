@@ -465,3 +465,40 @@ test("host accepts a replacement guest connection and restores the authoritative
   assert.equal(clientState.player.speed, 5.7);
   assert.deepEqual(clientState.placedBuildings[0], hostState.placedBuildings[0]);
 });
+
+
+test("host validates guest proximity before repairing a machine", () => {
+  const state = createInitialState();
+  state.credits = 1000;
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 2.5;
+  state.remotePlayer.targetY = 2.5;
+  state.placedBuildings = [{ id: "repair-target", type: "miner", x: 2, y: 2, enabled: true, durability: 50 }];
+
+  const result = applyHostCoopAction(state, {
+    kind: "repair_building",
+    buildingId: "repair-target"
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(state.placedBuildings[0].durability, 100);
+  assert.equal(state.credits, 1000 - result.cost);
+});
+
+test("host rejects machine repair when the guest is too far away", () => {
+  const state = createInitialState();
+  state.credits = 1000;
+  state.remotePlayer.active = true;
+  state.remotePlayer.targetX = 18;
+  state.remotePlayer.targetY = 18;
+  state.placedBuildings = [{ id: "repair-target", type: "miner", x: 2, y: 2, enabled: true, durability: 50 }];
+
+  const result = applyHostCoopAction(state, {
+    kind: "repair_building",
+    buildingId: "repair-target"
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(state.placedBuildings[0].durability, 50);
+  assert.equal(state.credits, 1000);
+});
