@@ -1434,3 +1434,68 @@ body[data-layout="desktop"] #btn-action {
     white-space: nowrap;
   }
 }
+
+
+/* MOBILE SELECTION STATES — distinguish the active mode from the chosen tool. */
+@media (max-width: 699px) {
+  body[data-layout="phone-portrait"] #hud-bottom .cat-btn,
+  body[data-layout="phone-landscape"] #hud-bottom .cat-btn {
+    position: relative;
+    border-color: rgba(130, 164, 185, .38);
+    background: linear-gradient(180deg, rgba(38, 53, 67, .98), rgba(15, 27, 40, .98));
+    color: #d7e5ed;
+    box-shadow: inset 0 1px rgba(255,255,255,.07);
+  }
+
+  body[data-layout="phone-portrait"] #hud-bottom .cat-btn.active,
+  body[data-layout="phone-landscape"] #hud-bottom .cat-btn.active {
+    color: #fff4d5;
+    border-color: rgba(255, 202, 91, .95);
+    background: linear-gradient(180deg, rgba(125, 86, 28, .98), rgba(63, 45, 20, .99));
+    box-shadow: inset 0 1px rgba(255,255,255,.16), 0 0 0 1px rgba(245,185,66,.22), 0 0 13px rgba(245,185,66,.2);
+  }
+
+  body[data-layout="phone-portrait"] #hud-bottom .cat-btn.active::after,
+  body[data-layout="phone-landscape"] #hud-bottom .cat-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: #ffd477;
+    box-shadow: 0 0 7px rgba(255,212,119,.75);
+  }
+
+  body[data-layout="phone-portrait"] #build-submenu .build-btn,
+  body[data-layout="phone-landscape"] #build-submenu .build-btn {
+    border-color: rgba(83, 169, 197, .42);
+    background: linear-gradient(155deg, rgba(24, 49, 64, .98), rgba(9, 27, 40, .99));
+    color: #d9f4fb;
+    box-shadow: inset 0 1px rgba(255,255,255,.06);
+  }
+
+  body[data-layout="phone-portrait"] #build-submenu .build-btn.active,
+  body[data-layout="phone-landscape"] #build-submenu .build-btn.active {
+    color: #effcff;
+    border-color: rgba(104, 224, 255, .98);
+    background: linear-gradient(155deg, rgba(17, 119, 151, .98), rgba(8, 61, 83, .99));
+    box-shadow: inset 0 1px rgba(255,255,255,.18), 0 0 0 1px rgba(76,211,255,.2), 0 0 12px rgba(56,189,248,.22);
+  }
+
+  body[data-layout="phone-portrait"] #hud-bottom button:focus-visible,
+  body[data-layout="phone-landscape"] #hud-bottom button:focus-visible,
+  body[data-layout="phone-portrait"] #build-submenu button:focus-visible,
+  body[data-layout="phone-landscape"] #build-submenu button:focus-visible {
+    outline: 2px solid #fff1bd;
+    outline-offset: 2px;
+  }
+
+  body[data-layout="phone-portrait"] #hud-bottom .cat-btn.locked,
+  body[data-layout="phone-landscape"] #hud-bottom .cat-btn.locked {
+    border-style: dashed;
+    color: #a7b3bd;
+    box-shadow: none;
+  }
+}
