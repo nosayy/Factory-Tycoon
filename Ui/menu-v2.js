@@ -1,4 +1,5 @@
 import { getSaveSlotInfo } from "../Core/state.js";
+import { getAudioSettings, setMasterVolume, setMuted } from "../Core/audio.js";
 
 export function setupMainMenu(state, onReset, onLoadSlot) {
   const menuEl = document.getElementById("main-menu");
@@ -136,6 +137,19 @@ export function setupMainMenu(state, onReset, onLoadSlot) {
     window.coopManager?.disconnect?.();
     refreshMenuUi();
   });
+
+  const audioVolume = document.getElementById("audio-volume");
+  const audioVolumeValue = document.getElementById("audio-volume-value");
+  const audioMuted = document.getElementById("audio-muted");
+  const initialAudio = getAudioSettings();
+  if (audioVolume) audioVolume.value = String(Math.round(initialAudio.volume * 100));
+  if (audioVolumeValue) audioVolumeValue.textContent = Math.round(initialAudio.volume * 100) + " %";
+  if (audioMuted) audioMuted.checked = initialAudio.muted;
+  audioVolume?.addEventListener("input", () => {
+    const volume = setMasterVolume(Number(audioVolume.value) / 100);
+    if (audioVolumeValue) audioVolumeValue.textContent = Math.round(volume * 100) + " %";
+  });
+  audioMuted?.addEventListener("change", () => setMuted(audioMuted.checked));
 
   document.getElementById("btn-menu-fullscreen")?.addEventListener("click", async () => {
     try {
