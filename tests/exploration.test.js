@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, advanceColony } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, expandColonyHousing, advanceColony } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -471,4 +471,19 @@ test("colony population, assignments and supplies survive save and load", () => 
     if (previousStorage === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = previousStorage;
   }
+});
+
+
+test("colony habitat expansion consumes its materials and adds two housing slots", () => {
+  const state = createInitialState();
+  state.credits = 500;
+  state.hub.storage.iron_plate = 6;
+  state.hub.storage.wire_coil = 4;
+  assert.equal(expandColonyHousing(state), true);
+  assert.equal(state.colony.housing, 5);
+  assert.equal(state.credits, 320);
+  assert.equal(state.hub.storage.iron_plate, 0);
+  assert.equal(state.hub.storage.wire_coil, 0);
+  assert.equal(expandColonyHousing(state), false);
+  assert.equal(state.colony.housing, 5);
 });
