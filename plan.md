@@ -93,6 +93,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Overiť priepustnosť štartovacej linky: vrták 1 ruda/2 s, pec 1 ingot/2 s a lis 2 komponenty/4 s; tok je vyvážený a celá linka odoberá 24 zo 40 jednotiek generátora. Pokryté automatickým testom.
 - [x] Overiť priepustnosť všetkých nadväzujúcich montážnych receptov voči výstupu ich predchádzajúcich stupňov; kompozitný panel bol spomalený zo 4 s na 5 s, aby spotreba polyméru neprekračovala jeho výrobu. Automatický test teraz kontroluje dopyt každého vstupu za minútu oproti kapacite jeho výrobcu.
 - [x] Overiť energetickú bilanciu jadrového reaktora a jeho palivového reťazca: reaktor vyrába 120 energie, pri prevádzke spotrebuje 5 (čistý prírastok 115), potrebuje uránový článok aj kondenzátor; článok spotrebuje každých 30 s a kondenzátor je opakovane použiteľný. Jeden montážny lis vyrobí 30 článkov/min oproti spotrebe reaktora 2/min; samostatná pec na urán aj titán zvládne po 30 vstupov/min, kým lis potrebuje 15/min z každého. Cielené regresné testy kontrolujú palivové podmienky, spotrebu a kapacitu reťazca.
+- [x] Doplniť kombinovanú kontrolu energetickej kapacity: štartovacia linka (vrták + pec + lis = 24) spolu s jednou rafinériou (16) presne vyťaží generátor 40; ďalší aktívny stroj už spôsobí pomerné zníženie výkonu. S funkčným reaktorom (120 výroby, 5 vlastnej spotreby) má táto zostava spolu 160 výroby a 45 spotreby. Test kontroluje aj vypnutie reaktora pri chýbajúcom kondenzátore.
 - [ ] Doplniť do kontroly receptov aj súhrnnú energetickú náročnosť viackrokových liniek a užitočnosť výstupov v kampani.
 - [x] Zrebalansovať základnú energetickú sieť: generátor 40 jednotiek; vrták 4, pec 8, lis 12 a rafinéria 16. Spotrebu majú iba stroje, ktoré práve spracúvajú vstupy alebo ťažia do voľného výstupného bufferu; nečinné stroje energiu neodoberajú.
 - [x] Zjemniť opotrebovanie na 0,0025 bodu životnosti za sekundu aktívnej prevádzky; generátor sa opotrebúva iba pri skutočnom odbere energie. Výskum údržby naďalej predlžuje životnosť 1,5× a oprava stojí 25 % pomernej ceny stroja podľa chýbajúcej životnosti.
@@ -201,9 +202,8 @@ Aby sa vývoj nerozbiehal do strán, tieto veci teraz nie sú prioritou:
 
 ### Stav poslednej overenej verzie
 
-- Posledný obsahový commit: `7456932` — regresné testy jadrového reaktora a jeho palivovej bilancie.
-- CI a GitHub Pages pre tento commit: pri poslednej aktualizácii plánu ešte čakajú na dokončenie.
-- Predchádzajúci commit `326b84b`: CI aj GitHub Pages úspešné.
+- Posledný overený obsahový commit pred aktuálnou prácou: `0f96c14` — testy jadrového reaktora a jeho palivovej bilancie; CI aj GitHub Pages úspešné.
+- Nový test kombinovanej energetickej kapacity je v commite `ac3733f`; CI a Pages sa spustia po aktualizácii plánu.
 - Fyzické hranie na telefóne/tablete a co-op na dvoch zariadeniach: **nevykonané**.
 
 Pri ďalšej práci vždy znovu over HEAD a Actions; uvedené SHA sú orientačný historický bod, nie náhrada aktuálnej kontroly.
