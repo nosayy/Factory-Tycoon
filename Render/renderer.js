@@ -2,7 +2,7 @@ import { MAP_SIZE, getTileSize } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, getBuildingAt, canPlaceBuilding } from "../Core/simulation.js";
-import { getActiveLaunchRequirement } from "../Core/logistics.js";
+import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
 
 export const floatingActionButtons = [];
 
@@ -132,16 +132,37 @@ export function renderGame(ctx, state, vw, vh) {
     }
   }
 
+  const radarRange = 2 * getResearchMultiplier(state, "radarRange");
+  const radarUnlocked = radarRange > 2;
   for (const dep of state.deposits || []) {
     if (dep.x < minTx || dep.x > maxTx || dep.y < minTy || dep.y > maxTy) continue;
-    if (!isTileUnlocked(state, dep.x, dep.y)) continue;
+    const inUnlockedZone = isTileUnlocked(state, dep.x, dep.y);
+    const radarDetected = radarUnlocked && Math.hypot(
+      dep.x + 0.5 - (state.player?.x ?? 0),
+      dep.y + 0.5 - (state.player?.y ?? 0)
+    ) <= radarRange;
+    if (!inUnlockedZone && !radarDetected) continue;
     const itemMeta = ITEMS[dep.item] || { color: "#94a3b8" };
     const cx = (dep.x + 0.5) * tile;
     const cy = (dep.y + 0.5) * tile;
     const r = tile * (dep.richness === 2 ? 0.34 : 0.28);
 
+    if (radarDetected && !inUnlockedZone) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.9)";
+      ctx.fillStyle = "rgba(34, 211, 238, 0.12)";
+      ctx.setLineDash([Math.max(3, tile * 0.08), Math.max(2, tile * 0.05)]);
+      ctx.lineWidth = Math.max(1.5, tile * 0.035);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
     ctx.fillStyle = itemMeta.color;
-    ctx.globalAlpha = 0.38;
+    ctx.globalAlpha = inUnlockedZone ? 0.38 : 0.22;
     ctx.beginPath();
     ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
     ctx.fill();
@@ -150,7 +171,7 @@ export function renderGame(ctx, state, vw, vh) {
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#f8fafc";
+    ctx.strokeStyle = radarDetected && !inUnlockedZone ? "#67e8f9" : "#f8fafc";
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
