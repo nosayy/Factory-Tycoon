@@ -233,10 +233,32 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.fillStyle = biome.accent;
         ctx.strokeStyle = "rgba(8, 12, 20, 0.55)";
         ctx.lineWidth = Math.max(1, tile * 0.025);
-        if (biome.motif === "dune") {
+        if (biome.motif === "strata") {
+          // Zvetralé železité výstupky a vrstvené ryhy planiny.
           ctx.beginPath();
-          ctx.ellipse(cx, cy, tile * 0.24, tile * 0.11, -0.18, 0, Math.PI * 2);
+          ctx.moveTo(cx - tile * 0.2, cy + tile * 0.13);
+          ctx.lineTo(cx - tile * 0.12, cy - tile * 0.12);
+          ctx.lineTo(cx + tile * 0.03, cy - tile * 0.2);
+          ctx.lineTo(cx + tile * 0.2, cy + tile * 0.1);
+          ctx.closePath();
           ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx - tile * 0.12, cy + tile * 0.02);
+          ctx.lineTo(cx + tile * 0.11, cy + tile * 0.02);
+          ctx.stroke();
+        } else if (biome.motif === "dune") {
+          // Vetrom ohladené medené skalné hrebene.
+          ctx.beginPath();
+          ctx.moveTo(cx - tile * 0.25, cy + tile * 0.12);
+          ctx.quadraticCurveTo(cx - tile * 0.08, cy - tile * 0.22, cx + tile * 0.02, cy - tile * 0.02);
+          ctx.quadraticCurveTo(cx + tile * 0.14, cy - tile * 0.16, cx + tile * 0.25, cy + tile * 0.12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx - tile * 0.14, cy + tile * 0.15);
+          ctx.quadraticCurveTo(cx + tile * 0.02, cy + tile * 0.04, cx + tile * 0.18, cy + tile * 0.15);
           ctx.stroke();
         } else if (biome.motif === "crystal") {
           ctx.beginPath();
@@ -362,7 +384,11 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.restore();
       }
 
-      if (unlocked && biome?.motif === "lava" && hasDepositInfluence("titanium", tx, ty) || hasDepositInfluence("crystal", tx, ty) || hasDepositInfluence("uranium", tx, ty)) {
+      if (unlocked && biome?.motif === "lava" && (
+        hasDepositInfluence("titanium", tx, ty) ||
+        hasDepositInfluence("crystal", tx, ty) ||
+        hasDepositInfluence("uranium", tx, ty)
+      )) {
         ctx.save();
         ctx.globalAlpha = 0.42;
         ctx.strokeStyle = "#ffb08a";
