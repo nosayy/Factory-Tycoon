@@ -166,3 +166,22 @@ test("full storage applies backpressure without losing a belt item", () => {
   assert.equal(storage.storage.iron_ore, 1);
   assert.equal(storage.storage.copper_ore, 99);
 });
+
+
+test("storage output respects the receiving belt input direction", () => {
+  const state = createInitialState();
+  const storage = {
+    id: "storage", type: "storage", x: 3, y: 2,
+    dir: { dx: 1, dy: 0 }, storage: { copper_ore: 1 }
+  };
+  const wrongBelt = {
+    id: "wrong-belt", type: "belt", x: 4, y: 2,
+    dir: { dx: 0, dy: 1 }, items: []
+  };
+  state.placedBuildings = [storage, wrongBelt];
+
+  updateBelts(state, 0);
+
+  assert.equal(storage.storage.copper_ore, 1);
+  assert.equal(wrongBelt.items.length, 0);
+});
