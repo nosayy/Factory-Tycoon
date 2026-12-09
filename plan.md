@@ -486,3 +486,5 @@ Základná hra je pripravená na vydanie, keď:
 - Zmeny UI sú implementované, čaká sa na automatické CI/Pages overenie. Veľký test celej hry sa odkladá do dokončenia všetkých piatich biómov.
 
 - Doplnila sa aj ľahká animácia vetra v medených dunách: pieskové ryhy sa pomaly posúvajú a menia intenzitu podľa zdieľaného času rámca a súradníc dlaždice. Zachováva sa deterministické rozmiestnenie efektov, bez particle systému a bez ďalších timerov. Commit: cce71d9082d60b9c2a3bf0ef1703dce92f98d7ab.
+
+- CI výsledok tejto časti: kontrola kódu pre UI commity 716eb9ae9e8daa70cd95b3f9ff8598828d516d1e a 953dbfbf7b37fea34aec7085f22aad678d17589e prešla úspešne. Ich Pages behy boli zrušené novším nasadením. Kontrola kódu a Pages pre animáciu dún a poslednú aktualizáciu plánu (cce71d90…, 29103d42…) sú pri poslednej kontrole ešte vo fronte; úspešné nasadenie sa potvrdí až po ich dokončení.
