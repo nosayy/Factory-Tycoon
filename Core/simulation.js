@@ -410,10 +410,9 @@ export function isTileUnlocked(state, tx, ty) {
 
 const BUILD_ACTION_RANGE = 3.2;
 
-export function isPlayerWithinBuildRange(state, tx, ty) {
-  const p = state?.player;
-  return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) &&
-    distToRect(p.x, p.y, tx, ty, 1, 1) <= BUILD_ACTION_RANGE;
+export function isPlayerWithinBuildRange(state, tx, ty, player = state?.player) {
+  return Boolean(player) && Number.isFinite(player.x) && Number.isFinite(player.y) &&
+    distToRect(player.x, player.y, tx, ty, 1, 1) <= BUILD_ACTION_RANGE;
 }
 
 export function distToRect(px, py, rx, ry, rw, rh) {
@@ -466,7 +465,7 @@ export function canPlaceBuilding(state, type, tx, ty, ignoreId = null) {
   return true;
 }
 
-export function placeBuildingAt(state, type, tx, ty) {
+export function placeBuildingAt(state, type, tx, ty, actor = state?.player) {
   if (window.coopManager?.role === "client") {
     if (state.movingBuildingId) {
       const movingB = state.placedBuildings.find((item) => item.id === state.movingBuildingId);
@@ -560,7 +559,7 @@ export function placeBuildingAt(state, type, tx, ty) {
       state.movingBuildingId = null;
       return false;
     }
-    if (distToRect(state.player.x, state.player.y, b.x, b.y, b.w || 1, b.h || 1) > BUILD_ACTION_RANGE || !isPlayerWithinBuildRange(state, tx, ty)) {
+    if (!actor || distToRect(actor.x, actor.y, b.x, b.y, b.w || 1, b.h || 1) > BUILD_ACTION_RANGE || !isPlayerWithinBuildRange(state, tx, ty, actor)) {
       state.statusMessage = "Príď bližšie k budove a cieľovému miestu";
       return false;
     }
@@ -1475,6 +1474,14 @@ export function applyClientCoopAck(state, ack) {
   }
 }
 
+function isCardinalDirection(dir) {
+  return Boolean(dir) &&
+    ((dir.dx === 1 && dir.dy === 0) ||
+     (dir.dx === -1 && dir.dy === 0) ||
+     (dir.dx === 0 && dir.dy === 1) ||
+     (dir.dx === 0 && dir.dy === -1));
+}
+
 export function applyHostCoopAction(state, payload) {
   if (!payload || typeof payload !== "object") {
     return { ok: false, message: "Neplatná akcia" };
@@ -1532,7 +1539,10 @@ export function applyHostCoopAction(state, payload) {
     const prevExplicit = state._explicitBuildingSelect;
     state.movingBuildingId = null;
     if (payload.dir) state.buildDir = payload.dir;
-    const ok = placeBuildingAt(state, payload.tool, payload.x, payload.y);
+    if (payload.dir !== undefined && !isCardinalDirection(payload.dir)) {
+      return { ok: false, message: "Neplatný smer stavby" };
+    }
+    const ok = placeBuildingAt(state, payload.tool, payload.x, payload.y, { x: rpx, y: rpy });
     const createdId = ok ? state.selectedBuildingId : null;
     state.buildDir = prevDir;
     state.selectedBuildingId = prevSel;
@@ -1549,7 +1559,7 @@ export function applyHostCoopAction(state, payload) {
     const prevMove = state.movingBuildingId;
     const prevExplicit = state._explicitBuildingSelect;
     state.movingBuildingId = null;
-    const ok = placeBuildingAt(state, "demolish", payload.x, payload.y);
+    const ok = placeBuildingAt(state, "demolish", payload.x, payload.y, { x: rpx, y: rpy });
     state.movingBuildingId = prevMove;
     if (prevSel && state.placedBuildings.some((b) => b.id === prevSel)) {
       state.selectedBuildingId = prevSel;
@@ -1565,7 +1575,9 @@ export function applyHostCoopAction(state, payload) {
     if (!b || !isNearBuilding(b)) {
       return { ok: false, message: "Príď bližšie k budove, ktorú chceš presunúť" };
     }
-    if (!Number.isInteger(payload.x) || !Number.isInteger(payload.y) || !canPlaceBuilding(state, b.type, payload.x, payload.y, b.id)) {
+    if (!Number.isInteger(payload.x) || !Number.isInteger(payload.y) ||
+        !isNearPoint(payload.x, payload.y) ||
+        !canPlaceBuilding(state, b.type, payload.x, payload.y, b.id)) {
       return {
         ok: false,
         message: b?.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť"
@@ -1581,6 +1593,9 @@ export function applyHostCoopAction(state, payload) {
     const nearbyBuilding = state.placedBuildings.find((item) => item.id === payload.buildingId);
     if (!isNearBuilding(nearbyBuilding)) return { ok: false, message: "Príď bližšie k budove, ktorú chceš otočiť" };
     if (!b) return { ok: false, message: "Stavba nenájdená" };
+    if (payload.dir !== undefined && !isCardinalDirection(payload.dir)) {
+      return { ok: false, message: "Neplatný smer otočenia" };
+    }
     b.dir = payload.dir ? { ...payload.dir } : nextDir(b.dir);
     return { ok: true, message: "Otočená postavená stavba" };
   }
