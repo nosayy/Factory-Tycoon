@@ -1314,7 +1314,9 @@ export function getPlayerTerrainSpeedMultiplier(state, x, y) {
   // Počasie má mierny, lokálny vplyv: vietor rozfúkava piesok a dážď rozmáča rašelinisko.
   const weather = state?.environment?.weather || "clear";
   let weatherMultiplier = 1;
+  if (zoneAt?.biome === "rustlands" && weather === "rain" && ((tileX * 5 + tileY * 3) % 13 === 0)) weatherMultiplier = 0.96;
   if (zoneAt?.biome === "copper_dunes" && weather === "wind") weatherMultiplier = 0.94;
+  if (zoneAt?.biome === "silicon_highlands" && weather === "storm") weatherMultiplier = 0.9;
   if (zoneAt?.biome === "carbon_basin" && (weather === "rain" || weather === "storm")) weatherMultiplier = 0.92;
   if (zoneAt?.biome === "volcanic_rift" && weather === "storm") weatherMultiplier = 0.9;
   return terrainMultiplier * weatherMultiplier;
