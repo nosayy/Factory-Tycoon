@@ -5,6 +5,7 @@
 > Tento prehľad má prednosť pri výbere ďalšej práce. Priority sa prehodnocujú po každom audite a väčšej oprave. Automatické CI testy nie sú náhradou fyzického hrania.
 
 ### P0 – Kritické (strata dát, bezpečnosť, blokujúce chyby)
+- [ ] **Co-op dosah stavieb – kritická oprava v práci:** host musí pri stavbe/búraní používať autoritatívnu pozíciu hosťa; pri presune musí overiť aj dosah cieľového miesta. Smer budovy musí byť jeden zo štyroch platných smerov. Regresné testy sú doplnené, CI čaká na výsledok.
 - [x] **Základná ochrana uložených pozícií:** A/B sloty, checksum, overenie zápisu a obnova z platného slotu – implementované; regresné testy v `tests/state.test.js`.
 - [x] **Základná co-op bezpečnosť:** hostiteľská autorita inventára a akcií, autentifikácia relay, ochrana proti replay a validácia celej trasy pohybu – automatické testy úspešné.
 - [ ] **Regresný dohľad:** pri každej ďalšej zmene spustiť CI; pri chybe save/security okamžite zastaviť menej dôležitú prácu.
