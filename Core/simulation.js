@@ -766,6 +766,11 @@ export function getPlayerInteractionTarget(state) {
     return { kind: "launchPad", launchPad: lp };
   }
 
+  const nearReactor = (state.placedBuildings || []).find(
+    (b) => b.type === "nuclear_reactor" && Math.hypot(p.x - (b.x + 0.5), p.y - (b.y + 0.5)) < 1.2
+  );
+  if (nearReactor) return { kind: "nuclear_reactor", building: nearReactor };
+
   const nearAssembler = (state.placedBuildings || []).find(
     (b) => b.type === "assembler" && Math.hypot(p.x - (b.x + 0.5), p.y - (b.y + 0.5)) < 1.2
   );
@@ -801,6 +806,7 @@ export function getActionButtonLabel(state) {
     case "deposit": return "ŤAŽIŤ (E)";
     case "zone": return `ODOMKNÚŤ (${target.zone.cost})`;
     case "launchPad": return "MODUL (E)";
+    case "nuclear_reactor": return "REAKTOR (E)";
     case "assembler": return "LIS (E)";
     case "storage": return "SKLAD (E)";
     case "furnaceSite": return "STAVAŤ (E)";
@@ -2216,6 +2222,23 @@ export function applyHostCoopAction(state, payload) {
         b.storage[itemId] -= amt;
         return { ok: true, message: `Vybraté zo skladu: +${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: amt } };
       }
+    }
+
+    if (targetKind === "nuclear_reactor" && mode === "put") {
+      const b = state.placedBuildings.find((x) => x.id === buildingId && x.type === "nuclear_reactor");
+      if (!b || Math.hypot(rpx - (b.x + 0.5), rpy - (b.y + 0.5)) > MAX_DIST) {
+        return { ok: false, message: "Nie si dostatočne blízko pri jadrovom reaktore" };
+      }
+      if (!["uranium_cell", "crystal_capacitor"].includes(itemId)) {
+        return { ok: false, message: "Reaktor prijíma iba uránové články a kryštálový kondenzátor" };
+      }
+      b.inputs = b.inputs || {};
+      const total = Object.values(b.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
+      const capacity = Math.max(0, 12 - total);
+      const amt = Math.min(reqQty, remoteHave, capacity);
+      if (amt <= 0) return { ok: false, message: capacity <= 0 ? "Vstupný zásobník reaktora je plný" : "V batohu nemáš potrebný materiál" };
+      b.inputs[itemId] = (Number(b.inputs[itemId]) || 0) + amt;
+      return { ok: true, message: `Vložené do reaktora: ${amt}× ${ITEMS[itemId].name}`, invDelta: { [itemId]: -amt } };
     }
 
     if (targetKind === "assembler") {
