@@ -109,6 +109,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [x] Audit výskumu: všetkých šesť efektov má aktívne použitie v simulácii, logistike alebo vykreslení (rýchlosť ťažby/tavenia/pásov, výkon, údržba a dosah radaru).
 - [x] Spresnenie kampane v HUD: počas obchodnej siete sa pri cieli štyroch zákaziek zobrazuje živý počet dokončených kontraktov (napr. 2/4), namiesto samotného všeobecného pokynu. Doplnený cielený test zobrazenia priebehu; finálne testovanie celej kampane zostáva odložené do dokončenia obsahu.
 - [x] Spresnenie kapitoly 6 v HUD: panel prieskumu zobrazuje živý súčet splnených sektorových a ťažobných cieľov (napr. 7/9), takže hráč vidí rozsah celej prieskumnej fázy. Doplnený cielený test aktualizácie počítadla pri dokončení ďalšieho stanovišťa.
+- [x] Mobilný HUD v režime telefónu na šírku: pri nízkom displeji sa panel aktuálnej úlohy už úplne neschová; zostáva viditeľný v kompaktnej výške, aby hráč nestratil cieľ kampane.
 - [ ] Overiť celú kampaň od novej hry po finále, vrátane ekonomiky a uloženia/načítania počas jednotlivých kapitol.
 
 **Najbližší konkrétny krok:** skontrolovať využitie všetkých výskumných efektov a pokročilých výrobných reťazcov v reálnej simulácii; potom doplniť zmysluplný cieľ pre prípadné osirelé mechaniky.
