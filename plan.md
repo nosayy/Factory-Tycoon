@@ -90,6 +90,8 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 6. [ ] **Finálny balans:** až po uzavretí obsahu doladiť čas postupu, ekonomiku, výrobné reťazce, energiu, odmeny a ceny.
 7. [ ] **Záverečné testovanie a vydanie:** po dokončení hry pripraviť testovacie pozície pre začiatok/stred/koniec, vykonať kompletné automatické regresné, integračné a kampaňové testy, fyzické hranie na telefóne/tablete, co-op testy, opravy a kontrolované nasadenie.
 
+- [x] Spresnenie textov kapitoly 6: úlohy a záverečná správa teraz hovoria pravdivo o umiestnení ťažobných stanovíšť na vzácnych ložiskách; netvrdia, že samotné umiestnenie vrtáka automaticky vytvorí logistické prepojenie. Pridaný cielený test textov kampane.
+
 ### Priebežná ochrana existujúcej funkčnosti
 
 - Cielené automatické testy pridávať pri zmenách, ktoré upravujú pravidlá, ukladanie, ekonomiku, progres alebo co-op. Nejde o záverečnú testovaciu fázu.
