@@ -605,3 +605,14 @@ Základná hra je pripravená na vydanie, keď:
 - Commity: audio motívy ebb1f64049cb7ff6331e594b22de7501605adee8, prepojenie herných udalostí 8de481a45d0c7ca5285642294a24d046e7f7ea80.
 - [ ] CI a Pages sa vyhodnotia na najnovšej aktualizácii plánu.
 - [ ] Ďalšie zvukové kategórie (stroje, pásy, počasie, ambient a hudba) zostávajú súčasťou predvydanového rozsahu.
+
+
+## 46. Zvuky výrobných cyklov strojov
+- [x] Audio manager dostal dva krátke nízkofrekvenčné motívy: samostatný chod ťažiarne a spracovanie v taviarni, rafinérii, lise alebo jadrovom reaktore.
+- [x] Prepojenie sleduje iba zmenu množstva výstupu stroja; ťažiarne používajú svoj výstupný buffer. Stav sa kontroluje v existujúcom synchronizačnom intervale 0,5 s, nie v každom renderovacom snímku.
+- [x] Prvé načítanie iba založí referenčný stav, takže načítaná továreň nespustí falošný zvukový výbuch. Odstránené budovy sa vymažú zo sledovania.
+- [x] Zvuky majú nízku hlasitosť a spoločný limit 0,28 s medzi motívmi, aby veľká továreň nezahltila zvuk ani tablet.
+- Audio manager commit: e6c3457267e8558d780a5bc3c2f267f708e76023.
+- Prepojenie výrobných udalostí commit: 152cae2326c6b33aefc630e1f53220878e0a4ecc.
+- [ ] CI a GitHub Pages pre túto implementáciu sú rozbehnuté; úspešné nasadenie zatiaľ nepotvrdzovať.
+- [ ] Zvukové vrstvy pásov, počasia, ambient a hudba zostávajú otvorené. Veľký test hry zostáva odložený do dokončenia všetkých piatich biómov.
