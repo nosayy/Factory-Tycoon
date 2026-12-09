@@ -1379,3 +1379,16 @@ HUD sa navrhuje pre skutočný herný režim Factory Tycoon: hráč priamo ovlá
 
 ### Nasledujúce obsahové úlohy
 - Pokračovať v hernom obsahu AETHEL-4 a v reálnych funkčných systémoch, nie pridávať dekoratívne ovládacie prvky.
+
+
+---
+
+## 22.29 Kapitola 3 — Expanzia kolónie po štarte modulu — 9. 12. 2026
+
+**Stav: obsah a napojenie na rádiové ciele implementované; CI kontrola čaká.**
+
+- Po dokončení všetkých fáz Štartovacieho modulu sa príbeh nekončí neurčitým pokynom na ďalšie rozširovanie.
+- Nová kapitola 3 vedie hráča cez štyri konkrétne ciele založené na už existujúcich herných systémoch: Pokročilá ťažba, Zliatinové tavenie, Rozdeľovač a Sklad.
+- Každý cieľ sa vyhodnocuje priamo zo skutočného stavu výskumu alebo postavených budov; nepridáva sa duplicitný stav postupu.
+- Rádiový briefing sa mení podľa najbližšieho nesplneného cieľa. Po dokončení všetkých štyroch cieľov sa zobrazí záverečné hlásenie kapitoly.
+- Existujúce recepty, ceny, odomykanie, fázy modulu a odmeny sa nemenia. Nová kapitola nepridáva neotestované odmeny ani fiktívne mechaniky.
