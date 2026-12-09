@@ -89,6 +89,7 @@ Toto je orientačný prehľad podľa aktuálneho repozitára. „Implementované
 - [ ] Doplniť do kontroly receptov ešte čas, energetickú náročnosť, priepustnosť liniek a užitočnosť výstupu.
 - [ ] Overiť energetickú bilanciu pri reálnych kombináciách strojov; generátor nesmie vytvoriť neprimeraný nadbytok ani nútiť hráča stavať neúmerné množstvo generátorov.
 - [ ] Preveriť ceny opráv a opotrebovanie, aby údržba bola zaujímavá, nie otravná.
+- [x] Uložiť stav dokončenia prvej kapitoly a odmeny; migrácia starších uložených hier zabraňuje opätovnému získaniu 500 CR po načítaní. Pokryté testami.
 - [ ] Po zmenách doplniť testy pre konkrétne nájdené ekonomické chyby a znovu skontrolovať existujúce save dáta.
 
 **Známe východiskové hodnoty — pred úpravou vždy načítať aktuálne dáta:**
