@@ -283,6 +283,16 @@ Súbory: `Core/logistics.js`, `tests/logistics.test.js`, `.github/workflows/ci.y
 
 Súbory: `Core/simulation.js`, `tests/production.test.js`, `.github/workflows/ci.yml`.
 
+### 🟠 Desiata oprava – priechodnosť výstupných bufferov (implementované, CI úspešné)
+
+- [x] **Pec a lis:** pri odovzdávaní výstupu skúšajú dostupné položky postupne; nekompatibilný prvý typ už neblokuje ďalší typ, ktorý cieľový stroj vie prijať.
+- [x] **Sklad:** rovnako skúša ďalšie uložené položky, ak cieľ neprijíma prvý typ.
+- [x] **Smerovanie:** výstupy strojov odovzdávajú zdrojovú pozíciu, aby sa pri pásoch uplatnila kontrola vstupnej strany.
+- [x] **Regresné testy:** pec → lis, lis → lis a sklad → lis s nekompatibilným prvým výstupom.
+- [x] **Overenie CI:** 30 testov simulácie/hry úspešných, 2 relay testy úspešné, syntax check úspešný. [Výsledok CI](https://github.com/nosayy/Factory-Tycoon/actions/runs/48286341646).
+
+Súbory: `Core/logistics.js`, `Core/simulation.js`, `tests/production.test.js`.
+
 ### 🟠 Funkčné chyby a nesúlad mechaník
 
 - [x] **Logistika – smer prijímania pásov:** `Core/logistics.js / acceptsBeltInput(), deliverItemToTarget(), acceptsItemAtTile()`. Pri automatickom presune pás odovzdá predmet iba pásu, ktorého vstupná strana susedí so zdrojom a zodpovedá jeho smeru. Neplatný vstup predmet nezmaže ani nepresunie.
