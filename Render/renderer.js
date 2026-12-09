@@ -274,24 +274,30 @@ export function renderGame(ctx, state, vw, vh) {
     ctx.stroke();
   }
 
-  // Neobjavené ruiny sú viditeľné iba v odomknutých sektoroch.
+  // Ruins remain visible after discovery as restored sites.
   for (const ruin of state.ruins || []) {
-    if (ruin.discovered || !isTileUnlocked(state, ruin.x, ruin.y)) continue;
+    if (!isTileUnlocked(state, ruin.x, ruin.y)) continue;
     const rx = (ruin.x + 0.5) * tile;
     const ry = (ruin.y + 0.5) * tile;
     ctx.save();
-    ctx.fillStyle = "rgba(251, 191, 36, 0.18)";
-    ctx.strokeStyle = "#fbbf24";
-    ctx.lineWidth = Math.max(1.5, tile * 0.045);
-    ctx.beginPath();
-    ctx.arc(rx, ry, tile * 0.31, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#fef3c7";
-    ctx.font = `700 ${Math.max(10, Math.floor(tile * 0.34))}px system-ui, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("✧", rx, ry);
+    if (ruin.discovered) {
+      ctx.fillStyle = "rgba(45, 212, 191, 0.12)";
+      ctx.strokeStyle = "rgba(94, 234, 212, 0.72)";
+      ctx.lineWidth = Math.max(1.2, tile * 0.035);
+      ctx.beginPath();
+      ctx.roundRect(rx - tile * 0.29, ry - tile * 0.2, tile * 0.58, tile * 0.4, tile * 0.07);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#99f6e4";
+      ctx.font = `700 ${Math.max(9, Math.floor(tile * 0.22))}px system-ui, sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✓", rx, ry);
+    } else {
+      ctx.fillStyle = "rgba(251, 191, 36, 0.18)"; ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = Math.max(1.5, tile * 0.045); ctx.beginPath();
+      ctx.arc(rx, ry, tile * 0.31, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fef3c7";
+      ctx.font = `700 ${Math.max(10, Math.floor(tile * 0.34))}px system-ui, sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✧", rx, ry);
+    }
     ctx.restore();
   }
 
