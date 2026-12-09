@@ -1437,9 +1437,11 @@ export function applyHostCoopAction(state, payload) {
   }
 
   if (payload.kind === "set_recipe" && payload.buildingId && payload.recipeId) {
-    const ok = setAssemblerRecipe(state, payload.buildingId, payload.recipeId);
     const nearbyBuilding = state.placedBuildings.find((item) => item.id === payload.buildingId);
-    if (!isNearBuilding(nearbyBuilding)) return { ok: false, message: "Príď bližšie k lisu" };
+    if (!nearbyBuilding || nearbyBuilding.type !== "assembler" || !isNearBuilding(nearbyBuilding)) {
+      return { ok: false, message: "Príď bližšie k lisu" };
+    }
+    const ok = setAssemblerRecipe(state, payload.buildingId, payload.recipeId);
     return { ok, message: state.statusMessage };
   }
 
