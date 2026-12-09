@@ -147,6 +147,20 @@ export function renderGame(ctx, state, vw, vh) {
         ctx.restore();
       }
 
+      // Mäkké rašeliniská v uhoľnej panve sú rovnakým deterministickým vzorom ako pohybový postih.
+      if (unlocked && biome?.motif === "mire" && ((tx * 7 + ty * 11) % 9 === 0)) {
+        ctx.save();
+        ctx.globalAlpha = 0.32;
+        ctx.fillStyle = "#182b29";
+        ctx.strokeStyle = "#a0b7a0";
+        ctx.lineWidth = Math.max(1, tile * 0.025);
+        ctx.beginPath();
+        ctx.ellipse(px + tile * 0.5, py + tile * 0.56, tile * 0.34, tile * 0.2, -0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Charakteristické drobné objekty biómu: deterministické a lacné na vykreslenie.
       if (unlocked && biome && ((tx * 17 + ty * 11) % 11 === 0)) {
         const seed = (tx * 7 + ty * 13) % 3;
