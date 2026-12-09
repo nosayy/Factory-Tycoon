@@ -402,3 +402,66 @@ test("host validates the first movement packet from the deterministic guest spaw
     Date.now = realNow;
   }
 });
+
+
+test("host accepts a replacement guest connection and restores the authoritative snapshot after reconnect", () => {
+  const hostState = createInitialState();
+  hostState.remotePlayer.inventory = { copper_ore: 7, wire_coil: 3 };
+  hostState.remotePlayer.carryMax = 20;
+  hostState.remotePlayer.upgrades = { backpackTier: 2, exosuitTier: 3 };
+  hostState.credits = 4321;
+  hostState.placedBuildings.push({
+    id: "saved-smelter", type: "smelter", x: 8, y: 9,
+    dir: { dx: 0, dy: 1 }, inputs: { copper_ore: 2 }, outputs: { copper_ingot: 1 }
+  });
+
+  const host = new CoopManager(hostState);
+  host.role = "host";
+
+  const makeConnection = () => {
+    const handlers = {};
+    const sent = [];
+    return {
+      open: false,
+      handlers,
+      sent,
+      on(event, callback) { handlers[event] = callback; },
+      send(message) { sent.push(structuredClone(message)); },
+      close() { this.open = false; handlers.close?.(); }
+    };
+  };
+
+  const first = makeConnection();
+  host._setupConnection(first);
+  first.open = true;
+  first.handlers.open();
+  assert.equal(host.connections.length, 1);
+  first.close();
+  assert.equal(host.connections.length, 0);
+  assert.equal(hostState.remotePlayer.active, false);
+
+  const replacement = makeConnection();
+  host._setupConnection(replacement);
+  replacement.open = true;
+  replacement.handlers.open();
+
+  assert.equal(host.connections.length, 1);
+  assert.equal(hostState.remotePlayer.active, true);
+  const snapshotMessage = replacement.sent.find((message) => message.type === "state_sync");
+  assert.ok(snapshotMessage, "the host must send a fresh snapshot to the reconnected guest");
+
+  const clientState = createInitialState();
+  const client = new CoopManager(clientState);
+  client.role = "client";
+  const clientConnection = { open: true };
+  client.conn = clientConnection;
+  client._handleMessage(snapshotMessage, clientConnection);
+
+  assert.equal(clientState.credits, 4321);
+  assert.deepEqual(clientState.player.inventory, { copper_ore: 7, wire_coil: 3 });
+  assert.equal(clientState.player.carryMax, 20);
+  assert.equal(clientState.upgrades.backpackTier, 2);
+  assert.equal(clientState.upgrades.exosuitTier, 3);
+  assert.equal(clientState.player.speed, 5.7);
+  assert.deepEqual(clientState.placedBuildings[0], hostState.placedBuildings[0]);
+});
