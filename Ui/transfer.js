@@ -7,7 +7,7 @@ import {
   getActiveLaunchRequirement,
   deliverToLaunchPad
 } from "../Core/logistics.js";
-import { cycleAssemblerRecipe, craftManualRecipe, unlockResearch, discoverRuin } from "../Core/simulation.js";
+import { cycleAssemblerRecipe, craftManualRecipe, unlockResearch, discoverRuin, startExpedition, claimExpeditionReward } from "../Core/simulation.js";
 
 const QTY_OPTIONS = [1, 5, 10, "all"];
 
@@ -244,12 +244,23 @@ export function setupTransferModal(state) {
           </div>`;
         }).join("");
 
-      sectionsHtml = `
+      const mission = state.expeditionPad?.mission || { status: "idle", remaining: 0, completedRuns: 0 };
+      const canLaunch = state.launchPad?.completed && state.research?.unlocked?.thermal_suit && (Number(state.research?.archaeologyData) || 0) >= 2 && (Number(inv.fuel) || 0) + (Number(store.fuel) || 0) >= 4 && (Number(inv.wire_coil) || 0) + (Number(store.wire_coil) || 0) >= 4;
+      const missionStatus = mission.status === "active" ? `Tím je v teréne. Zostáva približne ${Math.ceil(mission.remaining)} s herného času.` : mission.status === "ready" ? "Tím sa vrátil. Návratová zásielka čaká na prevzatie." : "Vyžaduje Štartovací modul, Termálnu ochranu, 2 archívne dáta, 4× Palivo a 4× Drôtovú cievku.";
+      const missionAction = mission.status === "ready" ? `<button type="button" data-claim-expedition ${isCoopClient ? "disabled" : ""} style="padding:8px 12px;border-radius:8px;border:1px solid #fbbf24;background:#92400e;color:#fff;font-weight:700;">PREVZIAŤ NÁVRATOVÚ ZÁSIELKU</button>` : mission.status === "active" ? `<span style="color:#fbbf24;font-weight:700;">EXPEDÍCIA PREBIEHA</span>` : `<button type="button" data-start-expedition ${canLaunch && !isCoopClient ? "" : "disabled"} style="padding:8px 12px;border-radius:8px;border:1px solid ${canLaunch && !isCoopClient ? "#38bdf8" : "#475569"};background:${canLaunch && !isCoopClient ? "#0369a1" : "#334155"};color:#fff;font-weight:700;">VYSL AŤ TÍM — 120 s</button>`;
+      const missionCard = `
+        <div style="background:#172554;border:1px solid #3b82f6;border-radius:10px;padding:10px;margin-bottom:10px;">
+          <div style="color:#93c5fd;font-weight:700;margin-bottom:6px;">EXPEDÍCIA: STOPA STARÉHO SIGNÁLU</div>
+          <div style="color:#cbd5e1;font-size:12px;line-height:1.5;margin-bottom:8px;">Prieskumný tím preverí ruiny za vulkanickou roklinou. Trvanie: 120 sekúnd aktívneho herného času. Odmena: 4× Kremíková doštička, 1× Kryštálové jadro, 2× Titánový ingot a 180 CR do HUB-u.</div>
+          <div style="color:#94a3b8;font-size:12px;margin-bottom:8px;">${missionStatus} • Dokončené výpravy: ${Number(mission.completedRuns) || 0}</div>
+          ${missionAction}
+        </div>
         <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
           <div style="color:#4ade80;font-weight:700;margin-bottom:6px;">VYBER SUROVINU NA PREDAJ</div>
           ${sellRows || '<div style="color:#94a3b8;">V batohu nemáš nič na predaj.</div>'}
         </div>
       `;
+      sectionsHtml = missionCard;
     } else if (kind === "ruin") {
       const ruin = (state.ruins || []).find((item) => item.id === currentTarget.ruin?.id);
       if (!ruin || ruin.discovered) { closeModal(); return; }
@@ -512,6 +523,21 @@ export function setupTransferModal(state) {
           const ruinId = currentTarget?.ruin?.id;
           if (discoverRuin(state, ruinId, choice)) { closeModal(); return; }
           state.statusMessage = "Prieskum sa nepodarilo potvrdiť.";
+          render();
+        });
+      });
+
+      scrollEl.querySelectorAll("[data-start-expedition]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isCoopClient) return;
+          startExpedition(state);
+          render();
+        });
+      });
+      scrollEl.querySelectorAll("[data-claim-expedition]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isCoopClient) return;
+          claimExpeditionReward(state);
           render();
         });
       });
