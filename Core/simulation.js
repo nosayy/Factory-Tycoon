@@ -1260,24 +1260,49 @@ export function updateSimulation(state, dt) {
     if (b.type === "smelter") {
       b.inputs = b.inputs || {};
       b.outputs = b.outputs || {};
-      const oreKey = Object.keys(SMELTER_RECIPES).find((k) => {
-        const recipe = SMELTER_RECIPES[k];
-        return (b.inputs[k] || 0) > 0 &&
-          (b.outputs[recipe.output] || 0) < (BUILDINGS.smelter.bufferMax || 20);
-      });
+      const oreKeys = Object.keys(SMELTER_RECIPES);
+      const outputLimit = BUILDINGS.smelter.bufferMax || 20;
+      const canProcessOre = (key) => {
+        const recipe = SMELTER_RECIPES[key];
+        return Boolean(recipe) &&
+          (b.inputs[key] || 0) > 0 &&
+          (b.outputs[recipe.output] || 0) < outputLimit;
+      };
+
+      let oreKey = b.activeOreKey;
+      if (oreKey && !canProcessOre(oreKey)) {
+        oreKey = null;
+        b.activeOreKey = null;
+        b.timer = 0;
+      }
+
+      if (!oreKey) {
+        const cursor = ((Math.floor(Number(b.smeltCursor) || 0) % oreKeys.length) + oreKeys.length) % oreKeys.length;
+        for (let step = 0; step < oreKeys.length; step++) {
+          const candidate = oreKeys[(cursor + step) % oreKeys.length];
+          if (canProcessOre(candidate)) {
+            oreKey = candidate;
+            b.activeOreKey = candidate;
+            b.timer = 0;
+            break;
+          }
+        }
+      }
+
       if (oreKey) {
         const rec = SMELTER_RECIPES[oreKey];
-        if ((b.outputs[rec.output] || 0) < (BUILDINGS.smelter.bufferMax || 20)) {
-          const smelterMult = getResearchMultiplier(state, "smelterSpeedMult");
-          b.timer = (b.timer || 0) + dt * eff * smelterMult;
-          if (b.timer >= rec.time) {
-            b.timer = 0;
-            b.inputs[oreKey] -= 1;
-            b.outputs[rec.output] = (b.outputs[rec.output] || 0) + 1;
-          }
+        const smelterMult = getResearchMultiplier(state, "smelterSpeedMult");
+        b.timer = (b.timer || 0) + dt * eff * smelterMult;
+        if (b.timer >= rec.time) {
+          b.inputs[oreKey] -= 1;
+          b.outputs[rec.output] = (b.outputs[rec.output] || 0) + 1;
+          b.timer = 0;
+          b.smeltCursor = (oreKeys.indexOf(oreKey) + 1) % oreKeys.length;
+          b.activeOreKey = null;
         }
       } else {
         b.timer = 0;
+        b.activeOreKey = null;
       }
 
       for (const outKey of Object.keys(b.outputs || {})) {
