@@ -67,6 +67,7 @@ function createLateCampaignState() {
   };
   state.orders.completed = 4;
   state.orders.completedIds = ["iron_start", "wires", "plates", "composites"];
+  state.research.surveyedBiomes = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"];
   state.zones.forEach((zone) => { zone.unlocked = true; });
   state.placedBuildings = [
     { id: "campaign-generator", type: "generator", x: 0, y: 0 },
@@ -112,6 +113,7 @@ test("trade campaign objective displays progress for distinct completed order ty
 
 test("exploration campaign objective displays live sector and outpost progress", () => {
   const state = createLateCampaignState();
+  state.research.surveyedBiomes = [];
   state.placedBuildings = state.placedBuildings.filter((b) => b.id !== "outpost-2" && b.id !== "outpost-3");
 
   const prompt = getTutorialPrompt(state);
@@ -123,6 +125,17 @@ test("exploration campaign objective displays live sector and outpost progress",
   state.placedBuildings.push({ id: "crystal-outpost-restored", type: "miner", x: crystal.x, y: crystal.y, minedTotal: 1 });
   assert.match(getTutorialPrompt(state).text, /Prieskum planéty: 8\/9 cieľov/);
   assert.match(getTutorialPrompt(state).text, /sektory 5\/5, ťažobné stanovištia 3\/4/);
+});
+
+test("exploration chapter now requires scientific surveys of all five biomes", () => {
+  const state = createLateCampaignState();
+  state.research.surveyedBiomes = [];
+  assert.equal(getTutorialPrompt(state).text.includes("Zmapuj všetkých päť biómov"), true);
+  assert.equal(getChapterSevenObjective(state), null);
+  state.research.surveyedBiomes = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin"];
+  assert.equal(getTutorialPrompt(state).text.includes("Zmapuj všetkých päť biómov"), true);
+  state.research.surveyedBiomes.push("volcanic_rift");
+  assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
 });
 
 test("final chapter stays locked until every rare outpost has mined its deposit", () => {
