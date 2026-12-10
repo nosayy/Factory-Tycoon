@@ -41,7 +41,8 @@ if (window.__factoryDebugMode === true) {
       y: state.player?.y,
       inventory: { ...(state.player?.inventory || {}) },
       activeItem: state.player?.activeItem,
-      carryCount: state.player?.carryCount
+      carryCount: state.player?.carryCount,
+      mineProgress: Number(state.player?.mineProgress) || 0
     },
     camera: { x: state.camera?.x, y: state.camera?.y },
     tileSize: getTileSize(state, window.innerWidth, window.innerHeight),
