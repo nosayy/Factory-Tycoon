@@ -20,6 +20,7 @@ import { setupMobile } from "./Ui/mobile.js";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, stopAmbientAudio } from "./Core/audio.js";
+import { getDaylight } from "./Core/environment.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
 import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js";
 
@@ -497,11 +498,18 @@ function loop(now) {
     uiSyncTimer = 0;
     syncMachineAudio();
     if (!document.hidden) {
+      const ambientPaused = !Boolean(state.remotePlayer?.active) &&
+        Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.());
+      const playerX = Number(state.player?.x) || 0;
+      const playerY = Number(state.player?.y) || 0;
+      const ambientZone = (state.zones || []).filter((zone) =>
+        zone.unlocked && playerX >= zone.x1 && playerX <= zone.x2 && playerY >= zone.y1 && playerY <= zone.y2
+      ).sort((a, b) => ((a.x2-a.x1+1)*(a.y2-a.y1+1))-((b.x2-b.x1+1)*(b.y2-b.y1+1)))[0];
       updateAmbientAudio({
-        biome: state.playerZone?.biome || state.currentBiome || "rustlands",
+        biome: ambientZone?.biome || "rustlands",
         weather: state.environment?.weather || "clear",
-        daylight: state.environment?.daylight ?? 1,
-        active: !isPausedByUi
+        daylight: getDaylight(state.environment),
+        active: !ambientPaused
       });
     } else stopAmbientAudio();
     const menuEl = document.getElementById("main-menu");
