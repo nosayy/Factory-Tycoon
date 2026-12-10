@@ -5,7 +5,7 @@ globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
 const { updateSimulation, getTutorialPrompt } = await import("../Core/simulation.js");
 const { deliverToLaunchPad } = await import("../Core/logistics.js");
-const { getChapterFiveObjective, getChapterSevenObjective } = await import("../Data/quests.js");
+const { getChapterOneObjective, getChapterFiveObjective, getChapterSevenObjective } = await import("../Data/quests.js");
 
 test("launch module completion grants the one-time chapter-two expansion reserve", () => {
   const state = createInitialState();
@@ -392,4 +392,26 @@ test("chapter zero tutorial explains tap-to-move and cumulative mining taps", ()
   const prompt = getTutorialPrompt(state);
   assert.match(prompt.text, /Ťukni na voľné miesto na mape pre presun/);
   assert.match(prompt.text, /čiastočná ťažba sa sčítava/);
+});
+
+
+test("chapter one advances through the complete first factory and pays its reward once", () => {
+  const state = createInitialState();
+  const startingCredits = state.credits;
+  state.research.unlocked.basic_automation = true;
+  const expected = ["generator", "miner", "belt", "smelter", "assembler"];
+  for (const type of expected) {
+    assert.equal(getChapterOneObjective(state)?.id, type);
+    state.placedBuildings.push({ id: "first-" + type, type, x: 1 + state.placedBuildings.length, y: 1 });
+  }
+  assert.equal(getChapterOneObjective(state)?.id, "order");
+  state.orders.completed = 1;
+  assert.equal(getChapterOneObjective(state), null);
+
+  updateSimulation(state, 0);
+  assert.equal(state.campaign.chapterOneCompleted, true);
+  assert.equal(state.campaign.chapterOneRewardClaimed, true);
+  assert.equal(state.credits, startingCredits + 500);
+  updateSimulation(state, 0);
+  assert.equal(state.credits, startingCredits + 500);
 });
