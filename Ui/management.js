@@ -5,6 +5,7 @@ import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CO
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { getResearchMultiplier, setSplitterFilter } from "../Core/logistics.js";
+import { analyzeProductionLines } from "../Core/production-planner.js";
 
 const TABS = [
   { id: "overview", label: "Prehľad" },
@@ -518,6 +519,32 @@ export function setupManagementUi(state) {
       return acc + (["generator", "nuclear_reactor"].includes(b.type) ? 0 : (Number(info.ratePerMin) || 0));
     }, 0);
 
+    const lineHealth = analyzeProductionLines(state);
+    const lineCounts = lineHealth.counts;
+    const bottleneckHtml = lineHealth.bottlenecks.length
+      ? lineHealth.bottlenecks.slice(0, 4).map((machine) => `
+          <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.12);">
+            <span><strong>${machine.name}</strong> <span style="color:#94a3b8;">(${machine.id})</span><br><span style="color:#cbd5e1;">${machine.action}</span></span>
+            <strong style="color:${machine.status === "broken" || machine.status === "power" ? "#f87171" : "#fbbf24"};white-space:nowrap;">${machine.label}</strong>
+          </div>`).join("")
+      : '<div style="color:#4ade80;">Žiadne zjavné úzke miesto. Výrobné stroje majú priechodný tok.</div>';
+    const lineHealthHtml = `
+      <section style="background:#0f172a;padding:9px;border-radius:9px;border:1px solid rgba(56,189,248,.3);font-size:10.5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <strong style="font-size:11.5px;color:#e0f2fe;">DIAGNOSTIKA VÝROBNÝCH LINIEK</strong>
+          <span style="color:#94a3b8;">${lineCounts.running || 0}/${lineHealth.total} bez blokovania</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;">
+          <span style="background:#14532d;padding:3px 6px;border-radius:5px;color:#bbf7d0;">Tok OK: ${lineCounts.running || 0}</span>
+          <span style="background:#78350f;padding:3px 6px;border-radius:5px;color:#fde68a;">Vstup: ${lineCounts.input || 0}</span>
+          <span style="background:#7c2d12;padding:3px 6px;border-radius:5px;color:#fed7aa;">Výstup: ${lineCounts.output || 0}</span>
+          <span style="background:#7f1d1d;padding:3px 6px;border-radius:5px;color:#fecaca;">Energia/porucha: ${(lineCounts.power || 0) + (lineCounts.broken || 0)}</span>
+        </div>
+        <div style="color:#94a3b8;margin-bottom:4px;">PRIORITNÉ ZÁSAHY</div>
+        ${bottleneckHtml}
+        <div style="color:#64748b;margin-top:6px;">Diagnostika vychádza z aktuálnych zásobníkov, receptov, napájania a stavu strojov; po zmene toku sa automaticky prepočíta.</div>
+      </section>`;
+
     const rowsHtml = prodBuildings
       .map((b) => {
         const def = BUILDING_META[b.type] || { name: b.type, bufferMax: 12 };
@@ -612,6 +639,7 @@ export function setupManagementUi(state) {
         <span>Stroje: <strong>${prodBuildings.length}</strong></span>
         <span>Produkcia: <strong style="color:#4ade80;">${totalRate.toFixed(1)} / min</strong></span>
       </div>
+      ${lineHealthHtml}
 
       <div style="display:flex;flex-direction:column;gap:5px;">
         ${rowsHtml}
