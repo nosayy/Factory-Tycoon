@@ -429,7 +429,12 @@ test("splitter feeds two smelters through a merger into an assembler and storage
     (assembler.outputs.wire_coil || 0) +
     (storage.storage.wire_coil || 0);
 
-  assert.ok(storage.storage.wire_coil >= 30, "the branched line must deliver finished wire coils");
+  assert.ok(storage.storage.wire_coil >= 30, "the branched line must deliver finished wire coils: " + JSON.stringify({
+    miner: miner.bufferOut, splitter: splitter.bufferItem,
+    smelters: smelters.map((b) => ({ inputs: b.inputs, outputs: b.outputs })),
+    merger: merger.bufferItem, assembler: { inputs: assembler.inputs, outputs: assembler.outputs },
+    belts: belts.map((b) => ({ id: b.id, items: b.items })), storage: storage.storage
+  }));
   assert.equal(accountedFor, 90, "all mined ore must remain accounted for across both branches and the merger");
   assert.equal(state.powerEfficiency, 1);
 });
@@ -503,7 +508,12 @@ test("branched production line survives a 30-minute soak with repeated storage b
     (storage.storage.wire_coil || 0) +
     consumedByDownstream;
 
-  assert.ok(consumedByDownstream > 0, "the downstream consumer must receive finished goods");
+  assert.ok(consumedByDownstream > 0, "the downstream consumer must receive finished goods: " + JSON.stringify({
+    consumedByDownstream, minedTotal, miner: miner.bufferOut, splitter: splitter.bufferItem,
+    smelters: smelters.map((b) => ({ inputs: b.inputs, outputs: b.outputs })),
+    merger: merger.bufferItem, assembler: { inputs: assembler.inputs, outputs: assembler.outputs },
+    belts: belts.map((b) => ({ id: b.id, items: b.items })), storage: storage.storage
+  }));
   assert.ok(minedTotal > 300, "the miner must continue producing during the 30-minute soak");
   assert.ok(storage.storage.wire_coil <= 100, "storage must respect its buffer capacity");
   assert.equal(accountedFor, minedTotal, "every mined item must remain accounted for across machines, belts, storage and downstream consumption");
