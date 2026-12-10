@@ -2215,6 +2215,9 @@ export function advanceColony(state, dt) {
 }
 
 export function updateSimulation(state, dt) {
+  // Public simulation entry points may be exercised by tools or resumed sessions;
+  // invalid frame deltas must never propagate NaN into world coordinates/timers.
+  dt = Number.isFinite(dt) && dt > 0 ? dt : 0;
   updateEnvironment(state, dt);
   const fieldEvent = advanceBiomeEvents(state, dt);
   if (fieldEvent) state.statusMessage = "BIÓMOVÁ ANOMÁLIA: " + fieldEvent.name + " • " + fieldEvent.description + " • +35 % výťažnosť " + (ITEMS[fieldEvent.resource]?.name || fieldEvent.resource) + " počas 60 sekúnd.";
