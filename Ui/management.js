@@ -502,6 +502,27 @@ export function setupManagementUi(state) {
       </section>`;
   }
 
+  function renderBuildingWorkers(building) {
+    const workers = (Array.isArray(state?.colony?.colonists) ? state.colony.colonists : [])
+      .filter((person) => person?.workBuildingId === building?.id);
+    const rows = workers.map((person) => {
+      const profession = COLONIST_PROFESSIONS[person.profession]?.name || person.profession || "Nezaradený";
+      const condition = person.sick ? "ZDRAVOTNÝ PROBLÉM" : "V PORIADKU";
+      const conditionColor = person.sick ? "#fb7185" : "#86efac";
+      const contribution = Math.round(getColonistWorkContribution(person) * 100);
+      return '<div class="mgmt-worker-row">' +
+        '<strong>' + (person.name || "Kolonista") + '</strong>' +
+        '<span>' + profession + '</span>' +
+        '<span>Morálka ' + Math.round(Number(person.morale) || 0) + ' %</span>' +
+        '<span style="color:' + conditionColor + '">' + condition + '</span>' +
+        '<b>Prínos ' + contribution + ' %</b>' +
+      '</div>';
+    }).join("");
+    return '<div class="mgmt-selected-building__workers">' +
+      '<div class="mgmt-selected-building__workers-head"><small>PRIDELENÍ PRACOVNÍCI</small><strong>' + workers.length + '</strong></div>' +
+      (rows || '<p>Na tejto budove momentálne nikto nepracuje.</p>') +
+    '</div>';
+  }
   function renderProductionTab() {
     const prodBuildings = (Array.isArray(state?.placedBuildings) ? state.placedBuildings : []).filter(
       (b) => ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(b?.type)
@@ -587,6 +608,7 @@ export function setupManagementUi(state) {
             <div style="margin-top:6px;padding:8px;border-radius:8px;background:#0f172a;border:1px solid rgba(56,189,248,0.35);font-size:11px;line-height:1.45;">
               <div><strong>Detail stroja:</strong> ${def.name} (${b.x}, ${b.y}) • Smer: <strong>${dirLabel}</strong> • Spotreba: <strong>${def.powerUse || 0} MW</strong></div>
               <div>${stockSummary}</div>
+              ${renderBuildingWorkers(b)}
               ${biomeMiningNote}
               ${b.type === "assembler" ? `<div style="color:#94a3b8;margin-top:4px;">Zmena receptu vráti nepoužité vstupné suroviny do HUB-u:</div>${recipePicker}` : ""}
             </div>
@@ -1028,6 +1050,7 @@ export function setupManagementUi(state) {
         ${outputText ? `<div class="mgmt-selected-building__flow"><small>VÝSTUPY</small><strong>${outputText}</strong></div>` : ""}
         ${bufferText ? `<div class="mgmt-selected-building__flow"><small>ZÁSOBNÍK</small><strong>${bufferText}</strong></div>` : ""}
         ${recipeText ? `<div class="mgmt-selected-building__flow"><small>RECEPT</small><strong>${recipeText}</strong></div>` : ""}
+        ${renderBuildingWorkers(building)}
         <div class="mgmt-selected-building__actions">
           <button type="button" data-toggle-machine="${building.id}">${enabled ? "VYPNÚŤ" : "ZAPNÚŤ"}</button>
           <button type="button" data-repair-machine="${building.id}" ${durability >= 99.99 ? "disabled" : ""}>OPRAVIŤ</button>
