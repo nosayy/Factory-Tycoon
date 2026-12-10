@@ -9,7 +9,8 @@ import {
   distToRect,
   isBuildingUnlocked,
   getPlayerInteractionTarget,
-  setPlayerMoveTarget
+  setPlayerMoveTarget,
+  setPlayerMoveTargetNearRect
 } from "../Core/simulation.js";
 import { floatingActionButtons } from "../Render/renderer.js";
 import { handleBack } from "./mobile.js";
@@ -519,16 +520,14 @@ export function setupControls(canvas, state, options = {}) {
         const wasAlreadySelected = state.selectedBuildingId === clickedBuilding.id;
         state.selectedBuildingId = clickedBuilding.id;
         state._explicitBuildingSelect = true;
-        if (wasAlreadySelected && (clickedBuilding.type === "storage" || clickedBuilding.type === "assembler")) {
-          const distB = Math.hypot(
-            state.player.x - (clickedBuilding.x + 0.5),
-            state.player.y - (clickedBuilding.y + 0.5)
-          );
-          if (distB <= 3.2) {
-            options.onActionTap?.({ kind: clickedBuilding.type, building: clickedBuilding });
-          } else {
-            state.statusMessage = `Príď bližšie k ${clickedBuilding.type === "assembler" ? "Lisu" : "Skladu"} pre otvorenie`;
-          }
+        const distB = distToRect(
+          state.player.x, state.player.y, clickedBuilding.x, clickedBuilding.y,
+          clickedBuilding.w || 1, clickedBuilding.h || 1
+        );
+        if (distB > 3.2) {
+          setPlayerMoveTargetNearRect(state, clickedBuilding);
+        } else if (wasAlreadySelected && (clickedBuilding.type === "storage" || clickedBuilding.type === "assembler")) {
+          options.onActionTap?.({ kind: clickedBuilding.type, building: clickedBuilding });
         }
         return;
       }
@@ -567,7 +566,7 @@ export function setupControls(canvas, state, options = {}) {
             triggerPlayerAction(state, 0.25);
           }
         } else {
-          state.statusMessage = `Príď bližšie k ${clickedWorld.label} pre otvorenie`;
+          setPlayerMoveTargetNearRect(state, clickedWorld.rect);
         }
         return;
       }
