@@ -52,8 +52,8 @@ export const PLANETS = {
       // Vyhradené pracovné ostrovy: generátor a spracovanie. Sú odporúčanými
       // kotvami, nie povinnou stavebnou mriežkou; hráč si továreň stále plánuje sám.
       workAreas: [
-        { id: "storage", label: "SKLADOVANIE", x: 5, y: 12, w: 2, h: 2, accent: "#2dd4bf" },
-        { id: "expansion", label: "REZERVA", x: 5, y: 15, w: 2, h: 2, accent: "#94a3b8" },
+        { id: "storage", label: "SKLADOVANIE", x: 6, y: 12, w: 2, h: 2, accent: "#2dd4bf" },
+        { id: "expansion", label: "REZERVA", x: 6, y: 16, w: 2, h: 2, accent: "#94a3b8" },
         { id: "power", label: "ENERGETIKA", x: 9, y: 12, w: 2, h: 2, accent: "#4ade80" },
         { id: "processing", label: "SPRACOVANIE", x: 13, y: 13, w: 2, h: 2, accent: "#fb923c" }
       ],
@@ -62,7 +62,7 @@ export const PLANETS = {
         { id: "iron_to_processing", label: "ŽELEZO → SPRACOVANIE", item: "iron_ore", accent: "#f59e0b",
           points: [[9,11],[10,11],[11,11],[11,12],[11,13],[12,13]], bridgeTiles: [[12,13]] },
         { id: "coal_to_storage", label: "UHLIE → SKLAD", item: "coal", accent: "#94a3b8",
-          points: [[7,14],[7,13],[7,12]] }
+          points: [[7,14],[8,14],[8,13],[8,12]] }
       ],
       // Cesty zostávajú voľné pre hráča a logistickú obsluhu.
       roadSegments: [
