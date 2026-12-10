@@ -196,6 +196,19 @@ function drawRuinLandmark(ctx, ruin, tile, cx, cy, time) {
     ctx.font = `700 ${Math.max(8, Math.floor(s * 0.19))}px system-ui, sans-serif`;
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(surveyed ? "S" : "R", 0, -s * 0.34);
   }
+
+  // Názov lokality zostáva pri jej siluete; šírka štítku sa prispôsobí dlhším názvom.
+  const label = String(ruin.name || "STARÁ LOKALITA");
+  ctx.font = `700 ${Math.max(7, Math.min(10, Math.floor(s * 0.17)))}px system-ui, sans-serif`;
+  const labelWidth = Math.min(s * 2.8, ctx.measureText(label).width + s * 0.24);
+  ctx.fillStyle = "rgba(8, 13, 22, 0.88)";
+  ctx.beginPath();
+  ctx.roundRect(-labelWidth / 2, s * 0.34, labelWidth, s * 0.25, s * 0.045);
+  ctx.fill();
+  ctx.fillStyle = surveyed ? "#a5f3fc" : restored ? "#e2e8f0" : "#fde68a";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, 0, s * 0.465, labelWidth - s * 0.12);
   ctx.restore();
 }
 
