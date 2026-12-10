@@ -523,12 +523,12 @@ export function buyUpgrade(state, kind) {
 }
 
 export function isTileUnlocked(state, tx, ty) {
+  const zones = state?.zones || [];
   const region = getBiomeRegionAt(state?.planetId, tx, ty);
-  if (region) return (state?.zones || []).some((zone) => zone.id === region.zoneId && zone.unlocked);
-  for (const zone of state?.zones || []) {
-    if (zone.unlocked && tx >= zone.x1 && tx <= zone.x2 && ty >= zone.y1 && ty <= zone.y2) return true;
-  }
-  return false;
+  const owningZone = region && zones.find((zone) => zone.id === region.zoneId);
+  if (owningZone) return owningZone.unlocked === true;
+  // Minimal/custom test states and older third-party map definitions may not include region IDs.
+  return zones.some((zone) => zone.unlocked && tx >= zone.x1 && tx <= zone.x2 && ty >= zone.y1 && ty <= zone.y2);
 }
 
 const EXPLORATION_REVEAL_RADIUS = 3.25;
