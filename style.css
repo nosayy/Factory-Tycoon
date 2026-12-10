@@ -2394,3 +2394,96 @@ html.debug-mode #factory-debug { display: block !important; }
   #minimap-status { font-size: 6.5px; }
   .minimap-footer button { min-height: 24px; padding: 3px 5px; font-size: 7px; }
 }
+
+
+/* DIRECT BUILDING CONTEXT — compact operational card shared by map selection and management. */
+.mgmt-selected-building {
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 1px solid rgba(86, 190, 220, .42);
+  border-left: 3px solid #53c7e8;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(20, 45, 62, .96), rgba(8, 21, 35, .98));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035), 0 8px 22px rgba(0,0,0,.18);
+}
+.mgmt-selected-building > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.mgmt-selected-building > header span,
+.mgmt-selected-building__facts small,
+.mgmt-selected-building__flow small {
+  display: block;
+  color: #8eb6c8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .11em;
+}
+.mgmt-selected-building h3 {
+  margin: 3px 0 0;
+  color: #f0f8fc;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.mgmt-selected-building button {
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid rgba(125, 175, 198, .35);
+  border-radius: 6px;
+  background: rgba(8, 22, 36, .9);
+  color: #d7eaf3;
+  font-size: 10px;
+  font-weight: 800;
+}
+.mgmt-selected-building__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.mgmt-selected-building__facts > div {
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid rgba(125, 175, 198, .16);
+  border-radius: 6px;
+  background: rgba(4, 14, 25, .48);
+}
+.mgmt-selected-building__facts strong {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  color: #e6f4fa;
+  font-size: 12px;
+}
+.mgmt-selected-building__facts .is-running { color: #86efac; }
+.mgmt-selected-building__facts .is-stopped { color: #fbbf24; }
+.mgmt-selected-building__flow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 2px;
+  border-top: 1px solid rgba(125, 175, 198, .13);
+}
+.mgmt-selected-building__flow strong {
+  color: #e2edf3;
+  font-size: 11px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.mgmt-selected-building__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.mgmt-selected-building__actions button:disabled {
+  opacity: .42;
+}
+@media (max-width: 560px) {
+  .mgmt-selected-building { padding: 9px; }
+  .mgmt-selected-building__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mgmt-selected-building > header { align-items: center; }
+}
