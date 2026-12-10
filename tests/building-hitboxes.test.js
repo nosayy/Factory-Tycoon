@@ -10,7 +10,7 @@ function spritePoint(type, x, y, cellX, cellY) {
 
 test("sprite hitboxes cover the visible ground platform for every authored building", () => {
   const types = getBuildingSpriteHitboxTypes();
-  assert.deepEqual(types.sort(), ["assembler", "generator", "habitat_dome", "greenhouse", "hub", "miner", "nuclear_reactor", "refinery", "smelter", "storage"]);
+  assert.deepEqual(types.sort(), ["assembler", "generator", "greenhouse", "habitat_dome", "hub", "miner", "nuclear_reactor", "refinery", "smelter", "storage"]);
   for (const type of types) {
     // Atlas cell point (200,270), the centre of the shared ground platform.
     const [worldX, worldY] = spritePoint(type, 12, 8, 200, 270);
