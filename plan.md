@@ -52,7 +52,7 @@
 - [~] **HUD — druhá vrstva rozloženia:** horné zdroje sú zoskupené do čitateľnej dvojstĺpcovej telemetrie, rýchly prístup má vlastnú zónu, batoh je samostatný hlavný prvok a spodná stavbová lišta má zjednotenú výšku a dotykové ciele. Pridané finálne pravidlo kaskády, ktoré vracia rýchly prístup na skutočný CSS grid (staršie vizuálne pravidlo ho omylom prepínalo na flex), nastavuje samostatné rozloženie portrait/landscape a chráni šírky prvkov. Zostáva manuálne overenie prekrytia na rôznych telefónoch/tabletoch a doladenie podľa hrania.
 - [~] **Kontextové panely budov a svetových objektov — rozšírená vrstva:** ťuknutie na umiestnenú budovu otvorí jej detail; výber funguje cez celý pôdorys viac-dlaždicových stavieb. Detaily pomocných aj výrobných budov zobrazujú pridelených pracovníkov, profesiu, morálku, zdravotný stav a pracovný prínos. HUB, výkupňa, expedičné centrum, dokončená pec a štartovací modul otvárajú existujúce prevádzkové panely priamo po ťuknutí aj z väčšej vzdialenosti; nedokončené stavenisko pece si zachováva fyzickú interakciu. Zostáva manuálne overenie dotyku a čitateľnosti.
 - [ ] Skontrolovať HUD a dotykové ovládanie v landscape aj portrait orientácii, bezpečné okraje displeja, veľkosť dotykových cieľov a súbežné ovládanie klávesnicou/myšou; osobitne preveriť otvorenú minimapu oproti rýchlemu prístupu.
-- [ ] Zabezpečiť, aby nový hráč vždy vedel, kam ísť, čo vyrobiť, kde predať suroviny a ako používať inventár, výskum a stavanie.
+- [~] **Onboarding / sprievodca — obsahová vrstva:** rozšírený manuál o minimapu, Fog of War, orientačný cieľ, priame otváranie detailov budov, predaj priamo z batoha, ovládanie dotykom/klávesnicou a správny postup stavby. Opravené zavádzajúce pokyny, ktoré vyžadovali prenášať tovar do HUB-u pred predajom. Pridané automatické testy obsahu a počtu sekcií. Zostáva prakticky overiť prvý vstup do hry a zrozumiteľnosť pokynov pri hraní.
 - [ ] Nový save odohrať od začiatku a zmerať skutočný čas po prvú automatizovanú továreň; upraviť tempo iba podľa reálneho hrania, nie odhadu.
 - [ ] Skontrolovať, že žiadna kapitola, odmena, recept, výskum ani zákazka nevytvára soft-lock alebo nejasný cieľ.
 
@@ -87,7 +87,7 @@
 
 ## 6. Stav poslednej kontroly — 10. 12. 2026
 - [x] Repo `main`: automatická kontrola, test suite, JavaScript syntax a statický build prešli; GitHub Pages deployment prešiel.
-- [x] Testy zahŕňajú pohyb, kampane, biómy, expedície, save/migráciu, mobilné správanie, Co-op bezpečnosť, relay API a smerové pózy.
+- [x] Testy zahŕňajú pohyb, kampane, biómy, expedície, save/migráciu, mobilné správanie, Co-op bezpečnosť, relay API, smerové pózy a regresné kontroly HUD/onboardingu.
 - [x] Automatické testy pokrývajú perzistentné odkrývanie jednotlivých dlaždíc, hranice odomknutých sektorov a skrytie nepreskúmaných ložísk na minimape; vizuálne overenie v hre ešte chýba.
 - [ ] Relay miestnosti sú iba v pamäti procesu; reštart servera ich vymaže.
 - [ ] Tabletové vizuálne overenie a dvojzariadeniové hranie neboli vykonané.
