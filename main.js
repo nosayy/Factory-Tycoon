@@ -21,7 +21,9 @@ import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 import { playGameCue, playMachineCue, playEnvironmentCue } from "./Core/audio.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
+import { installDebugConsole } from "./Ui/debug-console.js";
 
+const debugConsole = installDebugConsole();
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
 
