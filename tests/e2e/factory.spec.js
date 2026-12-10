@@ -147,17 +147,18 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(before?.player?.inventory?.iron_ore).toBe(0);
 
     // Iron vein at (8,10): click its world-space tile using the live camera.
+    const approachTile = { x: 7.5, y: 10.5 };
     const vein = { x: 8.5, y: 10.5 };
     const screen = {
-      x: box.x + box.width / 2 + (vein.x - before.camera.x) * before.tileSize,
-      y: box.y + box.height / 2 + (vein.y - before.camera.y) * before.tileSize
+      x: box.x + box.width / 2 + (approachTile.x - before.camera.x) * before.tileSize,
+      y: box.y + box.height / 2 + (approachTile.y - before.camera.y) * before.tileSize
     };
     await canvas.click({ position: { x: screen.x - box.x, y: screen.y - box.y } });
 
     await expect.poll(async () => {
       const current = await page.evaluate(() => window.__factoryDebugSnapshot?.());
-      return Math.hypot(current.player.x - vein.x, current.player.y - vein.y);
-    }, { timeout: 12_000 }).toBeLessThan(1.35);
+      return Math.hypot(current.player.x - approachTile.x, current.player.y - approachTile.y);
+    }, { timeout: 12_000 }).toBeLessThan(0.65);
 
     await page.locator("#btn-action").click();
     await expect.poll(async () => {
