@@ -7,6 +7,31 @@ import { PLANETS } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
 
+const BUILDING_SPRITE_INDEX = Object.freeze({
+  hub: 0, miner: 1, smelter: 2, generator: 3, refinery: 4, assembler: 5,
+  nuclear_reactor: 3
+});
+
+export function getBuildingSpriteIndex(type) {
+  return Object.prototype.hasOwnProperty.call(BUILDING_SPRITE_INDEX, type)
+    ? BUILDING_SPRITE_INDEX[type]
+    : null;
+}
+
+const buildingAtlasImage = typeof Image !== "undefined" ? new Image() : null;
+if (buildingAtlasImage) {
+  buildingAtlasImage.decoding = "async";
+  buildingAtlasImage.src = new URL("../Assets/building-atlas.svg", import.meta.url).href;
+}
+
+function drawBuildingAtlasSprite(ctx, index, x, y, width, height) {
+  if (!buildingAtlasImage?.complete || !buildingAtlasImage.naturalWidth) return false;
+  const sourceX = (index % 3) * 400;
+  const sourceY = Math.floor(index / 3) * 400;
+  ctx.drawImage(buildingAtlasImage, sourceX, sourceY, 400, 400, x, y, width, height);
+  return true;
+}
+
 export const floatingActionButtons = [];
 
 const avatarFacingCache = new WeakMap();
@@ -253,6 +278,26 @@ export function getMachineDetailProfile(type) {
 }
 
 function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
+  const spriteIndex = getBuildingSpriteIndex(type);
+  if (spriteIndex !== null && spriteIndex > 0 && drawBuildingAtlasSprite(
+    ctx, spriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96
+  )) {
+    const pulse = 0.55 + 0.45 * Math.sin(time * 3.4 + px * 0.02 + py * 0.01);
+    ctx.save();
+    ctx.globalAlpha = 0.35 + pulse * 0.65;
+    ctx.fillStyle = type === "smelter" ? "#ffb15e" : type === "generator" || type === "nuclear_reactor" ? "#7df9d0" : "#7deaff";
+    ctx.beginPath();
+    ctx.arc(px + tile * 0.78, py + tile * 0.72, Math.max(1.5, tile * 0.035), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    if (selected) {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(2, tile * 0.035);
+      ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+    }
+    ctx.restore();
+    return;
+  }
   const x = px + tile * 0.12;
   const y = py + tile * 0.12;
   const w = tile * 0.76;
@@ -834,6 +879,23 @@ function drawHubStructure(ctx, tile, hub, storage, time) {
   const cx = x + w / 2, cy = y + h / 2;
   const pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
   const material = getHubVisualProfile();
+  if (drawBuildingAtlasSprite(ctx, 0, x - tile * 0.34, y - tile * 0.34, w + tile * 0.68, h + tile * 0.68)) {
+    const lines = formatHubStorageLines(storage);
+    ctx.save();
+    ctx.fillStyle = "#e0f2fe";
+    ctx.font = `900 ${Math.max(10, Math.floor(tile * 0.2))}px system-ui,sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,.9)";
+    ctx.shadowBlur = 4;
+    ctx.fillText("HUB", cx, y + h - tile * 0.22);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#bae6fd";
+    ctx.font = `700 ${Math.max(7, Math.floor(tile * 0.105))}px ui-monospace,monospace`;
+    lines.slice(0, 3).forEach((line, index) => ctx.fillText(line, cx, y + h + tile * (0.18 + index * 0.12), w * 1.35));
+    ctx.restore();
+    return;
+  }
   ctx.save();
   // Broad docking halo, segmented service ring and four illuminated clamps.
   ctx.strokeStyle = "rgba(56,189,248,.24)";
