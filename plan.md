@@ -104,3 +104,5 @@
 
 
 - [x] **Reaktor a logistické uzly — vizuálny blok:** jadrový reaktor, rozdeľovač a zlučovač majú nové izometrické modely v atlase, prevádzkové svetlá, vlastné výberové/kolízne siluety a cache refresh rendereru. Reaktorová fyzická kolízia kopíruje obal stavby, nie celú dekoratívnu platformu. Automatické testy pokrývajú zásah, priechod okolo aj fyzickú kolíziu; tabletové overenie zostáva otvorené.
+
+- [x] **CI po doplnení reaktora a logistických uzlov:** 322/322 testov úspešných, kontrola JavaScript syntaxe aj statický build úspešné (run `48623686744`).
