@@ -229,6 +229,67 @@ function formatHubStorageLines(storage) {
   return lines.slice(0, 5);
 }
 
+function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
+  const cx = (x + 0.5) * tile;
+  const cy = (y + 0.5) * tile;
+  const pulse = (Math.sin(time * 0.8 + x * 0.6 + y * 0.35) + 1) * 0.5;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.lineWidth = Math.max(1, tile * 0.035);
+  ctx.strokeStyle = "rgba(10, 15, 22, 0.72)";
+  if (biomeId === "rustlands") {
+    ctx.fillStyle = "#795039";
+    ctx.beginPath();
+    ctx.moveTo(-tile * 0.72, tile * 0.28); ctx.lineTo(-tile * 0.56, -tile * 0.42);
+    ctx.lineTo(-tile * 0.18, -tile * 0.66); ctx.lineTo(tile * 0.18, -tile * 0.38);
+    ctx.lineTo(tile * 0.62, -tile * 0.48); ctx.lineTo(tile * 0.76, tile * 0.3);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#c18a57"; ctx.beginPath();
+    ctx.moveTo(-tile * 0.52, -tile * 0.02); ctx.lineTo(tile * 0.57, -tile * 0.02);
+    ctx.moveTo(-tile * 0.62, tile * 0.19); ctx.lineTo(tile * 0.65, tile * 0.19); ctx.stroke();
+  } else if (biomeId === "copper_dunes") {
+    ctx.fillStyle = "#a85d32";
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(side * tile * 0.08, tile * 0.34);
+      ctx.quadraticCurveTo(side * tile * 0.25, -tile * 0.78, side * tile * 0.67, -tile * 0.2);
+      ctx.quadraticCurveTo(side * tile * 0.42, -tile * 0.05, side * tile * 0.24, tile * 0.34);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.strokeStyle = "#f0ae69"; ctx.beginPath();
+    ctx.moveTo(-tile * 0.54, tile * 0.2); ctx.quadraticCurveTo(0, tile * 0.02, tile * 0.55, tile * 0.2); ctx.stroke();
+  } else if (biomeId === "silicon_highlands") {
+    ctx.fillStyle = "rgba(82, 178, 205, 0.58)";
+    const spire = (sx, h, w) => {
+      ctx.beginPath(); ctx.moveTo(sx, -h); ctx.lineTo(sx + w * 0.5, -h * 0.18);
+      ctx.lineTo(sx + w * 0.32, tile * 0.34); ctx.lineTo(sx - w * 0.32, tile * 0.34);
+      ctx.lineTo(sx - w * 0.5, -h * 0.18); ctx.closePath(); ctx.fill(); ctx.stroke();
+    };
+    spire(-tile * 0.28, tile * 0.86, tile * 0.48); spire(tile * 0.22, tile * 0.62, tile * 0.38);
+    ctx.strokeStyle = "rgba(218, 250, 255, 0.8)"; ctx.beginPath();
+    ctx.moveTo(-tile * 0.28, -tile * 0.78); ctx.lineTo(-tile * 0.28, tile * 0.1); ctx.stroke();
+  } else if (biomeId === "carbon_basin") {
+    ctx.fillStyle = "#293d38"; ctx.beginPath();
+    ctx.ellipse(0, tile * 0.18, tile * 0.68, tile * 0.3, -0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#9eaf8c"; ctx.beginPath();
+    for (let i = -2; i <= 2; i++) {
+      ctx.moveTo(i * tile * 0.17, tile * 0.16);
+      ctx.quadraticCurveTo(i * tile * 0.22, -tile * (0.25 + (i % 2) * 0.08), i * tile * 0.3, -tile * 0.58);
+    }
+    ctx.stroke(); ctx.globalAlpha = 0.22 + pulse * 0.14; ctx.fillStyle = "#c3e3ad";
+    ctx.beginPath(); ctx.arc(tile * 0.04, -tile * 0.24, tile * 0.18, 0, Math.PI * 2); ctx.fill();
+  } else if (biomeId === "volcanic_rift") {
+    ctx.fillStyle = "#33272b"; ctx.beginPath();
+    ctx.moveTo(-tile * 0.68, tile * 0.34); ctx.lineTo(-tile * 0.46, -tile * 0.32);
+    ctx.lineTo(-tile * 0.12, -tile * 0.82); ctx.lineTo(tile * 0.18, -tile * 0.42);
+    ctx.lineTo(tile * 0.48, -tile * 0.58); ctx.lineTo(tile * 0.7, tile * 0.34);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.48 + pulse * 0.22; ctx.strokeStyle = "#ff8958"; ctx.lineWidth = tile * 0.075;
+    ctx.beginPath(); ctx.moveTo(-tile * 0.12, -tile * 0.58);
+    ctx.lineTo(tile * 0.02, -tile * 0.12); ctx.lineTo(-tile * 0.1, tile * 0.28); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function renderGame(ctx, state, vw, vh) {
   const animationTime = performance.now() * 0.001;
   floatingActionButtons.length = 0;
@@ -586,6 +647,21 @@ export function renderGame(ctx, state, vw, vh) {
 
   ctx.save();
   ctx.translate(ox, oy);
+
+  // Päť veľkých orientačných útvarov dáva každému biómu vlastnú diaľkovú siluetu.
+  // Sú statické, lacné na vykreslenie a zobrazia sa až po odomknutí príslušnej oblasti.
+  const biomeLandmarks = [
+    { biome: "rustlands", x: 7, y: 7 },
+    { biome: "copper_dunes", x: 21, y: 7 },
+    { biome: "silicon_highlands", x: 24, y: 3 },
+    { biome: "carbon_basin", x: 2, y: 10 },
+    { biome: "volcanic_rift", x: 28, y: 20 }
+  ];
+  for (const landmark of biomeLandmarks) {
+    if (isTileUnlocked(state, landmark.x, landmark.y)) {
+      drawBiomeLandmark(ctx, landmark.biome, landmark.x, landmark.y, tile, animationTime);
+    }
+  }
 
   for (const z of state.zones || []) {
     if (!z.unlocked && z.padX !== null && z.padY !== null) {
