@@ -171,9 +171,9 @@ export function setupControls(canvas, state, options = {}) {
       return false;
     }
     const target = getPlayerInteractionTarget(state);
-    if (target?.kind !== "deposit") {
-      triggerPlayerAction(state, 0.25);
-    }
+    // Krátky dotyk pridá čas ťažby; podržanie tlačidla pokračuje plynulo ďalej.
+    // Čiastočný postup sa nestratí pri pustení tlačidla, pokiaľ hráč ostáva pri ložisku.
+    triggerPlayerAction(state, target?.kind === "deposit" ? 1 : 0.25);
     return true;
   }
 
