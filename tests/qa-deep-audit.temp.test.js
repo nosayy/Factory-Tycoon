@@ -97,3 +97,27 @@ test("malformed numeric values in a legacy save are normalized safely", () => {
   assert.ok(Number.isFinite(restored.player.y));
   assert.ok(Number.isFinite(restored.player.carryMax));
 });
+test("disconnect during an in-flight join cannot resurrect a stale relay connection", async () => {
+  const { CoopManager } = await import("../Coop/coopManager.js");
+  const manager = new CoopManager(createInitialState());
+  manager._canUseHttpRelay = () => true;
+  let releaseJoin;
+  let started;
+  const joinStarted = new Promise(resolve => { started = resolve; });
+  const delayedRelay = new Promise(resolve => { releaseJoin = resolve; });
+  manager._connectClientRelay = async function () {
+    started();
+    await delayedRelay;
+    this.conn = { open: true, _isRelay: true };
+    this.transport = "relay";
+    return { ok: true };
+  };
+  const joining = manager.joinRoom("AE4-ABCDE");
+  await joinStarted;
+  manager.disconnect();
+  releaseJoin();
+  await joining;
+  assert.equal(manager.role, "none");
+  assert.equal(manager.conn, null);
+  assert.equal(manager.transport, "none");
+});
