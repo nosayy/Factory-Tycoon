@@ -236,7 +236,7 @@ test("AETHEL-4 starts as an 80x80 continuous world with all five biomes inside b
   assert.equal(new Set(state.zones.map((zone) => zone.biome)).size, 5);
   assert.equal(state.worldLayoutVersion, 3);
   assert.deepEqual([state.hub.x, state.hub.y], [10, 8]);
-  assert.deepEqual([state.furnaceSite.x, state.furnaceSite.y], [13, 8]);
+  assert.deepEqual([state.furnaceSite.x, state.furnaceSite.y], [14, 8]);
   for (let y = 0; y < 80; y++) for (let x = 0; x < 80; x++) {
     assert.ok(getBiomeRegionAt("aethel-4", x, y), `missing world region at ${x},${y}`);
   }
