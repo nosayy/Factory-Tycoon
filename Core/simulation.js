@@ -1612,6 +1612,33 @@ export function setPlayerMoveTarget(state, tileX, tileY) {
   return true;
 }
 
+export function setPlayerMoveTargetNearRect(state, rect) {
+  if (!state?.player || !rect) return false;
+  const x = Math.floor(Number(rect.x) || 0);
+  const y = Math.floor(Number(rect.y) || 0);
+  const w = Math.max(1, Math.floor(Number(rect.w) || 1));
+  const h = Math.max(1, Math.floor(Number(rect.h) || 1));
+  const candidates = [];
+  for (let dx = 0; dx < w; dx++) {
+    candidates.push({ x: x + dx, y: y - 1 });
+    candidates.push({ x: x + dx, y: y + h });
+  }
+  for (let dy = 0; dy < h; dy++) {
+    candidates.push({ x: x - 1, y: y + dy });
+    candidates.push({ x: x + w, y: y + dy });
+  }
+  candidates.sort((a, b) =>
+    Math.hypot(a.x + 0.5 - state.player.x, a.y + 0.5 - state.player.y) -
+    Math.hypot(b.x + 0.5 - state.player.x, b.y + 0.5 - state.player.y)
+  );
+  for (const candidate of candidates) {
+    if (setPlayerMoveTarget(state, candidate.x, candidate.y)) return true;
+  }
+  state.statusMessage = "K objektu nevedie voľná cesta.";
+  return false;
+}
+
+
 export const COLONIST_PROFESSIONS = {
   botanist: { name: "Botanik", effect: "Pestuje dávky potravín pre posádku." },
   miner: { name: "Baník", effect: "Zvyšuje výkon prideleného vrtáka o 12 %." },
