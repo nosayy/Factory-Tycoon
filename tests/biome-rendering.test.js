@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getBiomeSurfaceProfile } from "../Render/renderer.js";
+import { getBiomeSurfaceProfile, getBiomeAtmosphereProfile } from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -13,4 +13,11 @@ test("each AETHEL-4 biome motif has a distinct terrain material palette", () => 
 test("unknown terrain motifs safely fall back to the rustlands material profile", () => {
   assert.deepEqual(getBiomeSurfaceProfile("unknown"), getBiomeSurfaceProfile("strata"));
   assert.deepEqual(getBiomeSurfaceProfile(undefined), getBiomeSurfaceProfile("strata"));
+});
+
+test("each biome has a distinct ambient glow and haze profile", () => {
+  const biomes = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"];
+  const profiles = biomes.map((biome) => getBiomeAtmosphereProfile(biome));
+  assert.equal(new Set(profiles.map((profile) => profile.glow)).size, biomes.length);
+  assert.equal(new Set(profiles.map((profile) => profile.haze)).size, biomes.length);
 });
