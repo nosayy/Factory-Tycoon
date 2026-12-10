@@ -802,3 +802,12 @@ Základná hra je pripravená na vydanie, keď:
 - Upravený je existujúci test opráv a pridaný test, ktorý overuje opravu iba prideleného stroja a odmietnutie neexistujúceho cieľa.
 - Súvisiace commity: simulácia a cielené opravy `023e6980835a7d28fc464518743801b98e676f46`; UI pracoviska inžiniera `8593c5c0b53faa4b2eb48fafb7fb79164687249c`; testy `a2fc79d58d40731f27ce12d4ad82cb8aeaf3f344`; popis profesie `aecb423df68f946e41fc528fd123e4cade610a42`.
 - CI a Pages sa kontrolujú pre najnovší commit dokumentácie. Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+
+## 62. Lokálne bonusy technikov pre všetky výrobné linky
+- Opravené prepojenie profesie technika: bonus už nie je globálny pre všetky rafinérie a montážne lisy.
+- Taviarne, rafinérie aj montážne lisy používajú jednotnú funkciu `getTechnicianProductionMultiplier`; do výpočtu vstupujú iba technici priradení ku konkrétnemu stroju.
+- Zachovaný limit dvoch technikov na stroj a bonus 5 % za pracovníka; nepriradení technici neposkytujú skrytý globálny bonus.
+- Cielený test overuje 10 % pri dvoch technikoch na taviarni, 5 % pri jednom technikovi na rafinérii a nulový bonus pre nepriradený lis aj vrták.
+- Commits: simulácia `18161958cc6ad7a25886b66d25a05c36802f985e`, spoločný výpočet `ad0ac3cb33fe953c2d4bf5fa3abfed52d41d88cb`, test `408900ebc2a7c9844c1e146bcaaf9c82b7e80f6a`.
+- Stav: implementované; čaká sa na CI. Nejde o finálny test celej hry.
