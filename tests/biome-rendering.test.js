@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -8,6 +8,16 @@ test("each AETHEL-4 biome motif has a distinct terrain material palette", () => 
   assert.equal(new Set(profiles.map((profile) => profile.highlight)).size, motifs.length);
   assert.equal(new Set(profiles.map((profile) => profile.grain)).size, motifs.length);
   assert.ok(profiles.every((profile) => profile.shadow.startsWith("rgba(")));
+});
+
+
+test("each biome has a distinct deterministic terrain detail language", () => {
+  const motifs = ["strata", "dune", "crystal", "mire", "lava"];
+  const profiles = motifs.map(getBiomeSurfaceDetailProfile);
+  assert.deepEqual(profiles.map((profile) => profile.pattern), ["bands", "ripple", "facets", "reeds", "fissures"]);
+  assert.equal(new Set(profiles.map((profile) => profile.accent)).size, motifs.length);
+  assert.ok(profiles.every((profile) => profile.density > 0 && profile.density < 1));
+  assert.deepEqual(getBiomeSurfaceDetailProfile("unknown"), getBiomeSurfaceDetailProfile("strata"));
 });
 
 test("unknown terrain motifs safely fall back to the rustlands material profile", () => {
