@@ -5,6 +5,7 @@ globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
 const { updateSimulation, applyHostCoopAction } = await import("../Core/simulation.js");
 const { BUILDINGS } = await import("../Data/buildings.js");
+const { getBuildingOutputPort } = await import("../Core/logistics.js");
 
 test("smelter skips an ore whose output buffer is full and processes another ore", () => {
   const state = createInitialState();
@@ -1033,4 +1034,34 @@ test("integrated composite production and nuclear fuel line fit the combined pow
     integratedPower <= combinedSupply,
     "one grid-optimized generator and one fueled reactor should support the composite and steady nuclear-fuel lines"
   );
+});
+
+ 
+test("smelter outputs reach adjacent storage from all four footprint edges", () => {
+  const directions = [
+    { dx: 1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: -1, dy: 0 },
+    { dx: 0, dy: -1 }
+  ];
+  for (const dir of directions) {
+    const state = createInitialState();
+    const smelter = {
+      id: "smelter", type: "smelter", x: 10, y: 10,
+      dir, enabled: true, inputs: {}, outputs: { iron_ingot: 1 }
+    };
+    const port = getBuildingOutputPort(smelter);
+    const storage = {
+      id: "storage", type: "storage", x: port.targetX, y: port.targetY,
+      storage: {}
+    };
+    state.placedBuildings = [
+      { id: "generator", type: "generator", x: 30, y: 30, enabled: true },
+      smelter,
+      storage
+    ];
+    updateSimulation(state, 0);
+    assert.equal(smelter.outputs.iron_ingot || 0, 0, "smelter should send output " + dir.dx + "," + dir.dy);
+    assert.equal(storage.storage.iron_ingot, 1, "storage should receive output " + dir.dx + "," + dir.dy);
+  }
 });
