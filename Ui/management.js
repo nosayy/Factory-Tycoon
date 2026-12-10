@@ -1311,9 +1311,19 @@ export function setupManagementUi(state) {
     }
   }
 
+  function openBuildingDetails(buildingId) {
+    const building = (state?.placedBuildings || []).find((item) => item.id === buildingId);
+    if (!building) return false;
+    detailMachineId = buildingId;
+    activeTab = "production";
+    openDrawer();
+    return true;
+  }
+
   return {
     openDrawer,
     closeDrawer,
+    openBuildingDetails,
     refreshDrawer: renderDrawer,
     isOpen: () => Boolean(panel) && !panel.classList.contains("hidden") && panel.style.display !== "none"
   };
