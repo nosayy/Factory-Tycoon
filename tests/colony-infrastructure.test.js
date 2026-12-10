@@ -9,7 +9,7 @@ const { BUILDINGS } = await import("../Data/buildings.js");
 test("greenhouse is a placeable colony facility with its own build definition", () => {
   const state = createInitialState();
   assert.equal(BUILDINGS.greenhouse.cost, 160);
-  assert.equal(canPlaceBuilding(state, "greenhouse", 5, 5), true);
+  assert.equal(canPlaceBuilding(state, "greenhouse", 7, 7), true);
 });
 
 test("a botanist assigned to a greenhouse doubles that worker's ration output", () => {
