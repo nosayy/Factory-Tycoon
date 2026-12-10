@@ -143,3 +143,14 @@ test("atlas production machines have distinct animated work mechanisms", () => {
   assert.ok(profiles.every((profile) => profile.speed > 0));
   assert.equal(getMachineAnimationProfile("unknown").motion, "idle");
 });
+
+test("storm lightning has deterministic timed flashes and safe fallback timing", () => {
+  const peak = getStormLightningProfile(2.31);
+  assert.equal(peak.flash, 1);
+  assert.ok(peak.strikeX >= 0.24 && peak.strikeX <= 0.76);
+  assert.equal(getStormLightningProfile(2.31).strikeX, peak.strikeX);
+  assert.equal(getStormLightningProfile(0).flash, 0);
+  assert.equal(getStormLightningProfile(Number.NaN).flash, 0);
+  assert.equal(getStormLightningProfile(-10).flash, 0);
+  assert.ok(getStormLightningProfile(2.62).flash > 0);
+});
