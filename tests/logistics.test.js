@@ -19,6 +19,33 @@ function stateWithTwoBelts(downstreamFirst = false) {
   return { state, upstream, downstream };
 }
 
+
+test("belts can feed any tile along a rotated multi-tile storage footprint", () => {
+  const state = createInitialState();
+  const storage = {
+    id: "wide-storage", type: "storage", x: 10, y: 10,
+    w: 3, h: 2, storage: {}
+  };
+  state.placedBuildings = [storage];
+
+  assert.equal(acceptsItemAtTile(state, "iron_ore", 12, 11, 11, 11), true);
+  assert.equal(deliverItemToTarget(state, "iron_ore", 12, 11, 11, 11), true);
+  assert.equal(storage.storage.iron_ore, 1);
+});
+
+test("belts can feed a machine through a non-anchor footprint tile", () => {
+  const state = createInitialState();
+  const smelter = {
+    id: "wide-smelter", type: "smelter", x: 20, y: 20,
+    w: 3, h: 2, inputs: {}
+  };
+  state.placedBuildings = [smelter];
+
+  assert.equal(acceptsItemAtTile(state, "iron_ore", 22, 21, 22, 22), true);
+  assert.equal(deliverItemToTarget(state, "iron_ore", 22, 21, 22, 22), true);
+  assert.equal(smelter.inputs.iron_ore, 1);
+});
+
 test("belt item transfer is independent of placedBuildings order", () => {
   for (const downstreamFirst of [false, true]) {
     const { state, upstream, downstream } = stateWithTwoBelts(downstreamFirst);
