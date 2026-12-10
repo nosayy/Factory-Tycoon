@@ -145,14 +145,13 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator('#management-drawer [data-mgmt-tab="research"]').click();
 
     const list = page.locator("#mgmt-scroll-body .research-list");
-    const scroller = page.locator("#mgmt-scroll-body");
     await expect(list).toBeVisible();
-    await expect(scroller).toHaveAttribute("tabindex", "0");
-    const metrics = await scroller.evaluate(el => ({
+    await expect(list).toHaveAttribute("tabindex", "0");
+    const metrics = await list.evaluate(el => ({
       clientHeight: el.clientHeight,
       scrollHeight: el.scrollHeight,
       overflowY: getComputedStyle(el).overflowY,
-      touchAction: getComputedStyle(el.querySelector(".research-list")).touchAction,
+      touchAction: getComputedStyle(el).touchAction,
       cards: el.querySelectorAll(".research-node").length
     }));
     expect(metrics.cards).toBeGreaterThan(1);
@@ -164,16 +163,16 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     if (!isMobile) {
       await list.hover();
       await page.mouse.wheel(0, 650);
-      await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
-      await scroller.focus();
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+      await list.focus();
       await page.keyboard.press("Home");
-      await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBe(0);
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(0);
       await page.keyboard.press("End");
-      await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
       await page.keyboard.press("Home");
-      await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBe(0);
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(0);
     } else {
-      // Exercise native vertical touch scrolling on the real scroll owner.
+      // Exercise native vertical touch scrolling on the actual card list.
       const bounds = await list.boundingBox();
       const x = bounds.x + Math.min(bounds.width - 18, Math.max(18, bounds.width * 0.72));
       const startY = bounds.y + bounds.height * 0.78;
@@ -184,25 +183,25 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
         await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: startY + (endY - startY) * step / 6, id: 1 }] });
       }
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
-      const afterSwipe = await scroller.evaluate(el => el.scrollTop);
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+      const afterSwipe = await list.evaluate(el => el.scrollTop);
       await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: endY, id: 1 }] });
       for (let step = 1; step <= 6; step++) {
         await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: endY + (startY - endY) * step / 6, id: 1 }] });
       }
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBeLessThan(afterSwipe);
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeLessThan(afterSwipe);
       await cdp.detach();
     }
 
-    await scroller.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
     const lastCard = list.locator(".research-node").last();
     await expect(lastCard).toBeInViewport();
     const lastBox = await lastCard.boundingBox();
-    const listBox = scroller.boundingBox ? await scroller.boundingBox() : null;
+    const listBox = await list.boundingBox();
     expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(listBox.y + listBox.height + 2);
 
-    await scroller.evaluate(el => { el.scrollTop = 0; });
+    await list.evaluate(el => { el.scrollTop = 0; });
     await expect(list.locator(".research-node").first()).toBeInViewport();
     await page.locator("#btn-close-mgmt").click();
   });
