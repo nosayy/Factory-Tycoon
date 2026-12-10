@@ -32,27 +32,27 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
 
     await page.locator('[data-menu-go="new"]').click();
     await expect(page.locator("#new-save-slots [data-save-slot]")).toHaveCount(5);
-    await page.locator("[data-menu-back]").click();
+    await page.locator('[data-menu-page="new"] [data-menu-back]').click();
 
     await page.locator('[data-menu-go="continue"]').click();
     await expect(page.locator("#continue-save-slots [data-save-slot]")).toHaveCount(5);
     await expect(page.locator('#continue-save-slots [data-save-slot="1"]')).toBeDisabled();
-    await page.locator("[data-menu-back]").click();
+    await page.locator('[data-menu-page="continue"] [data-menu-back]').click();
 
     await page.locator('[data-menu-go="multiplayer"]').click();
     await page.locator("#btn-coop-join").click();
     await expect(page.locator('[data-menu-page="multiplayer"]')).toBeVisible();
-    await page.locator("[data-menu-back]").click();
+    await page.locator('[data-menu-page="multiplayer"] [data-menu-back]').click();
 
     await page.locator('[data-menu-go="settings"]').click();
     await page.locator("#graphics-quality").selectOption("balanced");
     await page.locator("#graphics-atmosphere").check();
-    await page.locator("#audio-volume").fill("37");
+    await page.locator("#audio-volume").evaluate(el => { el.value = "37"; el.dispatchEvent(new Event("input", { bubbles: true })); });
     await expect(page.locator("#audio-volume-value")).toHaveText("37 %");
     await page.locator("#audio-muted").check();
     await page.locator("#audio-muted").uncheck();
     await page.locator("#graphics-atmosphere").uncheck();
-    await page.locator("[data-menu-back]").click();
+    await page.locator('[data-menu-page="settings"] [data-menu-back]').click();
     await expect(page.locator('[data-menu-page="home"]')).toBeVisible();
   });
 
