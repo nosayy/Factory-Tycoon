@@ -1,7 +1,7 @@
 import { MAP_SIZE, getTileSize } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
-import { isTileUnlocked, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
+import { isTileUnlocked, isTileExplored, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
 import { PLANETS } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
@@ -2026,7 +2026,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   ctx.shadowBlur = 0;
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
-      if (!isTileUnlocked(state, tx, ty)) {
+      if (!isTileUnlocked(state, tx, ty) || !isTileExplored(state, tx, ty)) {
         ctx.fillRect(tx * tile, ty * tile, tile, tile);
       }
     }
@@ -2036,13 +2036,13 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   ctx.beginPath();
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
-      if (isTileUnlocked(state, tx, ty)) continue;
+      if (isTileUnlocked(state, tx, ty) && isTileExplored(state, tx, ty)) continue;
       const left = tx * tile;
       const top = ty * tile;
-      if (isTileUnlocked(state, tx - 1, ty)) { ctx.moveTo(left, top); ctx.lineTo(left, top + tile); }
-      if (isTileUnlocked(state, tx + 1, ty)) { ctx.moveTo(left + tile, top); ctx.lineTo(left + tile, top + tile); }
-      if (isTileUnlocked(state, tx, ty - 1)) { ctx.moveTo(left, top); ctx.lineTo(left + tile, top); }
-      if (isTileUnlocked(state, tx, ty + 1)) { ctx.moveTo(left, top + tile); ctx.lineTo(left + tile, top + tile); }
+      if (isTileUnlocked(state, tx - 1, ty) && isTileExplored(state, tx - 1, ty)) { ctx.moveTo(left, top); ctx.lineTo(left, top + tile); }
+      if (isTileUnlocked(state, tx + 1, ty) && isTileExplored(state, tx + 1, ty)) { ctx.moveTo(left + tile, top); ctx.lineTo(left + tile, top + tile); }
+      if (isTileUnlocked(state, tx, ty - 1) && isTileExplored(state, tx, ty - 1)) { ctx.moveTo(left, top); ctx.lineTo(left + tile, top); }
+      if (isTileUnlocked(state, tx, ty + 1) && isTileExplored(state, tx, ty + 1)) { ctx.moveTo(left, top + tile); ctx.lineTo(left + tile, top + tile); }
     }
   }
   ctx.shadowColor = "rgba(2, 8, 18, 0.95)";
