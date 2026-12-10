@@ -26,6 +26,11 @@ export const ITEMS = {
     sellPrice: 21,
     desc: "Kremík pre pokročilé konštrukčné a elektronické zostavy modulu."
   },
+  nickel_ore: { id: "nickel_ore", name: "Niklová ruda", category: "ore", color: "#b8a99a", stackSize: 30, sellPrice: 48, desc: "Vzácna zliatinová ruda z hrdzavých vrstiev Rustlands." },
+  malachite: { id: "malachite", name: "Malachit", category: "ore", color: "#34d399", stackSize: 30, sellPrice: 52, desc: "Zelený medený minerál z hlbokých vrstiev Copper Dunes." },
+  prism_shard: { id: "prism_shard", name: "Prizmatický úlomok", category: "ore", color: "#a5f3fc", stackSize: 30, sellPrice: 68, desc: "Vzácny optický kryštál zo Silicon Highlands." },
+  sulfur_crystal: { id: "sulfur_crystal", name: "Sírový kryštál", category: "ore", color: "#fde047", stackSize: 30, sellPrice: 58, desc: "Nestabilný minerál z tlakových výronov Carbon Basin." },
+  geothermal_core: { id: "geothermal_core", name: "Geotermálne jadro", category: "ore", color: "#fb7185", stackSize: 20, sellPrice: 95, desc: "Energeticky nabité jadro z vulkanických puklín." },
   iron_ingot: {
     id: "iron_ingot",
     name: "Železný ingot",
