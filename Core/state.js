@@ -641,7 +641,7 @@ export function loadGame(slot = 1) {
   for (const slot of slots) {
     try {
       const restored = normalizeState(slot.payload);
-      if (slot.legacy && !/rozšírený na 80 × 80/.test(restored.statusMessage || "")) {
+      if (slot.legacy && !/nové rozloženie/.test(restored.statusMessage || "")) {
         restored.statusMessage = "Načítaná staršia pozícia — pri ďalšom ukladaní sa prevedie na nový bezpečný formát.";
       } else if (!slot.legacy && (invalidSlotFound || (slots.length > 1 && slots[0].key !== slot.key))) {
         restored.statusMessage = "Obnovená záložná pozícia po kontrole uložených dát.";
