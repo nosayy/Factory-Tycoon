@@ -1,0 +1,154 @@
+import { test, expect } from "@playwright/test";
+
+async function openFreshGame(page) {
+  await page.goto("/?debug=1");
+  await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
+  await expect(page.locator("#main-menu")).toBeVisible();
+  await page.locator('[data-menu-go="new"]').click();
+  await expect(page.locator('[data-menu-page="new"]')).toBeVisible();
+  await expect(page.locator("#new-save-slots [data-save-slot]")).toHaveCount(5);
+  await page.locator('#new-save-slots [data-save-slot="1"]').click();
+  await expect(page.locator("#main-menu")).toBeHidden({ timeout: 10_000 });
+  const guideClose = page.locator("#btn-guide-close");
+  if (await guideClose.isVisible().catch(() => false)) await guideClose.click();
+  await expect(page.locator("#gameCanvas")).toBeVisible();
+}
+
+test.describe("Factory Tycoon – skutočný prehliadač", () => {
+  test.afterEach(async ({ page }, testInfo) => {
+    const errors = page.__factoryBrowserErrors || [];
+    if (errors.length) {
+      await testInfo.attach("browser-errors.json", {
+        body: Buffer.from(JSON.stringify(errors, null, 2)),
+        contentType: "application/json"
+      });
+    }
+    expect(errors, "V konzole alebo JavaScripte sa objavila chyba prehliadača").toEqual([]);
+  });
+
+  test("menu, päť slotov, nastavenia a multiplayer formulár reagujú", async ({ page }) => {
+    await page.goto("/?debug=1");
+    await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
+
+    await page.locator('[data-menu-go="new"]').click();
+    await expect(page.locator("#new-save-slots [data-save-slot]")).toHaveCount(5);
+    await page.locator("[data-menu-back]").click();
+
+    await page.locator('[data-menu-go="continue"]').click();
+    await expect(page.locator("#continue-save-slots [data-save-slot]")).toHaveCount(5);
+    await expect(page.locator('#continue-save-slots [data-save-slot="1"]')).toBeDisabled();
+    await page.locator("[data-menu-back]").click();
+
+    await page.locator('[data-menu-go="multiplayer"]').click();
+    await page.locator("#btn-coop-join").click();
+    await expect(page.locator('[data-menu-page="multiplayer"]')).toBeVisible();
+    await page.locator("[data-menu-back]").click();
+
+    await page.locator('[data-menu-go="settings"]').click();
+    await page.locator("#graphics-quality").selectOption("balanced");
+    await page.locator("#graphics-atmosphere").check();
+    await page.locator("#audio-volume").fill("37");
+    await expect(page.locator("#audio-volume-value")).toHaveText("37 %");
+    await page.locator("#audio-muted").check();
+    await page.locator("#audio-muted").uncheck();
+    await page.locator("#graphics-atmosphere").uncheck();
+    await page.locator("[data-menu-back]").click();
+    await expect(page.locator('[data-menu-page="home"]')).toBeVisible();
+  });
+
+  test("nová hra, HUD, inventár, minimapa, sprievodca a uloženie/načítanie", async ({ page }) => {
+    await openFreshGame(page);
+    await expect(page.locator("#hud-top")).toBeVisible();
+    await expect(page.locator("#hud-bottom")).toBeVisible();
+    await expect(page.locator("#btn-action")).toBeVisible();
+
+    await page.locator("#btn-backpack").click();
+    await expect(page.locator("#satisfactory-drawer")).toBeVisible();
+    await page.locator("#btn-close-inv").click();
+    await expect(page.locator("#satisfactory-drawer")).toBeHidden();
+
+    await page.locator("#btn-minimap").click();
+    await expect(page.locator("#minimap-panel")).toBeHidden();
+    await page.locator("#btn-minimap").click();
+    await expect(page.locator("#minimap-panel")).toBeVisible();
+    await page.locator("#btn-minimap-clear").click();
+
+    await page.locator("#btn-guide").click();
+    await expect(page.locator("#colony-guide")).toBeVisible();
+    await page.locator("#btn-guide-next").click();
+    await page.locator("#btn-guide-prev").click();
+    await page.locator("#btn-guide-close").click();
+    await expect(page.locator("#colony-guide")).toBeHidden();
+
+    await page.waitForTimeout(1200);
+    await page.locator("#btn-menu-toggle").click();
+    await page.locator('[data-menu-go="continue"]').click();
+    await expect(page.locator('#continue-save-slots [data-save-slot="1"]')).toBeEnabled();
+    await page.locator('#continue-save-slots [data-save-slot="1"]').click();
+    await expect(page.locator("#main-menu")).toBeHidden();
+
+    await page.reload();
+    await expect(page.locator("#main-menu")).toBeVisible();
+    await page.locator('[data-menu-go="continue"]').click();
+    await expect(page.locator('#continue-save-slots [data-save-slot="1"]')).toBeEnabled();
+  });
+
+  test("klávesnica, rotácia, zoom a kategórie ovládania menia herný stav", async ({ page }) => {
+    await openFreshGame(page);
+    const before = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(before?.player).toBeTruthy();
+
+    await page.keyboard.down("d");
+    await page.waitForTimeout(650);
+    await page.keyboard.up("d");
+    const moved = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(moved.player.x > before.player.x || moved.player.y !== before.player.y).toBeTruthy();
+
+    await page.locator("#btn-rotate").click();
+    const rotated = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(rotated.buildDir).not.toEqual(moved.buildDir);
+
+    await page.locator("#btn-zoom-in").click();
+    const zoomed = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(zoomed.zoom).toBeGreaterThan(rotated.zoom);
+
+    for (const category of ["demolish", "move", "buildings", "logistics", "move"]) {
+      await page.locator(`.cat-btn[data-cat="${category}"]`).click();
+    }
+    await expect(page.locator('.cat-btn[data-cat="move"]')).toHaveClass(/active/);
+    await page.locator("#btn-place").click();
+    await expect(page.locator("#gameCanvas")).toBeVisible();
+  });
+
+  test("mobilný landscape layout: dotykové ovládacie prvky sú dostupné", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Tento scenár je určený pre mobilný Chromium profil.");
+    await openFreshGame(page);
+    await expect(page.locator("body")).toHaveAttribute("data-layout", "phone-landscape");
+
+    await page.locator("#btn-backpack").tap();
+    await expect(page.locator("#satisfactory-drawer")).toBeVisible();
+    await page.locator("#btn-close-inv").tap();
+    await page.locator("#btn-minimap").tap();
+    await expect(page.locator("#minimap-panel")).toBeHidden();
+    await page.locator("#btn-minimap").tap();
+    await expect(page.locator("#minimap-panel")).toBeVisible();
+
+    const dimensions = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
+  });
+});
+
+test.beforeEach(async ({ page }) => {
+  page.__factoryBrowserErrors = [];
+  page.on("pageerror", error => page.__factoryBrowserErrors.push({ type: "pageerror", message: error.message, stack: error.stack }));
+  page.on("console", message => {
+    if (message.type() === "error") page.__factoryBrowserErrors.push({ type: "console", message: message.text() });
+  });
+  await page.addInitScript(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+});
