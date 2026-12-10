@@ -1000,6 +1000,43 @@ export function setupManagementUi(state) {
     `;
   }
 
+  function renderSelectedBuildingContext() {
+    const building = (state?.placedBuildings || []).find((item) => item.id === state?.selectedBuildingId);
+    if (!building || ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(building.type)) return "";
+    const def = BUILDING_META[building.type] || { name: building.type, powerUse: 0 };
+    const durability = Math.max(0, Math.min(100, Number(building.durability ?? 100)));
+    const enabled = building.enabled !== false;
+    const powerUse = Number(def.powerUse) || 0;
+    const inputText = formatStockMap(building.inputs);
+    const outputText = formatStockMap(building.outputs);
+    const bufferText = Number.isFinite(Number(building.bufferOut))
+      ? `Výstupný zásobník: ${Number(building.bufferOut)} / ${Number(def.bufferMax ?? def.maxItems ?? 0) || "—"}`
+      : "";
+    const recipeText = building.recipeId
+      ? `Aktívny recept: ${String(building.recipeId).replaceAll("_", " ")}`
+      : "";
+    return `
+      <section class="mgmt-selected-building" aria-label="Detail vybranej budovy">
+        <header><div><span>PRIAMY DETAIL / ${String(building.type).toUpperCase()}</span><h3>${def.name}</h3></div><button type="button" data-clear-selected-building>ZAVRIEŤ DETAIL ×</button></header>
+        <div class="mgmt-selected-building__facts">
+          <div><small>POLOHA</small><strong>${Number(building.x)}, ${Number(building.y)}</strong></div>
+          <div><small>PREVÁDZKA</small><strong class="${enabled ? "is-running" : "is-stopped"}">${enabled ? "ZAPNUTÁ" : "VYPNUTÁ"}</strong></div>
+          <div><small>ŽIVOTNOSŤ</small><strong>${Math.round(durability)} %</strong></div>
+          <div><small>SPOTREBA</small><strong>${powerUse} MW</strong></div>
+        </div>
+        ${inputText ? `<div class="mgmt-selected-building__flow"><small>VSTUPY</small><strong>${inputText}</strong></div>` : ""}
+        ${outputText ? `<div class="mgmt-selected-building__flow"><small>VÝSTUPY</small><strong>${outputText}</strong></div>` : ""}
+        ${bufferText ? `<div class="mgmt-selected-building__flow"><small>ZÁSOBNÍK</small><strong>${bufferText}</strong></div>` : ""}
+        ${recipeText ? `<div class="mgmt-selected-building__flow"><small>RECEPT</small><strong>${recipeText}</strong></div>` : ""}
+        <div class="mgmt-selected-building__actions">
+          <button type="button" data-toggle-machine="${building.id}">${enabled ? "VYPNÚŤ" : "ZAPNÚŤ"}</button>
+          <button type="button" data-repair-machine="${building.id}" ${durability >= 99.99 ? "disabled" : ""}>OPRAVIŤ</button>
+          <button type="button" data-focus-machine="${building.id}">ZAMERAŤ NA MAPE</button>
+        </div>
+      </section>
+    `;
+  }
+
   function renderDrawer() {
     if (!panel || panel.classList.contains("hidden") || panel.style.display === "none") return;
 
@@ -1033,7 +1070,7 @@ export function setupManagementUi(state) {
       </nav>
     `;
 
-    const bodyHtml =
+    const tabBodyHtml =
       activeTab === "overview"
         ? renderOverviewTab()
         : activeTab === "production"
@@ -1059,6 +1096,7 @@ export function setupManagementUi(state) {
         : activeTab === "expeditions"
         ? renderExpeditionsTab()
         : renderPlaceholderTab(activeTab);
+    const bodyHtml = renderSelectedBuildingContext() + tabBodyHtml;
 
     if (headerHtml !== lastHeaderHtml) {
       lastHeaderHtml = headerHtml;
@@ -1231,6 +1269,12 @@ export function setupManagementUi(state) {
           state.statusMessage = `Zákazka splnená: +${o.reward} CR`;
           renderDrawer();
         });
+      });
+
+      scrollEl.querySelector("[data-clear-selected-building]")?.addEventListener("click", () => {
+        state.selectedBuildingId = null;
+        state._explicitBuildingSelect = false;
+        renderDrawer();
       });
 
       scrollEl.querySelectorAll("[data-focus-machine]").forEach((btn) => {
