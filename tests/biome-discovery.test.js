@@ -4,7 +4,9 @@ import {
   BIOME_DISCOVERY_ORDER,
   BIOME_DISCOVERY_STORIES,
   getBiomeDiscoveryStory,
-  getBiomeDiscoveryStoryForZone
+  getBiomeDiscoveryStoryForZone,
+  getBiomeDiscoveryClue,
+  recordBiomeDiscoveryClue
 } from "../Data/biome-discovery.js";
 
 test("discovery story covers all five AETHEL-4 biomes in campaign order", () => {
@@ -41,4 +43,37 @@ test("zone lookup maps only the intended biome discovery sectors", () => {
   assert.equal(getBiomeDiscoveryStoryForZone("deep_volcano_zone").id, "volcanic_rift");
   assert.equal(getBiomeDiscoveryStoryForZone("south_industrial_zone"), null);
   assert.equal(getBiomeDiscoveryStory("unknown_biome"), null);
+});
+
+test("ruin and expedition discoveries record their matching story clues once", () => {
+  const state = { research: { biomeStoryClues: [] } };
+  const ruinClue = recordBiomeDiscoveryClue(state, "rustlands", "ruin", "ruin_rust_archive");
+  assert.equal(ruinClue.id, "rust_archive");
+  assert.equal(state.research.biomeStoryClues.length, 1);
+
+  assert.equal(recordBiomeDiscoveryClue(state, "rustlands", "ruin", "ruin_rust_archive"), null);
+  const expeditionClue = recordBiomeDiscoveryClue(state, "copper_dunes", "expedition", "relay");
+  assert.equal(expeditionClue.id, "copper_expedition");
+  assert.deepEqual(state.research.biomeStoryClues, ["rust_archive", "copper_expedition"]);
+  assert.equal(getBiomeDiscoveryClue("volcanic_rift", "expedition", "signal").id, "volcanic_signal");
+  assert.equal(getBiomeDiscoveryClue("unknown", "ruin", "ruin_rust_archive"), null);
+  assert.equal(getBiomeDiscoveryClue("rustlands", "expedition", "unknown"), null);
+});
+
+test("story clue progress survives save and load and ignores unknown legacy entries", async () => {
+  const memory = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => memory.get(key) ?? null,
+    setItem: (key, value) => memory.set(key, value),
+    removeItem: (key) => memory.delete(key)
+  };
+  const { createInitialState, saveGame, loadGame, clearSave } = await import("../Core/state.js");
+  const state = createInitialState();
+  state.research.biomeStoryClues = ["rust_archive", "volcanic_signal", "unknown_legacy_clue"];
+  assert.equal(saveGame(state), true);
+  const loaded = loadGame();
+  assert.ok(loaded);
+  assert.deepEqual(loaded.research.biomeStoryClues, ["rust_archive", "volcanic_signal"]);
+  clearSave();
+  delete globalThis.localStorage;
 });
