@@ -238,3 +238,22 @@ test("player facing follows left, right, up, down and diagonal movement input", 
     assert.equal(state.player.animState, "walk");
   }
 });
+
+
+test("player collides with the nuclear reactor foundation but can pass beside it", () => {
+  const state = createInitialState();
+  state.placedBuildings = [{ id: "reactor", type: "nuclear_reactor", x: 14, y: 9, w: 1, h: 1 }];
+  assert.equal(isPlayerPositionBlocked(state, 14.5, 9.5), true);
+  assert.equal(isPlayerPositionBlocked(state, 13.75, 9.5), false);
+});
+
+test("tap-to-move routes around a nuclear reactor", async () => {
+  const { setPlayerMoveTarget } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.player.x = 13.5;
+  state.player.y = 9.5;
+  state.placedBuildings = [{ id: "reactor", type: "nuclear_reactor", x: 14, y: 9, w: 1, h: 1 }];
+  assert.equal(setPlayerMoveTarget(state, 17, 9), true);
+  assert.ok(state.playerPath.length > 2);
+  assert.equal(state.playerPath.some((point) => isPlayerPositionBlocked(state, point.x, point.y)), false);
+});
