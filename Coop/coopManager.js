@@ -25,13 +25,18 @@ function normalizeRoomCode(raw) {
 }
 
 function getRelayBaseUrl() {
-  const configured = String(window.FACTORY_COOP_RELAY_URL || document.querySelector('meta[name="factory-coop-relay"]')?.content || '').trim().replace(/\/+$/, '');
+  const metaUrl = typeof document !== "undefined"
+    ? document.querySelector('meta[name="factory-coop-relay"]')?.content
+    : "";
+  const configured = String(window.FACTORY_COOP_RELAY_URL || metaUrl || "").trim().replace(/\/+$/, "");
   if (configured) return configured;
-  const host = String(window.location?.hostname || '');
-  if (host === 'localhost' || host === '127.0.0.1') return window.location.origin;
+  const location = window.location;
+  if (!location) return "";
+  const host = String(location.hostname || "");
+  if (host === "localhost" || host === "127.0.0.1") return location.origin || "";
   // GitHub Pages serves static files only; a same-origin /api path cannot host the relay.
-  if (host.endsWith('github.io')) return '';
-  return window.location.origin;
+  if (host.endsWith("github.io")) return "";
+  return location.origin || "";
 }
 
 function relayUrl(path) {
