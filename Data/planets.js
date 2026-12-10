@@ -49,6 +49,13 @@ export const PLANETS = {
     ],
     // Pevný štartovací areál: voľné servisné koridory oddeľujú výrobu, expedície a obchod.
     industrialLayout: {
+      // Vyhradené pracovné ostrovy: generátor a spracovanie. Sú odporúčanými
+      // kotvami, nie povinnou stavebnou mriežkou; hráč si továreň stále plánuje sám.
+      workAreas: [
+        { id: "power", label: "ENERGETIKA", x: 9, y: 12, w: 2, h: 2, accent: "#4ade80" },
+        { id: "processing", label: "SPRACOVANIE", x: 13, y: 13, w: 2, h: 2, accent: "#fb923c" }
+      ],
+      // Cesty zostávajú voľné pre hráča a logistickú obsluhu.
       roadSegments: [
         { x1: 12, y1: 6, x2: 12, y2: 17 },
         { x1: 12, y1: 10, x2: 17, y2: 10 },
@@ -114,6 +121,17 @@ export function getBiomeRegionAt(planetId, x, y) {
   ) || null;
 }
 
+
+export function getIndustrialWorkAreaAt(planetId, x, y) {
+  const tx = Math.floor(Number(x));
+  const ty = Math.floor(Number(y));
+  if (!Number.isFinite(tx) || !Number.isFinite(ty)) return null;
+  const areas = PLANETS[planetId || "aethel-4"]?.industrialLayout?.workAreas || [];
+  return areas.find((area) =>
+    tx >= area.x && tx < area.x + area.w &&
+    ty >= area.y && ty < area.y + area.h
+  ) || null;
+}
 
 export function getIndustrialRoadAt(planetId, x, y) {
   const tx = Math.floor(Number(x));
