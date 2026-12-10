@@ -55,6 +55,7 @@ export function createInitialState() {
     planetId: planetDef.id,
     planetName: planetDef.name,
     mapSize: mapSize,
+    exploredTiles: [],
     planetCompleted: false,
     environment: createEnvironmentState(),
     biomeEvents: createBiomeEventState(),
@@ -263,6 +264,9 @@ function normalizeState(raw) {
     blueprints: Array.isArray(raw.blueprints) ? raw.blueprints.filter((b) => b && typeof b.id === "string" && Array.isArray(b.buildings)).slice(0, 12) : [],
     colony: { ...base.colony, ...(raw.colony || {}), colonists: Array.isArray(raw.colony?.colonists) ? raw.colony.colonists.map((c, i) => ({ id: c.id || `colonist-${i+1}`, name: c.name || `Kolonista ${i+1}`, profession: ["botanist","miner","engineer","technician","logistician","scout","medic","entertainer"].includes(c.profession) ? c.profession : "technician", sick: Boolean(c.sick), sicknessTimer: Math.max(0, Number(c.sicknessTimer) || 0), morale: Math.max(0, Math.min(100, Number.isFinite(Number(c.morale)) ? Number(c.morale) : 70) ), workBuildingId: typeof c.workBuildingId === "string" ? c.workBuildingId : null })) : base.colony.colonists },
     mapSize: raw.mapSize || MAP_SIZE,
+    exploredTiles: Array.isArray(raw.exploredTiles)
+      ? [...new Set(raw.exploredTiles.map((value) => Math.floor(Number(value))).filter((value) => Number.isSafeInteger(value) && value >= 0 && value < Math.pow(Math.max(1, Number(raw.mapSize) || MAP_SIZE), 2)))].slice(0, 1600)
+      : [],
     upgrades: { ...base.upgrades, ...(raw.upgrades || {}) },
     player: {
       ...base.player,
@@ -515,6 +519,7 @@ function buildSavePayload(state) {
       upgrades: state.remotePlayer?.upgrades || { backpackTier: 1, exosuitTier: 1 }
     },
     zones: state.zones,
+    exploredTiles: Array.isArray(state.exploredTiles) ? state.exploredTiles : [],
     deposits: state.deposits,
     ruins: state.ruins || [],
     hub: state.hub,
