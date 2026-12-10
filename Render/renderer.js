@@ -5,6 +5,7 @@ import { isTileUnlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultipli
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
 import { PLANETS } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
+import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
 
 export const floatingActionButtons = [];
 
@@ -169,6 +170,22 @@ export function renderGame(ctx, state, vw, vh) {
           ctx.moveTo(px + tile * 0.3, py + tile * 0.68);
           ctx.lineTo(px + tile * 0.7, py + tile * 0.68);
         }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const activeFieldEvent = BIOME_FIELD_EVENTS[state.biomeEvents?.activeBiome];
+      if (unlocked && activeFieldEvent && zone?.biome === state.biomeEvents.activeBiome) {
+        ctx.save();
+        const pulse = (Math.sin(animationTime * 2.8 + tx * 0.7 + ty * 0.45) + 1) * 0.5;
+        ctx.globalAlpha = 0.12 + pulse * 0.16;
+        ctx.fillStyle = biome?.accent || "#67e8f9";
+        ctx.fillRect(px + tile * 0.08, py + tile * 0.08, tile * 0.84, tile * 0.84);
+        ctx.globalAlpha = 0.35 + pulse * 0.3;
+        ctx.strokeStyle = biome?.accent || "#67e8f9";
+        ctx.lineWidth = Math.max(1, tile * 0.035);
+        ctx.beginPath();
+        ctx.arc(px + tile * 0.5, py + tile * 0.5, tile * (0.18 + pulse * 0.12), 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
