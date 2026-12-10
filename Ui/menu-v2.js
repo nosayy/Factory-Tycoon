@@ -1,5 +1,6 @@
 import { getSaveSlotInfo } from "../Core/state.js";
 import { getAudioSettings, setMasterVolume, setMuted } from "../Core/audio.js";
+import { getGraphicsSettings, setGraphicsSettings } from "../Core/graphics-settings.js";
 
 export function setupMainMenu(state, onReset, onLoadSlot) {
   const menuEl = document.getElementById("main-menu");
@@ -136,6 +137,19 @@ export function setupMainMenu(state, onReset, onLoadSlot) {
   document.getElementById("btn-coop-disconnect")?.addEventListener("click", () => {
     window.coopManager?.disconnect?.();
     refreshMenuUi();
+  });
+
+  const graphicsQuality = document.getElementById("graphics-quality");
+  const graphicsAtmosphere = document.getElementById("graphics-atmosphere");
+  const initialGraphics = getGraphicsSettings();
+  if (graphicsQuality) graphicsQuality.value = initialGraphics.quality;
+  if (graphicsAtmosphere) graphicsAtmosphere.checked = initialGraphics.atmosphere;
+  graphicsQuality?.addEventListener("change", () => {
+    setGraphicsSettings({ quality: graphicsQuality.value });
+    window.dispatchEvent(new Event("factory-graphics-settings-changed"));
+  });
+  graphicsAtmosphere?.addEventListener("change", () => {
+    setGraphicsSettings({ atmosphere: graphicsAtmosphere.checked });
   });
 
   const audioVolume = document.getElementById("audio-volume");
