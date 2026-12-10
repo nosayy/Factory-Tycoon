@@ -29,6 +29,15 @@ const GUIDE_SECTIONS = [
     ]
   },
   {
+    id: "trade", tab: "Obchod", title: "Predávaj suroviny vo Výkupni.",
+    lead: "Výkupňa surovín je samostatná budova vedľa expedičného centra. Jej označenie je VÝKUPŇA SUROVÍN a na mape ju spoznáš podľa obchodnej markízy a symbolu CR.",
+    items: [
+      ["PREDAJ Z BATOHA", "Prines do Výkupne suroviny alebo hotové komponenty. Ťukni na budovu, vyber materiál a stlač PREDAŤ. Za každý kus dostaneš cenu uvedenú pri položke v CR."],
+      ["VÝBER MATERIÁLU", "V menu Výkupne môžeš predať ľubovoľnú surovinu či komponent z batoha. Predaj sa vykoná až po potvrdení pri konkrétnej položke."],
+      ["EXPEDÍCIE SÚ INDE", "Expedičné centrum je samostatná budova s radarovou anténou. Slúži výhradne na výber, vyslanie a prevzatie výprav; predaj surovín sa tam už nevykonáva."]
+    ]
+  },
+  {
     id: "build", tab: "Stavanie", title: "Postav základy svojej továrne.",
     lead: "Všetky stavby umiestňuješ na mape. Pred potvrdením si skontroluj náhľad, polohu, cenu a dostupnosť potrebného výskumu.",
     items: [
