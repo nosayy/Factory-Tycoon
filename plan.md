@@ -1150,3 +1150,10 @@ Základná hra je pripravená na vydanie, keď:
 - Zostáva potvrdiť opakovaný CI a GitHub Pages deployment pre finálny auditový commit tejto fázy.
 - Ďalšia release medzera z kontroly audia: Core/audio.js obsahuje procedurálne jednorazové UI, ťažobné, výskumné, strojové a poveternostné zvukové cue a ovládanie hlasitosti/stlmenia, ale neobsahuje hudobnú slučku ani samostatnú ambientnú zvukovú vrstvu. Keďže hudba/ambient sú v dohodnutom release rozsahu, treba ich pred vydaním buď doplniť, alebo explicitne zúžiť release scope; zatiaľ sa zvuk nepovažuje za kompletne hotový.
 - Browser/E2E testy pre renderer, UI a tabletové dotykové interakcie v repozitári nie sú; Node testy a build preto nepreukazujú vizuálnu správnosť, čitateľnosť ani výkon v skutočnom Chrome.
+### Druhá fáza auditu — mobilné ukladanie a navigácia späť
+- Skutočná chyba ochrany save slotov: handler `pagehide`/`visibilitychange` v Ui/mobile.js volal `saveGame(state)` bez slotu, takže vždy zapisoval do slotu 1 bez ohľadu na aktívny slot. Opravené odovzdaním getteru aktívneho slotu z main.js; automatické mobilné uloženie teraz používa aktuálny slot.
+- Skutočná chyba navigácie: `handleBack()` hľadal neexistujúce tlačidlo `btn-menu-close`, hoci hlavné menu používa `btn-menu-toggle`. Android/browser Back preto nevedel zavrieť otvorené hlavné menu. Opravený cieľ a pridaný test.
+- Pridané testy v tests/mobile-save.test.js: uloženie pri pagehide do aktívneho slotu bez prepísania slotu 1 a zatvorenie hlavného menu cez Back.
+- Commits: mobilný slot `6282b1fd`; napojenie aktívneho slotu `cfdfaf23`; Android Back `2831442a`; regresné testy `fe387f45`, `a77fa1d9`.
+- CI pre commit a77fa1d9: 236/236 testov úspešných, syntax kontrola a build úspešné (25 JS modulov). GitHub Pages deployment sa ešte overuje.
+- Stav: audit pokračuje. Manuálne tabletové a dvojzariadeniové Co-op skúšky zostávajú mimo automatizovaného Node testovania.
