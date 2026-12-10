@@ -284,15 +284,15 @@ test("host rejects moving a building to a destination outside guest range", () =
 
   assert.equal(result.ok, false);
   assert.equal(state.placedBuildings[0].x, 13);
-  assert.equal(state.placedBuildings[0].y, 11);
+  assert.equal(state.placedBuildings[0].y, 13);
 });
 
 test("host accepts moving a building to a nearby destination", () => {
   const state = createInitialState();
   state.research.unlocked.basic_automation = true;
   state.remotePlayer.active = true;
-  state.remotePlayer.targetX = 13.5;
-  state.remotePlayer.targetY = 13.5;
+  state.remotePlayer.targetX = 14.5;
+  state.remotePlayer.targetY = 12.5;
   state.placedBuildings = [{ id: "storage-1", type: "storage", x: 13, y: 13 }];
 
   const result = applyHostCoopAction(state, {
