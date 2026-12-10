@@ -6,13 +6,27 @@ import { createBiomeEventState } from "./biome-events.js";
 
 export const MAP_SIZE = 80;
 const LEGACY_MAP_SIZE = 34;
+const WORLD_LAYOUT_VERSION = 2;
+const WORLD_CENTER_MIN = 24;
+const WORLD_CENTER_SPAN = 31;
+const migrateLegacyCoordinate = (value, oldSize) => {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return value;
+  return WORLD_CENTER_MIN + Math.max(0, Math.min(WORLD_CENTER_SPAN, Math.round(numeric * WORLD_CENTER_SPAN / Math.max(1, oldSize - 1))));
+};
+const migrateLegacyPoint = (point, oldSize, keys = ["x", "y"]) => {
+  if (!point || typeof point !== "object") return point;
+  const migrated = { ...point };
+  for (const key of keys) if (Number.isFinite(Number(point[key]))) migrated[key] = migrateLegacyCoordinate(point[key], oldSize);
+  return migrated;
+};
 const remapLegacyExploration = (values, oldSize) => {
   const migrated = new Set();
   for (const value of Array.isArray(values) ? values : []) {
     const index = Math.floor(Number(value));
     if (!Number.isSafeInteger(index) || index < 0 || index >= oldSize * oldSize) continue;
-    const x = index % oldSize;
-    const y = Math.floor(index / oldSize);
+    const x = migrateLegacyCoordinate(index % oldSize, oldSize);
+    const y = migrateLegacyCoordinate(Math.floor(index / oldSize), oldSize);
     if (x < MAP_SIZE && y < MAP_SIZE) migrated.add(y * MAP_SIZE + x);
   }
   return [...migrated].slice(0, MAP_SIZE * MAP_SIZE);
@@ -65,6 +79,7 @@ export function createInitialState() {
 
   return {
     version: 3,
+    worldLayoutVersion: WORLD_LAYOUT_VERSION,
     planetId: planetDef.id,
     planetName: planetDef.name,
     mapSize: mapSize,
@@ -88,7 +103,7 @@ export function createInitialState() {
     beltDir: { dx: 1, dy: 0 },
     buildDir: { dx: 1, dy: 0 },
     zoom: 1,
-    camera: { x: 11, y: 12 },
+    camera: { x: 39, y: 40 },
 
     upgrades: {
       backpackTier: 1,
@@ -110,8 +125,8 @@ export function createInitialState() {
     playerMoveTarget: null,
 
     player: {
-      x: 11,
-      y: 12,
+      x: 39,
+      y: 40,
       dirX: 1,
       dirY: 0,
       animState: "idle",
@@ -137,10 +152,10 @@ export function createInitialState() {
 
     remotePlayer: {
       active: false,
-      x: 12,
-      y: 12,
-      targetX: 12,
-      targetY: 12,
+      x: 40,
+      y: 40,
+      targetX: 40,
+      targetY: 40,
       dirX: 1,
       dirY: 0,
       animState: "idle",
@@ -158,8 +173,8 @@ export function createInitialState() {
     ruins: (planetDef.ruins || []).map((r) => ({ ...r, discovered: false })),
 
     hub: {
-      x: 10,
-      y: 8,
+      x: 35,
+      y: 35,
       w: 2,
       h: 2,
       storage: {
@@ -177,8 +192,8 @@ export function createInitialState() {
     },
 
     furnaceSite: {
-      x: 13,
-      y: 8,
+      x: 38,
+      y: 35,
       w: 2,
       h: 2,
       completed: false,
@@ -200,23 +215,23 @@ export function createInitialState() {
 
     // Samostatná obchodná výkupňa; expedície majú vlastné centrum na inom mieste.
     marketPost: {
-      x: 13,
-      y: 12,
+      x: 38,
+      y: 40,
       w: 2,
       h: 2
     },
 
     expeditionPad: {
-      x: 15,
-      y: 6,
+      x: 43,
+      y: 34,
       w: 2,
       h: 2,
       mission: { status: "idle", remaining: 0, completedRuns: 0, missionId: null, dispatchWeather: null, riskPenalty: 0, lastMissionId: null, lastRiskPenalty: 0 }
     },
 
     launchPad: {
-      x: 9,
-      y: 15,
+      x: 30,
+      y: 43,
       w: 3,
       h: 2,
       phaseIndex: 0,
@@ -256,8 +271,8 @@ function normalizeState(raw) {
     return { ...bz, unlocked: found?.unlocked === true };
   });
   const oldMapSize = Math.max(1, Number(raw.mapSize) || LEGACY_MAP_SIZE);
-  const requiresMapMigration = oldMapSize < base.mapSize;
-  const migratePoint = (point) => point;
+  const requiresMapMigration = Number(raw.worldLayoutVersion) !== WORLD_LAYOUT_VERSION;
+  const migratePoint = (point, keys = ["x", "y"]) => requiresMapMigration ? migrateLegacyPoint(point, oldMapSize, keys) : point;
 
   // Merge deposits by id and include newly added starter deposits in existing saves
   const rawDeposits = Array.isArray(raw.deposits) ? raw.deposits : [];
@@ -277,9 +292,10 @@ function normalizeState(raw) {
     environment: { ...createEnvironmentState(), ...(raw.environment || {}) },
     biomeEvents: (() => { const saved = raw.biomeEvents || {}; const valid = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"]; return { cooldown: Math.max(0, Math.min(90, Number.isFinite(Number(saved.cooldown)) ? Number(saved.cooldown) : 90)), activeBiome: valid.includes(saved.activeBiome) ? saved.activeBiome : null, activeRemaining: Math.max(0, Math.min(60, Number(saved.activeRemaining) || 0)), eventIndex: Math.max(0, Math.floor(Number(saved.eventIndex) || 0)) % 5, totalEvents: Math.max(0, Math.floor(Number(saved.totalEvents) || 0)) }; })(),
     drones: { ...base.drones, ...(raw.drones || {}), units: Array.isArray(raw.drones?.units) ? raw.drones.units.map((d, i) => ({ id: d.id || `drone-${i+1}`, name: (() => { const fallback = ["ISKRA", "BLIK"][i] || `DRON-${String(i+1).padStart(2, "0")}`; const saved = typeof d.name === "string" && d.name.trim() ? d.name.trim() : fallback; return /^Servisný dron \d+$/i.test(saved) ? fallback : saved; })(), targetBuildingId: typeof d.targetBuildingId === "string" ? d.targetBuildingId : null, mode: ["logistics", "supply", "colony_supply"].includes(d.mode) ? d.mode : "repair", sourceStorageId: typeof d.sourceStorageId === "string" ? d.sourceStorageId : null, itemId: typeof d.itemId === "string" ? d.itemId : null, battery: Math.max(0, Math.min(100, Number.isFinite(Number(d.battery)) ? Number(d.battery) : 100)), timer: Math.max(0, Number(d.timer) || 0) })) : [] },
-    blueprints: Array.isArray(raw.blueprints) ? raw.blueprints.filter((b) => b && typeof b.id === "string" && Array.isArray(b.buildings)).slice(0, 12) : [],
+    blueprints: Array.isArray(raw.blueprints) ? raw.blueprints.filter((b) => b && typeof b.id === "string" && Array.isArray(b.buildings)).slice(0, 12).map((blueprint) => requiresMapMigration ? { ...blueprint, buildings: blueprint.buildings.map((building) => migratePoint(building)) } : blueprint) : [],
     colony: { ...base.colony, ...(raw.colony || {}), colonists: Array.isArray(raw.colony?.colonists) ? raw.colony.colonists.map((c, i) => ({ id: c.id || `colonist-${i+1}`, name: c.name || `Kolonista ${i+1}`, profession: ["botanist","miner","engineer","technician","logistician","scout","medic","entertainer"].includes(c.profession) ? c.profession : "technician", sick: Boolean(c.sick), sicknessTimer: Math.max(0, Number(c.sicknessTimer) || 0), morale: Math.max(0, Math.min(100, Number.isFinite(Number(c.morale)) ? Number(c.morale) : 70) ), workBuildingId: typeof c.workBuildingId === "string" ? c.workBuildingId : null })) : base.colony.colonists },
     mapSize: base.mapSize,
+    worldLayoutVersion: WORLD_LAYOUT_VERSION,
     exploredTiles: requiresMapMigration
       ? remapLegacyExploration(raw.exploredTiles, oldMapSize)
       : (Array.isArray(raw.exploredTiles)
@@ -380,14 +396,14 @@ function normalizeState(raw) {
   };
 
   if (requiresMapMigration) {
-    merged.statusMessage = "Svet AETHEL-4 bol rozšírený na 80 × 80. Tvoja pozícia, stavby a objavené územia zostali zachované.";
+    merged.statusMessage = "Svet AETHEL-4 dostal nové rozloženie. Tvoja základňa, stroje a objavené územia boli bezpečne premiestnené do centrálnej plošiny.";
   }
 
   // Staršie uloženia používali miesto dnešnej výkupne ako expedičnú plochu.
   // Zachovaj rozbehnutú misiu, ale premiestni expedičné centrum na samostatné miesto.
   if (!raw.marketPost && Number(raw.expeditionPad?.x) === 13 && Number(raw.expeditionPad?.y) === 12) {
-    merged.expeditionPad.x = 15;
-    merged.expeditionPad.y = 6;
+    merged.expeditionPad.x = 43;
+    merged.expeditionPad.y = 34;
   }
 
   // Migrácia starších uložených pozícií: ak už bola postavená pec alebo stroje, zachovaj odomknutú automatizáciu.
