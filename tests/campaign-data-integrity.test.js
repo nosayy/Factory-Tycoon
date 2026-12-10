@@ -116,8 +116,8 @@ test("all raw inputs for the longer opening grind are reachable in the start sec
     );
     assert.ok(deposit, rawId + " must be available before any sector unlock");
   }
-  assert.equal(SMELTER_RECIPES.iron_ingot.input, "iron_ore");
-  assert.equal(SMELTER_RECIPES.copper_ingot.input, "copper_ore");
+  assert.equal(SMELTER_RECIPES.iron_ore.output, "iron_ingot");
+  assert.equal(SMELTER_RECIPES.copper_ore.output, "copper_ingot");
   assert.equal(MANUAL_CRAFT_RECIPES.iron_plate.inputs.iron_ingot, 2);
   assert.equal(MANUAL_CRAFT_RECIPES.wire_coil.inputs.copper_ingot, 2);
 });
