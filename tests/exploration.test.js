@@ -8,7 +8,7 @@ globalThis.localStorage = {
   setItem: (key, value) => explorationSaveStorage.set(key, String(value)),
   removeItem: (key) => explorationSaveStorage.delete(key)
 };
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, assignColonistWorkplace, expandColonyHousing, advanceColony, getTechnicianProductionMultiplier, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, assignColonistWorkplace, expandColonyHousing, advanceColony, getTechnicianProductionMultiplier, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint, revealExploredTiles, isTileExplored, isTileUnlocked } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -885,4 +885,46 @@ test("ruin saves restore discovery choices but never override authoritative site
   assert.equal(restoredRelay.discovered, false);
   assert.equal(restoredRelay.choice, null);
   clearSave(1);
+});
+
+
+test("exploration reveals only unlocked tiles and persists across save/load", () => {
+  const state = createInitialState();
+  for (const zone of state.zones) zone.unlocked = false;
+  const startingZone = state.zones[0];
+  startingZone.unlocked = true;
+  const lockedZone = state.zones.find((zone) => zone.id !== startingZone.id);
+  const revealX = (startingZone.x1 + startingZone.x2) / 2;
+  const revealY = (startingZone.y1 + startingZone.y2) / 2;
+
+  const added = revealExploredTiles(state, revealX, revealY, 2.5);
+  assert.ok(added > 0);
+  assert.ok(isTileExplored(state, Math.floor(revealX), Math.floor(revealY)));
+  assert.equal(isTileUnlocked(state, Math.floor(revealX), Math.floor(revealY)), true);
+
+  if (lockedZone) {
+    const lockedX = Math.floor((lockedZone.x1 + lockedZone.x2) / 2);
+    const lockedY = Math.floor((lockedZone.y1 + lockedZone.y2) / 2);
+    assert.equal(isTileUnlocked(state, lockedX, lockedY), false);
+    assert.equal(isTileExplored(state, lockedX, lockedY), false);
+  }
+
+  assert.equal(revealExploredTiles(state, revealX, revealY, 2.5), 0);
+  assert.equal(saveGame(state, 5), true);
+  const restored = loadGame(5);
+  assert.ok(restored);
+  assert.deepEqual(restored.exploredTiles, state.exploredTiles);
+  assert.equal(isTileExplored(restored, Math.floor(revealX), Math.floor(revealY)), true);
+  clearSave(5);
+});
+
+test("legacy saves without explored tiles normalize to an empty discovery map", () => {
+  const state = createInitialState();
+  const normalized = { ...state };
+  delete normalized.exploredTiles;
+  assert.equal(saveGame(normalized, 4), true);
+  const restored = loadGame(4);
+  assert.ok(restored);
+  assert.deepEqual(restored.exploredTiles, []);
+  clearSave(4);
 });
