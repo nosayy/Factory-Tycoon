@@ -1197,3 +1197,11 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Regresný test simuluje poškodené uloženie s pozmenenými súradnicami, odmenou a korisťou a overuje, že sa obnoví oficiálna definícia ruiny, pričom platný vedecký sken zostane zachovaný.
 - [x] Bez zmeny cien, odmien, výskumných požiadaviek alebo kampane.
 - [ ] Zostáva manuálne overiť na tablete čitateľnosť výberu Obnova materiálu/Vedecký prieskum a dokončiť kapitolu 6 v reálnom hraní.
+
+
+### Expedície — bezpečné uloženie rozbehnutej výpravy
+- [x] Opravená normalizácia `expeditionPad` pri načítaní: poloha a rozmery expedičného centra sa vždy obnovujú z oficiálneho stavu hry, nie z uloženého JSON.
+- [x] Stav misie sa obnovuje cez povolené polia a bezpečné limity: status, ID misie, zostávajúci čas, trvanie, počet skautov, počasie pri odchode, riziková penalizácia a história dokončenia.
+- [x] Platná aktívna výprava pokračuje po načítaní s rovnakým zostávajúcim časom a rizikom; neznáma pripravená zásielka zostane v stave `ready` a naďalej sa bezpečne odmieta namiesto vyplatenia cudzej odmeny.
+- [x] Pridané regresné testy pre poškodenú geometriu expedičného centra, zachovanie aktívnej výpravy a neznámu návratovú zásielku.
+- [ ] Zostáva manuálne overiť pozastavenie/obnovenie hry počas aktívnej expedície na tablete a čitateľnosť návratového stavu.
