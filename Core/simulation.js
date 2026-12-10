@@ -1506,7 +1506,7 @@ export function assignColonistWorkplace(state, colonistId, buildingId) {
   if (!buildingId) { colonist.workBuildingId = null; state.statusMessage = colonist.name + " už nemá pridelený konkrétny stroj."; return true; }
   const target = (state.placedBuildings || []).find((b) => b.id === buildingId);
   const valid = target && (colonist.profession === "botanist" ? target.type === "greenhouse" : colonist.profession === "miner" ? target.type === "miner" : colonist.profession === "engineer" ? MAINTAINABLE_BUILDING_TYPES.has(target.type) : ["smelter", "refinery", "assembler"].includes(target.type));
-  if (!valid) { state.statusMessage = colonist.profession === "miner" ? "Baníka možno prideliť iba k vrtáku." : colonist.profession === "engineer" ? "Inžiniera možno prideliť iba k udržiavateľnej budove." : "Technika možno prideliť iba k taviarni, rafinérii alebo montážnemu lisu."; return false; }
+  if (!valid) { state.statusMessage = colonist.profession === "miner" ? "Baníka možno prideliť iba k vrtáku." : colonist.profession === "engineer" ? "Inžiniera možno prideliť iba k udržiavateľnej budove." : colonist.profession === "botanist" ? "Botanika možno prideliť iba ku skleníku." : "Technika možno prideliť iba k taviarni, rafinérii alebo montážnemu lisu."; return false; }
   const limit = colonist.profession === "miner" ? 3 : 2;
   const assigned = colony.colonists.filter((c) => c.id !== colonistId && c.profession === colonist.profession && c.workBuildingId === buildingId).length;
   if (assigned >= limit) { state.statusMessage = "Tento stroj už má maximálny počet pracovníkov (" + limit + ")."; return false; }
