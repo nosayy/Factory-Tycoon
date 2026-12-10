@@ -444,6 +444,12 @@ export class CoopManager {
           es.close();
           if (this._relaySource === es) this._relaySource = null;
           resolve({ ok: false, reason: "Relay server neodpovedá" });
+        } else if (es.readyState === 2 && this._relaySource === es) {
+          this._relaySource = null;
+          if (this.conn?._isRelay) {
+            this.conn.open = false;
+            this._scheduleReconnect("Záložné spojenie vypadlo");
+          }
         }
       };
     });
@@ -493,7 +499,10 @@ export class CoopManager {
     });
 
     conn.on("iceStateChanged", (iceState) => {
-      if (iceState === "failed" && typeof onFail === "function") {
+      if (iceState !== "failed") return;
+      if (this.role === "client" && this.conn === conn) {
+        this._scheduleReconnect("WebRTC spojenie zlyhalo");
+      } else if (typeof onFail === "function") {
         onFail("Chyba WebRTC P2P (ICE zlyhalo)");
       }
     });
