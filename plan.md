@@ -128,3 +128,5 @@
 
 
 - [~] **Výrobné stroje — animované mechanizmy na atlasových modeloch:** sprite verzia už nezostáva iba pri pulzujúcom stavebnom svetle; doplnené sú malé typovo odlišné pohyblivé mechanizmy pre ťažbu, generátor, pec, rafinériu, montáž a jadrový reaktor. Animácia je časovo deterministická a nemení produkciu ani spotrebu. Automatické testy kontrolujú šesť rozdielnych profilov; čitateľnosť a mierka čakajú na tabletové overenie.
+
+- [~] **Priestorové pôdorysy výrobných stavieb:** veľké výrobné a servisné budovy (generátor, taviaca pec, rafinéria, lis, sklad, reaktor a kolónske služby) rezervujú pôdorys 2 × 2 dlaždice; vrták a pásové/logistické uzly zostávajú 1 × 1. Kontrola umiestnenia preveruje každú dlaždicu pôdorysu, hranice odomknutého sektora, ostatné stavby, ložiská a ruiny. Staršie uložené stroje bez rozmerov dostanú pôdorys podľa aktuálnej definície a nové stroje ukladajú rozmery explicitne. Toto je prvý stavebný krok reorganizácie priemyselného areálu; presné rozloženie výrobných liniek a dopravníkov v jednotlivých sektoroch bude nasledovať. Tabletové overenie zostáva otvorené.
