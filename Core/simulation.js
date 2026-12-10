@@ -21,6 +21,7 @@ import {
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { updateEnvironment } from "./environment.js";
+import { advanceBiomeEvents, getBiomeEventMiningMultiplier, BIOME_FIELD_EVENTS } from "./biome-events.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, FINAL_REACTOR_FUEL_RESERVE, getChapterOneObjective, getChapterThreeObjective, getChapterFourObjective, getChapterFiveObjective, getChapterSixObjective, getChapterSevenObjective } from "../Data/quests.js";
 
@@ -1424,7 +1425,7 @@ export function getBiomeMiningMultiplier(state, deposit) {
   if (zone?.biome === "silicon_highlands" && deposit.item === "silicon_ore" && weather === "storm") weatherMultiplier = 0.9;
   if (zone?.biome === "carbon_basin" && deposit.item === "oil" && weather === "rain") weatherMultiplier = 1.1;
   if (zone?.biome === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item) && weather === "storm") weatherMultiplier = 0.85;
-  return biomeMultiplier * weatherMultiplier;
+  return biomeMultiplier * weatherMultiplier * getBiomeEventMiningMultiplier(state, deposit);
 }
 
 export function getPlayerTerrainSpeedMultiplier(state, x, y) {
@@ -1798,6 +1799,8 @@ export function advanceColony(state, dt) {
 
 export function updateSimulation(state, dt) {
   updateEnvironment(state, dt);
+  const fieldEvent = advanceBiomeEvents(state, dt);
+  if (fieldEvent) state.statusMessage = "BIÓMOVÁ ANOMÁLIA: " + fieldEvent.name + " • " + fieldEvent.description + " • +35 % výťažnosť " + (ITEMS[fieldEvent.resource]?.name || fieldEvent.resource) + " počas 60 sekúnd.";
   const p = state.player;
   if (!state.input.keys || typeof state.input.keys.has !== "function") {
     state.input.keys = new Set();
