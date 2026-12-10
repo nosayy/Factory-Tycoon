@@ -1502,10 +1502,10 @@ export function assignColonistWorkplace(state, colonistId, buildingId) {
   const colony = state?.colony;
   if (!colony || (typeof window !== "undefined" && window.coopManager?.role === "client")) { if (state) state.statusMessage = "Pracoviská kolonistov môže meniť iba hostiteľ."; return false; }
   const colonist = colony.colonists.find((c) => c.id === colonistId);
-  if (!colonist || !["miner", "technician", "engineer"].includes(colonist.profession)) return false;
+  if (!colonist || !["botanist", "miner", "technician", "engineer"].includes(colonist.profession)) return false;
   if (!buildingId) { colonist.workBuildingId = null; state.statusMessage = colonist.name + " už nemá pridelený konkrétny stroj."; return true; }
   const target = (state.placedBuildings || []).find((b) => b.id === buildingId);
-  const valid = target && (colonist.profession === "miner" ? target.type === "miner" : colonist.profession === "engineer" ? MAINTAINABLE_BUILDING_TYPES.has(target.type) : ["smelter", "refinery", "assembler"].includes(target.type));
+  const valid = target && (colonist.profession === "botanist" ? target.type === "greenhouse" : colonist.profession === "miner" ? target.type === "miner" : colonist.profession === "engineer" ? MAINTAINABLE_BUILDING_TYPES.has(target.type) : ["smelter", "refinery", "assembler"].includes(target.type));
   if (!valid) { state.statusMessage = colonist.profession === "miner" ? "Baníka možno prideliť iba k vrtáku." : colonist.profession === "engineer" ? "Inžiniera možno prideliť iba k udržiavateľnej budove." : "Technika možno prideliť iba k taviarni, rafinérii alebo montážnemu lisu."; return false; }
   const limit = colonist.profession === "miner" ? 3 : 2;
   const assigned = colony.colonists.filter((c) => c.id !== colonistId && c.profession === colonist.profession && c.workBuildingId === buildingId).length;
@@ -1730,16 +1730,18 @@ export function advanceColony(state, dt) {
   if (!colony || !Array.isArray(colony.colonists)) return;
   const step = Math.max(0, Math.min(3600, Number(dt) || 0));
   const botanists = colony.colonists.filter((c) => c.profession === "botanist").length;
+  const greenhouseBotanists = colony.colonists.filter((c) => c.profession === "botanist" && (state.placedBuildings || []).some((b) => b.id === c.workBuildingId && b.type === "greenhouse")).length;
   colony.rationTimer = (Number(colony.rationTimer) || 0) + step;
   colony.upkeepTimer = (Number(colony.upkeepTimer) || 0) + step;
   while (colony.rationTimer >= 30) {
     colony.rationTimer -= 30;
     const foodStorage = (state.placedBuildings || []).find(b => b.type === "storage");
-    if (foodStorage && botanists > 0) {
+    const produced = botanists + greenhouseBotanists;
+    if (foodStorage && produced > 0) {
       foodStorage.storage = foodStorage.storage || {};
-      foodStorage.storage.ration_pack = Math.min(20, (Number(foodStorage.storage.ration_pack) || 0) + botanists);
+      foodStorage.storage.ration_pack = Math.min(20, (Number(foodStorage.storage.ration_pack) || 0) + produced);
     } else {
-      colony.rations = Math.max(0, Number(colony.rations) || 0) + botanists;
+      colony.rations = Math.max(0, Number(colony.rations) || 0) + produced;
     }
   }
   while (colony.upkeepTimer >= 60) {
