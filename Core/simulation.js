@@ -2079,7 +2079,7 @@ export function updateSimulation(state, dt) {
           Object.entries(rec.inputs).every(([inKey, req]) => (b.inputs[inKey] || 0) >= req);
 
         if (canCraft) {
-          b.timer = (b.timer || 0) + dt * eff * condition * getTechnicianProductionMultiplier(state, b);
+          b.timer = (b.timer || 0) + dt * eff * condition * getResearchMultiplier(state, "assemblerSpeedMult") * getTechnicianProductionMultiplier(state, b);
           if (b.timer >= rec.time) {
             b.timer = 0;
             for (const [inKey, req] of Object.entries(rec.inputs)) {
