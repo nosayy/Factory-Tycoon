@@ -2461,6 +2461,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.save(); ctx.translate(rotorX,rotorY); ctx.rotate(animationTime*20+phase);
       ctx.strokeStyle = droneColor; ctx.lineWidth = Math.max(1,tile*.025);
       ctx.beginPath(); ctx.moveTo(-tile*.15,0); ctx.lineTo(tile*.15,0); ctx.moveTo(0,-tile*.15); ctx.lineTo(0,tile*.15); ctx.stroke();
+      ctx.globalAlpha = 0.18 + hoverPulse * 0.16;
+      ctx.beginPath(); ctx.ellipse(0,0,tile*.2,tile*.07,animationTime*8+phase,0,Math.PI*2); ctx.stroke();
       ctx.restore();
     }
     ctx.fillStyle = visual.shell;
@@ -2478,10 +2480,14 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.beginPath();
     ctx.arc(cx + bodyW * 0.32, cy + bodyH * 0.25, Math.max(1, tile * 0.025), 0, Math.PI * 2);
     ctx.fill();
-    if (mode === "logistics" || mode === "supply" || mode === "colony_supply") {
-      ctx.fillStyle = "#b7791f"; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = Math.max(1,tile*.025);
-      ctx.beginPath(); ctx.roundRect(cx-bodyW*.48,cy+bodyH*.78,bodyW*.96,bodyH*.48,tile*.025); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = "#78350f"; ctx.beginPath(); ctx.moveTo(cx,cy+bodyH*.8); ctx.lineTo(cx,cy+bodyH*1.22); ctx.stroke();
+    if (visual.cargo) {
+      const cargoY = cy + bodyH * 0.78 + cargoSwing;
+      ctx.strokeStyle = "#dbeafe"; ctx.lineWidth = Math.max(1,tile*.025);
+      ctx.beginPath(); ctx.moveTo(cx,cy+bodyH*.68); ctx.lineTo(cx,cargoY); ctx.stroke();
+      ctx.fillStyle = visual.task === "supply" ? "#15803d" : "#b7791f"; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = Math.max(1,tile*.025);
+      ctx.beginPath(); ctx.roundRect(cx-bodyW*.48,cargoY,bodyW*.96,bodyH*.48,tile*.025); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(cx-bodyW*.34,cargoY+bodyH*.08,bodyW*.68,Math.max(1,bodyH*.07));
+      ctx.strokeStyle = "#78350f"; ctx.beginPath(); ctx.moveTo(cx,cargoY+bodyH*.08); ctx.lineTo(cx,cargoY+bodyH*.4); ctx.stroke();
     } else {
       ctx.strokeStyle = "#f0f9ff"; ctx.lineWidth = Math.max(1,tile*.025);
       ctx.beginPath(); ctx.moveTo(cx,cy+bodyH*.78); ctx.lineTo(cx,cy+bodyH*1.18); ctx.stroke();
