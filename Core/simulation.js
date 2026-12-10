@@ -528,6 +528,44 @@ export function isTileUnlocked(state, tx, ty) {
   return false;
 }
 
+const EXPLORATION_REVEAL_RADIUS = 3.25;
+
+export function isTileExplored(state, tx, ty) {
+  const mapSize = Math.max(1, Number(state?.mapSize) || MAP_SIZE);
+  const x = Math.floor(Number(tx));
+  const y = Math.floor(Number(ty));
+  if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x >= mapSize || y >= mapSize) return false;
+  const explored = state?.exploredTiles;
+  return Array.isArray(explored) && explored.includes(y * mapSize + x);
+}
+
+export function revealExploredTiles(state, worldX, worldY, radius = EXPLORATION_REVEAL_RADIUS) {
+  if (!state || !Number.isFinite(Number(worldX)) || !Number.isFinite(Number(worldY))) return 0;
+  const mapSize = Math.max(1, Number(state.mapSize) || MAP_SIZE);
+  const revealRadius = Math.max(0.5, Math.min(8, Number(radius) || EXPLORATION_REVEAL_RADIUS));
+  const minX = Math.max(0, Math.floor(worldX - revealRadius));
+  const maxX = Math.min(mapSize - 1, Math.floor(worldX + revealRadius));
+  const minY = Math.max(0, Math.floor(worldY - revealRadius));
+  const maxY = Math.min(mapSize - 1, Math.floor(worldY + revealRadius));
+  const tiles = new Set(Array.isArray(state.exploredTiles) ? state.exploredTiles : []);
+  let added = 0;
+  for (let ty = minY; ty <= maxY; ty++) {
+    for (let tx = minX; tx <= maxX; tx++) {
+      const dx = tx + 0.5 - worldX;
+      const dy = ty + 0.5 - worldY;
+      if (dx * dx + dy * dy > revealRadius * revealRadius || !isTileUnlocked(state, tx, ty)) continue;
+      const key = ty * mapSize + tx;
+      if (!tiles.has(key)) {
+        tiles.add(key);
+        added++;
+      }
+    }
+  }
+  if (added) state.exploredTiles = [...tiles].slice(-mapSize * mapSize);
+  else if (!Array.isArray(state.exploredTiles)) state.exploredTiles = [];
+  return added;
+}
+
 const BUILD_ACTION_RANGE = 3.2;
 
 export function isPlayerWithinBuildRange(state, tx, ty, player = state?.player) {
@@ -2101,6 +2139,13 @@ export function updateSimulation(state, dt) {
   const nextY = Math.max(0.5, Math.min(mapSize - 0.5, p.y + my * moveDistance));
   if (isPlayerPathAllowed(state, p.x, p.y, nextX, p.y)) p.x = nextX;
   if (isPlayerPathAllowed(state, p.x, p.y, p.x, nextY)) p.y = nextY;
+
+  // Reveal map tiles around the authoritative player position. Discovery is
+  // persistent and deliberately does not unlock progression-locked sectors.
+  revealExploredTiles(state, p.x, p.y);
+  if (window.coopManager?.role !== "client" && state.remotePlayer?.active) {
+    revealExploredTiles(state, state.remotePlayer.x, state.remotePlayer.y);
+  }
 
   if (state.input.actionHeld) {
     triggerPlayerAction(state, dt);
