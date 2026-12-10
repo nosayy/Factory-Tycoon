@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -62,4 +62,12 @@ test("production machines have distinct readable casing detail profiles", () => 
     assert.ok(profile.panel && profile.trim && profile.warning);
   }
   assert.notEqual(getMachineDetailProfile("unknown").panel, "");
+});
+
+test("conveyor visual profile separates the moving lane from its rails and rollers", () => {
+  const profile = getConveyorVisualProfile();
+  assert.ok(profile.bed && profile.rail && profile.roller && profile.motion && profile.accent);
+  assert.notEqual(profile.bed, profile.rail);
+  assert.notEqual(profile.roller, profile.motion);
+  assert.notEqual(profile.accent, profile.bed);
 });
