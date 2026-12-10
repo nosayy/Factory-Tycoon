@@ -24,5 +24,8 @@ export const ORDERS = [
   order("wires", "Elektrické vedenie", { wire_coil: 20 }),
   order("plates", "Konštrukčné pláty", { iron_plate: 20 }),
   order("coils", "Energetické jadro", { power_coil: 8 }),
-  order("composites", "Kompozitné panely", { composite_panel: 4 })
+  order("composites", "Kompozitné panely", { composite_panel: 4 }),
+  order("aethel_alloy", "Zliatina piatich biómov", { aethel_alloy: 3 }),
+  order("prism_array", "Kalibrované prizmatické polia", { prism_array: 2 }),
+  order("thermal_composite", "Termálne kompozity pre hlboký prieskum", { thermal_composite: 2 })
 ];
