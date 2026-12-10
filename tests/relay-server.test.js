@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 
 process.env.PORT = "0";
-const { server } = await import("../server.js");
+const { server, writeSseHeartbeat } = await import("../server.js");
 await once(server, "listening");
 const baseUrl = `http://127.0.0.1:${server.address().port}`;
 const openReaders = [];
@@ -126,4 +126,19 @@ test("relay limits message bursts per authenticated client", async () => {
   const statuses = responses.map((response) => response.status);
   assert.equal(statuses.filter((status) => status === 200).length, 30);
   assert.equal(statuses.filter((status) => status === 429).length, 1);
+});
+
+
+test("relay heartbeat writes a valid SSE comment frame", () => {
+  const chunks = [];
+  const response = {
+    writableEnded: false,
+    write(chunk) { chunks.push(chunk); }
+  };
+
+  assert.equal(writeSseHeartbeat(response), true);
+  assert.deepEqual(chunks, [": ping\\n\\n"]);
+  response.writableEnded = true;
+  assert.equal(writeSseHeartbeat(response), false);
+  assert.equal(chunks.length, 1);
 });
