@@ -1009,4 +1009,6 @@ Základná hra je pripravená na vydanie, keď:
 - Vizuálny stav zodpovedá skutočnému stavu uloženému v hre: jantárová značka označuje neobjavenú ruinu, sivý akcent obnovenú lokalitu a azúrový sken vedecky zmapovanú lokalitu. Žiadne zmeny pravidiel objavovania, odmien ani save formátu.
 - Výskumná konzola obsahuje kompaktný archív všetkých piatich lokalít s ich názvom, biómom a stavom (neobjavená / obnovená / vedecky zmapovaná). Hráč tak môže sledovať archeologický postup bez hľadania informácie v dlhom texte.
 - Rozsah bloku je zámerne obsahový a prezentačný: posilňuje ruiny a identitu piatich biómov v existujúcej kampani, nepridáva novú mechaniku ani ďalší systém správy.
-- Stav: implementácia hotová; čaká sa na CI a Pages kontrolu.
+- Commits: päť siluet ruín `45a75c92cd1d1b8efd136eec81f0fd0144623070`; názvy lokalít na mape `f01bd468153b3aff98a07924b51a496654f4ebbc`; archív lokalít vo výskume `613403ca6a0a8048d6dbcc89522db13581a2f8e9`.
+- CI run `48470051904` úspešný; GitHub Pages deployment run `48470051138` úspešne dokončený pre commit `49a182dab07b70f4f86692f05cbc11fe7fbd6ef0`.
+- Stav: implementované, CI úspešné a herná verzia s blokom 81 nasadená.
