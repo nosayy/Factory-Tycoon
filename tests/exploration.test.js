@@ -242,7 +242,7 @@ test("scientific surveys work at ruins in all five unlocked biomes", () => {
     const beforeSalvage = state.hub.storage[ruin.salvageItem] || 0;
 
     assert.equal(discoverRuin(state, ruin.id, "survey"), true, ruin.id);
-    assert.equal(state.credits, beforeCredits + Math.round(ruin.rewardCredits * 1.5), ruin.id);
+    assert.equal(state.credits, beforeCredits + Math.round(ruin.rewardCredits * 1.5) + (index === ruins.length - 1 ? 300 : 0), ruin.id);
     assert.equal(state.research.archaeologyData, beforeData + 1, ruin.id);
     assert.equal(state.hub.storage[ruin.salvageItem] || 0, beforeSalvage, ruin.id);
     assert.equal(ruin.choice, "survey", ruin.id);
@@ -250,7 +250,10 @@ test("scientific surveys work at ruins in all five unlocked biomes", () => {
   }
 
   assert.equal(state.research.archaeologyData, ruins.length);
-  assert.ok(state.credits > initialCredits);
+  assert.deepEqual([...state.research.surveyedBiomes].sort(), ["carbon_basin", "copper_dunes", "rustlands", "silicon_highlands", "volcanic_rift"]);
+  assert.equal(state.research.allBiomesSurveyRewardClaimed, true);
+  assert.equal(state.hub.storage.crystal_core, 1);
+  assert.ok(state.credits > initialCredits + 300);
 });
 
 
