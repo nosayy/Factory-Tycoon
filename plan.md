@@ -49,8 +49,8 @@
 ### FÁZA C — Rozhranie, onboarding a herný balans
 - [ ] Overiť výskum, inventár, manažment, obchod, expedície, menu, päť slotov a všetky akčné tlačidlá na telefóne aj tablete.
 - [~] **Minimapa — prvá implementačná vrstva:** samostatný sci-fi panel s polohou hráča, spoluhráča, HUB-om, hlavnými budovami, známymi ložiskami a objavenými ruinami. Zobrazuje iba preskúmané dlaždice v odomknutých sektoroch; ťuknutím možno nastaviť orientačný cieľ. Zostáva manuálne overiť čitateľnosť, dotyk a polohu panelu na mobile/tablete.
-- [ ] **Kompletný redizajn HUD:** rozdeliť zdroje, ciele, navigáciu, rýchle akcie a stavbu do pevných logických zón; odstrániť prekrývanie, zoskupiť menej používané položky a zabezpečiť veľké dotykové ciele aj bezpečné okraje.
-- [ ] **Kontextové panely budov:** kliknutím/tapnutím na stroj alebo budovu otvoriť priamo jej detail (stav, vstupy, výstupy, výroba, energia, pracovníci, vylepšenia a dostupné akcie). Detail aj centrálny manažment musia používať rovnaké herné dáta; ovládanie musí fungovať bez obchádzania cez manažment.
+- [~] **HUD — základné rozdelenie existuje:** horný stavový pás, rýchle nástroje, joystick/akcia a spodná stavbová lišta sú oddelené. Zostáva jednotná hierarchia, odstránenie historických CSS prepisov a overenie bez prekrývania v portrait/landscape na tablete.
+- [~] **Kontextové panely budov — prvá vrstva:** ťuknutie/kliknutie na umiestnený stroj otvorí priamo kartu jeho detailu v prevádzkovom prehľade manažmentu; vybraná budova sa zvýrazní a detail používa tie isté herné dáta. Zostáva vlastný kompaktný panel nad hernou plochou, rozšírenie o stav, vstupy/výstupy, energiu, pracovníkov a akcie pre každý typ budovy vrátane HUB-u a špeciálnych objektov.
 - [ ] Skontrolovať HUD a dotykové ovládanie v landscape aj portrait orientácii, bezpečné okraje displeja, veľkosť dotykových cieľov a súbežné ovládanie klávesnicou/myšou.
 - [ ] Zabezpečiť, aby nový hráč vždy vedel, kam ísť, čo vyrobiť, kde predať suroviny a ako používať inventár, výskum a stavanie.
 - [ ] Nový save odohrať od začiatku a zmerať skutočný čas po prvú automatizovanú továreň; upraviť tempo iba podľa reálneho hrania, nie odhadu.
