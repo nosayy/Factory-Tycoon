@@ -1581,8 +1581,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const cx = x * tile;
     const cy = y * tile + walkBob;
     const unit = tile * 0.34;
-    const faceX = Math.max(-1, Math.min(1, Number(dirX) || 0)) * unit * 0.13;
-    const faceY = Math.max(-1, Math.min(1, Number(dirY) || 0)) * unit * 0.13;
+    const facing = getAvatarFacingPose(dirX, dirY);
+    const faceX = facing.faceX * unit;
+    const faceY = facing.faceY * unit;
 
     // Tieň zostáva ukotvený na teréne, zatiaľ čo končatiny sa animujú nad ním.
     ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
@@ -1592,6 +1593,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
     ctx.save();
     ctx.translate(cx, cy);
+    if (facing.mirrorX) ctx.scale(-1, 1);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
@@ -1604,22 +1606,24 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.fill();
     ctx.stroke();
 
-    const stride = animState === "walk" ? Math.sin(phase) * unit * 0.42 : 0;
+    const gait = animState === "walk" ? Math.sin(phase) : 0;
+    const strideX = gait * unit * 0.42 * facing.horizontalWeight;
+    const strideY = gait * unit * 0.2 * facing.verticalWeight;
     ctx.strokeStyle = "#1e293b";
     ctx.lineWidth = unit * 0.29;
     ctx.beginPath();
     ctx.moveTo(-unit * 0.2, unit * 0.43);
-    ctx.lineTo(-unit * 0.22 + stride, unit * 1.02);
+    ctx.lineTo(-unit * 0.22 + strideX, unit * 1.02 + strideY);
     ctx.moveTo(unit * 0.2, unit * 0.43);
-    ctx.lineTo(unit * 0.22 - stride, unit * 1.02);
+    ctx.lineTo(unit * 0.22 - strideX, unit * 1.02 - strideY);
     ctx.stroke();
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = unit * 0.11;
     ctx.beginPath();
-    ctx.moveTo(-unit * 0.22 + stride, unit * 1.02);
-    ctx.lineTo(-unit * 0.42 + stride, unit * 1.04);
-    ctx.moveTo(unit * 0.22 - stride, unit * 1.02);
-    ctx.lineTo(unit * 0.02 - stride, unit * 1.04);
+    ctx.moveTo(-unit * 0.22 + strideX, unit * 1.02 + strideY);
+    ctx.lineTo(-unit * 0.42 + strideX, unit * 1.04 + strideY);
+    ctx.moveTo(unit * 0.22 - strideX, unit * 1.02 - strideY);
+    ctx.lineTo(unit * 0.02 - strideX, unit * 1.04 - strideY);
     ctx.stroke();
 
     // Hrudný pancier a farebný identifikačný panel.
@@ -1630,13 +1634,26 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.roundRect(-unit * 0.48, -unit * 0.48, unit * 0.96, unit * 1.02, unit * 0.2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
-    ctx.fillRect(-unit * 0.23, -unit * 0.12, unit * 0.46, unit * 0.28);
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(-unit * 0.1, unit * 0.28, unit * 0.2, unit * 0.07);
+    if (facing.backFacing) {
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(-unit * 0.25, -unit * 0.2, unit * 0.5, unit * 0.42);
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = Math.max(1, tile * 0.025);
+      ctx.beginPath();
+      ctx.moveTo(-unit * 0.16, -unit * 0.12);
+      ctx.lineTo(unit * 0.16, -unit * 0.12);
+      ctx.moveTo(-unit * 0.16, unit * 0.02);
+      ctx.lineTo(unit * 0.16, unit * 0.02);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+      ctx.fillRect(-unit * 0.23, -unit * 0.12, unit * 0.46, unit * 0.28);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(-unit * 0.1, unit * 0.28, unit * 0.2, unit * 0.07);
+    }
 
     // Ramená: pri práci sa predná ruka zdvihne ako pri obsluhe nástroja.
-    const armSwing = animState === "walk" ? Math.sin(phase + Math.PI) * unit * 0.24 : 0;
+    const armSwing = animState === "walk" ? Math.sin(phase + Math.PI) * unit * 0.24 * facing.horizontalWeight : 0;
     const toolLift = animState === "mine" ? unit * (0.32 + workPulse * 0.1) : 0;
     ctx.strokeStyle = fillColor;
     ctx.lineWidth = unit * 0.25;
@@ -1661,16 +1678,19 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.arc(0, -unit * 0.62, unit * 0.38, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.save();
+    ctx.globalAlpha *= facing.visorAlpha;
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.ellipse(unit * 0.1 + faceX, -unit * 0.62 + faceY, unit * 0.24, unit * 0.2, 0, -Math.PI * 0.85, Math.PI * 0.85);
+    ctx.ellipse(unit * 0.08 + faceX, -unit * 0.62 + faceY, unit * (facing.horizontalWeight > 0.72 ? 0.19 : 0.24), unit * 0.2, 0, -Math.PI * 0.85, Math.PI * 0.85);
     ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.7)";
     ctx.lineWidth = Math.max(1, tile * 0.025);
     ctx.beginPath();
-    ctx.moveTo(unit * 0.02, -unit * 0.76);
-    ctx.lineTo(unit * 0.2, -unit * 0.69);
+    ctx.moveTo(unit * 0.02 + faceX * 0.45, -unit * 0.76 + faceY);
+    ctx.lineTo(unit * 0.2 + faceX, -unit * 0.69 + faceY);
     ctx.stroke();
+    ctx.restore();
     if (isBot) {
       ctx.strokeStyle="#cbd5e1";ctx.lineWidth=Math.max(1,tile*.028);
       ctx.beginPath();ctx.moveTo(-unit*.08,-unit*.92);ctx.lineTo(-unit*.16,-unit*1.18);ctx.stroke();
@@ -1925,6 +1945,31 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     animState: p.animState || "idle",
     mineProgress: p.mineProgress || 0
   });
+
+  // Fog of War is a final world-space occlusion layer: it conceals buildings,
+  // deposits, workers and avatars in every still-locked zone, not just the terrain.
+  ctx.save();
+  ctx.fillStyle = "rgba(5, 11, 20, 0.985)";
+  ctx.shadowColor = "rgba(2, 8, 18, 0.9)";
+  ctx.shadowBlur = Math.max(4, tile * 0.2);
+  ctx.lineWidth = Math.max(3, tile * 0.2);
+  ctx.strokeStyle = "rgba(7, 15, 27, 0.98)";
+  ctx.beginPath();
+  for (let ty = minTy; ty <= maxTy; ty++) {
+    for (let tx = minTx; tx <= maxTx; tx++) {
+      if (isTileUnlocked(state, tx, ty)) continue;
+      const left = tx * tile;
+      const top = ty * tile;
+      ctx.rect(left, top, tile, tile);
+      if (isTileUnlocked(state, tx - 1, ty)) { ctx.moveTo(left, top); ctx.lineTo(left, top + tile); }
+      if (isTileUnlocked(state, tx + 1, ty)) { ctx.moveTo(left + tile, top); ctx.lineTo(left + tile, top + tile); }
+      if (isTileUnlocked(state, tx, ty - 1)) { ctx.moveTo(left, top); ctx.lineTo(left + tile, top); }
+      if (isTileUnlocked(state, tx, ty + 1)) { ctx.moveTo(left, top + tile); ctx.lineTo(left + tile, top + tile); }
+    }
+  }
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 
   ctx.restore();
 
