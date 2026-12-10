@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
-const { updateSimulation, applyHostCoopAction } = await import("../Core/simulation.js");
+const { updateSimulation, applyHostCoopAction, buyUpgrade, repairBuilding, unlockResearch } = await import("../Core/simulation.js");
 const { BUILDINGS } = await import("../Data/buildings.js");
 const { getBuildingOutputPort } = await import("../Core/logistics.js");
 
@@ -1064,4 +1064,30 @@ test("smelter outputs reach adjacent storage from all four footprint edges", () 
     assert.equal(smelter.outputs.iron_ingot || 0, 0, "smelter should send output " + dir.dx + "," + dir.dy);
     assert.equal(storage.storage.iron_ingot, 1, "storage should receive output " + dir.dx + "," + dir.dy);
   }
+});
+
+test("1000 simulation ticks and zero-resource economy boundaries stay finite", () => {
+  const state = createInitialState();
+  state.credits = 0;
+  state.player.inventory = {};
+  state.hub.storage = {};
+  for (let i = 0; i < 1000; i++) updateSimulation(state, 1 / 30);
+  assert.ok(state.environment.elapsed > 0);
+  assert.ok(Number.isFinite(state.player.x));
+  assert.ok(Number.isFinite(state.player.y));
+  assert.ok(Number.isFinite(state.credits));
+  assert.equal(buyUpgrade(state, "backpack"), false);
+  assert.equal(repairBuilding(state, "missing-machine").ok, false);
+  assert.equal(unlockResearch(state, "basic_automation"), false);
+  assert.equal(state.credits, 0);
+});
+
+test("high backpack upgrade tiers do not overflow carry capacity", () => {
+  const state = createInitialState();
+  state.credits = Number.MAX_SAFE_INTEGER;
+  state.upgrades.backpackTier = 99;
+  assert.equal(buyUpgrade(state, "backpack"), true);
+  assert.equal(state.upgrades.backpackTier, 100);
+  assert.ok(Number.isFinite(state.player.carryMax));
+  assert.ok(Number.isFinite(state.credits));
 });
