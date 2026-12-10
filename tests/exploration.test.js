@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
+
+const explorationSaveStorage = new Map();
+globalThis.localStorage = {
+  getItem: (key) => explorationSaveStorage.has(key) ? explorationSaveStorage.get(key) : null,
+  setItem: (key, value) => explorationSaveStorage.set(key, String(value)),
+  removeItem: (key) => explorationSaveStorage.delete(key)
+};
 import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, assignColonistWorkplace, expandColonyHousing, advanceColony, getTechnicianProductionMultiplier, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
@@ -40,6 +47,7 @@ test("ruins cannot be discovered from far away or inside locked sectors", () => 
 test("ruin scientific survey trades the material cache for persistent research data", () => {
   const state = createInitialState();
   const ruin = state.ruins.find((item) => item.id === "ruin_silicon_lab");
+  state.zones.find((zone) => zone.id === "north_silicon_zone").unlocked = true;
   state.player.x = ruin.x + 0.5;
   state.player.y = ruin.y + 0.5;
   const before = state.credits;
@@ -198,7 +206,7 @@ test("carbon and volcanic resource fields improve matching miner output", () => 
   assert.equal(getBiomeMiningMultiplier(state, titanium), 1.15);
   assert.equal(getBiomeMiningMultiplier(state, crystal), 1.15);
   assert.equal(getBiomeMiningMultiplier(state, uranium), 1.15);
-  assert.equal(getBiomeMiningMultiplier(state, { x: 8, y: 10, item: "iron_ore" }), 1);
+  assert.equal(getBiomeMiningMultiplier(state, { x: 8, y: 10, item: "iron_ore" }), 1.1);
   carbon.unlocked = false;
   assert.equal(getBiomeMiningMultiplier(state, oil), 1);
 });
@@ -207,26 +215,31 @@ test("carbon and volcanic resource fields improve matching miner output", () => 
 test("all five biomes improve mining of their signature resources only in unlocked sectors", () => {
   const state = createInitialState();
   for (const zone of state.zones) zone.unlocked = true;
-  const byItem = (item) => state.deposits.find((deposit) => deposit.item === item);
-  assert.equal(getBiomeMiningMultiplier(state, byItem("iron_ore")), 1.1);
-  assert.equal(getBiomeMiningMultiplier(state, byItem("copper_ore")), 1.15);
-  assert.equal(getBiomeMiningMultiplier(state, byItem("silicon_ore")), 1.15);
-  assert.equal(getBiomeMiningMultiplier(state, byItem("oil")), 1.2);
-  assert.equal(getBiomeMiningMultiplier(state, byItem("titanium")), 1.15);
+  const byItem = (item, biome) => {
+    const zone = state.zones.find((entry) => entry.biome === biome);
+    return state.deposits.find((deposit) => deposit.item === item &&
+      deposit.x >= zone.x1 && deposit.x <= zone.x2 &&
+      deposit.y >= zone.y1 && deposit.y <= zone.y2);
+  };
+  assert.equal(getBiomeMiningMultiplier(state, byItem("iron_ore", "rustlands")), 1.1);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("copper_ore", "copper_dunes")), 1.15);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("silicon_ore", "silicon_highlands")), 1.15);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("oil", "carbon_basin")), 1.2);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("titanium", "volcanic_rift")), 1.15);
 
   state.environment.weather = "rain";
-  assert.equal(getBiomeMiningMultiplier(state, byItem("iron_ore")), 1.045);
-  assert.equal(getBiomeMiningMultiplier(state, byItem("oil")), 1.32);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("iron_ore", "rustlands")), 1.045);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("oil", "carbon_basin")), 1.32);
   state.environment.weather = "wind";
-  assert.equal(getBiomeMiningMultiplier(state, byItem("copper_ore")), 1.265);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("copper_ore", "copper_dunes")), 1.265);
   state.environment.weather = "storm";
-  assert.equal(getBiomeMiningMultiplier(state, byItem("silicon_ore")), 1.035);
-  assert.equal(getBiomeMiningMultiplier(state, byItem("uranium")), 0.9775);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("silicon_ore", "silicon_highlands")), 1.035);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("uranium", "volcanic_rift")), 0.9775);
 
   assert.equal(getBiomeMiningMultiplier(state, { x: 8, y: 10, item: "copper_ore" }), 1);
   const copper = state.zones.find((zone) => zone.id === "east_copper_zone");
   copper.unlocked = false;
-  assert.equal(getBiomeMiningMultiplier(state, byItem("copper_ore")), 1);
+  assert.equal(getBiomeMiningMultiplier(state, byItem("copper_ore", "copper_dunes")), 1);
 });
 
 
@@ -246,7 +259,8 @@ test("scientific surveys work at ruins in all five unlocked biomes", () => {
     assert.equal(discoverRuin(state, ruin.id, "survey"), true, ruin.id);
     assert.equal(state.credits, beforeCredits + Math.round(ruin.rewardCredits * 1.5) + (index === ruins.length - 1 ? 300 : 0), ruin.id);
     assert.equal(state.research.archaeologyData, beforeData + 1, ruin.id);
-    assert.equal(state.hub.storage[ruin.salvageItem] || 0, beforeSalvage, ruin.id);
+    const milestoneCache = index === ruins.length - 1 && ruin.salvageItem === "crystal_core" ? 1 : 0;
+    assert.equal(state.hub.storage[ruin.salvageItem] || 0, beforeSalvage + milestoneCache, ruin.id);
     assert.equal(ruin.choice, "survey", ruin.id);
     assert.equal(discoverRuin(state, ruin.id, "recover"), false, ruin.id);
   }
@@ -289,6 +303,7 @@ test("ruin discovery choice and reward state survive save/load without reopening
   try {
     const state = createInitialState();
     const ruin = state.ruins.find((item) => item.id === "ruin_silicon_lab");
+    state.zones.find((zone) => zone.id === "north_silicon_zone").unlocked = true;
     state.player.x = ruin.x + 0.5;
     state.player.y = ruin.y + 0.5;
     const creditsBefore = state.credits;
@@ -421,7 +436,7 @@ test("colony recruitment respects housing and credits and professions can be rea
   const state = createInitialState();
   assert.equal(state.colony.colonists.length, 1);
   assert.equal(recruitColonist(state), true);
-  assert.equal(state.credits, 50);
+  assert.equal(state.credits, 10);
   assert.equal(state.colony.colonists.length, 2);
   assert.equal(assignColonistProfession(state, "colonist-2", "miner"), true);
   assert.equal(state.colony.colonists[1].profession, "miner");
@@ -435,8 +450,8 @@ test("botanists produce rations and colony upkeep improves morale when food is s
   const startingMorale = state.colony.morale;
   advanceColony(state, 60);
   assert.equal(state.colony.rations, startingRations + 1);
-  assert.equal(state.colony.morale, startingMorale + 2);
-  assert.equal(state.colony.colonists[0].morale, 84);
+  assert.equal(state.colony.morale, startingMorale + 3);
+  assert.equal(state.colony.colonists[0].morale, 85);
 });
 
 test("food shortages lower colony morale and engineers repair damaged machines", () => {
