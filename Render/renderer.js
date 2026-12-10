@@ -774,27 +774,47 @@ function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   ctx.restore();
 }
 
-function drawBiomeAtmosphere(ctx, biomeId, width, height, time) {
-  const count = 9;
+function drawBiomeAtmosphere(ctx, biomeId, width, height, time, weather = "clear") {
+  // Malý počet deterministických častíc vytvára pohyb bez alokovania particle objektov.
+  const count = 12;
+  const wind = weather === "storm" ? 1.65 : weather === "wind" ? 1.35 : weather === "rain" ? 0.82 : 1;
+  const wrap = (value, size) => ((value % size) + size) % size;
   ctx.save();
   ctx.lineWidth = 1.15;
   for (let i = 0; i < count; i++) {
     const seed = i * 137.5;
-    const drift = time * (biomeId === "copper_dunes" ? 22 : biomeId === "carbon_basin" ? 5 : 11);
-    const x = ((seed * 3.17 + drift) % (width + 36)) - 18;
-    const y = ((seed * 5.73 + Math.sin(time * 0.35 + i) * 13 + time * (biomeId === "volcanic_rift" ? -3 : 7)) % (height + 36)) - 18;
-    const shimmer = 0.45 + (Math.sin(time * 1.4 + i * 2.1) + 1) * 0.16;
+    const shimmer = 0.38 + (Math.sin(time * 1.4 + i * 2.1) + 1) * 0.2;
+    const horizontal = biomeId === "copper_dunes" ? 25 : biomeId === "carbon_basin" ? 4 : 10;
+    const vertical = biomeId === "volcanic_rift" || biomeId === "carbon_basin" ? -9 : 5;
+    const x = wrap(seed * 3.17 + time * horizontal * wind, width + 36) - 18;
+    const y = wrap(seed * 5.73 + Math.sin(time * 0.35 + i) * 13 + time * vertical, height + 36) - 18;
+    const size = 0.8 + (i % 3) * 0.45;
     ctx.globalAlpha = shimmer;
     if (biomeId === "rustlands") {
-      ctx.fillStyle = "#d99a62"; ctx.beginPath(); ctx.arc(x, y, 1.1 + (i % 2) * 0.5, 0, Math.PI * 2); ctx.fill();
+      // Jemný železitý prach.
+      ctx.fillStyle = "#d99a62";
+      ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
     } else if (biomeId === "copper_dunes") {
-      ctx.strokeStyle = "#e7ad70"; ctx.beginPath(); ctx.moveTo(x - 7, y + 2); ctx.quadraticCurveTo(x, y - 2, x + 8, y); ctx.stroke();
+      // Piesok sa pohybuje výraznejšie vodorovne.
+      ctx.strokeStyle = "#e7ad70";
+      ctx.beginPath(); ctx.moveTo(x - 5 - size * 2, y + 2); ctx.quadraticCurveTo(x, y - 2, x + 7 + size * 2, y); ctx.stroke();
     } else if (biomeId === "silicon_highlands") {
-      ctx.strokeStyle = "#b8f4ff"; ctx.beginPath(); ctx.moveTo(x, y - 3); ctx.lineTo(x + 2, y); ctx.lineTo(x, y + 3); ctx.lineTo(x - 2, y); ctx.closePath(); ctx.stroke();
+      // Kryštálové odlesky pomaly pulzujú.
+      const sparkle = 1 + (Math.sin(time * 2.1 + i) + 1) * 0.8;
+      ctx.strokeStyle = "#b8f4ff";
+      ctx.beginPath(); ctx.moveTo(x, y - sparkle * 2); ctx.lineTo(x + sparkle, y); ctx.lineTo(x, y + sparkle * 2); ctx.lineTo(x - sparkle, y); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = "#e0fbff"; ctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
     } else if (biomeId === "carbon_basin") {
-      ctx.fillStyle = "#b7d3a2"; ctx.beginPath(); ctx.arc(x, y, 1.5 + (i % 3) * 0.35, 0, Math.PI * 2); ctx.fill();
+      // Bioluminiscenčné spóry stúpajú z mokradí.
+      ctx.fillStyle = "#b7d3a2";
+      ctx.beginPath(); ctx.arc(x, y, size + 0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = shimmer * 0.22;
+      ctx.beginPath(); ctx.arc(x, y, size * 3.2, 0, Math.PI * 2); ctx.fill();
     } else if (biomeId === "volcanic_rift") {
-      ctx.strokeStyle = "#ff956b"; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.quadraticCurveTo(x, y - 2.5, x + 4, y); ctx.stroke();
+      // Žeravé úlomky stúpajú od lávových prieduchov.
+      ctx.strokeStyle = "#ff956b";
+      ctx.beginPath(); ctx.moveTo(x - size * 2, y + 2); ctx.quadraticCurveTo(x, y - 2.5, x + size * 2, y); ctx.stroke();
+      ctx.fillStyle = "#ffd0a8"; ctx.fillRect(x - 0.7, y - 0.7, 1.4, 1.4);
     }
   }
   ctx.restore();
@@ -1914,7 +1934,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     p.x >= zone.x1 && p.x <= zone.x2 && p.y >= zone.y1 && p.y <= zone.y2
   );
   if (playerZone?.biome) {
-    if (graphicsSettings.atmosphere !== false) drawBiomeAtmosphere(ctx, playerZone.biome, vw, vh, animationTime);
+    if (graphicsSettings.atmosphere !== false) drawBiomeAtmosphere(ctx, playerZone.biome, vw, vh, animationTime, state.environment?.weather || "clear");
   }
 
   // Denný cyklus a počasie sú iba ľahká obrazovková vrstva; nemenia geometriu sveta.
