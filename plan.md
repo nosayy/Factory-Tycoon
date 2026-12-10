@@ -1260,3 +1260,11 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Čaká na CI a GitHub Pages deployment.
 - [ ] Manuálne potvrdiť s používateľom na tablete, že tlačidlo 🐛 je viditeľné a otvorí panel.
 - Commit: `7e203c20f385e13af26772beb8fe6fe93bb08b35`.
+
+
+### Oprava syntax chyby management.js — listener odmeny expedície (10. 12. 2026)
+- [x] Opravené nadbytočné uzatváracie `)` v event listeneri `[data-expedition-claim]` na riadku 1162; správne ukončenie volania `addEventListener` je `});`.
+- [x] Príčina potvrdená priamo v zdrojovom kóde: parser zastavil načítanie modulu ešte pred spustením hry a debug konzoly.
+- [ ] Čaká na CI a GitHub Pages deployment.
+- [ ] Po nasadení manuálne overiť štart hry a viditeľnosť húsenice v Chrome na tablete.
+- Commit opravy: `6724db76f0a3abffc8fcda8ccccd5dff8b2e7da9`.
