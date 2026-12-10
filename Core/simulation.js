@@ -1452,9 +1452,9 @@ export function isPlayerPathAllowed(state, fromX, fromY, toX, toY) {
 
 export const COLONIST_PROFESSIONS = {
   botanist: { name: "Botanik", effect: "Pestuje dávky potravín pre posádku." },
-  miner: { name: "Baník", effect: "Zvyšuje výkon všetkých vrtákov o 12 %." },
+  miner: { name: "Baník", effect: "Zvyšuje výkon prideleného vrtáka o 12 %." },
   engineer: { name: "Inžinier", effect: "Opravuje poškodené stroje a predlžuje ich životnosť." },
-  technician: { name: "Technik", effect: "Zvyšuje efektivitu výrobných strojov o 5 %." }
+  technician: { name: "Technik", effect: "Zvyšuje efektivitu prideleného výrobného stroja o 5 %." }
 };
 
 export function recruitColonist(state) {
@@ -1492,6 +1492,22 @@ export function expandColonyHousing(state) {
   return true;
 }
 
+export function assignColonistWorkplace(state, colonistId, buildingId) {
+  const colony = state?.colony;
+  if (!colony || (typeof window !== "undefined" && window.coopManager?.role === "client")) { if (state) state.statusMessage = "Pracoviská kolonistov môže meniť iba hostiteľ."; return false; }
+  const colonist = colony.colonists.find((c) => c.id === colonistId);
+  if (!colonist || !["miner", "technician"].includes(colonist.profession)) return false;
+  if (!buildingId) { colonist.workBuildingId = null; state.statusMessage = colonist.name + " už nemá pridelený konkrétny stroj."; return true; }
+  const target = (state.placedBuildings || []).find((b) => b.id === buildingId);
+  const valid = target && (colonist.profession === "miner" ? target.type === "miner" : ["smelter", "refinery", "assembler"].includes(target.type));
+  if (!valid) { state.statusMessage = colonist.profession === "miner" ? "Baníka možno prideliť iba k vrtáku." : "Technika možno prideliť iba k taviarni, rafinérii alebo montážnemu lisu."; return false; }
+  const limit = colonist.profession === "miner" ? 3 : 2;
+  const assigned = colony.colonists.filter((c) => c.id !== colonistId && c.profession === colonist.profession && c.workBuildingId === buildingId).length;
+  if (assigned >= limit) { state.statusMessage = "Tento stroj už má maximálny počet pracovníkov (" + limit + ")."; return false; }
+  colonist.workBuildingId = buildingId;
+  state.statusMessage = colonist.name + " bol pridelený k " + (BUILDINGS[target.type]?.name || target.type) + ".";
+  return true;
+}
 export function assignColonistProfession(state, colonistId, profession) {
   const colony = state?.colony;
   if (!colony || !COLONIST_PROFESSIONS[profession]) return false;
@@ -1889,7 +1905,7 @@ export function updateSimulation(state, dt) {
       b.bufferOut = b.bufferOut || 0;
 
       if (b.bufferOut < (BUILDINGS.miner.bufferMax || 12)) {
-        const miningMult = getResearchMultiplier(state, "miningSpeedMult") * (1 + Math.min(3, (state.colony?.colonists || []).filter((c) => c.profession === "miner").length) * 0.12) * (0.65 + 0.35 * Math.min(1, Math.max(0, Number(state.colony?.morale) || 0) / 80));
+        const miningMult = getResearchMultiplier(state, "miningSpeedMult") * (1 + Math.min(3, (state.colony?.colonists || []).filter((c) => c.profession === "miner" && c.workBuildingId === b.id).length) * 0.12) * (0.65 + 0.35 * Math.min(1, Math.max(0, Number(state.colony?.morale) || 0) / 80));
         b.timer = (b.timer || 0) + dt * eff * richMult * miningMult * condition;
         if (b.timer >= BUILDINGS.miner.cycleSec) {
           b.timer = 0;
@@ -1939,7 +1955,7 @@ export function updateSimulation(state, dt) {
 
       if (oreKey) {
         const rec = SMELTER_RECIPES[oreKey];
-        const smelterMult = getResearchMultiplier(state, "smelterSpeedMult") * (1 + Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "technician").length) * 0.05);
+        const smelterMult = getResearchMultiplier(state, "smelterSpeedMult") * (1 + Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "technician" && c.workBuildingId === b.id).length) * 0.05);
         b.timer = (b.timer || 0) + dt * eff * smelterMult * condition;
         if (b.timer >= rec.time) {
           b.inputs[oreKey] -= 1;
