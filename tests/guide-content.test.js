@@ -8,7 +8,7 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 test("colony guide explains the current mobile and keyboard controls", () => {
   assert.match(guide, /ťuknutím na voľné miesto mapy zadáš pohyb/);
   assert.match(guide, /R otočí stavbu, Enter ju potvrdí/);
-  assert.match(guide, /AKCIA \(E\) alebo medzerník/);
+  assert.match(guide, /AKCIU \\(E\\) alebo medzerník/);
 });
 
 test("guide documents fog-aware minimap and non-automatic waypoint behavior", () => {
