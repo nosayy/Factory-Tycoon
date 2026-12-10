@@ -1572,7 +1572,9 @@ export function assignColonistWorkplace(state, colonistId, buildingId) {
   if (!buildingId) { colonist.workBuildingId = null; state.statusMessage = colonist.name + " už nemá pridelený konkrétny stroj."; return true; }
   if (colonist.profession === "entertainer" && (state.placedBuildings || []).some((b) => b.id === buildingId && b.type === "recreation_hub")) {
     const assigned = colony.colonists.filter((c) => c.id !== colonistId && c.profession === "entertainer" && c.workBuildingId === buildingId).length;
+    const totalAssigned = colony.colonists.filter((c) => c.id !== colonistId && c.profession === "entertainer" && c.workBuildingId).length;
     if (assigned >= 1) { state.statusMessage = "Rekreačné centrum má kapacitu jedného animátora."; return false; }
+    if (totalAssigned >= 2) { state.statusMessage = "Kolónia môže mať najviac dvoch aktívnych animátorov."; return false; }
     colonist.workBuildingId = buildingId;
     state.statusMessage = colonist.name + " nastúpil do Rekreačného centra.";
     return true;
