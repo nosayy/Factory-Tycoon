@@ -237,3 +237,9 @@
 - [x] Overuje sa, že prvá aj posledná karta sú po posunutí reálne viditeľné vnútri výskumného panela.
 - [x] Opravený nezávislý E2E problém: pred testom ručnej ťažby sa zatvorí predvolene otvorená minimapa, ktorá prekrývala tlačidlo AKCIA.
 - [ ] Čakať na CI; úspešnosť dotykového gesta sa označí až po zelenom behu Chromium.
+
+### Výskum — priame ťahanie kariet prstom
+- [x] Výskumný zoznam má explicitné pointer-drag posúvanie; potiahnutie mimo tlačidiel mení scroll pozíciu priamo.
+- [x] Počas ťahania sa vypne výber textu a karta sa neaktivuje omylom; klikacie tlačidlá výskumu zostávajú interaktívne.
+- [x] Dotykový E2E scenár overuje pohyb hore aj dole; desktop scenár overuje koliesko a Home/End.
+- [ ] Čakať na CI nového commitu; následne opraviť prípadné zlyhania a overiť ručne na tablete.
