@@ -1,3 +1,4 @@
+import { getBiomeRegionAt } from "../Data/planets.js";
 export const BIOME_FIELD_EVENTS = {
   rustlands: { id: "iron_rain", name: "Železný dážď", resource: "iron_ore", multiplier: 1.35, description: "Magnetické zrážky uvoľňujú železnú rudu." },
   copper_dunes: { id: "charged_sands", name: "Nabitý piesok", resource: "copper_ore", multiplier: 1.35, description: "Elektrostatické víry odhaľujú medené žily." },
@@ -65,10 +66,7 @@ export function getBiomeEventMiningMultiplier(state, deposit) {
   if (!state || !deposit) return 1;
   const event = BIOME_FIELD_EVENTS[state.biomeEvents?.activeBiome];
   if (!event || deposit.item !== event.resource) return 1;
-  const zone = (state.zones || []).find((item) =>
-    item.unlocked && item.biome === state.biomeEvents.activeBiome &&
-    deposit.x >= item.x1 && deposit.x <= item.x2 &&
-    deposit.y >= item.y1 && deposit.y <= item.y2
-  );
-  return zone ? event.multiplier : 1;
+  const region = getBiomeRegionAt(state.planetId, deposit.x, deposit.y);
+  const zone = region && (state.zones || []).find((item) => item.id === region.zoneId && item.unlocked);
+  return zone && region.biome === state.biomeEvents.activeBiome ? event.multiplier : 1;
 }
