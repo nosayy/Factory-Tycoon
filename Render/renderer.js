@@ -871,6 +871,51 @@ function drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty) {
       ctx.fill();
     }
   }
+  // Sparse, deterministic micro-relief gives each biome a readable ground signature.
+  // Features are coordinate-seeded, so they never shimmer or crawl with camera movement.
+  if (tile >= 22 && biomeTileNoise(tx, ty, 29) > 0.38) {
+    const nx = px + tile * (0.22 + biomeTileNoise(tx, ty, 31) * 0.5);
+    const ny = py + tile * (0.24 + biomeTileNoise(tx, ty, 37) * 0.48);
+    const variant = biomeTileNoise(tx, ty, 41);
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(0.7, tile * 0.014);
+    ctx.globalAlpha = 0.14 + variant * 0.08;
+    ctx.strokeStyle = profile.highlight;
+    ctx.fillStyle = profile.grain;
+    ctx.beginPath();
+    if (biome.motif === "strata") {
+      ctx.moveTo(nx - tile * .19, ny - tile * .035);
+      ctx.quadraticCurveTo(nx, ny - tile * (.11 + variant * .04), nx + tile * .2, ny - tile * .015);
+      ctx.moveTo(nx - tile * .12, ny + tile * .075);
+      ctx.quadraticCurveTo(nx + tile * .02, ny + tile * .025, nx + tile * .15, ny + tile * .08);
+      ctx.stroke();
+    } else if (biome.motif === "dune") {
+      ctx.moveTo(nx - tile * .22, ny + tile * .04);
+      ctx.quadraticCurveTo(nx - tile * .015, ny - tile * (.12 + variant * .05), nx + tile * .22, ny + tile * .025);
+      ctx.stroke();
+    } else if (biome.motif === "crystal") {
+      ctx.moveTo(nx - tile * .12, ny - tile * .12);
+      ctx.lineTo(nx - tile * .025, ny + tile * .015);
+      ctx.lineTo(nx + tile * .12, ny - tile * .075);
+      ctx.moveTo(nx - tile * .025, ny + tile * .015);
+      ctx.lineTo(nx + tile * .025, ny + tile * .14);
+      ctx.stroke();
+    } else if (biome.motif === "mire") {
+      ctx.ellipse(nx, ny, tile * (.12 + variant * .06), tile * .045, -.12, .15, Math.PI * 1.8);
+      ctx.stroke();
+      ctx.globalAlpha *= .45;
+      ctx.beginPath(); ctx.arc(nx, ny, tile * .025, 0, Math.PI * 2); ctx.fill();
+    } else if (biome.motif === "lava") {
+      ctx.moveTo(nx - tile * .13, ny - tile * .12);
+      ctx.lineTo(nx - tile * .015, ny - tile * .015);
+      ctx.lineTo(nx - tile * .055, ny + tile * .055);
+      ctx.lineTo(nx + tile * .14, ny + tile * .14);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   ctx.restore();
 }
 
