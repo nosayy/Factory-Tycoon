@@ -57,6 +57,16 @@ function writeSse(res, eventName, dataObj) {
   }
 }
 
+export function writeSseHeartbeat(res) {
+  if (!res || res.writableEnded) return false;
+  try {
+    res.write(': ping\n\n');
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
 app.get('/api/coop/health', (_req, res) => {
   res.json({ ok: true, rooms: coopRooms.size });
 });
