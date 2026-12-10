@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
-import { advanceBiomeEvents, BIOME_FIELD_EVENTS, getBiomeEventMiningMultiplier } from "../Core/biome-events.js";
+import { advanceBiomeEvents, BIOME_FIELD_EVENTS, getBiomeEventMiningMultiplier, getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
 import { getBiomeMiningMultiplier } from "../Core/simulation.js";
 
 function advanceInSteps(state, seconds) {
@@ -81,4 +81,13 @@ test("all five field anomalies target a resource belonging to their biome", () =
   assert.deepEqual(Object.keys(BIOME_FIELD_EVENTS).sort(), ["carbon_basin", "copper_dunes", "rustlands", "silicon_highlands", "volcanic_rift"]);
   assert.deepEqual(Object.values(BIOME_FIELD_EVENTS).map((event) => event.multiplier), [1.35, 1.35, 1.35, 1.35, 1.35]);
   assert.deepEqual(Object.values(BIOME_FIELD_EVENTS).map((event) => event.resource).sort(), ["copper_ore", "iron_ore", "oil", "silicon_ore", "titanium"]);
+});
+
+
+test("each biome field anomaly has a distinct atmospheric visual profile", () => {
+  const profiles = Object.keys(BIOME_FIELD_EVENTS).map((biomeId) => getBiomeFieldEventVisualProfile(biomeId));
+  assert.equal(profiles.length, 5);
+  assert.ok(profiles.every((profile) => profile && profile.color && profile.glow && profile.motion && profile.density > 0));
+  assert.equal(new Set(profiles.map((profile) => profile.motion)).size, 5);
+  assert.equal(getBiomeFieldEventVisualProfile("unknown_biome"), null);
 });
