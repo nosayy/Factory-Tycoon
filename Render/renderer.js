@@ -48,6 +48,16 @@ export function getDroneVisualProfile(mode) {
   return { color: "#fbbf24", shell: "#854d0e", task: "logistics", cargo: true };
 }
 
+export function getColonistActivityProfile(timeSeconds, index = 0) {
+  const safeTime = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
+  const phase = ((safeTime / 14 + Math.max(0, Number(index) || 0) * 0.29) % 1 + 1) % 1;
+  const travelOut = 0.28;
+  const workEnd = 0.76;
+  if (phase < travelOut) return { phase: "outbound", progress: phase / travelOut, direction: 1, atWork: false };
+  if (phase < workEnd) return { phase: "working", progress: 1, direction: 0, atWork: true };
+  return { phase: "returning", progress: 1 - (phase - workEnd) / (1 - workEnd), direction: -1, atWork: false };
+}
+
 export function getBotWorkVisualProfile(profession, buildingType) {
   if (buildingType === "miner" || profession === "miner") return { task: "extract", color: "#fbbf24", tool: "drill" };
   if (buildingType === "smelter" || buildingType === "refinery") return { task: "process", color: "#fb923c", tool: "wrench" };
@@ -2620,6 +2630,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       animState = "idle",
       mineProgress = 0,
       label = "",
+      statusLabel = "",
       isBot = false,
       robotProfile = null
     } = opts;
@@ -2865,7 +2876,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const boxH = fontSize + 6;
       const tagX = cx - textW / 2;
       const tagY = cy - unit * 1.15 - boxH - 5;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
       ctx.fillRect(tagX, tagY, textW, boxH);
       ctx.strokeStyle = fillColor;
       ctx.lineWidth = 1.2;
@@ -2874,6 +2885,21 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(label, cx, tagY + boxH / 2 + 0.5);
+      if (statusLabel) {
+        const statusFont = Math.max(8, Math.floor(tile * 0.16));
+        ctx.font = `800 ${statusFont}px system-ui, sans-serif`;
+        const statusW = ctx.measureText(statusLabel).width + 10;
+        const statusH = statusFont + 5;
+        const statusX = cx - statusW / 2;
+        const statusY = tagY + boxH + 2;
+        ctx.fillStyle = statusLabel === "PRACUJE" ? "rgba(20,83,45,.94)" : "rgba(30,41,59,.94)";
+        ctx.fillRect(statusX, statusY, statusW, statusH);
+        ctx.strokeStyle = statusLabel === "PRACUJE" ? "#4ade80" : "#64748b";
+        ctx.strokeRect(statusX, statusY, statusW, statusH);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = `700 ${statusFont}px system-ui, sans-serif`;
+        ctx.fillText(statusLabel, cx, statusY + statusH / 2 + 0.5);
+      }
       ctx.textBaseline = "alphabetic";
     }
   };
@@ -3042,19 +3068,17 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     };
     const route = getColonistVisualRoute(state, colonist, home, workplace, colonistLayoutSignature);
     // Robotický pracovník používa trasu okolo prekážok, nie priamku cez stroje.
-    const routePhase = (animationTime / 8 + index * 0.29) % 2;
-    const travel = routePhase <= 1 ? routePhase : 2 - routePhase;
-    const routeSample = sampleVisualRoute(route, travel);
+    const activity = getColonistActivityProfile(animationTime, index);
+    const routeSample = sampleVisualRoute(route, activity.progress);
     const workerX = routeSample.x;
     const workerY = routeSample.y;
     if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1) continue;
     const profession = colonist.profession || "botanist";
-    const atWork = Boolean(workplace) && travel > 0.94;
+    const atWork = Boolean(workplace) && activity.atWork;
     const workAnimation = atWork ? "work" : workplace ? "walk" : "idle";
     const workProfile = atWork ? getBotWorkVisualProfile(profession, workplace.type) : null;
-    const direction = routePhase <= 1 ? 1 : -1;
-    const dx = routeSample.dx * direction;
-    const dy = routeSample.dy * direction;
+    const dx = routeSample.dx * activity.direction;
+    const dy = routeSample.dy * activity.direction;
     drawEngineerAvatar(workerX, workerY, {
       fillColor: professionColors[profession] || "#cbd5e1",
       strokeColor: "#0f172a",
@@ -3063,6 +3087,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       facingKey: colonist,
       animState: workAnimation,
       label: `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}`,
+      statusLabel: workplace ? (atWork ? "PRACUJE" : "PRESUN") : "VOĽNÝ",
       robotProfile: getRobotVisualProfile(profession),
       isBot: true,
       workProfile
