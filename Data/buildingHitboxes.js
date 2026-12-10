@@ -63,15 +63,22 @@ const SILHOUETTES = Object.freeze({
     [[76,202],[200,139],[324,202],[324,252],[200,316],[76,250]],
     [[177,178],[223,154],[223,275],[177,299]],
     PLATFORM
+  ],
+  splitter: [
+    [[84,248],[84,207],[200,148],[316,207],[316,248],[200,307]],
+    [[123,208],[200,169],[277,208],[200,247]],
+    PLATFORM
+  ],
+  merger: [
+    [[84,248],[84,207],[200,148],[316,207],[316,248],[200,307]],
+    [[123,208],[200,169],[277,208],[200,247]],
+    PLATFORM
   ]
 });
 
 function getSpriteTransform(type, buildingX, buildingY, buildingW = 1, buildingH = 1) {
   if (type === "hub") {
     return { x: buildingX - 0.34, y: buildingY - 0.34, width: Math.max(1, buildingW) + 0.68, height: Math.max(1, buildingH) + 0.68 };
-  }
-  if (type === "nuclear_reactor") {
-    return { x: buildingX + 0.12, y: buildingY + 0.12, width: 0.76, height: 0.76 };
   }
   return { x: buildingX - 0.48, y: buildingY - 0.86, width: 1.96, height: 1.96 };
 }
