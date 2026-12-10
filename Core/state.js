@@ -278,7 +278,9 @@ function normalizeState(raw) {
     ...baseValue,
     ...(rawValue || {}),
     x: baseValue.x,
-    y: baseValue.y
+    y: baseValue.y,
+    w: baseValue.w,
+    h: baseValue.h
   });
 
   // Merge deposits by id and include newly added starter deposits in existing saves
