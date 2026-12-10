@@ -192,7 +192,7 @@ export function createInitialState() {
     },
 
     furnaceSite: {
-      x: 13,
+      x: 14,
       y: 8,
       w: 2,
       h: 2,
@@ -215,23 +215,23 @@ export function createInitialState() {
 
     // Samostatná obchodná výkupňa; expedície majú vlastné centrum na inom mieste.
     marketPost: {
-      x: 13,
+      x: 18,
       y: 12,
       w: 2,
       h: 2
     },
 
     expeditionPad: {
-      x: 15,
-      y: 6,
+      x: 18,
+      y: 8,
       w: 2,
       h: 2,
       mission: { status: "idle", remaining: 0, completedRuns: 0, missionId: null, dispatchWeather: null, riskPenalty: 0, lastMissionId: null, lastRiskPenalty: 0 }
     },
 
     launchPad: {
-      x: 9,
-      y: 15,
+      x: 10,
+      y: 18,
       w: 3,
       h: 2,
       phaseIndex: 0,
