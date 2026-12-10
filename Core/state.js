@@ -2,6 +2,7 @@ import { ITEMS, LAUNCH_PHASES, STARTER_CONFIG } from "../Data/items.js";
 import { PLANETS } from "../Data/planets.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { createEnvironmentState } from "./environment.js";
+import { createBiomeEventState } from "./biome-events.js";
 
 export const MAP_SIZE = 34;
 export const BASE_TILE = 44;
@@ -56,6 +57,7 @@ export function createInitialState() {
     mapSize: mapSize,
     planetCompleted: false,
     environment: createEnvironmentState(),
+    biomeEvents: createBiomeEventState(),
     credits: STARTER_CONFIG.credits ?? 150,
     colony: { housing: 3, morale: 82, rations: 8, rationTimer: 0, upkeepTimer: 0, nextColonistId: 2, colonists: [{ id: "colonist-1", name: "Mira", profession: "botanist", morale: 82 }] },
     drones: { nextId: 1, units: [] },
@@ -244,6 +246,7 @@ function normalizeState(raw) {
     ...raw,
     version: 3,
     environment: { ...createEnvironmentState(), ...(raw.environment || {}) },
+    biomeEvents: { ...createBiomeEventState(), ...(raw.biomeEvents || {}) },
     drones: { ...base.drones, ...(raw.drones || {}), units: Array.isArray(raw.drones?.units) ? raw.drones.units.map((d, i) => ({ id: d.id || `drone-${i+1}`, name: d.name || `Servisný dron ${i+1}`, targetBuildingId: typeof d.targetBuildingId === "string" ? d.targetBuildingId : null, mode: ["logistics", "supply", "colony_supply"].includes(d.mode) ? d.mode : "repair", sourceStorageId: typeof d.sourceStorageId === "string" ? d.sourceStorageId : null, itemId: typeof d.itemId === "string" ? d.itemId : null, battery: Math.max(0, Math.min(100, Number.isFinite(Number(d.battery)) ? Number(d.battery) : 100)), timer: Math.max(0, Number(d.timer) || 0) })) : [] },
     blueprints: Array.isArray(raw.blueprints) ? raw.blueprints.filter((b) => b && typeof b.id === "string" && Array.isArray(b.buildings)).slice(0, 12) : [],
     colony: { ...base.colony, ...(raw.colony || {}), colonists: Array.isArray(raw.colony?.colonists) ? raw.colony.colonists.map((c, i) => ({ id: c.id || `colonist-${i+1}`, name: c.name || `Kolonista ${i+1}`, profession: ["botanist","miner","engineer","technician"].includes(c.profession) ? c.profession : "technician", morale: Math.max(0, Math.min(100, Number.isFinite(Number(c.morale)) ? Number(c.morale) : 70) ), workBuildingId: typeof c.workBuildingId === "string" ? c.workBuildingId : null })) : base.colony.colonists },
@@ -446,6 +449,7 @@ function buildSavePayload(state) {
     mapSize: state.mapSize,
     planetCompleted: state.planetCompleted,
     environment: { ...createEnvironmentState(), ...(state.environment || {}) },
+    biomeEvents: { ...createBiomeEventState(), ...(state.biomeEvents || {}) },
     colony: state.colony,
     drones: state.drones,
     blueprints: state.blueprints,
