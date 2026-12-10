@@ -9,8 +9,9 @@ function unlockedState() {
   const state = createInitialState();
   state.furnaceSite.completed = true;
   state.research.unlocked.basic_automation = true;
-  state.deposits = [{ id: "ore", item: "iron_ore", x: 10, y: 30, richness: 2 }];
+  state.deposits = [{ id: "ore", item: "iron_ore", x: 3, y: 30, richness: 2 }];
   state.ruins = [{ id: "ruin", x: 30, y: 30, discovered: false }];
+  state.zones.find((zone) => zone.id === "deep_volcano_zone").unlocked = true;
   return state;
 }
 
@@ -25,7 +26,7 @@ test("large production buildings reserve their full 2x2 ground footprint", () =>
 
 test("large buildings cannot cover deposits, ruins, locked tiles or leave map bounds", () => {
   const state = unlockedState();
-  assert.equal(canPlaceBuilding(state, "refinery", 9, 29), false, "must not cover the adjacent ore deposit");
+  assert.equal(canPlaceBuilding(state, "refinery", 2, 29), false, "must not cover the adjacent ore deposit");
   assert.equal(canPlaceBuilding(state, "assembler", 29, 29), false, "must not cover a ruin");
   assert.equal(canPlaceBuilding(state, "generator", 32, 33), false, "must not cross into a locked region");
   assert.equal(canPlaceBuilding(state, "smelter", 79, 79), false, "must fit inside the map");
@@ -33,8 +34,8 @@ test("large buildings cannot cover deposits, ruins, locked tiles or leave map bo
 
 test("miners remain single-tile and can be placed directly on an ore deposit", () => {
   const state = unlockedState();
-  assert.equal(canPlaceBuilding(state, "miner", 10, 30), true);
-  state.placedBuildings.push({ id: "miner-a", type: "miner", x: 10, y: 30, w: 1, h: 1 });
+  assert.equal(canPlaceBuilding(state, "miner", 3, 30), true);
+  state.placedBuildings.push({ id: "miner-a", type: "miner", x: 3, y: 30, w: 1, h: 1 });
   assert.equal(canPlaceBuilding(state, "miner", 25, 25), false);
 });
 
