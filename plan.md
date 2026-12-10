@@ -122,3 +122,6 @@
 \n- [~] **Robotickí pracovníci — vizuálny blok:** doplnené profesijne odlíšené pancierové panely pre osem profesií, kĺbové detaily nôh, kovové chodidlá a pulzujúca anténa; pri práci sa zobrazujú profesijne odlišné nástroje s animovaným pohybom. Zachovaná existujúca smerová animácia a herné pracovné cykly. Testy kontrolujú osem jedinečných farebných profilov. Tabletové overenie zostáva otvorené.\n
 
 - [~] **Robotické pracovné animácie:** doplnené profesijne a pracoviskovo špecifické profily nástrojov/indikátorov; testy rozlišujú ťažbu, spracovanie, montáž, pestovanie, zdravotnú službu a servis. Herná simulácia a produkčné časy sa nemenili.
+
+
+- [~] **Výrobné stroje — animované mechanizmy na atlasových modeloch:** sprite verzia už nezostáva iba pri pulzujúcom stavebnom svetle; doplnené sú malé typovo odlišné pohyblivé mechanizmy pre ťažbu, generátor, pec, rafinériu, montáž a jadrový reaktor. Animácia je časovo deterministická a nemení produkciu ani spotrebu. Automatické testy kontrolujú šesť rozdielnych profilov; čitateľnosť a mierka čakajú na tabletové overenie.
