@@ -287,7 +287,6 @@ function normalizeState(raw) {
       }
     },
     furnaceSite: { ...base.furnaceSite, ...(raw.furnaceSite || {}) },
-    marketPost: { ...base.marketPost, ...(raw.marketPost || {}) },
     expeditionPad: {
       ...base.expeditionPad,
       ...(raw.expeditionPad || {}),
@@ -352,6 +351,13 @@ function normalizeState(raw) {
       actionHeld: false
     }
   };
+
+  // Staršie uloženia používali miesto dnešnej výkupne ako expedičnú plochu.
+  // Zachovaj rozbehnutú misiu, ale premiestni expedičné centrum vedľa výkupne.
+  if (!raw.marketPost && Number(raw.expeditionPad?.x) === 13 && Number(raw.expeditionPad?.y) === 12) {
+    merged.expeditionPad.x = 16;
+    merged.expeditionPad.y = 12;
+  }
 
   // Migrácia starších uložených pozícií: ak už bola postavená pec alebo stroje, zachovaj odomknutú automatizáciu.
   if (
