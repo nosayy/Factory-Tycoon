@@ -1274,6 +1274,17 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Pridaná záložná cesta pre prehliadače, kde Clipboard API chýba alebo je blokované: vytvorenie textového poľa, označenie celého výpisu a pokus o `execCommand("copy")`.
 - [x] Ak systémové kopírovanie zlyhá, výpis zostane viditeľne označený v textovom poli, aby ho bolo možné skopírovať podržaním prsta.
 - [x] Opravený oddeľovač riadkov výpisu z doslovného `\\n` na skutočné nové riadky.
-- [ ] Čaká na CI a Pages deployment.
-- [ ] Manuálne overiť kopírovanie v Chrome na tablete; fallback závisí od podpory systémového výberu textu v prehliadači.
+- [x] CI a GitHub Pages deployment pre commit `2d943fbcc13f5a32de541aa141cd1ff1def3ad6e` úspešné.
+- [x] Používateľ potvrdil, že hra aj húsenica fungujú bez chýb; samotné kopírovanie na tablete týmto potvrdením nebolo samostatne izolovane otestované. fallback závisí od podpory systémového výberu textu v prehliadači.
 - Commity: `319263a2b6c6ed87b6c58865375863d4a5b9b9bf`, `230308d8ccddd1f755695819dee3e947f569c4af`.
+
+
+### Kampaň AETHEL-4 — presné počítanie ťažby na strategických ložiskách
+- [x] Audit odhalil chybu: ciele kapitoly 6 kontrolovali všeobecný `miner.minedTotal` spolu s aktuálnou polohou vrtáka. Ak hráč najprv vyťažil suroviny inde a potom presunul vrták na ropu/titán/kryštál/urán, mohol sa cieľ splniť bez jedinej vyťaženej jednotky z daného ložiska.
+- [x] Simulácia teraz popri celkovom počítadle eviduje aj `minedByDeposit[depositId]`; každá dokončená ťažobná jednotka sa priradí ku konkrétnemu ložisku.
+- [x] Ciele ropy, titánu, kryštálu a uránu kontrolujú počítadlo príslušného ložiska, nie súhrnnú ťažbu vrtáka.
+- [x] Uloženie hry aj Co-op snapshot prenášajú celý objekt budovy; nová mapa počítadiel preto zostáva súčasťou existujúcej serializácie bez zmeny formátu save.
+- [x] Testovacie fixtures kampane aktualizované na per-deposit počítadlá; pridaný regresný test, že 99 jednotiek vyťažených inde nesplní ropný cieľ.
+- [ ] Čaká na CI a Pages deployment posledných commitov.
+- [ ] Manuálne overiť v hre: vyťažiť inú surovinu, presunúť vrták na strategické ložisko a potvrdiť, že cieľ sa dokončí až po prvej jednotke z neho.
+- Commity: `4e6c57bc2077a41e4d5d5585650d1e415c6f40dd`, `cbd32e301e477ddd7a0a3c617f8ecc82c14a195e`, `d509389fe30ab4f374d69acec23d14eeeaefdf25`, `1af27f6528742e27bb0e3c9c7d557230517d5471`.
