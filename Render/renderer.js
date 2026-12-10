@@ -11,14 +11,13 @@ export const floatingActionButtons = [];
 
 const colonistRouteCache = new WeakMap();
 
-function getColonistVisualRoute(state, colonist, home, workplace) {
+function getColonistVisualRoute(state, colonist, home, workplace, layoutSignature) {
   const mapSize = Math.max(1, Number(state.mapSize) || MAP_SIZE);
   const layoutKey = [
     home.x, home.y, home.w, home.h,
     workplace?.id || "home", workplace?.x || 0, workplace?.y || 0,
     workplace?.w || 1, workplace?.h || 1,
-    (state.zones || []).map((z) => z.id + (z.unlocked ? "1" : "0")).join(","),
-    (state.placedBuildings || []).map((b) => [b.id,b.x,b.y,b.w||1,b.h||1].join(":")).join("|")
+    layoutSignature
   ].join("/");
   const cached = colonistRouteCache.get(colonist);
   if (cached?.key === layoutKey) return cached.route;
@@ -1669,6 +1668,10 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
   // Kolonisti sú viditeľní priamo pri svojom pracovisku; nevyžadujú samostatné entity ani časovače.
   const colonists = state.colony?.colonists || [];
+  const colonistLayoutSignature = [
+    (state.zones || []).map((z) => z.id + (z.unlocked ? "1" : "0")).join(","),
+    (state.placedBuildings || []).map((b) => [b.id,b.x,b.y,b.w||1,b.h||1].join(":")).join("|")
+  ].join("/");
   const professionColors = {
     botanist: "#86efac",
     miner: "#fbbf24",
@@ -1697,7 +1700,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       x: home.x + home.w / 2 - 0.28 + (index % 2) * 0.56,
       y: home.y + home.h / 2 + 0.35 + (index % 3) * 0.12
     };
-    const route = getColonistVisualRoute(state, colonist, home, workplace);
+    const route = getColonistVisualRoute(state, colonist, home, workplace, colonistLayoutSignature);
     // Robotický pracovník používa trasu okolo prekážok, nie priamku cez stroje.
     const routePhase = (animationTime / 8 + index * 0.29) % 2;
     const travel = routePhase <= 1 ? routePhase : 2 - routePhase;
