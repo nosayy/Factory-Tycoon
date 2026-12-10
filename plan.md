@@ -41,7 +41,10 @@
 - [x] Ložiská všetkých aktuálnych rúd a minerálov majú odlišné tvary, farby a skratky aj pri bežnom zoome.
 - [ ] Vizuálne doladiť mierku a kontrast rúd na reálnom tablete.
 - [ ] Dokončiť animácie všetkých výrobných cyklov, pásov, postáv, dronov, počasia a prostredia.
-- [ ] Zjednotiť art direction piatich biómov; odstrániť dôležité placeholdery.
+- [ ] Zjednotiť profesionálny art direction piatich biómov; odstrániť dôležité placeholdery.
+- [ ] **Fog of War:** nepreskúmané územie zakryť nepriehľadnou atmosférickou hmlou, ktorá skryje terén aj objekty; mapu plynulo odkrývať podľa postupu prieskumu a už objavené územia ponechať odkryté.
+- [ ] Doplniť plynulé prechody okraja hmly, jemné vrstvenie oparu a samostatné farebné ladenie hmly pre každý bióm.
+- [ ] Udržať jednotný profesionálny 2.5D sci-fi industriálny štýl: konzistentná mierka, perspektíva, materiály, svetelné akcenty, tiene a čitateľnosť pri oddialení aj na tablete.
 - [~] Doplniť chýbajúcu ambientnú vrstvu a hudbu; zachovať ovládanie hlasitosti. Procedurálny podklad a atmosférický šum už reagujú na aktuálny bióm, počasie a denný cyklus, používajú existujúcu hlasitosť/stlmenie a stíchnu pri pozastavení. Pridané automatické testy odomknutia audia, hlasitosti, stlmenia, ambientnej vrstvy a zvukových signálov. Zostáva posluchové doladenie na mobile/tablete a overenie vyváženia hlasitosti.
 
 ### Co-op a výkon
@@ -69,6 +72,7 @@
 
 1. Nepridávať nové systémy ani feature creep; dokončiť už začaté veci.
 2. Vizuál, animácie, zvuk a výkon sú súčasťou dokončenia, nie post-release doplnok.
-3. Po každom ucelenom bloku aktualizovať tento krátky prehľad.
-4. Označiť ako hotové iba skutočne implementované a nasadené veci.
-5. Hru neoznačiť za release-ready bez reálneho tabletového a dvojzariadeniového Co-op testu.
+3. Grafika musí pôsobiť ako jednotná profesionálna hra; samotné splnenie technických testov nestačí — vyžaduje sa aj vizuálna kontrola v reálnej hre.
+4. Po každom ucelenom bloku aktualizovať tento krátky prehľad.
+5. Označiť ako hotové iba skutočne implementované a nasadené veci.
+6. Hru neoznačiť za release-ready bez reálneho tabletového a dvojzariadeniového Co-op testu.
