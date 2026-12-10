@@ -21,9 +21,9 @@ export const BIOME_DISCOVERY_STORIES = {
       {
         id: "rust_signal",
         source: "expedition",
-        sourceId: "signal",
-        title: "Ozvena pod povrchom",
-        description: "Starý prijímač zachytí odpoveď z miest, ktoré na aktuálnej mape nie sú zakreslené."
+        sourceId: "salvage",
+        title: "Záznam zo záchrannej výpravy",
+        description: "Záchranný tím prinesie zo skladu poškodený prijímač, ktorý zachytáva odpoveď z miest mimo aktuálnej mapy."
       }
     ],
     reveal: {
@@ -177,4 +177,44 @@ export function recordBiomeDiscoveryClue(state, biomeId, source, sourceId) {
   if (recorded.includes(clue.id)) return null;
   recorded.push(clue.id);
   return clue;
+}
+
+export const BIOME_ZONE_DISCOVERY_REQUIREMENTS = {
+  east_copper_zone: {
+    title: "Ozvena prvej kolónie",
+    biome: "rustlands",
+    clueIds: ["rust_archive", "rust_signal"],
+    description: "Preskúmaj archív prvej kolónie a dokonči záchrannú expedíciu v Planine železnej hrdze."
+  },
+  north_silicon_zone: {
+    title: "Medený šepot",
+    biome: "copper_dunes",
+    clueIds: ["copper_relay", "copper_expedition"],
+    description: "Preskúmaj medený komunikačný uzol a obnov relé expedíciou."
+  },
+  west_coal_zone: {
+    title: "Svetlo v kameni",
+    biome: "silicon_highlands",
+    clueIds: ["silicon_lab", "silicon_survey"],
+    description: "Preskúmaj kryštálové laboratórium a dokonči vedecký prieskum kryštálov."
+  },
+  deep_volcano_zone: {
+    title: "Pod hladinou ticha",
+    biome: "carbon_basin",
+    clueIds: ["carbon_pump", "carbon_expedition"],
+    description: "Preskúmaj opustenú čerpaciu stanicu a dokonči expedíciu do hlbinnej studne."
+  }
+};
+
+export function getBiomeZoneDiscoveryRequirement(zoneId) {
+  return BIOME_ZONE_DISCOVERY_REQUIREMENTS[zoneId] || null;
+}
+
+export function getBiomeZoneDiscoveryStatus(state, zoneId) {
+  const requirement = getBiomeZoneDiscoveryRequirement(zoneId);
+  if (!requirement) return { required: false, ready: true, found: [], missing: [] };
+  const recorded = new Set(state?.research?.biomeStoryClues || []);
+  const found = requirement.clueIds.filter((id) => recorded.has(id));
+  const missing = requirement.clueIds.filter((id) => !recorded.has(id));
+  return { required: true, ready: missing.length === 0, found, missing, requirement };
 }
