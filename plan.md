@@ -792,3 +792,13 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy pokrývajú správne a nesprávne typy pracovísk, odobratie priradenia a uloženie/obnovenie pracoviska. CI pre commit testovacieho bloku `0dd8fcb94cd43eaa0e8ba05022f4c672d10dcecb` prešlo úspešne; následný save/load testovací commit `3b2f261a274260e4d22698b1c3c78cfb0cb94e34` čaká na nové CI potvrdenie.
 - Súvisiace commity: simulácia `6755bf447a61a74f7d2f7dbe8aecfb55c479a140`; save normalizácia `3b5b2f3f3f90e7ec64d65fd379744960c62a5be7`; UI `e03b0542ebd6769623599af10c6d5baf53e3454f`; testy priradenia `0dd8fcb94cd43eaa0e8ba05022f4c672d10dcecb`; zrušenie starého pracoviska pri zmene profesie `5268b973bda1f47d9b00c8be562dc6db9a4f5d01`; test save/load `3b2f261a274260e4d22698b1c3c78cfb0cb94e34`.
 - Nasadenie Pages sa vyhodnotí až po dokončení behov pre posledný commit. Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+## 61. Cielená údržba osady inžiniermi
+
+- Inžinieri už automaticky neopravujú všetky budovy v továrni. Každý inžinier sa priraďuje ku konkrétnemu existujúcemu udržiavateľnému stroju alebo budove; oprava sa vykonáva výhradne na tomto cieli.
+- Podporované ciele sú vrtáky, generátory, taviarne, rafinérie, montážne lisy a jadrové reaktory. Neplatný alebo neexistujúci cieľ sa odmietne. Na jednu budovu možno prideliť najviac dvoch inžinierov.
+- Rýchlosť opravy zostáva 0,025 bodu životnosti za sekundu na jedného inžiniera. Dvaja inžinieri na jednom cieli sa sčítajú; životnosť sa nikdy nezvýši nad 100 %.
+- Karta Kolónia ponúka inžinierom výber z reálne postavených udržiavateľných budov. Priradenie používa rovnakú host-only validáciu a uloženie pracoviska ako baníci a technici. Staršie pozície s inžiniermi bez pracoviska zostávajú kompatibilné, ale už nespúšťajú globálne opravy.
+- Upravený je existujúci test opráv a pridaný test, ktorý overuje opravu iba prideleného stroja a odmietnutie neexistujúceho cieľa.
+- Súvisiace commity: simulácia a cielené opravy `023e6980835a7d28fc464518743801b98e676f46`; UI pracoviska inžiniera `8593c5c0b53faa4b2eb48fafb7fb79164687249c`; testy `a2fc79d58d40731f27ce12d4ad82cb8aeaf3f344`; popis profesie `aecb423df68f946e41fc528fd123e4cade610a42`.
+- CI a Pages sa kontrolujú pre najnovší commit dokumentácie. Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
