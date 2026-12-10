@@ -202,10 +202,10 @@ test("restores sector unlock progress without trusting saved zone definitions", 
   const restored = loadGame();
   const restoredEast = restored.zones.find((zone) => zone.id === "east_copper_zone");
   assert.equal(restoredEast.unlocked, true);
-  assert.equal(restoredEast.x1, 18);
-  assert.equal(restoredEast.y1, 6);
-  assert.equal(restoredEast.x2, 78);
-  assert.equal(restoredEast.y2, 18);
+  assert.equal(restoredEast.x1, 56);
+  assert.equal(restoredEast.y1, 0);
+  assert.equal(restoredEast.x2, 79);
+  assert.equal(restoredEast.y2, 55);
   assert.equal(restoredEast.cost, 220);
   assert.equal(restoredEast.biome, "copper_dunes");
   assert.equal(restored.zones.find((zone) => zone.id === "deep_volcano_zone").unlocked, false);
@@ -233,6 +233,15 @@ test("AETHEL-4 starts as an 80x80 continuous world with all five biomes inside b
     zone.x1 <= zone.x2 && zone.y1 <= zone.y2
   ));
   assert.equal(new Set(state.zones.map((zone) => zone.biome)).size, 5);
+  assert.equal(state.worldLayoutVersion, 2);
+  assert.deepEqual([state.hub.x, state.hub.y], [35, 35]);
+  assert.deepEqual([state.furnaceSite.x, state.furnaceSite.y], [38, 35]);
+  for (let y = 0; y < 80; y++) for (let x = 0; x < 80; x++) {
+    assert.ok(getBiomeRegionAt("aethel-4", x, y), `missing world region at ${x},${y}`);
+  }
+  assert.equal(new Set(Array.from({ length: 80 * 80 }, (_, i) =>
+    getBiomeRegionAt("aethel-4", i % 80, Math.floor(i / 80)).id
+  )).size, 9);
   assert.ok(state.deposits.every((deposit) => deposit.x >= 0 && deposit.y >= 0 && deposit.x < 80 && deposit.y < 80));
   assert.ok(state.ruins.every((ruin) => ruin.x >= 0 && ruin.y >= 0 && ruin.x < 80 && ruin.y < 80));
   assert.ok(state.player.x >= 0 && state.player.x < 80);
@@ -242,6 +251,7 @@ test("migrates 34x34 saves into the 80x80 world without losing progress or explo
   localStorage.clear();
   const legacy = createInitialState();
   legacy.mapSize = 34;
+  legacy.worldLayoutVersion = 1;
   legacy.player.x = 11;
   legacy.player.y = 12;
   legacy.camera = { x: 11, y: 12 };
@@ -255,12 +265,12 @@ test("migrates 34x34 saves into the 80x80 world without losing progress or explo
 
   const migrated = loadGame();
   assert.equal(migrated.mapSize, 80);
-  assert.deepEqual([migrated.player.x, migrated.player.y], [11, 12]);
-  assert.deepEqual([migrated.camera.x, migrated.camera.y], [11, 12]);
-  assert.deepEqual([migrated.hub.x, migrated.hub.y], [10, 8]);
-  assert.deepEqual([migrated.placedBuildings[0].x, migrated.placedBuildings[0].y], [15, 14]);
-  assert.ok(migrated.exploredTiles.includes(12 * 80 + 11));
+  assert.deepEqual([migrated.player.x, migrated.player.y], [34, 35]);
+  assert.deepEqual([migrated.camera.x, migrated.camera.y], [34, 35]);
+  assert.deepEqual([migrated.hub.x, migrated.hub.y], [33, 32]);
+  assert.deepEqual([migrated.placedBuildings[0].x, migrated.placedBuildings[0].y], [38, 37]);
+  assert.ok(migrated.exploredTiles.includes(35 * 80 + 34));
   assert.equal(migrated.zones.find((zone) => zone.id === "east_copper_zone").unlocked, true);
   assert.equal(migrated.credits, 777);
-  assert.match(migrated.statusMessage, /80 × 80/);
+  assert.match(migrated.statusMessage, /nové rozloženie/);
 });
