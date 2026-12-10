@@ -2951,3 +2951,13 @@ html.debug-mode #factory-debug { display: block !important; }
     max-height: min(26dvh, 220px);
   }
 }
+@media (max-height: 500px) {
+  .research-console { gap: 4px; }
+  .research-console__hero { flex-basis: 20%; min-height: 40px; max-height: 20%; padding: 4px 8px; gap: 4px; }
+  .research-console__hero h2 { font-size: 12px; }
+  .research-console__hero p { font-size: 7px; }
+  .research-progress { flex-basis: 64px; padding: 4px; }
+  .research-progress strong { font-size: 14px; }
+  .research-list { gap: 5px; padding: 2px 3px 6px; }
+  .research-legend { padding: 3px 6px; }
+}
