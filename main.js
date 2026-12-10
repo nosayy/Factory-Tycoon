@@ -1,4 +1,4 @@
-import { createInitialState, loadGame, saveGame, clearSave, getTotalCarried, getExpectedCarryMax } from "./Core/state.js";
+import { createInitialState, loadGame, saveGame, clearSave, getTotalCarried, getExpectedCarryMax, getTileSize } from "./Core/state.js";
 import {
   updateSimulation,
   getTutorialPrompt,
@@ -36,12 +36,22 @@ let state = loadGame(1) || createInitialState();
 // the explicit ?debug flag is present; normal players get no test surface.
 if (window.__factoryDebugMode === true) {
   window.__factoryDebugSnapshot = () => ({
-    player: { x: state.player?.x, y: state.player?.y },
+    player: {
+      x: state.player?.x,
+      y: state.player?.y,
+      inventory: { ...(state.player?.inventory || {}) },
+      activeItem: state.player?.activeItem,
+      carryCount: state.player?.carryCount
+    },
     camera: { x: state.camera?.x, y: state.camera?.y },
+    tileSize: getTileSize(state, window.innerWidth, window.innerHeight),
     credits: state.credits,
     zoom: state.zoom,
     buildDir: { ...(state.buildDir || state.beltDir || { dx: 1, dy: 0 }) },
     selectedTool: state.selectedTool,
+    statusMessage: state.statusMessage,
+    furnaceCompleted: Boolean(state.furnaceSite?.completed),
+    colonistCount: Array.isArray(state.colony?.colonists) ? state.colony.colonists.length : 0,
     placedBuildings: Array.isArray(state.placedBuildings) ? state.placedBuildings.length : 0,
     unlockedZones: Array.isArray(state.zones) ? state.zones.filter(zone => zone.unlocked).length : 0
   });
