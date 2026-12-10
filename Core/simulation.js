@@ -554,6 +554,10 @@ export function getBuildingAt(state, tx, ty, ignoreId = null) {
   if (tx >= f.x && tx < f.x + f.w && ty >= f.y && ty < f.y + f.h) {
     return "furnace";
   }
+  const market = state.marketPost;
+  if (market && tx >= market.x && tx < market.x + market.w && ty >= market.y && ty < market.y + market.h) {
+    return "market";
+  }
   const e = state.expeditionPad;
   if (tx >= e.x && tx < e.x + e.w && ty >= e.y && ty < e.y + e.h) {
     return "expedition";
@@ -838,6 +842,11 @@ export function getPlayerInteractionTarget(state) {
     return { kind: "hub", hub: h };
   }
 
+  const market = state.marketPost;
+  if (market && distToRect(p.x, p.y, market.x, market.y, market.w, market.h) < 1.2) {
+    return { kind: "market", market };
+  }
+
   const exp = state.expeditionPad;
   if (exp && distToRect(p.x, p.y, exp.x, exp.y, exp.w, exp.h) < 1.2) {
     return { kind: "expedition", expedition: exp };
@@ -860,7 +869,8 @@ export function getActionButtonLabel(state) {
     case "furnaceSite": return "STAVAŤ (E)";
     case "furnace": return "PEC (E)";
     case "hub": return "HUB (E)";
-    case "expedition": return "PREDAŤ (E)";
+    case "market": return "PREDAŤ SUROVINY (E)";
+    case "expedition": return "EXPEDÍCIE (E)";
     default: return "AKCIA (E)";
   }
 }
@@ -1261,11 +1271,11 @@ export function triggerPlayerAction(state, dt = 0.016) {
     return;
   }
 
-  const exp = state.expeditionPad;
-  const distExp = distToRect(p.x, p.y, exp.x, exp.y, exp.w, exp.h);
-  if (distExp < 1.2) {
+  const market = state.marketPost;
+  const distMarket = market ? distToRect(p.x, p.y, market.x, market.y, market.w, market.h) : Infinity;
+  if (distMarket < 1.2) {
     if (totalCarried <= 0) {
-      state.statusMessage = "Predajná sekcia: v batohu nemáš nič na predaj.";
+      state.statusMessage = "Výkupňa surovín: batoh je prázdny. Prines rudu alebo vyrobený materiál a vymeň ho za CR.";
       return;
     }
     const sellKey =
@@ -1277,7 +1287,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
       if (isCoopClient) {
         window.coopManager.sendClientAction({
           kind: "transfer",
-          targetKind: "expedition",
+          targetKind: "market",
           mode: "sell",
           itemId: sellKey,
           qty: have,
@@ -1289,7 +1299,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
       const unitPrice = ITEMS[sellKey]?.sellPrice || 10;
       const earned = qty * unitPrice;
       state.credits += earned;
-      state.statusMessage = `Predané na expedícii: ${qty}× ${ITEMS[sellKey]?.name} za +${earned} CR`;
+      state.statusMessage = `Výkupňa: predané ${qty}× ${ITEMS[sellKey]?.name} za +${earned} CR. V menu môžeš zvoliť aj iný materiál.`;
     }
   }
 }
@@ -1523,6 +1533,7 @@ export function isPlayerPositionBlocked(state, x, y) {
     state?.hub,
     state?.furnaceSite,
     state?.expeditionPad,
+    state?.marketPost,
     state?.launchPad
   ].filter((building) => building && Number.isFinite(Number(building.x)) && Number.isFinite(Number(building.y)));
   for (const building of obstacles) {
@@ -2985,16 +2996,16 @@ export function applyHostCoopAction(state, payload) {
       }
     }
 
-    if (targetKind === "expedition" && mode === "sell") {
-      const exp = state.expeditionPad;
-      if (distToRect(rpx, rpy, exp.x, exp.y, exp.w, exp.h) > MAX_DIST) {
-        return { ok: false, message: "Nie si dostatočne blízko pri Expedícii" };
+    if (targetKind === "market" && mode === "sell") {
+      const market = state.marketPost;
+      if (!market || distToRect(rpx, rpy, market.x, market.y, market.w, market.h) > MAX_DIST) {
+        return { ok: false, message: "Nie si dostatočne blízko pri Výkupni surovín" };
       }
       const amt = Math.min(reqQty, remoteHave);
       if (amt <= 0) return { ok: false, message: "Nemáš nič na predaj" };
       const earn = amt * (ITEMS[itemId].sellPrice || 10);
       state.credits += earn;
-      return { ok: true, message: `Predané: ${amt}× ${ITEMS[itemId].name} (+${earn} CR)`, invDelta: { [itemId]: -amt } };
+      return { ok: true, message: `Výkupňa: predané ${amt}× ${ITEMS[itemId].name} (+${earn} CR)`, invDelta: { [itemId]: -amt } };
     }
 
     if (targetKind === "furnaceSite" && mode === "put") {
