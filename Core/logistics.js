@@ -131,6 +131,19 @@ export function deliverToLaunchPad(state, itemId, qty) {
   return accepted;
 }
 
+// Resolve the occupied footprint, not only the building's anchor tile.
+// Stored w/h already include rotation; definitions are the fallback for older saves.
+function findBuildingAtTile(state, type, tx, ty) {
+  return state.placedBuildings.find((building) => {
+    if (building.type !== type) return false;
+    const def = BUILDINGS[type] || {};
+    const width = Math.max(1, Number(building.w) || Number(def.footprintW) || 1);
+    const height = Math.max(1, Number(building.h) || Number(def.footprintH) || 1);
+    return tx >= building.x && tx < building.x + width &&
+      ty >= building.y && ty < building.y + height;
+  });
+}
+
 function acceptsBeltInput(belt, sourceX, sourceY) {
   if (!Number.isFinite(sourceX) || !Number.isFinite(sourceY)) return true;
   const dir = belt.dir || { dx: 1, dy: 0 };
@@ -187,13 +200,13 @@ export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
       merger.enabled !== false && !merger.bufferItem;
   }
 
-  const storage = state.placedBuildings.find((b) => b.type === "storage" && b.x === tx && b.y === ty);
+  const storage = findBuildingAtTile(state, "storage", tx, ty);
   if (storage) {
     const total = Object.values(storage.storage || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
     return total < (BUILDINGS.storage.bufferMax || 100);
   }
 
-  const smelter = state.placedBuildings.find((b) => b.type === "smelter" && b.x === tx && b.y === ty);
+  const smelter = findBuildingAtTile(state, "smelter", tx, ty);
   if (smelter) {
     smelter.inputs = smelter.inputs || {};
     const curIn = Object.values(smelter.inputs).reduce((a, b) => a + b, 0);
@@ -202,21 +215,21 @@ export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
     );
   }
 
-  const refinery = state.placedBuildings.find((b) => b.type === "refinery" && b.x === tx && b.y === ty);
+  const refinery = findBuildingAtTile(state, "refinery", tx, ty);
   if (refinery) {
     refinery.inputs = refinery.inputs || {};
     const total = Object.values(refinery.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
     return total < 12 && Boolean(REFINERY_RECIPES[itemId]);
   }
 
-  const reactor = state.placedBuildings.find((b) => b.type === "nuclear_reactor" && b.x === tx && b.y === ty);
+  const reactor = findBuildingAtTile(state, "nuclear_reactor", tx, ty);
   if (reactor) {
     reactor.inputs = reactor.inputs || {};
     const total = Object.values(reactor.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
     return total < 12 && ["uranium_cell", "crystal_capacitor"].includes(itemId);
   }
 
-  const assembler = state.placedBuildings.find((b) => b.type === "assembler" && b.x === tx && b.y === ty);
+  const assembler = findBuildingAtTile(state, "assembler", tx, ty);
   if (assembler) {
     const recipe = ASSEMBLER_RECIPES[assembler.recipeId || "wire_coil"];
     if (!recipe || !recipe.inputs[itemId]) return false;
@@ -283,7 +296,7 @@ export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
     return false;
   }
 
-  const storage = state.placedBuildings.find((b) => b.type === "storage" && b.x === tx && b.y === ty);
+  const storage = findBuildingAtTile(state, "storage", tx, ty);
   if (storage) {
     storage.storage = storage.storage || {};
     const total = Object.values(storage.storage).reduce((sum, n) => sum + (Number(n) || 0), 0);
@@ -294,7 +307,7 @@ export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
     return false;
   }
 
-  const smelter = state.placedBuildings.find((b) => b.type === "smelter" && b.x === tx && b.y === ty);
+  const smelter = findBuildingAtTile(state, "smelter", tx, ty);
   if (smelter && SMELTER_RECIPES[itemId]) {
     smelter.inputs = smelter.inputs || {};
     const curIn = Object.values(smelter.inputs).reduce((a, b) => a + b, 0);
@@ -305,7 +318,7 @@ export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
     return false;
   }
 
-  const refinery = state.placedBuildings.find((b) => b.type === "refinery" && b.x === tx && b.y === ty);
+  const refinery = findBuildingAtTile(state, "refinery", tx, ty);
   if (refinery && REFINERY_RECIPES[itemId]) {
     refinery.inputs = refinery.inputs || {};
     const total = Object.values(refinery.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
@@ -316,7 +329,7 @@ export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
     return false;
   }
 
-  const reactor = state.placedBuildings.find((b) => b.type === "nuclear_reactor" && b.x === tx && b.y === ty);
+  const reactor = findBuildingAtTile(state, "nuclear_reactor", tx, ty);
   if (reactor && ["uranium_cell", "crystal_capacitor"].includes(itemId)) {
     reactor.inputs = reactor.inputs || {};
     const total = Object.values(reactor.inputs).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
@@ -327,7 +340,7 @@ export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
     return false;
   }
 
-  const assembler = state.placedBuildings.find((b) => b.type === "assembler" && b.x === tx && b.y === ty);
+  const assembler = findBuildingAtTile(state, "assembler", tx, ty);
   if (assembler) {
     const recipe = ASSEMBLER_RECIPES[assembler.recipeId || "wire_coil"];
     if (recipe && recipe.inputs[itemId]) {
