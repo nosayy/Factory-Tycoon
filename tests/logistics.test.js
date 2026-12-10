@@ -552,6 +552,23 @@ test("conveyor belts can turn freely when the upstream belt feeds the next tile"
   assert.equal(downstream.items[0].id, "iron_ore");
 });
 
+test("delivery accepts and moves items through a right-angle belt turn", () => {
+  const state = createInitialState();
+  const upstream = {
+    id: "delivery-upstream", type: "belt", x: 8, y: 8,
+    dir: { dx: 1, dy: 0 }, items: [{ id: "iron_ore", progress: 1 }]
+  };
+  const turning = {
+    id: "delivery-turn", type: "belt", x: 9, y: 8,
+    dir: { dx: 0, dy: 1 }, items: []
+  };
+  state.placedBuildings = [upstream, turning];
+
+  assert.equal(deliverItemToTarget(state, "iron_ore", 9, 8, 8, 8), true);
+  assert.equal(turning.items.length, 1);
+  assert.equal(turning.items[0].id, "iron_ore");
+});
+
 test("a belt rejects a neighboring belt that is not actually feeding into it", () => {
   const state = createInitialState();
   state.placedBuildings = [
