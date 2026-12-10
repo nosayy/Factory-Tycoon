@@ -35,7 +35,7 @@
   </div>
 
   <div id="hud-controls">
-    <button id="btn-backpack" type="button" aria-label="Otvoriť batoh" title="Batoh a inventár">🎒 BATOH <span id="hud-inv">0 / 10</span></button>
+    <button id="btn-backpack" type="button" aria-label="Otvoriť batoh" title="Batoh a inventár">🎒 BATOH <span id="hud-inv">0 / 10</span></button>\n    <button id="btn-minimap" type="button" aria-label="Otvoriť minimapu" aria-expanded="false" title="Minimapa kolónie">⌖ MAPA</button>
     <button id="btn-guide" type="button" aria-label="Otvoriť sprievodcu" title="Pomoc a sprievodca">? POMOC</button>
     <button id="btn-menu-toggle" type="button">MENU</button>
     <button id="btn-rotate" type="button">OTOČIŤ (R)</button>
@@ -43,6 +43,22 @@
     <button id="btn-zoom-in" type="button">+</button>
     <button id="btn-zoom-out" type="button">−</button>
   </div>
+
+  <section id="minimap-panel" class="hidden" aria-label="Minimapa kolónie">
+    <header class="minimap-header">
+      <div><span class="minimap-kicker">AETHEL-4 / NAVIGÁCIA</span><strong>MAPA KOLÓNIE</strong></div>
+      <button id="btn-minimap-close" type="button" aria-label="Zavrieť minimapu">✕</button>
+    </header>
+    <canvas id="minimap-canvas" width="340" height="340" aria-label="Mapa preskúmaných oblastí. Ťuknutím nastavíš orientačný cieľ."></canvas>
+    <div class="minimap-legend">
+      <span><i class="legend-player"></i> Hráč</span>
+      <span><i class="legend-base"></i> Základňa</span>
+      <span><i class="legend-resource"></i> Ložisko</span>
+      <span><i class="legend-ruin"></i> Ruina</span>
+      <span><i class="legend-coop"></i> Spoluhráč</span>
+    </div>
+    <div class="minimap-footer"><span id="minimap-status" role="status">MAPA KOLÓNIE</span><button id="btn-minimap-clear" type="button">ZRUŠIŤ CIEĽ</button></div>
+  </section>
 
   <div id="main-menu" role="dialog" aria-modal="true" aria-label="Hlavné menu Factory Tycoon">
     <div id="menu-card" class="menu-shell">
