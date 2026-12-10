@@ -126,6 +126,10 @@ export const BUILDINGS = {
     housingBonus: 2,
     color: "#67e8f9"
   },
+  clinic: {
+    id: "clinic", name: "Klinika", cost: 280, powerGen: 0, powerUse: 3, bufferMax: 0,
+    requiredResearch: "resilient_industry", color: "#fb7185"
+  },
   logistics_office: {
     id: "logistics_office",
     name: "Logistická kancelária",
