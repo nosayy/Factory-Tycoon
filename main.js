@@ -171,6 +171,12 @@ function resizeCanvas() {
 
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
+window.addEventListener("factory-graphics-settings-changed", () => {
+  lastCanvasW = 0;
+  lastCanvasH = 0;
+  lastCanvasDpr = 0;
+  resizeCanvas();
+});
 window.addEventListener("orientationchange", () => {
   resizeCanvas();
   setTimeout(resizeCanvas, 150);
