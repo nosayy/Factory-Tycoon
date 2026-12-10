@@ -126,6 +126,10 @@ export const BUILDINGS = {
     housingBonus: 2,
     color: "#67e8f9"
   },
+  recreation_hub: {
+    id: "recreation_hub", name: "Rekreačné centrum", cost: 260, powerGen: 0, powerUse: 4, bufferMax: 0,
+    requiredResearch: "resilient_industry", color: "#a78bfa"
+  },
   clinic: {
     id: "clinic", name: "Klinika", cost: 280, powerGen: 0, powerUse: 3, bufferMax: 0,
     requiredResearch: "resilient_industry", color: "#fb7185"
