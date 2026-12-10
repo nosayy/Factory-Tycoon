@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -70,4 +70,15 @@ test("conveyor visual profile separates the moving lane from its rails and rolle
   assert.notEqual(profile.bed, profile.rail);
   assert.notEqual(profile.roller, profile.motion);
   assert.notEqual(profile.accent, profile.bed);
+});
+
+test("authored isometric sprite atlas maps the first building family to stable cells", () => {
+  assert.equal(getBuildingSpriteIndex("hub"), 0);
+  assert.equal(getBuildingSpriteIndex("miner"), 1);
+  assert.equal(getBuildingSpriteIndex("smelter"), 2);
+  assert.equal(getBuildingSpriteIndex("generator"), 3);
+  assert.equal(getBuildingSpriteIndex("nuclear_reactor"), 3);
+  assert.equal(getBuildingSpriteIndex("refinery"), 4);
+  assert.equal(getBuildingSpriteIndex("assembler"), 5);
+  assert.equal(getBuildingSpriteIndex("belt"), null);
 });
