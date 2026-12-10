@@ -575,6 +575,15 @@ export function revealExploredTiles(state, worldX, worldY, radius = EXPLORATION_
   return added;
 }
 
+/**
+ * Gives a newly discovered story sector a small first-look around its relay pad.
+ * Further exploration still depends on the player's movement and normal Fog of War.
+ */
+export function revealBiomeLandingTiles(state, zone, radius = 2.15) {
+  if (!state || !zone?.unlocked || !Number.isFinite(Number(zone.padX)) || !Number.isFinite(Number(zone.padY))) return 0;
+  return revealExploredTiles(state, Number(zone.padX) + 0.5, Number(zone.padY) + 0.5, radius);
+}
+
 const BUILD_ACTION_RANGE = 3.2;
 
 export function isPlayerWithinBuildRange(state, tx, ty, player = state?.player) {
@@ -1048,7 +1057,10 @@ export function triggerPlayerAction(state, dt = 0.016) {
         } else if (discovery.required || state.credits >= z.cost) {
           if (!discovery.required) state.credits -= z.cost;
           z.unlocked = true;
-          if (discovery.required) createBiomeDiscoveryReveal(state, z.id);
+          if (discovery.required) {
+            createBiomeDiscoveryReveal(state, z.id);
+            revealBiomeLandingTiles(state, z, 2.15);
+          }
           state.statusMessage = discovery.required
             ? "SIGNÁL POTVRDENÝ • OBLASŤ ODHALENÁ: " + z.name + " • " + discovery.requirement.title
             : "Odomknutá zóna: " + z.name;
