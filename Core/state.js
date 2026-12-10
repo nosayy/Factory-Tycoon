@@ -103,7 +103,7 @@ export function createInitialState() {
     beltDir: { dx: 1, dy: 0 },
     buildDir: { dx: 1, dy: 0 },
     zoom: 1,
-    camera: { x: 39, y: 40 },
+    camera: { x: 41, y: 42 },
 
     upgrades: {
       backpackTier: 1,
@@ -125,8 +125,8 @@ export function createInitialState() {
     playerMoveTarget: null,
 
     player: {
-      x: 39,
-      y: 40,
+      x: 41,
+      y: 42,
       dirX: 1,
       dirY: 0,
       animState: "idle",
@@ -152,10 +152,10 @@ export function createInitialState() {
 
     remotePlayer: {
       active: false,
-      x: 40,
-      y: 40,
-      targetX: 40,
-      targetY: 40,
+      x: 42,
+      y: 42,
+      targetX: 42,
+      targetY: 42,
       dirX: 1,
       dirY: 0,
       animState: "idle",
