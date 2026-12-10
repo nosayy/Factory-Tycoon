@@ -1950,24 +1950,33 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   // deposits, workers and avatars in every still-locked zone, not just the terrain.
   ctx.save();
   ctx.fillStyle = "rgba(5, 11, 20, 0.985)";
-  ctx.shadowColor = "rgba(2, 8, 18, 0.9)";
-  ctx.shadowBlur = Math.max(4, tile * 0.2);
-  ctx.lineWidth = Math.max(3, tile * 0.2);
-  ctx.strokeStyle = "rgba(7, 15, 27, 0.98)";
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  for (let ty = minTy; ty <= maxTy; ty++) {
+    for (let tx = minTx; tx <= maxTx; tx++) {
+      if (!isTileUnlocked(state, tx, ty)) {
+        ctx.fillRect(tx * tile, ty * tile, tile, tile);
+      }
+    }
+  }
+
+  // Feather only the boundary shared with explored terrain; avoid outlining every fog tile.
   ctx.beginPath();
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
       if (isTileUnlocked(state, tx, ty)) continue;
       const left = tx * tile;
       const top = ty * tile;
-      ctx.rect(left, top, tile, tile);
       if (isTileUnlocked(state, tx - 1, ty)) { ctx.moveTo(left, top); ctx.lineTo(left, top + tile); }
       if (isTileUnlocked(state, tx + 1, ty)) { ctx.moveTo(left + tile, top); ctx.lineTo(left + tile, top + tile); }
       if (isTileUnlocked(state, tx, ty - 1)) { ctx.moveTo(left, top); ctx.lineTo(left + tile, top); }
       if (isTileUnlocked(state, tx, ty + 1)) { ctx.moveTo(left, top + tile); ctx.lineTo(left + tile, top + tile); }
     }
   }
-  ctx.fill();
+  ctx.shadowColor = "rgba(2, 8, 18, 0.95)";
+  ctx.shadowBlur = Math.max(4, tile * 0.24);
+  ctx.lineWidth = Math.max(3, tile * 0.22);
+  ctx.strokeStyle = "rgba(8, 17, 30, 0.92)";
   ctx.stroke();
   ctx.restore();
 
