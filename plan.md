@@ -998,4 +998,6 @@ Základná hra je pripravená na vydanie, keď:
 - Výskumná konzola zobrazuje stav každého biómu a presný bonus, ktorý vedecký sken odomkne. Hráč tak vidí dôvod navštíviť konkrétnu ruinu a dlhodobý strategický prínos.
 - Zachovaná kompatibilita uložených pozícií: používa sa existujúce pole `research.surveyedBiomes`, bez nových save polí a bez zmeny formátu. Hostiteľská simulácia naďalej udeľuje skeny a výťažnostné bonusy.
 - Cielené overenie dopĺňa testy prínosu skenu, obmedzenia bonusu na správny bióm a postupu kampane cez všetkých päť skenov. Nasleduje CI a Pages kontrola.
-- Stav: implementácia a cielené testy zapracované; čaká sa na automatické kontroly a nasadenie.
+- Commits: definície odmien v biómoch `07de46faa3bd0bba88511796208bbbfd54849703`; výpočet výťažnosti `a896b3a7f59e05a13e6662a0686e3c4df761c7ed`; kampaňová kapitola `9aacaa014c1da76060738d273367658d7be8f433`; výskumné UI `c6fa89257908ce68dcf85c42e67d658cac507277`; prieskumné testy `40bde0ab04570207a3a329269e7a0d87942f7daa`; kampaňové testy a opravy `30a037f6bb46f510e21e4f86cbfee33c5034d287`, `9cc5c98a6620c65c247fa59427a454eff10b5e64`, `51440ee4810bf0ca912c85aa3fc94d211bb9793f`, `08174d4c2437de9667c5a5aff16d5ea64bab26d2`.
+- CI run `48469279485` úspešný (135/135 hlavných testov + 2/2 relay testov); GitHub Pages deployment run `48469278457` úspešne dokončený pre commit `08174d4c2437de9667c5a5aff16d5ea64bab26d2`.
+- Stav: implementované, cielené testy úspešné a nasadenie potvrdené.
