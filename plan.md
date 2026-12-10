@@ -33,8 +33,8 @@
 
 ### FÁZA A — Hrateľný základ, pohyb a odkrývanie mapy
 - [ ] **Dokončiť smerovanie a animáciu postáv:** hráč musí spoľahlivo chodiť doľava, doprava, hore, dole aj diagonálne; pri zmene smeru sa nesmie prevracať, zasekávať ani strácať snímky. Overiť státie, chôdzu, prácu a interakcie. Súčasné procedurálne zrkadlenie je iba technický základ, nie finálna profesionálna animácia.
-- [ ] **Skutočný Fog of War:** oddeliť objavenie územia od kúpenia/odomknutia sektora. Hráč musí mapu postupne odhaľovať prieskumom; už objavené územie zostane objavené po návrate do hry.
-- [ ] Uložiť objavené dlaždice bezpečne do save/migrácie a zosúladiť ich v Co-op tak, aby obaja hráči videli rovnaký stav mapy. Odhalenie nesmie odomknúť zamknutý sektor ani prezradiť jeho obsah predčasne.
+- [~] **Skutočný Fog of War — prvá implementačná vrstva:** samostatná mapa objavených dlaždíc, kruhové odhaľovanie okolo hráča a zákaz odhaliť zamknutý sektor. Zostáva doladiť plynulosť hranice, správanie po odomknutí sektora a manuálne overenie v hre.
+- [~] Objavené dlaždice sa ukladajú do save a synchronizujú z hostiteľa v Co-op snapshotoch; pridané testy persistencie a kompatibility starších save. Zostáva otestovať reálne dve zariadenia a dlhšiu reláciu.
 - [ ] Hmla musí zakrývať terén aj objekty, mať plynulé okraje a farebné ladenie podľa biómu. Zachovať čitateľné navigačné/odomykacie body bez odhalenia skrytého obsahu.
 - [ ] Overiť smerovanie hráča a hmlu na reálnej mape pri pohybe, zoomovaní a zmene biómu.
 
@@ -48,6 +48,8 @@
 
 ### FÁZA C — Rozhranie, onboarding a herný balans
 - [ ] Overiť výskum, inventár, manažment, obchod, expedície, menu, päť slotov a všetky akčné tlačidlá na telefóne aj tablete.
+- [ ] **Kompletný redizajn HUD:** rozdeliť zdroje, ciele, navigáciu, rýchle akcie a stavbu do pevných logických zón; odstrániť prekrývanie, zoskupiť menej používané položky a zabezpečiť veľké dotykové ciele aj bezpečné okraje.
+- [ ] **Kontextové panely budov:** kliknutím/tapnutím na stroj alebo budovu otvoriť priamo jej detail (stav, vstupy, výstupy, výroba, energia, pracovníci, vylepšenia a dostupné akcie). Detail aj centrálny manažment musia používať rovnaké herné dáta; ovládanie musí fungovať bez obchádzania cez manažment.
 - [ ] Skontrolovať HUD a dotykové ovládanie v landscape aj portrait orientácii, bezpečné okraje displeja, veľkosť dotykových cieľov a súbežné ovládanie klávesnicou/myšou.
 - [ ] Zabezpečiť, aby nový hráč vždy vedel, kam ísť, čo vyrobiť, kde predať suroviny a ako používať inventár, výskum a stavanie.
 - [ ] Nový save odohrať od začiatku a zmerať skutočný čas po prvú automatizovanú továreň; upraviť tempo iba podľa reálneho hrania, nie odhadu.
