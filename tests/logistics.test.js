@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
+const { BUILDINGS } = await import("../Data/buildings.js");
 const { updateBelts, deliverItemToTarget, acceptsItemAtTile, getBuildingOutputPort } = await import("../Core/logistics.js");
 
 function stateWithTwoBelts(downstreamFirst = false) {
@@ -619,4 +620,42 @@ test("multi-tile building output ports sit outside the footprint in all four dir
     { sourceX: 10, sourceY: 11, targetX: 9, targetY: 11 });
   assert.deepEqual(getBuildingOutputPort({ ...building, dir: { dx: 0, dy: -1 } }),
     { sourceX: 11, sourceY: 10, targetX: 11, targetY: 9 });
+});
+
+ 
+test("storage transfers material from the outside edge in every cardinal orientation", () => {
+  const directions = [
+    { dx: 1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: -1, dy: 0 },
+    { dx: 0, dy: -1 }
+  ];
+  for (const dir of directions) {
+    const state = createInitialState();
+    const source = {
+      id: "source-storage", type: "storage", x: 10, y: 10,
+      dir, storage: { iron_ore: 1 }
+    };
+    const port = getBuildingOutputPort(source);
+    const target = {
+      id: "target-storage", type: "storage", x: port.targetX, y: port.targetY,
+      storage: {}
+    };
+    state.placedBuildings = [source, target];
+    updateBelts(state, 0);
+    assert.equal(source.storage.iron_ore, 0, "source should transfer in direction " + dir.dx + "," + dir.dy);
+    assert.equal(target.storage.iron_ore, 1, "target should receive in direction " + dir.dx + "," + dir.dy);
+  }
+});
+
+test("legacy rotated rectangular buildings derive their output port from the rotated footprint", () => {
+  BUILDINGS.test_logistics_rectangle = { id: "test_logistics_rectangle", footprintW: 3, footprintH: 2 };
+  try {
+    const port = getBuildingOutputPort({
+      type: "test_logistics_rectangle", x: 4, y: 5, dir: { dx: 0, dy: 1 }
+    });
+    assert.deepEqual(port, { sourceX: 5, sourceY: 7, targetX: 5, targetY: 8 });
+  } finally {
+    delete BUILDINGS.test_logistics_rectangle;
+  }
 });
