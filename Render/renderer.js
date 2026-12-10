@@ -8,8 +8,7 @@ import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
 
 const BUILDING_SPRITE_INDEX = Object.freeze({
-  hub: 0, miner: 1, smelter: 2, generator: 3, refinery: 4, assembler: 5,
-  nuclear_reactor: 3
+  hub: 0, miner: 1, smelter: 2, generator: 3, refinery: 4, assembler: 5
 });
 
 export function getBuildingSpriteIndex(type) {
