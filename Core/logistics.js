@@ -15,6 +15,19 @@ export function getResearchMultiplier(state, effectKey) {
   return mult;
 }
 
+export function setSplitterFilter(state, buildingId, itemId) {
+  const splitter = state?.placedBuildings?.find((b) => b.id === buildingId && b.type === "splitter");
+  if (!splitter || !state?.research?.unlocked?.smart_routing) return false;
+  const nextFilter = itemId === "" || itemId == null ? null : itemId;
+  if (nextFilter !== null && !ITEMS[nextFilter]) return false;
+  if ((splitter.splitFilter || null) === nextFilter) return false;
+  splitter.splitFilter = nextFilter;
+  state.statusMessage = nextFilter
+    ? `Inteligentné triedenie: ${ITEMS[nextFilter].name} sa odkloní do bočného výstupu.`
+    : "Rozdeľovač obnovil striedavé rozdeľovanie toku.";
+  return true;
+}
+
 export function syncLegacyCarry(player) {
   if (!player || !player.inventory) return;
   const total = getTotalCarried(player);
@@ -388,13 +401,20 @@ function pushLogisticsBuildings(state) {
 
     if (b.type === "splitter" && b.bufferItem) {
       const right = { dx: -dir.dy, dy: dir.dx };
-      const toggle = b.splitToggle ? 1 : 0;
-      const targets = toggle === 0 ? [dir, right] : [right, dir];
-      for (const t of targets) {
-        if (deliverItemToTarget(state, b.bufferItem, b.x + t.dx, b.y + t.dy, b.x, b.y)) {
+      if (b.splitFilter) {
+        const target = b.bufferItem === b.splitFilter ? right : dir;
+        if (deliverItemToTarget(state, b.bufferItem, b.x + target.dx, b.y + target.dy, b.x, b.y)) {
           b.bufferItem = null;
-          b.splitToggle = toggle === 0 ? 1 : 0;
-          break;
+        }
+      } else {
+        const toggle = b.splitToggle ? 1 : 0;
+        const targets = toggle === 0 ? [dir, right] : [right, dir];
+        for (const t of targets) {
+          if (deliverItemToTarget(state, b.bufferItem, b.x + t.dx, b.y + t.dy, b.x, b.y)) {
+            b.bufferItem = null;
+            b.splitToggle = toggle === 0 ? 1 : 0;
+            break;
+          }
         }
       }
     } else if (b.type === "merger" && b.bufferItem) {
