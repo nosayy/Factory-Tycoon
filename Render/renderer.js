@@ -919,12 +919,39 @@ function drawBiomePropLighting(ctx, motif, cx, cy, tile) {
   ctx.restore();
 }
 
+const BIOME_LANDMARK_PROFILES = {
+  rustlands: { base: "#4b3024", edge: "#d5a06b", glow: "rgba(214, 143, 83, .16)" },
+  copper_dunes: { base: "#62351f", edge: "#ffd08a", glow: "rgba(255, 176, 91, .2)" },
+  silicon_highlands: { base: "#173d4d", edge: "#b9f4ff", glow: "rgba(99, 220, 255, .2)" },
+  carbon_basin: { base: "#1d332b", edge: "#c5e5a9", glow: "rgba(158, 212, 139, .16)" },
+  volcanic_rift: { base: "#3d2020", edge: "#ff9b69", glow: "rgba(255, 91, 52, .22)" }
+};
+
+export function getBiomeLandmarkProfile(biomeId) {
+  return BIOME_LANDMARK_PROFILES[biomeId] || BIOME_LANDMARK_PROFILES.rustlands;
+}
+
 function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   const cx = (x + 0.5) * tile;
   const cy = (y + 0.5) * tile;
   const pulse = (Math.sin(time * 0.8 + x * 0.6 + y * 0.35) + 1) * 0.5;
+  const profile = getBiomeLandmarkProfile(biomeId);
   ctx.save();
   ctx.translate(cx, cy);
+  // Landmarks read as large, grounded world features rather than flat stamps.
+  ctx.fillStyle = "rgba(3, 8, 13, .48)";
+  ctx.beginPath();
+  ctx.ellipse(tile * 0.035, tile * 0.27, tile * 0.78, tile * 0.22, -0.035, 0, Math.PI * 2);
+  ctx.fill();
+  const aura = ctx.createRadialGradient(0, tile * 0.02, tile * 0.08, 0, tile * 0.02, tile * 0.78);
+  aura.addColorStop(0, profile.glow);
+  aura.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = 0.55 + pulse * 0.18;
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.ellipse(0, tile * 0.04, tile * 0.78, tile * 0.52, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
   ctx.lineWidth = Math.max(1, tile * 0.035);
   ctx.strokeStyle = "rgba(10, 15, 22, 0.72)";
   if (biomeId === "rustlands") {
@@ -977,6 +1004,14 @@ function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
     ctx.beginPath(); ctx.moveTo(-tile * 0.12, -tile * 0.58);
     ctx.lineTo(tile * 0.02, -tile * 0.12); ctx.lineTo(-tile * 0.1, tile * 0.28); ctx.stroke();
   }
+  // Shared lit footing and a restrained pulse tie the landmark into the biome lighting.
+  ctx.globalAlpha = 0.42 + pulse * 0.16;
+  ctx.strokeStyle = profile.edge;
+  ctx.lineWidth = Math.max(1, tile * 0.022);
+  ctx.beginPath();
+  ctx.ellipse(0, tile * 0.25, tile * 0.66, tile * 0.16, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
   ctx.restore();
 }
 
