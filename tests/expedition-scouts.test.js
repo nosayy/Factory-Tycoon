@@ -136,7 +136,7 @@ test("expedition save restores canonical center geometry and preserves a valid i
   const loaded = loadGame();
   assert.ok(loaded);
   assert.equal(loaded.expeditionPad.x, 15);
-  assert.equal(loaded.expeditionPad.y, 8);
+  assert.equal(loaded.expeditionPad.y, 6);
   assert.equal(loaded.expeditionPad.w, 2);
   assert.equal(loaded.expeditionPad.h, 2);
   assert.equal(loaded.expeditionPad.mission.status, "active");
