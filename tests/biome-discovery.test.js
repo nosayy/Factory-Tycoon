@@ -9,6 +9,7 @@ import {
   recordBiomeDiscoveryClue,
   getBiomeZoneDiscoveryRequirement,
   getBiomeZoneDiscoveryStatus,
+  getBiomeZoneSignalProfile,
   createBiomeDiscoveryReveal
 } from "../Data/biome-discovery.js";
 
