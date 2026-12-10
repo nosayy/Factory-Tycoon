@@ -2005,7 +2005,7 @@ export function updateSimulation(state, dt) {
       );
       if (activeInput) {
         const [inputId, recipe] = activeInput;
-        b.timer = (Number(b.timer) || 0) + dt * eff * condition * (1 + Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "technician").length) * 0.05);
+        b.timer = (Number(b.timer) || 0) + dt * eff * condition * (1 + Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "technician" && c.workBuildingId === b.id).length) * 0.05);
         if (b.timer >= recipe.time) {
           b.timer = 0;
           b.inputs[inputId] -= 1;
@@ -2033,7 +2033,7 @@ export function updateSimulation(state, dt) {
           Object.entries(rec.inputs).every(([inKey, req]) => (b.inputs[inKey] || 0) >= req);
 
         if (canCraft) {
-          b.timer = (b.timer || 0) + dt * eff * condition * (1 + Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "technician").length) * 0.05);
+          b.timer = (b.timer || 0) + dt * eff * condition * (1 + Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "technician" && c.workBuildingId === b.id).length) * 0.05);
           if (b.timer >= rec.time) {
             b.timer = 0;
             for (const [inKey, req] of Object.entries(rec.inputs)) {
