@@ -7,12 +7,19 @@ function classifyMachine(state, building) {
   const name = BUILDINGS[building.type]?.name || building.type;
   if (building.enabled === false) return { status: "disabled", label: "VYPNUTÝ", action: "Zapni stroj, ak ho výrobná linka potrebuje." };
   if (Number(building.durability) <= 0) return { status: "broken", label: "PORUCHA", action: "Oprav stroj; pri nulovej životnosti nevyrába." };
-  if ((Number(state?.powerUsed) || 0) > 0 && (Number(state?.powerEfficiency) || 0) < 1 && (Number(BUILDINGS[building.type]?.powerUse) || 0) > 0) {
-    return { status: "power", label: "NEDOSTATOK ENERGIE", action: "Pridaj zdroj energie alebo dočasne vypni menej dôležitý odber." };
-  }
+  const powerStarved = () =>
+    (Number(state?.powerUsed) || 0) > 0 &&
+    (Number(state?.powerEfficiency) || 0) < 1 &&
+    (Number(BUILDINGS[building.type]?.powerUse) || 0) > 0;
+  const powerBottleneck = () => ({
+    status: "power",
+    label: "NEDOSTATOK ENERGIE",
+    action: "Pridaj zdroj energie alebo dočasne vypni menej dôležitý odber."
+  });
   if (building.type === "miner") {
     const cap = BUILDINGS.miner.bufferMax || 12;
     if ((Number(building.bufferOut) || 0) >= cap) return { status: "output", label: "PLNÝ VÝSTUP", action: "Uvoľni výstup vrtáka alebo zrýchli odvoz pásom/dronom." };
+    if (powerStarved()) return powerBottleneck();
     return { status: "running", label: "PRIECHODNÝ TOK", action: "Ťažba má voľnú kapacitu." };
   }
   const recipes = building.type === "smelter" ? SMELTER_RECIPES : building.type === "refinery" ? REFINERY_RECIPES : null;
@@ -21,6 +28,7 @@ function classifyMachine(state, building) {
     if (!available.length) return { status: "input", label: "CHÝBA VSTUP", action: "Doplň vstupnú surovinu alebo skontroluj predchádzajúci stroj." };
     const canProcess = available.some(([, recipe]) => (Number(building.outputs?.[recipe.output]) || 0) < (BUILDINGS[building.type].bufferMax || 20));
     if (!canProcess) return { status: "output", label: "PLNÝ VÝSTUP", action: "Odober výstup alebo uvoľni nadväzujúci pás/sklad." };
+    if (powerStarved()) return powerBottleneck();
     return { status: "running", label: "PRIECHODNÝ TOK", action: "Vstup aj výstup majú voľnú kapacitu." };
   }
   const recipe = ASSEMBLER_RECIPES[building.recipeId || "wire_coil"];
@@ -33,6 +41,7 @@ function classifyMachine(state, building) {
     const item = missing[0][0];
     return { status: "input", label: "CHÝBA VSTUP", action: "Doplň " + item + " (" + missing[0][1] + " ks na cyklus)." };
   }
+  if (powerStarved()) return powerBottleneck();
   return { status: "running", label: "PRIECHODNÝ TOK", action: "Recept má potrebné vstupy aj voľný výstup." };
 }
 
