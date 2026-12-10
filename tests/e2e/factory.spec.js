@@ -80,6 +80,25 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#btn-guide-close").click();
     await expect(page.locator("#colony-guide")).toBeHidden();
 
+    // Open every management section and verify that each tab actually renders.
+    await page.locator("#btn-management").click();
+    await expect(page.locator("#management-drawer")).toBeVisible();
+    await expect(page.locator("#management-drawer [data-mgmt-tab]")).toHaveCount(12);
+    for (const tab of ["overview", "production", "energy", "logistics", "storages", "orders", "upgrades", "research", "colony", "drones", "blueprints", "expeditions"]) {
+      const tabButton = page.locator(`#management-drawer [data-mgmt-tab="${tab}"]`);
+      await tabButton.click();
+      await expect(tabButton).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#mgmt-scroll-body")).not.toBeEmpty();
+    }
+    await page.locator("#btn-close-mgmt").click();
+    await expect(page.locator("#management-drawer")).toBeHidden();
+
+    // Debug controls are also real UI and must open/close without exceptions.
+    await page.locator("#factory-debug-toggle").click();
+    await expect(page.locator("#factory-debug-panel")).toBeVisible();
+    await page.locator("#factory-debug-close").click();
+    await expect(page.locator("#factory-debug-panel")).toBeHidden();
+
     await page.waitForTimeout(1200);
     await page.locator("#btn-menu-toggle").click();
     await page.locator('[data-menu-go="continue"]').click();
