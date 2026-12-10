@@ -206,6 +206,14 @@ export const BIOME_ZONE_DISCOVERY_REQUIREMENTS = {
   }
 };
 
+export function createBiomeDiscoveryReveal(state, zoneId) {
+  const story = getBiomeDiscoveryStoryForZone(zoneId);
+  if (!state || !story || story.role === "prologue") return null;
+  const startedAt = Math.max(0, Number(state.environment?.elapsed) || 0);
+  state.biomeDiscoveryReveal = { zoneId, biomeId: story.id, startedAt };
+  return story.reveal;
+}
+
 export function getBiomeZoneDiscoveryRequirement(zoneId) {
   return BIOME_ZONE_DISCOVERY_REQUIREMENTS[zoneId] || null;
 }
