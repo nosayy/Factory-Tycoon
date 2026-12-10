@@ -4,13 +4,12 @@ import { getBuildingSpriteHitboxTypes, isPointInBuildingSpriteHitbox, isCircleOv
 
 function spritePoint(type, x, y, cellX, cellY) {
   if (type === "hub") return [x - 0.34 + cellX / 400 * 2.68, y - 0.34 + cellY / 400 * 2.68];
-  if (type === "nuclear_reactor") return [x + 0.12 + cellX / 400 * 0.76, y + 0.12 + cellY / 400 * 0.76];
   return [x - 0.48 + cellX / 400 * 1.96, y - 0.86 + cellY / 400 * 1.96];
 }
 
 test("sprite hitboxes cover the visible ground platform for every authored building", () => {
   const types = getBuildingSpriteHitboxTypes();
-  assert.deepEqual(types.sort(), ["assembler", "clinic", "generator", "greenhouse", "habitat_dome", "hub", "logistics_office", "miner", "nuclear_reactor", "recreation_hub", "refinery", "smelter", "storage"]);
+  assert.deepEqual(types.sort(), ["assembler", "clinic", "generator", "greenhouse", "habitat_dome", "hub", "logistics_office", "miner", "nuclear_reactor", "recreation_hub", "refinery", "smelter", "splitter", "merger", "storage"]);
   for (const type of types) {
     // Atlas cell point (200,270), the centre of the shared ground platform.
     const [worldX, worldY] = spritePoint(type, 12, 8, 200, 270);
@@ -71,8 +70,8 @@ test("nuclear reactor uses its procedural foundation dimensions for tap and coll
   const x = 14, y = 9;
   assert.equal(isPointInBuildingSpriteHitbox("nuclear_reactor", x + 0.5, y + 0.5, x, y), true);
   assert.equal(isCircleOverlappingBuildingSprite("nuclear_reactor", x + 0.5, y + 0.5, 0.02, x, y), true);
-  // The collision radius does not extend into the walkable margin around the foundation.
-  assert.equal(isCircleOverlappingBuildingSprite("nuclear_reactor", x - 0.16, y + 0.5, 0.02, x, y), false);
+  // The sprite silhouette leaves a walkable margin outside its visible base.
+  assert.equal(isCircleOverlappingBuildingSprite("nuclear_reactor", x - 0.46, y + 0.5, 0.02, x, y), false);
 });
 
 
@@ -89,6 +88,17 @@ test("habitat dome, greenhouse and storage use authored solid-body hitboxes", ()
 
 test("recreation hub, clinic and logistics office have solid authored silhouettes", () => {
   for (const type of ["recreation_hub", "clinic", "logistics_office"]) {
+    const [centerX, centerY] = spritePoint(type, 20, 20, 200, 220);
+    assert.equal(isPointInBuildingSpriteHitbox(type, centerX, centerY, 20, 20), true, type);
+    assert.equal(isCircleOverlappingBuildingSprite(type, centerX, centerY, 0.02, 20, 20), true, type);
+    const [cornerX, cornerY] = spritePoint(type, 20, 20, 10, 10);
+    assert.equal(isCircleOverlappingBuildingSprite(type, cornerX, cornerY, 0.02, 20, 20), false, type);
+  }
+});
+
+
+test("splitter and merger use their own solid isometric junction hitboxes", () => {
+  for (const type of ["splitter", "merger"]) {
     const [centerX, centerY] = spritePoint(type, 20, 20, 200, 220);
     assert.equal(isPointInBuildingSpriteHitbox(type, centerX, centerY, 20, 20), true, type);
     assert.equal(isCircleOverlappingBuildingSprite(type, centerX, centerY, 0.02, 20, 20), true, type);
