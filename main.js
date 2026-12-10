@@ -449,11 +449,14 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
+  // Keep pause state in the animation-loop scope so every loop section can read it.
+  let isPausedByUi = false;
+
   try {
     const isCoopActive =
       Boolean(state.remotePlayer?.active) ||
       Boolean(coopManager && (coopManager.connections?.length > 0 || coopManager.role === "client"));
-    const isPausedByUi = !isCoopActive && Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.());
+    isPausedByUi = !isCoopActive && Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.());
 
     if (!isPausedByUi) {
       updateSimulation(state, dt);
