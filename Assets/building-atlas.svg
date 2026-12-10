@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<defs>
+ <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9c5cc"/><stop offset=".34" stop-color="#687985"/><stop offset=".72" stop-color="#34424d"/><stop offset="1" stop-color="#1b2731"/></linearGradient>
+ <linearGradient id="steelDark" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#536574"/><stop offset="1" stop-color="#17232e"/></linearGradient>
+ <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d0d8d8"/><stop offset=".42" stop-color="#788995"/><stop offset="1" stop-color="#354550"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc16b"/><stop offset=".4" stop-color="#f28a2e"/><stop offset="1" stop-color="#9d451c"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7f3ff" stop-opacity=".9"/><stop offset=".45" stop-color="#1597b8" stop-opacity=".78"/><stop offset="1" stop-color="#07384d" stop-opacity=".95"/></linearGradient>
+ <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe4a3"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+ <g id="base"><ellipse cx="200" cy="331" rx="158" ry="30" fill="#02070c" opacity=".58" filter="url(#shadow)"/><path d="M34 270 200 188 366 270 200 354Z" fill="#263642" stroke="#a9bac5" stroke-width="5"/><path d="M34 270 200 354 200 378 34 294Z" fill="#111e28" stroke="#536775" stroke-width="3"/><path d="M200 354 366 270 366 294 200 378Z" fill="#1a2934" stroke="#526571" stroke-width="3"/><path d="M49 270 200 197 351 270 200 343Z" fill="#53636c" stroke="#d3d9d7" stroke-width="3"/><path d="M67 270 200 207 333 270 200 334Z" fill="#263743"/><path d="M48 270 200 343 352 270" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="14 9"/><path d="M88 270 200 216 312 270" fill="none" stroke="#93a6b0" stroke-width="3"/></g>
+ <g id="light"><circle r="7" fill="#b9f5ff"/><circle r="3.5" fill="#fff"/></g>
+</defs>
+<!-- 0: command HUB -->
+<g transform="translate(0 0)">
+ <use href="#base"/>
+ <path d="M73 253 73 185 200 121 327 185 327 253 200 317Z" fill="#263944" stroke="#17242d" stroke-width="8"/>
+ <path d="M73 185 200 121 327 185 200 250Z" fill="url(#roof)" stroke="#d2dadd" stroke-width="5"/>
+ <path d="M73 185 200 250 200 317 73 253Z" fill="url(#steelDark)"/><path d="M200 250 327 185 327 253 200 317Z" fill="#263642"/>
+ <path d="M90 190 200 246 200 291 90 236Z" fill="#152630" stroke="#8498a3" stroke-width="4"/><path d="M210 246 310 194 310 239 210 291Z" fill="#102b3a" stroke="#718792" stroke-width="4"/>
+ <path d="M100 194 190 240 190 274 100 228Z" fill="url(#glass)"/><path d="M218 241 300 199 300 232 218 275Z" fill="url(#glass)"/>
+ <path d="M87 174 200 116 313 174 200 232Z" fill="#3c505d" stroke="#f3a342" stroke-width="10"/><path d="M110 174 200 129 290 174 200 220Z" fill="#71828a" stroke="#cbd5d8" stroke-width="4"/>
+ <path d="M146 166 Q200 93 254 166 L245 194 Q200 219 155 194Z" fill="#122d3b" stroke="#a6e8f4" stroke-width="5"/><path d="M155 165 Q200 111 245 165 L235 185 Q200 203 165 185Z" fill="url(#glass)"/>
+ <path d="M200 110 200 62" stroke="#cbd5d8" stroke-width="9"/><path d="M200 62 200 38" stroke="#f59e0b" stroke-width="4"/><circle cx="200" cy="34" r="8" fill="#ff6a3d"/>
+ <path d="M91 245 111 255 111 279 91 269Z M289 245 309 235 309 259 289 269Z" fill="#f59e0b"/>
+ <path d="M178 274 222 252 222 309 178 331Z" fill="#0b1821" stroke="#90a5b0" stroke-width="4"/><path d="M184 281 216 265 216 303 184 319Z" fill="url(#glass)"/>
+ <use href="#light" x="125" y="188"/><use href="#light" x="274" y="188"/><use href="#light" x="200" y="287"/>
+ <path d="M116 304 200 346 284 304" fill="none" stroke="#fbbf24" stroke-width="5"/>
+</g>
+<!-- 1: mining rig -->
+<g transform="translate(400 0)">
+ <use href="#base"/>
+ <path d="M83 250 83 206 205 145 324 205 324 251 205 312Z" fill="#273945" stroke="#15232c" stroke-width="7"/>
+ <path d="M83 206 205 145 324 205 205 266Z" fill="url(#roof)" stroke="#d0d9dc" stroke-width="4"/>
+ <path d="M83 206 205 266 205 312 83 250Z" fill="#354651"/><path d="M205 266 324 205 324 251 205 312Z" fill="#1a2a34"/>
+ <path d="M108 211 205 260 205 294 108 246Z" fill="#192832" stroke="#f59e0b" stroke-width="5"/>
+ <path d="M222 259 299 220 299 251 222 291Z" fill="#24333e" stroke="#8599a5" stroke-width="4"/>
+ <path d="M114 192 155 171 155 112 177 101 199 112 199 166 232 182 232 216 114 275Z" fill="url(#orange)" stroke="#2b3841" stroke-width="6"/>
+ <path d="M150 169 170 158 170 109 184 102 197 109 197 170 218 181 218 199 150 233Z" fill="url(#steel)" stroke="#cbd5d8" stroke-width="4"/>
+ <path d="M171 111 184 52 198 111" fill="#586b76" stroke="#cbd5d8" stroke-width="5"/><path d="M177 85 191 85" stroke="#fbbf24" stroke-width="7"/>
+ <path d="M190 185 245 158 273 172 273 206 216 236Z" fill="#192731" stroke="#a6b6bf" stroke-width="5"/>
+ <path d="M245 174 304 205 304 231 245 201Z" fill="#4a5a63" stroke="#e28a32" stroke-width="6"/>
+ <path d="M268 204 328 236 328 258 268 226Z" fill="#15232d" stroke="#9eacb3" stroke-width="4"/>
+ <path d="M88 258 138 284 138 300 88 275Z M274 285 323 260 323 278 274 304Z" fill="#f59e0b"/>
+ <path d="M109 293 147 312 147 326 109 307Z M265 312 307 290 307 304 265 326Z" fill="#18252e" stroke="#b3c0c5" stroke-width="3"/>
+ <path d="M142 245 163 256 163 286 142 275Z" fill="#101c25" stroke="#e8a34c" stroke-width="4"/>
+ <path d="M169 247 184 254 184 282 169 275Z" fill="#f8a13b"/>
+ <path d="M218 285 260 264" stroke="#d8e1e4" stroke-width="6"/><path d="M228 291 270 270" stroke="#f59e0b" stroke-width="3"/>
+ <use href="#light" x="160" y="205"/><use href="#light" x="285" y="231"/>
+</g>
+<!-- 2: smelter furnace -->
+<g transform="translate(800 0)">
+ <use href="#base"/>
+ <path d="M72 253 72 185 202 121 330 185 330 254 202 320Z" fill="#293944" stroke="#17232d" stroke-width="7"/>
+ <path d="M72 185 202 121 330 185 202 251Z" fill="url(#roof)" stroke="#d7dddc" stroke-width="5"/>
+ <path d="M72 185 202 251 202 320 72 253Z" fill="#3a4b55"/><path d="M202 251 330 185 330 254 202 320Z" fill="#1c2a34"/>
+ <path d="M113 195 202 240 202 294 113 248Z" fill="#18252d" stroke="#f59e0b" stroke-width="6"/>
+ <path d="M129 205 190 236 190 275 129 244Z" fill="#501f12" stroke="#d9782d" stroke-width="4"/>
+ <path d="M142 225 Q160 177 176 221 Q190 244 160 261 Q135 255 142 225Z" fill="url(#glow)"/>
+ <path d="M153 238 Q161 208 171 235 Q177 248 160 252Z" fill="#fff1b7"/>
+ <path d="M205 170 260 142 295 160 240 190Z" fill="#3b4a54" stroke="#f59e0b" stroke-width="5"/>
+ <path d="M244 185 286 164 286 91 305 80 325 91 325 181 286 202Z" fill="url(#steelDark)" stroke="#b4c0c4" stroke-width="5"/>
+ <path d="M250 185 250 126 271 115 271 174Z" fill="#1a2832" stroke="#e58a32" stroke-width="4"/>
+ <path d="M283 95 306 83 327 94 304 106Z" fill="#f59e0b" stroke="#d5dadd" stroke-width="3"/>
+ <path d="M289 80 289 43 304 36 320 43 320 88" fill="#4a5c66" stroke="#b8c5c9" stroke-width="5"/>
+ <path d="M295 42 304 38 314 42 304 47Z" fill="#f97316"/>
+ <path d="M211 252 286 214 307 225 231 264Z" fill="#16232c" stroke="#b6c1c5" stroke-width="4"/>
+ <path d="M229 262 305 223 305 238 229 277Z" fill="#f59e0b"/>
+ <path d="M86 262 202 322 202 341 86 282Z" fill="#17242e" stroke="#82939b" stroke-width="3"/>
+ <path d="M202 322 330 256 330 276 202 341Z" fill="#15232c"/>
+ <use href="#light" x="115" y="197"/><use href="#light" x="278" y="200"/><use href="#light" x="305" y="128"/>
+</g>
+<!-- 3: turbine generator -->
+<g transform="translate(0 400)">
+ <use href="#base"/>
+ <path d="M70 248 70 194 201 128 331 194 331 253 201 319Z" fill="#293b45" stroke="#14232d" stroke-width="7"/>
+ <path d="M70 194 201 128 331 194 201 260Z" fill="url(#roof)" stroke="#d2dcde" stroke-width="5"/>
+ <path d="M70 194 201 260 201 319 70 253Z" fill="#334751"/><path d="M201 260 331 194 331 253 201 319Z" fill="#1b2b35"/>
+ <path d="M100 207 201 258 201 298 100 247Z" fill="#101f2a" stroke="#f59e0b" stroke-width="5"/>
+ <path d="M113 214 186 251 186 280 113 243Z" fill="#253945" stroke="#91a5b0" stroke-width="3"/>
+ <path d="M220 253 300 212 300 249 220 290Z" fill="#152630" stroke="#91a3ac" stroke-width="4"/>
+ <path d="M123 177 123 119 165 98 207 119 207 177 165 199Z" fill="url(#steel)" stroke="#e7a14a" stroke-width="6"/>
+ <path d="M137 128 165 114 193 128 193 162 165 177 137 162Z" fill="#102431" stroke="#8bdff0" stroke-width="4"/>
+ <circle cx="165" cy="146" r="24" fill="#071721" stroke="#a9bbc3" stroke-width="5"/>
+ <g fill="#e7a13d" stroke="#f5d6a5" stroke-width="2"><path d="M165 123 Q185 132 169 145 Q159 143 165 123Z"/><path d="M188 146 Q179 166 166 150 Q169 140 188 146Z"/><path d="M165 169 Q145 160 161 147 Q171 150 165 169Z"/><path d="M142 146 Q151 126 164 142 Q161 152 142 146Z"/></g>
+ <circle cx="165" cy="146" r="7" fill="#d9faff"/>
+ <path d="M232 183 232 125 266 108 300 125 300 183 266 200Z" fill="url(#steelDark)" stroke="#c3cfd3" stroke-width="5"/>
+ <path d="M246 134 266 124 286 134 286 169 266 179 246 169Z" fill="#142833" stroke="#4cc7df" stroke-width="4"/>
+ <path d="M239 211 293 184 315 195 261 223Z" fill="#f59e0b"/>
+ <path d="M83 254 201 314 201 335 83 275Z" fill="#182832"/><path d="M201 314 331 248 331 269 201 335Z" fill="#14232c"/>
+ <path d="M101 283 137 301 137 316 101 298Z M273 303 309 284 309 299 273 318Z" fill="#f59e0b"/>
+ <use href="#light" x="266" y="147"/><use href="#light" x="165" y="146"/>
+</g>
+<!-- 4: refinery -->
+<g transform="translate(400 400)">
+ <use href="#base"/>
+ <path d="M70 252 70 197 200 131 330 197 330 255 200 321Z" fill="#293b45" stroke="#14232d" stroke-width="7"/>
+ <path d="M70 197 200 131 330 197 200 263Z" fill="url(#roof)" stroke="#d2dcde" stroke-width="5"/>
+ <path d="M70 197 200 263 200 321 70 255Z" fill="#344751"/><path d="M200 263 330 197 330 255 200 321Z" fill="#1a2a34"/>
+ <path d="M103 211 200 260 200 299 103 250Z" fill="#152530" stroke="#f59e0b" stroke-width="5"/>
+ <path d="M221 257 304 215 304 251 221 293Z" fill="#162a35" stroke="#91a4ac" stroke-width="4"/>
+ <path d="M105 189 105 115 136 99 167 115 167 189 136 205Z" fill="url(#steel)" stroke="#e5a044" stroke-width="5"/>
+ <path d="M115 121 136 110 157 121 157 175 136 186 115 175Z" fill="#24434e" stroke="#7ed8e8" stroke-width="4"/>
+ <path d="M120 133 152 133 M120 146 152 146 M120 159 152 159" stroke="#e5a044" stroke-width="4"/>
+ <path d="M229 181 229 91 267 72 305 91 305 181 267 200Z" fill="url(#steelDark)" stroke="#d4dfe0" stroke-width="6"/>
+ <path d="M242 100 267 87 292 100 292 163 267 176 242 163Z" fill="#153442" stroke="#7ad7e7" stroke-width="4"/>
+ <path d="M246 111 288 111 M246 125 288 125 M246 139 288 139 M246 153 288 153" stroke="#f59e0b" stroke-width="4"/>
+ <path d="M244 69 244 44 267 32 290 44 290 69" fill="#53646e" stroke="#cbd5d8" stroke-width="4"/>
+ <path d="M181 220 181 153 199 144 217 153 217 220 199 229Z" fill="#53636c" stroke="#d3dcdf" stroke-width="4"/>
+ <path d="M187 161 199 155 211 161 211 211 199 217 187 211Z" fill="url(#glow)"/>
+ <path d="M136 210 199 242 267 207" fill="none" stroke="#f59e0b" stroke-width="8"/>
+ <path d="M136 205 136 231 199 263 199 242 M267 200 267 232 199 267" fill="none" stroke="#263b46" stroke-width="8"/>
+ <path d="M83 260 200 319 200 339 83 280Z M200 319 330 253 330 273 200 339Z" fill="#172630"/>
+ <use href="#light" x="136" y="139"/><use href="#light" x="267" y="116"/><use href="#light" x="199" y="183"/>
+</g>
+<!-- 5: robotic assembly plant -->
+<g transform="translate(800 400)">
+ <use href="#base"/>
+ <path d="M65 252 65 185 200 117 335 185 335 253 200 322Z" fill="#263a45" stroke="#14232c" stroke-width="7"/>
+ <path d="M65 185 200 117 335 185 200 254Z" fill="url(#roof)" stroke="#d7dfe0" stroke-width="5"/>
+ <path d="M65 185 200 254 200 322 65 253Z" fill="#314650"/><path d="M200 254 335 185 335 253 200 322Z" fill="#192a35"/>
+ <path d="M91 195 200 251 200 297 91 241Z" fill="#112a38" stroke="#e99a3f" stroke-width="5"/>
+ <path d="M103 201 190 246 190 279 103 234Z" fill="url(#glass)" stroke="#9addec" stroke-width="3"/>
+ <path d="M210 247 308 197 308 242 210 292Z" fill="#122a37" stroke="#879da7" stroke-width="4"/>
+ <path d="M224 253 294 217 294 236 224 272Z" fill="url(#glass)"/>
+ <path d="M84 172 200 113 316 172 200 231Z" fill="#3c505c" stroke="#f59e0b" stroke-width="9"/>
+ <path d="M110 173 200 128 290 173 200 218Z" fill="#142e3b" stroke="#aab9bf" stroke-width="4"/>
+ <path d="M122 171 200 132 278 171 200 211Z" fill="url(#glass)"/>
+ <path d="M180 169 180 126 198 117 216 126 216 169" fill="#536571" stroke="#cbd5d8" stroke-width="4"/>
+ <path d="M198 124 198 90 228 75 258 90 258 124" fill="#273a45" stroke="#9eafb6" stroke-width="5"/>
+ <path d="M228 90 248 79 269 90 269 107 248 118 228 107Z" fill="#172a35" stroke="#f59e0b" stroke-width="4"/>
+ <path d="M245 115 245 151 225 169 212 160 232 142 232 116" fill="none" stroke="#f6a442" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M212 160 202 177" stroke="#d8e2e4" stroke-width="8" stroke-linecap="round"/>
+ <path d="M197 177 207 184 197 193 187 186Z" fill="#f59e0b" stroke="#fff0d4" stroke-width="3"/>
+ <path d="M86 261 200 319 200 340 86 282Z M200 319 335 250 335 272 200 340Z" fill="#14232c"/>
+ <path d="M102 283 140 302 140 317 102 298Z M263 307 310 283 310 299 263 323Z" fill="#f59e0b"/>
+ <use href="#light" x="122" y="177"/><use href="#light" x="278" y="176"/><use href="#light" x="248" y="94"/>
+</g>
+</svg>
