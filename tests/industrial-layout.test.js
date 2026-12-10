@@ -40,3 +40,26 @@ test("starter road network does not cross original deposits or story ruins", () 
     assert.equal(getIndustrialRoadAt(state.planetId, ruin.x, ruin.y), false, ruin.id);
   }
 });
+
+
+test("starter production pads are clear, unlocked and suitable for 2x2 machinery", () => {
+  const state = createInitialState();
+  const { getIndustrialWorkAreaAt } = await import("../Data/planets.js");
+  const power = getIndustrialWorkAreaAt(state.planetId, 9, 12);
+  const processing = getIndustrialWorkAreaAt(state.planetId, 13, 13);
+  assert.equal(power?.id, "power");
+  assert.equal(processing?.id, "processing");
+  for (const area of [power, processing]) {
+    for (let x = area.x; x < area.x + area.w; x++) {
+      for (let y = area.y; y < area.y + area.h; y++) {
+        assert.equal(getIndustrialRoadAt(state.planetId, x, y), false);
+        assert.equal(state.deposits.some((deposit) => deposit.x === x && deposit.y === y), false);
+        assert.equal(state.ruins.some((ruin) => ruin.x === x && ruin.y === y), false);
+      }
+    }
+  }
+  state.furnaceSite.completed = true;
+  state.research.unlocked.basic_automation = true;
+  assert.equal(canPlaceBuilding(state, "generator", 9, 12), true);
+  assert.equal(canPlaceBuilding(state, "smelter", 13, 13), true);
+});
