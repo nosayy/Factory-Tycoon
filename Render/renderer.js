@@ -1965,7 +1965,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     drawEngineerAvatar(workerX, workerY, {
       fillColor: professionColors[profession] || "#cbd5e1",
       strokeColor: "#0f172a",
-      dirX: dx || 1,
+      dirX: dx,
       dirY: dy,
       facingKey: colonist,
       animState: workAnimation,
