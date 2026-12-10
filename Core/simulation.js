@@ -2102,14 +2102,8 @@ export function updateSimulation(state, dt) {
 
   p.animState = state.input.actionHeld && p.mineProgress > 0 ? "mine" : len > 0.05 ? "walk" : "idle";
 
-  const rp = state.remotePlayer;
-  if (rp && rp.active) {
-    const tx = typeof rp.targetX === "number" ? rp.targetX : rp.x;
-    const ty = typeof rp.targetY === "number" ? rp.targetY : rp.y;
-    const lerp = Math.min(1, dt * 15);
-    rp.x += (tx - rp.x) * lerp;
-    rp.y += (ty - rp.y) * lerp;
-  }
+  // Vzdialeného hráča interpoluje výhradne CoopManager; druhé vyhladzovanie
+  // v simulácii spôsobovalo dvojitý sklz a oneskorené animácie.
 
   if (window.coopManager?.role === "client") {
     if (len > 0.1) state.cameraFocus = null;
