@@ -2414,7 +2414,7 @@ export function getTutorialPrompt(state) {
     const reqCoal = f.requiredCoal ?? 2;
     return {
       step: "KAPITOLA 0 — RUČNÁ DRINA",
-      text: `Vyťaž ručne železo a uhlie (AKCIA) a oprav Pec (Fe: ${f.deliveredIron || 0}/${reqIron}, Uhlie: ${f.deliveredCoal || 0}/${reqCoal}).`
+      text: `Ťukni na voľné miesto na mape pre presun alebo použi joystick/WASD. Pri ložisku ťukaj alebo podrž AKCIA — čiastočná ťažba sa sčítava. Vyťaž ručne železo a uhlie a oprav Pec (Fe: ${f.deliveredIron || 0}/${reqIron}, Uhlie: ${f.deliveredCoal || 0}/${reqCoal}).`
     };
   }
 
