@@ -148,6 +148,10 @@ function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
     ctx.fillStyle = "#334155";
     ctx.fillRect(x + w * 0.18, y + h * 0.08, w * 0.16, h * 0.2);
     ctx.fillRect(x + w * 0.66, y + h * 0.08, w * 0.16, h * 0.2);
+    ctx.strokeStyle = "rgba(134,239,172,.75)";
+    ctx.lineWidth = Math.max(1.2,tile*.025);
+    ctx.beginPath();
+    ctx.arc(x+w*.5,y+h*.43,w*.38,-pulse*1.1,Math.PI+pulse*1.1); ctx.stroke();
   }
   // Kontrolky a pásy na podstavci.
   ctx.fillStyle = accent;
@@ -1209,6 +1213,19 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.16))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText("MED", cx, py + tile * 0.9);
+    } else if (b.type === "habitat_dome") {
+      // Obytná kupola: vrstvený prstenec, sklenená strecha a obytné svetlá.
+      ctx.fillStyle = "rgba(8,47,73,.96)";
+      ctx.beginPath(); ctx.roundRect(px+3,py+3,tile-6,tile-6,tile*.14); ctx.fill();
+      ctx.strokeStyle = isSelected ? "#fff" : "#67e8f9"; ctx.lineWidth = isSelected ? 2.8 : 1.8; ctx.stroke();
+      ctx.fillStyle = "rgba(103,232,249,.22)";
+      ctx.beginPath(); ctx.ellipse(cx,cy-tile*.03,tile*.34,tile*.27,0,Math.PI,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#cffafe"; ctx.lineWidth = Math.max(1.5,tile*.045);
+      ctx.beginPath(); ctx.ellipse(cx,cy-tile*.03,tile*.34,tile*.27,0,Math.PI,Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx-tile*.34,cy-tile*.03); ctx.lineTo(cx+tile*.34,cy-tile*.03); ctx.stroke();
+      ctx.fillStyle = "#a5f3fc";
+      for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(px+tile*(.27+i*.23),py+tile*.73,tile*.035,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle = "#ecfeff"; ctx.font = `800 ${Math.max(7,Math.floor(tile*.12))}px system-ui,sans-serif`; ctx.textAlign="center"; ctx.fillText("HAB",cx,py+tile*.91);
     } else if (b.type === "greenhouse") {
       ctx.fillStyle = "rgba(54, 83, 20, 0.88)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
