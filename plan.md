@@ -1166,3 +1166,12 @@ Základná hra je pripravená na vydanie, keď:
 - Automatické overenie po HUD oprave: CI run `48481653118` úspešný. Úplná sada po pridaní dátovej integrity sa ešte vyhodnocuje.
 - Ekonomika: odmena zákazky je definovaná ako 120 % hodnoty bežného predaja, čo zodpovedá zámeru obchodnej prémie; opakované zákazky zvyšujú počet dokončení, ale identifikátor typu zákazky sa pre kampaň počíta iba raz. Zatiaľ nebol potvrdený konkrétny exploit ani nemožná receptúra; ekonomické tempo treba ešte overiť hraním dlhšej kampane, nie iba statickým prepočtom.
 - Stav: kampaňové a dátové kontroly pokračujú. Statická kontrola nepreukazuje, že päťhodinová kampaň je v praxi vyvážená alebo že všetky kroky sú intuitívne na tablete.
+
+### Audit výroby, logistiky a energetickej siete (10. 12. 2026)
+- [x] Skontrolovaný tok surovín cez pásy, rozdeľovače, zlučovače, sklady, tavnú pec, rafinériu, lis a jadrový reaktor. Existujúce cielené testy už overujú nezávislosť prenosu od poradia budov, správne vstupné smery, rotáciu všetkých štyroch smerov, priechod plnej výrobnej linky a zachovanie všetkých položiek pri plnom sklade.
+- [x] Potvrdené spätné riadenie toku: plný sklad zastaví ďalší prenos bez straty položiek na páse; po uvoľnení kapacity sa položky doručia. Zablokovaný výstup rozdeľovača drží položku vo vyrovnávacej pamäti namiesto jej zahodenia.
+- [x] Skontrolovaná energetická bilancia: generátor sa opiera o aktívnych spotrebiteľov, nečinné stroje neťahajú výkon a pri nedostatočnej výrobe sa výkon strojov proporcionálne spomalí cez powerEfficiency. Reaktor vyrába iba pri vloženom uránovom článku a kryštálovom kondenzátore; urán sa spotrebúva v 30-sekundových cykloch.
+- [x] Zistené pokrytie testami pre nulovú výrobu, preťaženie siete, reaktorové palivo, opotrebovanie strojov a úplne nefunkčné generátory. V tejto fáze sa nenašla potvrdená chyba, ktorá by odôvodňovala zmenu herných pravidiel; ceny, spotreba ani rýchlosti preto neboli menené.
+- [ ] Zostáva manuálne overiť čitateľnosť stavu nedostatku energie, plný výstup a zaseknutý tok v HUD na tablete. Automatické testy potvrdzujú zachovanie dát, nie to, či hráč príčinu zastavenia intuitívne pochopí.
+- [ ] Pri súvislom hraní preveriť, či reálna veľká továreň poskytuje dostatočnú rezervu výkonu a či údržba/opravovanie nevyvoláva nečakané kaskádové zastavenie výroby.
+- Záver tejto fázy: existujúce jadro logistiky a energetiky má dobré automatické pokrytie; ďalší zásah má vychádzať z pozorovateľného problému pri hraní, nie z pridávania ďalšej mechaniky alebo samoúčelného rozširovania testov.
