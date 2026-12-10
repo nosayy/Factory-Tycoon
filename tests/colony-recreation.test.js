@@ -25,6 +25,10 @@ test("entertainers can only staff recreation centers, one per center", () => {
   assert.equal(assignColonistWorkplace(state, "entertainer-1", "recreation-1"), true);
   state.colony.colonists.push({ id: "entertainer-2", name: "Niko", profession: "entertainer", morale: 70 });
   assert.equal(assignColonistWorkplace(state, "entertainer-2", "recreation-1"), false);
+  state.placedBuildings.push({ id: "recreation-2", type: "recreation_hub", x: 7, y: 7, w: 1, h: 1, enabled: true });
+  assert.equal(assignColonistWorkplace(state, "entertainer-2", "recreation-2"), true);
+  state.colony.colonists.push({ id: "entertainer-3", name: "Sana", profession: "entertainer", morale: 70 });
+  assert.equal(assignColonistWorkplace(state, "entertainer-3", "recreation-2"), false);
 });
 
 test("staffed recreation center improves morale only when food upkeep succeeds", () => {
