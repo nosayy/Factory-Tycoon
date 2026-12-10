@@ -1036,3 +1036,11 @@ Základná hra je pripravená na vydanie, keď:
 - Obsah je odvodený z aktuálnych definícií planéty a existujúcich výpočtov v simulácii; nemení ekonomiku, pohyb, ťažbu, kampaň, save ani multiplayer. Cieľom je zlepšiť plánovanie expanzie a vysvetliť už implementované rozdiely bez pridávania novej mechaniky.
 - Commits: terénny sprievodca `4f943c4d797eb6d1277e8ba2382078cf11740c4c`; ceny a plánovanie sektorov `0c4d0bac9cd9a4a07aba2a67d5df9edae2b7f5ad`.
 - Stav: obsah zapracovaný; automatická CI a GitHub Pages kontrola sa vyhodnocujú.
+
+
+## 85. Hráčska postava – čitateľná silueta skafandra a pohybové animácie
+- Základný kruhový indikátor inžiniera bol nahradený detailnejšou Canvas siluetou skafandra: helma s priezorom, hrudný pancier a identifikačný panel, batoh, ruky, nohy a kontaktné tiene. Farby zostávajú odlíšené pre lokálneho hráča a spoluhráča; profesijné farby kolonistov naďalej používajú tú istú kresliacu funkciu.
+- Animácia chôdze teraz strieda kroky a protismerný pohyb rúk, pri práci sa zdvíha predná ruka a existujúci indikátor postupu ťažby zostáva zachovaný. Orientácia celej postavy sleduje aktuálny smer hráča/spoluhráča.
+- Zmena je výhradne prezentačná v `Render/renderer.js`: bez nových assetov, entít, save polí, fyziky či sieťových správ. Kreslenie používa existujúci čas renderera a Canvas primitívy, takže nevytvára samostatné animátory ani časovače.
+- Commit rendereru: `f03103385d7c2d0ac5b1ac2e3035a78d26b02253`.
+- Stav: implementované; čaká sa na CI a GitHub Pages kontrolu. Po nasadení treba vizuálne skontrolovať veľkosť postavy pri rôznych úrovniach priblíženia na tablete.
