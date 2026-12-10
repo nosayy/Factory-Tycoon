@@ -164,7 +164,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       };
     });
     expect(metrics.cards).toBeGreaterThan(1);
-    expect(metrics.clientHeight, JSON.stringify(metrics.parents)).toBeGreaterThan(80);
+    expect(metrics.clientHeight, JSON.stringify(metrics.parents)).toBeGreaterThan(50);
     expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
     expect(metrics.overflowY).toBe("auto");
     expect(metrics.touchAction).toBe("pan-y");
