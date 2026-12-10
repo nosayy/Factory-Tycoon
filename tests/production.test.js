@@ -755,7 +755,7 @@ test("repeatable trade orders pay the documented 20 percent premium", async () =
   const { ITEMS } = await import("../Data/items.js");
   const { ORDERS } = await import("../Data/orders.js");
 
-  assert.equal(ORDERS.length, 5);
+  assert.equal(ORDERS.length, 8);
   for (const order of ORDERS) {
     const marketValue = Object.entries(order.needs).reduce(
       (sum, [itemId, qty]) => sum + ITEMS[itemId].sellPrice * qty,
