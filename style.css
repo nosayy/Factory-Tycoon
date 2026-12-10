@@ -2926,3 +2926,14 @@ html.debug-mode #factory-debug { display: block !important; }
 .research-list.is-drag-ready { cursor: grabbing; }
 .research-list.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 .research-list.is-dragging .research-node { pointer-events: none; }
+/* Portrait minimap must stay clear of the bottom-right action control. */
+@media (orientation: portrait) and (max-width: 900px) {
+  body[data-layout="phone-portrait"] #minimap-panel,
+  body[data-layout="tablet-portrait"] #minimap-panel {
+    top: calc(var(--hud-safe-top) + 8px);
+    bottom: auto;
+    right: calc(10px + var(--safe-right));
+    width: min(190px, calc(100vw - 20px - var(--safe-left) - var(--safe-right)));
+    max-height: min(28dvh, 240px);
+  }
+}
