@@ -144,6 +144,32 @@ function findBuildingAtTile(state, type, tx, ty) {
   });
 }
 
+// Output ports sit just outside the full rotated building footprint.
+// sourceX/sourceY describe the last occupied tile, so belt input direction checks
+// work for both one-tile and multi-tile buildings.
+export function getBuildingOutputPort(building) {
+  const def = BUILDINGS[building?.type] || {};
+  const x = Number(building?.x) || 0;
+  const y = Number(building?.y) || 0;
+  const w = Math.max(1, Number(building?.w) || Number(def.footprintW) || 1);
+  const h = Math.max(1, Number(building?.h) || Number(def.footprintH) || 1);
+  const dir = building?.dir || { dx: 1, dy: 0 };
+  if (dir.dx < 0) {
+    const sourceY = y + Math.floor(h / 2);
+    return { sourceX: x, sourceY, targetX: x - 1, targetY: sourceY };
+  }
+  if (dir.dx > 0) {
+    const sourceY = y + Math.floor(h / 2);
+    return { sourceX: x + w - 1, sourceY, targetX: x + w, targetY: sourceY };
+  }
+  if (dir.dy < 0) {
+    const sourceX = x + Math.floor(w / 2);
+    return { sourceX, sourceY: y, targetX: sourceX, targetY: y - 1 };
+  }
+  const sourceX = x + Math.floor(w / 2);
+  return { sourceX, sourceY: y + h - 1, targetX: sourceX, targetY: y + h };
+}
+
 function acceptsBeltInput(belt, sourceX, sourceY) {
   if (!Number.isFinite(sourceX) || !Number.isFinite(sourceY)) return true;
   const dir = belt.dir || { dx: 1, dy: 0 };
@@ -448,9 +474,10 @@ function pushLogisticsBuildings(state) {
       }
     } else if (b.type === "storage") {
       b.storage = b.storage || {};
+      const port = getBuildingOutputPort(b);
       for (const outKey of Object.keys(b.storage)) {
         if ((b.storage[outKey] || 0) > 0 &&
-            deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
+            deliverItemToTarget(state, outKey, port.targetX, port.targetY, port.sourceX, port.sourceY)) {
           b.storage[outKey] -= 1;
           break;
         }
