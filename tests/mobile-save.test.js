@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, loadGame, clearSave } from "../Core/state.js";
-import { setupMobile } from "../Ui/mobile.js";
+import { setupMobile, handleBack } from "../Ui/mobile.js";
 
 test("mobile pagehide saves the currently active slot instead of overwriting slot one", () => {
   const previousStorage = globalThis.localStorage;
@@ -40,6 +40,29 @@ test("mobile pagehide saves the currently active slot instead of overwriting slo
     else globalThis.localStorage = previousStorage;
     if (previousWindow === undefined) delete globalThis.window;
     else globalThis.window = previousWindow;
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
+});
+
+
+test("Android back closes the visible main menu using its real toggle button", () => {
+  const previousDocument = globalThis.document;
+  let closed = false;
+  globalThis.document = {
+    getElementById(id) {
+      if (id === "main-menu") {
+        return { classList: { contains: () => false }, style: { display: "flex" } };
+      }
+      if (id === "btn-menu-toggle") return { click: () => { closed = true; } };
+      return null;
+    }
+  };
+
+  try {
+    handleBack();
+    assert.equal(closed, true);
+  } finally {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
   }
