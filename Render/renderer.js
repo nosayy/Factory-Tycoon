@@ -3,7 +3,7 @@ import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, isTileExplored, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
-import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
+import { PLANETS, getBiomeRegionAt, getIndustrialRoadAt } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS, getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
 import { getBiomeZoneSignalProfile } from "../Data/biome-discovery.js";
@@ -1710,6 +1710,24 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         : "#0e131d";
       ctx.fillRect(px, py, tile, tile);
       if (unlocked && biome) drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty);
+      if (unlocked && getIndustrialRoadAt(state.planetId, tx, ty)) {
+        ctx.save();
+        ctx.fillStyle = "rgba(17, 27, 38, 0.72)";
+        ctx.fillRect(px + tile * 0.035, py + tile * 0.035, tile * 0.93, tile * 0.93);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.52)";
+        ctx.lineWidth = Math.max(1, tile * 0.025);
+        ctx.strokeRect(px + tile * 0.08, py + tile * 0.08, tile * 0.84, tile * 0.84);
+        ctx.fillStyle = "rgba(203, 213, 225, 0.55)";
+        ctx.fillRect(px + tile * 0.47, py + tile * 0.18, tile * 0.06, tile * 0.18);
+        ctx.fillRect(px + tile * 0.47, py + tile * 0.64, tile * 0.06, tile * 0.18);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.42)";
+        for (const [bx, by] of [[0.15,0.15],[0.85,0.15],[0.15,0.85],[0.85,0.85]]) {
+          ctx.beginPath();
+          ctx.arc(px + tile * bx, py + tile * by, Math.max(1, tile * 0.025), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
 
       if (unlocked && biome && ((tx * 3 + ty * 5) % 4 === 0)) {
         ctx.save();
