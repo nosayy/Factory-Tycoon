@@ -695,6 +695,11 @@ export function renderGame(ctx, state, vw, vh) {
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.18))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText("ROZ", cx, py + tile * 0.24);
+      if (b.splitFilter) {
+        ctx.fillStyle = "#fde68a";
+        ctx.font = `800 ${Math.max(7, Math.floor(tile * 0.13))}px system-ui, sans-serif`;
+        ctx.fillText("FIL", cx, py + tile * 0.78);
+      }
     } else if (b.type === "merger") {
       const dir = b.dir || { dx: 1, dy: 0 };
       ctx.fillStyle = "rgba(59, 7, 100, 0.9)";
