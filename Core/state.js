@@ -103,7 +103,7 @@ export function createInitialState() {
     beltDir: { dx: 1, dy: 0 },
     buildDir: { dx: 1, dy: 0 },
     zoom: 1,
-    camera: { x: 16, y: 14 },
+    camera: { x: 11, y: 12 },
 
     upgrades: {
       backpackTier: 1,
@@ -125,8 +125,8 @@ export function createInitialState() {
     playerMoveTarget: null,
 
     player: {
-      x: 16,
-      y: 14,
+      x: 11,
+      y: 12,
       dirX: 1,
       dirY: 0,
       animState: "idle",
@@ -152,10 +152,10 @@ export function createInitialState() {
 
     remotePlayer: {
       active: false,
-      x: 17,
-      y: 14,
-      targetX: 17,
-      targetY: 14,
+      x: 12,
+      y: 12,
+      targetX: 12,
+      targetY: 12,
       dirX: 1,
       dirY: 0,
       animState: "idle",
@@ -173,7 +173,7 @@ export function createInitialState() {
     ruins: (planetDef.ruins || []).map((r) => ({ ...r, discovered: false })),
 
     hub: {
-      x: 8,
+      x: 10,
       y: 8,
       w: 2,
       h: 2,
@@ -192,7 +192,7 @@ export function createInitialState() {
     },
 
     furnaceSite: {
-      x: 11,
+      x: 13,
       y: 8,
       w: 2,
       h: 2,
@@ -215,7 +215,7 @@ export function createInitialState() {
 
     // Samostatná obchodná výkupňa; expedície majú vlastné centrum na inom mieste.
     marketPost: {
-      x: 11,
+      x: 13,
       y: 12,
       w: 2,
       h: 2
@@ -223,14 +223,14 @@ export function createInitialState() {
 
     expeditionPad: {
       x: 15,
-      y: 8,
+      y: 6,
       w: 2,
       h: 2,
       mission: { status: "idle", remaining: 0, completedRuns: 0, missionId: null, dispatchWeather: null, riskPenalty: 0, lastMissionId: null, lastRiskPenalty: 0 }
     },
 
     launchPad: {
-      x: 8,
+      x: 9,
       y: 15,
       w: 3,
       h: 2,
@@ -274,10 +274,12 @@ function normalizeState(raw) {
   const requiresMapMigration = Number(raw.worldLayoutVersion) !== WORLD_LAYOUT_VERSION;
   const isVersionTwoLayout = Number(raw.worldLayoutVersion) === 2;
   const migratePoint = (point, keys = ["x", "y"]) => isVersionTwoLayout ? migrateVersionTwoPoint(point, keys) : point;
-  const mergeFixedStructure = (baseValue, rawValue) => {
-    const saved = migratePoint(rawValue || {});
-    return { ...baseValue, ...saved, ...(isVersionTwoLayout ? { x: baseValue.x, y: baseValue.y } : {}) };
-  };
+  const mergeFixedStructure = (baseValue, rawValue) => ({
+    ...baseValue,
+    ...(rawValue || {}),
+    x: baseValue.x,
+    y: baseValue.y
+  });
 
   // Merge deposits by id and include newly added starter deposits in existing saves
   const rawDeposits = Array.isArray(raw.deposits) ? raw.deposits : [];
@@ -406,7 +408,7 @@ function normalizeState(raw) {
   // Zachovaj rozbehnutú misiu, ale premiestni expedičné centrum na samostatné miesto.
   if (!raw.marketPost && Number(raw.expeditionPad?.x) === 13 && Number(raw.expeditionPad?.y) === 12) {
     merged.expeditionPad.x = 15;
-    merged.expeditionPad.y = 8;
+    merged.expeditionPad.y = 6;
   }
 
   // Migrácia starších uložených pozícií: ak už bola postavená pec alebo stroje, zachovaj odomknutú automatizáciu.
