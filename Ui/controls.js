@@ -544,8 +544,10 @@ export function setupControls(canvas, state, options = {}) {
           label: "Peci",
           target: { kind: state.furnaceSite.completed ? "furnace" : "furnaceSite", furnace: state.furnaceSite }
         };
+      } else if (hitRect(state.marketPost)) {
+        clickedWorld = { rect: state.marketPost, label: "Výkupni surovín", target: { kind: "market", market: state.marketPost } };
       } else if (hitRect(state.expeditionPad)) {
-        clickedWorld = { rect: state.expeditionPad, label: "Expedícii", target: { kind: "expedition", expedition: state.expeditionPad } };
+        clickedWorld = { rect: state.expeditionPad, label: "Expedičnému centru", target: { kind: "expedition", expedition: state.expeditionPad } };
       } else if (state.launchPad && !state.launchPad.completed && hitRect(state.launchPad)) {
         clickedWorld = { rect: state.launchPad, label: "Štartovaciemu modulu", target: { kind: "launchPad", launchPad: state.launchPad } };
       }
