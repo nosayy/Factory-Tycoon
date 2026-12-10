@@ -84,7 +84,9 @@ export function createInitialState() {
       unlocked: {},
       archaeologyData: 0,
       surveyedBiomes: [],
-      allBiomesSurveyRewardClaimed: false
+      allBiomesSurveyRewardClaimed: false,
+      expeditionsCompleted: {},
+      expeditionsTotal: 0
     },
 
     player: {
@@ -295,7 +297,9 @@ function normalizeState(raw) {
       unlocked: { ...((raw.research && raw.research.unlocked) || {}) },
       archaeologyData: Math.max(0, Number(raw.research?.archaeologyData) || 0),
       surveyedBiomes: Array.isArray(raw.research?.surveyedBiomes) ? [...new Set(raw.research.surveyedBiomes.filter((id) => ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].includes(id)))] : [],
-      allBiomesSurveyRewardClaimed: Boolean(raw.research?.allBiomesSurveyRewardClaimed)
+      allBiomesSurveyRewardClaimed: Boolean(raw.research?.allBiomesSurveyRewardClaimed),
+      expeditionsCompleted: raw.research?.expeditionsCompleted && typeof raw.research.expeditionsCompleted === "object" ? Object.fromEntries(Object.entries(raw.research.expeditionsCompleted).filter(([id, count]) => ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].includes(id)).map(([id, count]) => [id, Math.max(0, Math.floor(Number(count) || 0))])) : {},
+      expeditionsTotal: Math.max(0, Math.floor(Number(raw.research?.expeditionsTotal) || 0))
     },
     input: {
       joyX: 0,
