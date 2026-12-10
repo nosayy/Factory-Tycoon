@@ -135,7 +135,7 @@ export function installDebugConsole() {
     if (event.target.closest("#factory-debug-clear")) store.clear();
   });
   root.querySelector("#factory-debug-copy").addEventListener("click", async () => {
-    const output = store.entries.map((entry) => "[" + entry.time + "] " + entry.level.toUpperCase() + " (" + entry.source + ") " + entry.message).join("\\n") || "Bez zachytených problémov.";
+    const output = store.entries.map((entry) => "[" + entry.time + "] " + entry.level.toUpperCase() + " (" + entry.source + ") " + entry.message).join("\n") || "Bez zachytených problémov.";
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(output);
