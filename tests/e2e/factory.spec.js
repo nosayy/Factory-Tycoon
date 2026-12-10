@@ -139,6 +139,72 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator("#gameCanvas")).toBeVisible();
   });
 
+  test("skutočný pohyb k ložisku, ručná ťažba a výber suroviny v batohu", async ({ page }) => {
+    await openFreshGame(page);
+    const canvas = page.locator("#gameCanvas");
+    const box = await canvas.boundingBox();
+    const before = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(before?.player?.inventory?.iron_ore).toBe(0);
+
+    // Iron vein at (8,10): click its world-space tile using the live camera.
+    const vein = { x: 8.5, y: 10.5 };
+    const screen = {
+      x: box.x + box.width / 2 + (vein.x - before.camera.x) * before.tileSize,
+      y: box.y + box.height / 2 + (vein.y - before.camera.y) * before.tileSize
+    };
+    await canvas.click({ position: { x: screen.x - box.x, y: screen.y - box.y } });
+
+    await expect.poll(async () => {
+      const current = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+      return Math.hypot(current.player.x - vein.x, current.player.y - vein.y);
+    }, { timeout: 12_000 }).toBeLessThan(1.35);
+
+    await page.locator("#btn-action").click();
+    await expect.poll(async () => {
+      const current = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+      return current.player.inventory.iron_ore;
+    }).toBe(1);
+
+    await page.locator("#btn-backpack").click();
+    await expect(page.locator("#satisfactory-drawer")).toBeVisible();
+    const iron = page.locator('#satisfactory-drawer [data-select-item="iron_ore"]');
+    await expect(iron).toBeVisible();
+    await iron.click();
+    const selected = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(selected.player.activeItem).toBe("iron_ore");
+    await page.locator("#btn-close-inv").click();
+  });
+
+  test("zámok výstavby a skutočná akcia verbovania kolonistu", async ({ page }) => {
+    await openFreshGame(page);
+    const initial = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(initial.credits).toBe(150);
+    expect(initial.colonistCount).toBe(1);
+
+    // Automation is deliberately locked at the start; the UI must not allow
+    // a player to enter a construction submenu before repairing the furnace.
+    await page.locator('.cat-btn[data-cat="buildings"]').click();
+    const locked = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(locked.selectedTool).toBe("move");
+    expect(locked.furnaceCompleted).toBe(false);
+    await expect(page.locator("#build-submenu")).toBeHidden();
+
+    // Recruiting is an actual economy action, not merely a rendered control.
+    await page.locator("#btn-management").click();
+    const colonyTab = page.locator('#management-drawer [data-mgmt-tab="colony"]');
+    await colonyTab.click();
+    const recruit = page.locator('#mgmt-scroll-body [data-colony-recruit]');
+    await expect(recruit).toBeEnabled();
+    await recruit.click();
+    await expect.poll(async () => {
+      const current = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+      return current.colonistCount;
+    }).toBe(2);
+    const after = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(after.credits).toBe(50);
+    await page.locator("#btn-close-mgmt").click();
+  });
+
   test("mobilný landscape layout: dotykové ovládacie prvky sú dostupné", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Tento scenár je určený pre mobilný Chromium profil.");
     await openFreshGame(page);
