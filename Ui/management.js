@@ -877,22 +877,22 @@ export function setupManagementUi(state) {
     }).join("");
 
     const items = belts.reduce((sum, b) => sum + (b.items?.length || 0), 0);
-    const routingPanel = splitters.length ? \`
+    const routingPanel = splitters.length ? `
       <section style="margin:12px 0;padding:12px;border:1px solid #475569;border-radius:10px;background:#172554;">
-        <strong style="display:block;color:#bae6fd;margin-bottom:6px;">INTELIGENTNÉ ROZDEĽOVAČE • \${splitters.length}</strong>
+        <strong style="display:block;color:#bae6fd;margin-bottom:6px;">INTELIGENTNÉ ROZDEĽOVAČE • ${splitters.length}</strong>
         <p style="font-size:11px;color:#cbd5e1;line-height:1.5;margin:4px 0 10px;">Po výskume Inteligentné triedenie toku môžeš vybrať jeden materiál pre bočnú vetvu. Všetky ostatné materiály pokračujú rovno. Ak je cieľ plný, predmet zostane bezpečne v rozdeľovači.</p>
-        \${splitters.map((b) => \`<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #334155;font-size:11px;color:#e2e8f0;">
-          <span><b>Rozdeľovač</b> (\${b.x}, \${b.y})<small style="display:block;color:#94a3b8;">\${b.splitFilter ? "Bočne: " + (ITEMS[b.splitFilter]?.name || b.splitFilter) : "Režim: striedavé rozdeľovanie"}</small></span>
-          <select data-split-filter="\${b.id}" \${!smartRouting || window.coopManager?.role === "client" ? "disabled" : ""} style="max-width:145px;padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #64748b;">
+        ${splitters.map((b) => `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #334155;font-size:11px;color:#e2e8f0;">
+          <span><b>Rozdeľovač</b> (${b.x}, ${b.y})<small style="display:block;color:#94a3b8;">${b.splitFilter ? "Bočne: " + (ITEMS[b.splitFilter]?.name || b.splitFilter) : "Režim: striedavé rozdeľovanie"}</small></span>
+          <select data-split-filter="${b.id}" ${!smartRouting || window.coopManager?.role === "client" ? "disabled" : ""} style="max-width:145px;padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #64748b;">
             <option value="">Striedavo</option>
-            \${itemOptions}
+            ${itemOptions}
           </select>
-        </label>\`).join("")}
-        \${!smartRouting ? '<small style="color:#fbbf24;">Vyžaduje výskum Inteligentné triedenie toku.</small>' : window.coopManager?.role === "client" ? '<small style="color:#fbbf24;">Nastavenie filtrov môže meniť iba hostiteľ.</small>' : ""}
-      </section>\` : "";
-    return \`<div style="margin-bottom:10px;">Pásy: <b>\${belts.length}</b> | Predmety na nich: <b>\${items}</b> | Stojí: <b>\${blocked.length}</b></div>
-      \${routingPanel}
-      \${rows || '<div style="color:#4ade80;">Žiadny pás nestojí.</div>'}\`;
+        </label>`).join("")}
+        ${!smartRouting ? '<small style="color:#fbbf24;">Vyžaduje výskum Inteligentné triedenie toku.</small>' : window.coopManager?.role === "client" ? '<small style="color:#fbbf24;">Nastavenie filtrov môže meniť iba hostiteľ.</small>' : ""}
+      </section>` : "";
+    return `<div style="margin-bottom:10px;">Pásy: <b>${belts.length}</b> | Predmety na nich: <b>${items}</b> | Stojí: <b>${blocked.length}</b></div>
+      ${routingPanel}
+      ${rows || '<div style="color:#4ade80;">Žiadny pás nestojí.</div>'}`;
   }
 
   function renderResearchTab() {
