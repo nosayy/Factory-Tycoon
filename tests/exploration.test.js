@@ -92,7 +92,7 @@ test("thermal slowdown is limited to volcanic terrain", () => {
 
 test("expedition validates prerequisites and materials before dispatch", () => {
   const state = createInitialState();
-  state.player.x = 15.5; state.player.y = 6.5;
+  state.player.x = state.expeditionPad.x + 0.5; state.player.y = state.expeditionPad.y + 0.5;
   state.launchPad.completed = true;
   state.research.unlocked.thermal_suit = true;
   state.research.archaeologyData = 2;
@@ -111,7 +111,7 @@ test("expedition validates prerequisites and materials before dispatch", () => {
 
 test("expedition returns once after its timer and deposits rewards into the HUB", () => {
   const state = createInitialState();
-  state.player.x = 15.5; state.player.y = 6.5;
+  state.player.x = state.expeditionPad.x + 0.5; state.player.y = state.expeditionPad.y + 0.5;
   state.launchPad.completed = true;
   state.research.unlocked.thermal_suit = true;
   state.research.archaeologyData = 2;
@@ -371,7 +371,7 @@ test("all five biome terrain modifiers match their intended movement effects", (
 
 test("salvage expedition uses its own costs, rewards and rain risk", () => {
   const state = createInitialState();
-  state.player.x = 15.5; state.player.y = 6.5;
+  state.player.x = state.expeditionPad.x + 0.5; state.player.y = state.expeditionPad.y + 0.5;
   state.launchPad.completed = true;
   state.research.unlocked.thermal_suit = true;
   state.research.archaeologyData = 2;
@@ -393,7 +393,7 @@ test("salvage expedition uses its own costs, rewards and rain risk", () => {
 
 test("crystal survey requires its biome and grants archive data with storm-adjusted rewards", () => {
   const state = createInitialState();
-  state.player.x = 15.5; state.player.y = 6.5;
+  state.player.x = state.expeditionPad.x + 0.5; state.player.y = state.expeditionPad.y + 0.5;
   state.launchPad.completed = true;
   state.research.unlocked.thermal_suit = true;
   state.research.archaeologyData = 2;
@@ -420,7 +420,7 @@ test("crystal survey requires its biome and grants archive data with storm-adjus
 
 test("unknown expedition contracts do not consume supplies", () => {
   const state = createInitialState();
-  state.player.x = 15.5; state.player.y = 6.5;
+  state.player.x = state.expeditionPad.x + 0.5; state.player.y = state.expeditionPad.y + 0.5;
   state.launchPad.completed = true;
   state.research.unlocked.thermal_suit = true;
   state.research.archaeologyData = 2;
@@ -759,7 +759,7 @@ test("technician output bonus is local to the assigned smelter, refinery or asse
 
 test("copper and carbon expedition contracts require their own unlocked biomes", () => {
   const state = createInitialState();
-  state.player.x = 15.5; state.player.y = 6.5;
+  state.player.x = state.expeditionPad.x + 0.5; state.player.y = state.expeditionPad.y + 0.5;
   state.launchPad.completed = true;
   state.research.unlocked.thermal_suit = true;
   state.research.archaeologyData = 2;
@@ -794,7 +794,7 @@ test("copper and carbon expedition contracts require their own unlocked biomes",
 
 test("expedition biome requirement is validated before consuming any supplies", () => {
   const state = createInitialState();
-  state.player.x = 15.5; state.player.y = 6.5;
+  state.player.x = state.expeditionPad.x + 0.5; state.player.y = state.expeditionPad.y + 0.5;
   state.launchPad.completed = true;
   state.research.unlocked.thermal_suit = true;
   state.research.archaeologyData = 2;
@@ -820,7 +820,7 @@ test("expedition catalog covers all five biomes with one distinct local contract
 
 test("copper and carbon missions snapshot their own weather risks", () => {
   const state = createInitialState();
-  state.player.x = 15.5; state.player.y = 6.5;
+  state.player.x = state.expeditionPad.x + 0.5; state.player.y = state.expeditionPad.y + 0.5;
   state.launchPad.completed = true;
   state.research.unlocked.thermal_suit = true;
   state.research.archaeologyData = 2;
