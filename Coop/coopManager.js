@@ -714,7 +714,11 @@ export class CoopManager {
         this.state.upgrades.logisticsTier = s.logisticsTier;
       }
 
-      if (Array.isArray(s.exploredTiles)) {\n        this.state.exploredTiles = [...new Set(s.exploredTiles.map((value) => Math.floor(Number(value))).filter((value) => Number.isSafeInteger(value) && value >= 0 && value < Math.pow(Math.max(1, Number(this.state.mapSize) || 34), 2)))].slice(-Math.pow(Math.max(1, Number(this.state.mapSize) || 34), 2));\n      }\n\n      if (Array.isArray(s.zones)) {
+      if (Array.isArray(s.exploredTiles)) {
+        this.state.exploredTiles = [...new Set(s.exploredTiles.map((value) => Math.floor(Number(value))).filter((value) => Number.isSafeInteger(value) && value >= 0 && value < Math.pow(Math.max(1, Number(this.state.mapSize) || 34), 2)))].slice(-Math.pow(Math.max(1, Number(this.state.mapSize) || 34), 2));
+      }
+
+      if (Array.isArray(s.zones)) {
         for (const rz of s.zones) {
           const lz = this.state.zones.find((z) => z.id === rz.id);
           if (lz) lz.unlocked = Boolean(rz.unlocked);
@@ -933,7 +937,8 @@ export class CoopManager {
       powerGenerated: Number(s.powerGenerated) || 0,
       powerEfficiency: Number(s.powerEfficiency ?? 1),
       logisticsTier: s.upgrades?.logisticsTier || 1,
-      zones: s.zones.map((z) => ({ id: z.id, unlocked: Boolean(z.unlocked) })),\n      exploredTiles: Array.isArray(s.exploredTiles) ? s.exploredTiles : [],
+      zones: s.zones.map((z) => ({ id: z.id, unlocked: Boolean(z.unlocked) })),
+      exploredTiles: Array.isArray(s.exploredTiles) ? s.exploredTiles : [],
       hub: { storage: { ...(s.hub?.storage || {}) } },
       furnaceSite: { ...s.furnaceSite },
       launchPad: { ...s.launchPad },
