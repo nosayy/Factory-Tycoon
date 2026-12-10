@@ -613,3 +613,50 @@ test("host relay reconnect backoff is capped at eight seconds", () => {
     manager.disconnect();
   }
 });
+
+
+test("remote player rendering position eases toward the latest network target", () => {
+  const state = createInitialState();
+  const manager = new CoopManager(state);
+  manager.role = "client";
+  state.remotePlayer.active = true;
+  state.remotePlayer.x = 10;
+  state.remotePlayer.y = 10;
+  state.remotePlayer.targetX = 12;
+  state.remotePlayer.targetY = 10;
+  manager.update(1 / 30);
+  assert.ok(state.remotePlayer.x > 10);
+  assert.ok(state.remotePlayer.x < 12);
+  assert.equal(state.remotePlayer.y, 10);
+  for (let i = 0; i < 30; i++) manager.update(1 / 30);
+  assert.ok(Math.abs(state.remotePlayer.x - 12) < 0.01);
+});
+
+test("relay movement keeps only the newest packet while a request is in flight", async () => {
+  const state = createInitialState();
+  const manager = new CoopManager(state);
+  manager.role = "client";
+  manager._relayClientToken = "test-token";
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  let releaseFirst;
+  globalThis.fetch = (_url, options) => new Promise((resolve) => {
+    requests.push(JSON.parse(options.body));
+    if (requests.length === 1) releaseFirst = () => resolve({ ok: true });
+    else resolve({ ok: true });
+  });
+  try {
+    const first = manager._postRelay("client", "AE4-ABCDE", "", { type: "player_move", x: 1 });
+    await Promise.resolve();
+    await manager._postRelay("client", "AE4-ABCDE", "", { type: "player_move", x: 2 });
+    await manager._postRelay("client", "AE4-ABCDE", "", { type: "player_move", x: 3 });
+    assert.equal(requests.length, 1);
+    releaseFirst();
+    await first;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(requests.map((request) => request.payload.x), [1, 3]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
