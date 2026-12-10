@@ -124,3 +124,27 @@ test("rustlands expedition clue points to the existing salvage mission", () => {
   assert.equal(getBiomeDiscoveryClue("rustlands", "expedition", "salvage").id, "rust_signal");
   assert.equal(getBiomeDiscoveryClue("rustlands", "expedition", "signal"), null);
 });
+
+
+test("sector signal grows with discovered clues without exposing locked content", () => {
+  const state = { research: { biomeStoryClues: [] } };
+  const initial = getBiomeZoneSignalProfile(state, "east_copper_zone");
+  assert.equal(initial.found, 0);
+  assert.equal(initial.total, 2);
+  assert.equal(initial.ready, false);
+  assert.equal(initial.label, "SLABÝ VZDIALENÝ SIGNÁL");
+
+  state.research.biomeStoryClues.push("rust_archive");
+  const partial = getBiomeZoneSignalProfile(state, "east_copper_zone");
+  assert.equal(partial.found, 1);
+  assert.equal(partial.strength, 0.5);
+  assert.equal(partial.color, "#67e8f9");
+
+  state.research.biomeStoryClues.push("rust_signal");
+  const ready = getBiomeZoneSignalProfile(state, "east_copper_zone");
+  assert.equal(ready.ready, true);
+  assert.equal(ready.label, "SIGNÁL POTVRDENÝ");
+  assert.equal(ready.color, "#86efac");
+  assert.deepEqual(ready.missing, []);
+  assert.equal(getBiomeZoneSignalProfile(state, "south_industrial_zone"), null);
+});
