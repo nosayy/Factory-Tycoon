@@ -111,4 +111,6 @@ test("robot workers receive distinct visual task profiles for their workplace", 
   assert.deepEqual(getBotWorkVisualProfile("botanist", "greenhouse"), { task: "tend", color: "#86efac", tool: "scanner" });
   assert.deepEqual(getBotWorkVisualProfile("medic", "clinic"), { task: "medical", color: "#fda4af", tool: "scanner" });
   assert.equal(getBotWorkVisualProfile("scout", "recreation_hub").task, "service");
+  assert.deepEqual(getBotWorkVisualProfile("technician", "storage"), { task: "service", color: "#67e8f9", tool: "scanner" });
+  assert.equal(getBotWorkVisualProfile("botanist", null).task, "service");
 });
