@@ -645,7 +645,9 @@ test("botanists stock packaged rations and colony drones deliver them to the rat
   assert.equal(warehouse.storage.ration_pack, 1);
   assert.equal(state.colony.rations, initialRations);
   assert.equal(assignColonySupplyDrone(state, "drone-1", warehouse.id), true);
-  advanceDroneLogistics(state, 10);
+  advanceDroneLogistics(state, 5);
+  assert.equal(warehouse.storage.ration_pack, 1);
+  advanceDroneLogistics(state, 5);
   assert.equal(warehouse.storage.ration_pack, 0);
   assert.equal(state.colony.rations, initialRations + 1);
   assert.equal(state.drones.units[0].mode, "colony_supply");
