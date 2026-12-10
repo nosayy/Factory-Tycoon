@@ -236,11 +236,12 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       return Math.hypot(current.player.x - approachTile.x, current.player.y - approachTile.y);
     }, { timeout: 12_000 }).toBeLessThan(0.65);
 
-    // Mining is a held action; a short click only starts the action cycle.
+    // Each tap contributes one second to manual mining; four taps complete one ore.
     const actionButton = page.locator("#btn-action");
-    await actionButton.dispatchEvent("pointerdown", { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0 });
-    await page.waitForTimeout(1400);
-    await page.evaluate(() => window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0 })));
+    for (let tap = 0; tap < 4; tap++) {
+      await actionButton.click();
+      await page.waitForTimeout(120);
+    }
     await expect.poll(async () => {
       const current = await page.evaluate(() => window.__factoryDebugSnapshot?.());
       return current.player.inventory.iron_ore;
