@@ -183,8 +183,16 @@ export function createInitialState() {
       smeltDuration: 1.6
     },
 
-    expeditionPad: {
+    // Samostatná obchodná výkupňa; expedície majú vlastné centrum na inom mieste.
+    marketPost: {
       x: 13,
+      y: 12,
+      w: 2,
+      h: 2
+    },
+
+    expeditionPad: {
+      x: 16,
       y: 12,
       w: 2,
       h: 2,
@@ -279,6 +287,7 @@ function normalizeState(raw) {
       }
     },
     furnaceSite: { ...base.furnaceSite, ...(raw.furnaceSite || {}) },
+    marketPost: { ...base.marketPost, ...(raw.marketPost || {}) },
     expeditionPad: {
       ...base.expeditionPad,
       ...(raw.expeditionPad || {}),
@@ -301,8 +310,10 @@ function normalizeState(raw) {
         : (discovered ? "recover" : null);
       return { ...br, discovered, choice };
     }),
+    marketPost: { ...base.marketPost, ...(raw.marketPost || {}) },
     expeditionPad: {
       ...base.expeditionPad,
+      ...(raw.expeditionPad || {}),
       mission: (() => {
         const saved = raw.expeditionPad?.mission && typeof raw.expeditionPad.mission === "object"
           ? raw.expeditionPad.mission
@@ -504,6 +515,7 @@ function buildSavePayload(state) {
     hub: state.hub,
     furnaceSite: state.furnaceSite,
     expeditionPad: state.expeditionPad,
+    marketPost: state.marketPost,
     launchPad: state.launchPad,
     placedBuildings: state.placedBuildings,
     orders: state.orders,
