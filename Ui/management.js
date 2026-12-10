@@ -7,6 +7,7 @@ import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { getResearchMultiplier, setSplitterFilter } from "../Core/logistics.js";
 import { analyzeProductionLines } from "../Core/production-planner.js";
+import { BIOME_DISCOVERY_ORDER, BIOME_DISCOVERY_STORIES } from "../Data/biome-discovery.js";
 
 const TABS = [
   { id: "overview", label: "Prehľad" },
@@ -964,6 +965,22 @@ export function setupManagementUi(state) {
           <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Vyber technológiu a over potrebné materiály na jej výskum.</p><small style="display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #d97706;border-radius:6px;color:#fbbf24;">ARCHÍVNE DÁTA: ${Math.max(0, Number(state.research?.archaeologyData) || 0)} • ZMAPOVANÉ BIÓMY: ${["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].filter((id) => (state.research?.surveyedBiomes || []).includes(id)).length} / 5</small><div style="margin-top:8px;padding:8px;border:1px solid #334155;border-radius:8px;background:rgba(15,23,42,.48);">
               <small style="display:block;margin-bottom:5px;color:#cbd5e1;font-weight:800;letter-spacing:.08em;">ARCHÍV LOKALÍT AETHEL-4</small>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px;">${(state.ruins || []).map((ruin) => { const surveyed = ruin.discovered && ruin.choice === "survey"; const restored = ruin.discovered && !surveyed; const biomeName = PLANETS[state.planetId || "aethel-4"]?.biomes?.[ruin.biome]?.name || ruin.biome; const status = surveyed ? "VEDECKY ZMAPOVANÁ" : restored ? "OBNOVENÁ" : "NEOBJAVENÁ"; const color = surveyed ? "#a5f3fc" : restored ? "#cbd5e1" : "#fcd34d"; return `<small style="padding:5px 7px;border:1px solid #334155;border-radius:5px;color:${color};"> ${surveyed ? "✓" : restored ? "◇" : "○"} <b>${ruin.name}</b><br><span style="color:#94a3b8;">${biomeName} · ${status}</span></small>`; }).join("")}</div>
+            </div>
+            <div style="margin-top:8px;padding:9px;border:1px solid #7c5b2a;border-radius:8px;background:rgba(69,45,17,.22);">
+              <small style="display:block;margin-bottom:6px;color:#fbbf24;font-weight:800;letter-spacing:.08em;">TERÉNNY DENNÍK • ZÁHADA AETHEL-4</small>
+              ${BIOME_DISCOVERY_ORDER.map((biomeId) => {
+                const story = BIOME_DISCOVERY_STORIES[biomeId];
+                const found = story.clues.filter((clue) => (state.research?.biomeStoryClues || []).includes(clue.id));
+                const complete = found.length === story.clues.length;
+                return `<div style="padding:7px 0;border-top:1px solid rgba(148,163,184,.16);">
+                  <div style="display:flex;justify-content:space-between;gap:8px;color:${complete ? "#86efac" : "#cbd5e1"};font-size:11px;font-weight:800;"><span>${story.title}</span><span>${found.length}/${story.clues.length}</span></div>
+                  <div style="margin-top:3px;color:#94a3b8;font-size:11px;line-height:1.45;">${complete ? story.reveal.description : story.premise}</div>
+                  <div style="margin-top:4px;display:grid;gap:3px;">${story.clues.map((clue) => {
+                    const discovered = (state.research?.biomeStoryClues || []).includes(clue.id);
+                    return `<small style="color:${discovered ? "#86efac" : "#64748b"};">${discovered ? "✓ " + clue.title + " — " + clue.description : "○ Neznáma stopa: " + (clue.source === "ruin" ? "preskúmaj ruinu" : "dokonči súvisiacu expedíciu")}</small>`;
+                  }).join("")}</div>
+                </div>`;
+              }).join("")}
             </div>${state.biomeEvents?.activeBiome ? `<small style="display:inline-block;margin:6px 0 0 6px;padding:5px 8px;border:1px solid #22d3ee;border-radius:6px;color:#a5f3fc;">ANOMÁLIA: ${{rustlands:"ŽELEZNÝ DÁŽĎ",copper_dunes:"NABITÝ PIESOK",silicon_highlands:"KRYŠTÁLOVÁ REZONANCIA",carbon_basin:"RAŠELINOVÝ VÝRON",volcanic_rift:"TERMÁLNY VÝBOJ"}[state.biomeEvents.activeBiome]} • ${Math.ceil(Number(state.biomeEvents.activeRemaining)||0)} s</small>` : `<small style="display:inline-block;margin:6px 0 0 6px;padding:5px 8px;border:1px solid #475569;border-radius:6px;color:#94a3b8;">ĎALŠIA BIÓMOVÁ ANOMÁLIA ZA ${Math.ceil(Number(state.biomeEvents?.cooldown)||0)} s</small>`}</div>
           <div class="research-progress"><strong>${completed}<small> / ${total}</small></strong><span>VÝSKUM DOKONČENÝ</span><div><i style="width:${Math.round(completed / Math.max(1,total) * 100)}%"></i></div></div>
         </header>
