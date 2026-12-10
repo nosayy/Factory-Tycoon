@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, assignColonistWorkplace, expandColonyHousing, advanceColony, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, assignColonistWorkplace, expandColonyHousing, advanceColony, getTechnicianProductionMultiplier, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -712,4 +712,22 @@ test("engineers repair only their assigned maintainable building", () => {
   assert.equal(state.placedBuildings.find((b) => b.id === "repair-target").durability, 40.5);
   assert.equal(state.placedBuildings.find((b) => b.id === "untouched").durability, 40);
   assert.equal(assignColonistWorkplace(state, state.colony.colonists[0].id, "missing-building"), false);
+});
+
+
+test("technician output bonus is local to the assigned smelter, refinery or assembler", () => {
+  const state = createInitialState();
+  const smelter = { id: "smelter-a", type: "smelter" };
+  const refinery = { id: "refinery-a", type: "refinery" };
+  const assembler = { id: "assembler-a", type: "assembler" };
+  state.placedBuildings.push(smelter, refinery, assembler);
+  state.colony.colonists.push(
+    { id: "tech-a", name: "Technik A", profession: "technician", workBuildingId: smelter.id, morale: 82 },
+    { id: "tech-b", name: "Technik B", profession: "technician", workBuildingId: smelter.id, morale: 82 },
+    { id: "tech-c", name: "Technik C", profession: "technician", workBuildingId: refinery.id, morale: 82 }
+  );
+  assert.equal(getTechnicianProductionMultiplier(state, smelter), 1.10);
+  assert.equal(getTechnicianProductionMultiplier(state, refinery), 1.05);
+  assert.equal(getTechnicianProductionMultiplier(state, assembler), 1);
+  assert.equal(getTechnicianProductionMultiplier(state, { id: "drill-a", type: "miner" }), 1);
 });
