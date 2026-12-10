@@ -10,7 +10,7 @@ function isOpen(id) {
 // Neskôr sa táto funkcia napojí na tlačidlo Späť v Android aplikácii.
 export function handleBack() {
   const panels = [
-    ["main-menu", "btn-menu-close"],
+    ["main-menu", "btn-menu-toggle"],
     ["transfer-modal", "btn-close-transfer"],
     ["management-drawer", "btn-close-mgmt"],
     ["satisfactory-drawer", "btn-close-inv"]
