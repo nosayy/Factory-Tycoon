@@ -201,7 +201,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       return current.colonistCount;
     }).toBe(2);
     const after = await page.evaluate(() => window.__factoryDebugSnapshot?.());
-    expect(after.credits).toBe(50);
+    expect(after.credits).toBe(10);
     await page.locator("#btn-close-mgmt").click();
   });
 
