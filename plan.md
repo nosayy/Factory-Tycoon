@@ -863,3 +863,14 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy: deterministické striedanie a dĺžka udalosti, správna cieľová surovina a zóna, kombinácia s existujúcim bonusom ťažby, save/load, normalizácia chybných dát a úplnosť katalógu piatich udalostí.
 - Commits: modul udalostí `9fea81014632962145d2d359277aa3ffb578557d`; save/load `1c3936384d1d1cad9adab22ec22b5957db7e86d9` a validácia `9c9ddda1b02ec630aec430601cd842283fc37deb`; simulácia `14871064b770fa6005738380e5198d109462cc5c`; UI `519bb6657073285c390417d23d04469b42eab5b3`; renderer `28fd96b69e33f6e4f184b6a7029645e03ef48a3c`; testy `3cd84fa2148e38a2d1f1105227326e8cfc6e6762`.
 - Stav: implementované; CI pre modul, simuláciu, save/load, UI a renderer prešlo. CI testovacieho commitu `3cd84fa` a následný Pages deployment sa vyhodnocujú. Veľký integračný test celej hry zostáva odložený do dokončenia obsahu všetkých piatich biómov.
+
+
+## 68. Vzácne náleziská a suroviny špecifické pre každý bióm
+- Do katalógu AETHEL-4 pribudlo päť nových surovín, ktoré sa prirodzene vyskytujú iba v domovskom bióme: niklová ruda (Rustlands), malachit (Copper Dunes), prizmatický úlomok (Silicon Highlands), sírový kryštál (Carbon Basin) a geotermálne jadro (Volcanic Rift).
+- Každý bióm dostal vlastnú dvojicu bohatých nálezísk 3. triedy. Ich pozície sú vnútri správnych zón a zachovávajú existujúce rozloženie mapy.
+- Vzácne žily majú vlastnú hodnotu pri predaji (48–95 CR) a používajú existujúci inventár, sklad, dopravníky a ťažobné zariadenia; netreba špeciálny zberný systém. Vzácne ložiská dostávajú 1,5-násobnú základnú bohatostnú rýchlosť automatickej ťažby a ďalší 25 % bonus pri ťažbe v domovskom bióme.
+- Renderer rozpoznáva nové druhy ložísk a vykresľuje ich cez spoločný systém surovinových žíl.
+- Save migrácia existujúcich pozícií automaticky doplní nové definované náleziská bez resetovania kreditov ani ostatného postupu.
+- Cielené testy: päť surovín a ich ceny, poloha nálezísk vo vlastnom bióme, bohatostná trieda, biome špecializácia, zamknuté zóny a migrácia existujúcich save súborov.
+- Commits: náleziská `4f8266ee64c5640cfdd43e23890d947ef752220c`; katalóg surovín `445731056b714b5836adf7d8cf91aeacf83d7b53`; bonusy ťažby `8ae354befd07c5bfa6a10820ccdd89008c9b0966`; renderer `4a11198dcad28c84784b70977158b826f4671481`; testy `bd9d3c83f324ac3a8bed90ae4252c96d77152105`.
+- Stav: implementované; CI pre zmeny katalógu, simulácie a rendereru prešlo. CI testovacieho commitu a Pages deployment sa vyhodnocujú.
