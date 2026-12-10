@@ -7,11 +7,11 @@ export const PLANETS = {
     mapSize: 34,
     groundPrimary: "#33251e",
     biomes: {
-      rustlands: { name: "Planina železnej hrdze", base: "#332820", alternate: "#3d3026", accent: "#9b6840", motif: "strata" },
-      copper_dunes: { name: "Medené duny", base: "#473021", alternate: "#563a27", accent: "#e28a45", motif: "dune" },
-      silicon_highlands: { name: "Kremíkové výšiny", base: "#263848", alternate: "#304657", accent: "#78d8ef", motif: "crystal" },
-      carbon_basin: { name: "Uhoľná panva", base: "#27322f", alternate: "#344039", accent: "#8da18b", motif: "mire" },
-      volcanic_rift: { name: "Vulkanická roklina", base: "#3e2528", alternate: "#4b2b2d", accent: "#fb784a", motif: "lava" }
+      rustlands: { name: "Planina železnej hrdze", base: "#332820", alternate: "#3d3026", accent: "#9b6840", motif: "strata", surveyBonus: { item: "nickel_ore", multiplier: 1.05, label: "+5 % výťažnosť niklu" } },
+      copper_dunes: { name: "Medené duny", base: "#473021", alternate: "#563a27", accent: "#e28a45", motif: "dune", surveyBonus: { item: "malachite", multiplier: 1.05, label: "+5 % výťažnosť malachitu" } },
+      silicon_highlands: { name: "Kremíkové výšiny", base: "#263848", alternate: "#304657", accent: "#78d8ef", motif: "crystal", surveyBonus: { item: "prism_shard", multiplier: 1.05, label: "+5 % výťažnosť prizmatických úlomkov" } },
+      carbon_basin: { name: "Uhoľná panva", base: "#27322f", alternate: "#344039", accent: "#8da18b", motif: "mire", surveyBonus: { item: "sulfur_crystal", multiplier: 1.05, label: "+5 % výťažnosť sírnych kryštálov" } },
+      volcanic_rift: { name: "Vulkanická roklina", base: "#3e2528", alternate: "#4b2b2d", accent: "#fb784a", motif: "lava", surveyBonus: { item: "geothermal_core", multiplier: 1.05, label: "+5 % výťažnosť geotermálnych jadier" } }
     },
     groundSecondary: "#2d201a",
     lockedGround: "#161b23",
