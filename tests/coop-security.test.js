@@ -241,16 +241,16 @@ test("host validates guest build and demolition range using the guest position",
   state.player.x = 2;
   state.player.y = 2;
   state.remotePlayer.active = true;
-  state.remotePlayer.targetX = 12.5;
-  state.remotePlayer.targetY = 10.5;
+  state.remotePlayer.targetX = 13.5;
+  state.remotePlayer.targetY = 11.5;
   state.research.unlocked.basic_automation = true;
   state.credits = 1000;
 
   const build = applyHostCoopAction(state, {
     kind: "build",
     tool: "storage",
-    x: 12,
-    y: 10,
+    x: 13,
+    y: 11,
     dir: { dx: 1, dy: 0 }
   });
   assert.equal(build.ok, true);
@@ -260,8 +260,8 @@ test("host validates guest build and demolition range using the guest position",
 
   const demolish = applyHostCoopAction(state, {
     kind: "demolish",
-    x: 12,
-    y: 10
+    x: 13,
+    y: 11
   });
   assert.equal(demolish.ok, true);
   assert.equal(state.placedBuildings.length, 0);
@@ -270,10 +270,10 @@ test("host validates guest build and demolition range using the guest position",
 test("host rejects moving a building to a destination outside guest range", () => {
   const state = createInitialState();
   state.remotePlayer.active = true;
-  state.remotePlayer.targetX = 12.5;
-  state.remotePlayer.targetY = 10.5;
+  state.remotePlayer.targetX = 13.5;
+  state.remotePlayer.targetY = 11.5;
   state.research.unlocked.basic_automation = true;
-  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 12, y: 10 }];
+  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 13, y: 11 }];
 
   const result = applyHostCoopAction(state, {
     kind: "move_building",
@@ -284,7 +284,7 @@ test("host rejects moving a building to a destination outside guest range", () =
 
   assert.equal(result.ok, false);
   assert.equal(state.placedBuildings[0].x, 12);
-  assert.equal(state.placedBuildings[0].y, 10);
+  assert.equal(state.placedBuildings[0].y, 11);
 });
 
 test("host accepts moving a building to a nearby destination", () => {
@@ -298,12 +298,12 @@ test("host accepts moving a building to a nearby destination", () => {
   const result = applyHostCoopAction(state, {
     kind: "move_building",
     buildingId: "storage-1",
-    x: 13,
-    y: 10
+    x: 14,
+    y: 11
   });
 
   assert.equal(result.ok, true);
-  assert.equal(state.placedBuildings[0].x, 13);
+  assert.equal(state.placedBuildings[0].x, 14);
   assert.equal(state.placedBuildings[0].y, 10);
 });
 
