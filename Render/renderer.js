@@ -791,6 +791,62 @@ function drawOreDeposit(ctx, itemId, cx, cy, radius, tile, time, alpha = 1) {
   ctx.restore();
 }
 
+const BIOME_SURFACE_PROFILES = {
+  strata: { highlight: "#d6a56c", shadow: "rgba(13, 9, 7, 0.22)", grain: "#c18a57" },
+  dune: { highlight: "#f4b56b", shadow: "rgba(28, 15, 7, 0.2)", grain: "#e7ad70" },
+  crystal: { highlight: "#c7f5ff", shadow: "rgba(5, 18, 30, 0.24)", grain: "#78d8ef" },
+  mire: { highlight: "#b7d3a2", shadow: "rgba(4, 17, 15, 0.28)", grain: "#8da18b" },
+  lava: { highlight: "#ffb08a", shadow: "rgba(22, 7, 9, 0.3)", grain: "#fb784a" }
+};
+
+export function getBiomeSurfaceProfile(motif) {
+  return BIOME_SURFACE_PROFILES[motif] || BIOME_SURFACE_PROFILES.strata;
+}
+
+function biomeTileNoise(x, y, salt = 0) {
+  let value = (Math.imul(x + 1, 374761393) + Math.imul(y + 1, 668265263) + Math.imul(salt + 1, 1442695041)) | 0;
+  value = Math.imul(value ^ (value >>> 13), 1274126177);
+  return ((value ^ (value >>> 16)) >>> 0) / 4294967295;
+}
+
+function drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty) {
+  if (!biome || tile < 12) return;
+  const profile = getBiomeSurfaceProfile(biome.motif);
+  ctx.save();
+
+  // Subtle upper-left light and lower-right contact shadow give flat cells
+  // a material surface without changing the map's tile geometry.
+  const bevel = ctx.createLinearGradient(px, py, px + tile, py + tile);
+  bevel.addColorStop(0, "rgba(255,255,255,0.075)");
+  bevel.addColorStop(0.48, "rgba(255,255,255,0.012)");
+  bevel.addColorStop(1, profile.shadow);
+  ctx.fillStyle = bevel;
+  ctx.fillRect(px + 0.5, py + 0.5, tile - 1, tile - 1);
+
+  ctx.globalAlpha = 0.16;
+  ctx.strokeStyle = profile.highlight;
+  ctx.lineWidth = Math.max(0.7, tile * 0.018);
+  ctx.beginPath();
+  ctx.moveTo(px + tile * 0.08, py + tile * 0.045);
+  ctx.lineTo(px + tile * 0.92, py + tile * 0.045);
+  ctx.stroke();
+
+  // Coordinate-seeded mineral grains remain stable while the camera moves.
+  if (tile >= 18) {
+    ctx.fillStyle = profile.grain;
+    for (let i = 0; i < 2; i++) {
+      const rx = biomeTileNoise(tx, ty, i * 7 + 1);
+      const ry = biomeTileNoise(tx, ty, i * 11 + 3);
+      const radius = tile * (0.012 + biomeTileNoise(tx, ty, i * 13 + 5) * 0.012);
+      ctx.globalAlpha = 0.12 + biomeTileNoise(tx, ty, i * 17 + 9) * 0.1;
+      ctx.beginPath();
+      ctx.arc(px + tile * (0.14 + rx * 0.72), py + tile * (0.16 + ry * 0.68), radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   const cx = (x + 0.5) * tile;
   const cy = (y + 0.5) * tile;
@@ -945,6 +1001,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ? (tileVariant ? biome?.alternate || "#202c3b" : biome?.base || "#172030")
         : "#0e131d";
       ctx.fillRect(px, py, tile, tile);
+      if (unlocked && biome) drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty);
 
       if (unlocked && biome && ((tx * 3 + ty * 5) % 4 === 0)) {
         ctx.save();
