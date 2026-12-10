@@ -108,3 +108,24 @@ test("player collision includes the HUB and fixed campaign structures", () => {
   assert.equal(isPlayerPositionBlocked(state, 13.5, 12.5), true);
   assert.equal(isPlayerPositionBlocked(state, 11.5, 12.5), false);
 });
+
+
+test("player can escape a fixed structure occupied in an older save", () => {
+  const state = createInitialState();
+  state.player.x = 10.5;
+  state.player.y = 8.5;
+  state.input.joyX = 0;
+  state.input.joyY = -1;
+  updateSimulation(state, 0.2);
+  assert.ok(state.player.y < 8.5);
+  assert.equal(isPlayerPositionBlocked(state, state.player.x, state.player.y), false);
+});
+
+test("tap-to-move can route out of a fixed structure in an older save", async () => {
+  const { setPlayerMoveTarget } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.player.x = 10.5;
+  state.player.y = 8.5;
+  assert.equal(setPlayerMoveTarget(state, 10, 7), true);
+  assert.ok(state.playerPath.length > 0);
+});
