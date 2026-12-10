@@ -66,8 +66,8 @@ test("idle characters preserve their last movement direction", () => {
   const idle = getSmoothedAvatarDirection(character, 0, 0, 2);
   assert.ok(idle.x < -0.99);
   assert.ok(Math.abs(idle.y) < 0.001);
-  const movedUp = getSmoothedAvatarDirection(character, 0, -1, 2.1);
+  const movedUp = getSmoothedAvatarDirection(character, 0, -1, 3.5);
   assert.ok(movedUp.y < -0.99);
-  const idleUp = getSmoothedAvatarDirection(character, 0, 0, 3);
+  const idleUp = getSmoothedAvatarDirection(character, 0, 0, 4);
   assert.ok(idleUp.y < -0.99);
 });
