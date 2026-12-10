@@ -137,6 +137,18 @@ function acceptsBeltInput(belt, sourceX, sourceY) {
   return sourceX === belt.x - dir.dx && sourceY === belt.y - dir.dy;
 }
 
+// A belt accepts material from the belt physically feeding its tile, even when
+// the receiving belt points in a different direction. This allows real 90° turns.
+function acceptsConnectedBeltInput(state, belt, sourceX, sourceY) {
+  if (!Number.isFinite(sourceX) || !Number.isFinite(sourceY)) return true;
+  const source = state.placedBuildings.find((b) =>
+    b.type === "belt" && b.x === sourceX && b.y === sourceY
+  );
+  if (!source) return acceptsBeltInput(belt, sourceX, sourceY);
+  const sourceDir = source.dir || { dx: 1, dy: 0 };
+  return source.x + sourceDir.dx === belt.x && source.y + sourceDir.dy === belt.y;
+}
+
 function acceptsMergerInput(merger, sourceX, sourceY) {
   if (!Number.isFinite(sourceX) || !Number.isFinite(sourceY)) return true;
   const dir = merger.dir || { dx: 1, dy: 0 };
@@ -156,7 +168,7 @@ export function acceptsItemAtTile(state, itemId, tx, ty, sourceX, sourceY) {
 
   const belt = state.placedBuildings.find((b) => b.type === "belt" && b.x === tx && b.y === ty);
   if (belt) {
-    if (!acceptsBeltInput(belt, sourceX, sourceY)) return false;
+    if (!acceptsConnectedBeltInput(state, belt, sourceX, sourceY)) return false;
     belt.items = belt.items || [];
     const maxItems = BUILDINGS.belt.maxItems || 3;
     const last = belt.items[belt.items.length - 1];
