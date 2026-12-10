@@ -1333,6 +1333,7 @@ Základná hra je pripravená na vydanie, keď:
 4. Až potom doladiť pohyb botov, menovky, úlohy a zvyšné vizuálne/ovládacie problémy v jednom súvislom priechode.
 - [x] Doplnený regresný test celej kapitoly 1: generátor → vrták → pás → pec → lis → prvá zákazka; odmena 500 CR sa udelí presne raz.
 - [x] Doplnený priechod všetkými štyrmi fázami štartovacieho modulu: presné množstvá, prechod medzi fázami, odmeny spolu 2 450 CR, jednorazové dokončenie a ochrana pred ďalším vkladom po dokončení.
+- [x] Doplnená kontrola, že železná ruda, medená ruda a uhlie potrebné na nový úvodný grind sú všetky dostupné už v štartovacom sektore; ich taviteľné/ručné recepty sú priamo prepojené.
 5. Plný tabletový a dvojzariadeniový Co-op test zostáva manuálny; automatické Node testy ho nenahrádzajú.
 
 
