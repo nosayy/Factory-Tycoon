@@ -854,3 +854,35 @@ test("surveying a biome ruin unlocks its persistent signature-resource yield bon
   assert.equal(discoverRuin(state, copperRuin.id, "survey"), true);
   assert.equal(getBiomeMiningMultiplier(state, malachite), 1.3125);
 });
+
+
+test("ruin saves restore discovery choices but never override authoritative site data", () => {
+  const state = createInitialState();
+  const ruin = state.ruins.find((item) => item.id === "ruin_silicon_lab");
+  ruin.discovered = true;
+  ruin.choice = "survey";
+  ruin.x = 999;
+  ruin.y = 998;
+  ruin.rewardCredits = 99999;
+  ruin.salvageItem = "uranium_cell";
+  ruin.salvageQuantity = 99;
+  const forged = state.ruins.find((item) => item.id === "ruin_copper_relay");
+  forged.discovered = "true";
+  forged.choice = "destroy";
+
+  assert.equal(saveGame(state, 1), true);
+  const restored = loadGame(1);
+  const restoredLab = restored.ruins.find((item) => item.id === "ruin_silicon_lab");
+  const restoredRelay = restored.ruins.find((item) => item.id === "ruin_copper_relay");
+
+  assert.equal(restoredLab.discovered, true);
+  assert.equal(restoredLab.choice, "survey");
+  assert.equal(restoredLab.x, 20);
+  assert.equal(restoredLab.y, 3);
+  assert.equal(restoredLab.rewardCredits, 100);
+  assert.equal(restoredLab.salvageItem, "silicon_wafer");
+  assert.equal(restoredLab.salvageQuantity, 2);
+  assert.equal(restoredRelay.discovered, false);
+  assert.equal(restoredRelay.choice, null);
+  clearSave(1);
+});
