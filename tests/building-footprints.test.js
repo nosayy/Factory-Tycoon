@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
-const { canPlaceBuilding, getBuildingAt } = await import("../Core/simulation.js");
+const { canPlaceBuilding, getBuildingAt, startMoveSelectedBuilding, cancelMoveSelectedBuilding } = await import("../Core/simulation.js");
 const { getBuildingRenderRotation } = await import("../Render/renderer.js");
 
 function unlockedState() {
@@ -73,4 +73,19 @@ test("machine artwork rotation follows all four cardinal building directions", (
   assert.equal(getBuildingRenderRotation({ dx: -1, dy: 0 }), Math.PI);
   assert.equal(getBuildingRenderRotation({ dx: 0, dy: -1 }), -Math.PI / 2);
   assert.equal(getBuildingRenderRotation({ dx: 0, dy: 0 }), 0);
+});
+
+
+test("cancelling a building move leaves its original map position unchanged", () => {
+  const state = unlockedState();
+  const building = { id: "move-test", type: "smelter", x: 4, y: 30, w: 2, h: 2 };
+  state.placedBuildings.push(building);
+  state.selectedBuildingId = building.id;
+  assert.equal(startMoveSelectedBuilding(state), true);
+  assert.equal(state.movingBuildingId, building.id);
+  assert.equal(cancelMoveSelectedBuilding(state), true);
+  assert.equal(state.movingBuildingId, null);
+  assert.deepEqual({ x: building.x, y: building.y }, { x: 4, y: 30 });
+  assert.equal(state.selectedBuildingId, building.id);
+  assert.equal(cancelMoveSelectedBuilding(state), false);
 });
