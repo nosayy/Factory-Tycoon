@@ -6,7 +6,9 @@ import {
   getBiomeDiscoveryStory,
   getBiomeDiscoveryStoryForZone,
   getBiomeDiscoveryClue,
-  recordBiomeDiscoveryClue
+  recordBiomeDiscoveryClue,
+  getBiomeZoneDiscoveryRequirement,
+  getBiomeZoneDiscoveryStatus
 } from "../Data/biome-discovery.js";
 
 test("discovery story covers all five AETHEL-4 biomes in campaign order", () => {
@@ -76,4 +78,36 @@ test("story clue progress survives save and load and ignores unknown legacy entr
   assert.deepEqual(loaded.research.biomeStoryClues, ["rust_archive", "volcanic_signal"]);
   clearSave();
   delete globalThis.localStorage;
+});
+
+test("biome sectors require the previous biome's ruin and expedition clues", () => {
+  const cases = [
+    ["east_copper_zone", ["rust_archive", "rust_signal"]],
+    ["north_silicon_zone", ["copper_relay", "copper_expedition"]],
+    ["west_coal_zone", ["silicon_lab", "silicon_survey"]],
+    ["deep_volcano_zone", ["carbon_pump", "carbon_expedition"]]
+  ];
+  for (const [zoneId, clueIds] of cases) {
+    const requirement = getBiomeZoneDiscoveryRequirement(zoneId);
+    assert.deepEqual(requirement.clueIds, clueIds);
+    const state = { research: { biomeStoryClues: [clueIds[0]] } };
+    const blocked = getBiomeZoneDiscoveryStatus(state, zoneId);
+    assert.equal(blocked.ready, false);
+    assert.deepEqual(blocked.missing, [clueIds[1]]);
+    state.research.biomeStoryClues.push(clueIds[1]);
+    const ready = getBiomeZoneDiscoveryStatus(state, zoneId);
+    assert.equal(ready.ready, true);
+    assert.deepEqual(ready.missing, []);
+  }
+});
+
+test("ordinary same-biome expansion keeps its existing credit requirement", () => {
+  assert.deepEqual(getBiomeZoneDiscoveryStatus({ research: {} }, "south_industrial_zone"), {
+    required: false, ready: true, found: [], missing: []
+  });
+});
+
+test("rustlands expedition clue points to the existing salvage mission", () => {
+  assert.equal(getBiomeDiscoveryClue("rustlands", "expedition", "salvage").id, "rust_signal");
+  assert.equal(getBiomeDiscoveryClue("rustlands", "expedition", "signal"), null);
 });
