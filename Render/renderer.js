@@ -335,6 +335,22 @@ export function getMachineDetailProfile(type) {
 }
 
 
+export function getStormLightningProfile(elapsed = 0) {
+  const safeElapsed = Number.isFinite(Number(elapsed)) ? Math.max(0, Number(elapsed)) : 0;
+  const period = 11.7;
+  const cycleIndex = Math.floor(safeElapsed / period);
+  const phase = safeElapsed - cycleIndex * period;
+  let flash = 0;
+  if (phase >= 2.2 && phase <= 2.42) {
+    flash = 1 - Math.abs(phase - 2.31) / 0.11;
+  } else if (phase >= 2.58 && phase <= 2.66) {
+    flash = 0.32 * (1 - Math.abs(phase - 2.62) / 0.04);
+  }
+  const seed = Math.sin((cycleIndex + 1) * 127.1) * 43758.5453;
+  const strikeX = 0.24 + (seed - Math.floor(seed)) * 0.52;
+  return { flash: Math.max(0, Math.min(1, flash)), strikeX, cycleIndex };
+}
+
 export function getMachineAnimationProfile(type) {
   const profiles = {
     miner: { motion: "drill", color: "#7dd3fc", speed: 5.2 },
@@ -3250,8 +3266,34 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     }
     ctx.restore();
     if (storm) {
+      const lightning = getStormLightningProfile(rainTime);
       ctx.fillStyle = "rgba(24, 39, 61, 0.09)";
       ctx.fillRect(0, 0, vw, vh);
+      if (lightning.flash > 0) {
+        ctx.save();
+        ctx.globalAlpha = lightning.flash * 0.2;
+        ctx.fillStyle = "#d9efff";
+        ctx.fillRect(0, 0, vw, vh);
+        ctx.globalAlpha = lightning.flash * 0.9;
+        ctx.strokeStyle = "#d8f2ff";
+        ctx.lineWidth = Math.max(1.5, Math.min(4, vw * 0.003));
+        ctx.shadowColor = "#8bdcff";
+        ctx.shadowBlur = Math.max(8, vw * 0.035);
+        const strikeX = vw * lightning.strikeX;
+        const bolt = [
+          [0, 0.04], [-0.025, 0.19], [0.018, 0.2], [-0.04, 0.39],
+          [0.008, 0.35], [-0.018, 0.58]
+        ];
+        ctx.beginPath();
+        bolt.forEach(([offset, y], index) => {
+          const x = strikeX + offset * vw;
+          const py = y * vh;
+          if (index === 0) ctx.moveTo(x, py);
+          else ctx.lineTo(x, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
     }
   } else if (environment.weather === "wind") {
     ctx.save();
