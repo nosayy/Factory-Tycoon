@@ -230,21 +230,33 @@ export function setupTransferModal(state) {
           ${storeRows || '<div style="color:#94a3b8;">Sklad je prázdny.</div>'}
         </div>
       `;
-    } else if (kind === "expedition") {
-      title = "EXPEDIČNÉ CENTRUM";
-      subtitle = `Batoh: ${carried}/${carryMax} • Kredity: ${state.credits} CR`;
+    } else if (kind === "market") {
+      title = "VÝKUPŇA SUROVÍN";
+      subtitle = `Predaj materiálov za kredity • Batoh: ${carried}/${carryMax} • Stav účtu: ${state.credits} CR`;
       const sellRows = Object.entries(inv)
         .filter(([, q]) => (Number(q) || 0) > 0)
         .map(([itemId, q]) => {
           const amt = resolveAmount(q);
           const price = ITEMS[itemId]?.sellPrice || 10;
           const earn = amt * price;
-          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
-            <span><strong>${ITEMS[itemId]?.name || itemId}</strong> (${q} ks • ${price} CR/ks)</span>
-            <button type="button" data-sell-item="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:0 12px;border-radius:8px;border:1px solid #4ade80;background:${amt > 0 ? "#15803d" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">PREDAŤ ${amt}× (+${earn} CR)</button>
+          return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #334155;">
+            <span><strong>${ITEMS[itemId]?.name || itemId}</strong><br><small style="color:#94a3b8;">${q} ks v batohu • ${price} CR / ks</small></span>
+            <button type="button" data-sell-item="${itemId}" ${amt > 0 ? "" : "disabled"} style="padding:7px 10px;border-radius:8px;border:1px solid #4ade80;background:${amt > 0 ? "#15803d" : "#334155"};color:#fff;font-weight:700;cursor:pointer;">PREDAŤ ${amt}×<br>+${earn} CR</button>
           </div>`;
         }).join("");
-
+      sectionsHtml = `
+        <div style="background:#172554;border:1px solid #0e7490;border-radius:10px;padding:10px;">
+          <div style="color:#67e8f9;font-weight:800;margin-bottom:5px;">AKO FUNGUJE VÝKUPŇA?</div>
+          <div style="color:#cbd5e1;font-size:12px;line-height:1.5;">Sem prines rudy, ingoty alebo vyrobené súčiastky. Vyber materiál a predaj ho za uvedenú cenu v CR za kus. Expedície sa vybavujú v samostatnej budove.</div>
+        </div>
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
+          <div style="color:#4ade80;font-weight:700;margin-bottom:6px;">MATERIÁLY V BATOHU</div>
+          ${sellRows || '<div style="color:#94a3b8;">Batoh je prázdny. Vyťaž suroviny a vráť sa sem na predaj.</div>'}
+        </div>
+      `;
+    } else if (kind === "expedition") {
+      title = "EXPEDIČNÉ CENTRUM";
+      subtitle = `Batoh: ${carried}/${carryMax} • Kredity: ${state.credits} CR`;
       const mission = state.expeditionPad?.mission || { status: "idle", remaining: 0, completedRuns: 0 };
       const missionStatus = mission.status === "active"
         ? `Tím je v teréne. Zostáva približne ${Math.ceil(mission.remaining)} s herného času.`
@@ -282,10 +294,6 @@ export function setupTransferModal(state) {
           ${missionAction}
         </div>
         ${missionCards}
-        <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:10px;">
-          <div style="color:#4ade80;font-weight:700;margin-bottom:6px;">VYBER SUROVINU NA PREDAJ</div>
-          ${sellRows || '<div style="color:#94a3b8;">V batohu nemáš nič na predaj.</div>'}
-        </div>
       `;
       sectionsHtml = missionCard;
     } else if (kind === "ruin") {
@@ -600,7 +608,7 @@ export function setupTransferModal(state) {
             if (window.coopManager.isPending("transfer")) return;
             window.coopManager.sendClientAction({
               kind: "transfer",
-              targetKind: "expedition",
+              targetKind: "market",
               mode: "sell",
               itemId,
               qty: amt,
