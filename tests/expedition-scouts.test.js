@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState, saveGame, loadGame, clearSave } = await import("../Core/state.js");
-const { startExpedition, assignColonistProfession, assignColonistWorkplace, advanceExpedition, EXPEDITION_MISSIONS } = await import("../Core/simulation.js");
+const { startExpedition, assignColonistProfession, assignColonistWorkplace, advanceExpedition, claimExpeditionReward, EXPEDITION_MISSIONS } = await import("../Core/simulation.js");
 
 function expeditionReadyState(scouts = 0) {
   const state = createInitialState();
@@ -84,4 +84,24 @@ test("scout and logistician professions survive save/load normalization", () => 
   assert.equal(loaded.colony.colonists.find((c) => c.id === "scout-0").workBuildingId, "expedition_pad");
   clearSave();
   delete globalThis.localStorage;
+});
+
+
+test("unknown expedition mission IDs never fall back to another mission's rewards", () => {
+  const state = expeditionReadyState(0);
+  state.credits = 321;
+  state.hub.storage.iron_plate = 7;
+  state.expeditionPad.mission = {
+    status: "ready",
+    missionId: "corrupted_unknown_mission",
+    remaining: 0,
+    riskPenalty: 0
+  };
+
+  assert.equal(claimExpeditionReward(state), false);
+  assert.equal(state.credits, 321);
+  assert.equal(state.hub.storage.iron_plate, 7);
+  assert.equal(state.hub.storage.silicon_wafer || 0, 0);
+  assert.equal(state.expeditionPad.mission.status, "ready");
+  assert.match(state.statusMessage, /neznámy typ expedície/i);
 });
