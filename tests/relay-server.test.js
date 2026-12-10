@@ -142,3 +142,18 @@ test("relay heartbeat writes a valid SSE comment frame", () => {
   assert.equal(writeSseHeartbeat(response), false);
   assert.equal(chunks.length, 1);
 });
+
+
+test("relay API supports cross-origin browser clients from the static game host", async () => {
+  const preflight = await fetch(`${baseUrl}/api/coop/send`, {
+    method: "OPTIONS",
+    headers: {
+      Origin: "https://nosayy.github.io",
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "content-type"
+    }
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+  assert.match(preflight.headers.get("access-control-allow-methods") || "", /POST/);
+});
