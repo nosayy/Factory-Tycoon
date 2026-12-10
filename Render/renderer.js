@@ -1089,46 +1089,111 @@ export function renderGame(ctx, state, vw, vh) {
       mineProgress = 0,
       label = ""
     } = opts;
-    const walkBob = animState === "walk" ? Math.sin(nowSec * 14) * tile * 0.05 : 0;
-    const minePulse = animState === "mine" ? Math.sin(nowSec * 18) * tile * 0.04 : 0;
-    const cx = x * tile + minePulse;
+    const phase = nowSec * 14;
+    const walkBob = animState === "walk" ? Math.sin(phase) * tile * 0.035 : 0;
+    const workPulse = animState === "mine" ? Math.sin(nowSec * 18) : 0;
+    const cx = x * tile;
     const cy = y * tile + walkBob;
-    const radius = tile * 0.35;
+    const unit = tile * 0.34;
+    const facing = Math.atan2(dirY, dirX);
 
-    // Tieň pod postavou
-    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    // Tieň zostáva ukotvený na teréne, zatiaľ čo končatiny sa animujú nad ním.
+    ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
     ctx.beginPath();
-    ctx.ellipse(x * tile, y * tile + radius * 0.72, radius * 0.9, radius * 0.42, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, y * tile + unit * 1.12, unit * 0.95, unit * 0.34, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Telo skafandra
-    ctx.fillStyle = fillColor;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(facing);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Batoh a nohy sú vykreslené za trupom.
+    ctx.fillStyle = "#334155";
     ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = Math.max(1, tile * 0.035);
+    ctx.beginPath();
+    ctx.roundRect(-unit * 0.72, -unit * 0.28, unit * 0.42, unit * 0.9, unit * 0.12);
+    ctx.fill();
     ctx.stroke();
 
-    // Priezor v smere natočenia
-    const dLen = Math.hypot(dirX, dirY) || 1;
-    const vx = (dirX / dLen) * radius * 0.56;
-    const vy = (dirY / dLen) * radius * 0.56;
+    const stride = animState === "walk" ? Math.sin(phase) * unit * 0.42 : 0;
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = unit * 0.29;
+    ctx.beginPath();
+    ctx.moveTo(-unit * 0.2, unit * 0.43);
+    ctx.lineTo(-unit * 0.22 + stride, unit * 1.02);
+    ctx.moveTo(unit * 0.2, unit * 0.43);
+    ctx.lineTo(unit * 0.22 - stride, unit * 1.02);
+    ctx.stroke();
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = unit * 0.11;
+    ctx.beginPath();
+    ctx.moveTo(-unit * 0.22 + stride, unit * 1.02);
+    ctx.lineTo(-unit * 0.42 + stride, unit * 1.04);
+    ctx.moveTo(unit * 0.22 - stride, unit * 1.02);
+    ctx.lineTo(unit * 0.02 - stride, unit * 1.04);
+    ctx.stroke();
+
+    // Hrudný pancier a farebný identifikačný panel.
+    ctx.fillStyle = fillColor;
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = Math.max(1.2, tile * 0.045);
+    ctx.beginPath();
+    ctx.roundRect(-unit * 0.48, -unit * 0.48, unit * 0.96, unit * 1.02, unit * 0.2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+    ctx.fillRect(-unit * 0.23, -unit * 0.12, unit * 0.46, unit * 0.28);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(-unit * 0.1, unit * 0.28, unit * 0.2, unit * 0.07);
+
+    // Ramená: pri práci sa predná ruka zdvihne ako pri obsluhe nástroja.
+    const armSwing = animState === "walk" ? Math.sin(phase + Math.PI) * unit * 0.24 : 0;
+    const toolLift = animState === "mine" ? unit * (0.32 + workPulse * 0.1) : 0;
+    ctx.strokeStyle = fillColor;
+    ctx.lineWidth = unit * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(-unit * 0.4, -unit * 0.28);
+    ctx.lineTo(-unit * 0.62 - armSwing, unit * 0.22);
+    ctx.moveTo(unit * 0.4, -unit * 0.28);
+    ctx.lineTo(unit * 0.62, unit * 0.18 - toolLift);
+    ctx.stroke();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = Math.max(1, tile * 0.035);
+    ctx.beginPath();
+    ctx.arc(-unit * 0.62 - armSwing, unit * 0.22, unit * 0.11, 0, Math.PI * 2);
+    ctx.arc(unit * 0.62, unit * 0.18 - toolLift, unit * 0.11, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Helma s priezorom orientovaným podľa smeru pohybu.
+    ctx.fillStyle = "#dbeafe";
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = Math.max(1.2, tile * 0.045);
+    ctx.beginPath();
+    ctx.arc(0, -unit * 0.62, unit * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.arc(cx + vx, cy + vy, radius * 0.34, 0, Math.PI * 2);
+    ctx.ellipse(unit * 0.1, -unit * 0.62, unit * 0.24, unit * 0.2, 0, -Math.PI * 0.85, Math.PI * 0.85);
     ctx.fill();
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = "rgba(255,255,255,0.7)";
+    ctx.lineWidth = Math.max(1, tile * 0.025);
+    ctx.beginPath();
+    ctx.moveTo(unit * 0.02, -unit * 0.76);
+    ctx.lineTo(unit * 0.2, -unit * 0.69);
     ctx.stroke();
 
     if (mineProgress > 0) {
       ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = Math.max(2, tile * 0.07);
       ctx.beginPath();
-      ctx.arc(cx, cy, tile * 0.46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * mineProgress);
+      ctx.arc(0, -unit * 0.08, unit * 1.22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * mineProgress);
       ctx.stroke();
     }
+    ctx.restore();
 
     if (label) {
       const fontSize = Math.max(9, Math.floor(tile * 0.22));
@@ -1136,8 +1201,8 @@ export function renderGame(ctx, state, vw, vh) {
       const textW = ctx.measureText(label).width + 10;
       const boxH = fontSize + 6;
       const tagX = cx - textW / 2;
-      const tagY = cy - radius - boxH - 6;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      const tagY = cy - unit * 1.15 - boxH - 5;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
       ctx.fillRect(tagX, tagY, textW, boxH);
       ctx.strokeStyle = fillColor;
       ctx.lineWidth = 1.2;
