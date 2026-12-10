@@ -22,7 +22,7 @@ import {
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { PLANETS } from "../Data/planets.js";
-import { recordBiomeDiscoveryClue, getBiomeZoneDiscoveryStatus } from "../Data/biome-discovery.js";
+import { recordBiomeDiscoveryClue, getBiomeZoneDiscoveryStatus, createBiomeDiscoveryReveal } from "../Data/biome-discovery.js";
 import { updateEnvironment } from "./environment.js";
 import { advanceBiomeEvents, getBiomeEventMiningMultiplier, BIOME_FIELD_EVENTS } from "./biome-events.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
@@ -1048,6 +1048,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
         } else if (discovery.required || state.credits >= z.cost) {
           if (!discovery.required) state.credits -= z.cost;
           z.unlocked = true;
+          if (discovery.required) createBiomeDiscoveryReveal(state, z.id);
           state.statusMessage = discovery.required
             ? "SIGNÁL POTVRDENÝ • OBLASŤ ODHALENÁ: " + z.name + " • " + discovery.requirement.title
             : "Odomknutá zóna: " + z.name;
@@ -3077,6 +3078,7 @@ export function applyHostCoopAction(state, payload) {
     }
     if (!discovery.required) state.credits -= z.cost;
     z.unlocked = true;
+    if (discovery.required) createBiomeDiscoveryReveal(state, z.id);
     return {
       ok: true,
       message: discovery.required
