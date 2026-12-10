@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
+const { LAUNCH_PHASES } = await import("../Data/items.js");
 const { updateSimulation, getTutorialPrompt } = await import("../Core/simulation.js");
 const { deliverToLaunchPad } = await import("../Core/logistics.js");
 const { getChapterOneObjective, getChapterFiveObjective, getChapterSevenObjective } = await import("../Data/quests.js");
@@ -414,4 +415,28 @@ test("chapter one advances through the complete first factory and pays its rewar
   assert.equal(state.credits, startingCredits + 500);
   updateSimulation(state, 0);
   assert.equal(state.credits, startingCredits + 500);
+});
+
+
+test("all four launch phases accept exact requirements and pay each reward once", () => {
+  const state = createInitialState();
+  const startingCredits = state.credits;
+  const expectedRewards = LAUNCH_PHASES.reduce((sum, phase) => sum + phase.rewardCredits, 0);
+
+  for (let index = 0; index < LAUNCH_PHASES.length; index++) {
+    const phase = LAUNCH_PHASES[index];
+    for (const [itemId, qty] of Object.entries(phase.requirements)) {
+      assert.equal(deliverToLaunchPad(state, itemId, qty), qty);
+    }
+    if (index < LAUNCH_PHASES.length - 1) {
+      assert.equal(state.launchPad.phaseIndex, index + 1);
+      assert.equal(state.launchPad.completed, false);
+    }
+  }
+
+  assert.equal(state.launchPad.completed, true);
+  assert.equal(state.planetCompleted, false);
+  assert.equal(state.credits, startingCredits + expectedRewards);
+  assert.equal(deliverToLaunchPad(state, "iron_plate", 100), 0);
+  assert.equal(state.credits, startingCredits + expectedRewards);
 });
