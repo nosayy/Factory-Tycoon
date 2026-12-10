@@ -41,6 +41,7 @@ test("five biome landmarks have distinct grounded lighting profiles", () => {
   const profiles = motifs.map(getBiomeLandmarkProfile);
   assert.equal(new Set(profiles.map((profile) => profile.edge)).size, 5);
   assert.equal(new Set(profiles.map((profile) => profile.glow)).size, 5);
+  assert.equal(new Set(profiles.map((profile) => profile.base)).size, 5);
   assert.equal(getBiomeLandmarkProfile("unknown").edge, getBiomeLandmarkProfile("rustlands").edge);
 });
 
