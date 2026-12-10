@@ -1834,8 +1834,7 @@ export function advanceColony(state, dt) {
       if (patient) { patient.sick = true; patient.sicknessTimer = 0; }
       colony.morale = Math.max(0, (Number(colony.morale) || 70) - 6);
       for (const colonist of colony.colonists) colonist.morale = Math.max(0, (Number(colonist.morale) || 70) - 8);
-      if (patient) state.statusMessage = "Nedostatok potravín spôsobil zdravotné problémy. Klinika a medik pomôžu obnoviť posádku.";
-      state.statusMessage = "Zásoby potravín nestačia. Morálka osady klesá — priraď ďalšieho botanika.";
+      state.statusMessage = patient ? "Nedostatok potravín spôsobil zdravotné problémy. Klinika a medik pomôžu obnoviť posádku." : "Zásoby potravín nestačia. Morálka osady klesá — priraď ďalšieho botanika.";
     } else {
       colony.morale = Math.min(100, (Number(colony.morale) || 70) + 2);
       for (const colonist of colony.colonists) colonist.morale = Math.min(100, (Number(colonist.morale) || 70) + 2);
