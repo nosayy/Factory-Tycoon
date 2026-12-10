@@ -1443,10 +1443,11 @@ export function claimExpeditionReward(state) {
 }
 export function getBiomeMiningMultiplier(state, deposit) {
   if (!state || !deposit) return 1;
-  const zone = (state.zones || []).find((item) =>
-    item.unlocked && deposit.x >= item.x1 && deposit.x <= item.x2 &&
-    deposit.y >= item.y1 && deposit.y <= item.y2
-  );
+  const zone = (state.zones || [])
+    .filter((item) => item.unlocked && deposit.x >= item.x1 && deposit.x <= item.x2 &&
+      deposit.y >= item.y1 && deposit.y <= item.y2)
+    .sort((a, b) => (a.x2 - a.x1 + 1) * (a.y2 - a.y1 + 1) -
+      (b.x2 - b.x1 + 1) * (b.y2 - b.y1 + 1))[0];
   let biomeMultiplier = 1;
   if (zone?.biome === "rustlands" && deposit.item === "iron_ore") biomeMultiplier = 1.1;
   if (zone?.biome === "rustlands" && deposit.item === "nickel_ore") biomeMultiplier = 1.25;
@@ -1478,13 +1479,14 @@ export function getBiomeMiningMultiplier(state, deposit) {
 
 export function getPlayerTerrainSpeedMultiplier(state, x, y) {
   const unlockedZones = (state?.zones || []).filter((item) => item.unlocked);
-  // Prefer the actual biome rectangle; the one-tile edge tolerance is only
-  // a fallback and must not let an earlier neighboring zone mask a biome.
-  const zoneAt = unlockedZones.find((item) =>
+  const area = (item) => (item.x2 - item.x1 + 1) * (item.y2 - item.y1 + 1);
+  // Prefer the smallest exact region when sectors overlap at their edges.
+  // The one-tile tolerance is only a fallback for positions just outside it.
+  const zoneAt = unlockedZones.filter((item) =>
     x >= item.x1 && x <= item.x2 && y >= item.y1 && y <= item.y2
-  ) || unlockedZones.find((item) =>
+  ).sort((a, b) => area(a) - area(b))[0] || unlockedZones.filter((item) =>
     x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
-  );
+  ).sort((a, b) => area(a) - area(b))[0];
   const tileX = Math.floor(x);
   const tileY = Math.floor(y);
   let terrainMultiplier = 1;
