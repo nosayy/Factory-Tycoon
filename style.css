@@ -2858,3 +2858,39 @@ html.debug-mode #factory-debug { display: block !important; }
     padding: 2px;
   }
 }
+
+
+/* MINIMAP VISIBILITY FIX — keep navigation present without depending on HUD flow. */
+#minimap-panel {
+  z-index: 40;
+  right: calc(12px + var(--safe-right));
+  bottom: calc(12px + var(--safe-bottom));
+  max-height: calc(100dvh - 24px - var(--safe-top) - var(--safe-bottom));
+  overflow: auto;
+}
+#minimap-panel.hidden { display: none !important; }
+#btn-minimap {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  border-color: rgba(99, 224, 255, .72) !important;
+  color: #e8fbff !important;
+  background: linear-gradient(145deg, rgba(16, 69, 91, .98), rgba(8, 35, 54, .98)) !important;
+  box-shadow: 0 0 12px rgba(34, 211, 238, .18), inset 0 1px rgba(255,255,255,.1);
+}
+#minimap-canvas { max-height: min(34dvh, 260px); }
+@media (max-width: 700px) {
+  #minimap-panel { width: min(218px, calc(100vw - 20px - var(--safe-left) - var(--safe-right))); }
+  #minimap-canvas { max-height: min(27dvh, 190px); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #minimap-panel {
+    top: auto;
+    bottom: calc(8px + var(--safe-bottom));
+    right: calc(8px + var(--safe-right));
+    width: 166px;
+    max-height: calc(100dvh - 16px - var(--safe-top) - var(--safe-bottom));
+    padding: 6px;
+  }
+  #minimap-canvas { max-height: 112px; }
+}
