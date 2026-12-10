@@ -2217,3 +2217,7 @@ body[data-layout="desktop"] #btn-action {
 #factory-debug-list pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 10px/1.35 ui-monospace, monospace; user-select: text; -webkit-user-select: text; }
 #factory-debug-panel footer button { min-height: 34px; flex: 1; padding: 5px; border: 1px solid #475569; border-radius: 5px; background: #243247; color: #fff; font-size: 9px; font-weight: 700; touch-action: manipulation; }
 @media (min-width: 700px) { #factory-debug { left: 10px; bottom: 10px; } }
+
+/* Static debug control must remain above the game even if its module fails. */
+#factory-debug { z-index: 9999; }
+#factory-debug-toggle { position: relative; z-index: 10000; }
