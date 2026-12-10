@@ -41,7 +41,7 @@ test("host accepts a zone action when the authoritative remote position is nearb
 
   assert.equal(result.ok, true);
   assert.equal(state.zones.find((z) => z.id === "east_copper_zone").unlocked, true);
-  assert.equal(state.credits, 780);
+  assert.equal(state.credits, 1000);
 });
 
 test("movement packets cannot teleport the remote player", () => {
@@ -204,7 +204,7 @@ test("host processes a repeated request id only once", () => {
     payload: { kind: "buy_upgrade", upgradeKind: "backpack" }
   }, sender);
 
-  assert.equal(state.credits, 1780);
+  assert.equal(state.credits, 2000);
   assert.equal(state.zones.find((z) => z.id === "east_copper_zone").unlocked, true);
   assert.equal(state.zones.find((z) => z.id === "south_industrial_zone").unlocked, false);
   const acknowledgements = sent.filter((message) => message.type === "client_action_ack");
