@@ -1,7 +1,7 @@
 import { MAP_SIZE, getTileSize } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
-import { isTileUnlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier } from "../Core/simulation.js";
+import { isTileUnlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
 import { PLANETS } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
@@ -590,15 +590,19 @@ export function renderGame(ctx, state, vw, vh) {
     );
   }
 
-  // Expedičná plocha
+  // Expedičná plocha zobrazuje stav terénneho tímu priamo vo svete.
+  const expeditionMission = state.expeditionPad?.mission || {};
+  const expeditionConfig = EXPEDITION_MISSIONS[expeditionMission.missionId];
+  const expeditionActive = expeditionMission.status === "active";
+  const expeditionReady = expeditionMission.status === "ready";
   drawWorldStructure(
     ctx,
     tile,
     state.expeditionPad,
-    "rgba(21, 128, 61, 0.32)",
-    "#4ade80",
-    "EXPEDÍCIA",
-    ["PREDAJ (E)"]
+    expeditionActive ? "rgba(180, 83, 9, 0.34)" : expeditionReady ? "rgba(21, 128, 61, 0.42)" : "rgba(21, 128, 61, 0.32)",
+    expeditionActive ? "#fbbf24" : expeditionReady ? "#86efac" : "#4ade80",
+    expeditionReady ? "ZÁSIELKA" : expeditionActive ? "TÍM V TERÉNE" : "EXPEDÍCIA",
+    [expeditionConfig?.name || "VÝBER V MANAŽMENTE", expeditionActive ? "NÁVRAT " + Math.ceil(Number(expeditionMission.remaining) || 0) + " s" : expeditionReady ? "VYZDVIHNI NÁKLAD" : "VYBER VÝPRAVU"]
   );
 
   // Štartovací modul
