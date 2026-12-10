@@ -305,6 +305,63 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     }));
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
   });
+
+  test("portrait 390x844: gameplay, unobstructed action, pause and restart", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openFreshGame(page);
+    const initial = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(initial.credits).toBe(150);
+
+    for (const key of ["d", "w", "a", "s"]) {
+      await page.keyboard.down(key);
+      await page.waitForTimeout(220);
+      await page.keyboard.up(key);
+    }
+    const moved = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(Math.hypot(moved.player.x - initial.player.x, moved.player.y - initial.player.y)).toBeGreaterThan(0.05);
+
+    const actionHit = await page.evaluate(() => {
+      const button = document.getElementById("btn-action");
+      const rect = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return hit?.closest("#btn-action")?.id || hit?.id || "";
+    });
+    expect(actionHit).toBe("btn-action");
+    await page.locator("#btn-action").click();
+
+    await page.locator("#btn-backpack").click();
+    await expect(page.locator("#satisfactory-drawer")).toBeVisible();
+    await page.locator("#btn-close-inv").click();
+    await page.locator("#btn-management").click();
+    await expect(page.locator("#management-drawer")).toBeVisible();
+    await page.locator("#btn-close-mgmt").click();
+
+    const minimap = page.locator("#minimap-panel");
+    await expect(minimap).toBeVisible();
+    await page.locator("#btn-minimap").click();
+    await expect(minimap).toBeHidden();
+    await page.locator("#btn-minimap").click();
+    await expect(minimap).toBeVisible();
+
+    await page.locator("#btn-menu-toggle").click();
+    await expect(page.locator("#main-menu")).toBeVisible();
+    const pausedAt = await page.evaluate(() => window.__factoryDebugSnapshot?.().environmentElapsed);
+    await page.waitForTimeout(800);
+    const pausedAfter = await page.evaluate(() => window.__factoryDebugSnapshot?.().environmentElapsed);
+    expect(pausedAfter).toBe(pausedAt);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#main-menu")).toBeHidden();
+
+    await page.locator("#btn-menu-toggle").click();
+    await page.locator('[data-menu-go="new"]').click();
+    await page.locator('#new-save-slots [data-save-slot="2"]').click();
+    await expect(page.locator("#main-menu")).toBeHidden({ timeout: 10_000 });
+    const restarted = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(restarted.credits).toBe(150);
+    expect(restarted.placedBuildings).toBe(0);
+    expect(restarted.player.inventory.iron_ore || 0).toBe(0);
+    expect(page.__factoryBrowserErrors).toEqual([]);
+  });
 });
 
 test.beforeEach(async ({ page }) => {
