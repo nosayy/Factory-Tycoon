@@ -210,3 +210,16 @@ test("restores sector unlock progress without trusting saved zone definitions", 
   assert.equal(restoredEast.biome, "copper_dunes");
   assert.equal(restored.zones.find((zone) => zone.id === "deep_volcano_zone").unlocked, false);
 });
+
+
+test("migrates default legacy drone labels to named robot callsigns", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  state.drones.units = [
+    { id: "drone-1", name: "Servisný dron 1", mode: "repair", battery: 100 },
+    { id: "drone-2", name: "Servisný dron 2", mode: "repair", battery: 100 }
+  ];
+  assert.equal(saveGame(state), true);
+  const restored = loadGame();
+  assert.deepEqual(restored.drones.units.map((drone) => drone.name), ["ISKRA", "BLIK"]);
+});
