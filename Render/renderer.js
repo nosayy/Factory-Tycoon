@@ -21,10 +21,21 @@ export function smoothAvatarFacingAngle(currentAngle, targetAngle, deltaSeconds,
   return currentAngle + delta * (1 - Math.exp(-speed * elapsed));
 }
 
-function getSmoothedAvatarDirection(entity, dirX, dirY, nowSec) {
+export function getSmoothedAvatarDirection(entity, dirX, dirY, nowSec) {
   let x = Number(dirX) || 0;
   let y = Number(dirY) || 0;
-  if (Math.hypot(x, y) < 0.001) { x = 1; y = 0; }
+  const hasDirection = Math.hypot(x, y) >= 0.001;
+  if (!hasDirection) {
+    const cached = entity && typeof entity === "object" ? avatarFacingCache.get(entity) : null;
+    // Idle characters keep the direction they last walked toward instead of
+    // snapping east whenever their movement vector becomes zero.
+    if (cached) {
+      cached.time = nowSec;
+      return { x: Math.cos(cached.angle), y: Math.sin(cached.angle) };
+    }
+    x = 1;
+    y = 0;
+  }
   const targetAngle = Math.atan2(y, x);
   if (!entity || typeof entity !== "object") return { x, y };
   const cached = avatarFacingCache.get(entity);
