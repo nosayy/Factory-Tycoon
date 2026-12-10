@@ -21,7 +21,7 @@ import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 import { playGameCue, playMachineCue, playEnvironmentCue } from "./Core/audio.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
-import { installDebugConsole } from "./Ui/debug-console.js";
+import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js";
 
 const debugConsole = installDebugConsole();
 const canvas = document.getElementById("gameCanvas");
@@ -386,6 +386,7 @@ function updateHud() {
 }
 
 let lastTime = performance.now();
+let diagnosticTimer = 0;
 let saveTimer = 0;
 let uiSyncTimer = 0;
 const machineAudioLevels = new Map();
@@ -469,6 +470,18 @@ function loop(now) {
     fatalError = `Loop: ${err?.message || err}`;
   debugConsole.add("error", fatalError, "loop-setup");
     updateHud();
+  }
+
+  diagnosticTimer += dt;
+  if (diagnosticTimer >= 8) {
+    diagnosticTimer = 0;
+    try {
+      for (const finding of collectGameDiagnostics(state)) {
+        debugConsole.add(finding.level, finding.message, finding.source, finding.key);
+      }
+    } catch (err) {
+      debugConsole.add("error", "Diagnostika zlyhala: " + (err?.stack || err), "diagnostics");
+    }
   }
 
   saveTimer += dt;
