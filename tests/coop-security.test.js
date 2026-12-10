@@ -298,13 +298,13 @@ test("host accepts moving a building to a nearby destination", () => {
   const result = applyHostCoopAction(state, {
     kind: "move_building",
     buildingId: "storage-1",
-    x: 16,
-    y: 11
+    x: 15,
+    y: 14
   });
 
   assert.equal(result.ok, true);
-  assert.equal(state.placedBuildings[0].x, 16);
-  assert.equal(state.placedBuildings[0].y, 11);
+  assert.equal(state.placedBuildings[0].x, 15);
+  assert.equal(state.placedBuildings[0].y, 14);
 });
 
 test("host rejects non-cardinal directions for co-op build and rotate actions", () => {
