@@ -136,8 +136,32 @@ export function installDebugConsole() {
   });
   root.querySelector("#factory-debug-copy").addEventListener("click", async () => {
     const output = store.entries.map((entry) => "[" + entry.time + "] " + entry.level.toUpperCase() + " (" + entry.source + ") " + entry.message).join("\\n") || "Bez zachytených problémov.";
-    try { await navigator.clipboard.writeText(output); summary.textContent = "Diagnostika skopírovaná do schránky."; }
-    catch (_) { summary.textContent = "Kopírovanie sa nepodarilo. Označ text v konzole ručne."; }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(output);
+        summary.textContent = "Diagnostika skopírovaná do schránky.";
+        return;
+      }
+    } catch (_) {}
+    // Clipboard API býva na mobile nedostupné mimo bezpečného kontextu.
+    const fallback = document.createElement("textarea");
+    fallback.value = output;
+    fallback.setAttribute("readonly", "");
+    fallback.setAttribute("aria-label", "Text diagnostiky na ručné skopírovanie");
+    fallback.style.cssText = "position:fixed;left:8px;right:8px;top:8px;width:calc(100% - 16px);height:42vh;z-index:2147483647;background:#fff;color:#111;padding:8px;font:12px monospace;user-select:text;-webkit-user-select:text;";
+    document.body.appendChild(fallback);
+    fallback.focus();
+    fallback.select();
+    fallback.setSelectionRange(0, fallback.value.length);
+    let copied = false;
+    try { copied = Boolean(document.execCommand && document.execCommand("copy")); } catch (_) {}
+    if (copied) {
+      fallback.remove();
+      summary.textContent = "Diagnostika skopírovaná do schránky.";
+    } else {
+      summary.textContent = "Text je označený. Podrž ho a zvoľ Kopírovať.";
+      root.querySelector("#factory-debug-copy").textContent = "SKOPÍROVAŤ ZNOVA";
+    }
   });
   render();
   return store;
