@@ -85,3 +85,17 @@ test("tap-to-move rejects locked or blocked destinations", async () => {
   state.placedBuildings = [{ id: "wall", type: "storage", x: 12, y: 12 }];
   assert.equal(setPlayerMoveTarget(state, 12, 12), false);
 });
+
+
+test("tap-to-move reaches the requested tile and stops without circling", async () => {
+  const { setPlayerMoveTarget } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.player.x = 11.5;
+  state.player.y = 12.5;
+  assert.equal(setPlayerMoveTarget(state, 14, 12), true);
+  for (let i = 0; i < 120; i++) updateSimulation(state, 0.05);
+  assert.ok(Math.abs(state.player.x - 14.5) < 0.1);
+  assert.ok(Math.abs(state.player.y - 12.5) < 0.1);
+  assert.equal(state.playerPath.length, 0);
+  assert.equal(state.playerMoveTarget, null);
+});
