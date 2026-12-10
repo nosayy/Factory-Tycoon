@@ -787,7 +787,7 @@ export function placeBuildingAt(state, type, tx, ty, actor = state?.player) {
       state.statusMessage = "Príď bližšie k budove a cieľovému miestu";
       return false;
     }
-    if (!canPlaceBuilding(state, b.type, tx, ty, b.id)) {
+    if (!canPlaceBuilding(state, b.type, tx, ty, b.id, b.dir)) {
       state.statusMessage =
         b.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť";
       return false;
@@ -2094,14 +2094,14 @@ export function deployFactoryBlueprint(state, blueprintId, originX, originY) {
   if ((Number(state.credits) || 0) < cost) { state.statusMessage = "Blueprint potrebuje " + cost + " CR."; return false; }
   const reserved = new Set();
   for (const p of placements) {
-    const def = BUILDINGS[p.type] || {};
-    const width = Math.max(1, Number(def.footprintW) || 1);
-    const height = Math.max(1, Number(def.footprintH) || 1);
+    const footprint = getBuildingFootprint(p.type, p.dir);
+    const width = footprint.w;
+    const height = footprint.h;
     const cells = [];
     for (let ox = 0; ox < width; ox++) {
       for (let oy = 0; oy < height; oy++) cells.push((p.x + ox) + ":" + (p.y + oy));
     }
-    if (cells.some((key) => reserved.has(key)) || !canPlaceBuilding(state, p.type, p.x, p.y)) {
+    if (cells.some((key) => reserved.has(key)) || !canPlaceBuilding(state, p.type, p.x, p.y, null, p.dir)) {
       state.statusMessage = "Blueprint sa sem nezmestí: skontroluj voľné a odomknuté polia aj ložiská vrtákov.";
       return false;
     }
