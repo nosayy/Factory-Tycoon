@@ -8,7 +8,8 @@ import {
   getBiomeDiscoveryClue,
   recordBiomeDiscoveryClue,
   getBiomeZoneDiscoveryRequirement,
-  getBiomeZoneDiscoveryStatus
+  getBiomeZoneDiscoveryStatus,
+  createBiomeDiscoveryReveal
 } from "../Data/biome-discovery.js";
 
 test("discovery story covers all five AETHEL-4 biomes in campaign order", () => {
@@ -78,6 +79,18 @@ test("story clue progress survives save and load and ignores unknown legacy entr
   assert.deepEqual(loaded.research.biomeStoryClues, ["rust_archive", "volcanic_signal"]);
   clearSave();
   delete globalThis.localStorage;
+});
+
+test("story sector unlock creates a deterministic reveal event for the renderer", () => {
+  const state = { environment: { elapsed: 42 } };
+  const reveal = createBiomeDiscoveryReveal(state, "east_copper_zone");
+  assert.equal(reveal.title, "Duny odpovedajú");
+  assert.deepEqual(state.biomeDiscoveryReveal, {
+    zoneId: "east_copper_zone",
+    biomeId: "copper_dunes",
+    startedAt: 42
+  });
+  assert.equal(createBiomeDiscoveryReveal(state, "south_industrial_zone"), null);
 });
 
 test("biome sectors require the previous biome's ruin and expedition clues", () => {
