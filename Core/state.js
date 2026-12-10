@@ -224,10 +224,11 @@ function normalizeState(raw) {
   const base = createInitialState();
   if (!raw || typeof raw !== "object") return base;
 
-  // Merge zones by id (preserve saved unlock status, adopt new zones if added)
+  // Zone geometry, biome identity and unlock price are authored game data.
+  // Only the player's unlock progress is restored from the save.
   const mergedZones = base.zones.map((bz) => {
-    const found = (raw.zones || []).find((rz) => rz.id === bz.id);
-    return found ? { ...bz, ...found } : bz;
+    const found = Array.isArray(raw.zones) ? raw.zones.find((rz) => rz && rz.id === bz.id) : null;
+    return { ...bz, unlocked: found?.unlocked === true };
   });
 
   // Merge deposits by id and include newly added starter deposits in existing saves
