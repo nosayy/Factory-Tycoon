@@ -8,7 +8,8 @@ import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
 
 const BUILDING_SPRITE_INDEX = Object.freeze({
-  hub: 0, miner: 1, smelter: 2, generator: 3, refinery: 4, assembler: 5
+  hub: 0, miner: 1, smelter: 2, generator: 3, refinery: 4, assembler: 5,
+  habitat_dome: 6, greenhouse: 7, storage: 8
 });
 
 export function getBuildingSpriteIndex(type) {
@@ -1928,8 +1929,39 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const cx = px + tile / 2;
     const cy = py + tile / 2;
     const isSelected = state.selectedBuildingId === b.id;
+    const spriteIndex = getBuildingSpriteIndex(b.type);
 
-    if (b.type === "belt") {
+    if (spriteIndex !== null && spriteIndex >= 6 && drawBuildingAtlasSprite(
+      ctx, spriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96
+    )) {
+      // Preserve live information on top of the authored sprite art.
+      const pulse = 0.55 + 0.45 * Math.sin(animationTime * 3.2 + px * 0.02);
+      ctx.save();
+      ctx.globalAlpha = 0.45 + pulse * 0.45;
+      ctx.fillStyle = b.type === "habitat_dome" ? "#a5f3fc" : b.type === "greenhouse" ? "#bef264" : "#5eead4";
+      ctx.beginPath();
+      ctx.arc(cx + tile * 0.29, cy + tile * 0.2, Math.max(1.5, tile * 0.035), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      if (b.type === "storage") {
+        const total = Object.values(b.storage || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
+        const ratio = Math.max(0, Math.min(1, total / Math.max(1, Number(def.bufferMax) || 100)));
+        ctx.fillStyle = "rgba(4,18,27,.88)";
+        ctx.fillRect(cx - tile * 0.28, py + tile * 0.78, tile * 0.56, Math.max(2, tile * 0.055));
+        ctx.fillStyle = "#5eead4";
+        ctx.fillRect(cx - tile * 0.28, py + tile * 0.78, tile * 0.56 * ratio, Math.max(2, tile * 0.055));
+        ctx.fillStyle = "#f0fdfa";
+        ctx.font = `800 ${Math.max(7, Math.floor(tile * 0.11))}px system-ui,sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText(String(total), cx, py + tile * 0.94);
+      }
+      if (isSelected) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = Math.max(2, tile * 0.035);
+        ctx.strokeRect(px - tile * 0.1, py - tile * 0.1, tile * 1.2, tile * 1.2);
+      }
+      ctx.restore();
+    } else if (b.type === "belt") {
       const dir = b.dir || { dx: 1, dy: 0 };
       const side = { dx: -dir.dy, dy: dir.dx };
       const beltVisual = getConveyorVisualProfile();
