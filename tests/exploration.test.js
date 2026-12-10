@@ -537,14 +537,15 @@ test("factory blueprints preserve layout and deploy atomically at a valid locati
   const blueprint = state.blueprints[0];
   assert.equal(blueprint.buildings.length, 2);
   assert.equal(blueprint.width, 3);
-  assert.equal(deployFactoryBlueprint(state, blueprint.id, 15, 16), true);
+  state.zones.find((zone) => zone.id === "south_industrial_zone").unlocked = true;
+  assert.equal(deployFactoryBlueprint(state, blueprint.id, 40, 40), true);
   assert.equal(state.placedBuildings.length, 4);
   assert.equal(state.credits, 335);
-  assert.equal(state.placedBuildings[2].x, 15);
-  assert.equal(state.placedBuildings[2].y, 16);
-  assert.equal(state.placedBuildings[3].x, 17);
+  assert.equal(state.placedBuildings[2].x, 40);
+  assert.equal(state.placedBuildings[2].y, 40);
+  assert.equal(state.placedBuildings[3].x, 42);
   const countBefore = state.placedBuildings.length;
-  assert.equal(deployFactoryBlueprint(state, blueprint.id, 15, 16), false);
+  assert.equal(deployFactoryBlueprint(state, blueprint.id, 40, 40), false);
   assert.equal(state.placedBuildings.length, countBefore);
 });
 
