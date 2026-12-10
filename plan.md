@@ -1175,3 +1175,10 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Zostáva manuálne overiť čitateľnosť stavu nedostatku energie, plný výstup a zaseknutý tok v HUD na tablete. Automatické testy potvrdzujú zachovanie dát, nie to, či hráč príčinu zastavenia intuitívne pochopí.
 - [ ] Pri súvislom hraní preveriť, či reálna veľká továreň poskytuje dostatočnú rezervu výkonu a či údržba/opravovanie nevyvoláva nečakané kaskádové zastavenie výroby.
 - Záver tejto fázy: existujúce jadro logistiky a energetiky má dobré automatické pokrytie; ďalší zásah má vychádzať z pozorovateľného problému pri hraní, nie z pridávania ďalšej mechaniky alebo samoúčelného rozširovania testov.
+
+
+### Oprava diagnostiky výrobných liniek
+- [x] Odstránené falošné hlásenie nedostatku energie pri stroji, ktorý nemá vstupnú surovinu alebo už má plný výstup. Diagnostika teraz najprv vyhodnotí skutočnú pripravenosť výrobného cyklu a energetický problém priradí až stroju, ktorý má čo spracovať.
+- [x] Zachované prioritné hlásenia poruchy, plného výstupu a chýbajúceho vstupu; pri aktívnom stroji a preťaženej sieti sa naďalej zobrazuje nedostatok energie.
+- [x] Regresný test pokrýva súčasne nečinný stroj bez vstupu a aktívny stroj počas nedostatku energie.
+- [ ] Vizuálne overiť čitateľnosť diagnostiky na tablete Chrome; automatický test neoveruje zalamovanie a veľkosť textu na dotykovej obrazovke.
