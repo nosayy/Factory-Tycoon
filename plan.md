@@ -1268,3 +1268,12 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Čaká na CI a GitHub Pages deployment.
 - [ ] Po nasadení manuálne overiť štart hry a viditeľnosť húsenice v Chrome na tablete.
 - Commit opravy: `6724db76f0a3abffc8fcda8ccccd5dff8b2e7da9`.
+
+
+### Oprava kopírovania mobilnej debug konzoly (10. 12. 2026)
+- [x] Pridaná záložná cesta pre prehliadače, kde Clipboard API chýba alebo je blokované: vytvorenie textového poľa, označenie celého výpisu a pokus o `execCommand("copy")`.
+- [x] Ak systémové kopírovanie zlyhá, výpis zostane viditeľne označený v textovom poli, aby ho bolo možné skopírovať podržaním prsta.
+- [x] Opravený oddeľovač riadkov výpisu z doslovného `\\n` na skutočné nové riadky.
+- [ ] Čaká na CI a Pages deployment.
+- [ ] Manuálne overiť kopírovanie v Chrome na tablete; fallback závisí od podpory systémového výberu textu v prehliadači.
+- Commity: `319263a2b6c6ed87b6c58865375863d4a5b9b9bf`, `230308d8ccddd1f755695819dee3e947f569c4af`.
