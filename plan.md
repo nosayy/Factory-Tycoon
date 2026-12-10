@@ -1109,3 +1109,13 @@ Základná hra je pripravená na vydanie, keď:
 - Zmenené súbory: `Coop/coopManager.js`, `server.js`, `tests/coop-security.test.js`.
 - Commits: hostiteľská obnova `28b60e2e9639517fbf90bb915208dae90dfd918c`; serverová udalosť obnovenia `381c37137ff3bef528951bb274aa1a2479039f86`; cielené testy `7611b736d939332a4dfae4ceda299cd6823588bb`.
 - Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Reálne overenie prerušenia Wi-Fi na dvoch zariadeniach zostáva potrebné.
+
+
+## 93. Plynulejší pohyb a odľahčenie Co-op relay prenosu
+- V `Coop/coopManager.js` sa vzdialený hráč vykresľuje cez plynulé približovanie pozície k poslednej prijatej sieťovej pozícii. Autoritatívny cieľ `targetX/targetY` zostáva oddelený a naďalej sa používa na serverové/hostiteľské kontroly pohybu a vzdialenosti; interpolácia mení iba zobrazovanú pozíciu.
+- Relay prenos pohybu už nehádže všetky pakety, ktoré prídu počas prebiehajúceho HTTP POST. Uchováva najnovšiu čakajúcu pozíciu a po dokončení aktuálnej požiadavky odošle iba tento najnovší stav. Tým sa obmedzí front zastaraných pozícií pri vyššej latencii; nevytvára sa neobmedzený rad požiadaviek.
+- Pri odpojení sa čakajúca relay pozícia vymaže.
+- Pridané testy: konvergencia zobrazovanej pozície k cieľu a zlúčenie viacerých čakajúcich relay pohybov na posledný paket.
+- Zmenené súbory: `Coop/coopManager.js`, `tests/coop-security.test.js`.
+- Commits: interpolácia a coalescing `c401c4b21d5403b16e6fc2299bedadf444e8dfa2`; testy `d1268de02fcd5ee6a97adc1e2413ca864613be3b`; vyčistenie čakajúceho paketu pri odpojení `e155b469781db27cda936ccd0633611055b61e90`.
+- Stav: implementované; CI a Pages sa vyhodnocujú. Reálne porovnanie P2P/Relay a test latencie na dvoch zariadeniach zostáva potrebné. Interpolácia zlepšuje vizuálnu plynulosť, ale neodstraňuje fyzickú latenciu siete.
