@@ -2487,3 +2487,187 @@ html.debug-mode #factory-debug { display: block !important; }
   .mgmt-selected-building__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mgmt-selected-building > header { align-items: center; }
 }
+
+
+/* COMMAND HUD / PHASE 2 — explicit status and quick-access zones.
+   Keep the playfield clear and reserve the right-side control column on touch devices. */
+#hud-top {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 5px;
+  width: min(430px, calc(100vw - 190px - var(--safe-left) - var(--safe-right)));
+  right: calc(190px + var(--safe-right));
+  max-width: none;
+}
+#hud-top::before {
+  content: "AETHEL-4  /  STAV KOLÓNIE";
+  grid-column: 1 / -1;
+  padding: 0 3px 2px;
+  color: rgba(153, 195, 216, .86);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-shadow: 0 2px 5px #000;
+}
+#hud-top .hud-pill {
+  min-width: 0;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  padding: 6px 9px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 10px;
+}
+#hud-top .hud-pill strong {
+  color: #91b9cc;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .07em;
+}
+#hud-top .hud-pill span {
+  color: #f0f8fc;
+  font-size: 11px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+#hud-top #hud-order { grid-column: 1 / -1; }
+#hud-controls {
+  width: 176px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 5px;
+}
+#hud-controls::before {
+  content: "RÝCHLY PRÍSTUP";
+  grid-column: 1 / -1;
+  padding: 0 3px 2px;
+  color: rgba(153, 195, 216, .86);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-align: right;
+  text-shadow: 0 2px 5px #000;
+}
+#btn-backpack { order: 0; grid-column: 1 / -1; }
+#btn-minimap { order: 1; }
+#btn-guide { order: 2; }
+#btn-menu-toggle { order: 3; }
+#btn-rotate { order: 4; }
+#btn-place { order: 5; }
+#btn-zoom-in { order: 6; }
+#btn-zoom-out { order: 7; }
+#hud-controls button {
+  min-width: 0;
+  min-height: 38px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#hud-controls button:focus-visible,
+#hud-bottom button:focus-visible,
+#build-submenu button:focus-visible {
+  outline: 2px solid #d9f7ff;
+  outline-offset: 2px;
+  z-index: 2;
+}
+#hud-bottom {
+  min-height: 48px;
+  padding: 5px;
+  gap: 5px;
+}
+#hud-bottom .cat-btn {
+  min-height: 38px;
+  padding: 7px 12px;
+  font-size: 10px;
+}
+#build-submenu {
+  gap: 5px;
+  padding: 6px;
+}
+#build-submenu .build-btn {
+  min-height: 40px;
+  padding: 7px 10px;
+}
+#joystick-zone,
+#btn-action {
+  z-index: 12;
+}
+@media (min-width: 901px) {
+  #hud-top { width: min(480px, calc(100vw - 210px)); right: 198px; }
+  #hud-controls { width: 184px; }
+}
+@media (max-width: 900px) {
+  #hud-top {
+    width: calc(100vw - 190px - var(--safe-left) - var(--safe-right));
+    max-width: 430px;
+    right: calc(190px + var(--safe-right));
+    overflow: visible;
+  }
+}
+@media (max-width: 699px) {
+  body[data-layout="phone-portrait"] #hud-top {
+    width: calc(100vw - 148px - var(--safe-left) - var(--safe-right));
+    right: calc(148px + var(--safe-right));
+    gap: 4px;
+  }
+  body[data-layout="phone-landscape"] #hud-top {
+    width: calc(100vw - 164px - var(--safe-left) - var(--safe-right));
+    right: calc(164px + var(--safe-right));
+    gap: 4px;
+  }
+  body[data-layout="phone-portrait"] #hud-top::before,
+  body[data-layout="phone-landscape"] #hud-top::before,
+  body[data-layout="phone-portrait"] #hud-controls::before,
+  body[data-layout="phone-landscape"] #hud-controls::before {
+    font-size: 7px;
+    letter-spacing: .12em;
+  }
+  body[data-layout="phone-portrait"] #hud-top .hud-pill,
+  body[data-layout="phone-landscape"] #hud-top .hud-pill {
+    min-height: 29px;
+    padding: 4px 6px;
+    font-size: 9px;
+  }
+  body[data-layout="phone-portrait"] #hud-top .hud-pill span,
+  body[data-layout="phone-landscape"] #hud-top .hud-pill span {
+    font-size: 10px;
+  }
+  body[data-layout="phone-portrait"] #hud-controls {
+    width: 136px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  body[data-layout="phone-landscape"] #hud-controls {
+    width: 154px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  body[data-layout="phone-portrait"] #hud-controls button {
+    min-height: 38px;
+    padding: 5px 3px;
+    font-size: 9px !important;
+  }
+  body[data-layout="phone-landscape"] #hud-controls button {
+    min-height: 32px;
+    height: 32px;
+    padding: 3px 2px;
+    font-size: 8px !important;
+  }
+  body[data-layout="phone-landscape"] #btn-backpack { min-height: 34px !important; }
+  body[data-layout="phone-portrait"] #hud-bottom .cat-btn,
+  body[data-layout="phone-landscape"] #hud-bottom .cat-btn {
+    min-height: 36px;
+    padding: 5px 10px;
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  #hud-top::before, #hud-controls::before { display: none; }
+  #hud-top .hud-pill { min-height: 25px; padding: 3px 6px; }
+  #hud-controls button { min-height: 30px; }
+}
