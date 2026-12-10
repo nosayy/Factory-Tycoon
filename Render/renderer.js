@@ -6,6 +6,7 @@ import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logis
 import { PLANETS } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
+import { getBiomeZoneSignalProfile } from "../Data/biome-discovery.js";
 
 const BUILDING_SPRITE_INDEX = Object.freeze({
   hub: 0, miner: 1, smelter: 2, generator: 3, refinery: 4, assembler: 5,
@@ -2974,34 +2975,55 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   ctx.stroke();
   ctx.restore();
 
-  // Keep only the sector unlock beacon visible above the fog. The hidden
-  // biome itself, its deposits and buildings remain fully concealed.
+  // Signál sektora zostáva viditeľný nad hmlou, ale samotný bióm,
+  // ložiská a stavby ostávajú skryté až do skutočného odomknutia.
   for (const zone of state.zones || []) {
     if (zone.unlocked || zone.padX == null || zone.padY == null) continue;
     const px = zone.padX * tile;
     const py = zone.padY * tile;
     if (px < minTx * tile - tile || px > (maxTx + 1) * tile || py < minTy * tile - tile || py > (maxTy + 1) * tile) continue;
-    const pulse = 0.5 + 0.5 * Math.sin(animationTime * 2.4 + zone.padX * 0.4 + zone.padY * 0.3);
+    const signal = getBiomeZoneSignalProfile(state, zone.id);
+    const pulse = 0.5 + 0.5 * Math.sin(animationTime * (signal ? 1.65 + signal.strength * 1.6 : 2.4) + zone.padX * 0.4 + zone.padY * 0.3);
     const beaconSize = tile * 0.34;
+    const color = signal?.color || "#facc15";
+    const cx = px + tile * 0.5;
+    const cy = py + tile * 0.5;
     ctx.save();
+    // Rozširujúce sa vlny dávajú pocit vzdialeného vysielača.
+    if (signal) {
+      for (let ring = 0; ring < 2; ring++) {
+        const phase = (animationTime * (0.22 + signal.strength * 0.1) + ring * 0.5) % 1;
+        ctx.globalAlpha = (1 - phase) * (0.12 + signal.strength * 0.13);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1, tile * 0.025);
+        ctx.beginPath();
+        ctx.arc(cx, cy, tile * (0.48 + phase * (0.5 + signal.strength * 0.18)), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
     ctx.globalAlpha = 0.72 + pulse * 0.25;
-    ctx.shadowColor = "rgba(250, 204, 21, 0.85)";
+    ctx.shadowColor = color;
     ctx.shadowBlur = tile * (0.18 + pulse * 0.12);
-    ctx.fillStyle = "rgba(32, 27, 12, 0.96)";
-    ctx.strokeStyle = "#facc15";
+    ctx.fillStyle = "rgba(13, 27, 39, 0.96)";
+    ctx.strokeStyle = color;
     ctx.lineWidth = Math.max(1.5, tile * 0.055);
     ctx.beginPath();
-    ctx.roundRect(px + tile * 0.5 - beaconSize, py + tile * 0.5 - beaconSize, beaconSize * 2, beaconSize * 2, tile * 0.12);
+    ctx.roundRect(cx - beaconSize, cy - beaconSize, beaconSize * 2, beaconSize * 2, tile * 0.12);
     ctx.fill();
     ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = "#fef08a";
+    ctx.fillStyle = color;
     ctx.font = `900 ${Math.max(11, Math.floor(tile * 0.34))}px system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("+", px + tile * 0.5, py + tile * 0.47);
+    ctx.fillText(signal ? "⌁" : "+", cx, cy - tile * 0.015);
     ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.15))}px system-ui, sans-serif`;
-    ctx.fillText(`${Math.max(0, Number(zone.cost) || 0)} CR`, px + tile * 0.5, py + tile * 0.82);
+    ctx.fillText(signal ? `${signal.found}/${signal.total} STOPY` : `${Math.max(0, Number(zone.cost) || 0)} CR`, cx, cy + tile * 0.31);
+    if (signal && tile >= 30) {
+      ctx.font = `700 ${Math.max(7, Math.floor(tile * 0.12))}px system-ui, sans-serif`;
+      ctx.fillStyle = color;
+      ctx.fillText(signal.ready ? "ODHALENIE PRIPRAVENÉ" : "VYSIELA NEZNÁMY UZOL", cx, cy + tile * 0.66);
+    }
     ctx.restore();
   }
 
