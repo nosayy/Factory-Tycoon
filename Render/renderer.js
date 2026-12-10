@@ -110,7 +110,7 @@ export function renderGame(ctx, state, vw, vh) {
 
   // Predpočítané polia ložísk: bez opakovaného prechádzania všetkých ložísk pre každú dlaždicu.
   const depositInfluence = new Map();
-  const trackedDepositItems = ["iron_ore", "copper_ore", "silicon_ore", "oil", "titanium", "crystal", "uranium"];
+  const trackedDepositItems = ["iron_ore", "copper_ore", "silicon_ore", "oil", "titanium", "crystal", "uranium", "nickel_ore", "malachite", "prism_shard", "sulfur_crystal", "geothermal_core"];
   for (const item of trackedDepositItems) depositInfluence.set(item, new Set());
   for (const dep of state.deposits || []) {
     const field = depositInfluence.get(dep.item);
