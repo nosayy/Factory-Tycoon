@@ -251,7 +251,7 @@ export function deliverItemToTarget(state, itemId, tx, ty, sourceX, sourceY) {
 
   const belt = state.placedBuildings.find((b) => b.type === "belt" && b.x === tx && b.y === ty);
   if (belt) {
-    if (!acceptsBeltInput(belt, sourceX, sourceY)) return false;
+    if (!acceptsConnectedBeltInput(state, belt, sourceX, sourceY)) return false;
     belt.items = belt.items || [];
     const maxItems = BUILDINGS.belt.maxItems || 3;
     const last = belt.items[belt.items.length - 1];
