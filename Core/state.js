@@ -304,6 +304,11 @@ function normalizeState(raw) {
       : (Array.isArray(raw.exploredTiles)
         ? [...new Set(raw.exploredTiles.map((value) => Math.floor(Number(value))).filter((value) => Number.isSafeInteger(value) && value >= 0 && value < base.mapSize * base.mapSize))].slice(0, base.mapSize * base.mapSize)
         : []),
+    camera: { ...base.camera, ...migratePoint(raw.camera || {}) },
+    playerPath: Array.isArray(raw.playerPath) ? raw.playerPath.map((point) => migratePoint(point)) : [],
+    playerMoveTarget: raw.playerMoveTarget ? migratePoint(raw.playerMoveTarget) : null,
+    cameraFocus: raw.cameraFocus ? migratePoint(raw.cameraFocus) : null,
+    biomeDiscoveryReveal: raw.biomeDiscoveryReveal ? migratePoint(raw.biomeDiscoveryReveal) : null,
     upgrades: { ...base.upgrades, ...(raw.upgrades || {}) },
     player: {
       ...base.player,
@@ -400,8 +405,8 @@ function normalizeState(raw) {
   // Staršie uloženia používali miesto dnešnej výkupne ako expedičnú plochu.
   // Zachovaj rozbehnutú misiu, ale premiestni expedičné centrum na samostatné miesto.
   if (!raw.marketPost && Number(raw.expeditionPad?.x) === 13 && Number(raw.expeditionPad?.y) === 12) {
-    merged.expeditionPad.x = 15;
-    merged.expeditionPad.y = 6;
+    merged.expeditionPad.x = scaleLegacyCoordinate(15, migrationFactor);
+    merged.expeditionPad.y = scaleLegacyCoordinate(6, migrationFactor);
   }
 
   // Migrácia starších uložených pozícií: ak už bola postavená pec alebo stroje, zachovaj odomknutú automatizáciu.
