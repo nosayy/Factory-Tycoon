@@ -560,3 +560,56 @@ test("reconnect backoff increases and is capped at ten seconds", () => {
     globalThis.clearTimeout = originalClearTimeout;
   }
 });
+
+
+test("host schedules bounded relay recovery after its stream closes", () => {
+  const state = createInitialState();
+  const manager = new CoopManager(state);
+  manager.role = "host";
+  manager._relayRoom = "AE4-ABCDE";
+  const originalSetTimeout = globalThis.setTimeout;
+  const originalClearTimeout = globalThis.clearTimeout;
+  let scheduled = null;
+  let cleared = null;
+  try {
+    globalThis.setTimeout = (callback, delay) => {
+      scheduled = { callback, delay };
+      return { hostRelayTimer: true };
+    };
+    globalThis.clearTimeout = (timer) => { cleared = timer; };
+    manager._scheduleHostRelayReconnect();
+    assert.equal(scheduled.delay, 1000);
+    assert.equal(typeof scheduled.callback, "function");
+    manager.disconnect();
+    assert.deepEqual(cleared, { hostRelayTimer: true });
+    assert.equal(manager._hostRelayReconnectTimer, null);
+    assert.equal(manager._relayRoom, "");
+  } finally {
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
+  }
+});
+
+test("host relay reconnect backoff is capped at eight seconds", () => {
+  const state = createInitialState();
+  const manager = new CoopManager(state);
+  manager.role = "host";
+  manager._relayRoom = "AE4-ABCDE";
+  const originalSetTimeout = globalThis.setTimeout;
+  const delays = [];
+  try {
+    globalThis.setTimeout = (_callback, delay) => {
+      delays.push(delay);
+      return { timer: delays.length };
+    };
+    for (let i = 0; i < 6; i++) {
+      manager._scheduleHostRelayReconnect();
+      manager._hostRelayReconnectTimer = null;
+    }
+    assert.deepEqual(delays, [1000, 2000, 4000, 8000, 8000, 8000]);
+    assert.equal(manager._hostRelayReconnectAttempts, 6);
+  } finally {
+    globalThis.setTimeout = originalSetTimeout;
+    manager.disconnect();
+  }
+});
