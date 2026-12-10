@@ -1306,6 +1306,11 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.moveTo(cx, py + tile * 0.22);
       ctx.lineTo(cx, py + tile * 0.78);
       ctx.stroke();
+      const beaconPulse=.45+.55*Math.sin(animationTime*4.5);
+      ctx.fillStyle="#fef3c7";ctx.globalAlpha=beaconPulse;
+      ctx.beginPath();ctx.arc(cx,py+tile*.16,tile*.055,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      ctx.strokeStyle="rgba(253,230,138,.45)";ctx.lineWidth=Math.max(1,tile*.02);
+      ctx.beginPath();ctx.arc(cx,py+tile*.16,tile*(.1+beaconPulse*.05),0,Math.PI*2);ctx.stroke();
       ctx.fillStyle = "#fef3c7";
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.16))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
@@ -1316,11 +1321,13 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.strokeStyle = isSelected ? "#ffffff" : "#c4b5fd";
       ctx.lineWidth = isSelected ? 2.8 : 1.6;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.strokeStyle = "#ede9fe";
-      ctx.lineWidth = Math.max(1.5, tile * 0.045);
-      ctx.beginPath();
-      ctx.arc(cx, cy - tile * 0.04, tile * 0.19, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.save();ctx.translate(cx,cy-tile*.04);ctx.rotate(animationTime*.9);
+      ctx.strokeStyle="#ede9fe";ctx.lineWidth=Math.max(1.5,tile*.045);
+      ctx.beginPath();ctx.arc(0,0,tile*.19,-Math.PI*.78,Math.PI*.78);ctx.stroke();
+      ctx.strokeStyle="rgba(221,214,254,.48)";ctx.lineWidth=Math.max(1,tile*.025);
+      ctx.beginPath();ctx.arc(0,0,tile*.28,Math.PI*.15,Math.PI*1.35);ctx.stroke();
+      ctx.fillStyle="#ede9fe";ctx.globalAlpha=.5+.5*Math.sin(animationTime*3);
+      ctx.beginPath();ctx.arc(0,0,tile*.055,0,Math.PI*2);ctx.fill();ctx.restore();ctx.globalAlpha=1;
       ctx.fillStyle = "#ede9fe";
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.15))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
@@ -1331,9 +1338,11 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.strokeStyle = isSelected ? "#ffffff" : "#fb7185";
       ctx.lineWidth = isSelected ? 2.8 : 1.6;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.fillStyle = "#ffe4e6";
-      ctx.fillRect(cx - tile * 0.09, cy - tile * 0.27, tile * 0.18, tile * 0.54);
-      ctx.fillRect(cx - tile * 0.27, cy - tile * 0.09, tile * 0.54, tile * 0.18);
+      const medPulse=.72+.28*Math.sin(animationTime*3.6);
+      ctx.fillStyle="#ffe4e6";ctx.globalAlpha=medPulse;
+      ctx.fillRect(cx-tile*.09,cy-tile*.27,tile*.18,tile*.54);
+      ctx.fillRect(cx-tile*.27,cy-tile*.09,tile*.54,tile*.18);ctx.globalAlpha=1;
+      ctx.fillStyle="#fff1f2";ctx.beginPath();ctx.arc(cx,cy-tile*.32,tile*.045,0,Math.PI*2);ctx.fill();
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.16))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText("MED", cx, py + tile * 0.9);
@@ -1347,8 +1356,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.strokeStyle = "#cffafe"; ctx.lineWidth = Math.max(1.5,tile*.045);
       ctx.beginPath(); ctx.ellipse(cx,cy-tile*.03,tile*.34,tile*.27,0,Math.PI,Math.PI*2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx-tile*.34,cy-tile*.03); ctx.lineTo(cx+tile*.34,cy-tile*.03); ctx.stroke();
-      ctx.fillStyle = "#a5f3fc";
-      for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(px+tile*(.27+i*.23),py+tile*.73,tile*.035,0,Math.PI*2);ctx.fill();}
+      for(let i=0;i<3;i++){const light=.45+.55*Math.sin(animationTime*3+i*1.7);ctx.fillStyle="#a5f3fc";ctx.globalAlpha=light;ctx.beginPath();ctx.arc(px+tile*(.27+i*.23),py+tile*.73,tile*.035,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
       ctx.fillStyle = "#ecfeff"; ctx.font = `800 ${Math.max(7,Math.floor(tile*.12))}px system-ui,sans-serif`; ctx.textAlign="center"; ctx.fillText("HAB",cx,py+tile*.91);
     } else if (b.type === "greenhouse") {
       ctx.fillStyle = "rgba(54, 83, 20, 0.88)";
@@ -1356,18 +1364,13 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.strokeStyle = isSelected ? "#ffffff" : "#a3e635";
       ctx.lineWidth = isSelected ? 2.8 : 1.6;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.strokeStyle = "rgba(217, 249, 157, 0.9)";
-      ctx.lineWidth = Math.max(1, tile * 0.035);
-      ctx.beginPath();
-      ctx.moveTo(px + tile * 0.2, py + tile * 0.72);
-      ctx.lineTo(cx, py + tile * 0.2);
-      ctx.lineTo(px + tile * 0.8, py + tile * 0.72);
-      ctx.stroke();
-      ctx.fillStyle = "#bef264";
-      ctx.beginPath();
-      ctx.arc(cx - tile * 0.14, cy + tile * 0.12, tile * 0.07, 0, Math.PI * 2);
-      ctx.arc(cx + tile * 0.14, cy + tile * 0.12, tile * 0.07, 0, Math.PI * 2);
-      ctx.fill();
+      const sway=Math.sin(animationTime*2.2+cx*.02)*tile*.035;
+      ctx.strokeStyle="rgba(217,249,157,.9)";ctx.lineWidth=Math.max(1,tile*.035);
+      ctx.beginPath();ctx.moveTo(px+tile*.2,py+tile*.72);ctx.quadraticCurveTo(cx-sway,py+tile*.34,cx-sway,py+tile*.2);
+      ctx.moveTo(px+tile*.8,py+tile*.72);ctx.quadraticCurveTo(cx+sway,py+tile*.34,cx+sway,py+tile*.2);ctx.stroke();
+      ctx.fillStyle="#bef264";ctx.beginPath();
+      ctx.ellipse(cx-tile*.14-sway,cy+tile*.12,tile*.07,tile*.045,-.35,0,Math.PI*2);
+      ctx.ellipse(cx+tile*.14+sway,cy+tile*.12,tile*.07,tile*.045,.35,0,Math.PI*2);ctx.fill();
       ctx.fillStyle = "#f8fafc";
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.17))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
@@ -1387,6 +1390,10 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.fillText("SKL", cx, py + tile * 0.24);
       ctx.font = `700 ${Math.max(8, Math.floor(tile * 0.19))}px system-ui, sans-serif`;
       ctx.fillText(`${total}`, cx, py + tile * 0.54);
+      const fill=Math.max(0,Math.min(1,total/100));
+      ctx.fillStyle="#0f2e35";ctx.fillRect(px+tile*.16,py+tile*.72,tile*.68,tile*.08);
+      ctx.fillStyle="#5eead4";ctx.globalAlpha=.75+.25*Math.sin(animationTime*2.5);
+      ctx.fillRect(px+tile*.16,py+tile*.72,tile*.68*fill,tile*.08);ctx.globalAlpha=1;
     } else {
       const productionMachine = ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(b.type);
       if (productionMachine) {
