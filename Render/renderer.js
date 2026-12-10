@@ -429,7 +429,7 @@ function drawBiomeAtmosphere(ctx, biomeId, width, height, time) {
   ctx.restore();
 }
 
-export function renderGame(ctx, state, vw, vh) {
+export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   const animationTime = performance.now() * 0.001;
   floatingActionButtons.length = 0;
   const tile = getTileSize(state, vw, vh);
@@ -1452,7 +1452,7 @@ export function renderGame(ctx, state, vw, vh) {
     p.x >= zone.x1 && p.x <= zone.x2 && p.y >= zone.y1 && p.y <= zone.y2
   );
   if (playerZone?.biome) {
-    drawBiomeAtmosphere(ctx, playerZone.biome, vw, vh, animationTime);
+    if (graphicsSettings.atmosphere !== false) drawBiomeAtmosphere(ctx, playerZone.biome, vw, vh, animationTime);
   }
 
   // Denný cyklus a počasie sú iba ľahká obrazovková vrstva; nemenia geometriu sveta.
