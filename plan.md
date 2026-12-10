@@ -1312,10 +1312,12 @@ Základná hra je pripravená na vydanie, keď:
 
 ### Roboti a kolonisti — vizuálna čitateľnosť
 - [x] Servisné/logistické drony teraz dostávajú vykreslenú 3D-iluzívnu siluetu, pulzujúce rotory, polohu na trase medzi zdrojom a cieľom a viditeľný názov.
+- [x] Nové drony dostávajú vlastné volacie mená ISKRA a BLIK; pre ďalšie ID je pripravené bezpečné pomenovanie DRON-03 atď. Mená sa ukladajú v existujúcom poli a zobrazujú sa priamo nad robotom.
+- [x] Pridaný test nákupu dvoch dronov a jedinečnosti ich mien.
 - [x] Kolonisti už neobiehajú pracovisko po kružnici; vizuálne sa presúvajú medzi HUB-om a prideleným pracoviskom a pri stroji majú pracovnú animáciu.
 - [x] Menovka kolonistu zobrazuje jeho meno a skratku profesie.
 - [ ] Vizuálne overiť veľkosť a čitateľnosť mien, pohyb a výkon pri viacerých jednotkách na tablete.
-- Commity: `46704df14bc6882b43916996e7e5092e20c7271a`, `d40cfba5fb6771cdf4f5cda6611878799ffff368`.
+- Commity: `46704df14bc6882b43916996e7e5092e20c7271a`, `d40cfba5fb6771cdf4f5cda6611878799ffff368`, `db8d8abd0f3f2ea90f849186d35875b3f0ac2c62`, `99ea851618fa629887b726b7c8fa3551ac89bf9a`.
 
 ### Ďalší postup auditu
 1. Otestovať aktuálne zmeny v CI; opraviť všetky regresie pred ďalším rozšírením.
@@ -1336,4 +1338,5 @@ Základná hra je pripravená na vydanie, keď:
 
 - [x] Prvé CI po zmene cien zachytilo dva zastarané testy: pôvodný výskumný náklad 8/8/4 a pôvodný výpočet 88 sekúnd na doplnenie štartovacieho rozpočtu. Testy boli zosúladené s novými hodnotami 40/40/20 a 176 sekundami.
 - [x] CI 255/255 úspešné a GitHub Pages deployment úspešný pre commit `57154eb99c4408d6a6f34f28243b4b5770fa89cf`.
-- [ ] Opakovaná CI a Pages kontrola po rozšírení testu o celý štartovací kreditový deficit.
+- [x] CI 255/255 úspešné pre výpočtový test celého úvodného rozpočtu; ďalší commit doplnil mená dronov a ich regresný test.
+- [ ] CI a Pages kontrola po posledných úpravách mien dronov.
