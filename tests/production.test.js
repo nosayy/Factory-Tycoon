@@ -301,6 +301,7 @@ test("standard miner produces one item per two seconds at full power", () => {
   assert.equal(state.powerEfficiency, 1);
   assert.equal(miner.bufferOut, 1);
   assert.equal(miner.timer, 0);
+  assert.equal(miner.minedByDeposit.dep_fe_1, 1);
 });
 
 
