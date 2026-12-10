@@ -223,3 +223,46 @@ test("migrates default legacy drone labels to named robot callsigns", () => {
   const restored = loadGame();
   assert.deepEqual(restored.drones.units.map((drone) => drone.name), ["ISKRA", "BLIK"]);
 });
+
+test("AETHEL-4 starts as an 80x80 continuous world with all five biomes inside bounds", () => {
+  const state = createInitialState();
+  assert.equal(state.mapSize, 80);
+  assert.equal(state.zones.length, 6);
+  assert.ok(state.zones.every((zone) =>
+    zone.x1 >= 0 && zone.y1 >= 0 && zone.x2 < 80 && zone.y2 < 80 &&
+    zone.x1 <= zone.x2 && zone.y1 <= zone.y2
+  ));
+  assert.equal(new Set(state.zones.map((zone) => zone.biome)).size, 5);
+  assert.ok(state.deposits.every((deposit) => deposit.x >= 0 && deposit.y >= 0 && deposit.x < 80 && deposit.y < 80));
+  assert.ok(state.ruins.every((ruin) => ruin.x >= 0 && ruin.y >= 0 && ruin.x < 80 && ruin.y < 80));
+  assert.ok(state.player.x >= 0 && state.player.x < 80);
+});
+
+test("migrates 34x34 saves into the 80x80 world without losing progress or explored ground", () => {
+  localStorage.clear();
+  const legacy = createInitialState();
+  legacy.mapSize = 34;
+  legacy.player.x = 11;
+  legacy.player.y = 12;
+  legacy.camera = { x: 11, y: 12 };
+  legacy.hub.x = 10;
+  legacy.hub.y = 8;
+  legacy.placedBuildings = [{ id: "legacy-miner", type: "miner", x: 15, y: 14, w: 2, h: 2 }];
+  legacy.exploredTiles = [12 * 34 + 11];
+  legacy.zones.find((zone) => zone.id === "east_copper_zone").unlocked = true;
+  legacy.credits = 777;
+  localStorage.setItem(SAVE_KEY_A, JSON.stringify(legacy));
+
+  const migrated = loadGame();
+  const scale = 80 / 34;
+  const scaled = (value) => Math.round((value + 0.5) * scale - 0.5);
+  assert.equal(migrated.mapSize, 80);
+  assert.deepEqual([migrated.player.x, migrated.player.y], [scaled(11), scaled(12)]);
+  assert.deepEqual([migrated.camera.x, migrated.camera.y], [scaled(11), scaled(12)]);
+  assert.deepEqual([migrated.hub.x, migrated.hub.y], [scaled(10), scaled(8)]);
+  assert.deepEqual([migrated.placedBuildings[0].x, migrated.placedBuildings[0].y], [scaled(15), scaled(14)]);
+  assert.ok(migrated.exploredTiles.length > 1);
+  assert.equal(migrated.zones.find((zone) => zone.id === "east_copper_zone").unlocked, true);
+  assert.equal(migrated.credits, 777);
+  assert.match(migrated.statusMessage, /80 × 80/);
+});
