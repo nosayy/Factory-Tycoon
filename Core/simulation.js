@@ -1397,8 +1397,10 @@ export function claimExpeditionReward(state) {
   mission.missionId = null;
   mission.dispatchWeather = null;
   mission.riskPenalty = 0;
+  const biomeRuns = state.research.expeditionsCompleted[config.biome];
   state.statusMessage = "Expedícia dokončená (" + config.name + "): " + delivered.join(", ") + " a +" + credits + " CR" +
     (config.archaeologyData ? " • +" + config.archaeologyData + " archívne dáta" : "") +
+    " • Dokončené výpravy v bióme: " + biomeRuns +
     (penalty > 0 ? " • Počasie znížilo časť nákladu." : "") + " (uložené v HUB-e).";
   return true;
 }
