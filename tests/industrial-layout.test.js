@@ -40,7 +40,7 @@ test("ore deposits and story ruins remain protected while miners require a depos
   assert.equal(canPlaceBuilding(state, "smelter", deposit.x, deposit.y), false);
   assert.equal(canPlaceBuilding(state, "smelter", ruin.x, ruin.y), false);
   assert.equal(canPlaceBuilding(state, "miner", deposit.x, deposit.y), true);
-  assert.equal(canPlaceBuilding(state, "miner", deposit.x + 5, deposit.y + 5), false);
+  assert.equal(canPlaceBuilding(state, "miner", 2, 2), false);
 });
 
 test("legacy starter work-area and logistics metadata are no longer used as placement guidance", () => {
