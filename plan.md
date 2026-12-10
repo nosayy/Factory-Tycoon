@@ -27,6 +27,7 @@
 ### Vizuálna rotácia modelov a náhľad stavby
 - [x] Výrobné modely atlasu sa pri otočení stavby vizuálne otáčajú okolo stredu jej pôdorysu; animované časti stroja sa otáčajú spolu s modelom.
 - [x] Náhľad umiestnenia zobrazuje aj priesvitnú siluetu modelu v zvolenom smere, nie iba mriežku a šípku.
+- [x] Automatický test pokrýva všetky štyri svetové smery vizuálnej rotácie modelov.
 - [ ] Overiť orientáciu všetkých modelov a hitboxov na tablete; niektoré asymetrické sprite-y môžu po otočení potrebovať vlastnú orientačnú grafiku.
 
 
