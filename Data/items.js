@@ -36,6 +36,9 @@ export const ITEMS = {
   prism_lens: { id: "prism_lens", name: "Prizmatická šošovka", category: "component", color: "#bae6fd", stackSize: 20, sellPrice: 88, desc: "Presne tvarovaný optický prvok z prizmatického úlomku." },
   sulfur_compound: { id: "sulfur_compound", name: "Rafinovaná sírna zlúčenina", category: "component", color: "#fef08a", stackSize: 30, sellPrice: 75, desc: "Stabilizovaná sírna zlúčenina pre chemické výrobné reťazce." },
   geothermal_cell: { id: "geothermal_cell", name: "Geotermálny článok", category: "component", color: "#fda4af", stackSize: 20, sellPrice: 125, desc: "Uzatvorený článok premieňajúci geotermálne jadro na prenosnú energiu." },
+  aethel_alloy: { id: "aethel_alloy", name: "Aethelová zliatina", category: "component", color: "#c4b5fd", stackSize: 20, sellPrice: 190, desc: "Vysokopevnostná zliatina spájajúca nikel, malachit a sírne stabilizátory." },
+  prism_array: { id: "prism_array", name: "Prizmatické pole", category: "component", color: "#67e8f9", stackSize: 20, sellPrice: 230, desc: "Optická zostava stabilizovaná geotermálnym článkom." },
+  thermal_composite: { id: "thermal_composite", name: "Termálny kompozit", category: "component", color: "#fb7185", stackSize: 20, sellPrice: 260, desc: "Odolný panel pre extrémne teploty a hlboké priemyselné prevádzky." },
   iron_ingot: {
     id: "iron_ingot",
     name: "Železný ingot",
@@ -215,6 +218,24 @@ export const ITEMS = {
     stackSize: 50,
     sellPrice: 165,
     desc: "Ľahký konštrukčný panel spájajúci polymér a titánový rám."
+  },
+  aethel_alloy: {
+    id: "aethel_alloy",
+    name: "Aethelová zliatina (nikel + malachit + síra)",
+    inputs: { nickel_ingot: 1, malachite_ingot: 1, sulfur_compound: 1 },
+    output: "aethel_alloy", outputQty: 1, time: 6.0
+  },
+  prism_array: {
+    id: "prism_array",
+    name: "Prizmatické pole (šošovka + geotermálny článok)",
+    inputs: { prism_lens: 1, geothermal_cell: 1, wire_coil: 1 },
+    output: "prism_array", outputQty: 1, time: 6.0
+  },
+  thermal_composite: {
+    id: "thermal_composite",
+    name: "Termálny kompozit (zliatina + prizmatické pole)",
+    inputs: { aethel_alloy: 1, prism_array: 1, titanium_frame: 1 },
+    output: "thermal_composite", outputQty: 1, time: 8.0
   },
   uranium_cell: {
     id: "uranium_cell",
