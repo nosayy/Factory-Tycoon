@@ -1,4 +1,5 @@
 import test from "node:test";
+import { revealBiomeLandingTiles, isTileExplored } from "../Core/simulation.js";
 import assert from "node:assert/strict";
 import {
   BIOME_DISCOVERY_ORDER,
@@ -148,4 +149,24 @@ test("sector signal grows with discovered clues without exposing locked content"
   assert.equal(ready.color, "#86efac");
   assert.deepEqual(ready.missing, []);
   assert.equal(getBiomeZoneSignalProfile(state, "south_industrial_zone"), null);
+});
+
+
+test("new story sector reveals a small landing area but keeps the rest under fog", () => {
+  const size = 20;
+  const zone = { id: "east_copper_zone", unlocked: true, padX: 10, padY: 10, x1: 8, x2: 17, y1: 8, y2: 17 };
+  const state = {
+    mapSize: size,
+    zones: [zone],
+    exploredTiles: []
+  };
+  const revealed = revealBiomeLandingTiles(state, zone, 2.15);
+  assert.ok(revealed > 0);
+  assert.equal(isTileExplored(state, 10, 10), true);
+  assert.equal(isTileExplored(state, 8, 8), false);
+  assert.equal(isTileExplored(state, 15, 15), false);
+
+  const lockedState = { mapSize: size, zones: [{ ...zone, unlocked: false }], exploredTiles: [] };
+  assert.equal(revealBiomeLandingTiles(lockedState, lockedState.zones[0]), 0);
+  assert.deepEqual(lockedState.exploredTiles, []);
 });
