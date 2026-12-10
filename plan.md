@@ -1119,3 +1119,10 @@ Základná hra je pripravená na vydanie, keď:
 - Zmenené súbory: `Coop/coopManager.js`, `tests/coop-security.test.js`.
 - Commits: interpolácia a coalescing `c401c4b21d5403b16e6fc2299bedadf444e8dfa2`; testy `d1268de02fcd5ee6a97adc1e2413ca864613be3b`; vyčistenie čakajúceho paketu pri odpojení `e155b469781db27cda936ccd0633611055b61e90`.
 - Stav: implementované; CI a Pages sa vyhodnocujú. Reálne porovnanie P2P/Relay a test latencie na dvoch zariadeniach zostáva potrebné. Interpolácia zlepšuje vizuálnu plynulosť, ale neodstraňuje fyzickú latenciu siete.
+
+
+### Blok 94 — Adaptívne vyhladzovanie pohybu pri kolísavej sieti
+- V Co-op prijímaní pohybových paketov sa priebežne odhaduje priemerný interval a jitter (exponenciálne vyhladzovanie); hodnoty sú iba dočasné runtime údaje vzdialeného hráča.
+- Vizuálne približovanie vzdialeného hráča dynamicky znižuje rýchlosť dobiehania cieľa pri vyššom jitteri (rozsah follow rate 9–18), čím tlmí náhle zmeny pri nepravidelnom príchode paketov. Autoritatívne cieľové súradnice, hostiteľské kontroly pohybu a sieťový protokol zostávajú nezmenené.
+- Pridaný cielený test, ktorý simuluje pravidelný a následne oneskorený paket a overuje jemnejšie vyhladzovanie pri jitteri.
+- Zmena nerieši fyzickú latenciu ani stratu paketov; môže zvýšiť vizuálne zaostávanie za vzdialeným hráčom pri nestabilnej sieti. Reálne porovnanie na dvoch zariadeniach zostáva potrebné.
