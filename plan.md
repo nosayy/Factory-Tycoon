@@ -831,3 +831,13 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy pokrývajú dostupnosť a cenu skleníka, jeho umiestniteľnosť, dvojnásobnú produkciu priradeného botanika a odmietnutie priradenia botanika k nesprávnemu stroju.
 - Commits: katalóg budov `3663d7019ea404e32fdb0fa3b340362df3d3b75c`; build menu `3b16089f9e17cd446112ba45a0ca0d0a39ef0231`; simulácia a validácia pracoviska `f7b9c02073b0239d6565d8a116a83059af02ccd`, `32b7aa36f81e5c2bf100a0db84fff921b22f252d`; UI `42c2eec0e0850d8b262ff2be760d4242de0b079a`, `b94bc65deaf3428b45ecd71a4c73fbbbed6832a1`; vizuál `ad81c0afee27d7b65a27f15a4a94669527d1792a`; testy `ef5caf2a0daad6b29330d398192af8295febefaa`.
 - Stav: implementované; CI a Pages pre tento blok sa práve vykonávajú. Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+
+## 65. Päťbiómový vedecký míľnik a odmena za úplný prieskum
+- Vedecký sken ruín teraz eviduje aj konkrétny bióm. Zoznam pokrýva Rustlands, Copper Dunes, Silicon Highlands, Carbon Basin a Volcanic Rift; opakované alebo neznáme ID sa do postupu nezapočítajú.
+- Po preskúmaní ruín vo všetkých piatich biómoch sa jednorazovo udelí 300 CR a jedno energetické jadro do HUB-u. Správa o objave oznámi počet zmapovaných biómov a míľnikovú odmenu.
+- Výskumná konzola zobrazuje samostatný postup mapovania biómov 0–5, oddelene od počtu archívnych dát.
+- Postup aj príznak uplatnenej odmeny sú súčasťou save/load. Migrácia starších pozícií bezpečne vytvorí prázdny zoznam a neudelený míľnik.
+- Cielené testy pokrývajú dokončenie všetkých piatich biómov, jednorazovú odmenu, uloženie/načítanie postupu a migráciu starších save súborov.
+- Commits: simulácia `6d3aa4fb8ebc6d14f726e71d18d314e33e3bddad`; save/load `0158246b15ec9a24fbd70c703d13b4fd7dfbee93`; UI `375192aa011bdc0b10dd240e4897d4d31681f2e3`, oprava textu `cd2fabb38a6cfe5a893168b4d8740dd2b800c0ac`; prieskumné testy `2f09ea848f8ebed63ef9ea9e0572cecc7ded09df`; testy migrácie `6f7944319ba49fb8723fc7d30216488be513c236`.
+- Stav: implementované; čaká sa na CI a Pages deployment. Veľký test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
