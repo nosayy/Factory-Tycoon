@@ -2,6 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { getBuildingSpriteHitboxTypes, isPointInBuildingSpriteHitbox, isCircleOverlappingBuildingSprite } from "../Data/buildingHitboxes.js";
 
+function spritePoint(type, x, y, cellX, cellY) {
+  if (type === "hub") return [x - 0.34 + cellX / 400 * 2.68, y - 0.34 + cellY / 400 * 2.68];
+  if (type === "nuclear_reactor") return [x + 0.12 + cellX / 400 * 0.76, y + 0.12 + cellY / 400 * 0.76];
+  return [x - 0.48 + cellX / 400 * 1.96, y - 0.86 + cellY / 400 * 1.96];
+}
+
 test("sprite hitboxes cover the visible ground platform for every authored building", () => {
   const types = getBuildingSpriteHitboxTypes();
   assert.deepEqual(types.sort(), ["assembler", "generator", "hub", "miner", "nuclear_reactor", "refinery", "smelter"]);
