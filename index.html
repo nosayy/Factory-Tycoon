@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Factory Tycoon — Aethel-4</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=debug-caterpillar-2" />
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <section id="factory-debug" aria-label="Diagnostika hry">
-    <button id="factory-debug-toggle" type="button" aria-label="Otvoriť debug konzolu" aria-expanded="false">🐛</button>
+  <section id="factory-debug" aria-label="Diagnostika hry" style="position:fixed!important;left:calc(8px + env(safe-area-inset-left, 0px))!important;bottom:calc(8px + env(safe-area-inset-bottom, 0px))!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;">
+    <button id="factory-debug-toggle" type="button" aria-label="Otvoriť debug konzolu" aria-expanded="false" style="display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:42px;height:42px;padding:0;border:2px solid #7dd3fc;border-radius:50%;background:#0f172a;color:#fff;font-size:23px;line-height:38px;box-shadow:0 2px 12px #000b;">🐛</button>
     <div id="factory-debug-panel" class="hidden" role="dialog" aria-label="Debug konzola">
       <header><strong>DEBUG / DIAGNOSTIKA</strong><span id="factory-debug-count">0 problémov</span></header>
       <div id="factory-debug-summary">Diagnostika sa inicializuje…</div>
@@ -215,6 +215,6 @@
     })();
   </script>
   <script src="lib/peerjs.min.js"></script>
-  <script type="module" src="main.js?v=menu-fix-4"></script>
+  <script type="module" src="main.js?v=debug-caterpillar-2"></script>
 </body>
 </html>
