@@ -17,7 +17,7 @@
 - [x] Základné vektorové vizuály všetkých aktuálnych typov budov, výrobných strojov, pásov, kolonistov a dronov.
 - [x] Debug konzola zachytáva runtime chyby a diagnostiku herného stavu.
 - [x] **Etapová výstavba centrálnych stavieb:** centrálna pec má 4 vizuálne stavy (stavenisko → oceľová konštrukcia po prvom materiáli → takmer hotová pec → funkčná pec); štartovací modul má 4 vizuálne etapy priamo naviazané na 4 fázy kampane.
-- [x] **Samostatný obchod a expedície:** výkupňa surovín (obchodná markíza, symbol CR) a expedičné centrum (radarová anténa) sú dve oddelené budovy. Predaj sa vykonáva len vo výkupni; menu vysvetľuje ceny a predaj, úvodný cieľ aj sprievodca hráča upozorňujú na výkupňu. Staré uloženia sa automaticky migrujú bez straty rozbehnutej expedície.
+- [x] **Samostatný obchod a expedície:** výkupňa surovín (obchodná markíza, symbol CR) a expedičné centrum (radarová anténa) sú dve oddelené budovy. Predaj sa vykonáva len vo výkupni; menu vysvetľuje ceny a predaj, úvodný cieľ aj sprievodca hráča upozorňujú na výkupňu. Staré uloženia sa automaticky migrujú bez straty rozbehnutej expedície. Etapy pece aj modulu majú automatické regresné testy.
 
 ## 2. Práve dokončujeme
 
@@ -30,6 +30,8 @@
 - [x] **Mobilné/tabletové HUD:** horná lišta prerobená na kompaktné dvojstĺpcové karty namiesto neprehľadného horizontálneho pásu.
 - [x] **Debug:** húsenica a panel sú skryté v bežnej hre a zobrazia sa iba pri otvorení s parametrom `?debug`.
 - [x] **Plán:** tento súbor je skrátený na stavový prehľad: hotové, rozpracované, zostáva a neskôr.
+
+**Posledná automatická kontrola:** 271/271 testov úspešných; vizuál etapových stavieb, samostatná výkupňa a migrácia uložených pozícií sú zahrnuté v CI. Tabletové a dvojzariadeniové hranie stále čaká na manuálne overenie.
 
 ## 3. Zostáva dokončiť pred súvislým hraním
 
