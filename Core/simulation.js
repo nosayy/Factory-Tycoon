@@ -1517,7 +1517,14 @@ export function getPlayerTerrainSpeedMultiplier(state, x, y) {
   return terrainMultiplier * weatherMultiplier;
 }
 export function isPlayerPositionBlocked(state, x, y) {
-  for (const building of state?.placedBuildings || []) {
+  const obstacles = [
+    ...(state?.placedBuildings || []),
+    state?.hub,
+    state?.furnaceSite,
+    state?.expeditionPad,
+    state?.launchPad
+  ].filter((building) => building && Number.isFinite(Number(building.x)) && Number.isFinite(Number(building.y)));
+  for (const building of obstacles) {
     const left = Number(building.x) || 0;
     const top = Number(building.y) || 0;
     const right = left + Math.max(1, Number(building.w) || 1);
@@ -1526,9 +1533,7 @@ export function isPlayerPositionBlocked(state, x, y) {
     const closestY = Math.max(top, Math.min(y, bottom));
     const dx = x - closestX;
     const dy = y - closestY;
-    if (dx * dx + dy * dy < PLAYER_COLLISION_RADIUS * PLAYER_COLLISION_RADIUS) {
-      return true;
-    }
+    if (dx * dx + dy * dy < PLAYER_COLLISION_RADIUS * PLAYER_COLLISION_RADIUS) return true;
   }
   return false;
 }
