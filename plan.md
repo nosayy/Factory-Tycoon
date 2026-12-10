@@ -1243,9 +1243,11 @@ Základná hra je pripravená na vydanie, keď:
 ### Húsenica — nezávislé zobrazenie pri chybe a rozšírená diagnostika (10. 12. 2026)
 - [x] Tlačidlo 🐛 a panel diagnostiky sú priamo v `index.html`, nie vytvárané až po načítaní `main.js`. Zostanú dostupné aj vtedy, keď sa hlavný modul alebo niektorý import nepodarí parsovať/načítať.
 - [x] Skorý skript v HTML zachytáva chyby skriptov, JavaScriptu a neošetrené Promise rejection a zapisuje ich priamo do statického panelu ešte pred inicializáciou hry.
-- [x] `Ui/debug-console.js` preberá existujúce HTML prvky namiesto vytvárania druhej húsenice; zachováva záznamy vzniknuté pred načítaním modulu.
+- [x] `Ui/debug-console.js` preberá existujúce HTML prvky namiesto vytvárania druhej húsenice; importuje aj chyby zachytené pred načítaním modulu a synchronizuje vymazanie histórie.
 - [x] Pridaná doménová diagnostika: neplatné číselné hodnoty herného stavu, neplatná pozícia hráča/budovy, záporné alebo nečíselné zásoby inventára, duplicitné ID budov a výrobné úzke miesta (porucha, nedostatok energie, plný výstup).
 - [x] Pridané upozornenia na dlhé úlohy hlavného vlákna, ak ich prehliadač podporuje; opakované rovnaké nálezy sa neduplikujú do nekonečna.
 - [x] Diagnostika sa spúšťa priebežne každých 8 sekúnd počas aktívnej karty.
 - [x] Regresné testy pokrývajú poškodený stav, duplicitné budovy, výrobnú poruchu a deduplikáciu opakovaných hlásení.
 - [ ] Zostáva manuálne overiť na tablete Chrome: že húsenica ostáva v ľavom dolnom rohu pri úmyselnej chybe načítania skriptu, že zachytí reálnu výrobnú blokádu a že panel/kopírovanie fungujú v dotykovom režime. Diagnostika nevie automaticky rozpoznať každú hernú chybu; kontroluje konkrétne definované invarianty.
+
+- Implementačné commity tejto časti: HTML fallback `573c321e`, rozšírená diagnostika `5e9bd8cf`, priebežné kontroly `7b2b5853`, regresné testy `7ebafe14`, CSS `ad1a9b35`, statické zachytávanie chýb `39e30e97`, synchronizácia UI `023a55ae` a `58c619b3`, zachovanie skorých chýb `ca9775e4`.
