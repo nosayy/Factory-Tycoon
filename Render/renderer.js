@@ -230,6 +230,18 @@ export function getProductionMachineAccent(type) {
   return accents[type] || "#94a3b8";
 }
 
+export function getMachineDetailProfile(type) {
+  const profiles = {
+    miner: { panel: "#263746", trim: "#7dd3fc", warning: "#fbbf24" },
+    generator: { panel: "#243b31", trim: "#86efac", warning: "#facc15" },
+    smelter: { panel: "#472b22", trim: "#fb923c", warning: "#f97316" },
+    refinery: { panel: "#49391f", trim: "#fbbf24", warning: "#f59e0b" },
+    assembler: { panel: "#352d50", trim: "#d8b4fe", warning: "#c084fc" },
+    nuclear_reactor: { panel: "#1d3b32", trim: "#4ade80", warning: "#bef264" }
+  };
+  return profiles[type] || { panel: "#263445", trim: "#94a3b8", warning: "#fbbf24" };
+}
+
 function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
   const x = px + tile * 0.12;
   const y = py + tile * 0.12;
@@ -237,6 +249,7 @@ function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
   const h = tile * 0.76;
   const pulse = 0.5 + 0.5 * Math.sin(time * 4 + px * 0.03 + py * 0.02);
   const accent = getProductionMachineAccent(type);
+  const detail = getMachineDetailProfile(type);
   ctx.save();
   // Základňa a spodný tieň dávajú strojom hĺbku bez samostatných sprite assetov.
   ctx.fillStyle = "rgba(0,0,0,0.3)";
@@ -346,6 +359,36 @@ function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
   ctx.globalAlpha = 1;
   ctx.fillStyle = "#0f172a";
   ctx.fillRect(x + w * 0.36, y + h * 0.79, w * 0.52, h * 0.06);
+
+  // Recessed service bay, corner fasteners and a three-state diagnostic strip.
+  // These details stay deliberately broad so they remain legible on a tablet.
+  ctx.fillStyle = detail.panel;
+  ctx.fillRect(x + w * .69, y + h * .53, w * .19, h * .17);
+  ctx.strokeStyle = detail.trim;
+  ctx.lineWidth = Math.max(1, tile * .018);
+  ctx.strokeRect(x + w * .69, y + h * .53, w * .19, h * .17);
+  ctx.fillStyle = "#0b1220";
+  ctx.fillRect(x + w * .715, y + h * .565, w * .14, h * .035);
+  for (let i = 0; i < 3; i++) {
+    const lit = Math.sin(time * 3 + i * 1.7 + px * .01) > -.35;
+    ctx.fillStyle = lit ? (i === 0 ? detail.trim : detail.warning) : "#334155";
+    ctx.beginPath();
+    ctx.arc(x + w * (.735 + i * .045), y + h * .65, Math.max(1.2, tile * .018), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Four visible casing fasteners anchor the machine to its foundation.
+  ctx.fillStyle = "#cbd5e1";
+  for (const [bx, by] of [[.09,.18],[.91,.18],[.09,.72],[.91,.72]]) {
+    const radius = Math.max(1, tile * .018);
+    ctx.beginPath(); ctx.arc(x + w * bx, y + h * by, radius, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#475569"; ctx.lineWidth = Math.max(.7, tile * .012);
+    ctx.beginPath(); ctx.moveTo(x + w * bx - radius*.55, y + h * by); ctx.lineTo(x + w * bx + radius*.55, y + h * by); ctx.stroke();
+  }
+  // Short hazard-marked service lip is type-tinted, not a generic yellow stripe.
+  ctx.fillStyle = detail.warning;
+  ctx.globalAlpha = .72;
+  ctx.fillRect(x + w * .39, y + h * .735, w * .23, Math.max(1.2, tile * .022));
+  ctx.globalAlpha = 1;
 
   // Fine industrial edge lighting unifies the silhouettes without hiding their
   // distinct working parts. Keep the brightest accents on the upper-left edge.
