@@ -8,7 +8,7 @@ import {
   applyClientCoopAck,
   isBuildingUnlocked
 } from "./Core/simulation.js";
-import { renderGame } from "./Render/renderer.js";
+import { renderGame } from "./Render/renderer.js?v=isometric-building-sprites-1";
 import { setupControls } from "./Ui/controls.js";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
