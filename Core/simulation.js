@@ -1508,7 +1508,8 @@ export const COLONIST_PROFESSIONS = {
   botanist: { name: "Botanik", effect: "Pestuje dávky potravín pre posádku." },
   miner: { name: "Baník", effect: "Zvyšuje výkon prideleného vrtáka o 12 %." },
   engineer: { name: "Inžinier", effect: "Opravuje iba pridelenú budovu alebo stroj." },
-  technician: { name: "Technik", effect: "Zvyšuje efektivitu prideleného výrobného stroja o 5 %." }
+  technician: { name: "Technik", effect: "Zvyšuje efektivitu prideleného výrobného stroja o 5 %." },
+  logistician: { name: "Logistik", effect: "Zvyšuje dávku zásobovacích dronov o 2 kusy za cyklus; najviac dvaja pri kancelárii." }
 };
 
 export function getColonyHousingCapacity(state) {
@@ -1556,14 +1557,14 @@ export function assignColonistWorkplace(state, colonistId, buildingId) {
   const colony = state?.colony;
   if (!colony || (typeof window !== "undefined" && window.coopManager?.role === "client")) { if (state) state.statusMessage = "Pracoviská kolonistov môže meniť iba hostiteľ."; return false; }
   const colonist = colony.colonists.find((c) => c.id === colonistId);
-  if (!colonist || !["botanist", "miner", "technician", "engineer"].includes(colonist.profession)) return false;
+  if (!colonist || !["botanist", "miner", "technician", "engineer", "logistician"].includes(colonist.profession)) return false;
   if (!buildingId) { colonist.workBuildingId = null; state.statusMessage = colonist.name + " už nemá pridelený konkrétny stroj."; return true; }
   const target = (state.placedBuildings || []).find((b) => b.id === buildingId);
   const valid = target && (colonist.profession === "botanist" ? target.type === "greenhouse" : colonist.profession === "miner" ? target.type === "miner" : colonist.profession === "engineer" ? MAINTAINABLE_BUILDING_TYPES.has(target.type) : ["smelter", "refinery", "assembler"].includes(target.type));
   if (!valid) { state.statusMessage = colonist.profession === "miner" ? "Baníka možno prideliť iba k vrtáku." : colonist.profession === "engineer" ? "Inžiniera možno prideliť iba k udržiavateľnej budove." : colonist.profession === "botanist" ? "Botanika možno prideliť iba ku skleníku." : "Technika možno prideliť iba k taviarni, rafinérii alebo montážnemu lisu."; return false; }
   const limit = colonist.profession === "miner" ? 3 : 2;
   const assigned = colony.colonists.filter((c) => c.id !== colonistId && c.profession === colonist.profession && c.workBuildingId === buildingId).length;
-  if (assigned >= limit) { state.statusMessage = "Tento stroj už má maximálny počet pracovníkov (" + limit + ")."; return false; }
+  if (assigned >= limit) { state.statusMessage = "Toto pracovisko už má maximálny počet pracovníkov (" + limit + ")."; return false; }
   colonist.workBuildingId = buildingId;
   state.statusMessage = colonist.name + " bol pridelený k " + (BUILDINGS[target.type]?.name || target.type) + ".";
   return true;
@@ -1704,8 +1705,10 @@ export function advanceDroneLogistics(state, dt) {
     drone.timer %= 10;
     const available = Math.max(0, Math.floor(Number(source.storage?.[drone.itemId]) || 0));
     const targetStock = drone.mode === "supply" ? (Number(target.inputs?.[drone.itemId]) || 0) : 0;
-    const capacity = drone.mode === "supply" ? Math.max(0, 20 - targetStock) : drone.mode === "colony_supply" ? 5 : 5;
-    const moved = Math.min(5, available, capacity);
+    const logisticians = Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "logistician" && (state.placedBuildings || []).some((b) => b.id === c.workBuildingId && b.type === "logistics_office")).length);
+    const batchCapacity = 5 + logisticians * 2;
+    const capacity = drone.mode === "supply" ? Math.max(0, 20 - targetStock) : batchCapacity;
+    const moved = Math.min(batchCapacity, available, capacity);
     if (moved <= 0) continue;
     source.storage[drone.itemId] -= moved;
     if (drone.mode === "supply") { target.inputs = target.inputs || {}; target.inputs[drone.itemId] = targetStock + moved; }
