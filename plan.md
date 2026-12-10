@@ -1157,3 +1157,12 @@ Základná hra je pripravená na vydanie, keď:
 - Commits: mobilný slot `6282b1fd`; napojenie aktívneho slotu `cfdfaf23`; Android Back `2831442a`; regresné testy `fe387f45`, `a77fa1d9`.
 - CI pre commit a77fa1d9: 236/236 testov úspešných, syntax kontrola a build úspešné (25 JS modulov). GitHub Pages deployment sa ešte overuje.
 - Stav: audit pokračuje. Manuálne tabletové a dvojzariadeniové Co-op skúšky zostávajú mimo automatizovaného Node testovania.
+### Tretia fáza auditu — kampaň, finálny reaktor a integrita výrobných dát
+- Preverená postupnosť kampane: kapitoly 0–7 nadväzujú na odomknutie základnej automatizácie, štyri fázy štartovacieho modulu, výskumné míľniky, obchodné kontrakty, odomknutie sektorov, štyri vzácne ťažobné stanovištia, päť vedeckých skenov a aktiváciu jadrového reaktora. Z dostupných definícií a kontrol sa nenašiel chýbajúci krok, ktorý by blokoval postup.
+- Preverené kritické výrobné reťazce finále: energetický kryštál → energetické jadro → kryštálový kondenzátor; urán → uránový pellet + titánový ingot → uránové články. Vstupy aj výstupy majú definície v ITEMS a príslušné výrobné recepty.
+- Skutočná chyba používateľského rozhrania: pri viacerých reaktoroch HUD zobrazoval palivo prvého postaveného reaktora, aj keď bol vypnutý a iný reaktor bol aktívny. HUD teraz uprednostňuje prevádzkyschopný reaktor a z neho zobrazuje stav paliva/kondenzátora. Commit `0d43dd20cc3dd40e7eabedea2b6690adde776bf8`.
+- Pridaný regresný test pre viac reaktorov: `tests/campaign.test.js`, commit `aecfdd559d6a5d6a86651b01249b18b91314cfdd`.
+- Pridaná dátová kontrola kampane a výroby: recepty odkazujú iba na existujúce položky, fázy štartovacieho modulu, výskum a zákazky majú platné materiály a päť biómov/štyri vzácne outposty majú platné ruiny, odmeny a ložiská. Súbor `tests/campaign-data-integrity.test.js`, commit `09639b22b117b5cc50efb293d74cb826eb026668`.
+- Automatické overenie po HUD oprave: CI run `48481653118` úspešný. Úplná sada po pridaní dátovej integrity sa ešte vyhodnocuje.
+- Ekonomika: odmena zákazky je definovaná ako 120 % hodnoty bežného predaja, čo zodpovedá zámeru obchodnej prémie; opakované zákazky zvyšujú počet dokončení, ale identifikátor typu zákazky sa pre kampaň počíta iba raz. Zatiaľ nebol potvrdený konkrétny exploit ani nemožná receptúra; ekonomické tempo treba ešte overiť hraním dlhšej kampane, nie iba statickým prepočtom.
+- Stav: kampaňové a dátové kontroly pokračujú. Statická kontrola nepreukazuje, že päťhodinová kampaň je v praxi vyvážená alebo že všetky kroky sú intuitívne na tablete.
