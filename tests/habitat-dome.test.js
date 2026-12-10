@@ -42,7 +42,9 @@ test("dome placement rejects missing materials without spending credits or parti
 
 test("colonists can be recruited into dome capacity and the three-dome cap is enforced", () => {
   const state = preparedState();
-  for (const [x, y] of [[12, 12], [12, 13], [12, 14]]) {
+  for (const [x, y] of [[12, 12], [14, 12], [16, 12]]) {
+    state.player.x = x - 1;
+    state.player.y = y + 0.5;
     assert.equal(placeBuildingAt(state, "habitat_dome", x, y), true);
   }
   assert.equal(getColonyHousingCapacity(state), 9);
