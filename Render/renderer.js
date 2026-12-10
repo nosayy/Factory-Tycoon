@@ -1472,26 +1472,35 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const colonist = colonists[index];
     const workplace = colonist.workBuildingId === "expedition_pad" ? state.expeditionPad : (state.placedBuildings || []).find((building) => building.id === colonist.workBuildingId);
     const home = state.hub || { x: 10, y: 8, w: 2, h: 2 };
-    const phase = animationTime * 0.72 + index * 2.17;
-    const orbit = phase + (index % 2) * Math.PI;
-    const workerX = workplace
-      ? workplace.x + workplace.w / 2 + Math.cos(orbit) * 0.42
-      : home.x + home.w / 2 + Math.cos(orbit) * (0.72 + (index % 3) * 0.13);
-    const workerY = workplace
-      ? workplace.y + workplace.h / 2 + Math.sin(orbit) * 0.34
-      : home.y + home.h / 2 + Math.sin(orbit) * (0.58 + (index % 2) * 0.16);
+    const homePoint = {
+      x: home.x + home.w / 2 - 0.28 + (index % 2) * 0.56,
+      y: home.y + home.h / 2 + 0.35 + (index % 3) * 0.12
+    };
+    const workPoint = workplace
+      ? { x: workplace.x + (workplace.w || 1) / 2, y: workplace.y + (workplace.h || 1) / 2 }
+      : homePoint;
+    // Pracovníci chodia medzi HUB-om a prideleným pracoviskom; na pracovisku
+    // zostanú pri stroji. Už neobiehajú budovu po kružnici.
+    const routePhase = (animationTime / 8 + index * 0.29) % 2;
+    const travel = routePhase <= 1 ? routePhase : 2 - routePhase;
+    const workerX = homePoint.x + (workPoint.x - homePoint.x) * travel;
+    const workerY = homePoint.y + (workPoint.y - homePoint.y) * travel;
     if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1) continue;
     const profession = colonist.profession || "botanist";
-    const workAnimation = workplace && ["miner", "smelter", "refinery", "assembler"].includes(workplace.type)
+    const atWork = Boolean(workplace) && travel > 0.88;
+    const workAnimation = atWork && ["miner", "smelter", "refinery", "assembler"].includes(workplace.type)
       ? "mine"
-      : "walk";
+      : atWork ? "idle" : workplace ? "walk" : "idle";
+    const direction = routePhase <= 1 ? 1 : -1;
+    const dx = (workPoint.x - homePoint.x) * direction;
+    const dy = (workPoint.y - homePoint.y) * direction;
     drawEngineerAvatar(workerX, workerY, {
       fillColor: professionColors[profession] || "#cbd5e1",
       strokeColor: "#0f172a",
-      dirX: Math.cos(orbit),
-      dirY: Math.sin(orbit),
+      dirX: dx || 1,
+      dirY: dy,
       animState: workAnimation,
-      label: professionLabels[profession] || "KOL"
+      label: `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}`
     });
   }
 
