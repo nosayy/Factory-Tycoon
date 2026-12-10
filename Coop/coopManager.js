@@ -542,6 +542,12 @@ export class CoopManager {
     rp.y = 12.2;
     rp.targetX = 11.5;
     rp.targetY = 12.2;
+    rp._velocityX = 0;
+    rp._velocityY = 0;
+    rp._lastPacketAt = 0;
+    rp._moveIntervalMs = 50;
+    rp._moveJitterMs = 0;
+    rp.animState = "idle";
     rp.active = true;
     rp._lastMoveAt = Date.now();
   }
