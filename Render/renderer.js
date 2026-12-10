@@ -2019,7 +2019,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   });
 
   // Fog of War is a final world-space occlusion layer: it conceals buildings,
-  // deposits, workers and avatars in every still-locked zone, not just the terrain.
+  // deposits, workers and avatars in every unexplored or progression-locked tile, not just terrain.
   ctx.save();
   ctx.fillStyle = "rgba(5, 11, 20, 0.985)";
   ctx.shadowColor = "transparent";
