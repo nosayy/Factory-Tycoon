@@ -1069,3 +1069,11 @@ Základná hra je pripravená na vydanie, keď:
 - Úpravy: `Render/renderer.js` commit `ff89bd41ef827fcbe7bc9525dd135e3f9392f1c1`; `Core/audio.js` commit `0bd038e1e8b218f8bd7ed2929e528c69349e9545`; `main.js` commit `7e3c7a1baf7bb79bc2fab0a83de7de3ef4bf0b97`.
 - Blok uzatvára existujúcu kampaň AETHEL-4 prezentačne; nemení jej podmienky, odmeny, postup, save dáta ani sieťovú synchronizáciu. Nepridáva novú mechaniku.
 - Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Treba skontrolovať banner aj fanfáru po dokončení kampane a pri stlmenom zvuku.
+
+
+## 89. Optimalizácia vykresľovania a pozastavenie pri prepnutí aplikácie
+- Na zariadeniach s dotykovým/coarse pointer ovládaním sa rozlíšenie herného canvasu obmedzí na DPR 1.5 namiesto doterajšieho maxima 2. Znižuje sa tým počet vykresľovaných pixelov pri zachovaní mierky CSS rozhrania; desktop si ponecháva limit 2.
+- Herná slučka pri skrytej karte alebo prepnutí Chrome do pozadia nevykonáva simuláciu, renderovanie, synchronizáciu UI ani časovač ukladania. Po návrate pokračuje ďalším snímkom s bezpečne obmedzeným časovým krokom, bez dobiehania času stráveného na pozadí.
+- Úprava je v `main.js`; nemení pravidlá simulácie počas aktívnej hry, rýchlosť výroby, save formát, sieťové správy ani ovládanie. Cieľom je znížiť záťaž GPU na tabletoch a zabrániť nečakanému posunu hry pri návrate do Chrome.
+- Herný commit: `36705e8a7b4ae8dbe353e5c466975fbaae343ee0`.
+- Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Na tablete treba porovnať ostrosť pri DPR limite 1.5 a overiť, že po prepnutí aplikácie hra nepokračuje na pozadí.
