@@ -1713,7 +1713,10 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const workArea = unlocked ? getIndustrialWorkAreaAt(state.planetId, tx, ty) : null;
       if (workArea) {
         ctx.save();
-        ctx.fillStyle = workArea.id === "power" ? "rgba(74, 222, 128, 0.075)" : "rgba(251, 146, 60, 0.075)";
+        ctx.fillStyle = workArea.id === "power" ? "rgba(74, 222, 128, 0.075)"
+          : workArea.id === "storage" ? "rgba(45, 212, 191, 0.075)"
+          : workArea.id === "expansion" ? "rgba(148, 163, 184, 0.065)"
+          : "rgba(251, 146, 60, 0.075)";
         ctx.fillRect(px + tile * 0.055, py + tile * 0.055, tile * 0.89, tile * 0.89);
         ctx.strokeStyle = workArea.accent;
         ctx.globalAlpha = 0.52;
