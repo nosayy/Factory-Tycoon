@@ -168,3 +168,11 @@
 
 
 - [~] **Štartovacie výrobné napojenie — ťažba, logistika a sklad:** doplnené odporúčané pracovné plochy pre skladovanie (6,12) a budúce rozšírenie (6,16), mimo ložísk, ruín, pevných budov a servisných ciest. Pridané dve označené logistické trasy: železná ruda smerom k spracovaniu a uhlie smerom k skladu. Pásy možno stavať na vyznačených trasách; na jedinom križovaní servisnej cesty (12,13) je vyznačený nadjazdový priechod. Ostatné cestné dlaždice zostávajú chránené pred stavbou pásov. Trasy sú odporúčané a nezakladajú automaticky stroje ani nemenia ekonomiku. Automatické testy pokrývajú dostupnosť pásov, ochranu ciest a čistotu skladových plôch. Zostáva overiť orientáciu pásov a čitateľnosť značenia priamo na tablete.
+
+
+### Priame dotykové presúvanie budov
+- [x] V režime Pohyb možno chytiť existujúcu hráčom postavenú budovu a potiahnuť ju priamo na nové miesto na mape.
+- [x] Zachováva sa bod uchopenia vo vnútri pôdorysu, takže budova pri ťahaní neskáče pod prst.
+- [x] Uvoľnenie prsta používa existujúcu validáciu celého pôdorysu, kolízií, ložísk, ruín a odomknutých polí; Co-op presun ide cez existujúcu požiadavku hostiteľovi.
+- [x] Krátke ťuknutie na budovu naďalej vyberá budovu a otvára jej detaily; presun sa začne až po potiahnutí.
+- [ ] Manuálne overiť dotykové ťahanie na tablete, najmä pri priblížení a pri okrajoch veľkých sprite-ov.
