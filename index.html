@@ -9,6 +9,16 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
+  <section id="factory-debug" aria-label="Diagnostika hry">
+    <button id="factory-debug-toggle" type="button" aria-label="Otvoriť debug konzolu" aria-expanded="false">🐛</button>
+    <div id="factory-debug-panel" class="hidden" role="dialog" aria-label="Debug konzola">
+      <header><strong>DEBUG / DIAGNOSTIKA</strong><span id="factory-debug-count">0 problémov</span></header>
+      <div id="factory-debug-summary">Diagnostika sa inicializuje…</div>
+      <ol id="factory-debug-list" aria-live="polite"></ol>
+      <footer><button id="factory-debug-copy" type="button">KOPÍROVAŤ</button><button id="factory-debug-clear" type="button">VYMAZAŤ</button><button id="factory-debug-close" type="button">ZAVRIEŤ</button></footer>
+    </div>
+  </section>
+
   <div id="hud-top">
     <div class="hud-pill"><strong>PLANÉTA:</strong> <span id="hud-planet">AETHEL-4</span></div>
     <div class="hud-pill"><strong>KREDITY:</strong> <span id="hud-credits">150</span> CR</div>
@@ -123,6 +133,41 @@
   <script>
     (() => {
       const status = () => document.getElementById("menu-diagnostic");
+      const fallbackLog = (level, source, message) => {
+        const list = document.getElementById("factory-debug-list");
+        if (!list) return;
+        const item = document.createElement("li");
+        item.className = "debug-" + level;
+        const meta = document.createElement("small");
+        meta.textContent = new Date().toLocaleTimeString() + " · " + source + " · " + level.toUpperCase();
+        const body = document.createElement("pre");
+        body.textContent = String(message);
+        item.append(meta, body);
+        list.prepend(item);
+        while (list.children.length > 120) list.lastElementChild.remove();
+        const count = document.getElementById("factory-debug-count");
+        if (count) count.textContent = list.querySelectorAll(".debug-error").length + " chýb · " + list.querySelectorAll(".debug-warning").length + " upozornení";
+        document.getElementById("factory-debug-summary").textContent = "Zachytené udalosti pred spustením diagnostiky alebo počas hry.";
+        document.getElementById("factory-debug-toggle")?.classList.add(level === "error" ? "has-errors" : "has-warnings");
+      };
+      document.addEventListener("click", (event) => {
+        if (event.target.closest("#factory-debug-toggle")) {
+          const panel = document.getElementById("factory-debug-panel");
+          const opening = panel?.classList.contains("hidden");
+          panel?.classList.toggle("hidden", !opening);
+          document.getElementById("factory-debug-toggle")?.setAttribute("aria-expanded", String(Boolean(opening)));
+        }
+        if (event.target.closest("#factory-debug-close")) {
+          document.getElementById("factory-debug-panel")?.classList.add("hidden");
+          document.getElementById("factory-debug-toggle")?.setAttribute("aria-expanded", "false");
+        }
+        if (event.target.closest("#factory-debug-clear")) {
+          document.getElementById("factory-debug-list")?.replaceChildren();
+          document.getElementById("factory-debug-count").textContent = "0 problémov";
+          document.getElementById("factory-debug-summary").textContent = "Záznamy vymazané.";
+          document.getElementById("factory-debug-toggle")?.classList.remove("has-errors", "has-warnings");
+        }
+      }, true);
       const show = (message, failed = false) => {
         const el = status();
         if (!el) return;
@@ -145,11 +190,19 @@
         } else if (event.message) {
           const file = event.filename ? event.filename.split("/").pop() : "";
           const where = file ? " (" + file + ":" + (event.lineno || "?") + ":" + (event.colno || "?") + ")" : "";
-          show("CHYBA JAVASCRIPTU: " + event.message + where, true);
+          const message = event.message + where;
+          show("CHYBA JAVASCRIPTU: " + message, true);
+          fallbackLog("error", file || "runtime", message);
+        } else if (event.target) {
+          const message = "Nepodarilo sa načítať " + (event.target.src || event.target.href || event.target.tagName || "zdroj");
+          show("CHYBA: " + message, true);
+          fallbackLog("error", "resource", message);
         }
       }, true);
       window.addEventListener("unhandledrejection", (event) => {
-        show("CHYBA MODULU: " + String(event.reason?.message || event.reason || "neznáma chyba"), true);
+        const message = String(event.reason?.stack || event.reason?.message || event.reason || "neznáma chyba");
+        show("CHYBA MODULU: " + message, true);
+        fallbackLog("error", "promise", message);
       });
       window.addEventListener("factory-menu-ready", () => show("SYSTÉM: JavaScript aj menu sú spustené."));
       window.addEventListener("load", () => {
