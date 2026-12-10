@@ -1,5 +1,5 @@
 import { MAP_SIZE, getTotalCarried, getExpectedCarryMax } from "./state.js";
-import { getBiomeRegionAt, getIndustrialRoadAt, getIndustrialLogisticsRouteAt } from "../Data/planets.js";
+import { getBiomeRegionAt } from "../Data/planets.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { isCircleOverlappingBuildingSprite } from "../Data/buildingHitboxes.js";
 import {
@@ -663,8 +663,6 @@ export function canPlaceBuilding(state, type, tx, ty, ignoreId = null) {
         const bh = Math.max(1, Number(building.h) || 1);
         return x >= bx && x < bx + bw && y >= by && y < by + bh;
       })) return false;
-      if (getIndustrialRoadAt(state.planetId, x, y) &&
-          !(type === "belt" && getIndustrialLogisticsRouteAt(state.planetId, x, y))) return false;
       if (ruins.some((item) => item.x === x && item.y === y)) return false;
       const hasDeposit = deposits.some((item) => item.x === x && item.y === y);
       if (hasDeposit && !(type === "miner" && x === tx && y === ty)) return false;
