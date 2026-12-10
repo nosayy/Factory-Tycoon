@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  BIOME_DISCOVERY_ORDER,
+  BIOME_DISCOVERY_STORIES,
+  getBiomeDiscoveryStory,
+  getBiomeDiscoveryStoryForZone
+} from "../Data/biome-discovery.js";
+
+test("discovery story covers all five AETHEL-4 biomes in campaign order", () => {
+  assert.deepEqual(BIOME_DISCOVERY_ORDER, [
+    "rustlands",
+    "copper_dunes",
+    "silicon_highlands",
+    "carbon_basin",
+    "volcanic_rift"
+  ]);
+  assert.deepEqual(Object.keys(BIOME_DISCOVERY_STORIES).sort(), [...BIOME_DISCOVERY_ORDER].sort());
+});
+
+test("each story connects existing ruin and expedition content", () => {
+  for (const biomeId of BIOME_DISCOVERY_ORDER) {
+    const story = getBiomeDiscoveryStory(biomeId);
+    assert.ok(story.title);
+    assert.ok(story.transmission);
+    assert.ok(story.premise);
+    assert.equal(story.clues.length, 2);
+    assert.ok(story.clues.some((clue) => clue.source === "ruin"));
+    assert.ok(story.clues.some((clue) => clue.source === "expedition"));
+    assert.ok(story.clues.every((clue) => clue.sourceId));
+    assert.ok(story.reveal.title);
+    assert.ok(story.reveal.description);
+  }
+});
+
+test("zone lookup maps only the intended biome discovery sectors", () => {
+  assert.equal(getBiomeDiscoveryStoryForZone("start_zone").role, "prologue");
+  assert.equal(getBiomeDiscoveryStoryForZone("east_copper_zone").id, "copper_dunes");
+  assert.equal(getBiomeDiscoveryStoryForZone("north_silicon_zone").id, "silicon_highlands");
+  assert.equal(getBiomeDiscoveryStoryForZone("west_coal_zone").id, "carbon_basin");
+  assert.equal(getBiomeDiscoveryStoryForZone("deep_volcano_zone").id, "volcanic_rift");
+  assert.equal(getBiomeDiscoveryStoryForZone("south_industrial_zone"), null);
+  assert.equal(getBiomeDiscoveryStory("unknown_biome"), null);
+});
