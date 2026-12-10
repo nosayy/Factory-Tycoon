@@ -1,0 +1,77 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  ITEMS,
+  SMELTER_RECIPES,
+  REFINERY_RECIPES,
+  ASSEMBLER_RECIPES,
+  MANUAL_CRAFT_RECIPES,
+  LAUNCH_PHASES
+} from "../Data/items.js";
+import { RESEARCH_NODES } from "../Data/research.js";
+import { ORDERS } from "../Data/orders.js";
+import { PLANETS } from "../Data/planets.js";
+import { CHAPTER_SIX } from "../Data/quests.js";
+
+const recipeSets = {
+  smelter: SMELTER_RECIPES,
+  refinery: REFINERY_RECIPES,
+  assembler: ASSEMBLER_RECIPES,
+  manual: MANUAL_CRAFT_RECIPES
+};
+
+test("all production recipes reference defined input and output items", () => {
+  for (const [machine, recipes] of Object.entries(recipeSets)) {
+    for (const [id, recipe] of Object.entries(recipes)) {
+      assert.ok(ITEMS[id] || ITEMS[recipe.input], `${machine} recipe ${id} has a defined source item`);
+      assert.ok(ITEMS[recipe.output], `${machine} recipe ${id} has a defined output ${recipe.output}`);
+      for (const itemId of Object.keys(recipe.inputs || {})) {
+        assert.ok(ITEMS[itemId], `${machine} recipe ${id} references missing input ${itemId}`);
+      }
+    }
+  }
+});
+
+test("campaign, research, and trade costs only use defined items", () => {
+  for (const [index, phase] of LAUNCH_PHASES.entries()) {
+    for (const itemId of Object.keys(phase.requirements)) {
+      assert.ok(ITEMS[itemId], `launch phase ${index + 1} references missing item ${itemId}`);
+    }
+  }
+  for (const [id, node] of Object.entries(RESEARCH_NODES)) {
+    for (const itemId of Object.keys(node.cost || {})) {
+      assert.ok(ITEMS[itemId], `research ${id} references missing item ${itemId}`);
+    }
+    if (node.requires) assert.ok(RESEARCH_NODES[node.requires], `research ${id} has missing prerequisite ${node.requires}`);
+  }
+  for (const order of ORDERS) {
+    for (const itemId of Object.keys(order.needs)) {
+      assert.ok(ITEMS[itemId], `order ${order.id} references missing item ${itemId}`);
+    }
+  }
+});
+
+test("AETHEL-4 biome rewards and campaign outposts point to real deposits and items", () => {
+  const planet = PLANETS["aethel-4"];
+  const biomeIds = Object.keys(planet.biomes);
+  assert.equal(biomeIds.length, 5);
+  for (const [biomeId, biome] of Object.entries(planet.biomes)) {
+    assert.ok(ITEMS[biome.surveyBonus.item], `${biomeId} survey reward references missing item`);
+    assert.ok(planet.ruins.some((ruin) => ruin.biome === biomeId), `${biomeId} has no survey ruin`);
+  }
+
+  const outpostDeposits = {
+    oil_outpost: ["dep_oil_1", "oil"],
+    titanium_outpost: ["dep_ti_1", "titanium"],
+    crystal_outpost: ["dep_cr_1", "crystal"],
+    uranium_outpost: ["dep_ur_1", "uranium"]
+  };
+  for (const [objectiveId, [depositId, itemId]] of Object.entries(outpostDeposits)) {
+    const objective = CHAPTER_SIX.objectives.find((entry) => entry.id === objectiveId);
+    const deposit = planet.deposits.find((entry) => entry.id === depositId);
+    assert.ok(objective, `missing campaign objective ${objectiveId}`);
+    assert.ok(deposit, `missing campaign deposit ${depositId}`);
+    assert.equal(deposit.item, itemId, `${depositId} must produce ${itemId}`);
+    assert.ok(ITEMS[itemId], `${depositId} references missing item ${itemId}`);
+  }
+});
