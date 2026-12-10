@@ -1816,6 +1816,17 @@ export function deployFactoryBlueprint(state, blueprintId, originX, originY) {
   return true;
 }
 
+export function getColonyHousingComfort(state) {
+  const population = state?.colony?.colonists?.length || 0;
+  const capacity = getColonyHousingCapacity(state);
+  if (capacity <= 0) return 0;
+  const occupancy = population / capacity;
+  if (occupancy >= 0.9) return -3;
+  if (occupancy >= 0.75) return -1;
+  if (occupancy <= 0.5) return 1;
+  return 0;
+}
+
 export function advanceColony(state, dt) {
   const colony = state?.colony;
   if (!colony || !Array.isArray(colony.colonists)) return;
@@ -1855,8 +1866,14 @@ export function advanceColony(state, dt) {
         const moraleGain = entertainers * 2;
         colony.morale = Math.min(100, (Number(colony.morale) || 70) + moraleGain);
         for (const colonist of colony.colonists) colonist.morale = Math.min(100, (Number(colonist.morale) || 70) + moraleGain);
-        state.statusMessage = "Rekreačné centrum zlepšilo náladu celej posádky.";
       }
+    }
+    const housingComfort = getColonyHousingComfort(state);
+    if (housingComfort !== 0) {
+      colony.morale = Math.max(0, Math.min(100, (Number(colony.morale) || 70) + housingComfort));
+      for (const colonist of colony.colonists) colonist.morale = Math.max(0, Math.min(100, (Number(colonist.morale) || 70) + housingComfort));
+      if (housingComfort < 0) state.statusMessage = "Obytné kupoly sú preplnené. Rozšír ubytovanie, aby sa obnovila pohoda kolonistov.";
+      else if (housingComfort > 0) state.statusMessage = "Kolonisti majú dostatok osobného priestoru. Pohoda osady sa zlepšuje.";
     }
   }
   while (colony.medicalTimer >= 30) {
