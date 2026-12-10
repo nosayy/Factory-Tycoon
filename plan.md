@@ -48,6 +48,10 @@
 - [ ] Zostáva vizuálne otestovať na tablete a preveriť rotáciu každého finálneho modelu/kolízneho hitboxu.
 
 ## Voľné vedenie dopravníkov
+- [x] Vstupy do skladov, tavných pecí, rafinérií, jadrových reaktorov a lisov sa vyhľadávajú v celej obsadenej ploche budovy, nie iba na jej ľavom hornom kotevnom políčku.
+- [x] Kontrola rešpektuje uložené `w/h` po otočení budovy a pri starších uložených stavbách použije rozmery z definície.
+- [x] Testy overujú dodanie suroviny do vzdialeného rohu viacdlaždicového skladu aj stroja.
+
 - [x] Opravený aj samotný prenos položky v `deliverItemToTarget`; predtým zostala v tejto funkcii stará kontrola smeru, hoci predbežná kontrola už zákrutu povoľovala.
 - [x] Pridaný regresný test, ktorý overuje skutočné vloženie suroviny do pásu po 90° zákrute.
 - [x] Predĺžené vizuálne lôžko a bočné koľajnice dopravníka až po okraj dlaždice, aby nadväzujúce diely nepôsobili ako oddelené ostrovčeky.
