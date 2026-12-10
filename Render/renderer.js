@@ -293,10 +293,18 @@ function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subt
 }
 
 
+export function getFurnaceConstructionStage(furnace) {
+  const total = Math.max(1, (Number(furnace?.requiredIron) || 4) + (Number(furnace?.requiredCoal) || 2));
+  const delivered = Math.max(0, Number(furnace?.deliveredIron) || 0) + Math.max(0, Number(furnace?.deliveredCoal) || 0);
+  return furnace?.completed ? 3 : delivered <= 0 ? 0 : delivered >= Math.ceil(total * .5) ? 2 : 1;
+}
+
+export function getLaunchModuleVisualStage(module) {
+  return module?.completed ? 4 : Math.max(0, Math.min(3, Math.floor(Number(module?.phaseIndex) || 0)));
+}
+
 function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
-  const total = Math.max(1, (furnace.requiredIron || 4) + (furnace.requiredCoal || 2));
-  const delivered = Math.max(0, Number(furnace.deliveredIron) || 0) + Math.max(0, Number(furnace.deliveredCoal) || 0);
-  const stage = furnace.completed ? 3 : delivered <= 0 ? 0 : delivered >= Math.ceil(total * .5) ? 2 : 1;
+  const stage = getFurnaceConstructionStage(furnace);
   const labels = [
     "STAVENISKO",
     "KONŠTRUKCIA PECE",
@@ -353,7 +361,7 @@ function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
 }
 
 function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, phaseText, detailText, time) {
-  const stage = completed ? 4 : Math.max(0,Math.min(3,Number(phaseIndex)||0));
+  const stage = getLaunchModuleVisualStage({ completed, phaseIndex });
   const titles=["ZÁKLADNÝ TRUP","KONŠTRUKCIA MODULU","ENERGETICKÉ JADRO","ŠTARTOVACIE ZOSTAVY","MODUL PRIPRAVENÝ"];
   drawWorldStructure(ctx,tile,module,completed?"rgba(22,163,74,.4)":"rgba(91,33,182,.34)",completed?"#86efac":"#c4b5fd",titles[stage],[phaseText]);
   const x=module.x*tile,y=module.y*tile,w=module.w*tile;
