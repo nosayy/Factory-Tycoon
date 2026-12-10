@@ -151,7 +151,11 @@ function updateDisplayLayout(vw, vh) {
 
 function resizeCanvas() {
   if (!canvas || !ctx) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Touch zariadenia (najmä tablety s vysokým DPR) nepotrebujú
+  // vykresľovať každý pixel displeja pre plynulú strategickú hru.
+  const isTouchDisplay = window.matchMedia?.("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+  const dprLimit = isTouchDisplay ? 1.5 : 2;
+  const dpr = Math.min(window.devicePixelRatio || 1, dprLimit);
   const { vw, vh } = getCanvasViewport();
   const targetW = Math.max(1, Math.round(vw * dpr));
   const targetH = Math.max(1, Math.round(vh * dpr));
@@ -419,6 +423,13 @@ function syncMachineAudio() {
 
 
 function loop(now) {
+  // Na pozadí mobilný prehliadač často obmedzí RAF; simuláciu preto
+  // úplne pozastavíme a po návrate nezaúčtujeme veľký časový skok.
+  if (document.hidden) {
+    lastTime = now;
+    requestAnimationFrame(loop);
+    return;
+  }
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
