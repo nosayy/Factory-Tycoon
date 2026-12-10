@@ -628,6 +628,7 @@ export class CoopManager {
     });
 
     conn.on("error", (err) => {
+      if (sessionId !== this._sessionId) return;
       const reason = formatPeerError(err);
       this.state.statusMessage = `Chyba Co-op spojenia: ${reason}`;
       if (typeof onFail === "function") {
