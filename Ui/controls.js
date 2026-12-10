@@ -517,16 +517,17 @@ export function setupControls(canvas, state, options = {}) {
       if (wasMoved) return;
       const clickedBuilding = state.placedBuildings.find((b) => b.x === tilePos.x && b.y === tilePos.y);
       if (clickedBuilding) {
-        const wasAlreadySelected = state.selectedBuildingId === clickedBuilding.id;
         state.selectedBuildingId = clickedBuilding.id;
         state._explicitBuildingSelect = true;
+        // A direct tap opens the selected machine's operational details.
+        // The player no longer has to find the machine through Management first.
+        if (options.onBuildingSelect?.(clickedBuilding)) return;
         const distB = distToRect(
           state.player.x, state.player.y, clickedBuilding.x, clickedBuilding.y,
           clickedBuilding.w || 1, clickedBuilding.h || 1
         );
-        if (distB > 3.2) {
-          setPlayerMoveTargetNearRect(state, clickedBuilding);
-        } else if (wasAlreadySelected && (clickedBuilding.type === "storage" || clickedBuilding.type === "assembler")) {
+        if (distB > 3.2) setPlayerMoveTargetNearRect(state, clickedBuilding);
+        else if (clickedBuilding.type === "storage" || clickedBuilding.type === "assembler") {
           options.onActionTap?.({ kind: clickedBuilding.type, building: clickedBuilding });
         }
         return;
