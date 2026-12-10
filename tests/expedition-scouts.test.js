@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+globalThis.window = globalThis.window || {};
+const { createInitialState, saveGame, loadGame, clearSave } = await import("../Core/state.js");
+const { startExpedition, assignColonistProfession, assignColonistWorkplace, advanceExpedition, EXPEDITION_MISSIONS } = await import("../Core/simulation.js");
+
+function expeditionReadyState(scouts = 0) {
+  const state = createInitialState();
+  state.player.x = state.expeditionPad.x + 0.5;
+  state.player.y = state.expeditionPad.y + 0.5;
+  state.launchPad.completed = true;
+  state.research.unlocked.thermal_suit = true;
+  state.research.archaeologyData = 2;
+  state.zones = state.zones.map((zone) => zone.biome === "rustlands" ? { ...zone, unlocked: true } : zone);
+  state.hub.storage.fuel = 20;
+  state.hub.storage.wire_coil = 20;
+  for (let i = 0; i < scouts; i++) {
+    const id = "scout-" + i;
+    state.colony.colonists.push({ id, name: "Scout " + i, profession: "scout", morale: 80 });
+    assert.equal(assignColonistWorkplace(state, id, "expedition_pad"), true);
+  }
+  return state;
+}
+
+test("scouts can only be assigned to the expedition center and the team is capped at two", () => {
+  const state = expeditionReadyState(0);
+  for (let i = 0; i < 3; i++) {
+    state.colony.colonists.push({ id: "s" + i, name: "Scout " + i, profession: "scout", morale: 80 });
+  }
+  assert.equal(assignColonistWorkplace(state, "s0", "logistics_office"), false);
+  assert.equal(assignColonistWorkplace(state, "s0", "expedition_pad"), true);
+  assert.equal(assignColonistWorkplace(state, "s1", "expedition_pad"), true);
+  assert.equal(assignColonistWorkplace(state, "s2", "expedition_pad"), false);
+});
+
+test("one and two assigned scouts reduce expedition duration by 10 and 20 percent", () => {
+  const baseline = expeditionReadyState(0);
+  assert.equal(startExpedition(baseline, "salvage"), true);
+  assert.equal(baseline.expeditionPad.mission.duration, EXPEDITION_MISSIONS.salvage.duration);
+
+  const one = expeditionReadyState(1);
+  assert.equal(startExpedition(one, "salvage"), true);
+  assert.equal(one.expeditionPad.mission.duration, Math.ceil(EXPEDITION_MISSIONS.salvage.duration * 0.9));
+  assert.equal(one.expeditionPad.mission.scoutCount, 1);
+
+  const two = expeditionReadyState(2);
+  assert.equal(startExpedition(two, "salvage"), true);
+  assert.equal(two.expeditionPad.mission.duration, Math.ceil(EXPEDITION_MISSIONS.salvage.duration * 0.8));
+  assert.equal(two.expeditionPad.mission.remaining, two.expeditionPad.mission.duration);
+});
+
+test("scout duration is snapshotted at departure and does not change if crew is reassigned", () => {
+  const state = expeditionReadyState(2);
+  assert.equal(startExpedition(state, "salvage"), true);
+  const duration = state.expeditionPad.mission.duration;
+  state.colony.colonists.forEach((c) => { if (c.profession === "scout") c.workBuildingId = null; });
+  assert.equal(state.expeditionPad.mission.duration, duration);
+  advanceExpedition(state, duration);
+  assert.equal(state.expeditionPad.mission.status, "ready");
+});
+
+test("scout and logistician professions survive save/load normalization", () => {
+  const memory = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => memory.get(key) ?? null,
+    setItem: (key, value) => memory.set(key, value),
+    removeItem: (key) => memory.delete(key)
+  };
+  const state = expeditionReadyState(1);
+  state.colony.colonists.push({ id: "log-save", name: "Logistician", profession: "logistician", morale: 70, workBuildingId: null });
+  assert.equal(saveGame(state), true);
+  const loaded = loadGame();
+  assert.ok(loaded);
+  assert.equal(loaded.colony.colonists.find((c) => c.id === "scout-0").profession, "scout");
+  assert.equal(loaded.colony.colonists.find((c) => c.id === "log-save").profession, "logistician");
+  assert.equal(loaded.colony.colonists.find((c) => c.id === "scout-0").workBuildingId, "expedition_pad");
+  clearSave();
+  delete globalThis.localStorage;
+});
