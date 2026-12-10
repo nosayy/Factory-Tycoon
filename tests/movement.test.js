@@ -45,9 +45,9 @@ test("collision uses the configured building footprint", () => {
 
 test("movement path detects a building even when the destination is beyond it", () => {
   const state = createInitialState();
-  state.placedBuildings = [{ id: "wall", type: "storage", x: 12, y: 12 }];
-  assert.equal(isPlayerPositionBlocked(state, 13.5, 12.5), false);
-  assert.equal(isPlayerPathAllowed(state, 11.5, 12.5, 13.5, 12.5), false);
+  state.placedBuildings = [{ id: "wall", type: "storage", x: 12, y: 10 }];
+  assert.equal(isPlayerPositionBlocked(state, 13.5, 10.5), false);
+  assert.equal(isPlayerPathAllowed(state, 11.5, 10.5, 13.5, 10.5), false);
 });
 
 
@@ -92,9 +92,9 @@ test("tap-to-move reaches the requested tile and stops without circling", async 
   const state = createInitialState();
   state.player.x = 11.5;
   state.player.y = 12.5;
-  assert.equal(setPlayerMoveTarget(state, 14, 12), true);
+  assert.equal(setPlayerMoveTarget(state, 16, 12), true);
   for (let i = 0; i < 120; i++) updateSimulation(state, 0.05);
-  assert.ok(Math.abs(state.player.x - 14.5) < 0.1);
+  assert.ok(Math.abs(state.player.x - 16.5) < 0.1);
   assert.ok(Math.abs(state.player.y - 12.5) < 0.1);
   assert.equal(state.playerPath.length, 0);
   assert.equal(state.playerMoveTarget, null);
