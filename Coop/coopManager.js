@@ -924,7 +924,7 @@ export class CoopManager {
       const predictedY = Math.max(0.5, Math.min(mapLimit - 0.5,
         remote.targetY + (Number(remote._velocityY) || 0) * prediction));
       const jitterMs = Math.max(0, Math.min(120, Number(remote._moveJitterMs) || 0));
-      const followRate = Math.max(12, 22 - jitterMs * 0.06);
+      const followRate = Math.max(9, 18 - jitterMs * 0.075);
       const blend = 1 - Math.exp(-followRate * step);
       const dx = predictedX - remote.x;
       const dy = predictedY - remote.y;
