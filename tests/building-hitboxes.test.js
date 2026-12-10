@@ -4,29 +4,19 @@ import { getBuildingSpriteHitboxTypes, isPointInBuildingSpriteHitbox, isCircleOv
 
 test("sprite hitboxes cover the visible ground platform for every authored building", () => {
   const types = getBuildingSpriteHitboxTypes();
-  assert.deepEqual(types.sort(), ["assembler", "generator", "hub", "miner", "refinery", "smelter"]);
+  assert.deepEqual(types.sort(), ["assembler", "generator", "hub", "miner", "nuclear_reactor", "refinery", "smelter"]);
   for (const type of types) {
     // Atlas cell point (200,270), the centre of the shared ground platform.
-    const isHub = type === "hub";
-    const hit = isPointInBuildingSpriteHitbox(
-      type,
-      (isHub ? 12 - 0.34 : 12 - 0.48) + 200 / 400 * (isHub ? 2.68 : 1.96),
-      (isHub ? 8 - 0.34 : 8 - 0.86) + 270 / 400 * (isHub ? 2.68 : 1.96),
-      12, 8, 2, 2
-    );
+    const [worldX, worldY] = spritePoint(type, 12, 8, 200, 270);
+    const hit = isPointInBuildingSpriteHitbox(type, worldX, worldY, 12, 8, 2, 2);
     assert.equal(hit, true, type);
   }
 });
 
 test("sprite hitboxes reject transparent atlas corners and distant taps", () => {
   for (const type of getBuildingSpriteHitboxTypes()) {
-    const isHub = type === "hub";
-    const transparentCorner = isPointInBuildingSpriteHitbox(
-      type,
-      (isHub ? 12 - 0.34 : 12 - 0.48) + 10 / 400 * (isHub ? 2.68 : 1.96),
-      (isHub ? 8 - 0.34 : 8 - 0.86) + 10 / 400 * (isHub ? 2.68 : 1.96),
-      12, 8, 2, 2
-    );
+    const [cornerX, cornerY] = spritePoint(type, 12, 8, 10, 10);
+    const transparentCorner = isPointInBuildingSpriteHitbox(type, cornerX, cornerY, 12, 8, 2, 2);
     const distantTap = isPointInBuildingSpriteHitbox(type, 40, 40, 12, 8);
     assert.equal(transparentCorner, false, type);
     assert.equal(distantTap, false, type);
@@ -42,25 +32,15 @@ test("non-sprite building types return null to preserve rectangular footprint se
 test("physical collision follows solid sprite silhouettes and ignores decorative platform edges", () => {
   // A point inside each building's solid central body must block the player.
   for (const type of getBuildingSpriteHitboxTypes()) {
-    const isHub = type === "hub";
-    const insideBody = isCircleOverlappingBuildingSprite(
-      type,
-      (isHub ? 12 - 0.34 : 12 - 0.48) + 200 / 400 * (isHub ? 2.68 : 1.96),
-      (isHub ? 8 - 0.34 : 8 - 0.86) + 210 / 400 * (isHub ? 2.68 : 1.96),
-      0.01, 12, 8, 2, 2
-    );
+    const [bodyX, bodyY] = spritePoint(type, 12, 8, 200, 210);
+    const insideBody = isCircleOverlappingBuildingSprite(type, bodyX, bodyY, 0.01, 12, 8, 2, 2);
     assert.equal(insideBody, true, type);
   }
 
   // A point far outside the solid silhouette must remain walkable.
   for (const type of getBuildingSpriteHitboxTypes()) {
-    const isHub = type === "hub";
-    const outside = isCircleOverlappingBuildingSprite(
-      type,
-      (isHub ? 12 - 0.34 : 12 - 0.48) + 10 / 400 * (isHub ? 2.68 : 1.96),
-      (isHub ? 8 - 0.34 : 8 - 0.86) + 10 / 400 * (isHub ? 2.68 : 1.96),
-      0.01, 12, 8, 2, 2
-    );
+    const [cornerX, cornerY] = spritePoint(type, 12, 8, 10, 10);
+    const outside = isCircleOverlappingBuildingSprite(type, cornerX, cornerY, 0.01, 12, 8, 2, 2);
     assert.equal(outside, false, type);
   }
 });
@@ -78,4 +58,13 @@ test("HUB collision transform matches its larger 2x2 atlas draw bounds", () => {
   const outsideX = x - 0.34 + 10 / 400 * (w + 0.68);
   const outsideY = y - 0.34 + 10 / 400 * (h + 0.68);
   assert.equal(isCircleOverlappingBuildingSprite("hub", outsideX, outsideY, 0.02, x, y, w, h), false);
+});
+
+
+test("nuclear reactor uses its procedural foundation dimensions for tap and collision", () => {
+  const x = 14, y = 9;
+  assert.equal(isPointInBuildingSpriteHitbox("nuclear_reactor", x + 0.5, y + 0.5, x, y), true);
+  assert.equal(isCircleOverlappingBuildingSprite("nuclear_reactor", x + 0.5, y + 0.5, 0.02, x, y), true);
+  // The collision radius does not extend into the walkable margin around the foundation.
+  assert.equal(isCircleOverlappingBuildingSprite("nuclear_reactor", x - 0.16, y + 0.5, 0.02, x, y), false);
 });
