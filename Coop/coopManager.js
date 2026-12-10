@@ -601,6 +601,15 @@ export class CoopManager {
       }
 
       const now = Date.now();
+      if (rp._lastPacketAt) {
+        const gap = Math.max(0, Math.min(2000, now - rp._lastPacketAt));
+        const mean = Number.isFinite(rp._moveIntervalMs) ? rp._moveIntervalMs : gap;
+        rp._moveJitterMs = Number.isFinite(rp._moveJitterMs)
+          ? rp._moveJitterMs + (Math.abs(gap - mean) - rp._moveJitterMs) * 0.2
+          : 0;
+        rp._moveIntervalMs = mean + (gap - mean) * 0.1;
+      }
+      rp._lastPacketAt = now;
       const previousX = Number.isFinite(rp.targetX) ? rp.targetX : rp.x;
       const previousY = Number.isFinite(rp.targetY) ? rp.targetY : rp.y;
       if (this.role === "host" && rp._lastMoveAt) {
@@ -890,7 +899,11 @@ export class CoopManager {
     const remote = this.state.remotePlayer;
     if (remote?.active && Number.isFinite(remote.targetX) && Number.isFinite(remote.targetY)) {
       const step = Math.max(0, Math.min(0.25, Number(dt) || 0));
-      const blend = 1 - Math.exp(-18 * step);
+      // Pri kolísavom príchode paketov spomaľ vizuálne dobiehanie cieľa,
+      // aby krátke sieťové medzery nepôsobili ako prudké trhnutia.
+      const jitterMs = Math.max(0, Math.min(120, Number(remote._moveJitterMs) || 0));
+      const followRate = Math.max(9, 18 - jitterMs * 0.075);
+      const blend = 1 - Math.exp(-followRate * step);
       const dx = remote.targetX - remote.x;
       const dy = remote.targetY - remote.y;
       if (Math.hypot(dx, dy) < 0.012) {
