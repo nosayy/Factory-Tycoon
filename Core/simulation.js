@@ -1354,9 +1354,13 @@ export function startExpedition(state, missionId = "signal") {
     if (rest > 0) inventory[item] = (Number(inventory[item]) || 0) - rest;
   }
   const weather = state.environment?.weather || "clear";
+  const scouts = Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "scout" && c.workBuildingId === "expedition_pad").length);
+  const duration = Math.max(30, Math.ceil(config.duration * (1 - scouts * 0.1)));
   mission.status = "active";
   mission.missionId = config.id;
-  mission.remaining = config.duration;
+  mission.duration = duration;
+  mission.scoutCount = scouts;
+  mission.remaining = duration;
   mission.dispatchWeather = weather;
   mission.riskPenalty = config.weatherRisk.includes(weather) ? config.riskLoss : 0;
   state.statusMessage = config.name + " vyrazila. Návrat približne o " + config.duration + " sekúnd herného času." +
@@ -1509,7 +1513,8 @@ export const COLONIST_PROFESSIONS = {
   miner: { name: "Baník", effect: "Zvyšuje výkon prideleného vrtáka o 12 %." },
   engineer: { name: "Inžinier", effect: "Opravuje iba pridelenú budovu alebo stroj." },
   technician: { name: "Technik", effect: "Zvyšuje efektivitu prideleného výrobného stroja o 5 %." },
-  logistician: { name: "Logistik", effect: "Zvyšuje dávku zásobovacích dronov o 2 kusy za cyklus; najviac dvaja pri kancelárii." }
+  logistician: { name: "Logistik", effect: "Zvyšuje dávku zásobovacích dronov o 2 kusy za cyklus; najviac dvaja pri kancelárii." },
+  scout: { name: "Prieskumník", effect: "Skracuje trvanie expedície o 10 % za osobu; najviac dvaja v expedičnom centre." }
 };
 
 export function getColonyHousingCapacity(state) {
@@ -1557,8 +1562,15 @@ export function assignColonistWorkplace(state, colonistId, buildingId) {
   const colony = state?.colony;
   if (!colony || (typeof window !== "undefined" && window.coopManager?.role === "client")) { if (state) state.statusMessage = "Pracoviská kolonistov môže meniť iba hostiteľ."; return false; }
   const colonist = colony.colonists.find((c) => c.id === colonistId);
-  if (!colonist || !["botanist", "miner", "technician", "engineer", "logistician"].includes(colonist.profession)) return false;
+  if (!colonist || !["botanist", "miner", "technician", "engineer", "logistician", "scout"].includes(colonist.profession)) return false;
   if (!buildingId) { colonist.workBuildingId = null; state.statusMessage = colonist.name + " už nemá pridelený konkrétny stroj."; return true; }
+  if (colonist.profession === "scout" && buildingId === "expedition_pad") {
+    const assignedScouts = colony.colonists.filter((c) => c.id !== colonistId && c.profession === "scout" && c.workBuildingId === "expedition_pad").length;
+    if (assignedScouts >= 2) { state.statusMessage = "Expedičné centrum má kapacitu dvoch prieskumníkov."; return false; }
+    colonist.workBuildingId = "expedition_pad";
+    state.statusMessage = colonist.name + " bol pridelený do expedičného centra.";
+    return true;
+  }
   const target = (state.placedBuildings || []).find((b) => b.id === buildingId);
   const valid = target && (colonist.profession === "botanist" ? target.type === "greenhouse" : colonist.profession === "miner" ? target.type === "miner" : colonist.profession === "engineer" ? MAINTAINABLE_BUILDING_TYPES.has(target.type) : colonist.profession === "logistician" ? target.type === "logistics_office" : ["smelter", "refinery", "assembler"].includes(target.type));
   if (!valid) { state.statusMessage = colonist.profession === "miner" ? "Baníka možno prideliť iba k vrtáku." : colonist.profession === "engineer" ? "Inžiniera možno prideliť iba k udržiavateľnej budove." : colonist.profession === "botanist" ? "Botanika možno prideliť iba ku skleníku." : colonist.profession === "logistician" ? "Logistika možno prideliť iba k Logistickej kancelárii." : "Technika možno prideliť iba k taviarni, rafinérii alebo montážnemu lisu."; return false; }
