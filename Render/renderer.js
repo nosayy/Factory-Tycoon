@@ -1353,23 +1353,97 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     }
   };
 
-  // Servisné drony: malé pulzujúce indikátory pri pridelených strojoch, bez samostatných časovačov.
-  for (const drone of state.drones?.units || []) {
-    const target = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId);
-    if (!target || target.x < minTx || target.x > maxTx || target.y < minTy || target.y > maxTy) continue;
-    const pulse = 0.5 + 0.5 * Math.sin(animationTime * 3 + target.x * 0.7);
-    const dx = ox + (target.x + 0.76) * tile;
-    const dy = oy + (target.y + 0.22 + Math.sin(animationTime * 1.8 + target.y) * 0.08) * tile;
+  // Drony majú vlastnú čitateľnú siluetu a pohybujú sa medzi skutočným zdrojom a cieľom.
+  const hubPoint = {
+    x: (state.hub?.x || 10) + (state.hub?.w || 2) / 2,
+    y: (state.hub?.y || 8) + (state.hub?.h || 2) / 2
+  };
+  const drawDroneAvatar = (x, y, name, mode, phase) => {
+    const cx = x * tile;
+    const cy = y * tile + Math.sin(animationTime * 5 + phase) * tile * 0.055;
+    const bodyW = tile * 0.34;
+    const bodyH = tile * 0.23;
+    const rotor = Math.sin(animationTime * 18 + phase) * tile * 0.12;
     ctx.save();
-    ctx.globalAlpha = 0.65 + pulse * 0.3;
-    ctx.fillStyle = "#67e8f9";
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = "#020617";
     ctx.beginPath();
-    ctx.arc(dx, dy, Math.max(2.5, tile * 0.095), 0, Math.PI * 2);
+    ctx.ellipse(cx, y * tile + tile * 0.2, bodyW * 1.1, tile * 0.09, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#ecfeff";
-    ctx.lineWidth = Math.max(1, tile * 0.025);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = "#a5f3fc";
+    ctx.lineWidth = Math.max(1.5, tile * 0.045);
+    ctx.beginPath();
+    ctx.moveTo(cx - bodyW * 0.8, cy - bodyH * 0.25);
+    ctx.lineTo(cx - bodyW * 1.25, cy - bodyH * 0.95 - rotor);
+    ctx.moveTo(cx + bodyW * 0.8, cy - bodyH * 0.25);
+    ctx.lineTo(cx + bodyW * 1.25, cy - bodyH * 0.95 + rotor);
     ctx.stroke();
+    ctx.fillStyle = "#0891b2";
+    ctx.strokeStyle = "#cffafe";
+    ctx.lineWidth = Math.max(1.2, tile * 0.04);
+    ctx.beginPath();
+    ctx.roundRect(cx - bodyW, cy - bodyH, bodyW * 2, bodyH * 1.8, bodyH * 0.55);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#e0f2fe";
+    ctx.beginPath();
+    ctx.ellipse(cx + bodyW * 0.24, cy + bodyH * 0.25, bodyW * 0.3, bodyH * 0.25, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(cx + bodyW * 0.32, cy + bodyH * 0.25, Math.max(1, tile * 0.025), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#67e8f9";
+    ctx.lineWidth = Math.max(1, tile * 0.025);
+    ctx.beginPath();
+    ctx.moveTo(cx - bodyW * 0.45, cy - bodyH * 1.12 - rotor);
+    ctx.lineTo(cx - bodyW * 1.55, cy - bodyH * 1.12 - rotor);
+    ctx.moveTo(cx + bodyW * 0.45, cy - bodyH * 1.12 + rotor);
+    ctx.lineTo(cx + bodyW * 1.55, cy - bodyH * 1.12 + rotor);
+    ctx.stroke();
+    const label = String(name || "Servisný dron");
+    const fontSize = Math.max(8, Math.floor(tile * 0.17));
+    ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
+    const textW = ctx.measureText(label).width + 10;
+    const boxH = fontSize + 6;
+    const tagY = cy - tile * 0.62 - boxH;
+    ctx.fillStyle = "rgba(5, 20, 32, 0.92)";
+    ctx.fillRect(cx - textW / 2, tagY, textW, boxH);
+    ctx.strokeStyle = mode === "repair" ? "#67e8f9" : mode === "supply" ? "#fbbf24" : "#86efac";
+    ctx.strokeRect(cx - textW / 2, tagY, textW, boxH);
+    ctx.fillStyle = "#f8fafc";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, cx, tagY + boxH / 2);
+    ctx.textBaseline = "alphabetic";
     ctx.restore();
+  };
+
+  for (let index = 0; index < (state.drones?.units || []).length; index++) {
+    const drone = state.drones.units[index];
+    let from = hubPoint;
+    let to = hubPoint;
+    if (drone.mode === "repair") {
+      const target = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId);
+      if (target) to = { x: target.x + (target.w || 1) / 2, y: target.y + (target.h || 1) / 2 };
+    } else if (drone.mode === "logistics") {
+      const source = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId && b.type === "storage");
+      if (source) from = { x: source.x + 0.5, y: source.y + 0.5 };
+    } else {
+      const source = (state.placedBuildings || []).find((b) => b.id === drone.sourceStorageId && b.type === "storage");
+      if (source) from = { x: source.x + 0.5, y: source.y + 0.5 };
+      if (drone.mode === "supply") {
+        const target = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId);
+        if (target) to = { x: target.x + (target.w || 1) / 2, y: target.y + (target.h || 1) / 2 };
+      }
+    }
+    const phase = ((animationTime / 5.5 + index * 0.37) % 2);
+    const progress = phase <= 1 ? phase : 2 - phase;
+    const x = from.x + (to.x - from.x) * progress;
+    const y = from.y + (to.y - from.y) * progress;
+    if (x < minTx - 2 || x > maxTx + 2 || y < minTy - 2 || y > maxTy + 2) continue;
+    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7);
   }
 
   // Kolonisti sú viditeľní priamo pri svojom pracovisku; nevyžadujú samostatné entity ani časovače.
@@ -1419,6 +1493,25 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       animState: workAnimation,
       label: professionLabels[profession] || "KOL"
     });
+  }
+
+  // Trasa hráča je jemne vyznačená na zemi, aby bolo jasné, kam smeruje.
+  if (Array.isArray(state.playerPath) && state.playerPath.length) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(103, 232, 249, 0.78)";
+    ctx.fillStyle = "rgba(103, 232, 249, 0.88)";
+    ctx.lineWidth = Math.max(2, tile * 0.045);
+    ctx.setLineDash([tile * 0.16, tile * 0.12]);
+    ctx.beginPath();
+    ctx.moveTo(state.player.x * tile, state.player.y * tile);
+    for (const point of state.playerPath) ctx.lineTo(point.x * tile, point.y * tile);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const destination = state.playerPath[state.playerPath.length - 1];
+    ctx.beginPath();
+    ctx.arc(destination.x * tile, destination.y * tile, tile * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   const rp = state.remotePlayer;
