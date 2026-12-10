@@ -1,0 +1,76 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+globalThis.window = globalThis.window || {};
+class MemoryStorage {
+  constructor() { this.data = new Map(); }
+  getItem(key) { return this.data.has(key) ? this.data.get(key) : null; }
+  setItem(key, value) { this.data.set(key, String(value)); }
+  removeItem(key) { this.data.delete(key); }
+  clear() { this.data.clear(); }
+}
+globalThis.localStorage = new MemoryStorage();
+
+const { createInitialState, saveGame, loadGame, SAVE_KEY_A, SAVE_KEY_B } = await import("../Core/state.js");
+const { updateSimulation, buyUpgrade, repairBuilding, unlockResearch } = await import("../Core/simulation.js");
+
+function nonFiniteNumbers(value, path = "state", seen = new WeakSet()) {
+  if (typeof value === "number") return Number.isFinite(value) ? [] : [path + "=" + value];
+  if (!value || typeof value !== "object" || seen.has(value)) return [];
+  seen.add(value);
+  if (value instanceof Set || value instanceof Map) return [];
+  return Object.entries(value).flatMap(([key, child]) => nonFiniteNumbers(child, path + "." + key, seen));
+}
+
+test("1000 game-loop iterations keep economy and simulation state finite", () => {
+  const state = createInitialState();
+  state.credits = 0;
+  state.player.inventory = {};
+  state.hub.storage = {};
+  for (let i = 0; i < 1000; i++) updateSimulation(state, 1 / 30);
+  assert.equal(state.environment.elapsed > 0, true);
+  assert.deepEqual(nonFiniteNumbers(state), []);
+  assert.ok(state.credits >= 0);
+});
+
+test("zero-resource economy paths fail safely without negative balances", () => {
+  const state = createInitialState();
+  state.credits = 0;
+  state.player.inventory = {};
+  state.hub.storage = {};
+  assert.equal(buyUpgrade(state, "backpack"), false);
+  assert.equal(repairBuilding(state, "missing-machine").ok, false);
+  assert.equal(unlockResearch(state, "basic_automation"), false);
+  assert.equal(state.credits, 0);
+  assert.deepEqual(state.player.inventory, {});
+});
+
+test("high upgrade tiers remain finite and do not overflow economy values", () => {
+  const state = createInitialState();
+  state.credits = Number.MAX_SAFE_INTEGER;
+  state.upgrades.backpackTier = 99;
+  assert.equal(buyUpgrade(state, "backpack"), true);
+  assert.equal(state.upgrades.backpackTier, 100);
+  assert.ok(Number.isFinite(state.player.carryMax));
+  assert.ok(Number.isFinite(state.credits));
+});
+
+test("corrupt newest localStorage slot recovers the previous valid save", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  state.credits = 125;
+  assert.equal(saveGame(state, 1), true);
+  state.credits = 999;
+  assert.equal(saveGame(state, 1), true);
+  localStorage.setItem(SAVE_KEY_B, "{corrupt json");
+  const restored = loadGame(1);
+  assert.ok(restored);
+  assert.equal(restored.credits, 125);
+});
+
+test("two corrupted save slots do not crash loadGame", () => {
+  localStorage.clear();
+  localStorage.setItem(SAVE_KEY_A, "{broken");
+  localStorage.setItem(SAVE_KEY_B, JSON.stringify({ version: 3, credits: NaN }));
+  assert.equal(loadGame(1), null);
+});
