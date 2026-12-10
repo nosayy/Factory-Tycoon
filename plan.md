@@ -278,3 +278,11 @@
 - [x] Záblesk je iba renderovacia vrstva, nezasahuje do simulácie, poškodenia ani ekonomiky; nepoužíva nové intervaly, timery ani alokované particle entity.
 - [x] Pridané testy vrcholu záblesku, dozvuku, opakovateľnej pozície a bezpečného spracovania NaN/záporného času.
 - [ ] Overiť intenzitu a čitateľnosť blesku na tablete pri dennom aj nočnom cykle a pri zníženej grafickej kvalite.
+
+
+### Vizuálne spojenie pravouhlých dopravníkov
+- [x] Renderer rozpozná skutočný kolmý prívod z predchádzajúceho pásu podľa jeho smeru výstupu; neoznačí ako zákrutu obyčajné susedstvo ani pás smerujúci mimo cieľa.
+- [x] Pri 90° napojení vykreslí zaoblený transferový žľab s tmavým kovovým lemom a pohyblivým svetelným signálom, ktorý opticky spojí bočný vstup s výstupným smerom.
+- [x] Zmena je výhradne vizuálna; fyzický tok surovín a pravidlá smerovania zostávajú v Core/logistics.js.
+- [x] Regresný test pokrýva oba smery bočného vstupu, rovný prívod a nepripojený pás.
+- [ ] Vizuálne overiť na tablete pri všetkých štyroch smeroch a pri rôznych úrovniach zoomu.
