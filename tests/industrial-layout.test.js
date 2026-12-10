@@ -16,7 +16,7 @@ test("starter yard fixed facilities have separated service access", () => {
       assert.equal(overlap, false, "fixed structures must not overlap");
     }
   }
-  for (const point of [[12, 9], [16, 10], [20, 12], [15, 15], [11, 17]]) {
+  for (const point of [[12, 9], [16, 10], [20, 12], [15, 17], [11, 17]]) {
     assert.equal(getIndustrialRoadAt(state.planetId, point[0], point[1]), true);
     assert.equal(isPlayerPositionBlocked(state, point[0] + 0.5, point[1] + 0.5), false);
   }
@@ -28,7 +28,7 @@ test("industrial service roads remain clear for walking and cannot be occupied b
   state.research.unlocked.basic_automation = true;
   assert.equal(canPlaceBuilding(state, "smelter", 12, 9), false);
   assert.equal(canPlaceBuilding(state, "belt", 16, 10), false);
-  assert.equal(canPlaceBuilding(state, "smelter", 12, 11), true);
+  assert.equal(canPlaceBuilding(state, "smelter", 13, 11), true);
 });
 
 test("starter road network does not cross original deposits or story ruins", () => {
