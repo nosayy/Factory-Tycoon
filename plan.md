@@ -201,3 +201,10 @@
 - [x] Uvoľnenie prsta používa existujúcu validáciu celého pôdorysu, kolízií, ložísk, ruín a odomknutých polí; Co-op presun ide cez existujúcu požiadavku hostiteľovi.
 - [x] Krátke ťuknutie na budovu naďalej vyberá budovu a otvára jej detaily; presun sa začne až po potiahnutí.
 - [ ] Manuálne overiť dotykové ťahanie na tablete, najmä pri priblížení a pri okrajoch veľkých sprite-ov.
+
+
+### Rozšírené testovanie výrobných napojení
+- [~] Výstupné porty strojov a skladov sa počítajú z vonkajšej hrany celého pôdorysu vrátane otočenia; zdrojová dlaždica je posledná obsadená dlaždica budovy. Tým sa odstráni posielanie materiálu do vlastného pôdorysu 2×2.
+- [x] Testovacie zostavy rozdeľovačov a výroby používajú neprekrývajúce sa pôdorysy; neplatné staré testovacie rozmiestnenia boli nahradené reálnymi pásmi a skladmi.
+- [x] Pridané testy výstupov skladov a pecí vo všetkých štyroch smeroch a test rotovaného obdĺžnikového pôdorysu zo staršieho uloženia.
+- [ ] Po úspešnom CI doplniť samostatné prehliadačové smoke/E2E testy menu, nového uloženia, hrania, dotykového ovládania a obnovy po reload; následne manuálne overiť na tablete a v dvoch zariadeniach Co-op.
