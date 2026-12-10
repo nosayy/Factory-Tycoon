@@ -90,6 +90,7 @@ export class CoopManager {
     this._relayClientToken = "";
     this._relayMoveBusy = false;
     this._relaySyncBusy = false;
+    this._relayCheckedAt = 0;
     this._busy = false;
     this._roomCode = "";
     this._reconnectTimer = null;
@@ -257,18 +258,27 @@ export class CoopManager {
 
   async _checkHttpRelayAvailable() {
     if (!this._canUseHttpRelay()) return false;
-    if (this._relayAvailable !== undefined) return this._relayAvailable;
+    if (this._relayAvailable === true) return true;
+    // A sleeping/free relay may wake after the first probe. Do not cache a
+    // negative health check forever; retry it after a short cooldown.
+    if (this._relayAvailable === false && Date.now() - this._relayCheckedAt < 5000) return false;
+    const endpoint = relayUrl("/api/coop/health");
+    if (!endpoint) {
+      this._relayAvailable = false;
+      this._relayCheckedAt = Date.now();
+      return false;
+    }
+    const ctrl = new AbortController();
+    const timeout = setTimeout(() => ctrl.abort(), 8000);
     try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 1800);
-      const endpoint = relayUrl("/api/coop/health");
-      if (!endpoint) { this._relayAvailable = false; return false; }
       const res = await fetch(endpoint, { signal: ctrl.signal });
-      clearTimeout(t);
-      const ct = res.headers.get("content-type") || "";
-      this._relayAvailable = res.ok && ct.includes("application/json");
+      const contentType = res.headers.get("content-type") || "";
+      this._relayAvailable = res.ok && contentType.includes("application/json");
     } catch (_) {
       this._relayAvailable = false;
+    } finally {
+      clearTimeout(timeout);
+      this._relayCheckedAt = Date.now();
     }
     return this._relayAvailable;
   }
