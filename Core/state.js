@@ -192,8 +192,8 @@ export function createInitialState() {
     },
 
     expeditionPad: {
-      x: 16,
-      y: 9,
+      x: 15,
+      y: 6,
       w: 2,
       h: 2,
       mission: { status: "idle", remaining: 0, completedRuns: 0, missionId: null, dispatchWeather: null, riskPenalty: 0, lastMissionId: null, lastRiskPenalty: 0 }
@@ -354,8 +354,8 @@ function normalizeState(raw) {
   // Staršie uloženia používali miesto dnešnej výkupne ako expedičnú plochu.
   // Zachovaj rozbehnutú misiu, ale premiestni expedičné centrum vedľa výkupne.
   if (!raw.marketPost && Number(raw.expeditionPad?.x) === 13 && Number(raw.expeditionPad?.y) === 12) {
-    merged.expeditionPad.x = 16;
-    merged.expeditionPad.y = 9;
+    merged.expeditionPad.x = 15;
+    merged.expeditionPad.y = 6;
   }
 
   // Migrácia starších uložených pozícií: ak už bola postavená pec alebo stroje, zachovaj odomknutú automatizáciu.
