@@ -68,6 +68,24 @@ export function setupControls(canvas, state, options = {}) {
     };
   }
 
+  function findPlacedBuildingAt(clientX, clientY, tilePos) {
+    const point = toCanvasCoords(clientX, clientY);
+    const tile = getTileSize(state, point.vw, point.vh);
+    const originX = point.vw / 2 - state.camera.x * tile;
+    const originY = point.vh / 2 - state.camera.y * tile;
+    const worldPoint = { x: (point.x - originX) / tile, y: (point.y - originY) / tile };
+    return [...(state.placedBuildings || [])].reverse().find((building) => {
+      const spriteHit = isPointInBuildingSpriteHitbox(
+        building.type, worldPoint.x, worldPoint.y, Number(building.x), Number(building.y)
+      );
+      if (spriteHit !== null) return spriteHit;
+      return tilePos.x >= Number(building.x) &&
+        tilePos.x < Number(building.x) + Math.max(1, Number(building.w) || 1) &&
+        tilePos.y >= Number(building.y) &&
+        tilePos.y < Number(building.y) + Math.max(1, Number(building.h) || 1);
+    }) || null;
+  }
+
   function ensurePreviewTile() {
     if (!state.hoverTile) {
       const dir = state.buildDir || state.beltDir || { dx: 1, dy: 0 };
@@ -370,6 +388,8 @@ export function setupControls(canvas, state, options = {}) {
   let hadMoved = false;
   let hadMultiTouch = false;
   let actedInMove = false;
+  let dragMoveCandidate = null;
+  let dragMoveOffset = null;
   const activeCanvasPointers = new Map();
   let lastPinchDist = null;
 
@@ -381,6 +401,8 @@ export function setupControls(canvas, state, options = {}) {
     downTilePos = null;
     hadMoved = false;
     actedInMove = false;
+    dragMoveCandidate = null;
+    dragMoveOffset = null;
   }
 
   canvas.addEventListener("pointerdown", (e) => {
@@ -408,6 +430,9 @@ export function setupControls(canvas, state, options = {}) {
     downHitButtonId = hitFloatingButton(e.clientX, e.clientY);
     downTilePos = screenToTile(e.clientX, e.clientY);
 
+    dragMoveCandidate = !downHitButtonId && state.selectedTool === "move"
+      ? findPlacedBuildingAt(e.clientX, e.clientY, downTilePos)
+      : null;
     if (!downHitButtonId) {
       state.hoverTile = downTilePos;
     }
@@ -443,6 +468,19 @@ export function setupControls(canvas, state, options = {}) {
     if (isCanvasDragging && e.pointerId === primaryDragPointerId) {
       if (Math.hypot(e.clientX - downClientX, e.clientY - downClientY) > 12) {
         hadMoved = true;
+      }
+      if (hadMoved && !hadMultiTouch && !downHitButtonId && dragMoveCandidate && !state.movingBuildingId) {
+        state.selectedBuildingId = dragMoveCandidate.id;
+        state._explicitBuildingSelect = true;
+        startMoveSelectedBuilding(state);
+        dragMoveOffset = {
+          x: downTilePos.x - Number(dragMoveCandidate.x),
+          y: downTilePos.y - Number(dragMoveCandidate.y)
+        };
+        actedInMove = true;
+      }
+      if (state.movingBuildingId && dragMoveOffset && hadMoved && !hadMultiTouch) {
+        state.hoverTile = { x: tilePos.x - dragMoveOffset.x, y: tilePos.y - dragMoveOffset.y };
       }
       if (
         hadMoved &&
@@ -489,6 +527,7 @@ export function setupControls(canvas, state, options = {}) {
     const wasMultiTouch = hadMultiTouch;
     const wasActedInMove = actedInMove;
     const wasMoved = hadMoved || movedDist > 14;
+    const savedDragOffset = dragMoveOffset ? { ...dragMoveOffset } : null;
 
     resetPointerState();
     if (activeCanvasPointers.size === 0) hadMultiTouch = false;
@@ -510,7 +549,9 @@ export function setupControls(canvas, state, options = {}) {
     state.hoverTile = tilePos;
 
     if (state.movingBuildingId) {
-      placeBuildingAt(state, "move", tilePos.x, tilePos.y);
+      const dropX = savedDragOffset ? tilePos.x - savedDragOffset.x : tilePos.x;
+      const dropY = savedDragOffset ? tilePos.y - savedDragOffset.y : tilePos.y;
+      placeBuildingAt(state, "move", dropX, dropY);
       return;
     }
 
