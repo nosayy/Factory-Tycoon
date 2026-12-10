@@ -815,3 +815,25 @@ test("copper and carbon missions snapshot their own weather risks", () => {
   assert.equal(state.expeditionPad.mission.dispatchWeather, "wind");
   assert.equal(state.expeditionPad.mission.riskPenalty, 0.18);
 });
+
+
+test("surveying a biome ruin unlocks its persistent signature-resource yield bonus", () => {
+  const state = createInitialState();
+  for (const zone of state.zones) zone.unlocked = true;
+  const nickel = state.deposits.find((deposit) => deposit.item === "nickel_ore");
+  const malachite = state.deposits.find((deposit) => deposit.item === "malachite");
+  assert.equal(getBiomeMiningMultiplier(state, nickel), 1.25);
+  assert.equal(getBiomeMiningMultiplier(state, malachite), 1.25);
+  const rustRuin = state.ruins.find((ruin) => ruin.biome === "rustlands");
+  state.player.x = rustRuin.x + 0.5;
+  state.player.y = rustRuin.y + 0.5;
+  assert.equal(discoverRuin(state, rustRuin.id, "survey"), true);
+  assert.ok(state.research.surveyedBiomes.includes("rustlands"));
+  assert.equal(getBiomeMiningMultiplier(state, nickel), 1.3125);
+  assert.equal(getBiomeMiningMultiplier(state, malachite), 1.25);
+  const copperRuin = state.ruins.find((ruin) => ruin.biome === "copper_dunes");
+  state.player.x = copperRuin.x + 0.5;
+  state.player.y = copperRuin.y + 0.5;
+  assert.equal(discoverRuin(state, copperRuin.id, "survey"), true);
+  assert.equal(getBiomeMiningMultiplier(state, malachite), 1.3125);
+});
