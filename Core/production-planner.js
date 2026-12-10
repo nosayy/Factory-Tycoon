@@ -7,7 +7,7 @@ function classifyMachine(state, building) {
   const name = BUILDINGS[building.type]?.name || building.type;
   if (building.enabled === false) return { status: "disabled", label: "VYPNUTÝ", action: "Zapni stroj, ak ho výrobná linka potrebuje." };
   if (Number(building.durability) <= 0) return { status: "broken", label: "PORUCHA", action: "Oprav stroj; pri nulovej životnosti nevyrába." };
-  if ((Number(state?.powerEfficiency) || 0) < 1 && (Number(BUILDINGS[building.type]?.powerUse) || 0) > 0) {
+  if ((Number(state?.powerUsed) || 0) > 0 && (Number(state?.powerEfficiency) || 0) < 1 && (Number(BUILDINGS[building.type]?.powerUse) || 0) > 0) {
     return { status: "power", label: "NEDOSTATOK ENERGIE", action: "Pridaj zdroj energie alebo dočasne vypni menej dôležitý odber." };
   }
   if (building.type === "miner") {
