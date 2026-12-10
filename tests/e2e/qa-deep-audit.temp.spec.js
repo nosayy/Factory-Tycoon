@@ -30,6 +30,12 @@ test("deep QA: portrait 390x844 start, gameplay, pause and restart", async ({ pa
   const moved = await page.evaluate(() => window.__factoryDebugSnapshot?.());
   expect(Math.hypot(moved.player.x - initial.player.x, moved.player.y - initial.player.y)).toBeGreaterThan(0.05);
 
+  const actionHit = await page.evaluate(() => {
+    const button = document.getElementById("btn-action");
+    const rect = button.getBoundingClientRect();
+    return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.id || "";
+  });
+  expect(actionHit).toBe("btn-action");
   await page.locator("#btn-action").click();
   await page.locator("#btn-backpack").click();
   await expect(page.locator("#satisfactory-drawer")).toBeVisible();
