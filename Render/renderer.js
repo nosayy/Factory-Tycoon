@@ -1242,6 +1242,88 @@ function drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty) {
   ctx.restore();
 }
 
+
+const BIOME_SURFACE_DETAIL_PROFILES = {
+  strata: { pattern: "bands", accent: "#f0c18a", density: 0.34 },
+  dune: { pattern: "ripple", accent: "#ffd29a", density: 0.42 },
+  crystal: { pattern: "facets", accent: "#e5fcff", density: 0.38 },
+  mire: { pattern: "reeds", accent: "#c5e0ad", density: 0.3 },
+  lava: { pattern: "fissures", accent: "#ffd0a8", density: 0.36 }
+};
+
+export function getBiomeSurfaceDetailProfile(motif) {
+  return BIOME_SURFACE_DETAIL_PROFILES[motif] || BIOME_SURFACE_DETAIL_PROFILES.strata;
+}
+
+function drawBiomeSurfaceDetail(ctx, motif, px, py, tile, tx, ty) {
+  if (tile < 26) return;
+  const profile = getBiomeSurfaceDetailProfile(motif);
+  const seed = biomeTileNoise(tx, ty, 83);
+  if (seed > profile.density) return;
+  const x = px + tile * (0.18 + biomeTileNoise(tx, ty, 89) * 0.56);
+  const y = py + tile * (0.2 + biomeTileNoise(tx, ty, 97) * 0.55);
+  const span = tile * (0.16 + biomeTileNoise(tx, ty, 101) * 0.12);
+  const variation = biomeTileNoise(tx, ty, 107);
+  ctx.save();
+  ctx.globalAlpha = 0.12 + variation * 0.09;
+  ctx.strokeStyle = profile.accent;
+  ctx.fillStyle = profile.accent;
+  ctx.lineWidth = Math.max(0.65, tile * 0.012);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  if (profile.pattern === "bands") {
+    for (let i = 0; i < 3; i++) {
+      const offset = (i - 1) * tile * 0.055;
+      ctx.moveTo(x - span, y + offset);
+      ctx.quadraticCurveTo(x, y + offset - tile * 0.025, x + span, y + offset + tile * 0.008);
+    }
+    ctx.stroke();
+  } else if (profile.pattern === "ripple") {
+    for (let i = 0; i < 3; i++) {
+      const offset = i * tile * 0.045;
+      ctx.moveTo(x - span, y + offset);
+      ctx.quadraticCurveTo(x - span * 0.1, y - tile * 0.045 + offset, x + span, y + offset);
+    }
+    ctx.stroke();
+  } else if (profile.pattern === "facets") {
+    ctx.moveTo(x - span * 0.55, y + tile * 0.06);
+    ctx.lineTo(x - span * 0.12, y - tile * 0.08);
+    ctx.lineTo(x + span * 0.22, y + tile * 0.025);
+    ctx.lineTo(x + span * 0.62, y - tile * 0.055);
+    ctx.moveTo(x - span * 0.12, y - tile * 0.08);
+    ctx.lineTo(x + span * 0.02, y + tile * 0.1);
+    ctx.stroke();
+  } else if (profile.pattern === "reeds") {
+    for (let i = 0; i < 3; i++) {
+      const stemX = x + (i - 1) * tile * 0.045;
+      ctx.moveTo(stemX, y + tile * 0.08);
+      ctx.quadraticCurveTo(stemX - tile * 0.025, y, stemX + tile * 0.012, y - tile * (0.07 + variation * 0.035));
+    }
+    ctx.stroke();
+    ctx.globalAlpha *= 0.65;
+    ctx.beginPath();
+    ctx.ellipse(x + span * 0.55, y + tile * 0.055, span * 0.55, tile * 0.025, -0.08, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (profile.pattern === "fissures") {
+    ctx.moveTo(x - span * 0.8, y - tile * 0.07);
+    ctx.lineTo(x - span * 0.18, y - tile * 0.012);
+    ctx.lineTo(x - span * 0.34, y + tile * 0.055);
+    ctx.lineTo(x + span * 0.72, y + tile * 0.1);
+    ctx.stroke();
+    ctx.globalAlpha *= 0.55;
+    ctx.lineWidth = Math.max(0.5, tile * 0.006);
+    ctx.strokeStyle = "#ff754d";
+    ctx.beginPath();
+    ctx.moveTo(x - span * 0.8, y - tile * 0.07);
+    ctx.lineTo(x - span * 0.18, y - tile * 0.012);
+    ctx.lineTo(x - span * 0.34, y + tile * 0.055);
+    ctx.stroke();
+  }
+  drawBiomeSurfaceDetail(ctx, biome.motif, px, py, tile, tx, ty);
+  ctx.restore();
+}
+
 const BIOME_PROP_HIGHLIGHTS = {
   strata: "#f0c18a",
   dune: "#ffd29a",
