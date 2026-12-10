@@ -1182,3 +1182,10 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Zachované prioritné hlásenia poruchy, plného výstupu a chýbajúceho vstupu; pri aktívnom stroji a preťaženej sieti sa naďalej zobrazuje nedostatok energie.
 - [x] Regresný test pokrýva súčasne nečinný stroj bez vstupu a aktívny stroj počas nedostatku energie.
 - [ ] Vizuálne overiť čitateľnosť diagnostiky na tablete Chrome; automatický test neoveruje zalamovanie a veľkosť textu na dotykovej obrazovke.
+
+
+### Expedície — bezpečné vyzdvihnutie návratovej zásielky
+- [x] Odstránený nebezpečný fallback pri vyzdvihnutí expedície: neznáme alebo poškodené `missionId` už nevyplatí odmeny misie `signal`. Zásielka zostane v stave `ready`, stav kreditov a HUB skladu sa nemení a hráč dostane zrozumiteľnú správu.
+- [x] Pridaný regresný test simulujúci poškodené ID misie; overuje, že nevzniknú cudzie kredity ani suroviny a zásielka sa nestratí.
+- [x] Platné expedície nemenia náklady, trvanie, riziko počasia ani odmeny.
+- [ ] Zostáva fyzicky prejsť všetkých päť typov expedícií na tablete a overiť čitateľnosť rizika počasia, stavu návratu a vyzdvihnutia.
