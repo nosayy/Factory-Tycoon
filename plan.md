@@ -879,11 +879,11 @@ Základná hra je pripravená na vydanie, keď:
 
 ## 69. Pokročilé výrobné reťazce z piatich biómov
 - Vzácne výstupy z tavieb už nie sú iba predajné suroviny. Pridané tri viacstupňové recepty do existujúceho Assemblera:
-  - Aethelová zliatina: 1× niklový ingot + 1× malachitový ingot + 1× rafinovaná sírna zlúčenina; 6 s.
-  - Prizmatické pole: 1× prizmatická šošovka + 1× geotermálny článok + 1× medený drôt; 6 s.
-  - Termálny kompozit: 1× Aethelová zliatina + 1× prizmatické pole + 1× titánový rám; 8 s.
+  - Aethelová zliatina: 1× niklový ingot + 1× malachitový ingot + 1× rafinovaná sírna zlúčenina; 4 s.
+  - Prizmatické pole: 1× prizmatická šošovka + 1× geotermálny článok + 1× medený drôt; 4 s.
+  - Termálny kompozit: 1× Aethelová zliatina + 1× prizmatické pole + 1× titánový rám; 4 s.
 - Výstupy sú nové komponenty v inventári a sklade a možno ich spracovať cez existujúce výrobné buffery, pásy a zásobovacie drony.
 - Do HUB zákaziek pribudli tri neskoré kontrakty: Zliatina piatich biómov (3×), Kalibrované prizmatické polia (2×) a Termálne kompozity pre hlboký prieskum (2×). Odmeny sa počítajú existujúcim pravidlom 120 % hodnoty dodávky a dokončenia sa evidujú samostatne.
 - Cielené testy overujú úplnosť a vstupy receptov, časy spracovania, kategórie výsledných komponentov, kontrakty a jednorazovú evidenciu typu zákazky.
-- Commits: položky a katalóg receptov `5fc12748dce8a46135b6a8dc52d99cc78f2d4194`; kontrakty `72b7f7ddd6d3c0b522a4ca2d265e0ee3cf1ba98c`; testy `9f97067e46f225536323af88d112413b7546c820`; zapojenie receptov do Assemblera `66fc2581446687a0a912909925d2216641d63604`; oprava duplicitných definícií katalógu `20f8377956b60bcb613cceeb64566b667dd62412`.
-- Stav: implementované; prvé CI pokusy odhalili chybnú pozíciu definícií receptov a duplicitné kľúče v katalógu položiek. Opravené v commitoch `66fc258` a `20f8377`; výsledná CI a Pages kontrola sa vyhodnocujú.
+- Commits: položky a katalóg receptov `5fc12748dce8a46135b6a8dc52d99cc78f2d4194`; kontrakty `72b7f7ddd6d3c0b522a4ca2d265e0ee3cf1ba98c`; testy `9f97067e46f225536323af88d112413b7546c820`; zapojenie receptov do Assemblera `66fc2581446687a0a912909925d2216641d63604`; oprava duplicitných definícií katalógu `20f8377956b60bcb613cceeb64566b667dd62412`; ekonomické vyváženie a rýchlosť `08ee059975cbff65a12ad81de1fd5cde1731846e`; aktualizácia testov receptov `c6316eb68b5b61d4fa0c3e04aa5e5c05e35b5668` a počtu kontraktov `f71be2c7cf9e48ebedb20936b46e3e2844609474`.
+- Stav: implementované; CI odhalilo nesúlad cien a rýchlosti troch nových receptov s existujúcimi ekonomickými limitmi a starý test očakával iba päť kontraktov. Ceny boli nastavené na 20 % prirážku k vstupom, časy na 4 s (15 kusov/min) a test aktualizovaný na osem kontraktov. Výsledná CI a Pages kontrola sa vyhodnocujú.
