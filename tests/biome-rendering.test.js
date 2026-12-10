@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight } from "../Render/renderer.js";
+import { getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent } from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -27,4 +27,11 @@ test("each biome prop uses a distinct highlight material", () => {
   const highlights = motifs.map((motif) => getBiomePropHighlight(motif));
   assert.equal(new Set(highlights).size, motifs.length);
   assert.equal(getBiomePropHighlight("unknown"), getBiomePropHighlight("strata"));
+});
+
+test("production machine classes have distinct readable accent materials", () => {
+  const types = ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"];
+  const accents = types.map((type) => getProductionMachineAccent(type));
+  assert.equal(new Set(accents).size, types.length);
+  assert.equal(getProductionMachineAccent("unknown"), "#94a3b8");
 });
