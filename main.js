@@ -348,6 +348,7 @@ function updateHud() {
     else if (/^Objavené:/.test(lastStatusMsg)) playGameCue("discovery");
     else if (/^Postavené:/.test(lastStatusMsg)) playGameCue("construction");
     else if (/výskum dokončený|technológia odomknutá/i.test(lastStatusMsg)) playGameCue("research");
+    else if (/misia dokončená|planéta.*obnovená|aethel-4.*dokončen/i.test(lastStatusMsg)) playGameCue("campaign_complete");
   } else if (lastStatusMsg && performance.now() - lastStatusAt > 4000) {
     state.statusMessage = "";
     lastStatusMsg = "";
