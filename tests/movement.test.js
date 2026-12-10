@@ -287,3 +287,14 @@ test("player collision respects splitter and merger isometric bodies", () => {
     assert.equal(isPlayerPositionBlocked(state, 21.6, 22.5), false, type);
   }
 });
+
+test("invalid delta-time values cannot poison player coordinates", () => {
+  for (const dt of [undefined, NaN, Infinity, -Infinity, -1]) {
+    const state = createInitialState();
+    updateSimulation(state, dt);
+    assert.ok(Number.isFinite(state.player.x), "player.x after dt=" + dt);
+    assert.ok(Number.isFinite(state.player.y), "player.y after dt=" + dt);
+    assert.ok(Number.isFinite(state.environment.elapsed), "environment elapsed after dt=" + dt);
+    assert.ok(Number.isFinite(state.biomeEvents.cooldown), "biome cooldown after dt=" + dt);
+  }
+});
