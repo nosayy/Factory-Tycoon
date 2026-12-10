@@ -218,17 +218,25 @@ function drawDirArrow(ctx, cx, cy, dir, size, color = "#ffffff") {
   ctx.restore();
 }
 
+export function getProductionMachineAccent(type) {
+  const accents = {
+    miner: "#7dd3fc",
+    generator: "#86efac",
+    smelter: "#fb923c",
+    refinery: "#fbbf24",
+    assembler: "#d8b4fe",
+    nuclear_reactor: "#4ade80"
+  };
+  return accents[type] || "#94a3b8";
+}
+
 function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
   const x = px + tile * 0.12;
   const y = py + tile * 0.12;
   const w = tile * 0.76;
   const h = tile * 0.76;
   const pulse = 0.5 + 0.5 * Math.sin(time * 4 + px * 0.03 + py * 0.02);
-  const accent = type === "nuclear_reactor" ? "#86efac"
-    : type === "smelter" ? "#fb923c"
-    : type === "refinery" ? "#fbbf24"
-    : type === "assembler" ? "#d8b4fe"
-    : type === "generator" ? "#86efac" : "#7dd3fc";
+  const accent = getProductionMachineAccent(type);
   ctx.save();
   // Základňa a spodný tieň dávajú strojom hĺbku bez samostatných sprite assetov.
   ctx.fillStyle = "rgba(0,0,0,0.3)";
