@@ -303,6 +303,15 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     test.skip(!isMobile, "Tento scenár je určený pre mobilný Chromium profil.");
     await openFreshGame(page);
     await expect(page.locator("body")).toHaveAttribute("data-layout", "phone-landscape");
+    await expect(page.locator("#minimap-panel")).toBeVisible();
+    const controlHits = await page.evaluate(() => Object.fromEntries(["btn-backpack", "btn-action"].map(id => {
+      const button = document.getElementById(id);
+      const rect = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return [id, hit?.closest("#" + id)?.id || hit?.id || ""];
+    })));
+    expect(controlHits["btn-backpack"]).toBe("btn-backpack");
+    expect(controlHits["btn-action"]).toBe("btn-action");
 
     await page.locator("#btn-backpack").tap();
     await expect(page.locator("#satisfactory-drawer")).toBeVisible();
