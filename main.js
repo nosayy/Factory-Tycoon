@@ -19,7 +19,7 @@ import { CoopManager } from "./Coop/coopManager.js";
 import { setupMobile } from "./Ui/mobile.js";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
-import { playGameCue, playMachineCue, playEnvironmentCue } from "./Core/audio.js";
+import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, stopAmbientAudio } from "./Core/audio.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
 import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js";
 
@@ -496,6 +496,14 @@ function loop(now) {
   if (uiSyncTimer >= 0.5) {
     uiSyncTimer = 0;
     syncMachineAudio();
+    if (!document.hidden) {
+      updateAmbientAudio({
+        biome: state.playerZone?.biome || state.currentBiome || "rustlands",
+        weather: state.environment?.weather || "clear",
+        daylight: state.environment?.daylight ?? 1,
+        active: !isPausedByUi
+      });
+    } else stopAmbientAudio();
     const menuEl = document.getElementById("main-menu");
     if (menuEl && !menuEl.classList.contains("hidden") && menuApi?.refreshMenuUi) {
       menuApi.refreshMenuUi();
