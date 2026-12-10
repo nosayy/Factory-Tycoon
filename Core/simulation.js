@@ -1316,7 +1316,7 @@ export function startExpedition(state, missionId = "signal") {
   const config = EXPEDITION_MISSIONS[missionId];
   if (!config) { state.statusMessage = "Neznámy typ expedície."; return false; }
   if (config.requiredBiome && !(state.zones || []).some((zone) => zone.unlocked && zone.biome === config.requiredBiome)) {
-    state.statusMessage = "Táto expedícia vyžaduje odomknutý bióm: " + (PLANET_BIOME_NAMES[config.requiredBiome] || config.requiredBiome) + ".";
+    state.statusMessage = "Táto expedícia vyžaduje odomknutý bióm: " + config.requiredBiome + ".";
     return false;
   }
   const mission = pad.mission || (pad.mission = { status: "idle", remaining: 0, completedRuns: 0 });
