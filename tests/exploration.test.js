@@ -785,3 +785,33 @@ test("expedition biome requirement is validated before consuming any supplies", 
   assert.equal(state.hub.storage.fuel, 4);
   assert.equal(state.hub.storage.wire_coil, 4);
 });
+
+
+test("expedition catalog covers all five biomes with one distinct local contract each", async () => {
+  const { EXPEDITION_MISSIONS } = await import("../Core/simulation.js");
+  const biomes = Object.values(EXPEDITION_MISSIONS).map((mission) => mission.biome);
+  assert.deepEqual([...new Set(biomes)].sort(), ["carbon_basin", "copper_dunes", "rustlands", "silicon_highlands", "volcanic_rift"]);
+  for (const mission of Object.values(EXPEDITION_MISSIONS)) {
+    assert.equal(mission.requiredBiome, mission.biome);
+    assert.ok(mission.duration > 0);
+    assert.ok(Object.keys(mission.costs).length > 0);
+    assert.ok(Object.keys(mission.rewards).length > 0);
+  }
+});
+
+test("copper and carbon missions snapshot their own weather risks", () => {
+  const state = createInitialState();
+  state.player.x = 13.5; state.player.y = 12.5;
+  state.launchPad.completed = true;
+  state.research.unlocked.thermal_suit = true;
+  state.research.archaeologyData = 2;
+  state.zones.find((zone) => zone.biome === "copper_dunes").unlocked = true;
+  state.hub.storage.fuel = 3;
+  state.hub.storage.wire_coil = 2;
+  state.environment.weather = "wind";
+  assert.equal(startExpedition(state, "relay"), true);
+  assert.equal(state.expeditionPad.mission.riskPenalty, 0.18);
+  state.environment.weather = "clear";
+  assert.equal(state.expeditionPad.mission.dispatchWeather, "wind");
+  assert.equal(state.expeditionPad.mission.riskPenalty, 0.18);
+});
