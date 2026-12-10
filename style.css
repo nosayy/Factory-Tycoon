@@ -2963,15 +2963,15 @@ html.debug-mode #factory-debug { display: block !important; }
   .mgmt-header__brand strong { font-size: 10px; letter-spacing: .06em; }
   .mgmt-header__brand small { display: none; }
   .mgmt-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
-  .mgmt-nav__tab { min-height: 26px; padding: 3px 4px; gap: 4px; }
+  .mgmt-nav__tab { min-height: 24px; padding: 2px 3px; gap: 3px; }
   .mgmt-nav__glyph { width: 18px; height: 18px; flex-basis: 18px; font-size: 10px; }
   .mgmt-nav__label { font-size: 7px; letter-spacing: .02em; }
   .research-console { gap: 4px; }
-  .research-console__hero { flex-basis: 16%; min-height: 32px; max-height: 16%; padding: 2px 6px; gap: 4px; }
+  .research-console__hero { flex-basis: 16%; min-height: 28px; max-height: 16%; padding: 2px 6px; gap: 3px; }
   .research-console__hero h2 { font-size: 10px; }
   .research-console__hero p { display: none; }
-  .research-progress { flex-basis: 58px; padding: 3px; }
-  .research-progress strong { font-size: 12px; }
+  .research-progress { flex-basis: 48px; padding: 2px; }
+  .research-progress strong { font-size: 11px; }
   .research-list { gap: 4px; padding: 1px 2px 4px; }
   .research-node { padding: 5px 6px; gap: 3px; }
   .research-node h3 { font-size: 9px; }
