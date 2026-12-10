@@ -308,12 +308,77 @@ export function getMachineDetailProfile(type) {
   return profiles[type] || { panel: "#263445", trim: "#94a3b8", warning: "#fbbf24" };
 }
 
+
+export function getMachineAnimationProfile(type) {
+  const profiles = {
+    miner: { motion: "drill", color: "#7dd3fc", speed: 5.2 },
+    generator: { motion: "rotor", color: "#86efac", speed: 7.4 },
+    smelter: { motion: "heat", color: "#fb923c", speed: 3.8 },
+    refinery: { motion: "flow", color: "#fbbf24", speed: 2.2 },
+    assembler: { motion: "arm", color: "#d8b4fe", speed: 3.1 },
+    nuclear_reactor: { motion: "containment", color: "#4ade80", speed: 1.8 }
+  };
+  return profiles[type] || { motion: "idle", color: "#94a3b8", speed: 1 };
+}
+
+function drawSpriteMachineActivity(ctx, type, px, py, tile, time) {
+  const profile = getMachineAnimationProfile(type);
+  const cx = px + tile * 0.5;
+  const cy = py + tile * 0.48;
+  const phase = time * profile.speed + px * 0.013 + py * 0.009;
+  const pulse = 0.5 + 0.5 * Math.sin(phase);
+  ctx.save();
+  ctx.globalAlpha = 0.62 + pulse * 0.32;
+  ctx.strokeStyle = profile.color;
+  ctx.fillStyle = profile.color;
+  ctx.lineWidth = Math.max(1.2, tile * 0.018);
+  if (profile.motion === "drill" || profile.motion === "rotor") {
+    ctx.save();
+    ctx.translate(cx + tile * 0.19, cy + tile * 0.11);
+    ctx.rotate(phase * (profile.motion === "drill" ? 1 : 1.35));
+    const radius = tile * 0.075;
+    for (let blade = 0; blade < 4; blade++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.beginPath();
+      ctx.ellipse(0, -radius * 0.62, radius * 0.22, radius * 0.62, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, tile * 0.025, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else if (profile.motion === "heat") {
+    const flicker = 0.5 + 0.5 * Math.sin(phase * 1.7);
+    ctx.beginPath();
+    ctx.moveTo(cx + tile * 0.12, cy + tile * 0.18);
+    ctx.quadraticCurveTo(cx + tile * (0.06 + flicker * 0.04), cy + tile * 0.02, cx + tile * 0.2, cy - tile * (0.025 + flicker * 0.035));
+    ctx.quadraticCurveTo(cx + tile * 0.31, cy + tile * 0.08, cx + tile * 0.25, cy + tile * 0.18);
+    ctx.stroke();
+  } else if (profile.motion === "flow") {
+    const flow = (time * 0.42) % 1;
+    for (let bead = 0; bead < 3; bead++) {
+      const x = cx - tile * 0.2 + ((flow + bead / 3) % 1) * tile * 0.4;
+      ctx.beginPath(); ctx.arc(x, cy + tile * 0.13, tile * 0.022, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (profile.motion === "arm") {
+    const angle = Math.sin(phase) * 0.32;
+    ctx.save(); ctx.translate(cx + tile * 0.18, cy + tile * 0.05); ctx.rotate(angle);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, tile * 0.16); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, tile * 0.17, tile * 0.025, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else if (profile.motion === "containment") {
+    ctx.beginPath(); ctx.arc(cx + tile * 0.18, cy + tile * 0.1, tile * (0.07 + pulse * 0.012), 0, Math.PI * 2); ctx.stroke();
+    const angle = phase * 0.7;
+    ctx.beginPath(); ctx.arc(cx + tile * 0.18 + Math.cos(angle) * tile * 0.075, cy + tile * 0.1 + Math.sin(angle) * tile * 0.075, tile * 0.018, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
   const spriteIndex = getBuildingSpriteIndex(type);
   if (spriteIndex !== null && spriteIndex > 0 && drawBuildingAtlasSprite(
     ctx, spriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96
   )) {
     const pulse = 0.55 + 0.45 * Math.sin(time * 3.4 + px * 0.02 + py * 0.01);
+    drawSpriteMachineActivity(ctx, type, px, py, tile, time);
     ctx.save();
     ctx.globalAlpha = 0.35 + pulse * 0.65;
     ctx.fillStyle = type === "smelter" ? "#ffb15e" : type === "generator" || type === "nuclear_reactor" ? "#7df9d0" : "#7deaff";
