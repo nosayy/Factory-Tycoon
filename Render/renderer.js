@@ -26,6 +26,15 @@ export function getDroneVisualProfile(mode) {
   return { color: "#fbbf24", shell: "#854d0e", task: "logistics", cargo: true };
 }
 
+export function getBotWorkVisualProfile(profession, buildingType) {
+  if (buildingType === "miner" || profession === "miner") return { task: "extract", color: "#fbbf24", tool: "drill" };
+  if (buildingType === "smelter" || buildingType === "refinery") return { task: "process", color: "#fb923c", tool: "wrench" };
+  if (buildingType === "assembler" || buildingType === "logistics_office") return { task: "assemble", color: "#c4b5fd", tool: "wrench" };
+  if (buildingType === "greenhouse" || profession === "botanist") return { task: "tend", color: "#86efac", tool: "scanner" };
+  if (buildingType === "clinic" || profession === "medic") return { task: "medical", color: "#fda4af", tool: "scanner" };
+  return { task: "service", color: "#67e8f9", tool: "scanner" };
+}
+
 export function getRobotVisualProfile(profession) {
   const profiles = {
     botanist: { accent: "#86efac", panel: "#14532d", tool: "scanner" },
@@ -2285,7 +2294,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     } = opts;
     const phase = nowSec * 14;
     const walkBob = animState === "walk" ? Math.sin(phase) * tile * 0.035 : 0;
-    const workPulse = animState === "mine" ? Math.sin(nowSec * 18) : 0;
+    const isWorking = animState === "mine" || animState === "work";
+    const workPulse = isWorking ? Math.sin(nowSec * 18) : 0;
     const cx = x * tile;
     const cy = y * tile + walkBob;
     const unit = tile * 0.34;
@@ -2396,7 +2406,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
     // Ramená: pri práci sa predná ruka zdvihne ako pri obsluhe nástroja.
     const armSwing = animState === "walk" ? Math.sin(phase + Math.PI) * unit * 0.24 * facing.horizontalWeight : 0;
-    const toolLift = animState === "mine" ? unit * (0.32 + workPulse * 0.1) : 0;
+    const toolLift = isWorking ? unit * (0.25 + workPulse * 0.13) : 0;
     const botArmSwing = isBot && animState === "walk" ? Math.sin(phase + Math.PI) * unit * 0.2 : 0;
     ctx.strokeStyle = fillColor;
     ctx.lineWidth = unit * 0.25;
@@ -2454,6 +2464,17 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.beginPath();ctx.arc(0,unit*.16,unit*(.075+botPulse*.025),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
       ctx.strokeStyle="#64748b";ctx.lineWidth=Math.max(1,tile*.02);
       ctx.beginPath();ctx.moveTo(-unit*.34,-unit*.08);ctx.lineTo(-unit*.2,-unit*.08);ctx.moveTo(unit*.2,-unit*.08);ctx.lineTo(unit*.34,-unit*.08);ctx.stroke();
+      if (isWorking && workProfile) {
+        const taskColor = workProfile.color;
+        const handX = unit * (0.62 + (workProfile.tool === "drill" ? workPulse * 0.08 : 0));
+        const handY = unit * (0.18 - toolLift);
+        ctx.strokeStyle = taskColor; ctx.lineWidth = Math.max(1.5, tile * 0.04); ctx.beginPath();
+        if (workProfile.tool === "drill") { ctx.moveTo(handX, handY); ctx.lineTo(handX + unit * 0.34, handY - unit * 0.08); ctx.lineTo(handX + unit * 0.48, handY - unit * 0.08); }
+        else { ctx.moveTo(handX, handY); ctx.lineTo(handX + unit * 0.22, handY - unit * 0.18); ctx.moveTo(handX + unit * 0.13, handY - unit * 0.27); ctx.lineTo(handX + unit * 0.31, handY - unit * 0.09); }
+        ctx.stroke(); ctx.fillStyle = taskColor; ctx.globalAlpha = 0.35 + botPulse * 0.55;
+        ctx.beginPath(); ctx.arc(handX + unit * 0.34, handY - unit * 0.08, unit * (0.055 + botPulse * 0.025), 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        ctx.fillStyle = taskColor; ctx.font = "700 " + Math.max(6, Math.floor(tile * 0.09)) + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(workProfile.task.toUpperCase(), 0, unit * 0.78);
+      }
     }
 
     if (mineProgress > 0) {
@@ -2657,9 +2678,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1) continue;
     const profession = colonist.profession || "botanist";
     const atWork = Boolean(workplace) && travel > 0.94;
-    const workAnimation = atWork && ["miner", "smelter", "refinery", "assembler"].includes(workplace.type)
-      ? "mine"
-      : atWork ? "idle" : workplace ? "walk" : "idle";
+    const workAnimation = atWork ? "work" : workplace ? "walk" : "idle";
+    const workProfile = atWork ? getBotWorkVisualProfile(profession, workplace.type) : null;
     const direction = routePhase <= 1 ? 1 : -1;
     const dx = routeSample.dx * direction;
     const dy = routeSample.dy * direction;
@@ -2672,7 +2692,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       animState: workAnimation,
       label: `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}`,
       robotProfile: getRobotVisualProfile(profession),
-      isBot: true
+      isBot: true,
+      workProfile
     });
   }
 
