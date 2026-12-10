@@ -31,6 +31,21 @@ const ctx = canvas ? canvas.getContext("2d") : null;
 
 let activeSaveSlot = 1;
 let state = loadGame(1) || createInitialState();
+
+// Read-only snapshot for automated real-browser QA. It is exposed only when
+// the explicit ?debug flag is present; normal players get no test surface.
+if (window.__factoryDebugMode === true) {
+  window.__factoryDebugSnapshot = () => ({
+    player: { x: state.player?.x, y: state.player?.y },
+    camera: { x: state.camera?.x, y: state.camera?.y },
+    credits: state.credits,
+    zoom: state.zoom,
+    buildDir: { ...(state.buildDir || state.beltDir || { dx: 1, dy: 0 }) },
+    selectedTool: state.selectedTool,
+    placedBuildings: Array.isArray(state.placedBuildings) ? state.placedBuildings.length : 0,
+    unlockedZones: Array.isArray(state.zones) ? state.zones.filter(zone => zone.unlocked).length : 0
+  });
+}
 let fatalError = "";
 try {
   setupMobile(state, () => activeSaveSlot);
