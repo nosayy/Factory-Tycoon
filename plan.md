@@ -21,7 +21,7 @@
 
 - [x] **Grafika — prvý uzatvárací priechod:** HUB má samostatnú siluetu s dokovacím prstencom a jadrom; všetkých 15 typov budov má vlastné vykreslenie; ložiská Fe/Cu/Si/uhlíka/titánu/kryštálov majú odlišné tvary a farby. Robotickí pracovníci a drony sú vizuálne odlíšení. Zostáva finálne vizuálne doladenie a tabletové overenie.
 - [~] **Animácie:** hráč a robotickí pracovníci majú chôdzu/pracovnú animáciu; drony majú rotory a nákladový modul; vrták, generátor, pec, rafinéria, lis a reaktor majú samostatné pohyblivé/ pulzujúce časti. Zostáva prejsť všetky cykly a pridať chýbajúce animácie prostredia.
-- [x] **Co-op klientsky pohyb:** odstránená dvojitá interpolácia, doplnená krátka predikcia pohybu medzi paketmi, automatické prepnutie vzdialeného hráča do idle pri strate paketov; snapshoty sú menej časté (P2P 4 Hz, relay 2 Hz), pohyb ostáva 20/10 Hz.
+- [x] **Co-op klientsky pohyb:** odstránená dvojitá interpolácia, doplnená krátka predikcia medzi paketmi, reset predikcie pri reconnecte a automatické prepnutie do idle pri strate paketov; snapshoty sú menej časté (P2P 4 Hz, relay 2 Hz), pohyb je 25 Hz P2P / približne 15 Hz relay a idle pakety iba ako heartbeat.
 - [~] **Co-op server:** GitHub Pages je iba statický hosting a nevie spustiť `/api/coop`. Pripravený je samostatný Node relay, CORS a `render.yaml`; externú službu treba ešte nasadiť a jej URL nastaviť v meta `factory-coop-relay`. Kým sa to neurobí, relay fallback na Pages nie je dostupný a Co-op závisí od priameho P2P.
 - [x] **Výskum:** neprehľadný široký strom nahradený responzívnym zoznamom kariet s jasným stavom, požiadavkami a cenou; zostáva overiť na reálnom displeji.
 - [x] **Ovládanie:** odstránené otáčanie celého modelu podľa smeru pohybu; postava zostáva vzpriamená a priezor ukazuje smer.
@@ -34,7 +34,8 @@
 ### Grafika a animácie
 - [ ] Skontrolovať a dokončiť jedinečnú siluetu a materiály každého stroja/budovy vrátane HUB-u a obytnej kupoly.
 - [ ] Dokončiť vizuál botov/robotických pracovníkov a dronov; mená musia byť čitateľné a jednotky sa musia pohybovať zmysluplne.
-- [ ] Doplniť odlišné tvary a farby železa, medi, kremíka, uhlia, titánu a kryštálov.
+- [x] Ložiská všetkých aktuálnych rúd a minerálov majú odlišné tvary, farby a skratky aj pri bežnom zoome.
+- [ ] Vizuálne doladiť mierku a kontrast rúd na reálnom tablete.
 - [ ] Dokončiť animácie všetkých výrobných cyklov, pásov, postáv, dronov, počasia a prostredia.
 - [ ] Zjednotiť art direction piatich biómov; odstrániť dôležité placeholdery.
 - [ ] Doplniť chýbajúcu ambientnú vrstvu a hudbu; zachovať ovládanie hlasitosti.
