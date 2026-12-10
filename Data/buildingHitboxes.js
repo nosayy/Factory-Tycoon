@@ -32,9 +32,9 @@ const SILHOUETTES = Object.freeze({
     [[198,90],[228,75],[258,90],[269,107],[269,124],[198,124]],
     PLATFORM
   ],
-  // Procedural reactor foundation occupies the inset 0.12..0.88 tile rectangle.
+  // Reactor collision follows the visible containment shell, not its platform.
   nuclear_reactor: [
-    [[28,18],[372,18],[390,42],[390,358],[372,382],[28,382],[10,358],[10,42]],
+    [[75,248],[75,194],[200,130],[325,194],[325,248],[200,312]],
     PLATFORM
   ],
   habitat_dome: [
