@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
-const { updateSimulation, isPlayerPositionBlocked, isPlayerPathAllowed } = await import("../Core/simulation.js");
+const { updateSimulation, triggerPlayerAction, isPlayerPositionBlocked, isPlayerPathAllowed } = await import("../Core/simulation.js");
 
 test("player cannot move through a placed building", () => {
   const state = createInitialState();
@@ -128,4 +128,19 @@ test("tap-to-move can route out of a fixed structure in an older save", async ()
   state.player.y = 8.5;
   assert.equal(setPlayerMoveTarget(state, 10, 7), true);
   assert.ok(state.playerPath.length > 0);
+});
+
+
+test("short mining taps accumulate progress while the player stays at the deposit", () => {
+  const state = createInitialState();
+  state.player.x = 8.5;
+  state.player.y = 10.5;
+  triggerPlayerAction(state, 1);
+  const firstTapProgress = state.player.mineProgress;
+  assert.ok(firstTapProgress > 0);
+  updateSimulation(state, 0.05);
+  assert.equal(state.player.mineProgress, firstTapProgress);
+  assert.equal(state.player.animState, "idle");
+  triggerPlayerAction(state, 1);
+  assert.ok(state.player.mineProgress > firstTapProgress);
 });
