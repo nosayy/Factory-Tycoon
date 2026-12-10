@@ -9,6 +9,7 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -18,9 +19,23 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Install Chromium for real-browser tests
+        run: npx playwright install --with-deps chromium
       - name: Run complete game test suite
         run: npm test
       - name: Check JavaScript syntax
         run: npm run lint
       - name: Build static game
         run: npm run build
+      - name: Run real Chromium gameplay tests
+        run: npm run test:e2e
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: factory-tycoon-browser-evidence
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
