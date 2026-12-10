@@ -2311,6 +2311,14 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.moveTo(unit * 0.2, unit * 0.43);
     ctx.lineTo(unit * 0.22 - strideX, unit * 1.02 - strideY);
     ctx.stroke();
+    if (isBot) {
+      // Kĺbové kryty a členkové servá robia robotické nohy čitateľné aj pri malom zoome.
+      ctx.fillStyle = "#94a3b8"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = Math.max(1, tile * 0.018);
+      ctx.beginPath();
+      ctx.arc(-unit * 0.22 + strideX, unit * 0.73 + strideY * 0.55, unit * 0.105, 0, Math.PI * 2);
+      ctx.arc(unit * 0.22 - strideX, unit * 0.73 - strideY * 0.55, unit * 0.105, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
     ctx.strokeStyle = "#cbd5e1";
     ctx.lineWidth = unit * 0.11;
     ctx.beginPath();
@@ -2349,13 +2357,14 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     // Ramená: pri práci sa predná ruka zdvihne ako pri obsluhe nástroja.
     const armSwing = animState === "walk" ? Math.sin(phase + Math.PI) * unit * 0.24 * facing.horizontalWeight : 0;
     const toolLift = animState === "mine" ? unit * (0.32 + workPulse * 0.1) : 0;
+    const botArmSwing = isBot && animState === "walk" ? Math.sin(phase + Math.PI) * unit * 0.2 : 0;
     ctx.strokeStyle = fillColor;
     ctx.lineWidth = unit * 0.25;
     ctx.beginPath();
     ctx.moveTo(-unit * 0.4, -unit * 0.28);
-    ctx.lineTo(-unit * 0.62 - armSwing, unit * 0.22);
+    ctx.lineTo(-unit * 0.62 - armSwing - botArmSwing, unit * 0.22);
     ctx.moveTo(unit * 0.4, -unit * 0.28);
-    ctx.lineTo(unit * 0.62, unit * 0.18 - toolLift);
+    ctx.lineTo(unit * 0.62 + botArmSwing, unit * 0.18 - toolLift);
     ctx.stroke();
     ctx.strokeStyle = strokeColor;
     ctx.lineWidth = Math.max(1, tile * 0.035);
@@ -2391,6 +2400,15 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.fillStyle=fillColor;ctx.beginPath();ctx.arc(-unit*.16,-unit*1.2,unit*.09,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#38bdf8";ctx.beginPath();ctx.arc(-unit*.16,-unit*.62,unit*.055,0,Math.PI*2);ctx.arc(unit*.24,-unit*.62,unit*.055,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#0f172a";ctx.fillRect(-unit*.12,unit*.02,unit*.24,unit*.09);
+      // Servopohon na ramenách a pulzujúci hrudný indikátor podľa pracovného cyklu.
+      ctx.fillStyle="#94a3b8";ctx.strokeStyle="#e2e8f0";ctx.lineWidth=Math.max(1,tile*.018);
+      ctx.beginPath();ctx.arc(-unit*.62-armSwing-botArmSwing,unit*.22,unit*.14,0,Math.PI*2);ctx.arc(unit*.62+botArmSwing,unit*.18-toolLift,unit*.14,0,Math.PI*2);ctx.fill();ctx.stroke();
+      const botPulse = 0.5 + 0.5 * Math.sin(nowSec * (animState === "mine" ? 16 : 5) + (facingKey ? 1 : 0));
+      ctx.fillStyle = animState === "mine" ? "#fbbf24" : fillColor;
+      ctx.globalAlpha = 0.55 + botPulse * 0.45;
+      ctx.beginPath();ctx.arc(0,unit*.16,unit*(.075+botPulse*.025),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      ctx.strokeStyle="#64748b";ctx.lineWidth=Math.max(1,tile*.02);
+      ctx.beginPath();ctx.moveTo(-unit*.34,-unit*.08);ctx.lineTo(-unit*.2,-unit*.08);ctx.moveTo(unit*.2,-unit*.08);ctx.lineTo(unit*.34,-unit*.08);ctx.stroke();
     }
 
     if (mineProgress > 0) {
