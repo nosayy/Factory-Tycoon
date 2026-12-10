@@ -367,7 +367,7 @@ export function setupManagementUi(state) {
       volcanic_rift: "Volcanic Rift"
     };
     const client = window.coopManager?.role === "client";
-    const assignedScouts = Math.min(2, people.filter((p) => p.profession === "scout" && p.workBuildingId === "expedition_pad").length);
+    const assignedScouts = Math.min(2, (state.colony?.colonists || []).filter((p) => p.profession === "scout" && p.workBuildingId === "expedition_pad").length);
     const ready = Boolean(state.launchPad?.completed && state.research?.unlocked?.thermal_suit && (Number(state.research?.archaeologyData) || 0) >= 2);
     const cards = Object.values(EXPEDITION_MISSIONS).map((contract) => {
       const unlocked = (state.zones || []).some((zone) => zone.unlocked && zone.biome === contract.requiredBiome);
