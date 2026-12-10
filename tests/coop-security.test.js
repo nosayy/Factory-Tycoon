@@ -660,3 +660,40 @@ test("relay movement keeps only the newest packet while a request is in flight",
   }
 });
 
+
+
+test("remote interpolation adapts to movement packet jitter", () => {
+  const realNow = Date.now;
+  let now = 300000;
+  Date.now = () => now;
+  try {
+    const state = createInitialState();
+    const manager = new CoopManager(state);
+    const connection = { open: true };
+    manager.role = "client";
+    manager.conn = connection;
+    state.remotePlayer.active = true;
+    state.remotePlayer.x = 10;
+    state.remotePlayer.y = 10;
+    state.remotePlayer.targetX = 10;
+    state.remotePlayer.targetY = 10;
+
+    manager._handleMessage({ type: "player_move", x: 10.1, y: 10 }, connection);
+    now += 50;
+    manager._handleMessage({ type: "player_move", x: 10.2, y: 10 }, connection);
+    now += 150;
+    manager._handleMessage({ type: "player_move", x: 10.3, y: 10 }, connection);
+
+    assert.ok(state.remotePlayer._moveJitterMs > 0);
+    const jitter = state.remotePlayer._moveJitterMs;
+    state.remotePlayer.x = 10;
+    state.remotePlayer.targetX = 12;
+    manager.update(1 / 30);
+
+    const fixedRateDelta = 2 * (1 - Math.exp(-18 / 30));
+    assert.ok(state.remotePlayer.x - 10 < fixedRateDelta);
+    assert.ok(state.remotePlayer._moveJitterMs >= jitter);
+  } finally {
+    Date.now = realNow;
+  }
+});
