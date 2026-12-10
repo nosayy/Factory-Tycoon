@@ -2247,8 +2247,7 @@ html.debug-mode #factory-debug { display: block !important; }
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  touch-action: none;
-  cursor: grab;
+  touch-action: pan-y;
   scrollbar-width: thin;
   scrollbar-color: rgba(70,190,230,.65) rgba(3,15,28,.8);
   padding: 4px 5px 12px 2px;
