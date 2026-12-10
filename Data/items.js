@@ -323,6 +323,24 @@ export const ASSEMBLER_RECIPES = {
     outputQty: 1,
     time: 5.0
   },
+  aethel_alloy: {
+    id: "aethel_alloy",
+    name: "Aethelová zliatina (nikel + malachit + síra)",
+    inputs: { nickel_ingot: 1, malachite_ingot: 1, sulfur_compound: 1 },
+    output: "aethel_alloy", outputQty: 1, time: 6.0
+  },
+  prism_array: {
+    id: "prism_array",
+    name: "Prizmatické pole (šošovka + geotermálny článok)",
+    inputs: { prism_lens: 1, geothermal_cell: 1, wire_coil: 1 },
+    output: "prism_array", outputQty: 1, time: 6.0
+  },
+  thermal_composite: {
+    id: "thermal_composite",
+    name: "Termálny kompozit (zliatina + prizmatické pole)",
+    inputs: { aethel_alloy: 1, prism_array: 1, titanium_frame: 1 },
+    output: "thermal_composite", outputQty: 1, time: 8.0
+  },
   uranium_cell: {
     id: "uranium_cell",
     name: "Uránový článok (pellet + titán)",
