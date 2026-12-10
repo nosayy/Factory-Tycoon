@@ -370,7 +370,6 @@ export function setupManagementUi(state) {
     const ready = Boolean(state.launchPad?.completed && state.research?.unlocked?.thermal_suit && (Number(state.research?.archaeologyData) || 0) >= 2);
     const cards = Object.values(EXPEDITION_MISSIONS).map((contract) => {
       const unlocked = (state.zones || []).some((zone) => zone.unlocked && zone.biome === contract.requiredBiome);
-      const stock = { ...(state.hub?.storage || {}), ...(state.player?.inventory || {}) };
       const affordable = Object.entries(contract.costs).every(([id, qty]) => (Number(state.hub?.storage?.[id]) || 0) + (Number(state.player?.inventory?.[id]) || 0) >= qty);
       const rewards = Object.entries(contract.rewards).map(([id, qty]) => (qty + "× " + (ITEMS[id]?.name || id))).join(" • ");
       const costs = Object.entries(contract.costs).map(([id, qty]) => (qty + "× " + (ITEMS[id]?.name || id))).join(" • ");
@@ -385,7 +384,7 @@ export function setupManagementUi(state) {
         ${!affordable ? '<small style="display:block;color:#fbbf24;margin-top:5px;">V HUB-e a inventári chýbajú potrebné suroviny.</small>' : ""}
       </article>`;
     }).join("");
-    const biomeTotal = Object.keys(biomeNames).reduce((sum, id) => sum + (Number(records[id]) || 0), 0);
+    const biomeTotal = Object.keys(biomeNames).filter((id) => (Number(records[id]) || 0) > 0).length;
     const active = mission.status === "active" ? `<div style="padding:12px;background:#422006;border:1px solid #a16207;border-radius:9px;margin-bottom:10px;"><strong>EXPEDÍCIA V TERÉNE</strong><div style="font-size:12px;margin-top:5px;">${EXPEDITION_MISSIONS[mission.missionId]?.name || mission.missionId} • Zostáva ${Math.ceil(Number(mission.remaining) || 0)} s</div><div style="height:7px;background:#713f12;border-radius:8px;margin-top:8px;overflow:hidden;"><div style="height:100%;width:${Math.max(0,Math.min(100,100*(1-(Number(mission.remaining)||0)/(EXPEDITION_MISSIONS[mission.missionId]?.duration || 1))))}%;background:#fbbf24;"></div></div></div>` : mission.status === "ready" ? `<div style="padding:12px;background:#14532d;border:1px solid #22c55e;border-radius:9px;margin-bottom:10px;"><strong>VÝPRAVA SA VRÁTILA</strong><p style="font-size:12px;margin:5px 0;">${EXPEDITION_MISSIONS[mission.missionId]?.name || "Expedícia"} – zásielka čaká na vyzdvihnutie.</p><button type="button" data-expedition-claim ${client ? "disabled" : ""} style="width:100%;padding:10px;border-radius:8px;background:#166534;color:white;border:1px solid #4ade80;font-weight:800;">VYZDVIHNÚŤ NÁKLAD</button></div>` : "";
     return `<section style="color:#e2e8f0;">
       <header style="padding:14px;background:linear-gradient(120deg,#164e63,#172554);border:1px solid #0e7490;border-radius:12px;margin-bottom:12px;">
