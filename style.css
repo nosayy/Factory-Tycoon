@@ -1924,7 +1924,7 @@ body[data-layout="desktop"] #btn-action {
 /* RESEARCH CONSOLE — full-width, fit-to-panel technology tree */
 #management-drawer.management-drawer--research { width:min(1180px,calc(100vw - 24px - var(--safe-left) - var(--safe-right))); max-width:min(1180px,calc(100vw - 24px - var(--safe-left) - var(--safe-right))); }
 .management-drawer--research #mgmt-scroll-body { display:flex; flex:1 1 0; min-height:0; overflow:hidden; padding:0 2px 2px; }
-.research-console { display:flex; flex:1 1 auto; min-height:0; width:100%; gap:9px; }
+.research-console { display:flex; flex:1 1 0; height:100%; min-height:0; width:100%; gap:9px; }
 .research-console__hero { flex:0 0 auto; align-items:center; padding:10px 14px; }
 .research-console__hero h2 { margin:3px 0; font-size:17px; }
 .research-console__hero p { font-size:9px; }
@@ -2240,7 +2240,8 @@ html.debug-mode #factory-debug { display: block !important; }
   grid-auto-rows: max-content;
   align-content: start;
   gap: 10px;
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  height: 0;
   min-width: 0;
   min-height: 0;
   overflow-x: hidden;
