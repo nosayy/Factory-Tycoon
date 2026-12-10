@@ -1251,3 +1251,12 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Zostáva manuálne overiť na tablete Chrome: že húsenica ostáva v ľavom dolnom rohu pri úmyselnej chybe načítania skriptu, že zachytí reálnu výrobnú blokádu a že panel/kopírovanie fungujú v dotykovom režime. Diagnostika nevie automaticky rozpoznať každú hernú chybu; kontroluje konkrétne definované invarianty.
 
 - Implementačné commity tejto časti: HTML fallback `573c321e`, rozšírená diagnostika `5e9bd8cf`, priebežné kontroly `7b2b5853`, regresné testy `7ebafe14`, CSS `ad1a9b35`, statické zachytávanie chýb `39e30e97`, synchronizácia UI `023a55ae` a `58c619b3`, zachovanie skorých chýb `ca9775e4`.
+
+
+### Oprava nezobrazenej húsenice — vynútená viditeľnosť a cache busting (10. 12. 2026)
+- [x] Overené v zdrojovom kóde: debug prvky boli prítomné v HTML, ale CSS sa načítavalo bez verzie URL. Používateľ potvrdil, že ich v nasadenej hre nevidí; stará cache CSS je pravdepodobná, nie potvrdená príčina.
+- [x] Pridané kritické inline štýly na koreň húsenice a tlačidlo: fixed pozícia vľavo dole, safe-area odsadenie, vysoký z-index, explicitná viditeľnosť a dotykové ovládanie.
+- [x] Pridaný cache-busting query parameter pre stylesheet aj hlavný modul, aby Chrome načítal aktuálne súbory.
+- [ ] Čaká na CI a GitHub Pages deployment.
+- [ ] Manuálne potvrdiť s používateľom na tablete, že tlačidlo 🐛 je viditeľné a otvorí panel.
+- Commit: `7e203c20f385e13af26772beb8fe6fe93bb08b35`.
