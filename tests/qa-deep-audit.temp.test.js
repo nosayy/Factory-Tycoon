@@ -84,3 +84,16 @@ test("invalid delta time does not poison player coordinates or biome timers", ()
     assert.ok(Number.isFinite(state.biomeEvents.cooldown), "biome cooldown after dt=" + invalidDt);
   }
 });
+test("malformed numeric values in a legacy save are normalized safely", () => {
+  localStorage.clear();
+  const malformed = createInitialState();
+  malformed.player.x = "NaN";
+  malformed.player.y = "Infinity";
+  malformed.upgrades.backpackTier = "Infinity";
+  localStorage.setItem(SAVE_KEY_A, JSON.stringify(malformed));
+  const restored = loadGame(1);
+  assert.ok(restored);
+  assert.ok(Number.isFinite(restored.player.x));
+  assert.ok(Number.isFinite(restored.player.y));
+  assert.ok(Number.isFinite(restored.player.carryMax));
+});
