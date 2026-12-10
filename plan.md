@@ -1020,3 +1020,11 @@ Základná hra je pripravená na vydanie, keď:
 - Objekty sú kreslené Canvas primitívami na piatich pevných súradniciach mapy, zobrazujú sa až po odomknutí príslušnej oblasti a nevyžadujú asset súbory, nové save polia ani ďalšiu hernú mechaniku. Jemný pulz sa používa iba na detailoch rašeliniska a lávovej pukliny; bez particle slučiek a bez zásahu do simulácie.
 - Zmena: renderer 640799748860a9d414e01f3c9eb1d8ae77995ae6.
 - Stav: implementované; CI a GitHub Pages deployment pre herný commit sa vyhodnocujú. Ide o obsahové dokončenie prostredí v rámci existujúceho plánu, nie o rozšírenie rozsahu hry.
+
+
+## 83. Atmosféra prostredia podľa aktuálneho biómu
+- Herná obrazovka teraz dostáva jemné ambientné detaily podľa biómu, v ktorom stojí hráč: železitý prach v Rustlands, nízke pieskové prúdy v Copper Dunes, kryštálové záblesky v Silicon Highlands, pomaly sa vznášajúce spóry v Carbon Basin a tepelné vlnky nad Volcanic Rift.
+- Efekty sa automaticky menia pri prechode medzi zónami a dopĺňajú existujúce denné svetlo a počasie. Nepridávajú nový herný systém, položky do save ani fyzikálne častice; deväť jednoduchých kresliacich prvkov sa počíta priamo v rendereri, bez samostatných objektov a časovačov.
+- Vizuálna vrstva je zámerne jemná, aby neprekryla hráča, budovy, ložiská ani dotykové ovládanie na tablete. Nezasahuje do simulácie ani do online synchronizácie.
+- Zmena: renderer `1f9a69d808072413407eaa3f1920203bb9b678ba`.
+- Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú.
