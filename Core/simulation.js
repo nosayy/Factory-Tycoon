@@ -1109,7 +1109,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
         f.requiredOre = reqIron + reqCoal;
         if ((f.deliveredIron || 0) >= reqIron && (f.deliveredCoal || 0) >= reqCoal) {
           f.completed = true;
-          state.statusMessage = "Centrálna pec je opravená! Vytav ingoty, vyrob 4× Plát a 4× Drôt a odomkni Automatizáciu.";
+          state.statusMessage = "Centrálna pec je opravená! Vytav ingoty, vyrob 40× Plát a 40× Drôt, priprav 20× Uhlie a odomkni Základnú automatizáciu.";
         } else {
           state.statusMessage = `Oprava pece: Fe ${f.deliveredIron || 0}/${reqIron} • Uhlie ${f.deliveredCoal || 0}/${reqCoal}`;
         }
@@ -2415,7 +2415,7 @@ export function getTutorialPrompt(state) {
     const havePlates = (hub.iron_plate || 0) + (inv.iron_plate || 0);
     const haveWires = (hub.wire_coil || 0) + (inv.wire_coil || 0);
     const haveCoal = (hub.coal || 0) + (inv.coal || 0);
-    const autoCost = RESEARCH_NODES.basic_automation?.cost || { iron_plate: 4, wire_coil: 4, coal: 2 };
+    const autoCost = RESEARCH_NODES.basic_automation?.cost || { iron_plate: 40, wire_coil: 40, coal: 20 };
     return {
       step: "KAPITOLA 0 — PRVÉ VÝROBKY",
       text: `Vytav ingoty v Peci, v BATOHU/HUB-e vyrob ručne pláty a drôty a odomkni Základnú automatizáciu (Pláty ${Math.min(havePlates, autoCost.iron_plate)}/${autoCost.iron_plate}, Drôty ${Math.min(haveWires, autoCost.wire_coil)}/${autoCost.wire_coil}, Uhlie ${Math.min(haveCoal, autoCost.coal)}/${autoCost.coal}).`
