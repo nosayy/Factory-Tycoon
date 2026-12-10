@@ -69,6 +69,32 @@ export const RESEARCH_NODES = {
     requiresLaunchPad: true,
     requiresArchaeologyData: 3,
     cost: { titanium_ingot: 10, crystal_core: 1 },
-    effect: { volcanicTerrainMult: 1.0 }
+    effect: { volcanicTerrainMult: 1.0 },
+  rare_metallurgy: {
+    id: "rare_metallurgy",
+    name: "Metalurgia vzácnych zliatin",
+    desc: "Aethelová zliatina stabilizuje tavné procesy a zvyšuje výkon taviarní o 10 %.",
+    requires: "thermal_suit",
+    requiresLaunchPad: true,
+    cost: { aethel_alloy: 2, prism_array: 1, nickel_ingot: 4 },
+    effect: { smelterSpeedMult: 1.1 }
+  },
+  deep_core_engineering: {
+    id: "deep_core_engineering",
+    name: "Inžinierstvo hlbokých jadier",
+    desc: "Prizmatické polia synchronizujú vrtné hlavy a zvyšujú rýchlosť ťažby o 10 %.",
+    requires: "rare_metallurgy",
+    requiresLaunchPad: true,
+    cost: { prism_array: 2, geothermal_cell: 2, thermal_composite: 1 },
+    effect: { miningSpeedMult: 1.1 }
+  },
+  resilient_industry: {
+    id: "resilient_industry",
+    name: "Odolná priemyselná sieť",
+    desc: "Termálne kompozity chránia kritické uzly pred opotrebovaním a predlžujú životnosť strojov o 20 %.",
+    requires: "deep_core_engineering",
+    requiresLaunchPad: true,
+    cost: { thermal_composite: 2, aethel_alloy: 1, geothermal_cell: 3 },
+    effect: { maintenanceDurability: 1.2 }
   }
 };
