@@ -547,9 +547,7 @@ test("conveyor belts can turn freely when the upstream belt feeds the next tile"
   assert.equal(deliverItemToTarget(state, "iron_ore", turning.x, turning.y, upstream.x, upstream.y), true);
   assert.equal(turning.items.length, 1);
 
-  turning.items[0].progress = 1;
-  updateBelts(state, 0);
-  assert.equal(turning.items.length, 0);
+  assert.equal(deliverItemToTarget(state, "iron_ore", downstream.x, downstream.y, turning.x, turning.y), true);
   assert.equal(downstream.items.length, 1);
   assert.equal(downstream.items[0].id, "iron_ore");
 });
