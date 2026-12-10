@@ -1164,37 +1164,16 @@ export function setupManagementUi(state) {
       scrollEl.innerHTML = bodyHtml;
       scrollEl.scrollTop = prevScrollTop;
 
-      // Research cards use an explicit drag-to-scroll interaction. This avoids
-      // nested drawer/viewport gesture conflicts on touch-first devices.
-      const researchList = scrollEl.querySelector(".research-list");
-      if (researchList) {
-        let drag = null;
-        researchList.addEventListener("pointerdown", (event) => {
-          if (event.target.closest("button, a, input, select, textarea")) return;
-          if (event.pointerType === "mouse" && event.button !== 0) return;
-          drag = { pointerId: event.pointerId, startY: event.clientY, startScroll: researchList.scrollTop, moved: false };
-          researchList.classList.add("is-drag-ready");
-        });
-        researchList.addEventListener("pointermove", (event) => {
-          if (!drag || event.pointerId !== drag.pointerId) return;
-          const delta = event.clientY - drag.startY;
-          if (!drag.moved && Math.abs(delta) < 4) return;
-          if (!drag.moved) {
-            drag.moved = true;
-            researchList.setPointerCapture(event.pointerId);
-            researchList.classList.add("is-dragging");
-          }
-          researchList.scrollTop = drag.startScroll - delta;
-          event.preventDefault();
-        });
-        const stopResearchDrag = (event) => {
-          if (!drag || (event.pointerId !== undefined && event.pointerId !== drag.pointerId)) return;
-          drag = null;
-          researchList.classList.remove("is-drag-ready", "is-dragging");
-        };
-        researchList.addEventListener("pointerup", stopResearchDrag);
-        researchList.addEventListener("pointercancel", stopResearchDrag);
-        researchList.addEventListener("lostpointercapture", stopResearchDrag);
+      // The drawer body is the actual scroll container for the long research
+      // journal and cards. Keep it keyboard-focusable and let touch gestures
+      // bubble naturally from the cards to this container.
+      scrollEl.tabIndex = activeTab === "research" ? 0 : -1;
+      if (activeTab === "research") {
+        scrollEl.setAttribute("role", "region");
+        scrollEl.setAttribute("aria-label", "Výskumné karty — posúvaj zvisle");
+      } else {
+        scrollEl.removeAttribute("role");
+        scrollEl.removeAttribute("aria-label");
       }
 
       scrollEl.querySelectorAll("[data-mgmt-upgrade]").forEach((btn) => {
