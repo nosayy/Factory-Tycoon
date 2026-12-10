@@ -277,3 +277,13 @@ test("player collision respects recreation hub, clinic and logistics office bodi
     assert.equal(isPlayerPositionBlocked(state, 21.6, 22.5), false, type);
   }
 });
+
+
+test("player collision respects splitter and merger isometric bodies", () => {
+  for (const type of ["splitter", "merger"]) {
+    const state = createInitialState();
+    state.placedBuildings = [{ id: type, type, x: 22, y: 22, w: 1, h: 1 }];
+    assert.equal(isPlayerPositionBlocked(state, 22.5, 22.5), true, type);
+    assert.equal(isPlayerPositionBlocked(state, 21.6, 22.5), false, type);
+  }
+});
