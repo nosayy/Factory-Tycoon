@@ -297,6 +297,28 @@ function normalizeState(raw) {
         : (discovered ? "recover" : null);
       return { ...br, discovered, choice };
     }),
+    expeditionPad: {
+      ...base.expeditionPad,
+      mission: (() => {
+        const saved = raw.expeditionPad?.mission && typeof raw.expeditionPad.mission === "object"
+          ? raw.expeditionPad.mission
+          : {};
+        const status = ["idle", "active", "ready"].includes(saved.status) ? saved.status : "idle";
+        const missionId = typeof saved.missionId === "string" ? saved.missionId : null;
+        return {
+          status: missionId && status !== "idle" ? status : "idle",
+          remaining: Math.max(0, Number(saved.remaining) || 0),
+          completedRuns: Math.max(0, Math.floor(Number(saved.completedRuns) || 0)),
+          missionId: status === "idle" ? null : missionId,
+          duration: Math.max(0, Number(saved.duration) || 0),
+          scoutCount: Math.max(0, Math.min(2, Math.floor(Number(saved.scoutCount) || 0))),
+          dispatchWeather: typeof saved.dispatchWeather === "string" ? saved.dispatchWeather : null,
+          riskPenalty: Math.max(0, Math.min(0.9, Number(saved.riskPenalty) || 0)),
+          lastMissionId: typeof saved.lastMissionId === "string" ? saved.lastMissionId : null,
+          lastRiskPenalty: Math.max(0, Math.min(0.9, Number(saved.lastRiskPenalty) || 0))
+        };
+      })()
+    },
     placedBuildings: Array.isArray(raw.placedBuildings) ? raw.placedBuildings : [],
     research: {
       ...base.research,
