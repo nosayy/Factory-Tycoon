@@ -98,6 +98,7 @@ test("robot worker professions have distinct readable armor and tool profiles", 
   const profiles = professions.map(getRobotVisualProfile);
   assert.equal(new Set(profiles.map((profile) => profile.accent)).size, professions.length);
   assert.equal(new Set(profiles.map((profile) => profile.panel)).size, professions.length);
+  assert.equal(new Set(profiles.map((profile) => profile.tool)).size, professions.length);
   assert.ok(profiles.every((profile) => typeof profile.tool === "string" && profile.tool.length > 0));
   assert.deepEqual(getRobotVisualProfile("unknown"), { accent: "#cbd5e1", panel: "#334155", tool: "utility" });
 });
