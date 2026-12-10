@@ -50,6 +50,8 @@
 - [ ] Doladiť mierku a kontrast ložísk, menoviek robotov a dronov aj pri veľkej továrni a bežnom zoome.
 - [ ] Overiť grafické nastavenia výkon/kvalita a atmosféru na slabšom aj výkonnejšom zariadení.
 
+- [~] **Robotickí pracovníci — profesijné pracovné nástroje:** pri pracovnej animácii sa teraz zobrazí odlišný nástroj podľa profesie (vrták, zváračský hrot, servisný kľúč, skener, prieskumný skener, zdravotnícky modul, nákladový úchyt alebo signálny modul). Nástroj sa hýbe spolu s ramenom a používa profesijný farebný profil; nemení pracovné úlohy ani produkciu. Testy kontrolujú jedinečné vybavenie všetkých ôsmich profesií.
+
 ### FÁZA C — Rozhranie, onboarding a herný balans
 - [ ] Overiť výskum, inventár, manažment, obchod, expedície, menu, päť slotov a všetky akčné tlačidlá na telefóne aj tablete.
 - [~] **Minimapa — prvá implementačná vrstva:** samostatný sci-fi panel s polohou hráča, spoluhráča, HUB-om, hlavnými budovami, známymi ložiskami a objavenými ruinami. Zobrazuje iba preskúmané dlaždice v odomknutých sektoroch; ťuknutím možno nastaviť orientačný cieľ. Panel je teraz predvolene viditeľný počas hry, možno ho zavrieť a znovu otvoriť tlačidlom MAPA; tlačidlo má zvýraznený kontrast a panel má obmedzenú výšku pre landscape. Zostáva manuálne overiť čitateľnosť, dotyk a polohu panelu na mobile/tablete.
