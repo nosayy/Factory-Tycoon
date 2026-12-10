@@ -138,3 +138,6 @@
 - **Dokončenie kotiev štartovacieho areálu:** expedičné centrum je na (16,6) a výkupňa na (14,11). Obe stavby sú v štartovacom sektore, majú samostatné prístupy a neprekrývajú sa s pecou ani surovinovými žilami. Migrácia starých pozícií zachováva aktívnu expedíciu a zarovnáva budovu na novú kotvu.
 
 - **Kontrola kolízií pevnej infraštruktúry:** stavebný systém teraz rešpektuje aj HUB, pec, výkupňu, expedičné centrum a štartovací modul, nielen hráčom postavené stroje. Veľký pôdorys nesmie zasiahnuť ani jedinú dlaždicu ich plochy. Južný servisný koridor bol odsunutý vedľa štartovacieho modulu, aby nekreslil ani nerezervoval jeho podlahu.
+
+
+- [~] **Štartovacie výrobné ostrovy — prvé rozmiestnenie:** do priemyselného areálu pribudli dve vizuálne vyznačené odporúčané plochy 2×2: energetika (9,12) pre generátor a spracovanie (13,13) pre tavnú pec/ďalší spracovací stroj. Plochy sú mimo servisných ciest, ložísk, ruín a pevných príbehových budov; renderer ich odlišuje jemným farebným lemovaním. Nie sú povinnými stavebnými zónami, takže hráč nestráca slobodu rozmiestnenia. Automatické testy kontrolujú čistotu plôch a možnosť umiestniť na ne 2×2 stroje. Ďalší krok: nadviazať ťažobné body a krátke dopravníkové napojenie bez blokovania pohybu. Tabletové vizuálne overenie zostáva otvorené.
