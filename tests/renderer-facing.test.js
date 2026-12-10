@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, smoothAvatarFacingAngle } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -56,4 +56,18 @@ test("avatar facing interpolation is stable for paused or long frame gaps", () =
   const afterGap = smoothAvatarFacingAngle(current, target, 5);
   const afterNormalFrame = smoothAvatarFacingAngle(current, target, 0.1);
   assert.ok(Math.abs(afterGap - afterNormalFrame) < 0.000001);
+});
+
+
+test("idle characters preserve their last movement direction", () => {
+  const character = {};
+  const movedLeft = getSmoothedAvatarDirection(character, -1, 0, 1);
+  assert.ok(movedLeft.x < -0.99);
+  const idle = getSmoothedAvatarDirection(character, 0, 0, 2);
+  assert.ok(idle.x < -0.99);
+  assert.ok(Math.abs(idle.y) < 0.001);
+  const movedUp = getSmoothedAvatarDirection(character, 0, -1, 2.1);
+  assert.ok(movedUp.y < -0.99);
+  const idleUp = getSmoothedAvatarDirection(character, 0, 0, 3);
+  assert.ok(idleUp.y < -0.99);
 });
