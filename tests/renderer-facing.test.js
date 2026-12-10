@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose } from "../Render/renderer.js";
+import { getAvatarFacingPose, smoothAvatarFacingAngle } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -38,4 +38,22 @@ test("back-facing pose suppresses the front visor and chest details", () => {
   assert.equal(front.backFacing, false);
   assert.ok(Math.abs(front.visorAlpha - 0.9) < 0.001);
   assert.equal(front.frontAlpha, 1);
+});
+
+test("avatar turns through the shortest angular path across the wrap boundary", () => {
+  const start = 350 * Math.PI / 180;
+  const target = 10 * Math.PI / 180;
+  const next = smoothAvatarFacingAngle(start, target, 1 / 60, 12);
+  const moved = Math.atan2(Math.sin(next - start), Math.cos(next - start));
+  assert.ok(moved > 0);
+  assert.ok(moved < 20 * Math.PI / 180);
+});
+
+test("avatar facing interpolation is stable for paused or long frame gaps", () => {
+  const current = 0;
+  const target = Math.PI / 2;
+  assert.equal(smoothAvatarFacingAngle(current, target, 0), current);
+  const afterGap = smoothAvatarFacingAngle(current, target, 5);
+  const afterNormalFrame = smoothAvatarFacingAngle(current, target, 0.1);
+  assert.ok(Math.abs(afterGap - afterNormalFrame) < 0.000001);
 });
