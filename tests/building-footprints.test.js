@@ -45,3 +45,22 @@ test("legacy machines without saved dimensions use their current authored footpr
   assert.equal(getBuildingAt(state, 3, 31)?.id, "legacy-refinery");
   assert.equal(canPlaceBuilding(state, "generator", 3, 31), false);
 });
+
+test("rectangular structures rotate their footprint and reject blocked rotated placements", async () => {
+  const { BUILDINGS } = await import("../Data/buildings.js");
+  const { getBuildingFootprint } = await import("../Core/simulation.js");
+  BUILDINGS.test_rotatable = { id: "test_rotatable", footprintW: 3, footprintH: 2, cost: 0 };
+  try {
+    assert.deepEqual(getBuildingFootprint("test_rotatable", { dx: 1, dy: 0 }), { w: 3, h: 2 });
+    assert.deepEqual(getBuildingFootprint("test_rotatable", { dx: 0, dy: 1 }), { w: 2, h: 3 });
+    const state = unlockedState();
+    state.deposits = [];
+    assert.equal(canPlaceBuilding(state, "test_rotatable", 2, 30, null, { dx: 1, dy: 0 }), true);
+    assert.equal(canPlaceBuilding(state, "test_rotatable", 2, 30, null, { dx: 0, dy: 1 }), true);
+    state.placedBuildings.push({ id: "blocker", type: "miner", x: 3, y: 32, w: 1, h: 1 });
+    assert.equal(canPlaceBuilding(state, "test_rotatable", 2, 30, null, { dx: 1, dy: 0 }), true);
+    assert.equal(canPlaceBuilding(state, "test_rotatable", 2, 30, null, { dx: 0, dy: 1 }), false);
+  } finally {
+    delete BUILDINGS.test_rotatable;
+  }
+});
