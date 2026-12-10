@@ -184,3 +184,29 @@ test("persists per-biome expedition completion counters", () => {
   assert.deepEqual(restored.research.expeditionsCompleted, { rustlands: 2, copper_dunes: 1, volcanic_rift: 0 });
   assert.equal(restored.research.expeditionsTotal, 3);
 });
+
+
+test("restores sector unlock progress without trusting saved zone definitions", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  const east = state.zones.find((zone) => zone.id === "east_copper_zone");
+  east.unlocked = true;
+  east.x1 = -500;
+  east.y1 = -500;
+  east.x2 = 500;
+  east.y2 = 500;
+  east.cost = 0;
+  east.biome = "volcanic_rift";
+  assert.equal(saveGame(state), true);
+
+  const restored = loadGame();
+  const restoredEast = restored.zones.find((zone) => zone.id === "east_copper_zone");
+  assert.equal(restoredEast.unlocked, true);
+  assert.equal(restoredEast.x1, 18);
+  assert.equal(restoredEast.y1, 6);
+  assert.equal(restoredEast.x2, 26);
+  assert.equal(restoredEast.y2, 18);
+  assert.equal(restoredEast.cost, 220);
+  assert.equal(restoredEast.biome, "copper_dunes");
+  assert.equal(restored.zones.find((zone) => zone.id === "deep_volcano_zone").unlocked, false);
+});
