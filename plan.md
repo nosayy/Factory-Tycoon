@@ -1144,3 +1144,9 @@ Základná hra je pripravená na vydanie, keď:
 - Zostávajúce manuálne overenia: tablet/Chrome (orientácia, dotykové ovládanie, safe-area, čitateľnosť a výkon pri troch grafických profiloch), reálny P2P aj relay Co-op na dvoch zariadeniach pri výpadku Wi-Fi, prehratie kampane od začiatku do konca a zvukové správanie po obnovení karty. Automatické Node testy tieto kontroly nenahrádzajú.
 - Audit UI/renderera nemá v projekte samostatné browser/E2E testy; build overuje syntax, importy a existenciu assetov, nie reálne vykreslenie a interakcie v Chrome. Toto zostáva otvorenou release kontrolou.
 - Stav: audit pokračuje; hra sa zatiaľ neoznačuje ako release-ready.
+### Výsledok automatizovanej kontroly
+- Úplná testovacia sada: 234/234 úspešných (Node.js test runner); JavaScript syntax kontrola úspešná; statický build úspešný a overil 25 JavaScript modulov.
+- CI run: 48480827548 — success pre herný/testovací commit aa4cd74a5bd9eba28d90765e80e95c4f2fd2daa5.
+- Zostáva potvrdiť opakovaný CI a GitHub Pages deployment pre finálny auditový commit tejto fázy.
+- Ďalšia release medzera z kontroly audia: Core/audio.js obsahuje procedurálne jednorazové UI, ťažobné, výskumné, strojové a poveternostné zvukové cue a ovládanie hlasitosti/stlmenia, ale neobsahuje hudobnú slučku ani samostatnú ambientnú zvukovú vrstvu. Keďže hudba/ambient sú v dohodnutom release rozsahu, treba ich pred vydaním buď doplniť, alebo explicitne zúžiť release scope; zatiaľ sa zvuk nepovažuje za kompletne hotový.
+- Browser/E2E testy pre renderer, UI a tabletové dotykové interakcie v repozitári nie sú; Node testy a build preto nepreukazujú vizuálnu správnosť, čitateľnosť ani výkon v skutočnom Chrome.
