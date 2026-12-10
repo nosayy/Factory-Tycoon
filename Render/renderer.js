@@ -3,7 +3,7 @@ import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, isTileExplored, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
-import { PLANETS, getBiomeRegionAt, getIndustrialRoadAt } from "../Data/planets.js";
+import { PLANETS, getBiomeRegionAt, getIndustrialRoadAt, getIndustrialWorkAreaAt } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS, getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
 import { getBiomeZoneSignalProfile } from "../Data/biome-discovery.js";
@@ -1710,6 +1710,25 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         : "#0e131d";
       ctx.fillRect(px, py, tile, tile);
       if (unlocked && biome) drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty);
+      const workArea = unlocked ? getIndustrialWorkAreaAt(state.planetId, tx, ty) : null;
+      if (workArea) {
+        ctx.save();
+        ctx.fillStyle = workArea.id === "power" ? "rgba(74, 222, 128, 0.075)" : "rgba(251, 146, 60, 0.075)";
+        ctx.fillRect(px + tile * 0.055, py + tile * 0.055, tile * 0.89, tile * 0.89);
+        ctx.strokeStyle = workArea.accent;
+        ctx.globalAlpha = 0.52;
+        ctx.lineWidth = Math.max(1, tile * 0.035);
+        ctx.setLineDash([Math.max(2, tile * 0.08), Math.max(2, tile * 0.055)]);
+        ctx.strokeRect(px + tile * 0.1, py + tile * 0.1, tile * 0.8, tile * 0.8);
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = workArea.accent;
+        const mark = Math.max(1.5, tile * 0.045);
+        for (const [mx, my] of [[0.18,0.18],[0.82,0.18],[0.18,0.82],[0.82,0.82]]) {
+          ctx.fillRect(px + tile * mx - mark / 2, py + tile * my - mark / 2, mark, mark);
+        }
+        ctx.restore();
+      }
       if (unlocked && getIndustrialRoadAt(state.planetId, tx, ty)) {
         ctx.save();
         ctx.fillStyle = "rgba(17, 27, 38, 0.72)";
