@@ -1413,6 +1413,11 @@ export function getBiomeMiningMultiplier(state, deposit) {
   );
   let biomeMultiplier = 1;
   if (zone?.biome === "rustlands" && deposit.item === "iron_ore") biomeMultiplier = 1.1;
+  if (zone?.biome === "rustlands" && deposit.item === "nickel_ore") biomeMultiplier = 1.25;
+  if (zone?.biome === "copper_dunes" && deposit.item === "malachite") biomeMultiplier = 1.25;
+  if (zone?.biome === "silicon_highlands" && deposit.item === "prism_shard") biomeMultiplier = 1.25;
+  if (zone?.biome === "carbon_basin" && deposit.item === "sulfur_crystal") biomeMultiplier = 1.25;
+  if (zone?.biome === "volcanic_rift" && deposit.item === "geothermal_core") biomeMultiplier = 1.25;
   if (zone?.biome === "copper_dunes" && deposit.item === "copper_ore") biomeMultiplier = 1.15;
   if (zone?.biome === "silicon_highlands" && deposit.item === "silicon_ore") biomeMultiplier = 1.15;
   if (zone?.biome === "carbon_basin" && deposit.item === "oil") biomeMultiplier = 1.2;
@@ -1941,7 +1946,7 @@ export function updateSimulation(state, dt) {
     if (b.type === "miner") {
       const deposit = state.deposits.find((d) => d.x === b.x && d.y === b.y);
       const itemType = deposit?.item || "iron_ore";
-      const richMult = (deposit?.richness === 2 ? 1.25 : 1) * getBiomeMiningMultiplier(state, deposit);
+      const richMult = (deposit?.richness >= 3 ? 1.5 : deposit?.richness === 2 ? 1.25 : 1) * getBiomeMiningMultiplier(state, deposit);
       b.bufferOut = b.bufferOut || 0;
 
       if (b.bufferOut < (BUILDINGS.miner.bufferMax || 12)) {
