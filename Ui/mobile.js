@@ -29,10 +29,10 @@ export function handleBack() {
   document.getElementById("btn-menu-toggle")?.click();
 }
 
-export function setupMobile(state) {
+export function setupMobile(state, getSaveSlot = () => 1) {
   const save = () => {
     if (!window.coopManager || window.coopManager.role !== "client") {
-      saveGame(state);
+      saveGame(state, typeof getSaveSlot === "function" ? getSaveSlot() : 1);
     }
   };
   document.addEventListener("visibilitychange", () => {
