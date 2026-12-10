@@ -1591,16 +1591,33 @@ export function assignProductionDrone(state, droneId, storageId, buildingId, ite
   return true;
 }
 
+export function assignColonySupplyDrone(state, droneId, storageId) {
+  if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Zásobovanie kolónie môže meniť iba hostiteľ."; return false; }
+  const drone = state?.drones?.units?.find(d => d.id === droneId);
+  const source = (state?.placedBuildings || []).find(b => b.id === storageId && b.type === "storage");
+  if (!drone || !source || !state?.colony?.colonists?.length) {
+    if (state) state.statusMessage = "Na zásobovanie kolónie potrebuješ dron, sklad a aspoň jedného kolonistu.";
+    return false;
+  }
+  drone.mode = "colony_supply";
+  drone.sourceStorageId = storageId;
+  drone.targetBuildingId = null;
+  drone.itemId = "ration_pack";
+  drone.timer = 0;
+  state.statusMessage = drone.name + " bude zásobovať kolóniu potravinovými dávkami.";
+  return true;
+}
+
 export function advanceDroneLogistics(state, dt) {
   const drones = state?.drones?.units;
   if (!Array.isArray(drones) || !drones.length) return;
   const step = Math.max(0, Math.min(5, Number(dt) || 0));
   for (const drone of drones) {
-    if (drone.mode !== "logistics" && drone.mode !== "supply") continue;
-    const sourceId = drone.mode === "supply" ? drone.sourceStorageId : drone.targetBuildingId;
+    if (drone.mode !== "logistics" && drone.mode !== "supply" && drone.mode !== "colony_supply") continue;
+    const sourceId = drone.mode === "logistics" ? drone.targetBuildingId : drone.sourceStorageId;
     const source = (state.placedBuildings || []).find((b) => b.id === sourceId && b.type === "storage");
     const target = drone.mode === "supply" ? (state.placedBuildings || []).find(b => b.id === drone.targetBuildingId) : null;
-    if (!source || !ITEMS[drone.itemId] || (drone.mode === "supply" && !isValidProductionInput(target, drone.itemId))) continue;
+    if (!source || !ITEMS[drone.itemId] || (drone.mode === "supply" && !isValidProductionInput(target, drone.itemId)) || (drone.mode === "colony_supply" && (drone.itemId !== "ration_pack" || !state.colony?.colonists?.length))) continue;
     if ((Number(drone.battery) || 0) < 5) {
       drone.battery = Math.min(100, (Number(drone.battery) || 0) + step * 0.8);
       continue;
@@ -1610,11 +1627,12 @@ export function advanceDroneLogistics(state, dt) {
     drone.timer %= 10;
     const available = Math.max(0, Math.floor(Number(source.storage?.[drone.itemId]) || 0));
     const targetStock = drone.mode === "supply" ? (Number(target.inputs?.[drone.itemId]) || 0) : 0;
-    const capacity = drone.mode === "supply" ? Math.max(0, 20 - targetStock) : 5;
+    const capacity = drone.mode === "supply" ? Math.max(0, 20 - targetStock) : drone.mode === "colony_supply" ? 5 : 5;
     const moved = Math.min(5, available, capacity);
     if (moved <= 0) continue;
     source.storage[drone.itemId] -= moved;
     if (drone.mode === "supply") { target.inputs = target.inputs || {}; target.inputs[drone.itemId] = targetStock + moved; }
+    else if (drone.mode === "colony_supply") { state.colony.rations = Math.max(0, Number(state.colony.rations) || 0) + moved; }
     else {
       state.hub = state.hub || { storage: {} }; state.hub.storage = state.hub.storage || {};
       state.hub.storage[drone.itemId] = (Number(state.hub.storage[drone.itemId]) || 0) + moved;
@@ -1693,7 +1711,13 @@ export function advanceColony(state, dt) {
   colony.upkeepTimer = (Number(colony.upkeepTimer) || 0) + step;
   while (colony.rationTimer >= 30) {
     colony.rationTimer -= 30;
-    colony.rations = Math.max(0, Number(colony.rations) || 0) + botanists;
+    const foodStorage = (state.placedBuildings || []).find(b => b.type === "storage");
+    if (foodStorage && botanists > 0) {
+      foodStorage.storage = foodStorage.storage || {};
+      foodStorage.storage.ration_pack = Math.min(20, (Number(foodStorage.storage.ration_pack) || 0) + botanists);
+    } else {
+      colony.rations = Math.max(0, Number(colony.rations) || 0) + botanists;
+    }
   }
   while (colony.upkeepTimer >= 60) {
     colony.upkeepTimer -= 60;
