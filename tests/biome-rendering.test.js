@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -90,4 +90,14 @@ test("drone visual profiles distinguish repair, supply and logistics roles", () 
   assert.deepEqual(getDroneVisualProfile("repair"), { color: "#67e8f9", shell: "#075985", task: "repair", cargo: false });
   assert.deepEqual(getDroneVisualProfile("supply"), { color: "#86efac", shell: "#166534", task: "supply", cargo: true });
   assert.deepEqual(getDroneVisualProfile("logistics"), { color: "#fbbf24", shell: "#854d0e", task: "logistics", cargo: true });
+});
+
+
+test("robot worker professions have distinct readable armor and tool profiles", () => {
+  const professions = ["botanist", "miner", "technician", "engineer", "logistician", "scout", "medic", "entertainer"];
+  const profiles = professions.map(getRobotVisualProfile);
+  assert.equal(new Set(profiles.map((profile) => profile.accent)).size, professions.length);
+  assert.equal(new Set(profiles.map((profile) => profile.panel)).size, professions.length);
+  assert.ok(profiles.every((profile) => typeof profile.tool === "string" && profile.tool.length > 0));
+  assert.deepEqual(getRobotVisualProfile("unknown"), { accent: "#cbd5e1", panel: "#334155", tool: "utility" });
 });
