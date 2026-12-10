@@ -31,12 +31,20 @@ const SILHOUETTES = Object.freeze({
     [[65,185],[200,117],[335,185],[335,253],[200,322],[65,253]],
     [[198,90],[228,75],[258,90],[269,107],[269,124],[198,124]],
     PLATFORM
+  ],
+  // Procedural reactor foundation occupies the inset 0.12..0.88 tile rectangle.
+  nuclear_reactor: [
+    [[28,18],[372,18],[390,42],[390,358],[372,382],[28,382],[10,358],[10,42]],
+    PLATFORM
   ]
 });
 
 function getSpriteTransform(type, buildingX, buildingY, buildingW = 1, buildingH = 1) {
   if (type === "hub") {
     return { x: buildingX - 0.34, y: buildingY - 0.34, width: Math.max(1, buildingW) + 0.68, height: Math.max(1, buildingH) + 0.68 };
+  }
+  if (type === "nuclear_reactor") {
+    return { x: buildingX + 0.12, y: buildingY + 0.12, width: 0.76, height: 0.76 };
   }
   return { x: buildingX - 0.48, y: buildingY - 0.86, width: 1.96, height: 1.96 };
 }
