@@ -51,7 +51,7 @@ export const BIOME_DISCOVERY_STORIES = {
         source: "expedition",
         sourceId: "relay",
         title: "Obnovený prenos",
-        description: "Expedičný tím obnoví krátky úsek správy a potvrdí, že signál pokračuje na sever."
+        description: "Expedičný tím obnoví krátky úsek správy a potvrdí, že signál pokračuje cez južný priesmyk ku kremíkovým výšinám."
       }
     ],
     reveal: {
@@ -79,7 +79,7 @@ export const BIOME_DISCOVERY_STORIES = {
         source: "expedition",
         sourceId: "survey",
         title: "Rezonančná mapa",
-        description: "Vedecký prieskum zosúladí kryštálový vzor so súradnicami západnej panvy."
+        description: "Vedecký prieskum zosúladí kryštálový vzor so súradnicami južného koridoru uhoľnej panvy."
       }
     ],
     reveal: {
