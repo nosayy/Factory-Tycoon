@@ -48,6 +48,7 @@
 
 ### FÁZA C — Rozhranie, onboarding a herný balans
 - [ ] Overiť výskum, inventár, manažment, obchod, expedície, menu, päť slotov a všetky akčné tlačidlá na telefóne aj tablete.
+- [~] **Minimapa — prvá implementačná vrstva:** samostatný sci-fi panel s polohou hráča, spoluhráča, HUB-om, hlavnými budovami, známymi ložiskami a objavenými ruinami. Zobrazuje iba preskúmané dlaždice v odomknutých sektoroch; ťuknutím možno nastaviť orientačný cieľ. Zostáva manuálne overiť čitateľnosť, dotyk a polohu panelu na mobile/tablete.
 - [ ] **Kompletný redizajn HUD:** rozdeliť zdroje, ciele, navigáciu, rýchle akcie a stavbu do pevných logických zón; odstrániť prekrývanie, zoskupiť menej používané položky a zabezpečiť veľké dotykové ciele aj bezpečné okraje.
 - [ ] **Kontextové panely budov:** kliknutím/tapnutím na stroj alebo budovu otvoriť priamo jej detail (stav, vstupy, výstupy, výroba, energia, pracovníci, vylepšenia a dostupné akcie). Detail aj centrálny manažment musia používať rovnaké herné dáta; ovládanie musí fungovať bez obchádzania cez manažment.
 - [ ] Skontrolovať HUD a dotykové ovládanie v landscape aj portrait orientácii, bezpečné okraje displeja, veľkosť dotykových cieľov a súbežné ovládanie klávesnicou/myšou.
