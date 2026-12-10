@@ -1587,7 +1587,7 @@ export function setPlayerMoveTarget(state, tileX, tileY) {
       const key = nx + "," + ny;
       if (nx < 0 || ny < 0 || nx >= mapSize || ny >= mapSize || parent.has(key)) continue;
       if (!isTileUnlocked(state, nx, ny) ||
-          !isPlayerPathAllowed(state, x + 0.5, y + 0.5, nx + 0.5, ny + 0.5)) continue;
+          isPlayerPositionBlocked(state, nx + 0.5, ny + 0.5)) continue;
       parent.set(key, x + "," + y);
       queue.push([nx, ny]);
     }
