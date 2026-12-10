@@ -3,7 +3,7 @@ import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, isTileExplored, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
-import { PLANETS, getBiomeRegionAt, getIndustrialRoadAt, getIndustrialWorkAreaAt } from "../Data/planets.js";
+import { PLANETS, getBiomeRegionAt, getIndustrialRoadAt, getIndustrialWorkAreaAt, getIndustrialLogisticsRouteAt } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS, getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
 import { getBiomeZoneSignalProfile } from "../Data/biome-discovery.js";
@@ -1744,6 +1744,29 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
           ctx.beginPath();
           ctx.arc(px + tile * bx, py + tile * by, Math.max(1, tile * 0.025), 0, Math.PI * 2);
           ctx.fill();
+        }
+        ctx.restore();
+      }
+      const logisticsRoute = unlocked ? getIndustrialLogisticsRouteAt(state.planetId, tx, ty) : null;
+      if (logisticsRoute) {
+        ctx.save();
+        ctx.strokeStyle = logisticsRoute.accent;
+        ctx.globalAlpha = 0.78;
+        ctx.lineWidth = Math.max(1.5, tile * 0.075);
+        ctx.setLineDash([Math.max(2, tile * 0.11), Math.max(2, tile * 0.07)]);
+        ctx.beginPath();
+        ctx.moveTo(px + tile * 0.18, py + tile * 0.5);
+        ctx.lineTo(px + tile * 0.82, py + tile * 0.5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (logisticsRoute.bridgeTiles?.some(([bx, by]) => bx === tx && by === ty)) {
+          ctx.fillStyle = "rgba(17, 27, 38, 0.92)";
+          ctx.fillRect(px + tile * 0.08, py + tile * 0.2, tile * 0.84, tile * 0.6);
+          ctx.strokeStyle = logisticsRoute.accent;
+          ctx.lineWidth = Math.max(1.5, tile * 0.045);
+          ctx.strokeRect(px + tile * 0.08, py + tile * 0.2, tile * 0.84, tile * 0.6);
+          ctx.fillStyle = logisticsRoute.accent;
+          ctx.fillRect(px + tile * 0.42, py + tile * 0.38, tile * 0.16, tile * 0.24);
         }
         ctx.restore();
       }
