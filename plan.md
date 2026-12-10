@@ -41,6 +41,7 @@
 - [x] Ložiská všetkých aktuálnych rúd a minerálov majú odlišné tvary, farby a skratky aj pri bežnom zoome.
 - [ ] Vizuálne doladiť mierku a kontrast rúd na reálnom tablete.
 - [ ] Dokončiť animácie všetkých výrobných cyklov, pásov, postáv, dronov, počasia a prostredia.
+- [ ] **Smerová animácia postáv:** hráč, spoluhráč aj roboti musia prirodzene reagovať na 8 smerov pohybu vrátane ľavého a diagonálnych smerov; pri zastavení si zachovať posledný smer, pri práci sa natočiť k cieľu a nesmú sa neprirodzene prevracať ani strácať snímky.
 - [ ] Zjednotiť profesionálny art direction piatich biómov; odstrániť dôležité placeholdery.
 - [ ] **Fog of War:** nepreskúmané územie zakryť nepriehľadnou atmosférickou hmlou, ktorá skryje terén aj objekty; mapu plynulo odkrývať podľa postupu prieskumu a už objavené územia ponechať odkryté.
 - [ ] Doplniť plynulé prechody okraja hmly, jemné vrstvenie oparu a samostatné farebné ladenie hmly pre každý bióm.
@@ -73,6 +74,7 @@
 1. Nepridávať nové systémy ani feature creep; dokončiť už začaté veci.
 2. Vizuál, animácie, zvuk a výkon sú súčasťou dokončenia, nie post-release doplnok.
 3. Grafika musí pôsobiť ako jednotná profesionálna hra; samotné splnenie technických testov nestačí — vyžaduje sa aj vizuálna kontrola v reálnej hre.
-4. Po každom ucelenom bloku aktualizovať tento krátky prehľad.
-5. Označiť ako hotové iba skutočne implementované a nasadené veci.
-6. Hru neoznačiť za release-ready bez reálneho tabletového a dvojzariadeniového Co-op testu.
+4. Každú animáciu kontrolovať počas skutočného pohybu a ovládania vo všetkých smeroch, pri státí, práci, zmene smeru a na rôznych veľkostiach displeja; statický pekný obrázok nie je dôkaz funkčnosti.
+5. Po každom ucelenom bloku aktualizovať tento krátky prehľad.
+6. Označiť ako hotové iba skutočne implementované a nasadené veci.
+7. Hru neoznačiť za release-ready bez reálneho tabletového a dvojzariadeniového Co-op testu.
