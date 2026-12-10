@@ -780,3 +780,15 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy pokrývajú produkciu botanika do skladu, časovaný prenos dávok do kolónie, spotrebu batérie a zachovanie úlohy v uloženom stave.
 - Súvisiace commity: položka `ration_pack` `399cdb0deeb6bce92d45b60c8557dc912d5862da`; simulácia a botanici `a9eee408a8561f12c26b0942ce654b44c7b5155f`; save migrácia `3be8068ef02b935ce50ef1c6f619ff8fa18c7436`; UI `1346731a5cbd632c7a9cd12b8f793fd26924c344`; UI oprava výberu režimu/skladu `7d37593bbab2ee70ed70e689325f6f0bf86e3048`; testy `5aafd52fb699efc662dd7be38cf515f7e501cbae`, oprava dt cap testu `682035c75dad1db9bf4baac6b9995da57840cef6`.
 - Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+## 60. Cielené pracoviská baníkov a technikov vo výrobe
+
+- Baníci a technici už neposkytujú globálny bonus celej továrni. Každý pracovník musí mať pridelený konkrétny stroj, takže kolonisti teraz ovplyvňujú presne tú časť výrobnej linky, ku ktorej sú priradení.
+- **Baník:** možno ho prideliť iba k existujúcemu vrtáku. Každý pridelený baník zvyšuje výkon daného vrtáka o 12 %; na jednom vrtáku sa uplatnia najviac traja baníci.
+- **Technik:** možno ho prideliť iba k existujúcej taviarni, rafinérii alebo montážnemu lisu. Každý pridelený technik zrýchli iba tento konkrétny stroj o 5 %; limit sú dvaja technici na jeden stroj.
+- Priradenie overuje profesiu, typ cieľa a kapacitu pracoviska. Co-op klient nemôže meniť pracoviská; prázdna voľba pracovníka bezpečne odoberie z konkrétneho stroja.
+- Karta Kolónia teraz pri baníkoch a technikoch zobrazuje výber reálne postavených kompatibilných strojov. Po zmene profesie sa staré pracovisko automaticky uvoľní, aby sa pracovník nemohol omylom započítať do nesprávneho výrobného bonusu.
+- Save/load zachováva identifikátor pracoviska; staršie pozície bez tohto poľa dostanú hodnotu null a fungujú bez migrácie/resetu.
+- Cielené testy pokrývajú správne a nesprávne typy pracovísk, odobratie priradenia a uloženie/obnovenie pracoviska. CI pre commit testovacieho bloku `0dd8fcb94cd43eaa0e8ba05022f4c672d10dcecb` prešlo úspešne; následný save/load testovací commit `3b2f261a274260e4d22698b1c3c78cfb0cb94e34` čaká na nové CI potvrdenie.
+- Súvisiace commity: simulácia `6755bf447a61a74f7d2f7dbe8aecfb55c479a140`; save normalizácia `3b5b2f3f3f90e7ec64d65fd379744960c62a5be7`; UI `e03b0542ebd6769623599af10c6d5baf53e3454f`; testy priradenia `0dd8fcb94cd43eaa0e8ba05022f4c672d10dcecb`; zrušenie starého pracoviska pri zmene profesie `5268b973bda1f47d9b00c8be562dc6db9a4f5d01`; test save/load `3b2f261a274260e4d22698b1c3c78cfb0cb94e34`.
+- Nasadenie Pages sa vyhodnotí až po dokončení behov pre posledný commit. Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
