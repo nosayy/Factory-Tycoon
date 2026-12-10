@@ -1546,6 +1546,61 @@ export function isPlayerPathAllowed(state, fromX, fromY, toX, toY) {
   return true;
 }
 
+/** Find a walkable route to a map tile using a bounded breadth-first search. */
+export function setPlayerMoveTarget(state, tileX, tileY) {
+  const player = state?.player;
+  const mapSize = Math.max(1, Number(state?.mapSize) || MAP_SIZE);
+  const tx = Math.floor(Number(tileX));
+  const ty = Math.floor(Number(tileY));
+  if (!player || !Number.isFinite(tx) || !Number.isFinite(ty) ||
+      tx < 0 || ty < 0 || tx >= mapSize || ty >= mapSize ||
+      !isTileUnlocked(state, tx, ty) ||
+      isPlayerPositionBlocked(state, tx + 0.5, ty + 0.5)) {
+    if (state) state.statusMessage = "Na toto miesto sa momentálne nedá presunúť.";
+    return false;
+  }
+
+  const sx = Math.max(0, Math.min(mapSize - 1, Math.floor(player.x)));
+  const sy = Math.max(0, Math.min(mapSize - 1, Math.floor(player.y)));
+  const start = sx + "," + sy;
+  const goal = tx + "," + ty;
+  const queue = [[sx, sy]];
+  const parent = new Map([[start, null]]);
+  const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+  for (let head = 0; head < queue.length && !parent.has(goal); head++) {
+    const [x, y] = queue[head];
+    for (const [dx, dy] of directions) {
+      const nx = x + dx;
+      const ny = y + dy;
+      const key = nx + "," + ny;
+      if (nx < 0 || ny < 0 || nx >= mapSize || ny >= mapSize || parent.has(key)) continue;
+      if (!isTileUnlocked(state, nx, ny) ||
+          !isPlayerPathAllowed(state, x + 0.5, y + 0.5, nx + 0.5, ny + 0.5)) continue;
+      parent.set(key, x + "," + y);
+      queue.push([nx, ny]);
+    }
+  }
+
+  if (!parent.has(goal)) {
+    if (state) state.statusMessage = "K cieľu nevedie voľná cesta. Skús iné miesto.";
+    return false;
+  }
+
+  const reversed = [];
+  let cursor = goal;
+  while (cursor && cursor !== start) {
+    const [x, y] = cursor.split(",").map(Number);
+    reversed.push({ x: x + 0.5, y: y + 0.5 });
+    cursor = parent.get(cursor);
+  }
+  reversed.reverse();
+  state.playerPath = reversed;
+  state.playerMoveTarget = { x: tx, y: ty };
+  state.statusMessage = "Presúvam sa na označené miesto.";
+  return true;
+}
+
 export const COLONIST_PROFESSIONS = {
   botanist: { name: "Botanik", effect: "Pestuje dávky potravín pre posádku." },
   miner: { name: "Baník", effect: "Zvyšuje výkon prideleného vrtáka o 12 %." },
@@ -1946,35 +2001,56 @@ export function updateSimulation(state, dt) {
     state.input.keys = new Set();
   }
 
-  let mx = state.input.joyX || 0;
-  let my = state.input.joyY || 0;
+  let mx = Number(state.input.joyX) || 0;
+  let my = Number(state.input.joyY) || 0;
 
   if (state.input.keys.has("w") || state.input.keys.has("arrowup")) my -= 1;
   if (state.input.keys.has("s") || state.input.keys.has("arrowdown")) my += 1;
   if (state.input.keys.has("a") || state.input.keys.has("arrowleft")) mx -= 1;
   if (state.input.keys.has("d") || state.input.keys.has("arrowright")) mx += 1;
 
-  const len = Math.hypot(mx, my);
+  let len = Math.hypot(mx, my);
+  if (len > 0.05) {
+    state.playerPath = [];
+    state.playerMoveTarget = null;
+  } else {
+    const path = Array.isArray(state.playerPath) ? state.playerPath : [];
+    let waypoint = path[0];
+    while (waypoint && Math.hypot(waypoint.x - p.x, waypoint.y - p.y) < 0.09) {
+      path.shift();
+      waypoint = path[0];
+    }
+    if (!waypoint) state.playerMoveTarget = null;
+    else {
+      const dx = waypoint.x - p.x;
+      const dy = waypoint.y - p.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      mx = dx / distance;
+      my = dy / distance;
+      len = 1;
+    }
+  }
+
   if (len > 1) {
     mx /= len;
     my /= len;
   }
 
   if (len > 0.05) {
-    p.dirX = mx / (len || 1);
-    p.dirY = my / (len || 1);
+    const directionLength = Math.hypot(mx, my) || 1;
+    p.dirX = mx / directionLength;
+    p.dirY = my / directionLength;
   }
 
   const mapSize = state?.mapSize || MAP_SIZE;
-  const effectiveSpeed = p.speed * getPlayerTerrainSpeedMultiplier(state, p.x, p.y);
-  const nextX = Math.max(1, Math.min(mapSize - 1, p.x + mx * effectiveSpeed * dt));
-  const nextY = Math.max(1, Math.min(mapSize - 1, p.y + my * effectiveSpeed * dt));
-  if (isPlayerPathAllowed(state, p.x, p.y, nextX, p.y)) {
-    p.x = nextX;
-  }
-  if (isPlayerPathAllowed(state, p.x, p.y, p.x, nextY)) {
-    p.y = nextY;
-  }
+  const effectiveSpeed = Math.max(0.1, Number(p.speed) || 4.5) * getPlayerTerrainSpeedMultiplier(state, p.x, p.y);
+  const waypoint = state.playerPath?.[0];
+  const distanceToWaypoint = waypoint ? Math.hypot(waypoint.x - p.x, waypoint.y - p.y) : Infinity;
+  const moveDistance = Math.min(effectiveSpeed * dt, distanceToWaypoint);
+  const nextX = Math.max(0.5, Math.min(mapSize - 0.5, p.x + mx * moveDistance));
+  const nextY = Math.max(0.5, Math.min(mapSize - 0.5, p.y + my * moveDistance));
+  if (isPlayerPathAllowed(state, p.x, p.y, nextX, p.y)) p.x = nextX;
+  if (isPlayerPathAllowed(state, p.x, p.y, p.x, nextY)) p.y = nextY;
 
   if (state.input.actionHeld) {
     triggerPlayerAction(state, dt);
