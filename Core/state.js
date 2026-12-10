@@ -215,14 +215,14 @@ export function createInitialState() {
 
     // Samostatná obchodná výkupňa; expedície majú vlastné centrum na inom mieste.
     marketPost: {
-      x: 18,
-      y: 12,
+      x: 15,
+      y: 14,
       w: 2,
       h: 2
     },
 
     expeditionPad: {
-      x: 18,
+      x: 16,
       y: 8,
       w: 2,
       h: 2,
@@ -230,8 +230,8 @@ export function createInitialState() {
     },
 
     launchPad: {
-      x: 10,
-      y: 18,
+      x: 9,
+      y: 16,
       w: 3,
       h: 2,
       phaseIndex: 0,
