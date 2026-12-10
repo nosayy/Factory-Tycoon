@@ -1746,7 +1746,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       }
 
       const activeFieldEvent = BIOME_FIELD_EVENTS[state.biomeEvents?.activeBiome];
-      if (unlocked && activeFieldEvent && zone?.biome === state.biomeEvents.activeBiome) {
+      if (unlocked && activeFieldEvent && region?.biome === state.biomeEvents.activeBiome) {
         ctx.save();
         const pulse = (Math.sin(animationTime * 2.8 + tx * 0.7 + ty * 0.45) + 1) * 0.5;
         ctx.globalAlpha = 0.12 + pulse * 0.16;
