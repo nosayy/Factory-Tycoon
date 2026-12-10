@@ -1266,18 +1266,32 @@ const PLAYER_COLLISION_RADIUS = 0.22;
 
 export const EXPEDITION_MISSIONS = {
   signal: {
-    id: "signal", name: "Stopa starého signálu", biome: "volcanic_rift",
+    id: "signal", name: "Stopa starého signálu", biome: "volcanic_rift", requiredBiome: "volcanic_rift",
     description: "Preverenie starého vysielača za vulkanickou roklinou.",
     duration: 120, costs: { fuel: 4, wire_coil: 4 }, credits: 180,
     rewards: { silicon_wafer: 4, crystal_core: 1, titanium_ingot: 2 },
     weatherRisk: ["storm"], riskLoss: 0.25
   },
   salvage: {
-    id: "salvage", name: "Zber opusteného skladu", biome: "rustlands",
+    id: "salvage", name: "Zber opusteného skladu", biome: "rustlands", requiredBiome: "rustlands",
     description: "Záchranný tím prehľadá opustený priemyselný sklad a odvezie použiteľné diely.",
     duration: 90, costs: { fuel: 3, wire_coil: 2 }, credits: 110,
     rewards: { iron_plate: 6, copper_ingot: 4 },
     weatherRisk: ["storm", "rain"], riskLoss: 0.2
+  },
+  relay: {
+    id: "relay", name: "Obnova medeného relé", biome: "copper_dunes",
+    description: "Technici obnovia starý komunikačný uzol a vytiahnu medené vodiče z piesku.",
+    duration: 105, costs: { fuel: 3, wire_coil: 2 }, credits: 150,
+    rewards: { copper_ingot: 5, wire_coil: 3 },
+    requiredBiome: "copper_dunes", weatherRisk: ["storm", "wind"], riskLoss: 0.18
+  },
+  deepwell: {
+    id: "deepwell", name: "Prieskum ropnej studne", biome: "carbon_basin",
+    description: "Ťažobný tím preverí starú ropnú studňu a zabezpečí zvyšné zásoby paliva.",
+    duration: 140, costs: { fuel: 5, wire_coil: 3 }, credits: 220,
+    rewards: { fuel: 6, iron_plate: 4, crystal_core: 1 },
+    requiredBiome: "carbon_basin", weatherRisk: ["storm", "rain"], riskLoss: 0.2
   },
   survey: {
     id: "survey", name: "Vedecký prieskum kryštálov", biome: "silicon_highlands",
@@ -1302,7 +1316,7 @@ export function startExpedition(state, missionId = "signal") {
   const config = EXPEDITION_MISSIONS[missionId];
   if (!config) { state.statusMessage = "Neznámy typ expedície."; return false; }
   if (config.requiredBiome && !(state.zones || []).some((zone) => zone.unlocked && zone.biome === config.requiredBiome)) {
-    state.statusMessage = "Vedecký prieskum vyžaduje odomknuté Kremíkové výšiny.";
+    state.statusMessage = "Táto expedícia vyžaduje odomknutý bióm: " + (PLANET_BIOME_NAMES[config.requiredBiome] || config.requiredBiome) + ".";
     return false;
   }
   const mission = pad.mission || (pad.mission = { status: "idle", remaining: 0, completedRuns: 0 });
@@ -1314,11 +1328,7 @@ export function startExpedition(state, missionId = "signal") {
   const storage = state.hub?.storage || {};
   for (const [item, qty] of Object.entries(config.costs)) {
     if ((Number(storage[item]) || 0) + (Number(inventory[item]) || 0) < qty) {
-      state.statusMessage = config.id === "signal"
-        ? "Táto výprava potrebuje 4× Palivo a 4× Drôtová cievka."
-        : config.id === "salvage"
-          ? "Zber skladu potrebuje 3× Palivo a 2× Drôtová cievka."
-          : "Vedecký prieskum potrebuje 5× Palivo a 3× Drôtová cievka.";
+      state.statusMessage = config.name + " nemôže vyraziť: chýbajú suroviny (" + Object.entries(config.costs).map(([id, amount]) => amount + "× " + (ITEMS[id]?.name || id)).join(", ") + ").";
       return false;
     }
   }
@@ -1375,6 +1385,10 @@ export function claimExpeditionReward(state) {
     state.research.archaeologyData = Math.max(0, Number(state.research?.archaeologyData) || 0) + config.archaeologyData;
   }
   const completedId = config.id;
+  state.research = state.research || { unlocked: {} };
+  state.research.expeditionsCompleted = state.research.expeditionsCompleted || {};
+  state.research.expeditionsCompleted[config.biome] = (Number(state.research.expeditionsCompleted[config.biome]) || 0) + 1;
+  state.research.expeditionsTotal = (Number(state.research.expeditionsTotal) || 0) + 1;
   mission.status = "idle";
   mission.remaining = 0;
   mission.completedRuns = (Number(mission.completedRuns) || 0) + 1;
