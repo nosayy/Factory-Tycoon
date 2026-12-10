@@ -11,6 +11,7 @@ const entries = [
   "Core",
   "Data",
   "Render",
+  "Assets",
   "Ui",
   "Coop",
   "lib",
@@ -45,7 +46,8 @@ async function verifyRelativeImports(files) {
   for (const file of files) {
     const source = await readFile(file, "utf8");
     for (const match of source.matchAll(importPattern)) {
-      const target = path.resolve(path.dirname(file), match[1]);
+      const localSpecifier = match[1].split(/[?#]/, 1)[0];
+      const target = path.resolve(path.dirname(file), localSpecifier);
       if (!target.startsWith(root + path.sep) || !await exists(target)) {
         missing.push(`${path.relative(root, file)} -> ${match[1]}`);
       }
@@ -71,7 +73,7 @@ const html = await readFile(path.join(output, "index.html"), "utf8");
 if (!/<div id="main-menu"(?![^>]*\bhidden\b)/.test(html)) {
   throw new Error("Main menu must be visible in the HTML before JavaScript initialization.");
 }
-for (const requiredAsset of ["style.css", "lib/peerjs.min.js", "main.js"]) {
+for (const requiredAsset of ["style.css", "lib/peerjs.min.js", "main.js", "Assets/building-atlas.svg"]) {
   if (!html.includes(requiredAsset) || !await exists(path.join(output, requiredAsset))) {
     throw new Error(`HTML entry point references a missing asset: ${requiredAsset}`);
   }
