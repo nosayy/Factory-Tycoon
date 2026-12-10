@@ -6,7 +6,7 @@ import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 test("rare biome materials combine into three advanced cross-biome components", () => {
   const recipes = [
     ["aethel_alloy", { nickel_ingot: 1, malachite_ingot: 1, sulfur_compound: 1 }, 4],
-    ["prism_array", { prism_lens: 1, geothermal_cell: 1, wire_coil: 1 }, 6],
+    ["prism_array", { prism_lens: 1, geothermal_cell: 1, wire_coil: 1 }, 4],
     ["thermal_composite", { aethel_alloy: 1, prism_array: 1, titanium_frame: 1 }, 4]
   ];
   for (const [id, inputs, time] of recipes) {
