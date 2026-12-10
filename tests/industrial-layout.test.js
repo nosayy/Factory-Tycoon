@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
 const { canPlaceBuilding, isPlayerPositionBlocked } = await import("../Core/simulation.js");
-const { getIndustrialRoadAt } = await import("../Data/planets.js");
+const { getIndustrialRoadAt, getIndustrialWorkAreaAt } = await import("../Data/planets.js");
 
 test("starter yard fixed facilities have separated service access", () => {
   const state = createInitialState();
@@ -44,7 +44,6 @@ test("starter road network does not cross original deposits or story ruins", () 
 
 test("starter production pads are clear, unlocked and suitable for 2x2 machinery", () => {
   const state = createInitialState();
-  const { getIndustrialWorkAreaAt } = await import("../Data/planets.js");
   const power = getIndustrialWorkAreaAt(state.planetId, 9, 12);
   const processing = getIndustrialWorkAreaAt(state.planetId, 13, 13);
   assert.equal(power?.id, "power");
