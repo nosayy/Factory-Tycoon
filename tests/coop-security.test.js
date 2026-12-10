@@ -183,6 +183,7 @@ test("host rejects actions from unregistered connections", () => {
 test("host processes a repeated request id only once", () => {
   const state = createInitialState();
   state.credits = 2000;
+  state.research.biomeStoryClues = ["rust_archive", "rust_signal"];
   state.remotePlayer.active = true;
   state.remotePlayer.targetX = 17.5;
   state.remotePlayer.targetY = 11.5;
