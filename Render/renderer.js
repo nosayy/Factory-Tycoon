@@ -32,10 +32,10 @@ export function getRobotVisualProfile(profession) {
     miner: { accent: "#fbbf24", panel: "#78350f", tool: "drill" },
     technician: { accent: "#67e8f9", panel: "#164e63", tool: "wrench" },
     engineer: { accent: "#c4b5fd", panel: "#4c1d95", tool: "welder" },
-    logistician: { accent: "#fbbf24", panel: "#713f12", tool: "cargo" },
+    logistician: { accent: "#f97316", panel: "#713f12", tool: "cargo" },
     scout: { accent: "#fb7185", panel: "#881337", tool: "scanner" },
     medic: { accent: "#fda4af", panel: "#9f1239", tool: "medical" },
-    entertainer: { accent: "#c4b5fd", panel: "#5b21b6", tool: "signal" }
+    entertainer: { accent: "#a78bfa", panel: "#5b21b6", tool: "signal" }
   };
   return profiles[profession] || { accent: "#cbd5e1", panel: "#334155", tool: "utility" };
 }
