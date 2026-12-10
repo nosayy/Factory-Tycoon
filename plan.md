@@ -43,7 +43,8 @@
 - [ ] Každý z piatich biómov musí mať jasne odlišný terén, farby, siluety, dekorácie, ložiská a atmosféru; odstrániť dôležité placeholdery.
 - [~] **Pokrytie modelmi budov:** atlas má 15 izometrických buniek — HUB a všetkých 14 stavieb okrem pásu; pás má samostatné orientované animované vykreslenie. Zostáva finálne vizuálne doladenie mierky, kontrastu, svetiel, materiálov a čitateľnosti na tablete.
 - [~] **Nový 2.5D smer budov — pokrytie modelmi:** SVG atlas teraz obsahuje pätnásť izometrických modelov: HUB a všetkých štrnásť stavieb okrem pásu. Najnovší blok doplnil jadrový reaktor, rozdeľovač a zlučovač; logistické uzly majú rozdielne smerové vizuály, reaktor má vlastnú kontajnmentovú siluetu. Pás si ponecháva samostatné orientované animované vykreslenie. Všetky atlasové stavby majú výberové a fyzické kolízne siluety; reaktorová kolízia bola zúžená na viditeľný obal, nie dekoratívnu platformu. Sklad si zachováva živý ukazovateľ naplnenia a prevádzkové svetlá ostávajú animované. Procedurálny fallback ostáva pri nedostupnom atlase. Pokrytie modelmi je implementované, no mierku, prekrytie, čitateľnosť a výkon treba ešte posúdiť priamo v hre na tablete.
-- [ ] Dokončiť animácie výrobných cyklov, pásov, postáv, robotov, dronov, počasia a prostredia. Animácie musia fungovať počas skutočného pohybu a práce, nie iba ako statická dekorácia.
+- [~] **Animácie dronov — ďalšia vrstva:** samostatné vizuálne profily opravy, zásobovania a logistiky; rotory majú pohybové rozmazanie, stavový priezor pulzuje, náklad sa kýve na závese a opravárenský nástroj vytvára pracovné iskry. Ide o čisto vykresľovaciu vrstvu bez zmeny simulácie trás alebo zásob. Zostáva doladiť pohyb a čitateľnosť na tablete.
+- [ ] Dokončiť animácie výrobných cyklov, pásov, postáv, robotov, počasia a prostredia. Animácie musia fungovať počas skutočného pohybu a práce, nie iba ako statická dekorácia.
 - [ ] Doladiť mierku a kontrast ložísk, menoviek robotov a dronov aj pri veľkej továrni a bežnom zoome.
 - [ ] Overiť grafické nastavenia výkon/kvalita a atmosféru na slabšom aj výkonnejšom zariadení.
 
@@ -106,3 +107,6 @@
 - [x] **Reaktor a logistické uzly — vizuálny blok:** jadrový reaktor, rozdeľovač a zlučovač majú nové izometrické modely v atlase, prevádzkové svetlá, vlastné výberové/kolízne siluety a cache refresh rendereru. Reaktorová fyzická kolízia kopíruje obal stavby, nie celú dekoratívnu platformu. Automatické testy pokrývajú zásah, priechod okolo aj fyzickú kolíziu; tabletové overenie zostáva otvorené.
 
 - [x] **CI po doplnení reaktora a logistických uzlov:** 322/322 testov úspešných, kontrola JavaScript syntaxe aj statický build úspešné (run `48623686744`).
+
+
+- [~] **Drony — vizuálne pracovné stavy:** rozlíšené farebné profily opravy, zásobovania a logistiky; doplnené rotorové blur, pulzujúce stavové svetlo, kývanie nákladu a iskry opravárenského nástroja. Automatické testy kontrolujú odlišné profily; tabletové overenie zostáva otvorené.
