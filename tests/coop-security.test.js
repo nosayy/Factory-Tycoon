@@ -703,3 +703,54 @@ test("remote interpolation adapts to movement packet jitter", () => {
     Date.now = realNow;
   }
 });
+
+
+test("cancelled relay join cannot restore a Co-op connection after disconnect", async () => {
+  const OriginalEventSource = globalThis.EventSource;
+  class MockEventSource {
+    constructor(url) {
+      this.url = url;
+      this.handlers = new Map();
+      this.closed = false;
+      MockEventSource.latest = this;
+    }
+    addEventListener(name, callback) {
+      this.handlers.set(name, callback);
+    }
+    close() {
+      this.closed = true;
+    }
+    emit(name, data = {}) {
+      this.handlers.get(name)?.({ data: JSON.stringify(data) });
+    }
+  }
+
+  globalThis.EventSource = MockEventSource;
+  try {
+    const state = createInitialState();
+    const manager = new CoopManager(state);
+    manager.role = "client";
+    manager._roomCode = "AE4-ABCDE";
+    manager._checkHttpRelayAvailable = async () => true;
+
+    const pendingJoin = manager._connectClientRelay("AE4-ABCDE", manager._sessionId);
+    await new Promise((resolve) => setImmediate(resolve));
+    const source = MockEventSource.latest;
+    assert.ok(source, "relay EventSource should be created");
+
+    manager.disconnect();
+    assert.equal(source.closed, true);
+    source.emit("relay_ready", { token: "late-token" });
+
+    const result = await pendingJoin;
+    assert.equal(result.ok, false);
+    assert.equal(manager.conn, null);
+    assert.equal(manager.transport, "none");
+    assert.equal(manager.role, "none");
+    assert.equal(manager._relayClientToken, "");
+    assert.equal(state.coopStatus, "Singleplayer");
+  } finally {
+    if (OriginalEventSource === undefined) delete globalThis.EventSource;
+    else globalThis.EventSource = OriginalEventSource;
+  }
+});
