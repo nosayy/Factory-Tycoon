@@ -1205,3 +1205,11 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Platná aktívna výprava pokračuje po načítaní s rovnakým zostávajúcim časom a rizikom; neznáma pripravená zásielka zostane v stave `ready` a naďalej sa bezpečne odmieta namiesto vyplatenia cudzej odmeny.
 - [x] Pridané regresné testy pre poškodenú geometriu expedičného centra, zachovanie aktívnej výpravy a neznámu návratovú zásielku.
 - [ ] Zostáva manuálne overiť pozastavenie/obnovenie hry počas aktívnej expedície na tablete a čitateľnosť návratového stavu.
+
+
+### Expedície — bezpečné vyzdvihnutie odmeny v staršom stave
+- [x] Pri vyzdvihnutí návratovej zásielky sa teraz najprv inicializuje objekt výskumu a až potom sa zapisujú prípadné archívne dáta. Predtým mohol neúplný/legacy stav bez `research` vyvolať výnimku po začatí vyplácania odmien.
+- [x] Pridaný regresný test: pripravená platná expedícia `salvage` sa dá vyzdvihnúť aj pri stave bez objektu `research`; kredity, materiály a počítadlá dokončenia sa zapíšu a misia sa vráti do `idle`.
+- [x] Preverené väzby progresu: 3 archívne dáta pre Termálnu ochranu pochádzajú z vedeckých skenov ruín; expedície sa odomykajú až po Termálnej ochrane a odomknutom štartovacom module, preto ich požiadavka na 2 archívne dáta nevytvára cyklickú závislosť. Kapitola 6 priamo vyžaduje skeny všetkých piatich biómov, nie opakovanie expedícií.
+- [x] Zistené, že expedície sú voliteľná zásobovacia/odmeňovacia slučka; ich počítadlá sa zatiaľ nepoužívajú ako podmienka kampane. Nepridával som umelé povinné úlohy ani nemenil ekonomiku.
+- [ ] Zostáva manuálne overiť ekonomické tempo a užitočnosť odmien počas kompletnej kampane na tablete.
