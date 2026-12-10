@@ -1622,4 +1622,31 @@ export function renderGame(ctx, state, vw, vh) {
     }
     ctx.textBaseline = "alphabetic";
   }
+  // Záver kampane AETHEL-4: trvalý, ale nenápadný stavový banner.
+  // Je vykreslený až nad svetom a nemení ovládanie ani simuláciu.
+  if (state.planetCompleted) {
+    const pulse = 0.5 + 0.5 * Math.sin(animationTime * 2.1);
+    const panelW = Math.min(390, vw - 28);
+    const panelH = 54;
+    const panelX = (vw - panelW) / 2;
+    const panelY = Math.max(12, safeTop - 48);
+    ctx.save();
+    ctx.fillStyle = "rgba(5, 24, 35, 0.92)";
+    ctx.beginPath();
+    ctx.roundRect(panelX, panelY, panelW, panelH, 9);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(103, 232, 249, ${0.55 + pulse * 0.4})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#a5f3fc";
+    ctx.font = "900 10px system-ui, sans-serif";
+    ctx.fillText("AETHEL-4  •  MISIA DOKONČENÁ", vw / 2, panelY + 17);
+    ctx.fillStyle = "#f0fdff";
+    ctx.font = "700 13px system-ui, sans-serif";
+    ctx.fillText("Planéta bola úspešne obnovená", vw / 2, panelY + 37);
+    ctx.restore();
+  }
+
 }
