@@ -26,7 +26,8 @@ const SUBMENU_ITEMS = {
     { tool: "refinery", label: buildItemLabel("refinery") },
     { tool: "assembler", label: buildItemLabel("assembler") },
     { tool: "nuclear_reactor", label: buildItemLabel("nuclear_reactor") },
-    { tool: "greenhouse", label: buildItemLabel("greenhouse") }
+    { tool: "greenhouse", label: buildItemLabel("greenhouse") },
+    { tool: "habitat_dome", label: buildItemLabel("habitat_dome") }
   ],
   logistics: [
     { tool: "belt", label: buildItemLabel("belt") },
