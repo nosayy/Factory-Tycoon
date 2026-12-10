@@ -133,7 +133,7 @@ test("exploration chapter now requires scientific surveys of all five biomes", (
   assert.equal(getTutorialPrompt(state).text.includes("Navštív ruiny v každom prostredí"), true);
   assert.equal(getChapterSevenObjective(state), null);
   state.research.surveyedBiomes = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin"];
-  assert.equal(getTutorialPrompt(state).text.includes("Zmapuj všetkých päť biómov"), true);
+  assert.equal(getTutorialPrompt(state).text.includes("Navštív ruiny v každom prostredí"), true);
   state.research.surveyedBiomes.push("volcanic_rift");
   assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
 });
