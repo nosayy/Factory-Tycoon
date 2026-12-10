@@ -47,6 +47,16 @@ export const PLANETS = {
       { id: "ruin_carbon_pump", name: "Opustená čerpacia stanica", biome: "carbon_basin", x: 3, y: 18, rewardCredits: 100, salvageItem: "fuel", salvageQuantity: 2, lore: "Záznamy odhaľujú starú ropnú trasu cez západnú panvu." },
       { id: "ruin_volcanic_vault", name: "Vulkanický dátový trezor", biome: "volcanic_rift", x: 31, y: 27, rewardCredits: 160, salvageItem: "crystal_core", salvageQuantity: 1, lore: "Trezor obsahuje posledné súradnice výskumu energetického kryštálu." }
     ],
+    // Pevný štartovací areál: voľné servisné koridory oddeľujú výrobu, expedície a obchod.
+    industrialLayout: {
+      roadSegments: [
+        { x1: 12, y1: 6, x2: 12, y2: 17 },
+        { x1: 12, y1: 10, x2: 20, y2: 10 },
+        { x1: 20, y1: 10, x2: 20, y2: 15 },
+        { x1: 11, y1: 15, x2: 20, y2: 15 },
+        { x1: 11, y1: 15, x2: 11, y2: 17 }
+      ]
+    },
     deposits: [
       // Pôvodné štartovacie žily ostávajú pri základni, aby sa nemenil úvod kampane.
       { id: "dep_fe_1", item: "iron_ore", x: 8, y: 10, richness: 1 },
@@ -103,4 +113,19 @@ export function getBiomeRegionAt(planetId, x, y) {
   return regions.find((region) =>
     tx >= region.x1 && tx <= region.x2 && ty >= region.y1 && ty <= region.y2
   ) || null;
+}
+
+
+export function getIndustrialRoadAt(planetId, x, y) {
+  const tx = Math.floor(Number(x));
+  const ty = Math.floor(Number(y));
+  if (!Number.isFinite(tx) || !Number.isFinite(ty)) return false;
+  const segments = PLANETS[planetId || "aethel-4"]?.industrialLayout?.roadSegments || [];
+  return segments.some((segment) =>
+    tx >= Math.min(segment.x1, segment.x2) &&
+    tx <= Math.max(segment.x1, segment.x2) &&
+    ty >= Math.min(segment.y1, segment.y2) &&
+    ty <= Math.max(segment.y1, segment.y2) &&
+    (segment.x1 === segment.x2 || segment.y1 === segment.y2)
+  );
 }
