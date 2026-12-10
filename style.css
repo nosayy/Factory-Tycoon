@@ -2927,10 +2927,11 @@ html.debug-mode #factory-debug { display: block !important; }
 @media (orientation: portrait) and (max-width: 900px) {
   body[data-layout="phone-portrait"] #minimap-panel,
   body[data-layout="tablet-portrait"] #minimap-panel {
-    top: calc(var(--hud-safe-top) + 8px);
+    top: calc(var(--hud-safe-top) + 108px);
     bottom: auto;
-    right: calc(10px + var(--safe-right));
+    left: calc(10px + var(--safe-left));
+    right: auto;
     width: min(190px, calc(100vw - 20px - var(--safe-left) - var(--safe-right)));
-    max-height: min(28dvh, 240px);
+    max-height: min(26dvh, 220px);
   }
 }
