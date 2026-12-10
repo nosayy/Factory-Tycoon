@@ -44,6 +44,7 @@
 - [ ] **Smerová animácia postáv:** hráč, spoluhráč aj roboti musia prirodzene reagovať na 8 smerov pohybu vrátane ľavého a diagonálnych smerov; pri zastavení si zachovať posledný smer, pri práci sa natočiť k cieľu a nesmú sa neprirodzene prevracať ani strácať snímky.
 - [ ] Zjednotiť profesionálny art direction piatich biómov; odstrániť dôležité placeholdery.
 - [ ] **Fog of War:** nepreskúmané územie zakryť nepriehľadnou atmosférickou hmlou, ktorá skryje terén aj objekty; mapu plynulo odkrývať podľa postupu prieskumu a už objavené územia ponechať odkryté.
+- [ ] **Prvý technický priechod (10. 12.):** renderer už používa osem smerových póz postáv a záverečnú hmlovú vrstvu, ktorá zakrýva aj objekty v uzamknutých zónach. Zostáva doladiť plynulé prechody smerov, skutočné postupné odkrývanie, okraje hmly a overiť výsledok priamo v hre na tablete.
 - [ ] Doplniť plynulé prechody okraja hmly, jemné vrstvenie oparu a samostatné farebné ladenie hmly pre každý bióm.
 - [ ] Udržať jednotný profesionálny 2.5D sci-fi industriálny štýl: konzistentná mierka, perspektíva, materiály, svetelné akcenty, tiene a čitateľnosť pri oddialení aj na tablete.
 - [~] Doplniť chýbajúcu ambientnú vrstvu a hudbu; zachovať ovládanie hlasitosti. Procedurálny podklad a atmosférický šum už reagujú na aktuálny bióm, počasie a denný cyklus, používajú existujúcu hlasitosť/stlmenie a stíchnu pri pozastavení. Pridané automatické testy odomknutia audia, hlasitosti, stlmenia, ambientnej vrstvy a zvukových signálov. Zostáva posluchové doladenie na mobile/tablete a overenie vyváženia hlasitosti.
