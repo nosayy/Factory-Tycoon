@@ -92,6 +92,7 @@ export class CoopManager {
     this._relaySyncBusy = false;
     this._relayCheckedAt = 0;
     this._busy = false;
+    this._sessionId = 0;
     this._roomCode = "";
     this._reconnectTimer = null;
     this._reconnectAttempts = 0;
@@ -207,6 +208,8 @@ export class CoopManager {
   }
 
   disconnect() {
+    this._sessionId += 1;
+    this._busy = false;
     if (this._reconnectTimer) clearTimeout(this._reconnectTimer);
     if (this._hostRelayReconnectTimer) clearTimeout(this._hostRelayReconnectTimer);
     this._reconnectTimer = null;
@@ -428,9 +431,12 @@ export class CoopManager {
     });
   }
 
-  async _connectClientRelay(roomCode) {
+  async _connectClientRelay(roomCode, sessionId = this._sessionId) {
     if (!(await this._checkHttpRelayAvailable())) {
       return { ok: false, reason: "Záložný relay nie je na tomto hostingu dostupný" };
+    }
+    if (sessionId !== this._sessionId || this.role !== "client" || this._roomCode !== roomCode) {
+      return { ok: false, reason: "Pripájanie bolo zrušené" };
     }
     this._destroyRelayOnly();
     this._relayRoom = roomCode;
@@ -451,6 +457,15 @@ export class CoopManager {
       }, 5000);
 
       es.addEventListener("relay_ready", (ev) => {
+        if (sessionId !== this._sessionId || this.role !== "client" || this._roomCode !== roomCode || this._relaySource !== es) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            es.close();
+            resolve({ ok: false, reason: "Pripájanie bolo zrušené" });
+          }
+          return;
+        }
         let data = {};
         try {
           data = JSON.parse(ev.data || "{}");
@@ -1119,6 +1134,7 @@ export class CoopManager {
     const cleanCode = normalizeRoomCode(hostCode);
     if (!cleanCode) return false;
 
+    const sessionId = ++this._sessionId;
     this._busy = true;
     try {
       this._destroyPeer();
@@ -1146,6 +1162,11 @@ export class CoopManager {
           }, 4500);
 
           peer.on("open", (id) => {
+            if (sessionId !== this._sessionId || this.role !== "client" || this._roomCode !== cleanCode) {
+              try { peer.destroy(); } catch (_) {}
+              finish(false, "Pripájanie bolo zrušené");
+              return;
+            }
             this.myId = id || "";
             const conn = peer.connect(cleanCode, {
               reliable: true,
@@ -1160,6 +1181,7 @@ export class CoopManager {
           });
         });
 
+        if (sessionId !== this._sessionId || this.role !== "client" || this._roomCode !== cleanCode) return false;
         if (p2pResult.ok) {
           this._reconnectAttempts = 0;
           this.transport = "p2p";
@@ -1177,7 +1199,8 @@ export class CoopManager {
 
       if (this._canUseHttpRelay()) {
         this.state.coopStatus = "Pripájam sa cez záložný server...";
-        const relayRes = await this._connectClientRelay(cleanCode);
+        const relayRes = await this._connectClientRelay(cleanCode, sessionId);
+        if (sessionId !== this._sessionId || this.role !== "client" || this._roomCode !== cleanCode) return false;
         if (relayRes.ok) {
           this._reconnectAttempts = 0;
           if (typeof this.onClientJoinReset === "function") {
@@ -1199,7 +1222,7 @@ export class CoopManager {
       this.state.statusMessage = `Nepodarilo sa pripojiť: ${errText}`;
       return false;
     } finally {
-      this._busy = false;
+      if (sessionId === this._sessionId) this._busy = false;
     }
   }
 }
