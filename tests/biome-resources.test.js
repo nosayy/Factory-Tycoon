@@ -33,8 +33,7 @@ test("rare veins gain the biome specialization bonus only in their native unlock
     assert.equal(getBiomeMiningMultiplier(state, deposit), 1.25, biome);
   }
   const nickel = state.deposits.find((entry) => entry.item === "nickel_ore");
-  const copperZone = state.zones.find((zone) => zone.biome === "copper_dunes");
-  copperZone.unlocked = false;
+  state.zones.find((zone) => zone.id === "start_zone").unlocked = false;
   assert.equal(getBiomeMiningMultiplier(state, nickel), 1);
 });
 
