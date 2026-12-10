@@ -2671,3 +2671,58 @@ html.debug-mode #factory-debug { display: block !important; }
   #hud-top .hud-pill { min-height: 25px; padding: 3px 6px; }
   #hud-controls button { min-height: 30px; }
 }
+
+
+/* Assigned crew inside the direct building operations card. */
+.mgmt-selected-building__workers {
+  margin-top: 10px;
+  padding: 9px;
+  border: 1px solid rgba(103, 176, 205, .24);
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(10, 25, 38, .92), rgba(17, 35, 48, .82));
+}
+.mgmt-selected-building__workers-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  color: #a9c8d8;
+  letter-spacing: .09em;
+  font-size: 9px;
+}
+.mgmt-selected-building__workers-head strong {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: #d8f3ff;
+  background: rgba(14, 116, 144, .3);
+  border: 1px solid rgba(103, 232, 249, .35);
+  font-size: 11px;
+}
+.mgmt-selected-building__workers > p {
+  margin: 0;
+  color: #8198a8;
+  font-size: 10px;
+}
+.mgmt-worker-row {
+  display: grid;
+  grid-template-columns: minmax(85px, 1fr) minmax(80px, .8fr) auto;
+  gap: 5px 9px;
+  align-items: center;
+  padding: 7px 0;
+  border-top: 1px solid rgba(148, 163, 184, .12);
+  color: #aebfca;
+  font-size: 10px;
+}
+.mgmt-worker-row strong { color: #e2edf3; font-size: 11px; }
+.mgmt-worker-row b { color: #7dd3fc; font-size: 10px; text-align: right; }
+@media (max-width: 560px) {
+  .mgmt-worker-row {
+    grid-template-columns: minmax(90px, 1fr) minmax(75px, 1fr);
+  }
+  .mgmt-worker-row b { text-align: left; }
+}
