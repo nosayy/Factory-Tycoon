@@ -18,15 +18,15 @@ const migrateVersionTwoPoint = (point, keys = ["x", "y"]) => {
   for (const key of keys) if (Number.isFinite(Number(point[key]))) migrated[key] = migrateVersionTwoCoordinate(point[key]);
   return migrated;
 };
-const remapLegacyExploration = (values, oldSize) => {
+const remapLegacyExploration = (values, oldSize, isVersionTwoLayout = false) => {
   const migrated = new Set();
   for (const value of Array.isArray(values) ? values : []) {
     const index = Math.floor(Number(value));
     if (!Number.isSafeInteger(index) || index < 0 || index >= oldSize * oldSize) continue;
     const oldX = index % oldSize;
     const oldY = Math.floor(index / oldSize);
-    const x = oldSize === 80 && false ? oldX : oldX;
-    const y = oldY;
+    const x = isVersionTwoLayout ? migrateVersionTwoCoordinate(oldX) : oldX;
+    const y = isVersionTwoLayout ? migrateVersionTwoCoordinate(oldY) : oldY;
     if (x < MAP_SIZE && y < MAP_SIZE) migrated.add(y * MAP_SIZE + x);
   }
   return [...migrated].slice(0, MAP_SIZE * MAP_SIZE);
@@ -298,7 +298,7 @@ function normalizeState(raw) {
     mapSize: base.mapSize,
     worldLayoutVersion: WORLD_LAYOUT_VERSION,
     exploredTiles: requiresMapMigration
-      ? remapLegacyExploration(raw.exploredTiles, oldMapSize)
+      ? remapLegacyExploration(raw.exploredTiles, oldMapSize, isVersionTwoLayout)
       : (Array.isArray(raw.exploredTiles)
         ? [...new Set(raw.exploredTiles.map((value) => Math.floor(Number(value))).filter((value) => Number.isSafeInteger(value) && value >= 0 && value < base.mapSize * base.mapSize))].slice(0, base.mapSize * base.mapSize)
         : []),
