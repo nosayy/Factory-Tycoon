@@ -727,6 +727,8 @@ export function renderGame(ctx, state, vw, vh) {
           ? "LIS"
           : b.type === "nuclear_reactor"
           ? "JAD"
+          : b.type === "greenhouse"
+          ? "SKL"
           : b.type.toUpperCase();
       ctx.fillStyle = "#f8fafc";
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.2))}px system-ui, sans-serif`;
