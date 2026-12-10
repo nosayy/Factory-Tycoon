@@ -298,3 +298,14 @@ test("invalid delta-time values cannot poison player coordinates", () => {
     assert.ok(Number.isFinite(state.biomeEvents.cooldown), "biome cooldown after dt=" + dt);
   }
 });
+test("manual mining accumulates across eight short action taps", () => {
+  const state = createInitialState();
+  state.player.x = 7.5;
+  state.player.y = 10.5;
+  state.player.inventory = {};
+  state.player.carryMax = 10;
+  state.deposits = [{ id: "qa-iron", item: "iron_ore", x: 8, y: 10, richness: 10 }];
+  for (let tap = 0; tap < 8; tap++) triggerPlayerAction(state, 1);
+  assert.equal(state.player.inventory.iron_ore, 1);
+  assert.equal(state.player.mineProgress, 0);
+});
