@@ -233,6 +233,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       const current = await page.evaluate(() => window.__factoryDebugSnapshot?.());
       return current.interactionTarget;
     }, { timeout: 12_000 }).toBe("deposit");
+    await expect.poll(async () => (await page.evaluate(() => window.__factoryDebugSnapshot?.())).isMoving).toBe(false);
 
     // Each tap contributes one second to manual mining; eight taps complete one ore.
     const actionButton = page.locator("#btn-action");
