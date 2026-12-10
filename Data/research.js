@@ -69,7 +69,8 @@ export const RESEARCH_NODES = {
     requiresLaunchPad: true,
     requiresArchaeologyData: 3,
     cost: { titanium_ingot: 10, crystal_core: 1 },
-    effect: { volcanicTerrainMult: 1.0 },
+    effect: { volcanicTerrainMult: 1.0 }
+  },
   rare_metallurgy: {
     id: "rare_metallurgy",
     name: "Metalurgia vzácnych zliatin",
@@ -77,7 +78,7 @@ export const RESEARCH_NODES = {
     requires: "thermal_suit",
     requiresLaunchPad: true,
     cost: { aethel_alloy: 2, prism_array: 1, nickel_ingot: 4 },
-    effect: { smelterSpeedMult: 1.1 }
+    effect: { smelterSpeedMult: 1.1, assemblerSpeedMult: 1.1 }
   },
   deep_core_engineering: {
     id: "deep_core_engineering",
