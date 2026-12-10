@@ -502,3 +502,61 @@ test("host rejects machine repair when the guest is too far away", () => {
   assert.equal(state.placedBuildings[0].durability, 50);
   assert.equal(state.credits, 1000);
 });
+
+
+test("client schedules bounded automatic reconnect after a lost session", () => {
+  const state = createInitialState();
+  const manager = new CoopManager(state);
+  manager.role = "client";
+  manager._roomCode = "AE4-ABCDE";
+  const originalSetTimeout = globalThis.setTimeout;
+  const originalClearTimeout = globalThis.clearTimeout;
+  let scheduled = null;
+  let cleared = null;
+  try {
+    globalThis.setTimeout = (callback, delay) => {
+      scheduled = { callback, delay };
+      return { reconnectTimer: true };
+    };
+    globalThis.clearTimeout = (timer) => { cleared = timer; };
+    manager._scheduleReconnect("test disconnect");
+    assert.equal(state.remotePlayer.active, false);
+    assert.match(state.coopStatus, /obnovujem/);
+    assert.equal(scheduled.delay, 1000);
+    assert.equal(typeof scheduled.callback, "function");
+    manager.disconnect();
+    assert.deepEqual(cleared, { reconnectTimer: true });
+    assert.equal(manager._roomCode, "");
+    assert.equal(manager._reconnectTimer, null);
+  } finally {
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
+  }
+});
+
+test("reconnect backoff increases and is capped at ten seconds", () => {
+  const state = createInitialState();
+  const manager = new CoopManager(state);
+  manager.role = "client";
+  manager._roomCode = "AE4-ABCDE";
+  const originalSetTimeout = globalThis.setTimeout;
+  const originalClearTimeout = globalThis.clearTimeout;
+  const delays = [];
+  try {
+    globalThis.setTimeout = (_callback, delay) => {
+      delays.push(delay);
+      return { timer: delays.length };
+    };
+    globalThis.clearTimeout = () => {};
+    for (let i = 0; i < 6; i++) {
+      manager._scheduleReconnect();
+      manager._reconnectTimer = null;
+    }
+    assert.deepEqual(delays, [1000, 2000, 4000, 8000, 8000, 8000]);
+    assert.equal(manager._reconnectAttempts, 6);
+    manager.disconnect();
+  } finally {
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
+  }
+});
