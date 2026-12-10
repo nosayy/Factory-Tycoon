@@ -2064,9 +2064,18 @@ export function deployFactoryBlueprint(state, blueprintId, originX, originY) {
   if ((Number(state.credits) || 0) < cost) { state.statusMessage = "Blueprint potrebuje " + cost + " CR."; return false; }
   const reserved = new Set();
   for (const p of placements) {
-    const key = p.x + ":" + p.y;
-    if (reserved.has(key) || !canPlaceBuilding(state, p.type, p.x, p.y)) { state.statusMessage = "Blueprint sa sem nezmestí: skontroluj voľné a odomknuté polia aj ložiská vrtákov."; return false; }
-    reserved.add(key);
+    const def = BUILDINGS[p.type] || {};
+    const width = Math.max(1, Number(def.footprintW) || 1);
+    const height = Math.max(1, Number(def.footprintH) || 1);
+    const cells = [];
+    for (let ox = 0; ox < width; ox++) {
+      for (let oy = 0; oy < height; oy++) cells.push((p.x + ox) + ":" + (p.y + oy));
+    }
+    if (cells.some((key) => reserved.has(key)) || !canPlaceBuilding(state, p.type, p.x, p.y)) {
+      state.statusMessage = "Blueprint sa sem nezmestí: skontroluj voľné a odomknuté polia aj ložiská vrtákov.";
+      return false;
+    }
+    for (const key of cells) reserved.add(key);
   }
   state.credits -= cost;
   for (const p of placements) {
