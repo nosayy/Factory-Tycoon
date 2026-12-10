@@ -2922,10 +2922,7 @@ html.debug-mode #factory-debug { display: block !important; }
   #minimap-canvas { max-height: 112px; }
 }
 
-/* Explicit research-card drag gesture: pointer events drive scrollTop on touch. */
-.research-list.is-drag-ready { cursor: grabbing; }
-.research-list.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
-.research-list.is-dragging .research-node { pointer-events: none; }
+
 /* Portrait minimap must stay clear of the bottom-right action control. */
 @media (orientation: portrait) and (max-width: 900px) {
   body[data-layout="phone-portrait"] #minimap-panel,
