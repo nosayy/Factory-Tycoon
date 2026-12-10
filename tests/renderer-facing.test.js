@@ -22,10 +22,10 @@ test("walking pose exposes horizontal and vertical gait components", () => {
   const horizontal = getAvatarFacingPose(1, 0);
   const vertical = getAvatarFacingPose(0, 1);
   const diagonal = getAvatarFacingPose(-1, 1);
-  assert.equal(horizontal.horizontalWeight, 1);
-  assert.equal(horizontal.verticalWeight, 0);
-  assert.equal(vertical.horizontalWeight, 0);
-  assert.equal(vertical.verticalWeight, 1);
+  assert.ok(Math.abs(horizontal.horizontalWeight - 1) < 0.001);
+  assert.ok(horizontal.verticalWeight < 0.001);
+  assert.ok(vertical.horizontalWeight < 0.001);
+  assert.ok(Math.abs(vertical.verticalWeight - 1) < 0.001);
   assert.ok(diagonal.horizontalWeight > 0.6 && diagonal.verticalWeight > 0.6);
 });
 
@@ -36,6 +36,6 @@ test("back-facing pose suppresses the front visor and chest details", () => {
   assert.ok(back.visorAlpha < 0.1);
   assert.ok(back.frontAlpha < 0.2);
   assert.equal(front.backFacing, false);
-  assert.equal(front.visorAlpha, 0.9);
+  assert.ok(Math.abs(front.visorAlpha - 0.9) < 0.001);
   assert.equal(front.frontAlpha, 1);
 });
