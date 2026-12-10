@@ -31,7 +31,7 @@ test("logistics office is a powered specialist workplace unlocked by express bel
   assert.equal(BUILDINGS.logistics_office.powerUse, 2);
   assert.equal(BUILDINGS.logistics_office.requiredResearch, "express_belts");
   state.research.unlocked.express_belts = true;
-  assert.equal(canPlaceBuilding(state, "logistics_office", 5, 5), true);
+  assert.equal(canPlaceBuilding(state, "logistics_office", 7, 7), true);
 });
 
 test("logistician assignment is restricted to a logistics office", () => {
