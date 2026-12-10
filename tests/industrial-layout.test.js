@@ -28,7 +28,7 @@ test("industrial service roads remain clear for walking and cannot be occupied b
   state.research.unlocked.basic_automation = true;
   assert.equal(canPlaceBuilding(state, "smelter", 12, 9), false);
   assert.equal(canPlaceBuilding(state, "belt", 16, 10), false);
-  assert.equal(canPlaceBuilding(state, "smelter", 13, 11), true);
+  assert.equal(canPlaceBuilding(state, "smelter", 13, 13), true);
 });
 
 test("starter road network does not cross original deposits or story ruins", () => {
