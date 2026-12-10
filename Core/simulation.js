@@ -1363,7 +1363,7 @@ export function startExpedition(state, missionId = "signal") {
   mission.remaining = duration;
   mission.dispatchWeather = weather;
   mission.riskPenalty = config.weatherRisk.includes(weather) ? config.riskLoss : 0;
-  state.statusMessage = config.name + " vyrazila. Návrat približne o " + config.duration + " sekúnd herného času." +
+  state.statusMessage = config.name + " vyrazila. Návrat približne o " + duration + " sekúnd herného času." + (scouts ? " Prieskumníci skracujú cestu o " + (scouts * 10) + " %." : "") +
     (mission.riskPenalty > 0 ? " Aktuálne počasie zvyšuje riziko straty časti nákladu." : "");
   return true;
 }
