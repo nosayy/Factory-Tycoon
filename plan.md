@@ -222,3 +222,10 @@
 - [x] Všetkých 12 kariet manažmentu sa v prehliadači otvorí a vykreslí; debug konzola sa otvára a zatvára bez chyby.
 - [~] Rozšírené hranie cez prehliadač: pridaný test reálneho kliknutia na ložisko, pohybu postavy k nemu, ťažby cez tlačidlo AKCIA a výberu suroviny v batohu; pridaný test uzamknutej výstavby pred opravou pece a reálneho verbovania kolonistu so zmenou kreditov. Ďalšie scenáre: oprava pece, odomknutie automatizácie, umiestnenie/rotácia/presun/búranie budov, výrobný tok, obchod, expedície, výskum, drony, blueprinty a biómy.
 - [ ] Samostatne vykonať manuálny test na fyzickom tablete a dvojzariadenový Co-op test; automatizácia prehliadača ich nenahrádza.
+
+
+## Ovládanie výskumných kariet – oprava a regresný test
+- [x] Výskumné karty majú vlastnú zvislú posúvateľnú oblasť, aby sa zoznam nezrezával vnútri manažmentu.
+- [x] Výskumný zoznam podporuje koliesko myši, fokus/klávesnicu a dotykové zvislé posúvanie (touch-action: pan-y).
+- [x] Pridaný Chromium E2E test, ktorý overuje reálnu výšku obsahu, overflow, zmenu scroll pozície kolieskom a klávesou End, dostupnosť poslednej karty a mobilné touch CSS.
+- [ ] Manuálne overiť na fyzickom tablete/telefóne, že swipe prstom po kartách výskumu plynulo posúva obsah.
