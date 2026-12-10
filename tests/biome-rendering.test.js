@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -113,4 +113,14 @@ test("robot workers receive distinct visual task profiles for their workplace", 
   assert.equal(getBotWorkVisualProfile("scout", "recreation_hub").task, "service");
   assert.deepEqual(getBotWorkVisualProfile("technician", "storage"), { task: "service", color: "#67e8f9", tool: "scanner" });
   assert.equal(getBotWorkVisualProfile("botanist", null).task, "service");
+});
+
+
+test("atlas production machines have distinct animated work mechanisms", () => {
+  const types = ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"];
+  const profiles = types.map(getMachineAnimationProfile);
+  assert.equal(new Set(profiles.map((profile) => profile.motion)).size, types.length);
+  assert.equal(new Set(profiles.map((profile) => profile.color)).size, types.length);
+  assert.ok(profiles.every((profile) => profile.speed > 0));
+  assert.equal(getMachineAnimationProfile("unknown").motion, "idle");
 });
