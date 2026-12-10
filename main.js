@@ -252,7 +252,10 @@ function handleActionTap(explicitTarget = null) {
 
 try {
   if (canvas) {
-    setupControls(canvas, state, { onActionTap: handleActionTap });
+    setupControls(canvas, state, {
+      onActionTap: handleActionTap,
+      onBuildingSelect: (building) => managementApi?.openBuildingDetails?.(building.id) || false
+    });
   }
 } catch (err) {
   fatalError = `Controls: ${err?.message || err}`;
