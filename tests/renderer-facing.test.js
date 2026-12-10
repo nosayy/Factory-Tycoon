@@ -75,3 +75,16 @@ test("idle characters preserve their last movement direction", () => {
   assert.ok(Math.abs(idleTurning.x - turning.x) < 0.001);
   assert.ok(Math.abs(idleTurning.y - turning.y) < 0.001);
 });
+
+
+test("conveyor visual profile detects only a real perpendicular upstream turn", async () => {
+  const { getBeltTurnProfile } = await import("../Render/renderer.js");
+  const belt = { type: "belt", x: 4, y: 4, dir: { dx: 1, dy: 0 } };
+  const north = { type: "belt", x: 4, y: 3, dir: { dx: 0, dy: 1 } };
+  const south = { type: "belt", x: 4, y: 5, dir: { dx: 0, dy: -1 } };
+  const straight = { type: "belt", x: 3, y: 4, dir: { dx: 1, dy: 0 } };
+  assert.deepEqual(getBeltTurnProfile(belt, [north, belt]), { entrySide: -1, outgoing: { dx: 1, dy: 0 } });
+  assert.deepEqual(getBeltTurnProfile(belt, [south, belt]), { entrySide: 1, outgoing: { dx: 1, dy: 0 } });
+  assert.equal(getBeltTurnProfile(belt, [straight, belt]), null);
+  assert.equal(getBeltTurnProfile(belt, [belt]), null);
+});
