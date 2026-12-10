@@ -87,6 +87,7 @@
 7. Pred vydaním musí byť hra otestovaná na tablete a v Co-op na dvoch zariadeniach.
 
 ## 6. Stav poslednej kontroly — 10. 12. 2026
+- [x] Prvý 2.5D sprite atlas (HUB + šesť výrobných siluet) je v `Assets/building-atlas.svg`; renderer používa atlas s procedurálnym fallbackom. Commit `bd34fa8a`: CI úspešné — kompletná sada 303 testov, syntax kontrola aj statický build. Tabletové vizuálne overenie ešte čaká.
 - [x] Repo `main`: automatická kontrola pre commit `69c02c66` prešla; nový vizuálny commit `29ac965b` čaká na vlastnú CI a Pages kontrolu.
 - [x] Testy zahŕňajú pohyb, kampane, biómy, expedície, save/migráciu, mobilné správanie, Co-op bezpečnosť, relay API, smerové pózy, regresné kontroly HUD/onboardingu a odlišné materiálové, atmosférické, dekoratívne a výrobno-strojové profily.
 - [x] Automatické testy pokrývajú perzistentné odkrývanie jednotlivých dlaždíc, hranice odomknutých sektorov a skrytie nepreskúmaných ložísk na minimape; vizuálne overenie v hre ešte chýba.
