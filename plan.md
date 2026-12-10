@@ -1087,3 +1087,14 @@ Základná hra je pripravená na vydanie, keď:
 - Blok je súčasťou dokončenia grafiky a optimalizácie pre tablety; nepridáva hernú mechaniku ani nemení save formát, ekonomiku či multiplayer.
 - Commits: nastavenia `4750142accd30735ba6e92af094ef9d883b3e542`; zapojenie a UI následne v histórii repozitára.
 - Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Treba otestovať prepínanie všetkých troch profilov na tablete, návrat do hry a zachovanie voľby po obnovení stránky.
+
+
+## 91. Obnova Co-op spojenia po výpadku siete
+- Klient si počas aktívnej Co-op relácie uchová kód miestnosti a pri zatvorení P2P dátového kanála alebo definitívnom zlyhaní ICE automaticky spustí opätovné pripojenie.
+- Obnova používa existujúcu cestu pripojenia: najprv WebRTC P2P a pri neúspechu existujúci HTTP/SSE relay. Po návrate do viditeľnej karty sa kontroluje stav klientského spojenia a prípadne sa spustí rovnaký proces obnovy.
+- Opakovanie používa rastúci odstup 1, 2, 4 a 8 sekúnd (s horným limitom 8 sekúnd), aby výpadok nespôsobil nekonečnú rýchlu sériu pokusov. Po úspešnom spojení sa počítadlo vynuluje.
+- Manuálne odpojenie zruší čakajúci reconnect a vymaže uložený kód miestnosti; hra sa teda sama znovu nepripojí po tom, čo hráč zvolí odpojenie.
+- Pridané cielené testy plánovania, rastúceho intervalu a zrušenia reconnectu v `tests/coop-security.test.js`.
+- Zmenené súbory: `Coop/coopManager.js`, `tests/coop-security.test.js`.
+- Commits: reconnect `7d278267706f6320c7e0433cc31df1c6d9843159`; P2P/ICE a relay obnova `254d32173bd46edac4c5405cce4cbd30d34e99b6`; testy `feea76d90964fd196b4faf0535ecbfa4b049011a`.
+- Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Reálne overenie na dvoch zariadeniach pri vypnutí/zapnutí Wi-Fi zostáva potrebné; serverový relay je pamäťový proces a pri reštarte hostingu sa miestnosť stratí.
