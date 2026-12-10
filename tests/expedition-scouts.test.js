@@ -23,6 +23,13 @@ function expeditionReadyState(scouts = 0) {
   return state;
 }
 
+test("colonists can be trained as scouts and assigned to the expedition center", () => {
+  const state = expeditionReadyState(0);
+  assert.equal(assignColonistProfession(state, "colonist-1", "scout"), true);
+  assert.equal(assignColonistWorkplace(state, "colonist-1", "expedition_pad"), true);
+  assert.equal(state.colony.colonists[0].workBuildingId, "expedition_pad");
+});
+
 test("scouts can only be assigned to the expedition center and the team is capped at two", () => {
   const state = expeditionReadyState(0);
   for (let i = 0; i < 3; i++) {
