@@ -44,6 +44,7 @@ test("staffed recreation center improves morale only when food upkeep succeeds",
   assignColonistProfession(hungry, "entertainer-1", "entertainer");
   assignColonistWorkplace(hungry, "entertainer-1", "recreation-1");
   hungry.colony.rations = 0;
+  hungry.colony.colonists[0].profession = "technician";
   const hungryBefore = hungry.colony.morale;
   advanceColony(hungry, 60);
   assert.equal(hungry.colony.morale, hungryBefore - 6);
