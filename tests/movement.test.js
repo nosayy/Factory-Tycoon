@@ -267,3 +267,13 @@ test("player collision respects the habitat greenhouse and storage silhouettes",
     assert.equal(isPlayerPositionBlocked(state, 21.6, 22.5), false, type);
   }
 });
+
+
+test("player collision respects recreation hub, clinic and logistics office bodies", () => {
+  for (const type of ["recreation_hub", "clinic", "logistics_office"]) {
+    const state = createInitialState();
+    state.placedBuildings = [{ id: type, type, x: 22, y: 22, w: 1, h: 1 }];
+    assert.equal(isPlayerPositionBlocked(state, 22.5, 22.5), true, type);
+    assert.equal(isPlayerPositionBlocked(state, 21.6, 22.5), false, type);
+  }
+});
