@@ -93,7 +93,7 @@
 - [x] **Kolízie ložísk rúd:** ložiská teraz blokujú hráča kruhovým obrysom okolo stredu dlaždice. Platí to pre joystick aj tap-to-move/BFS trasovanie; automatická cesta ložisko obíde a hráč sa k nemu dostane z priľahlej dlaždice. Pridané regresné testy priameho pohybu a obchádzania. Vizuálny polomer bude možné doladiť po kontrole na tablete.
 - [x] **Kolízie archeologických ruín:** kamenné základne ruín majú vlastný kruhový kolízny obrys. Ruiny blokujú joystick aj automatickú trasu; hráč ich môže stále skenovať/objavovať z existujúcej interakčnej vzdialenosti. Pridané testy priameho pohybu aj obchádzania.
 - [~] **Presná kolízia jadrového reaktora:** procedurálny reaktor používa vlastný profil zodpovedajúci vykreslenej základni; joystick aj tap-to-move rešpektujú užší fyzický obrys a ponechávajú voľný priestor vedľa modelu. Automatické regresné testy sú pridané.
-- [x] Repo `main`: CI pre commit `47ceb83b` prešlo — všetkých 316 testov úspešných, kontrola JavaScript syntaxe aj statický build úspešné. Vizuálne overenie na tablete stále čaká.
+- [x] Repo `main`: CI pre rozšírený atlas budov prešlo — všetkých 318 testov úspešných, kontrola JavaScript syntaxe aj statický build úspešné. Vizuálne overenie na tablete stále čaká.
 - [x] Testy zahŕňajú pohyb, kampane, biómy, expedície, save/migráciu, mobilné správanie, Co-op bezpečnosť, relay API, smerové pózy, regresné kontroly HUD/onboardingu a odlišné materiálové, atmosférické, dekoratívne a výrobno-strojové profily.
 - [x] Automatické testy pokrývajú perzistentné odkrývanie jednotlivých dlaždíc, hranice odomknutých sektorov a skrytie nepreskúmaných ložísk na minimape; vizuálne overenie v hre ešte chýba.
 - [ ] Relay miestnosti sú iba v pamäti procesu; reštart servera ich vymaže.
