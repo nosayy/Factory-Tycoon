@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
+import { ITEMS } from "../Data/items.js";
+import { getBiomeMiningMultiplier } from "../Core/simulation.js";
+
+const rareVeins = [
+  ["rustlands", "nickel_ore", 13, 15, 48],
+  ["copper_dunes", "malachite", 24, 15, 52],
+  ["silicon_highlands", "prism_shard", 17, 4, 68],
+  ["carbon_basin", "sulfur_crystal", 4, 19, 58],
+  ["volcanic_rift", "geothermal_core", 30, 29, 95]
+];
+
+test("each biome contains a distinct high-grade rare vein with a matching resource definition", () => {
+  const state = createInitialState();
+  for (const [biome, item, x, y, price] of rareVeins) {
+    const deposit = state.deposits.find((entry) => entry.item === item && entry.x === x && entry.y === y);
+    const zone = state.zones.find((entry) => entry.biome === biome && x >= entry.x1 && x <= entry.x2 && y >= entry.y1 && y <= entry.y2);
+    assert.ok(deposit, biome + " must contain " + item);
+    assert.equal(deposit.richness, 3);
+    assert.ok(zone, biome + " rare vein must lie inside its biome zone");
+    assert.equal(ITEMS[item].sellPrice, price);
+    assert.equal(ITEMS[item].category, "ore");
+  }
+});
+
+test("rare veins gain the biome specialization bonus only in their native unlocked biome", () => {
+  const state = createInitialState();
+  for (const zone of state.zones) zone.unlocked = true;
+  for (const [biome, item, x, y] of rareVeins) {
+    const deposit = state.deposits.find((entry) => entry.item === item && entry.x === x && entry.y === y);
+    assert.equal(getBiomeMiningMultiplier(state, deposit), 1.25, biome);
+  }
+  const nickel = state.deposits.find((entry) => entry.item === "nickel_ore");
+  const copperZone = state.zones.find((zone) => zone.biome === "copper_dunes");
+  copperZone.unlocked = false;
+  assert.equal(getBiomeMiningMultiplier(state, nickel), 1);
+});
+
+test("rare biome deposits are added to existing saves without resetting player progress", () => {
+  const previousStorage = globalThis.localStorage;
+  const values = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: (key) => values.delete(key)
+  };
+  try {
+    const state = createInitialState();
+    state.deposits = state.deposits.filter((deposit) => deposit.item !== "geothermal_core");
+    state.credits = 777;
+    assert.equal(saveGame(state, 1), true);
+    const restored = loadGame(1);
+    assert.equal(restored.credits, 777);
+    assert.ok(restored.deposits.some((deposit) => deposit.item === "geothermal_core"));
+    assert.ok(restored.deposits.some((deposit) => deposit.item === "nickel_ore"));
+    clearSave(1);
+  } finally {
+    if (previousStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previousStorage;
+  }
+});
