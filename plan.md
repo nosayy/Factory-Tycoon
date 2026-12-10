@@ -1213,3 +1213,12 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Preverené väzby progresu: 3 archívne dáta pre Termálnu ochranu pochádzajú z vedeckých skenov ruín; expedície sa odomykajú až po Termálnej ochrane a odomknutom štartovacom module, preto ich požiadavka na 2 archívne dáta nevytvára cyklickú závislosť. Kapitola 6 priamo vyžaduje skeny všetkých piatich biómov, nie opakovanie expedícií.
 - [x] Zistené, že expedície sú voliteľná zásobovacia/odmeňovacia slučka; ich počítadlá sa zatiaľ nepoužívajú ako podmienka kampane. Nepridával som umelé povinné úlohy ani nemenil ekonomiku.
 - [ ] Zostáva manuálne overiť ekonomické tempo a užitočnosť odmien počas kompletnej kampane na tablete.
+
+
+### Kampaň 4–7 — dostupnosť titánu a integrita sektorov
+- [x] Preverená výrobná cesta kompozitnej zákazky v kapitole 5: 4 kompozitné panely potrebujú polymér z paliva/ropy a titánové rámy z titánových ingotov.
+- [x] Potvrdené, že Vulkanická roklina sa dá odomknúť už počas kapitoly 5 (po prístupe k jej odomykaciemu bodu cez Južný priemyselný sektor); kapitola 6 ju síce uvádza medzi cieľmi, ale nie je technicky zamknutá až do tejto kapitoly. Nejde teda o skutočný soft-lock, ale pôvodné zadanie kapitoly 5 túto dôležitú prípravu nevysvetľovalo.
+- [x] Doplnená nápoveda kompozitnej zákazky: vysvetľuje potrebu titánu, odomknutie Južného sektora a následne Vulkanickej rokliny už v kapitole 5.
+- [x] Opravená obnova sektorov zo save: uloženie teraz obnovuje iba príznak `unlocked`; súradnice, bióm, cena a prístupový bod sa vždy berú z oficiálnej definície planéty. Predtým mohol poškodený alebo upravený save zmeniť geometriu/cenu sektora a narušiť pohyb aj kampaňové ciele.
+- [x] Pridaný regresný test pre zachovanie odomknutia pri obnove oficiálnej geometrie, ceny a biómu sektora.
+- [ ] Zostáva manuálne overiť, či hráč v kapitole 5 pochopí potrebu odomknúť Južný sektor a Vulkanickú roklinu, a či ekonomika poskytne 1 420 CR na ich otvorenie bez nepríjemného grindovania.
