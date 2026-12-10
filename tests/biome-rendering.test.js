@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -83,4 +83,11 @@ test("authored isometric sprite atlas maps the first building family to stable c
   assert.equal(getBuildingSpriteIndex("refinery"), 4);
   assert.equal(getBuildingSpriteIndex("assembler"), 5);
   assert.equal(getBuildingSpriteIndex("belt"), null);
+});
+
+
+test("drone visual profiles distinguish repair, supply and logistics roles", () => {
+  assert.deepEqual(getDroneVisualProfile("repair"), { color: "#67e8f9", shell: "#075985", task: "repair", cargo: false });
+  assert.deepEqual(getDroneVisualProfile("supply"), { color: "#86efac", shell: "#166534", task: "supply", cargo: true });
+  assert.deepEqual(getDroneVisualProfile("logistics"), { color: "#fbbf24", shell: "#854d0e", task: "logistics", cargo: true });
 });
