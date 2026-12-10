@@ -387,12 +387,24 @@ export function cycleAssemblerRecipe(state, buildingId = null) {
 }
 
 export function startMoveSelectedBuilding(state) {
-  if (!state.selectedBuildingId) return;
+  if (!state?.selectedBuildingId) return false;
   const b = state.placedBuildings.find((item) => item.id === state.selectedBuildingId);
-  if (!b) return;
+  if (!b) return false;
   state.movingBuildingId = b.id;
   state.hoverTile = { x: b.x, y: b.y };
-  state.statusMessage = "Ťukni na nové miesto pre presun stavby";
+  state.statusMessage = "Presuň stavbu potiahnutím alebo ťukni na cieľové miesto";
+  return true;
+}
+
+export function cancelMoveSelectedBuilding(state) {
+  if (!state?.movingBuildingId) return false;
+  const buildingId = state.movingBuildingId;
+  state.movingBuildingId = null;
+  state.hoverTile = null;
+  state.selectedBuildingId = state.placedBuildings.some((item) => item.id === buildingId) ? buildingId : null;
+  state._explicitBuildingSelect = Boolean(state.selectedBuildingId);
+  state.statusMessage = "Presun stavby zrušený";
+  return true;
 }
 
 // Pred odstránením stavby presunie všetky jej fyzicky uložené predmety do HUB-u.
