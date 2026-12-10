@@ -85,7 +85,7 @@ test("opening grind budget targets twenty to thirty minutes before the first aut
   const furnaceRawUnits = 4 + 2;
   const automationRawUnits = node.cost.iron_plate + node.cost.wire_coil + node.cost.coal;
   const rawExtractionSeconds = (furnaceRawUnits + automationRawUnits) * manualSeconds;
-  const smeltingSeconds = (node.cost.iron_plate + node.cost.wire_coil) * SMELTER_RECIPES.iron_ore.time;
+  const smeltingSeconds = (node.cost.iron_plate + node.cost.wire_coil) * 1.6; // repaired central furnace cycle
   const assemblyCycles =
     Math.ceil(node.cost.iron_plate / ASSEMBLER_RECIPES.iron_plate.outputQty) +
     Math.ceil(node.cost.wire_coil / ASSEMBLER_RECIPES.wire_coil.outputQty);
