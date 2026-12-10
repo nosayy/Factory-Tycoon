@@ -768,3 +768,15 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy: časovanie prepravy zo skladu priamo do vstupu taviarne, nulový pohyb pred uplynutím intervalu, odpočet zdroja, spotreba batérie, odmietnutie nesprávnej suroviny, výhradné pridelenie vstupu montážneho lisu a save/load priradenia.
 - Súvisiace commity: simulácia `5c5c86b1a08f5853b7959b2309212cd569d70911`; save migrácia `210828d76379b7e1322a5e109d48734c1df5cc5f`; izolácia servisných cieľov `21bf94b39641cff1ee4e76df5f830feff739ae5b`; UI `6d1ae4f5b689b89b9d0103ff687a925abc26c060`; oprava výberu skladu `2d8c623a24bfa59e66e76b2071e94dc847503238`; inicializácia režimu `87edfddc83a731c0078af91fb92abce2c230c9fe`; testy `ce17b54204e104bdfd4addac370ded6e235b8994`; UI stav a vysvetlenie `2cdb435e858f2474c191477db42edd7b3dd364c8`; izolácia servisného výberu `5140e5b453fb2cc1ebab8a025d13e66f6124a3f3`.
 - Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+
+## 59. Prepojenie zásobovania kolónie s botaníkmi a logistickými dronmi
+
+- Pridaná skladová položka `ration_pack` (balená potravinová dávka), ktorá oddeľuje produkciu jedla od okamžitej spotreby osadou.
+- Botanici každých 30 sekúnd produkujú dávky do prvého dostupného skladu, s limitom 20 balených dávok. Ak osada nemá sklad, zachováva sa pôvodná priama produkcia dávok do zásob kolónie, takže starý herný začiatok a menšie osady zostávajú funkčné.
+- Nový režim dronu **Zásobovanie kolónie**: vyberie sa zdrojový sklad a dron každých 10 sekúnd prepraví najviac 5 balených dávok priamo do potravinovej rezervy kolonistov. Prenos odpočítava zásoby skladu, znižuje batériu a používa rovnaké limity simulačného kroku ako ostatná logistika.
+- Priradenie je host-only, vyžaduje existujúcu kolóniu, kolonistov a skutočný sklad. Neplatná alebo zaniknutá kolónia preruší prepravu bez odpočtu zásob.
+- UI správy dronov ponúka štvrtý režim, výber skladu a stav zásobovania kolónie; režim sa zachová pri save/load. Servisný cieľ nie je predvolene vybraný v logistických režimoch.
+- Cielené testy pokrývajú produkciu botanika do skladu, časovaný prenos dávok do kolónie, spotrebu batérie a zachovanie úlohy v uloženom stave.
+- Súvisiace commity: položka `ration_pack` `399cdb0deeb6bce92d45b60c8557dc912d5862da`; simulácia a botanici `a9eee408a8561f12c26b0942ce654b44c7b5155f`; save migrácia `3be8068ef02b935ce50ef1c6f619ff8fa18c7436`; UI `1346731a5cbd632c7a9cd12b8f793fd26924c344`; UI oprava výberu režimu/skladu `7d37593bbab2ee70ed70e689325f6f0bf86e3048`; testy `5aafd52fb699efc662dd7be38cf515f7e501cbae`, oprava dt cap testu `682035c75dad1db9bf4baac6b9995da57840cef6`.
+- Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
