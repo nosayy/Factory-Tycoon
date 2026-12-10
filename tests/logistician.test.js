@@ -8,10 +8,9 @@ const { BUILDINGS } = await import("../Data/buildings.js");
 
 function logisticsState(logisticians = 0) {
   const state = createInitialState();
-  state.colony.colonists = [
-    { id: "log-1", name: "Iva", profession: "logistician", morale: 80 },
-    ...Array.from({ length: logisticians - 1 }, (_, i) => ({ id: "log-" + (i + 2), name: "Worker " + i, profession: "logistician", morale: 80 }))
-  ];
+  state.colony.colonists = logisticians > 0
+    ? Array.from({ length: logisticians }, (_, i) => ({ id: "log-" + (i + 1), name: "Worker " + i, profession: "logistician", morale: 80 }))
+    : [{ id: "resident-1", name: "Resident", profession: "technician", morale: 80 }];
   state.placedBuildings = [
     { id: "office-1", type: "logistics_office", x: 5, y: 5 },
     { id: "storage-1", type: "storage", x: 7, y: 5, storage: { ration_pack: 20 } }
@@ -45,9 +44,8 @@ test("logistician assignment is restricted to a logistics office", () => {
 
 test("each assigned logistician adds two units to drone transfer batch, capped at two specialists", () => {
   const baseline = logisticsState(0);
-  baseline.colony.colonists = [];
   advanceDroneLogistics(baseline, 1);
-  assert.equal(baseline.colony.rations, 0);
+  assert.equal(baseline.colony.rations, 5);
 
   const one = logisticsState(1);
   advanceDroneLogistics(one, 1);
