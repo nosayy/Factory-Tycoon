@@ -64,6 +64,31 @@ function drawBuildingAtlasSprite(ctx, index, x, y, width, height) {
   return true;
 }
 
+
+export function getBuildingRenderRotation(dir = { dx: 1, dy: 0 }) {
+  const dx = Number(dir?.dx) || 0;
+  const dy = Number(dir?.dy) || 0;
+  if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? Math.PI : 0;
+  if (Math.abs(dy) > 0) return dy > 0 ? Math.PI / 2 : -Math.PI / 2;
+  return 0;
+}
+
+function drawProductionMachine(ctx, type, px, py, tile, color, selected, time, dir, footprint) {
+  const angle = getBuildingRenderRotation(dir);
+  if (!angle) {
+    drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time);
+    return;
+  }
+  const width = Math.max(1, Number(footprint?.w) || 1) * tile;
+  const height = Math.max(1, Number(footprint?.h) || 1) * tile;
+  ctx.save();
+  ctx.translate(px + width / 2, py + height / 2);
+  ctx.rotate(angle);
+  ctx.translate(-(px + width / 2), -(py + height / 2));
+  drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time);
+  ctx.restore();
+}
+
 export const floatingActionButtons = [];
 
 const avatarFacingCache = new WeakMap();
@@ -373,7 +398,7 @@ function drawSpriteMachineActivity(ctx, type, px, py, tile, time) {
   ctx.restore();
 }
 
-function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
+function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time) {
   const spriteIndex = getBuildingSpriteIndex(type);
   if (spriteIndex !== null && spriteIndex > 0 && drawBuildingAtlasSprite(
     ctx, spriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96
@@ -2414,7 +2439,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     } else {
       const productionMachine = ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(b.type);
       if (productionMachine) {
-        drawProductionMachine(ctx, b.type, px, py, tile, def.color, isSelected, animationTime);
+        drawProductionMachine(ctx, b.type, px, py, tile, def.color, isSelected, animationTime, b.dir, { w: b.w || 2, h: b.h || 2 });
       } else {
         ctx.fillStyle = def.color;
         ctx.globalAlpha = 0.85;
@@ -2484,6 +2509,19 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.moveTo(px + 3, py + oy * tile);
       ctx.lineTo(px + previewWidth - 3, py + oy * tile);
       ctx.stroke();
+    }
+    const previewSpriteIndex = getBuildingSpriteIndex(previewType);
+    if (previewSpriteIndex !== null && previewSpriteIndex > 0 && buildingAtlasImage?.complete && buildingAtlasImage.naturalWidth) {
+      const previewAngle = getBuildingRenderRotation(previewDir);
+      ctx.save();
+      ctx.globalAlpha = 0.42;
+      if (previewAngle) {
+        ctx.translate(px + previewWidth / 2, py + previewHeight / 2);
+        ctx.rotate(previewAngle);
+        ctx.translate(-(px + previewWidth / 2), -(py + previewHeight / 2));
+      }
+      drawBuildingAtlasSprite(ctx, previewSpriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96);
+      ctx.restore();
     }
     drawDirArrow(ctx, px + previewWidth / 2, py + previewHeight / 2, previewDir, tile * 0.25, "#ffffff");
     ctx.fillStyle = valid ? "#bbf7d0" : "#fecaca";
