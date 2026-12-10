@@ -98,6 +98,9 @@ export function setupMinimap(getState) {
     update(true);
   });
 
+  // The minimap is part of the default gameplay HUD; users can close it at any time.
+  setOpen(true);
+
   function draw(state) {
     const mapSize = Math.max(1, Number(state?.mapSize) || MAP_SIZE);
     const g = mapGeometry(canvas, mapSize);
