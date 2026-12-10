@@ -74,3 +74,13 @@ test("two corrupted save slots do not crash loadGame", () => {
   localStorage.setItem(SAVE_KEY_B, JSON.stringify({ version: 3, credits: NaN }));
   assert.equal(loadGame(1), null);
 });
+test("invalid delta time does not poison player coordinates or biome timers", () => {
+  for (const invalidDt of [undefined, NaN, Infinity, -Infinity, -1]) {
+    const state = createInitialState();
+    updateSimulation(state, invalidDt);
+    assert.ok(Number.isFinite(state.player.x), "player.x after dt=" + invalidDt);
+    assert.ok(Number.isFinite(state.player.y), "player.y after dt=" + invalidDt);
+    assert.ok(Number.isFinite(state.environment.elapsed), "environment elapsed after dt=" + invalidDt);
+    assert.ok(Number.isFinite(state.biomeEvents.cooldown), "biome cooldown after dt=" + invalidDt);
+  }
+});
