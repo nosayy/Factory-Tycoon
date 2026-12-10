@@ -927,26 +927,28 @@ export function renderGame(ctx, state, vw, vh) {
     miner: "#fbbf24",
     technician: "#67e8f9",
     engineer: "#c4b5fd",
-    logistician: "#fbbf24"
+    logistician: "#fbbf24",
+    scout: "#fb7185"
   };
   const professionLabels = {
     botanist: "BOT",
     miner: "BAN",
     technician: "TECH",
     engineer: "INZ",
-    logistician: "LOG"
+    logistician: "LOG",
+    scout: "PR"
   };
   for (let index = 0; index < colonists.length; index++) {
     const colonist = colonists[index];
-    const workplace = (state.placedBuildings || []).find((building) => building.id === colonist.workBuildingId);
+    const workplace = colonist.workBuildingId === "expedition_pad" ? state.expeditionPad : (state.placedBuildings || []).find((building) => building.id === colonist.workBuildingId);
     const home = state.hub || { x: 10, y: 8, w: 2, h: 2 };
     const phase = animationTime * 0.72 + index * 2.17;
     const orbit = phase + (index % 2) * Math.PI;
     const workerX = workplace
-      ? workplace.x + 0.5 + Math.cos(orbit) * 0.42
+      ? workplace.x + workplace.w / 2 + Math.cos(orbit) * 0.42
       : home.x + home.w / 2 + Math.cos(orbit) * (0.72 + (index % 3) * 0.13);
     const workerY = workplace
-      ? workplace.y + 0.5 + Math.sin(orbit) * 0.34
+      ? workplace.y + workplace.h / 2 + Math.sin(orbit) * 0.34
       : home.y + home.h / 2 + Math.sin(orbit) * (0.58 + (index % 2) * 0.16);
     if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1) continue;
     const profession = colonist.profession || "botanist";
