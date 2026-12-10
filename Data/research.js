@@ -2,8 +2,8 @@ export const RESEARCH_NODES = {
   basic_automation: {
     id: "basic_automation",
     name: "Základná automatizácia (Kapitola 0 → 1)",
-    desc: "Odomyká Generátor, Vrták, Tavnú pec, Lis a Dopravné pásy. Vyžaduje obnovenú pec a zásobu prvých ručne vyrobených komponentov (+12 slotov batohu a +150 CR).",
-    cost: { iron_plate: 8, wire_coil: 8, coal: 4 },
+    desc: "Odomyká Generátor, Vrták, Tavnú pec, Lis a Dopravné pásy. Vyžaduje obnovenú pec a rozsiahle zásoby prvých ručne vyrobených komponentov (+12 slotov batohu a +150 CR).",
+    cost: { iron_plate: 40, wire_coil: 40, coal: 20 },
     rewardCredits: 150,
     effect: { unlockAutomation: true, carryMaxBonus: 12 }
   },
