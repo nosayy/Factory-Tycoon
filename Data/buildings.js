@@ -125,5 +125,15 @@ export const BUILDINGS = {
     requiredMaterials: { thermal_composite: 1, prism_array: 1 },
     housingBonus: 2,
     color: "#67e8f9"
+  },
+  logistics_office: {
+    id: "logistics_office",
+    name: "Logistická kancelária",
+    cost: 240,
+    powerGen: 0,
+    powerUse: 2,
+    bufferMax: 0,
+    requiredResearch: "express_belts",
+    color: "#fbbf24"
   }
 };
