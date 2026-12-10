@@ -136,3 +136,5 @@
 - **Spresnenie štartovacieho areálu:** kotvy expedície, výkupne a štartovacieho modulu sú posunuté tak, aby všetky pevné budovy zostali celé v odomknutej štartovacej oblasti a neprekrývali pôvodné ložiská ani ruiny. Servisná cesta bola upravená mimo medenej a niklovej žily. Testy Co-op umiestňovania, expedícií, kolízií a pevného layoutu používajú nové kotvy.
 
 - **Dokončenie kotiev štartovacieho areálu:** expedičné centrum je na (16,6) a výkupňa na (14,11). Obe stavby sú v štartovacom sektore, majú samostatné prístupy a neprekrývajú sa s pecou ani surovinovými žilami. Migrácia starých pozícií zachováva aktívnu expedíciu a zarovnáva budovu na novú kotvu.
+
+- **Kontrola kolízií pevnej infraštruktúry:** stavebný systém teraz rešpektuje aj HUB, pec, výkupňu, expedičné centrum a štartovací modul, nielen hráčom postavené stroje. Veľký pôdorys nesmie zasiahnuť ani jedinú dlaždicu ich plochy. Južný servisný koridor bol odsunutý vedľa štartovacieho modulu, aby nekreslil ani nerezervoval jeho podlahu.
