@@ -1323,3 +1323,12 @@ Základná hra je pripravená na vydanie, keď:
 3. Pokračovať cez kapitoly 1–7: kredity, odmeny, odomknutia, recepty, surovinové bottlenecky, zóny a skryté soft-locky.
 4. Až potom doladiť pohyb botov, menovky, úlohy a zvyšné vizuálne/ovládacie problémy v jednom súvislom priechode.
 5. Plný tabletový a dvojzariadeniový Co-op test zostáva manuálny; automatické Node testy ho nenahrádzajú.
+
+
+### Úvodný grind — prvá balansová úprava
+- [x] Ručná ťažba na AETHEL-4 pred automatizáciou zvýšená zo 4 na 8 sekúnd za jednotku; exoskelet naďalej poskytuje zrýchlenie.
+- [x] Cena Základnej automatizácie upravená na 40× železný plát, 40× medený drôt a 20× uhlie.
+- [x] Pokyn po oprave pece aj živý tutorial teraz zobrazujú rovnaké presné požiadavky ako výskum.
+- [x] Pridaný výpočtový test úvodného pracovného rozpočtu: oprava pece + ručná ťažba + tavenie + zostavenie komponentov vychádza približne na 19,5 minúty čistej práce; presun po mape, predaj, stavba a obsluha liniek pridávajú ďalší čas.
+- [ ] Po CI a nasadení manuálne odohrať nový save od začiatku a zmerať reálny čas. Cieľ je 20–30 minút aktívnej hry pred prvou plne automatizovanou továrňou; ak reálny priechod vyjde mimo cieľa, upraviť ceny alebo ťažobný čas podľa nameraných dát.
+- Commity: `c8385f7ff0b8091f7701f9d5c1eced2b6c56eb3d`, `bbe135e7f9c52a6cf07ccc73e25e552f25f48992`, `95138fc69706e04b8910f3883368ef9142b0fc0d`, `f270abf25c94ed8e0283021d4ace281108922265`.
