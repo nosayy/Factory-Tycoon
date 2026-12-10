@@ -26,6 +26,20 @@ export function getDroneVisualProfile(mode) {
   return { color: "#fbbf24", shell: "#854d0e", task: "logistics", cargo: true };
 }
 
+export function getRobotVisualProfile(profession) {
+  const profiles = {
+    botanist: { accent: "#86efac", panel: "#14532d", tool: "scanner" },
+    miner: { accent: "#fbbf24", panel: "#78350f", tool: "drill" },
+    technician: { accent: "#67e8f9", panel: "#164e63", tool: "wrench" },
+    engineer: { accent: "#c4b5fd", panel: "#4c1d95", tool: "welder" },
+    logistician: { accent: "#fbbf24", panel: "#713f12", tool: "cargo" },
+    scout: { accent: "#fb7185", panel: "#881337", tool: "scanner" },
+    medic: { accent: "#fda4af", panel: "#9f1239", tool: "medical" },
+    entertainer: { accent: "#c4b5fd", panel: "#5b21b6", tool: "signal" }
+  };
+  return profiles[profession] || { accent: "#cbd5e1", panel: "#334155", tool: "utility" };
+}
+
 const buildingAtlasImage = typeof Image !== "undefined" ? new Image() : null;
 if (buildingAtlasImage) {
   buildingAtlasImage.decoding = "async";
@@ -2266,7 +2280,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       animState = "idle",
       mineProgress = 0,
       label = "",
-      isBot = false
+      isBot = false,
+      robotProfile = null
     } = opts;
     const phase = nowSec * 14;
     const walkBob = animState === "walk" ? Math.sin(phase) * tile * 0.035 : 0;
@@ -2327,6 +2342,17 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.moveTo(unit * 0.22 - strideX, unit * 1.02 - strideY);
     ctx.lineTo(unit * 0.02 - strideX, unit * 1.04 - strideY);
     ctx.stroke();
+    if (isBot) {
+      ctx.fillStyle = "#64748b";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = Math.max(1, tile * 0.022);
+      for (const kneeX of [-unit * 0.22 + strideX * 0.5, unit * 0.22 - strideX * 0.5]) {
+        ctx.beginPath(); ctx.arc(kneeX, unit * 0.72, unit * 0.105, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(-unit * 0.49 + strideX, unit * 0.98 + strideY, unit * 0.24, unit * 0.13);
+      ctx.fillRect(unit * 0.02 - strideX, unit * 0.98 - strideY, unit * 0.24, unit * 0.13);
+    }
 
     // Hrudný pancier a farebný identifikačný panel.
     ctx.fillStyle = fillColor;
@@ -2336,6 +2362,20 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.roundRect(-unit * 0.48, -unit * 0.48, unit * 0.96, unit * 1.02, unit * 0.2);
     ctx.fill();
     ctx.stroke();
+    if (isBot && robotProfile) {
+      // Robotický pracovník má vrstvený hrudný pancier a čitateľný profesijný panel.
+      ctx.fillStyle = robotProfile.panel;
+      ctx.strokeStyle = robotProfile.accent;
+      ctx.lineWidth = Math.max(1, tile * 0.026);
+      ctx.beginPath();
+      ctx.roundRect(-unit * 0.34, -unit * 0.25, unit * 0.68, unit * 0.48, unit * 0.08);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = robotProfile.accent;
+      ctx.fillRect(-unit * 0.23, -unit * 0.16, unit * 0.46, unit * 0.055);
+      ctx.globalAlpha = 0.45 + 0.35 * Math.sin(nowSec * 4 + x * 0.7 + y * 0.4);
+      ctx.fillRect(-unit * 0.2, unit * 0.08, unit * 0.4, unit * 0.045);
+      ctx.globalAlpha = 1;
+    }
     if (facing.backFacing) {
       ctx.fillStyle = "#1e293b";
       ctx.fillRect(-unit * 0.25, -unit * 0.2, unit * 0.5, unit * 0.42);
@@ -2400,6 +2440,11 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.fillStyle=fillColor;ctx.beginPath();ctx.arc(-unit*.16,-unit*1.2,unit*.09,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#38bdf8";ctx.beginPath();ctx.arc(-unit*.16,-unit*.62,unit*.055,0,Math.PI*2);ctx.arc(unit*.24,-unit*.62,unit*.055,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#0f172a";ctx.fillRect(-unit*.12,unit*.02,unit*.24,unit*.09);
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = Math.max(1, tile * 0.02);
+      ctx.beginPath(); ctx.moveTo(unit * 0.34, -unit * 0.72); ctx.lineTo(unit * 0.55, -unit * 0.98); ctx.stroke();
+      ctx.fillStyle = robotProfile?.accent || fillColor;
+      ctx.globalAlpha = 0.55 + 0.4 * Math.sin(nowSec * 5 + x);
+      ctx.beginPath(); ctx.arc(unit * 0.57, -unit * 1.0, unit * 0.075, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
       // Servopohon na ramenách a pulzujúci hrudný indikátor podľa pracovného cyklu.
       ctx.fillStyle="#94a3b8";ctx.strokeStyle="#e2e8f0";ctx.lineWidth=Math.max(1,tile*.018);
       ctx.beginPath();ctx.arc(-unit*.62-armSwing-botArmSwing,unit*.22,unit*.14,0,Math.PI*2);ctx.arc(unit*.62+botArmSwing,unit*.18-toolLift,unit*.14,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -2626,6 +2671,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       facingKey: colonist,
       animState: workAnimation,
       label: `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}`,
+      robotProfile: getRobotVisualProfile(profession),
       isBot: true
     });
   }
