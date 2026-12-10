@@ -147,15 +147,24 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const list = page.locator("#mgmt-scroll-body .research-list");
     await expect(list).toBeVisible();
     await expect(list).toHaveAttribute("tabindex", "0");
-    const metrics = await list.evaluate(el => ({
-      clientHeight: el.clientHeight,
-      scrollHeight: el.scrollHeight,
-      overflowY: getComputedStyle(el).overflowY,
-      touchAction: getComputedStyle(el).touchAction,
-      cards: el.querySelectorAll(".research-node").length
-    }));
+    const metrics = await list.evaluate(el => {
+      const parents = [];
+      let node = el;
+      for (let depth = 0; node && depth < 5; depth++, node = node.parentElement) {
+        const style = getComputedStyle(node);
+        parents.push({ id: node.id, className: String(node.className || ""), clientHeight: node.clientHeight, rectHeight: Math.round(node.getBoundingClientRect().height), scrollHeight: node.scrollHeight, display: style.display, flex: style.flex, flexDirection: style.flexDirection, minHeight: style.minHeight, maxHeight: style.maxHeight, overflowY: style.overflowY });
+      }
+      return {
+        clientHeight: el.clientHeight,
+        scrollHeight: el.scrollHeight,
+        overflowY: getComputedStyle(el).overflowY,
+        touchAction: getComputedStyle(el).touchAction,
+        cards: el.querySelectorAll(".research-node").length,
+        parents
+      };
+    });
     expect(metrics.cards).toBeGreaterThan(1);
-    expect(metrics.clientHeight).toBeGreaterThan(80);
+    expect(metrics.clientHeight, JSON.stringify(metrics.parents)).toBeGreaterThan(80);
     expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
     expect(metrics.overflowY).toBe("auto");
     expect(metrics.touchAction).toBe("pan-y");
