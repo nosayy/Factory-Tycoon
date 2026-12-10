@@ -248,6 +248,45 @@ test("AETHEL-4 starts as an 80x80 continuous world with all five biomes inside b
   assert.ok(state.player.x >= 0 && state.player.x < 80);
 });
 
+test("AETHEL-4 fixed starter structures, ruins and rare veins match their authored regions", () => {
+  const state = createInitialState();
+  const fixed = [
+    state.hub,
+    state.furnaceSite,
+    state.marketPost,
+    state.expeditionPad,
+    state.launchPad
+  ];
+  for (const structure of fixed) {
+    const region = getBiomeRegionAt(state.planetId, structure.x, structure.y);
+    assert.ok(region, `missing region for fixed structure at ${structure.x},${structure.y}`);
+    assert.equal(region.zoneId, "start_zone");
+  }
+  for (let i = 0; i < fixed.length; i++) {
+    for (let j = i + 1; j < fixed.length; j++) {
+      const a = fixed[i];
+      const b = fixed[j];
+      const overlap = a.x < b.x + b.w && a.x + a.w > b.x &&
+        a.y < b.y + b.h && a.y + a.h > b.y;
+      assert.equal(overlap, false, `fixed structures overlap: ${i} / ${j}`);
+    }
+  }
+  const expectedRareBiomes = {
+    malachite: "copper_dunes",
+    prism_shard: "silicon_highlands",
+    sulfur_crystal: "carbon_basin",
+    geothermal_core: "volcanic_rift"
+  };
+  for (const deposit of state.deposits) {
+    const expected = expectedRareBiomes[deposit.item];
+    if (!expected) continue;
+    assert.equal(getBiomeRegionAt(state.planetId, deposit.x, deposit.y)?.biome, expected, deposit.id);
+  }
+  for (const ruin of state.ruins) {
+    assert.equal(getBiomeRegionAt(state.planetId, ruin.x, ruin.y)?.biome, ruin.biome, ruin.id);
+  }
+});
+
 test("migrates 34x34 saves into the 80x80 world without losing progress or explored ground", () => {
   localStorage.clear();
   const legacy = createInitialState();
