@@ -139,6 +139,49 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator("#gameCanvas")).toBeVisible();
   });
 
+  test("výskum: všetky karty sa dajú posúvať kolieskom, klávesnicou a na mobile", async ({ page, isMobile }) => {
+    await openFreshGame(page);
+    await page.locator("#btn-management").click();
+    await page.locator('#management-drawer [data-mgmt-tab="research"]').click();
+
+    const list = page.locator("#mgmt-scroll-body .research-list");
+    await expect(list).toBeVisible();
+    await expect(list).toHaveAttribute("tabindex", "0");
+    const metrics = await list.evaluate(el => ({
+      clientHeight: el.clientHeight,
+      scrollHeight: el.scrollHeight,
+      overflowY: getComputedStyle(el).overflowY,
+      touchAction: getComputedStyle(el).touchAction,
+      cards: el.querySelectorAll(".research-node").length
+    }));
+    expect(metrics.cards).toBeGreaterThan(1);
+    expect(metrics.clientHeight).toBeGreaterThan(80);
+    expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
+    expect(metrics.overflowY).toBe("auto");
+    expect(metrics.touchAction).toContain("pan-y");
+
+    if (!isMobile) {
+      await list.hover();
+      await page.mouse.wheel(0, 650);
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+      const afterWheel = await list.evaluate(el => el.scrollTop);
+      await list.focus();
+      await page.keyboard.press("End");
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(afterWheel);
+    }
+
+    await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    const lastCard = list.locator(".research-node").last();
+    await expect(lastCard).toBeInViewport();
+    const lastBox = await lastCard.boundingBox();
+    const listBox = await list.boundingBox();
+    expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(listBox.y + listBox.height + 2);
+
+    await list.evaluate(el => { el.scrollTop = 0; });
+    await expect(list.locator(".research-node").first()).toBeInViewport();
+    await page.locator("#btn-close-mgmt").click();
+  });
+
   test("skutočný pohyb k ložisku, ručná ťažba a výber suroviny v batohu", async ({ page }) => {
     await openFreshGame(page);
     const canvas = page.locator("#gameCanvas");
