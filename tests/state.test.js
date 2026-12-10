@@ -234,7 +234,7 @@ test("AETHEL-4 starts as an 80x80 continuous world with all five biomes inside b
     zone.x1 <= zone.x2 && zone.y1 <= zone.y2
   ));
   assert.equal(new Set(state.zones.map((zone) => zone.biome)).size, 5);
-  assert.equal(state.worldLayoutVersion, 2);
+  assert.equal(state.worldLayoutVersion, 3);
   assert.deepEqual([state.hub.x, state.hub.y], [10, 8]);
   assert.deepEqual([state.furnaceSite.x, state.furnaceSite.y], [13, 8]);
   for (let y = 0; y < 80; y++) for (let x = 0; x < 80; x++) {
