@@ -131,16 +131,28 @@ export function deliverToLaunchPad(state, itemId, qty) {
   return accepted;
 }
 
+// Stored w/h already include rotation. Older saves without dimensions derive
+// the rotated footprint from the authored definition and the saved direction.
+function getLogisticsFootprint(building) {
+  const def = BUILDINGS[building?.type] || {};
+  const storedW = Number(building?.w);
+  const storedH = Number(building?.h);
+  if (Number.isFinite(storedW) && storedW > 0 && Number.isFinite(storedH) && storedH > 0) {
+    return { w: Math.max(1, Math.floor(storedW)), h: Math.max(1, Math.floor(storedH)) };
+  }
+  const width = Math.max(1, Number(def.footprintW) || 1);
+  const height = Math.max(1, Number(def.footprintH) || 1);
+  const vertical = Number(building?.dir?.dx) === 0 && Number(building?.dir?.dy) !== 0;
+  return vertical ? { w: height, h: width } : { w: width, h: height };
+}
+
 // Resolve the occupied footprint, not only the building's anchor tile.
-// Stored w/h already include rotation; definitions are the fallback for older saves.
 function findBuildingAtTile(state, type, tx, ty) {
   return state.placedBuildings.find((building) => {
     if (building.type !== type) return false;
-    const def = BUILDINGS[type] || {};
-    const width = Math.max(1, Number(building.w) || Number(def.footprintW) || 1);
-    const height = Math.max(1, Number(building.h) || Number(def.footprintH) || 1);
-    return tx >= building.x && tx < building.x + width &&
-      ty >= building.y && ty < building.y + height;
+    const { w, h } = getLogisticsFootprint(building);
+    return tx >= building.x && tx < building.x + w &&
+      ty >= building.y && ty < building.y + h;
   });
 }
 
@@ -148,11 +160,9 @@ function findBuildingAtTile(state, type, tx, ty) {
 // sourceX/sourceY describe the last occupied tile, so belt input direction checks
 // work for both one-tile and multi-tile buildings.
 export function getBuildingOutputPort(building) {
-  const def = BUILDINGS[building?.type] || {};
   const x = Number(building?.x) || 0;
   const y = Number(building?.y) || 0;
-  const w = Math.max(1, Number(building?.w) || Number(def.footprintW) || 1);
-  const h = Math.max(1, Number(building?.h) || Number(def.footprintH) || 1);
+  const { w, h } = getLogisticsFootprint(building);
   const dir = building?.dir || { dx: 1, dy: 0 };
   if (dir.dx < 0) {
     const sourceY = y + Math.floor(h / 2);
