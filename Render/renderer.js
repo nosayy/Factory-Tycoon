@@ -97,32 +97,34 @@ function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
     // Vŕtacia hlava a teleskopický hrot.
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(x + w * 0.3, y + h * 0.23, w * 0.4, h * 0.38);
+    ctx.save();
+    ctx.translate(x + w * 0.5, y + h * 0.53);
+    ctx.rotate(time * 2.8);
     ctx.fillStyle = accent;
     ctx.beginPath();
-    ctx.moveTo(x + w * 0.5, y + h * 0.26);
-    ctx.lineTo(x + w * 0.66, y + h * 0.53);
-    ctx.lineTo(x + w * 0.5, y + h * 0.82);
-    ctx.lineTo(x + w * 0.34, y + h * 0.53);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = Math.max(1, tile * 0.025);
-    ctx.stroke();
+    for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2===0?w*.29:w*.12;const px=Math.cos(a)*rr,py=Math.sin(a)*rr;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#e0f2fe";ctx.lineWidth=Math.max(1,tile*.025);ctx.stroke();
+    ctx.fillStyle="#0f172a";ctx.beginPath();ctx.arc(0,0,tile*.07,0,Math.PI*2);ctx.fill();
+    ctx.restore();
     ctx.fillStyle = "#334155";
     ctx.fillRect(x + w * 0.2, y + h * 0.2, w * 0.6, h * 0.1);
   } else if (type === "generator") {
     vent(x + w * 0.13, y + h * 0.28, w * 0.42, h * 0.28, 4);
-    ctx.fillStyle = accent;
-    ctx.beginPath(); ctx.arc(x + w * 0.72, y + h * 0.43, tile * (0.09 + pulse * 0.015), 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#ecfccb"; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.fillStyle = "#0f172a"; ctx.fillRect(x + w * 0.64, y + h * 0.62, w * 0.17, h * 0.07);
+    const fanX=x+w*.72,fanY=y+h*.43,fanR=tile*.105;
+    ctx.fillStyle="#0f172a";ctx.beginPath();ctx.arc(fanX,fanY,fanR*1.35,0,Math.PI*2);ctx.fill();
+    ctx.save();ctx.translate(fanX,fanY);ctx.rotate(time*5);ctx.fillStyle=accent;
+    for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.beginPath();ctx.ellipse(0,-fanR*.55,fanR*.23,fanR*.55,0,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
+    ctx.strokeStyle="#ecfccb";ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(fanX,fanY,fanR*1.35,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle="#0f172a";ctx.fillRect(x+w*.64,y+h*.62,w*.17,h*.07);
   } else if (type === "smelter") {
     ctx.fillStyle = "#431407";
     ctx.fillRect(x + w * 0.26, y + h * 0.2, w * 0.48, h * 0.48);
-    ctx.fillStyle = "#fdba74";
-    ctx.globalAlpha = 0.65 + pulse * 0.3;
-    ctx.fillRect(x + w * 0.35, y + h * 0.38, w * 0.3, h * 0.22);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = "#7c2d12";
-    ctx.fillRect(x + w * 0.34, y + h * 0.08, w * 0.32, h * 0.16);
+    ctx.fillStyle="#7c2d12";ctx.fillRect(x+w*.34,y+h*.08,w*.32,h*.16);
+    ctx.fillStyle="#fdba74";ctx.globalAlpha=.55+pulse*.4;
+    ctx.beginPath();ctx.moveTo(x+w*.35,y+h*.62);ctx.quadraticCurveTo(x+w*(.28+pulse*.05),y+h*.36,x+w*.5,y+h*.27);ctx.quadraticCurveTo(x+w*(.72-pulse*.04),y+h*.39,x+w*.65,y+h*.62);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#fff7ed";ctx.globalAlpha=.8;ctx.beginPath();ctx.ellipse(x+w*.5,y+h*.51,w*.075,h*.11,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   } else if (type === "refinery") {
     ctx.fillStyle = "#78350f";
     ctx.fillRect(x + w * 0.16, y + h * 0.2, w * 0.2, h * 0.5);
@@ -130,14 +132,18 @@ function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
     ctx.fillStyle = "#fef3c7";
     ctx.fillRect(x + w * 0.22, y + h * 0.13, w * 0.08, h * 0.12);
     ctx.fillRect(x + w * 0.7, y + h * 0.13, w * 0.08, h * 0.12);
-    ctx.strokeStyle = accent; ctx.lineWidth = Math.max(2, tile * 0.045);
-    ctx.beginPath(); ctx.moveTo(x + w * 0.25, y + h * 0.3); ctx.lineTo(x + w * 0.75, y + h * 0.3); ctx.lineTo(x + w * 0.75, y + h * 0.55); ctx.stroke();
+    ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,tile*.045);
+    ctx.beginPath();ctx.moveTo(x+w*.25,y+h*.3);ctx.lineTo(x+w*.75,y+h*.3);ctx.lineTo(x+w*.75,y+h*.55);ctx.stroke();
+    const flow=(time*1.4)%1;ctx.fillStyle="#fef3c7";ctx.beginPath();ctx.arc(x+w*(.25+.5*flow),y+h*.3,tile*.045,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fbbf24";ctx.fillRect(x+w*.43,y+h*.66,w*.14,h*.05);
   } else if (type === "assembler") {
     vent(x + w * 0.13, y + h * 0.24, w * 0.74, h * 0.12, 5);
     ctx.fillStyle = "#312e81";
     ctx.fillRect(x + w * 0.28, y + h * 0.4, w * 0.44, h * 0.25);
-    ctx.fillStyle = accent;
-    ctx.fillRect(x + w * 0.43, y + h * (0.34 + pulse * 0.025), w * 0.14, h * 0.26);
+    ctx.fillStyle=accent;const armAngle=Math.sin(time*2.7)*.28;
+    ctx.save();ctx.translate(x+w*.5,y+h*.42);ctx.rotate(armAngle);ctx.fillRect(-w*.07,0,w*.14,h*.25);
+    ctx.fillStyle="#f5d0fe";ctx.beginPath();ctx.arc(0,h*.27,tile*.065,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.fillStyle="#0f172a";ctx.fillRect(x+w*.25,y+h*.68,w*.5,h*.045);
   } else if (type === "nuclear_reactor") {
     ctx.fillStyle = "#14532d";
     ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.43, w * 0.29, 0, Math.PI * 2); ctx.fill();
@@ -1333,7 +1339,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       dirY = 0,
       animState = "idle",
       mineProgress = 0,
-      label = ""
+      label = "",
+      isBot = false
     } = opts;
     const phase = nowSec * 14;
     const walkBob = animState === "walk" ? Math.sin(phase) * tile * 0.035 : 0;
@@ -1431,6 +1438,13 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.moveTo(unit * 0.02, -unit * 0.76);
     ctx.lineTo(unit * 0.2, -unit * 0.69);
     ctx.stroke();
+    if (isBot) {
+      ctx.strokeStyle="#cbd5e1";ctx.lineWidth=Math.max(1,tile*.028);
+      ctx.beginPath();ctx.moveTo(-unit*.08,-unit*.92);ctx.lineTo(-unit*.16,-unit*1.18);ctx.stroke();
+      ctx.fillStyle=fillColor;ctx.beginPath();ctx.arc(-unit*.16,-unit*1.2,unit*.09,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#38bdf8";ctx.beginPath();ctx.arc(-unit*.16,-unit*.62,unit*.055,0,Math.PI*2);ctx.arc(unit*.24,-unit*.62,unit*.055,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#0f172a";ctx.fillRect(-unit*.12,unit*.02,unit*.24,unit*.09);
+    }
 
     if (mineProgress > 0) {
       ctx.strokeStyle = "#fde047";
@@ -1472,6 +1486,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const bodyW = tile * 0.34;
     const bodyH = tile * 0.23;
     const rotor = Math.sin(animationTime * 18 + phase) * tile * 0.12;
+    const droneColor = mode === "repair" ? "#67e8f9" : mode === "supply" || mode === "colony_supply" ? "#86efac" : "#fbbf24";
     ctx.save();
     ctx.globalAlpha = 0.28;
     ctx.fillStyle = "#020617";
@@ -1479,7 +1494,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.ellipse(cx, y * tile + tile * 0.2, bodyW * 1.1, tile * 0.09, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = "#a5f3fc";
+    ctx.strokeStyle = droneColor;
     ctx.lineWidth = Math.max(1.5, tile * 0.045);
     ctx.beginPath();
     ctx.moveTo(cx - bodyW * 0.8, cy - bodyH * 0.25);
@@ -1487,8 +1502,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.moveTo(cx + bodyW * 0.8, cy - bodyH * 0.25);
     ctx.lineTo(cx + bodyW * 1.25, cy - bodyH * 0.95 + rotor);
     ctx.stroke();
-    ctx.fillStyle = "#0891b2";
-    ctx.strokeStyle = "#cffafe";
+    ctx.fillStyle = mode === "repair" ? "#075985" : mode === "supply" || mode === "colony_supply" ? "#166534" : "#854d0e";
+    ctx.strokeStyle = droneColor;
     ctx.lineWidth = Math.max(1.2, tile * 0.04);
     ctx.beginPath();
     ctx.roundRect(cx - bodyW, cy - bodyH, bodyW * 2, bodyH * 1.8, bodyH * 0.55);
@@ -1502,7 +1517,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.beginPath();
     ctx.arc(cx + bodyW * 0.32, cy + bodyH * 0.25, Math.max(1, tile * 0.025), 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#67e8f9";
+    ctx.strokeStyle = droneColor;
     ctx.lineWidth = Math.max(1, tile * 0.025);
     ctx.beginPath();
     ctx.moveTo(cx - bodyW * 0.45, cy - bodyH * 1.12 - rotor);
@@ -1518,7 +1533,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const tagY = cy - tile * 0.62 - boxH;
     ctx.fillStyle = "rgba(5, 20, 32, 0.92)";
     ctx.fillRect(cx - textW / 2, tagY, textW, boxH);
-    ctx.strokeStyle = mode === "repair" ? "#67e8f9" : mode === "supply" ? "#fbbf24" : "#86efac";
+    ctx.strokeStyle = droneColor;
     ctx.strokeRect(cx - textW / 2, tagY, textW, boxH);
     ctx.fillStyle = "#f8fafc";
     ctx.textAlign = "center";
@@ -1608,7 +1623,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       dirX: dx || 1,
       dirY: dy,
       animState: workAnimation,
-      label: `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}`
+      label: `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}`,
+      isBot: true
     });
   }
 
