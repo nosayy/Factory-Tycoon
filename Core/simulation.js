@@ -295,7 +295,14 @@ export function rotateBuildDirection(state, forceSelected = false) {
 
   if (rotateSelected && targetBuilding) {
     const next = nextDir(targetBuilding.dir || state.buildDir || state.beltDir);
+    if (!canPlaceBuilding(state, targetBuilding.type, targetBuilding.x, targetBuilding.y, targetBuilding.id, next)) {
+      state.statusMessage = "Po otočení sa stavba nezmestí na toto miesto";
+      return;
+    }
+    const footprint = getBuildingFootprint(targetBuilding.type, next);
     targetBuilding.dir = { ...next };
+    targetBuilding.w = footprint.w;
+    targetBuilding.h = footprint.h;
     state.beltDir = { ...next };
     state.buildDir = { ...next };
 
@@ -305,7 +312,7 @@ export function rotateBuildDirection(state, forceSelected = false) {
         buildingId: targetBuilding.id,
         dir: { ...next }
       }, "rotate");
-      window.coopManager.setOptimisticBuildingPatch?.(targetBuilding.id, { dir: { ...next }, reqId });
+      window.coopManager.setOptimisticBuildingPatch?.(targetBuilding.id, { dir: { ...next }, w: footprint.w, h: footprint.h, reqId });
       state.statusMessage = "Otočená stavba";
       return;
     }
@@ -633,12 +640,21 @@ export function getBuildingAt(state, tx, ty, ignoreId = null) {
   return null;
 }
 
-export function canPlaceBuilding(state, type, tx, ty, ignoreId = null) {
+export function getBuildingFootprint(type, dir = { dx: 1, dy: 0 }) {
+  const def = BUILDINGS[type] || {};
+  const width = Math.max(1, Number(def.footprintW) || 1);
+  const height = Math.max(1, Number(def.footprintH) || 1);
+  const vertical = Number(dir?.dx) === 0 && Number(dir?.dy) !== 0;
+  return vertical ? { w: height, h: width } : { w: width, h: height };
+}
+
+export function canPlaceBuilding(state, type, tx, ty, ignoreId = null, dir = state?.buildDir || state?.beltDir) {
   const mapSize = state?.mapSize || MAP_SIZE;
   const def = BUILDINGS[type];
   if (!def || tx < 0 || ty < 0 || tx >= mapSize || ty >= mapSize) return false;
-  const width = Math.max(1, Number(def.footprintW) || 1);
-  const height = Math.max(1, Number(def.footprintH) || 1);
+  const footprint = getBuildingFootprint(type, dir);
+  const width = footprint.w;
+  const height = footprint.h;
   if (tx + width > mapSize || ty + height > mapSize) return false;
   if (!isBuildingUnlocked(state, type)) return false;
 
@@ -677,7 +693,7 @@ export function placeBuildingAt(state, type, tx, ty, actor = state?.player) {
   if (window.coopManager?.role === "client") {
     if (state.movingBuildingId) {
       const movingB = state.placedBuildings.find((item) => item.id === state.movingBuildingId);
-      if (!movingB || !canPlaceBuilding(state, movingB.type, tx, ty, movingB.id)) {
+      if (!movingB || !canPlaceBuilding(state, movingB.type, tx, ty, movingB.id, movingB.dir)) {
         state.statusMessage =
           movingB?.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť";
         return false;
@@ -735,7 +751,7 @@ export function placeBuildingAt(state, type, tx, ty, actor = state?.player) {
       state.statusMessage = `Nedostatok kreditov (${def.cost} CR)`;
       return false;
     }
-    if (!canPlaceBuilding(state, type, tx, ty)) {
+    if (!canPlaceBuilding(state, type, tx, ty, null, state.buildDir || state.beltDir)) {
       state.statusMessage =
         type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto pole sa nedá postaviť";
       return false;
@@ -854,8 +870,8 @@ export function placeBuildingAt(state, type, tx, ty, actor = state?.player) {
     type,
     x: tx,
     y: ty,
-    w: Math.max(1, Number(def.footprintW) || 1),
-    h: Math.max(1, Number(def.footprintH) || 1),
+    w: getBuildingFootprint(type, dir).w,
+    h: getBuildingFootprint(type, dir).h,
     dir: { ...dir },
     enabled: true,
     timer: 0,
@@ -2873,7 +2889,7 @@ export function applyHostCoopAction(state, payload) {
     }
     if (!Number.isInteger(payload.x) || !Number.isInteger(payload.y) ||
         !isNearPoint(payload.x, payload.y) ||
-        !canPlaceBuilding(state, b.type, payload.x, payload.y, b.id)) {
+        !canPlaceBuilding(state, b.type, payload.x, payload.y, b.id, b.dir)) {
       return {
         ok: false,
         message: b?.type === "miner" ? "Vrták musí stáť na ložisku rudy!" : "Na toto miesto sa nedá presunúť"
@@ -2892,7 +2908,14 @@ export function applyHostCoopAction(state, payload) {
     if (payload.dir !== undefined && !isCardinalDirection(payload.dir)) {
       return { ok: false, message: "Neplatný smer otočenia" };
     }
-    b.dir = payload.dir ? { ...payload.dir } : nextDir(b.dir);
+    const next = payload.dir ? { ...payload.dir } : nextDir(b.dir);
+    if (!canPlaceBuilding(state, b.type, b.x, b.y, b.id, next)) {
+      return { ok: false, message: "Po otočení sa stavba nezmestí na toto miesto" };
+    }
+    const footprint = getBuildingFootprint(b.type, next);
+    b.dir = next;
+    b.w = footprint.w;
+    b.h = footprint.h;
     return { ok: true, message: "Otočená postavená stavba" };
   }
 
