@@ -105,6 +105,9 @@ app.get('/api/coop/stream', (req, res) => {
       }
       entry.hostRes = res;
       entry.lastActive = Date.now();
+      for (const client of entry.clients.values()) {
+        writeSse(client.res, 'host_restored', { room });
+      }
     }
 
     writeSse(res, 'relay_ready', {
