@@ -212,7 +212,8 @@
 
 ## Automatizované hranie v reálnom Chromium prehliadači
 - [x] Pripravená Playwright infraštruktúra pre desktop Chromium a mobilný profil Pixel 7.
-- [x] Testovacie scenáre skutočne otvárajú hru a klikajú na menu, päť slotov, nastavenia, multiplayer formulár, inventár, minimapu, sprievodcu a HUD.
+- [x] Testovacie scenáre skutočne otvárajú hru a klikajú na menu, päť slotov, nastavenia, multiplayer formulár, inventár, minimapu, sprievodcu, HUD a všetkých 12 kariet manažmentu.
+- [x] Debug konzola sa v testovacom režime otvára a zatvára cez skutočné tlačidlá.
 - [x] Test scenár overuje uloženie a opätovné načítanie slotu po obnovení stránky.
 - [x] Debug režim poskytuje iba read-only snímku herného stavu, aby test vedel overiť skutočný pohyb hráča, rotáciu a zoom bez zásahu do hry.
 - [x] GitHub Actions spúšťa Chromium testy a ukladá screenshoty, video, trace a konzolové chyby ako artefakty pri zlyhaní.
