@@ -28,6 +28,7 @@
 - [x] Zelený/červený náhľad kontroluje všetky dlaždice pôdorysu vrátane odomknutia sektora, kolízií, ruín a ložísk.
 - [x] Otočenie neštvorcových budov vymení šírku a výšku; rovnaké rozmery sa ukladajú do stavby a synchronizujú v Co-op.
 - [x] Otočenie existujúcej stavby sa odmietne, ak by nový pôdorys narazil do iného objektu alebo uzamknutého terénu.
+- [x] Rozmery po otočení sa zachovajú aj pri presune, hostiteľskom overení Co-op a rozmiestňovaní blueprintov.
 - [ ] Zostáva vizuálne otestovať na tablete a preveriť rotáciu každého finálneho modelu/kolízneho hitboxu.
 
 ## Zmena smeru — slobodné stavanie hráča
