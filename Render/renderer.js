@@ -1578,6 +1578,18 @@ const BIOME_ATMOSPHERE_PROFILES = {
   volcanic_rift: { glow: "rgba(255, 104, 64, 0.09)", haze: "rgba(130, 45, 37, 0.05)" }
 };
 
+const FOG_BOUNDARY_PROFILES = Object.freeze({
+  rustlands: { edge: "rgba(224, 153, 94, 0.46)", glow: "rgba(211, 133, 75, 0.16)" },
+  copper_dunes: { edge: "rgba(246, 184, 112, 0.5)", glow: "rgba(235, 151, 74, 0.19)" },
+  silicon_highlands: { edge: "rgba(139, 226, 247, 0.52)", glow: "rgba(94, 197, 232, 0.2)" },
+  carbon_basin: { edge: "rgba(166, 207, 159, 0.48)", glow: "rgba(105, 157, 116, 0.18)" },
+  volcanic_rift: { edge: "rgba(255, 139, 99, 0.52)", glow: "rgba(237, 88, 59, 0.2)" }
+});
+
+export function getFogBoundaryProfile(biomeId) {
+  return FOG_BOUNDARY_PROFILES[biomeId] || FOG_BOUNDARY_PROFILES.rustlands;
+}
+
 export function getBiomeAtmosphereProfile(biomeId) {
   return BIOME_ATMOSPHERE_PROFILES[biomeId] || BIOME_ATMOSPHERE_PROFILES.rustlands;
 }
@@ -2983,35 +2995,65 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     }
   }
 
-  // Build one shared boundary path. Layered strokes create a soft atmospheric
-  // transition without drawing a hard outline around every hidden tile.
-  ctx.beginPath();
+  // Boundary segments inherit the biome of the last explored ground.
+  // This gives each frontier a recognizable signal while the opaque fog still
+  // fully conceals every unexplored tile and every object behind it.
+  const boundarySegments = new Map();
+  const addBoundarySegment = (biomeId, x1, y1, x2, y2) => {
+    if (!boundarySegments.has(biomeId)) boundarySegments.set(biomeId, []);
+    boundarySegments.get(biomeId).push([x1, y1, x2, y2]);
+  };
+  const biomeAtExploredTile = (tx, ty) => {
+    const centerX = tx + 0.5;
+    const centerY = ty + 0.5;
+    const zone = (state.zones || []).find((candidate) =>
+      centerX >= candidate.x1 && centerX <= candidate.x2 &&
+      centerY >= candidate.y1 && centerY <= candidate.y2
+    );
+    return zone?.biome || "rustlands";
+  };
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
       if (isTileUnlocked(state, tx, ty) && isTileExplored(state, tx, ty)) continue;
       const left = tx * tile;
       const top = ty * tile;
-      if (isTileUnlocked(state, tx - 1, ty) && isTileExplored(state, tx - 1, ty)) { ctx.moveTo(left, top); ctx.lineTo(left, top + tile); }
-      if (isTileUnlocked(state, tx + 1, ty) && isTileExplored(state, tx + 1, ty)) { ctx.moveTo(left + tile, top); ctx.lineTo(left + tile, top + tile); }
-      if (isTileUnlocked(state, tx, ty - 1) && isTileExplored(state, tx, ty - 1)) { ctx.moveTo(left, top); ctx.lineTo(left + tile, top); }
-      if (isTileUnlocked(state, tx, ty + 1) && isTileExplored(state, tx, ty + 1)) { ctx.moveTo(left, top + tile); ctx.lineTo(left + tile, top + tile); }
+      const neighbors = [
+        [tx - 1, ty, left, top, left, top + tile],
+        [tx + 1, ty, left + tile, top, left + tile, top + tile],
+        [tx, ty - 1, left, top, left + tile, top],
+        [tx, ty + 1, left, top + tile, left + tile, top + tile]
+      ];
+      for (const [nx, ny, x1, y1, x2, y2] of neighbors) {
+        if (isTileUnlocked(state, nx, ny) && isTileExplored(state, nx, ny)) {
+          addBoundarySegment(biomeAtExploredTile(nx, ny), x1, y1, x2, y2);
+        }
+      }
     }
   }
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.shadowColor = "transparent";
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = "rgba(7, 18, 32, 0.16)";
-  ctx.lineWidth = Math.max(8, tile * 0.72);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(8, 20, 35, 0.22)";
-  ctx.lineWidth = Math.max(5, tile * 0.44);
-  ctx.stroke();
-  ctx.shadowColor = "rgba(2, 8, 18, 0.82)";
-  ctx.shadowBlur = Math.max(5, tile * 0.3);
-  ctx.strokeStyle = "rgba(8, 17, 30, 0.48)";
-  ctx.lineWidth = Math.max(2, tile * 0.16);
-  ctx.stroke();
+  for (const [biomeId, segments] of boundarySegments) {
+    const profile = getFogBoundaryProfile(biomeId);
+    ctx.beginPath();
+    for (const [x1, y1, x2, y2] of segments) {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+    }
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(5, 12, 23, 0.48)";
+    ctx.lineWidth = Math.max(7, tile * 0.62);
+    ctx.stroke();
+    ctx.shadowColor = profile.glow;
+    ctx.shadowBlur = Math.max(5, tile * 0.34);
+    ctx.strokeStyle = profile.glow;
+    ctx.lineWidth = Math.max(4, tile * 0.3);
+    ctx.stroke();
+    ctx.shadowBlur = Math.max(2, tile * 0.12);
+    ctx.strokeStyle = profile.edge;
+    ctx.lineWidth = Math.max(1.5, tile * 0.075);
+    ctx.stroke();
+  }
   ctx.restore();
 
   // Signál sektora zostáva viditeľný nad hmlou, ale samotný bióm,
