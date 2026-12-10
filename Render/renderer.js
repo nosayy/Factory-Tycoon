@@ -1502,6 +1502,17 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.moveTo(cx + bodyW * 0.8, cy - bodyH * 0.25);
     ctx.lineTo(cx + bodyW * 1.25, cy - bodyH * 0.95 + rotor);
     ctx.stroke();
+    // Rotor heads spin independently; this remains a cheap canvas animation.
+    for (const side of [-1, 1]) {
+      const rotorX = cx + side * bodyW * 1.25;
+      const rotorY = cy - bodyH * .95 + side * rotor;
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(rotorX,rotorY,tile*.085,0,Math.PI*2); ctx.fill();
+      ctx.save(); ctx.translate(rotorX,rotorY); ctx.rotate(animationTime*20+phase);
+      ctx.strokeStyle = droneColor; ctx.lineWidth = Math.max(1,tile*.025);
+      ctx.beginPath(); ctx.moveTo(-tile*.15,0); ctx.lineTo(tile*.15,0); ctx.moveTo(0,-tile*.15); ctx.lineTo(0,tile*.15); ctx.stroke();
+      ctx.restore();
+    }
     ctx.fillStyle = mode === "repair" ? "#075985" : mode === "supply" || mode === "colony_supply" ? "#166534" : "#854d0e";
     ctx.strokeStyle = droneColor;
     ctx.lineWidth = Math.max(1.2, tile * 0.04);
@@ -1517,6 +1528,15 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.beginPath();
     ctx.arc(cx + bodyW * 0.32, cy + bodyH * 0.25, Math.max(1, tile * 0.025), 0, Math.PI * 2);
     ctx.fill();
+    if (mode === "logistics" || mode === "supply" || mode === "colony_supply") {
+      ctx.fillStyle = "#b7791f"; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = Math.max(1,tile*.025);
+      ctx.beginPath(); ctx.roundRect(cx-bodyW*.48,cy+bodyH*.78,bodyW*.96,bodyH*.48,tile*.025); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#78350f"; ctx.beginPath(); ctx.moveTo(cx,cy+bodyH*.8); ctx.lineTo(cx,cy+bodyH*1.22); ctx.stroke();
+    } else {
+      ctx.strokeStyle = "#f0f9ff"; ctx.lineWidth = Math.max(1,tile*.025);
+      ctx.beginPath(); ctx.moveTo(cx,cy+bodyH*.78); ctx.lineTo(cx,cy+bodyH*1.18); ctx.stroke();
+      ctx.fillStyle = "#67e8f9"; ctx.beginPath(); ctx.arc(cx,cy+bodyH*1.22,tile*.045,0,Math.PI*2); ctx.fill();
+    }
     ctx.strokeStyle = droneColor;
     ctx.lineWidth = Math.max(1, tile * 0.025);
     ctx.beginPath();
