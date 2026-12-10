@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, expandColonyHousing, advanceColony, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, expandColonyHousing, advanceColony, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -628,5 +628,43 @@ test("production supply is exclusive per machine input and survives save migrati
   assert.equal(restored.drones.units[0].sourceStorageId, warehouse.id);
   assert.equal(restored.drones.units[0].targetBuildingId, assembler.id);
   assert.equal(restored.drones.units[0].itemId, "copper_ingot");
+  clearSave(1);
+});
+
+
+test("botanists stock packaged rations and colony drones deliver them to the ration reserve", () => {
+  const state = createInitialState();
+  state.credits = 500;
+  state.hub.storage.wire_coil = 2;
+  state.hub.storage.power_coil = 1;
+  const warehouse = { id: "colony-food-warehouse", type: "storage", x: 12, y: 12, storage: {} };
+  state.placedBuildings.push(warehouse);
+  assert.equal(purchaseServiceDrone(state), true);
+  const initialRations = state.colony.rations;
+  advanceColony(state, 30);
+  assert.equal(warehouse.storage.ration_pack, 1);
+  assert.equal(state.colony.rations, initialRations);
+  assert.equal(assignColonySupplyDrone(state, "drone-1", warehouse.id), true);
+  advanceDroneLogistics(state, 10);
+  assert.equal(warehouse.storage.ration_pack, 0);
+  assert.equal(state.colony.rations, initialRations + 1);
+  assert.equal(state.drones.units[0].mode, "colony_supply");
+  assert.equal(state.drones.units[0].battery, 95);
+});
+
+test("colony supply drones reject missing colonies and preserve their route in saves", () => {
+  const state = createInitialState();
+  state.credits = 500;
+  state.hub.storage.wire_coil = 2;
+  state.hub.storage.power_coil = 1;
+  const warehouse = { id: "colony-food-warehouse-2", type: "storage", x: 12, y: 12, storage: { ration_pack: 5 } };
+  state.placedBuildings.push(warehouse);
+  assert.equal(purchaseServiceDrone(state), true);
+  assert.equal(assignColonySupplyDrone(state, "drone-1", warehouse.id), true);
+  assert.equal(saveGame(state, 1), true);
+  const restored = loadGame(1);
+  assert.equal(restored.drones.units[0].mode, "colony_supply");
+  assert.equal(restored.drones.units[0].sourceStorageId, warehouse.id);
+  assert.equal(restored.drones.units[0].itemId, "ration_pack");
   clearSave(1);
 });
