@@ -9,7 +9,7 @@ function spritePoint(type, x, y, cellX, cellY) {
 
 test("sprite hitboxes cover the visible ground platform for every authored building", () => {
   const types = getBuildingSpriteHitboxTypes();
-  assert.deepEqual(types.sort(), ["assembler", "clinic", "generator", "greenhouse", "habitat_dome", "hub", "logistics_office", "miner", "nuclear_reactor", "recreation_hub", "refinery", "smelter", "splitter", "merger", "storage"]);
+  assert.deepEqual(types.sort(), ["assembler", "clinic", "generator", "greenhouse", "habitat_dome", "hub", "logistics_office", "merger", "miner", "nuclear_reactor", "recreation_hub", "refinery", "smelter", "splitter", "storage"]);
   for (const type of types) {
     // Atlas cell point (200,270), the centre of the shared ground platform.
     const [worldX, worldY] = spritePoint(type, 12, 8, 200, 270);
@@ -29,7 +29,7 @@ test("sprite hitboxes reject transparent atlas corners and distant taps", () => 
 });
 
 test("non-sprite building types return null to preserve rectangular footprint selection", () => {
-  assert.equal(isPointInBuildingSpriteHitbox("splitter", 12.5, 8.5, 12, 8), null);
+  assert.equal(isPointInBuildingSpriteHitbox("belt", 12.5, 8.5, 12, 8), null);
   assert.equal(isPointInBuildingSpriteHitbox("belt", 12.5, 8.5, 12, 8), null);
 });
 
@@ -51,7 +51,7 @@ test("physical collision follows solid sprite silhouettes and ignores decorative
 });
 
 test("non-sprite structures retain their existing footprint collision fallback", () => {
-  assert.equal(isCircleOverlappingBuildingSprite("splitter", 12.5, 8.5, 0.22, 12, 8), null);
+  assert.equal(isCircleOverlappingBuildingSprite("unknown", 12.5, 8.5, 0.22, 12, 8), null);
 });
 
 
