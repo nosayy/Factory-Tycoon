@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
-const { updateBelts, deliverItemToTarget, acceptsItemAtTile } = await import("../Core/logistics.js");
+const { updateBelts, deliverItemToTarget, acceptsItemAtTile, getBuildingOutputPort } = await import("../Core/logistics.js");
 
 function stateWithTwoBelts(downstreamFirst = false) {
   const state = createInitialState();
@@ -61,7 +61,7 @@ test("belt rejects an item entering from a side other than its configured input"
   const state = createInitialState();
   const upstream = {
     id: "upstream", type: "belt", x: 0, y: 0,
-    dir: { dx: 1, dy: 0 }, items: [{ id: "iron_ore", progress: 1 }]
+    dir: { dx: 0, dy: 1 }, items: [{ id: "iron_ore", progress: 1 }]
   };
   const downstream = {
     id: "downstream", type: "belt", x: 1, y: 0,
@@ -89,21 +89,24 @@ test("belt accepts an item from the side opposite its travel direction", () => {
 });
 
 
-test("splitter alternates between its forward and side outputs", () => {
+test("splitter alternates over physically valid belt and storage footprints", () => {
   const state = createInitialState();
   const splitter = {
     id: "splitter", type: "splitter", x: 0, y: 1,
     dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, splitToggle: 0
   };
-  const forward = { id: "forward", type: "storage", x: 1, y: 1, storage: {} };
-  const side = { id: "side", type: "storage", x: 0, y: 2, storage: {} };
-  state.placedBuildings = [splitter, forward, side];
+  const forwardBelt = { id: "forward-belt", type: "belt", x: 1, y: 1, dir: { dx: 1, dy: 0 }, items: [] };
+  const sideBelt = { id: "side-belt", type: "belt", x: 0, y: 2, dir: { dx: 0, dy: 1 }, items: [] };
+  const forward = { id: "forward", type: "storage", x: 2, y: 1, storage: {} };
+  const side = { id: "side", type: "storage", x: 0, y: 3, storage: {} };
+  state.placedBuildings = [splitter, forwardBelt, sideBelt, forward, side];
 
   for (let i = 0; i < 4; i++) {
     splitter.bufferItem = "iron_ore";
-    updateBelts(state, 0);
+    updateBelts(state, 1);
     assert.equal(splitter.bufferItem, null);
   }
+  updateBelts(state, 1);
   assert.equal(forward.storage.iron_ore, 2);
   assert.equal(side.storage.iron_ore, 2);
 });
@@ -603,4 +606,17 @@ test("a belt rejects a neighboring belt that is not actually feeding into it", (
     { id: "target", type: "belt", x: 5, y: 4, dir: { dx: 0, dy: 1 }, items: [] }
   ];
   assert.equal(acceptsItemAtTile(state, "iron_ore", 5, 4, 4, 4), false);
+});
+
+
+test("multi-tile building output ports sit outside the footprint in all four directions", () => {
+  const building = { type: "smelter", x: 10, y: 10, w: 2, h: 2 };
+  assert.deepEqual(getBuildingOutputPort({ ...building, dir: { dx: 1, dy: 0 } }),
+    { sourceX: 11, sourceY: 11, targetX: 12, targetY: 11 });
+  assert.deepEqual(getBuildingOutputPort({ ...building, dir: { dx: 0, dy: 1 } }),
+    { sourceX: 11, sourceY: 11, targetX: 11, targetY: 12 });
+  assert.deepEqual(getBuildingOutputPort({ ...building, dir: { dx: -1, dy: 0 } }),
+    { sourceX: 10, sourceY: 11, targetX: 9, targetY: 11 });
+  assert.deepEqual(getBuildingOutputPort({ ...building, dir: { dx: 0, dy: -1 } }),
+    { sourceX: 11, sourceY: 10, targetX: 11, targetY: 9 });
 });
