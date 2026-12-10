@@ -601,15 +601,15 @@ export class CoopManager {
       }
 
       const now = Date.now();
+      let packetGapMs = 50;
       if (rp._lastPacketAt) {
-        const gap = Math.max(0, Math.min(2000, now - rp._lastPacketAt));
-        const mean = Number.isFinite(rp._moveIntervalMs) ? rp._moveIntervalMs : gap;
+        packetGapMs = Math.max(16, Math.min(2000, now - rp._lastPacketAt));
+        const mean = Number.isFinite(rp._moveIntervalMs) ? rp._moveIntervalMs : packetGapMs;
         rp._moveJitterMs = Number.isFinite(rp._moveJitterMs)
-          ? rp._moveJitterMs + (Math.abs(gap - mean) - rp._moveJitterMs) * 0.2
+          ? rp._moveJitterMs + (Math.abs(packetGapMs - mean) - rp._moveJitterMs) * 0.2
           : 0;
-        rp._moveIntervalMs = mean + (gap - mean) * 0.1;
+        rp._moveIntervalMs = mean + (packetGapMs - mean) * 0.1;
       }
-      rp._lastPacketAt = now;
       const previousX = Number.isFinite(rp.targetX) ? rp.targetX : rp.x;
       const previousY = Number.isFinite(rp.targetY) ? rp.targetY : rp.y;
       if (this.role === "host" && rp._lastMoveAt) {
@@ -629,6 +629,14 @@ export class CoopManager {
         return;
       }
 
+      // Odhad rýchlosti slúži iba na krátku vizuálnu predikciu medzi paketmi;
+      // hostiteľské kontroly pohybu naďalej používajú prijaté autoritatívne súradnice.
+      const packetSeconds = Math.max(0.016, packetGapMs / 1000);
+      const measuredVX = Math.max(-6.5, Math.min(6.5, (nx - previousX) / packetSeconds));
+      const measuredVY = Math.max(-6.5, Math.min(6.5, (ny - previousY) / packetSeconds));
+      rp._velocityX = Math.hypot(nx - previousX, ny - previousY) < 0.002 ? 0 : measuredVX;
+      rp._velocityY = Math.hypot(nx - previousX, ny - previousY) < 0.002 ? 0 : measuredVY;
+      rp._lastPacketAt = now;
       rp._lastMoveAt = now;
       if (!rp.active || Math.hypot(nx - rp.x, ny - rp.y) > 4) {
         rp.x = nx;
@@ -901,14 +909,28 @@ export class CoopManager {
       const step = Math.max(0, Math.min(0.25, Number(dt) || 0));
       // Pri kolísavom príchode paketov spomaľ vizuálne dobiehanie cieľa,
       // aby krátke sieťové medzery nepôsobili ako prudké trhnutia.
+      const packetAgeMs = Math.max(0, Date.now() - (Number(remote._lastPacketAt) || Date.now()));
+      if (packetAgeMs > 320) {
+        remote.animState = "idle";
+        remote._velocityX = 0;
+        remote._velocityY = 0;
+      }
+      // Krátka predikcia (max. 60 ms) prekryje jitter siete; po nej sa
+      // postava plynulo približuje k poslednému prijatému cieľu.
+      const prediction = Math.min(0.06, packetAgeMs / 1000);
+      const mapLimit = Math.max(1, Number(this.state.mapSize) || 34);
+      const predictedX = Math.max(0.5, Math.min(mapLimit - 0.5,
+        remote.targetX + (Number(remote._velocityX) || 0) * prediction));
+      const predictedY = Math.max(0.5, Math.min(mapLimit - 0.5,
+        remote.targetY + (Number(remote._velocityY) || 0) * prediction));
       const jitterMs = Math.max(0, Math.min(120, Number(remote._moveJitterMs) || 0));
-      const followRate = Math.max(9, 18 - jitterMs * 0.075);
+      const followRate = Math.max(12, 22 - jitterMs * 0.06);
       const blend = 1 - Math.exp(-followRate * step);
-      const dx = remote.targetX - remote.x;
-      const dy = remote.targetY - remote.y;
-      if (Math.hypot(dx, dy) < 0.012) {
-        remote.x = remote.targetX;
-        remote.y = remote.targetY;
+      const dx = predictedX - remote.x;
+      const dy = predictedY - remote.y;
+      if (Math.hypot(dx, dy) < 0.008) {
+        remote.x = predictedX;
+        remote.y = predictedY;
       } else {
         remote.x += dx * blend;
         remote.y += dy * blend;
@@ -920,7 +942,7 @@ export class CoopManager {
       : this.connections.some((c) => c._isRelay);
 
     const moveInterval = isRelay ? 0.1 : 0.05;
-    const snapInterval = isRelay ? 0.22 : 0.12;
+    const snapInterval = isRelay ? 0.5 : 0.25;
 
     this.syncTimer += dt;
     this.idleHeartbeat += dt;
