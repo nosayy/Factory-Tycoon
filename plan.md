@@ -959,3 +959,13 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy: prahové hodnoty 50/75/90 %, vplyv na morálku kolónie aj jednotlivca, priorita hladu pred komfortom a úľava po postavení obytnej kupoly. Nový systém nevyžaduje dodatočné save polia; stav sa počíta z aktuálnej populácie a kapacity.
 - Commits: simulácia `c404e62f5388ab0e502973be4c76042f96111412`; UI `29ff5e10bac2ae317283968bbc5be44a1ddb845b`; testy `9736fe2bd1ab76dce5e95af8f93fc2af56fa4a0f` a rozšírenie testu kupoly `d38751980e8fe6c860901a48221252e89fa55143`.
 - Stav: implementované; CI a GitHub Pages sa vyhodnocujú po aktualizácii plánu.
+
+
+## 77. Osobná morálka a pracovný výkon kolonistov
+- Osobná morálka každého zdravého kolonistu teraz určuje jeho pracovný prínos: pod 25 % prispieva na 50 %, od 25 do 49 % na 75 % a od 50 % vyššie na 100 %. Chorý kolonista neprispieva do pracovného výkonu.
+- Mechanika je zapojená do bonusov baníkov na konkrétnych vrtákoch, technikov na taviarňach/rafinériách/montážnych lisoch a logistikov v logistických kanceláriách. Bonusy sa počítajú plynulo aj pri čiastočnom pracovnom prínose a zachovávajú existujúce limity profesií.
+- Logistický prínos sa agreguje naprieč všetkými logistickými kanceláriami, nie iba prvou nájdenou budovou.
+- Manažment kolónie pri každom kolonistovi zobrazuje percentuálny pracovný prínos, takže hráč vidí, komu nízka morálka znižuje produktivitu.
+- Bez nových uložených polí; využíva sa existujúca osobná morálka a pracovisko, preto je systém spätne kompatibilný so staršími uloženými pozíciami. Cielené testy pokrývajú prahové hodnoty, chorobu, priradenie pracoviska a výpočet bonusu technika.
+- Commits: simulácia `42281203f58014be4a72899b22e42a89c587dc33`; testy `b1838261501010470ba8b3b56bef3b5c33cba6e8`; UI `79ef0d0c5c7d303f72dd8c729aa15ea8c3d34ba4`; zachovanie podpory viacerých logistických kancelárií `4636627db8b137545de2f32f8e1e538f7a105bf5`.
+- Stav: implementované; CI a GitHub Pages pre finálny commit sa vyhodnocujú.
