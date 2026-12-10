@@ -819,4 +819,15 @@ Základná hra je pripravená na vydanie, keď:
 - Kolonisti mimo aktuálneho výrezu mapy sa nevykresľujú; pozície sa deterministicky odvodzujú od ID poradia a času, takže netreba ukladať nové súradnice ani migrovať save.
 - Karta Kolónia zobrazuje pri každom kolonistovi aj jeho pracovisko alebo informáciu, že je bez prideleného stroja / pracuje v potravinovej osade.
 - Commits: renderer `9d1939d89c303260cfa4da647224c9c7e7ee7428`, UI `d121445c747da5a0d65c6f6765a2f9ea53124dae`.
-- Stav: implementované; čaká sa na CI a Pages. Veľký test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+- Stav: CI pre renderer `9d1939d` a UI `d121445` prešlo; posledný commit plánu `9c7cc46` má úspešné CI aj Pages deployment. Veľký test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+
+## 64. Skleníky a špecializovaná potravinová infraštruktúra osady
+- Do katalógu stavieb pribudol **Skleník** za 160 CR. Je dostupný v kategórii budov, možno ho umiestniť na bežné odomknuté voľné pole a ukladá sa rovnakým spôsobom ako ostatné postavené budovy.
+- Skleník má vlastný vizuálny vzhľad v hernom svete (zelená konštrukcia, presklená strecha a rastliny), aby sa od skladov a výrobných strojov dal rozpoznať aj na tablete.
+- Botanika možno priradiť ku konkrétnemu skleníku cez kartu Kolónia. Neplatné pracoviská sa odmietajú; po zmene profesie sa existujúce pracovisko uvoľní podľa doterajších pravidiel.
+- Každý botanik naďalej produkuje jednu dávku každých 30 sekúnd. Botanik pridelený ku skleníku produkuje navyše jednu dávku za cyklus; produkcia sa ukladá do prvého skladu (ako balené dávky), alebo priamo do rezervy kolónie, ak sklad nie je postavený.
+- UI zobrazuje čitateľný názov pracoviska a vysvetľuje bonus skleníka. Simulácia ostáva deterministická a nepoužíva nové intervaly ani samostatné časovače.
+- Cielené testy pokrývajú dostupnosť a cenu skleníka, jeho umiestniteľnosť, dvojnásobnú produkciu priradeného botanika a odmietnutie priradenia botanika k nesprávnemu stroju.
+- Commits: katalóg budov `3663d7019ea404e32fdb0fa3b340362df3d3b75c`; build menu `3b16089f9e17cd446112ba45a0ca0d0a39ef0231`; simulácia a validácia pracoviska `f7b9c02073b0239d6565d8a116a83059af02ccd`, `32b7aa36f81e5c2bf100a0db84fff921b22f252d`; UI `42c2eec0e0850d8b262ff2be760d4242de0b079a`, `b94bc65deaf3428b45ecd71a4c73fbbbed6832a1`; vizuál `ad81c0afee27d7b65a27f15a4a94669527d1792a`; testy `ef5caf2a0daad6b29330d398192af8295febefaa`.
+- Stav: implementované; CI a Pages pre tento blok sa práve vykonávajú. Veľký integračný test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
