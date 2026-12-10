@@ -39,7 +39,7 @@
 - [ ] Overiť smerovanie hráča a hmlu na reálnej mape pri pohybe, zoomovaní a zmene biómu.
 
 ### FÁZA B — Profesionálne dokončenie grafiky piatich biómov
-- [ ] Zjednotiť art direction celej hry: 2.5D sci-fi industriálny štýl, konzistentná mierka, perspektíva, materiály, svetlá, tiene a čitateľnosť pri oddialení.
+- [~] **Art direction / prvá terénna vrstva:** pridané jemné horné osvetlenie, spodné kontaktné tienenie a deterministická materiálová zrnitosť dlaždíc; každý motív piatich biómov má vlastný odtieň svetla, tieňa a povrchového detailu. Ide iba o základné zjednotenie povrchu, nie o finálnu profesionálnu grafiku. Zostáva výraznejší reliéf, kvalitné objekty/dekorácie, konzistentná perspektíva a manuálne overenie pri rôznych úrovniach zoomu.
 - [ ] Každý z piatich biómov musí mať jasne odlišný terén, farby, siluety, dekorácie, ložiská a atmosféru; odstrániť dôležité placeholdery.
 - [ ] Vizuálne doladiť HUB, všetkých 15 typov budov a výrobné stroje: mierka, kontrast, svetlá, materiály a čitateľnosť na tablete.
 - [ ] Dokončiť animácie výrobných cyklov, pásov, postáv, robotov, dronov, počasia a prostredia. Animácie musia fungovať počas skutočného pohybu a práce, nie iba ako statická dekorácia.
@@ -87,7 +87,7 @@
 
 ## 6. Stav poslednej kontroly — 10. 12. 2026
 - [x] Repo `main`: automatická kontrola, test suite, JavaScript syntax a statický build prešli; GitHub Pages deployment prešiel.
-- [x] Testy zahŕňajú pohyb, kampane, biómy, expedície, save/migráciu, mobilné správanie, Co-op bezpečnosť, relay API, smerové pózy a regresné kontroly HUD/onboardingu.
+- [x] Testy zahŕňajú pohyb, kampane, biómy, expedície, save/migráciu, mobilné správanie, Co-op bezpečnosť, relay API, smerové pózy, regresné kontroly HUD/onboardingu a odlišné materiálové profily piatich biómov.
 - [x] Automatické testy pokrývajú perzistentné odkrývanie jednotlivých dlaždíc, hranice odomknutých sektorov a skrytie nepreskúmaných ložísk na minimape; vizuálne overenie v hre ešte chýba.
 - [ ] Relay miestnosti sú iba v pamäti procesu; reštart servera ich vymaže.
 - [ ] Tabletové vizuálne overenie a dvojzariadeniové hranie neboli vykonané.
