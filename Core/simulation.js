@@ -1477,8 +1477,13 @@ export function getBiomeMiningMultiplier(state, deposit) {
 }
 
 export function getPlayerTerrainSpeedMultiplier(state, x, y) {
-  const zoneAt = (state?.zones || []).find((item) =>
-    item.unlocked && x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
+  const unlockedZones = (state?.zones || []).filter((item) => item.unlocked);
+  // Prefer the actual biome rectangle; the one-tile edge tolerance is only
+  // a fallback and must not let an earlier neighboring zone mask a biome.
+  const zoneAt = unlockedZones.find((item) =>
+    x >= item.x1 && x <= item.x2 && y >= item.y1 && y <= item.y2
+  ) || unlockedZones.find((item) =>
+    x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
   );
   const tileX = Math.floor(x);
   const tileY = Math.floor(y);
