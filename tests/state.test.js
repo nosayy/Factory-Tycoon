@@ -172,3 +172,15 @@ test("migrates older saves without biome survey progress", () => {
   assert.deepEqual(restored.research.surveyedBiomes, []);
   assert.equal(restored.research.allBiomesSurveyRewardClaimed, false);
 });
+
+
+test("persists per-biome expedition completion counters", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  state.research.expeditionsCompleted = { rustlands: 2, copper_dunes: 1, volcanic_rift: -4, unknown: 9 };
+  state.research.expeditionsTotal = 3;
+  assert.equal(saveGame(state), true);
+  const restored = loadGame();
+  assert.deepEqual(restored.research.expeditionsCompleted, { rustlands: 2, copper_dunes: 1, volcanic_rift: 0 });
+  assert.equal(restored.research.expeditionsTotal, 3);
+});
