@@ -898,5 +898,5 @@ Základná hra je pripravená na vydanie, keď:
 - Assembler dostal podporu výskumného multiplikátora `assemblerSpeedMult`, aby ďalšie technológie mohli ovplyvňovať pokročilú výrobu bez obchádzania existujúcej výrobnej simulácie.
 - Manažment výskumu zobrazuje nové technológie aj s vlastnými ikonami a požiadavkami.
 - Cielené testy: postupnosť odomykania, požiadavky na vzácne komponenty, odpočet zásob, aplikovanie výskumných bonusov a bezpečné odmietnutie pri nedostatku materiálu.
-- Commits: výskumná vetva `1d7e4d60f060acae7c31275e0980235471131f15`; assembler multiplikátor `f81122e3edc25ec52fe2d55032efaa7390cb2020`; ikony výskumu `e672bdfbdcc40d0773c2fe1ff362a418cfbc14c6`; cielené testy `765e8e5dfae79e2eacae2d3db4320682b60b735d`.
-- Stav: implementované; CI a Pages workflow pre finálny testovací commit sa vyhodnocujú.
+- Commits: výskumná vetva `1d7e4d60f060acae7c31275e0980235471131f15`; assembler multiplikátor `f81122e3edc25ec52fe2d55032efaa7390cb2020`; ikony výskumu `e672bdfbdcc40d0773c2fe1ff362a418cfbc14c6`; cielené testy `765e8e5dfae79e2eacae2d3db4320682b60b735d`; oprava uzatváracej zátvorky výskumného stromu a assembler bonusu `2262ea2572819b72a9c1d8651c7dc7c2e9fab605`.
+- Stav: implementované; prvá CI kontrola zachytila chýbajúcu uzatváraciu zátvorku pri poslednej pôvodnej technológii. Opravené v `2262ea2`; finálna CI a Pages kontrola sa vyhodnocujú.
