@@ -157,7 +157,7 @@ test("player collision includes the HUB and fixed campaign structures", () => {
   const state = createInitialState();
   assert.equal(isPlayerPositionBlocked(state, 10.5, 8.5), true);
   assert.equal(isPlayerPositionBlocked(state, 14.5, 8.5), true);
-  assert.equal(isPlayerPositionBlocked(state, 15.5, 14.5), true);
+  assert.equal(isPlayerPositionBlocked(state, 14.5, 11.5), true);
   assert.equal(isPlayerPositionBlocked(state, 11.5, 12.5), false);
 });
 
