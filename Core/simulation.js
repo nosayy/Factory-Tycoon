@@ -1514,6 +1514,7 @@ export function assignColonistProfession(state, colonistId, profession) {
   if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Pracovné zaradenie môže meniť iba hostiteľ."; return false; }
   const colonist = colony.colonists.find((c) => c.id === colonistId);
   if (!colonist) return false;
+  if (colonist.profession !== profession) colonist.workBuildingId = null;
   colonist.profession = profession;
   state.statusMessage = `${colonist.name} je teraz zaradený ako ${COLONIST_PROFESSIONS[profession].name}.`;
   return true;
