@@ -2198,3 +2198,22 @@ body[data-layout="desktop"] #btn-action {
 .menu-setting-row select{min-height:38px;max-width:145px;padding:7px 28px 7px 10px;color:#c9f3ff;background:#092235;border:1px solid rgba(96,206,230,.42);border-radius:4px 8px;font-size:10px;font-weight:800;touch-action:manipulation}
 .menu-setting-row select:focus-visible{outline:2px solid #65dff5;outline-offset:2px}
 @media(max-width:560px){.menu-setting-row{align-items:flex-start;gap:9px}.menu-setting-row select{flex:0 0 125px;max-width:125px}}
+
+
+/* Mobile-first runtime debug console: tiny caterpillar opens the diagnostic drawer. */
+#factory-debug { position: fixed; left: calc(7px + var(--safe-left)); bottom: calc(7px + var(--safe-bottom)); z-index: 80; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+#factory-debug-toggle { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid rgba(148,163,184,.65); background: rgba(15,23,42,.88); color: white; font-size: 17px; line-height: 28px; box-shadow: 0 2px 8px #0008; touch-action: manipulation; }
+#factory-debug-toggle.has-errors { border: 2px solid #fb7185; box-shadow: 0 0 0 2px #fb718544, 0 2px 8px #0008; }
+#factory-debug-toggle.has-warnings { border: 2px solid #fbbf24; }
+#factory-debug-panel { position: fixed; left: calc(7px + var(--safe-left)); bottom: calc(44px + var(--safe-bottom)); width: min(440px, calc(100vw - 14px - var(--safe-left) - var(--safe-right))); max-height: min(58dvh, 480px); display: flex; flex-direction: column; gap: 7px; padding: 9px; color: #e2e8f0; background: rgba(8,13,24,.97); border: 1px solid rgba(125,211,252,.55); border-radius: 10px; box-shadow: 0 8px 30px #000b; }
+#factory-debug-panel.hidden { display: none; }
+#factory-debug-panel header, #factory-debug-panel footer { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 10px; }
+#factory-debug-count { color: #fbbf24; }
+#factory-debug-summary { color: #9fb3c8; font-size: 10px; }
+#factory-debug-list { min-height: 28px; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 5px; list-style: none; padding: 0; }
+#factory-debug-list li { padding: 6px; border-left: 3px solid #fbbf24; border-radius: 4px; background: #172033; }
+#factory-debug-list li.debug-error { border-left-color: #fb7185; }
+#factory-debug-list li small { display: block; color: #9fb3c8; font-size: 9px; margin-bottom: 3px; }
+#factory-debug-list pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 10px/1.35 ui-monospace, monospace; user-select: text; -webkit-user-select: text; }
+#factory-debug-panel footer button { min-height: 34px; flex: 1; padding: 5px; border: 1px solid #475569; border-radius: 5px; background: #243247; color: #fff; font-size: 9px; font-weight: 700; touch-action: manipulation; }
+@media (min-width: 700px) { #factory-debug { left: 10px; bottom: 10px; } }
