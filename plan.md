@@ -48,6 +48,10 @@
 - [ ] Zostáva vizuálne otestovať na tablete a preveriť rotáciu každého finálneho modelu/kolízneho hitboxu.
 
 ## Voľné vedenie dopravníkov
+- [x] Opravený aj samotný prenos položky v `deliverItemToTarget`; predtým zostala v tejto funkcii stará kontrola smeru, hoci predbežná kontrola už zákrutu povoľovala.
+- [x] Pridaný regresný test, ktorý overuje skutočné vloženie suroviny do pásu po 90° zákrute.
+- [x] Predĺžené vizuálne lôžko a bočné koľajnice dopravníka až po okraj dlaždice, aby nadväzujúce diely nepôsobili ako oddelené ostrovčeky.
+
 
 - [x] Dopravník už nevyžaduje, aby susedný pás smeroval rovnakým smerom; vstup prijme od susedného pásu, ktorého výstup fyzicky smeruje do jeho dlaždice.
 - [x] Jednotlivé pásy možno orientovať nezávisle, takže hráč môže vytvárať pravouhlé zákruty a vlastné trasy bez predpísanej logistickej siete.
