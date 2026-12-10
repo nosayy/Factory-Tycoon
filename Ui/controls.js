@@ -515,7 +515,12 @@ export function setupControls(canvas, state, options = {}) {
 
     if (state.selectedTool === "move") {
       if (wasMoved) return;
-      const clickedBuilding = state.placedBuildings.find((b) => b.x === tilePos.x && b.y === tilePos.y);
+      const clickedBuilding = state.placedBuildings.find((b) =>
+        tilePos.x >= Number(b.x) &&
+        tilePos.x < Number(b.x) + Math.max(1, Number(b.w) || 1) &&
+        tilePos.y >= Number(b.y) &&
+        tilePos.y < Number(b.y) + Math.max(1, Number(b.h) || 1)
+      );
       if (clickedBuilding) {
         state.selectedBuildingId = clickedBuilding.id;
         state._explicitBuildingSelect = true;
