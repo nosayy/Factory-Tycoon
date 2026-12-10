@@ -34,6 +34,7 @@ try {
   setupMobile(state, () => activeSaveSlot);
 } catch (err) {
   fatalError = `Mobile: ${err?.message || err}`;
+  debugConsole.add("error", fatalError, "mobile-setup");
 }
 
 window.addEventListener("error", (e) => {
@@ -197,6 +198,7 @@ try {
   managementApi = setupManagementUi(state);
 } catch (err) {
   fatalError = `Management: ${err?.message || err}`;
+  debugConsole.add("error", fatalError, "management-setup");
 }
 
 try {
@@ -213,6 +215,7 @@ try {
   window.dispatchEvent(new Event("factory-menu-ready"));
 } catch (err) {
   fatalError = `Menu: ${err?.message || err}`;
+  debugConsole.add("error", fatalError, "menu-setup");
   const diagnostic = document.getElementById("menu-diagnostic");
   if (diagnostic) diagnostic.textContent = `CHYBA MENU: ${fatalError}`;
 }
@@ -222,12 +225,14 @@ try {
   guideApi = setupColonyGuide(state);
 } catch (err) {
   fatalError = `Inventory: ${err?.message || err}`;
+  debugConsole.add("error", fatalError, "inventory-setup");
 }
 
 try {
   transferApi = setupTransferModal(state);
 } catch (err) {
   fatalError = `Transfer: ${err?.message || err}`;
+  debugConsole.add("error", fatalError, "transfer-setup");
 }
 
 function handleActionTap(explicitTarget = null) {
@@ -248,6 +253,7 @@ try {
   }
 } catch (err) {
   fatalError = `Controls: ${err?.message || err}`;
+  debugConsole.add("error", fatalError, "controls-setup");
 }
 
 let coopManager = null;
@@ -266,6 +272,7 @@ try {
   window.coopManager = coopManager;
 } catch (err) {
   fatalError = `Coop: ${err?.message || err}`;
+  debugConsole.add("error", fatalError, "coop-setup");
 }
 
 const elPlanet = document.getElementById("hud-planet");
@@ -460,6 +467,7 @@ function loop(now) {
     updateHud();
   } catch (err) {
     fatalError = `Loop: ${err?.message || err}`;
+  debugConsole.add("error", fatalError, "loop-setup");
     updateHud();
   }
 
