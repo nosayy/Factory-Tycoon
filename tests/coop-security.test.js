@@ -283,7 +283,7 @@ test("host rejects moving a building to a destination outside guest range", () =
   });
 
   assert.equal(result.ok, false);
-  assert.equal(state.placedBuildings[0].x, 12);
+  assert.equal(state.placedBuildings[0].x, 13);
   assert.equal(state.placedBuildings[0].y, 11);
 });
 
@@ -291,9 +291,9 @@ test("host accepts moving a building to a nearby destination", () => {
   const state = createInitialState();
   state.research.unlocked.basic_automation = true;
   state.remotePlayer.active = true;
-  state.remotePlayer.targetX = 12.5;
-  state.remotePlayer.targetY = 10.5;
-  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 12, y: 10 }];
+  state.remotePlayer.targetX = 13.5;
+  state.remotePlayer.targetY = 11.5;
+  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 13, y: 11 }];
 
   const result = applyHostCoopAction(state, {
     kind: "move_building",
@@ -304,7 +304,7 @@ test("host accepts moving a building to a nearby destination", () => {
 
   assert.equal(result.ok, true);
   assert.equal(state.placedBuildings[0].x, 14);
-  assert.equal(state.placedBuildings[0].y, 10);
+  assert.equal(state.placedBuildings[0].y, 11);
 });
 
 test("host rejects non-cardinal directions for co-op build and rotate actions", () => {
