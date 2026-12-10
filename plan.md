@@ -220,5 +220,5 @@
 - [x] Prvý úspešný CI beh: 7 reálnych Chromium scenárov prešlo, 1 desktopový skipol mobilný-only test; 363 jednotkových testov, syntax a build tiež prešli.
 - [x] Opravené testovacie mazanie localStorage pri reload-e; uloženie sa teraz kontroluje naprieč obnovením stránky.
 - [x] Všetkých 12 kariet manažmentu sa v prehliadači otvorí a vykreslí; debug konzola sa otvára a zatvára bez chyby.
-- [ ] Rozšíriť interakčné testy o odomknutie stavieb, skutočné umiestnenie a presun budov, výrobný reťazec, obchod, expedície, výskum, kolonistov, drony, blueprinty a biómy.
+- [~] Rozšírené hranie cez prehliadač: pridaný test reálneho kliknutia na ložisko, pohybu postavy k nemu, ťažby cez tlačidlo AKCIA a výberu suroviny v batohu; pridaný test uzamknutej výstavby pred opravou pece a reálneho verbovania kolonistu so zmenou kreditov. Ďalšie scenáre: oprava pece, odomknutie automatizácie, umiestnenie/rotácia/presun/búranie budov, výrobný tok, obchod, expedície, výskum, drony, blueprinty a biómy.
 - [ ] Samostatne vykonať manuálny test na fyzickom tablete a dvojzariadenový Co-op test; automatizácia prehliadača ich nenahrádza.
