@@ -567,12 +567,13 @@ export function setupControls(canvas, state, options = {}) {
           clickedWorld.rect.w,
           clickedWorld.rect.h
         );
+        // Completed world facilities expose their information/action panel immediately;
+        // only the unfinished furnace worksite still requires physical proximity.
+        if (clickedWorld.target.kind !== "furnaceSite" && options.onActionTap?.(clickedWorld.target)) {
+          return;
+        }
         if (dist <= 3.2) {
-          if (clickedWorld.target.kind === "furnaceSite") {
-            triggerPlayerAction(state, 0.25);
-          } else if (!options.onActionTap?.(clickedWorld.target)) {
-            triggerPlayerAction(state, 0.25);
-          }
+          triggerPlayerAction(state, 0.25);
         } else {
           setPlayerMoveTargetNearRect(state, clickedWorld.rect);
         }
