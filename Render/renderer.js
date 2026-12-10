@@ -708,6 +708,24 @@ export function renderGame(ctx, state, vw, vh) {
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.18))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText("ZLU", cx, py + tile * 0.24);
+    } else if (b.type === "logistics_office") {
+      ctx.fillStyle = "rgba(120, 53, 15, 0.9)";
+      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.strokeStyle = isSelected ? "#ffffff" : "#fbbf24";
+      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = Math.max(1, tile * 0.045);
+      ctx.beginPath();
+      ctx.moveTo(px + tile * 0.22, cy);
+      ctx.lineTo(px + tile * 0.78, cy);
+      ctx.moveTo(cx, py + tile * 0.22);
+      ctx.lineTo(cx, py + tile * 0.78);
+      ctx.stroke();
+      ctx.fillStyle = "#fef3c7";
+      ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.16))}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("LOG", cx, py + tile * 0.88);
     } else if (b.type === "greenhouse") {
       ctx.fillStyle = "rgba(54, 83, 20, 0.88)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
@@ -772,6 +790,8 @@ export function renderGame(ctx, state, vw, vh) {
           ? "JAD"
           : b.type === "greenhouse"
           ? "SKL"
+          : b.type === "logistics_office"
+          ? "LOG"
           : b.type.toUpperCase();
       ctx.fillStyle = "#f8fafc";
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.2))}px system-ui, sans-serif`;
@@ -906,13 +926,15 @@ export function renderGame(ctx, state, vw, vh) {
     botanist: "#86efac",
     miner: "#fbbf24",
     technician: "#67e8f9",
-    engineer: "#c4b5fd"
+    engineer: "#c4b5fd",
+    logistician: "#fbbf24"
   };
   const professionLabels = {
     botanist: "BOT",
     miner: "BAN",
     technician: "TECH",
-    engineer: "INZ"
+    engineer: "INZ",
+    logistician: "LOG"
   };
   for (let index = 0; index < colonists.length; index++) {
     const colonist = colonists[index];
