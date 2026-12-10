@@ -52,8 +52,17 @@ export const PLANETS = {
       // Vyhradené pracovné ostrovy: generátor a spracovanie. Sú odporúčanými
       // kotvami, nie povinnou stavebnou mriežkou; hráč si továreň stále plánuje sám.
       workAreas: [
+        { id: "storage", label: "SKLADOVANIE", x: 5, y: 12, w: 2, h: 2, accent: "#2dd4bf" },
+        { id: "expansion", label: "REZERVA", x: 5, y: 15, w: 2, h: 2, accent: "#94a3b8" },
         { id: "power", label: "ENERGETIKA", x: 9, y: 12, w: 2, h: 2, accent: "#4ade80" },
         { id: "processing", label: "SPRACOVANIE", x: 13, y: 13, w: 2, h: 2, accent: "#fb923c" }
+      ],
+      // Odporúčané logistické trasy; jediný cestný priesečník je nadjazd.
+      logisticsRoutes: [
+        { id: "iron_to_processing", label: "ŽELEZO → SPRACOVANIE", item: "iron_ore", accent: "#f59e0b",
+          points: [[9,11],[10,11],[11,11],[11,12],[11,13],[12,13]], bridgeTiles: [[12,13]] },
+        { id: "coal_to_storage", label: "UHLIE → SKLAD", item: "coal", accent: "#94a3b8",
+          points: [[7,14],[7,13],[7,12]] }
       ],
       // Cesty zostávajú voľné pre hráča a logistickú obsluhu.
       roadSegments: [
@@ -131,6 +140,14 @@ export function getIndustrialWorkAreaAt(planetId, x, y) {
     tx >= area.x && tx < area.x + area.w &&
     ty >= area.y && ty < area.y + area.h
   ) || null;
+}
+
+export function getIndustrialLogisticsRouteAt(planetId, x, y) {
+  const tx = Math.floor(Number(x));
+  const ty = Math.floor(Number(y));
+  if (!Number.isFinite(tx) || !Number.isFinite(ty)) return null;
+  const routes = PLANETS[planetId || "aethel-4"]?.industrialLayout?.logisticsRoutes || [];
+  return routes.find((route) => route.points?.some(([px, py]) => px === tx && py === ty)) || null;
 }
 
 export function getIndustrialRoadAt(planetId, x, y) {
