@@ -46,3 +46,24 @@ test("selling at the market post converts carried resources into credits", () =>
   assert.match(state.statusMessage, /Výkupňa/);
 });
 
+
+test("central furnace visuals advance through four construction stages", async () => {
+  const { getFurnaceConstructionStage } = await import("../Render/renderer.js");
+  const furnace = { requiredIron: 4, requiredCoal: 2, deliveredIron: 0, deliveredCoal: 0, completed: false };
+  assert.equal(getFurnaceConstructionStage(furnace), 0);
+  furnace.deliveredIron = 1;
+  assert.equal(getFurnaceConstructionStage(furnace), 1);
+  furnace.deliveredIron = 2;
+  furnace.deliveredCoal = 1;
+  assert.equal(getFurnaceConstructionStage(furnace), 2);
+  furnace.completed = true;
+  assert.equal(getFurnaceConstructionStage(furnace), 3);
+});
+
+test("launch module visual stage follows all four campaign phases", async () => {
+  const { getLaunchModuleVisualStage } = await import("../Render/renderer.js");
+  for (let phaseIndex = 0; phaseIndex < 4; phaseIndex++) {
+    assert.equal(getLaunchModuleVisualStage({ phaseIndex, completed: false }), phaseIndex);
+  }
+  assert.equal(getLaunchModuleVisualStage({ phaseIndex: 3, completed: true }), 4);
+});
