@@ -1404,7 +1404,11 @@ export function claimExpeditionReward(state) {
     if (state) state.statusMessage = "Návratová zásielka zatiaľ nie je pripravená.";
     return false;
   }
-  const config = EXPEDITION_MISSIONS[mission.missionId] || EXPEDITION_MISSIONS.signal;
+  const config = EXPEDITION_MISSIONS[mission.missionId];
+  if (!config) {
+    state.statusMessage = "Návratová zásielka obsahuje neznámy typ expedície. Náklad zostal bezpečne uzamknutý.";
+    return false;
+  }
   state.hub = state.hub || { storage: {} };
   state.hub.storage = state.hub.storage || {};
   const penalty = Math.max(0, Math.min(0.9, Number(mission.riskPenalty) || 0));
