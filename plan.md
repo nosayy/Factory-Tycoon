@@ -811,3 +811,12 @@ Základná hra je pripravená na vydanie, keď:
 - Cielený test overuje 10 % pri dvoch technikoch na taviarni, 5 % pri jednom technikovi na rafinérii a nulový bonus pre nepriradený lis aj vrták.
 - Commits: simulácia `18161958cc6ad7a25886b66d25a05c36802f985e`, spoločný výpočet `ad0ac3cb33fe953c2d4bf5fa3abfed52d41d88cb`, test `408900ebc2a7c9844c1e146bcaaf9c82b7e80f6a`.
 - Stav: implementované; čaká sa na CI. Nejde o finálny test celej hry.
+
+
+## 63. Živá osada – viditeľní a animovaní kolonisti
+- Renderer teraz zobrazuje každého kolonistu priamo vo svete: pracovníci s prideleným pracoviskom sa pohybujú okolo konkrétneho stroja, ostatní sa pohybujú v okolí HUB-u.
+- Profesie majú vlastné farebné rozlíšenie a krátke označenie (botanik, baník, technik, inžinier); pohyb a pracovné pulzy používajú existujúci čas animácie bez samostatných timerov alebo ďalších objektov.
+- Kolonisti mimo aktuálneho výrezu mapy sa nevykresľujú; pozície sa deterministicky odvodzujú od ID poradia a času, takže netreba ukladať nové súradnice ani migrovať save.
+- Karta Kolónia zobrazuje pri každom kolonistovi aj jeho pracovisko alebo informáciu, že je bez prideleného stroja / pracuje v potravinovej osade.
+- Commits: renderer `9d1939d89c303260cfa4da647224c9c7e7ee7428`, UI `d121445c747da5a0d65c6f6765a2f9ea53124dae`.
+- Stav: implementované; čaká sa na CI a Pages. Veľký test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
