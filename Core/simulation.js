@@ -2407,7 +2407,15 @@ export function getTutorialPrompt(state) {
 
   const chapterSevenObjective = getChapterSevenObjective(state);
   if (chapterSevenObjective) {
-    const reactor = (state.placedBuildings || []).find((b) => b.type === "nuclear_reactor");
+    const reactors = (state.placedBuildings || []).filter((b) => b.type === "nuclear_reactor");
+    // HUD má sledovať prevádzkyschopný reaktor, nie prvý historicky postavený.
+    const reactor = reactors.sort((a, b) => {
+      const score = (item) =>
+        (item.enabled !== false && (!Number.isFinite(Number(item.durability)) || Number(item.durability) > 0) ? 100 : 0) +
+        Math.min(FINAL_REACTOR_FUEL_RESERVE, Math.max(0, Number(item.inputs?.uranium_cell) || 0)) +
+        ((Number(item.inputs?.crystal_capacitor) || 0) > 0 ? 1 : 0);
+      return score(b) - score(a);
+    })[0];
     const fuel = Math.max(0, Number(reactor?.inputs?.uranium_cell) || 0);
     const hasCapacitor = (Number(reactor?.inputs?.crystal_capacitor) || 0) > 0;
     const reserveProgress = ` Stav reaktora: uránové články ${Math.min(FINAL_REACTOR_FUEL_RESERVE, fuel)}/${FINAL_REACTOR_FUEL_RESERVE}, kondenzátor ${hasCapacitor ? "vložený" : "chýba"}.`;
