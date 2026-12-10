@@ -169,6 +169,7 @@ export class CoopManager {
     }
     this._relayRoom = "";
     this._relayMoveBusy = false;
+    this._relayMovePending = null;
     this._relaySyncBusy = false;
   }
 
