@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -87,4 +87,25 @@ test("conveyor visual profile detects only a real perpendicular upstream turn", 
   assert.deepEqual(getBeltTurnProfile(belt, [south, belt]), { entrySide: -1, outgoing: { dx: 1, dy: 0 } });
   assert.equal(getBeltTurnProfile(belt, [straight, belt]), null);
   assert.equal(getBeltTurnProfile(belt, [belt]), null);
+});
+
+
+test("robot workers spend a meaningful cycle working at their assigned workplace", () => {
+  const outbound = getColonistActivityProfile(1, 0);
+  const working = getColonistActivityProfile(7.5, 0);
+  const returning = getColonistActivityProfile(12, 0);
+  assert.equal(outbound.phase, "outbound");
+  assert.ok(outbound.progress > 0 && outbound.progress < 1);
+  assert.equal(working.phase, "working");
+  assert.equal(working.atWork, true);
+  assert.equal(working.progress, 1);
+  assert.equal(working.direction, 0);
+  assert.equal(returning.phase, "returning");
+  assert.ok(returning.progress > 0 && returning.progress < 1);
+  assert.equal(returning.direction, -1);
+});
+
+test("robot worker activity timing remains safe for invalid or negative render time", () => {
+  assert.deepEqual(getColonistActivityProfile(NaN, 0), getColonistActivityProfile(0, 0));
+  assert.deepEqual(getColonistActivityProfile(-10, 0), getColonistActivityProfile(0, 0));
 });
