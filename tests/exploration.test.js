@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
-import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, expandColonyHousing, advanceColony, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
+import { discoverRuin, canUnlockResearch, getPlayerTerrainSpeedMultiplier, getBiomeMiningMultiplier, startExpedition, advanceExpedition, claimExpeditionReward, recruitColonist, assignColonistProfession, assignColonistWorkplace, expandColonyHousing, advanceColony, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, advanceServiceDrones, advanceDroneLogistics, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 
 test("ruins are discovered once and grant their configured credits", () => {
   const state = createInitialState();
@@ -669,4 +669,16 @@ test("colony supply drones reject missing colonies and preserve their route in s
   assert.equal(restored.drones.units[0].sourceStorageId, warehouse.id);
   assert.equal(restored.drones.units[0].itemId, "ration_pack");
   clearSave(1);
+});
+
+test("miners and technicians can be assigned only to matching machines", () => {
+  const state = createInitialState();
+  state.placedBuildings.push({ id: "drill-a", type: "miner" }, { id: "smelter-a", type: "smelter" });
+  state.colony.colonists.push({ id: "worker-miner", name: "Baník", profession: "miner", morale: 82 }, { id: "worker-tech", name: "Technik", profession: "technician", morale: 82 });
+  assert.equal(assignColonistWorkplace(state, "worker-miner", "drill-a"), true);
+  assert.equal(assignColonistWorkplace(state, "worker-tech", "smelter-a"), true);
+  assert.equal(assignColonistWorkplace(state, "worker-miner", "smelter-a"), false);
+  assert.equal(assignColonistWorkplace(state, "worker-tech", "drill-a"), false);
+  assert.equal(assignColonistWorkplace(state, "worker-tech", ""), true);
+  assert.equal(state.colony.colonists.find((c) => c.id === "worker-tech").workBuildingId, null);
 });
