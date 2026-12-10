@@ -2247,7 +2247,8 @@ html.debug-mode #factory-debug { display: block !important; }
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
+  touch-action: none;
+  cursor: grab;
   scrollbar-width: thin;
   scrollbar-color: rgba(70,190,230,.65) rgba(3,15,28,.8);
   padding: 4px 5px 12px 2px;
@@ -2921,3 +2922,8 @@ html.debug-mode #factory-debug { display: block !important; }
   }
   #minimap-canvas { max-height: 112px; }
 }
+
+/* Explicit research-card drag gesture: pointer events drive scrollTop on touch. */
+.research-list.is-drag-ready { cursor: grabbing; }
+.research-list.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.research-list.is-dragging .research-node { pointer-events: none; }
