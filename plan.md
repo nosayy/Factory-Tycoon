@@ -35,7 +35,7 @@
 - [ ] **Dokončiť smerovanie a animáciu postáv:** hráč musí spoľahlivo chodiť doľava, doprava, hore, dole aj diagonálne; pri zmene smeru sa nesmie prevracať, zasekávať ani strácať snímky. Overiť státie, chôdzu, prácu a interakcie. Súčasné procedurálne zrkadlenie je iba technický základ, nie finálna profesionálna animácia.
 - [~] **Skutočný Fog of War — prvá implementačná vrstva:** samostatná mapa objavených dlaždíc, kruhové odhaľovanie okolo hráča a zákaz odhaliť zamknutý sektor. Zostáva doladiť plynulosť hranice, správanie po odomknutí sektora a manuálne overenie v hre. Odomykacie majáky zostávajú viditeľné nad hmlou bez odhalenia skrytého obsahu.
 - [~] Objavené dlaždice sa ukladajú do save a synchronizujú z hostiteľa v Co-op snapshotoch; pridané testy persistencie a kompatibility starších save. Zostáva otestovať reálne dve zariadenia a dlhšiu reláciu.
-- [ ] Hmla musí zakrývať terén aj objekty, mať plynulé okraje a farebné ladenie podľa biómu. Zachovať čitateľné navigačné/odomykacie body bez odhalenia skrytého obsahu.
+- [~] Hmla zakrýva terén aj objekty; hranica dostala viacvrstvový mäkký prechod. Zostáva farebné ladenie podľa biómu a vizuálne overenie na tablete. Navigačné/odomykacie body ostávajú čitateľné bez odhalenia skrytého obsahu.
 - [ ] Overiť smerovanie hráča a hmlu na reálnej mape pri pohybe, zoomovaní a zmene biómu.
 
 ### FÁZA B — Profesionálne dokončenie grafiky piatich biómov
@@ -88,6 +88,6 @@
 ## 6. Stav poslednej kontroly — 10. 12. 2026
 - [x] Repo `main`: automatická kontrola, test suite, JavaScript syntax a statický build prešli; GitHub Pages deployment prešiel.
 - [x] Testy zahŕňajú pohyb, kampane, biómy, expedície, save/migráciu, mobilné správanie, Co-op bezpečnosť, relay API a smerové pózy.
-- [ ] Testy zatiaľ nedokazujú skutočné postupné odkrývanie dlaždíc — aktuálny stav hry používa odomykanie zón, nie samostatnú perzistentnú mapu objavených dlaždíc.
+- [x] Automatické testy pokrývajú perzistentné odkrývanie jednotlivých dlaždíc, hranice odomknutých sektorov a skrytie nepreskúmaných ložísk na minimape; vizuálne overenie v hre ešte chýba.
 - [ ] Relay miestnosti sú iba v pamäti procesu; reštart servera ich vymaže.
 - [ ] Tabletové vizuálne overenie a dvojzariadeniové hranie neboli vykonané.
