@@ -352,7 +352,7 @@ function normalizeState(raw) {
   };
 
   // Staršie uloženia používali miesto dnešnej výkupne ako expedičnú plochu.
-  // Zachovaj rozbehnutú misiu, ale premiestni expedičné centrum vedľa výkupne.
+  // Zachovaj rozbehnutú misiu, ale premiestni expedičné centrum na samostatné miesto.
   if (!raw.marketPost && Number(raw.expeditionPad?.x) === 13 && Number(raw.expeditionPad?.y) === 12) {
     merged.expeditionPad.x = 15;
     merged.expeditionPad.y = 6;
