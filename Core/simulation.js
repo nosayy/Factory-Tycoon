@@ -20,6 +20,7 @@ import {
   getResearchMultiplier
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
+import { PLANETS } from "../Data/planets.js";
 import { updateEnvironment } from "./environment.js";
 import { advanceBiomeEvents, getBiomeEventMiningMultiplier, BIOME_FIELD_EVENTS } from "./biome-events.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
@@ -1457,6 +1458,13 @@ export function getBiomeMiningMultiplier(state, deposit) {
   if (zone?.biome === "silicon_highlands" && deposit.item === "silicon_ore") biomeMultiplier = 1.15;
   if (zone?.biome === "carbon_basin" && deposit.item === "oil") biomeMultiplier = 1.2;
   if (zone?.biome === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item)) biomeMultiplier = 1.15;
+
+  // Vedecký sken ruiny poskytuje trvalý bonus na charakteristickú vzácnu surovinu biómu.
+  const biomeDefinition = PLANETS[state.planetId || "aethel-4"]?.biomes?.[zone?.biome];
+  const surveyBonus = biomeDefinition?.surveyBonus;
+  if (surveyBonus?.item === deposit.item && (state.research?.surveyedBiomes || []).includes(zone?.biome)) {
+    biomeMultiplier *= Math.max(1, Number(surveyBonus.multiplier) || 1);
+  }
 
   const weather = state.environment?.weather || "clear";
   let weatherMultiplier = 1;
