@@ -47,6 +47,14 @@
 - [x] Rozmery po otočení sa zachovajú aj pri presune, hostiteľskom overení Co-op a rozmiestňovaní blueprintov.
 - [ ] Zostáva vizuálne otestovať na tablete a preveriť rotáciu každého finálneho modelu/kolízneho hitboxu.
 
+## Voľné vedenie dopravníkov
+
+- [x] Dopravník už nevyžaduje, aby susedný pás smeroval rovnakým smerom; vstup prijme od susedného pásu, ktorého výstup fyzicky smeruje do jeho dlaždice.
+- [x] Jednotlivé pásy možno orientovať nezávisle, takže hráč môže vytvárať pravouhlé zákruty a vlastné trasy bez predpísanej logistickej siete.
+- [x] Zachované je odmietnutie toku zo susedného pásu, ktorý do cieľovej dlaždice v skutočnosti nesmeruje.
+- [x] Automatické testy pokrývajú zalomenú trasu aj nesprávny smer vstupu.
+- [ ] Zostáva doplniť vizuálne spojovacie diely zákrut a otestovať dlhšie linky na tablete/Co-op.
+
 ## Zmena smeru — slobodné stavanie hráča
 
 - [x] Odstránené pravidlo, ktoré zakazovalo stavať na predtým vyznačených servisných cestách a logistických trasách. Staré odporúčané trasy už nie sú stavebnou prekážkou.
