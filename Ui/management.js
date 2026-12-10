@@ -1358,8 +1358,9 @@ export function setupManagementUi(state) {
   function openBuildingDetails(buildingId) {
     const building = (state?.placedBuildings || []).find((item) => item.id === buildingId);
     if (!building) return false;
-    detailMachineId = buildingId;
-    activeTab = "production";
+    const productionTypes = ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"];
+    detailMachineId = productionTypes.includes(building.type) ? buildingId : null;
+    activeTab = productionTypes.includes(building.type) ? "production" : "overview";
     openDrawer();
     return true;
   }
