@@ -274,6 +274,10 @@ function normalizeState(raw) {
   const requiresMapMigration = Number(raw.worldLayoutVersion) !== WORLD_LAYOUT_VERSION;
   const isVersionTwoLayout = Number(raw.worldLayoutVersion) === 2;
   const migratePoint = (point, keys = ["x", "y"]) => isVersionTwoLayout ? migrateVersionTwoPoint(point, keys) : point;
+  const mergeFixedStructure = (baseValue, rawValue) => {
+    const saved = migratePoint(rawValue || {});
+    return { ...baseValue, ...saved, ...(isVersionTwoLayout ? { x: baseValue.x, y: baseValue.y } : {}) };
+  };
 
   // Merge deposits by id and include newly added starter deposits in existing saves
   const rawDeposits = Array.isArray(raw.deposits) ? raw.deposits : [];
@@ -323,20 +327,18 @@ function normalizeState(raw) {
       upgrades: { ...base.remotePlayer.upgrades, ...((raw.remotePlayer && raw.remotePlayer.upgrades) || {}) }
     },
     hub: {
-      ...base.hub,
-      ...migratePoint(raw.hub || {}),
+      ...mergeFixedStructure(base.hub, raw.hub),
       storage: {
         ...base.hub.storage,
         ...((raw.hub && raw.hub.storage) || {})
       }
     },
-    furnaceSite: { ...base.furnaceSite, ...migratePoint(raw.furnaceSite || {}) },
+    furnaceSite: mergeFixedStructure(base.furnaceSite, raw.furnaceSite),
     expeditionPad: {
-      ...base.expeditionPad,
-      ...migratePoint(raw.expeditionPad || {}),
+      ...mergeFixedStructure(base.expeditionPad, raw.expeditionPad),
       mission: { ...base.expeditionPad.mission, ...(raw.expeditionPad?.mission || {}) }
     },
-    launchPad: { ...base.launchPad, ...migratePoint(raw.launchPad || {}) },
+    launchPad: mergeFixedStructure(base.launchPad, raw.launchPad),
     orders: {
       ...base.orders,
       ...(raw.orders || {}),
@@ -353,9 +355,9 @@ function normalizeState(raw) {
         : (discovered ? "recover" : null);
       return { ...br, discovered, choice };
     }),
-    marketPost: { ...base.marketPost, ...migratePoint(raw.marketPost || {}) },
+    marketPost: mergeFixedStructure(base.marketPost, raw.marketPost),
     expeditionPad: {
-      ...base.expeditionPad,
+      ...mergeFixedStructure(base.expeditionPad, raw.expeditionPad),
       mission: (() => {
         const saved = raw.expeditionPad?.mission && typeof raw.expeditionPad.mission === "object"
           ? raw.expeditionPad.mission
@@ -404,7 +406,7 @@ function normalizeState(raw) {
   // Zachovaj rozbehnutú misiu, ale premiestni expedičné centrum na samostatné miesto.
   if (!raw.marketPost && Number(raw.expeditionPad?.x) === 13 && Number(raw.expeditionPad?.y) === 12) {
     merged.expeditionPad.x = 15;
-    merged.expeditionPad.y = 6;
+    merged.expeditionPad.y = 8;
   }
 
   // Migrácia starších uložených pozícií: ak už bola postavená pec alebo stroje, zachovaj odomknutú automatizáciu.
