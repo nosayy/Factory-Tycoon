@@ -1420,11 +1420,11 @@ export function claimExpeditionReward(state) {
   }
   const credits = Math.floor(config.credits * (1 - penalty));
   state.credits = (Number(state.credits) || 0) + credits;
+  state.research = state.research || { unlocked: {} };
   if (config.archaeologyData) {
-    state.research.archaeologyData = Math.max(0, Number(state.research?.archaeologyData) || 0) + config.archaeologyData;
+    state.research.archaeologyData = Math.max(0, Number(state.research.archaeologyData) || 0) + config.archaeologyData;
   }
   const completedId = config.id;
-  state.research = state.research || { unlocked: {} };
   state.research.expeditionsCompleted = state.research.expeditionsCompleted || {};
   state.research.expeditionsCompleted[config.biome] = (Number(state.research.expeditionsCompleted[config.biome]) || 0) + 1;
   state.research.expeditionsTotal = (Number(state.research.expeditionsTotal) || 0) + 1;
