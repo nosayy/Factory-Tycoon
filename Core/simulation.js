@@ -1414,6 +1414,8 @@ export function claimExpeditionReward(state) {
   mission.missionId = null;
   mission.dispatchWeather = null;
   mission.riskPenalty = 0;
+  mission.duration = 0;
+  mission.scoutCount = 0;
   const biomeRuns = state.research.expeditionsCompleted[config.biome];
   state.statusMessage = "Expedícia dokončená (" + config.name + "): " + delivered.join(", ") + " a +" + credits + " CR" +
     (config.archaeologyData ? " • +" + config.archaeologyData + " archívne dáta" : "") +
