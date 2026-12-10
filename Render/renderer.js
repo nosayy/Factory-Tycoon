@@ -497,7 +497,16 @@ function drawOreDeposit(ctx, itemId, cx, cy, radius, tile, time, alpha = 1) {
     copper_ore: { base:"#31545a", dark:"#17424a", mid:"#c46d3b", light:"#ffc078", label:"Cu" },
     silicon_ore: { base:"#294a61", dark:"#163044", mid:"#53b9d5", light:"#c2f5ff", label:"Si" },
     coal: { base:"#343b45", dark:"#151b25", mid:"#687786", light:"#c4d0d9", label:"C" },
+    titanium: { base:"#48515e", dark:"#222c3a", mid:"#9eafc5", light:"#f0f7ff", label:"Ti" },
     titanium_ore: { base:"#48515e", dark:"#222c3a", mid:"#9eafc5", light:"#f0f7ff", label:"Ti" },
+    nickel_ore: { base:"#51483e", dark:"#282a31", mid:"#c0ad96", light:"#f3e5d0", label:"Ni" },
+    malachite: { base:"#145344", dark:"#063b35", mid:"#34d399", light:"#bbf7d0", label:"Ma" },
+    prism_shard: { base:"#164e63", dark:"#082f49", mid:"#67e8f9", light:"#ecfeff", label:"Pr" },
+    sulfur_crystal: { base:"#66551b", dark:"#44320b", mid:"#eab308", light:"#fef9c3", label:"S" },
+    geothermal_core: { base:"#6b263c", dark:"#3b1025", mid:"#fb7185", light:"#ffe4e6", label:"Geo" },
+    oil: { base:"#202b38", dark:"#080e17", mid:"#475569", light:"#94a3b8", label:"Oil" },
+    crystal: { base:"#164e63", dark:"#083344", mid:"#22d3ee", light:"#cffafe", label:"Cr" },
+    uranium: { base:"#244c2f", dark:"#102c1a", mid:"#4ade80", light:"#dcfce7", label:"U" },
     crystal_core: { base:"#48345f", dark:"#211536", mid:"#a78bfa", light:"#ede9fe", label:"Cr" }
   };
   const p = palettes[itemId] || { base:"#46515e", dark:"#202a36", mid:"#94a3b8", light:"#e2e8f0", label:"?" };
@@ -521,7 +530,15 @@ function drawOreDeposit(ctx, itemId, cx, cy, radius, tile, time, alpha = 1) {
     ctx.fillStyle=p.light; ctx.globalAlpha=alpha*.72; ctx.fill(); ctx.globalAlpha=alpha;
   };
   ctx.fillStyle=p.mid;
-  if(itemId==="coal"){
+  if(itemId==="oil"){
+    ctx.fillStyle=p.dark;ctx.beginPath();ctx.ellipse(cx,cy+radius*.12,radius*1.15,radius*.7,-.12,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=p.mid;ctx.globalAlpha=alpha*.8;ctx.beginPath();ctx.ellipse(cx-radius*.15,cy-radius*.08,radius*.52,radius*.2,-.25,0,Math.PI*2);ctx.fill();ctx.globalAlpha=alpha;
+    ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1,tile*.025);ctx.beginPath();ctx.ellipse(cx,cy+radius*.12,radius*.82,radius*.42,-.12,.2,Math.PI*1.4);ctx.stroke();
+  } else if(itemId==="geothermal_core"){
+    ctx.strokeStyle=p.mid;ctx.lineWidth=Math.max(2,tile*.07);ctx.beginPath();ctx.arc(cx,cy,radius*.95,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle=p.dark;ctx.beginPath();ctx.arc(cx,cy,radius*.62,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=p.light;ctx.globalAlpha=alpha*(.55+.4*Math.sin(time*5));ctx.beginPath();ctx.arc(cx,cy,radius*.36,0,Math.PI*2);ctx.fill();ctx.globalAlpha=alpha;
+  } else if(itemId==="coal"){
     for(const [ox,oy,s] of [[-.6,-.15,.42],[-.1,-.38,.48],[.35,-.12,.42],[-.25,.25,.5],[.45,.3,.3]]){
       ctx.beginPath();ctx.arc(cx+ox*radius,cy+oy*radius,radius*s,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle=p.dark;ctx.lineWidth=Math.max(1,tile*.025);ctx.stroke();
@@ -534,6 +551,13 @@ function drawOreDeposit(ctx, itemId, cx, cy, radius, tile, time, alpha = 1) {
     shard(-.62,.08,.6,.7);shard(-.08,-.28,.65,.8);shard(.36,.1,.48,.58);
     ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1.5,tile*.035);
     ctx.beginPath();ctx.moveTo(cx-radius*.58,cy+radius*.18);ctx.lineTo(cx-radius*.12,cy-radius*.12);ctx.lineTo(cx+radius*.52,cy+radius*.1);ctx.stroke();
+  } else if(itemId==="malachite"){
+    shard(-.62,.12,.58,.75);shard(-.18,-.34,.7,.95);shard(.32,.08,.56,.78);
+    ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1.2,tile*.035);
+    ctx.beginPath();ctx.moveTo(cx-radius*.7,cy+radius*.15);ctx.quadraticCurveTo(cx,cy-radius*.3,cx+radius*.7,cy+radius*.12);ctx.moveTo(cx-radius*.48,cy+radius*.35);ctx.quadraticCurveTo(cx,cy-radius*.05,cx+radius*.52,cy+radius*.32);ctx.stroke();
+  } else if(itemId==="sulfur_crystal"){
+    shard(-.7,.12,.52,.9);shard(-.18,-.4,.62,1.05);shard(.36,.1,.5,.82);
+    ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1,tile*.025);ctx.beginPath();ctx.moveTo(cx-radius*.2,cy-radius*.25);ctx.lineTo(cx+radius*.25,cy+radius*.25);ctx.stroke();
   } else {
     shard(-.62,.12,.58,.75);shard(-.18,-.34,.7,.95);shard(.32,.08,.56,.78);
   }
