@@ -1541,12 +1541,17 @@ export function isPlayerPositionBlocked(state, x, y) {
 export function isPlayerPathAllowed(state, fromX, fromY, toX, toY) {
   const distance = Math.hypot(toX - fromX, toY - fromY);
   const steps = Math.max(1, Math.ceil(distance / 0.1));
+  // Staršie uloženia môžu mať hráča na mieste, ktoré teraz kolízie blokujú.
+  // Umožni mu vyjsť von; po opustení prvej prekážky už kolízie platia normálne.
+  let escapedBlockedStart = !isPlayerPositionBlocked(state, fromX, fromY);
   for (let step = 1; step <= steps; step++) {
     const t = step / steps;
     const x = fromX + (toX - fromX) * t;
     const y = fromY + (toY - fromY) * t;
-    if (!isTileUnlocked(state, Math.floor(x), Math.floor(y)) ||
-        isPlayerPositionBlocked(state, x, y)) return false;
+    if (!isTileUnlocked(state, Math.floor(x), Math.floor(y))) return false;
+    const blocked = isPlayerPositionBlocked(state, x, y);
+    if (blocked && escapedBlockedStart) return false;
+    if (!blocked) escapedBlockedStart = true;
   }
   return true;
 }
