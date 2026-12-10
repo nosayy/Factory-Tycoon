@@ -49,3 +49,39 @@ test("movement path detects a building even when the destination is beyond it", 
   assert.equal(isPlayerPositionBlocked(state, 13.5, 12.5), false);
   assert.equal(isPlayerPathAllowed(state, 11.5, 12.5, 13.5, 12.5), false);
 });
+
+
+test("tap-to-move finds a path around a blocking building", async () => {
+  const { setPlayerMoveTarget } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.player.x = 11.5;
+  state.player.y = 12.5;
+  state.placedBuildings = [{ id: "wall", type: "storage", x: 12, y: 12 }];
+  assert.equal(setPlayerMoveTarget(state, 13, 12), true);
+  assert.ok(state.playerPath.length > 2);
+  assert.equal(state.playerMoveTarget.x, 13);
+  assert.equal(state.playerPath.some((point) => isPlayerPositionBlocked(state, point.x, point.y)), false);
+});
+
+test("manual joystick input cancels tap-to-move and moves on the requested axis", () => {
+  const state = createInitialState();
+  state.player.x = 11.5;
+  state.player.y = 12.5;
+  state.playerPath = [{ x: 15.5, y: 12.5 }];
+  state.playerMoveTarget = { x: 15, y: 12 };
+  state.input.joyX = 1;
+  state.input.joyY = 0;
+  updateSimulation(state, 0.05);
+  assert.ok(state.player.x > 11.5);
+  assert.equal(state.player.y, 12.5);
+  assert.deepEqual(state.playerPath, []);
+  assert.equal(state.playerMoveTarget, null);
+});
+
+test("tap-to-move rejects locked or blocked destinations", async () => {
+  const { setPlayerMoveTarget } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  assert.equal(setPlayerMoveTarget(state, 20, 10), false);
+  state.placedBuildings = [{ id: "wall", type: "storage", x: 12, y: 12 }];
+  assert.equal(setPlayerMoveTarget(state, 12, 12), false);
+});
