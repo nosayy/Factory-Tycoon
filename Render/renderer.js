@@ -2032,7 +2032,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     }
   }
 
-  // Feather only the boundary shared with explored terrain; avoid outlining every fog tile.
+  // Build one shared boundary path. Layered strokes create a soft atmospheric
+  // transition without drawing a hard outline around every hidden tile.
   ctx.beginPath();
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
@@ -2045,10 +2046,20 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       if (isTileUnlocked(state, tx, ty + 1) && isTileExplored(state, tx, ty + 1)) { ctx.moveTo(left, top + tile); ctx.lineTo(left + tile, top + tile); }
     }
   }
-  ctx.shadowColor = "rgba(2, 8, 18, 0.95)";
-  ctx.shadowBlur = Math.max(4, tile * 0.24);
-  ctx.lineWidth = Math.max(3, tile * 0.22);
-  ctx.strokeStyle = "rgba(8, 17, 30, 0.92)";
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(7, 18, 32, 0.16)";
+  ctx.lineWidth = Math.max(8, tile * 0.72);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(8, 20, 35, 0.22)";
+  ctx.lineWidth = Math.max(5, tile * 0.44);
+  ctx.stroke();
+  ctx.shadowColor = "rgba(2, 8, 18, 0.82)";
+  ctx.shadowBlur = Math.max(5, tile * 0.3);
+  ctx.strokeStyle = "rgba(8, 17, 30, 0.48)";
+  ctx.lineWidth = Math.max(2, tile * 0.16);
   ctx.stroke();
   ctx.restore();
 
