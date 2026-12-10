@@ -24,6 +24,20 @@ function normalizeRoomCode(raw) {
   return clean;
 }
 
+function getRelayBaseUrl() {
+  const configured = String(window.FACTORY_COOP_RELAY_URL || document.querySelector('meta[name="factory-coop-relay"]')?.content || '').trim().replace(/\/+$/, '');
+  if (configured) return configured;
+  const host = String(window.location?.hostname || '');
+  if (host === 'localhost' || host === '127.0.0.1') return window.location.origin;
+  // GitHub Pages serves static files only; a same-origin /api path cannot host the relay.
+  if (host.endsWith('github.io')) return '';
+  return window.location.origin;
+}
+
+function relayUrl(path) {
+  const base = getRelayBaseUrl();
+  return base ? base + path : '';
+}
 function formatPeerError(err) {
   const type = err?.type || "";
   switch (type) {
@@ -242,7 +256,9 @@ export class CoopManager {
     try {
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 1800);
-      const res = await fetch("/api/coop/health", { signal: ctrl.signal });
+      const endpoint = relayUrl("/api/coop/health");
+      if (!endpoint) { this._relayAvailable = false; return false; }
+      const res = await fetch(endpoint, { signal: ctrl.signal });
       clearTimeout(t);
       const ct = res.headers.get("content-type") || "";
       this._relayAvailable = res.ok && ct.includes("application/json");
@@ -266,7 +282,9 @@ export class CoopManager {
     }
 
     try {
-      await fetch("/api/coop/send", {
+      const endpoint = relayUrl("/api/coop/send");
+      if (!endpoint) return;
+      await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -298,7 +316,7 @@ export class CoopManager {
 
     return new Promise((resolve) => {
       let settled = false;
-      const url = `/api/coop/stream?room=${encodeURIComponent(roomCode)}&role=host&peerId=${encodeURIComponent(this._relayPeerId)}&authToken=${encodeURIComponent(this._relayHostToken)}`;
+      const url = relayUrl(`/api/coop/stream?room=${encodeURIComponent(roomCode)}&role=host&peerId=${encodeURIComponent(this._relayPeerId)}&authToken=${encodeURIComponent(this._relayHostToken)}`);
       const es = new EventSource(url);
       this._relaySource = es;
 
@@ -404,7 +422,7 @@ export class CoopManager {
 
     return new Promise((resolve) => {
       let settled = false;
-      const url = `/api/coop/stream?room=${encodeURIComponent(roomCode)}&role=client&peerId=${encodeURIComponent(this._relayPeerId)}&authToken=${encodeURIComponent(this._relayClientToken)}`;
+      const url = relayUrl(`/api/coop/stream?room=${encodeURIComponent(roomCode)}&role=client&peerId=${encodeURIComponent(this._relayPeerId)}&authToken=${encodeURIComponent(this._relayClientToken)}`);
       const es = new EventSource(url);
       this._relaySource = es;
 
