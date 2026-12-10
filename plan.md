@@ -29,6 +29,7 @@
 - [x] Počas presunu sa zobrazuje rovnaký farebný náhľad kolízií a presný pôdorys.
 - [x] Tlačidlo sa mení na POTVRDIŤ PRESUN a samostatné ZRUŠIŤ PRESUN je dostupné počas presunu.
 - [x] Escape zruší rozpracovaný presun namiesto otvorenia hlavného menu; pôvodná pozícia budovy zostáva nedotknutá až do potvrdenia.
+- [x] Automatický test overuje, že zrušenie presunu nemení súradnice stavby a zachová jej výber.
 - [ ] Manuálne overiť ťahanie na dotykovej obrazovke, pinch zoom a správanie v Co-op.
 
 
