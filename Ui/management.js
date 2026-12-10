@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, assignColonistWorkplace, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, assignColonistWorkplace, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, saveFactoryBlueprint, deployFactoryBlueprint, EXPEDITION_MISSIONS, startExpedition, claimExpeditionReward } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -17,7 +17,8 @@ const TABS = [
   { id: "research", label: "Výskum" },
   { id: "colony", label: "Kolónia" },
   { id: "drones", label: "Drony" },
-  { id: "blueprints", label: "Blueprinty" }
+  { id: "blueprints", label: "Blueprinty" },
+  { id: "expeditions", label: "Expedície" }
 ];
 
 // Všetky čísla sa berú z Data/, aby manažment ukazoval to isté čo simulácia.
@@ -355,6 +356,51 @@ export function setupManagementUi(state) {
         <p style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:10px;">Botanik pestuje 1 dávku každých 30 s; pridelenie ku skleníku pridá ďalšiu dávku za cyklus. Každý kolonista spotrebuje 1 dávku za 60 s. Obytný modul pridá 2 miesta za 180 CR + 6 plátov + 4 drôty. Baníci zrýchľujú vrtáky, technici výrobu a inžinieri opravujú poškodené stroje. Nedostatok jedla znižuje morálku a výkon baníkov.</p>
       </section>
     `;
+  }
+
+  function renderExpeditionsTab() {
+    const mission = state.expeditionPad?.mission || { status: "idle", completedRuns: 0 };
+    const records = state.research?.expeditionsCompleted || {};
+    const biomeNames = {
+      rustlands: "Rustlands", copper_dunes: "Copper Dunes",
+      silicon_highlands: "Silicon Highlands", carbon_basin: "Carbon Basin",
+      volcanic_rift: "Volcanic Rift"
+    };
+    const client = window.coopManager?.role === "client";
+    const ready = Boolean(state.launchPad?.completed && state.research?.unlocked?.thermal_suit && (Number(state.research?.archaeologyData) || 0) >= 2);
+    const cards = Object.values(EXPEDITION_MISSIONS).map((contract) => {
+      const unlocked = (state.zones || []).some((zone) => zone.unlocked && zone.biome === contract.requiredBiome);
+      const stock = { ...(state.hub?.storage || {}), ...(state.player?.inventory || {}) };
+      const affordable = Object.entries(contract.costs).every(([id, qty]) => (Number(state.hub?.storage?.[id]) || 0) + (Number(state.player?.inventory?.[id]) || 0) >= qty);
+      const rewards = Object.entries(contract.rewards).map(([id, qty]) => (qty + "× " + (ITEMS[id]?.name || id))).join(" • ");
+      const costs = Object.entries(contract.costs).map(([id, qty]) => (qty + "× " + (ITEMS[id]?.name || id))).join(" • ");
+      const count = Number(records[contract.biome]) || 0;
+      return `<article style="padding:12px;background:#172554;border:1px solid #334155;border-radius:10px;margin-bottom:9px;">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><strong>${contract.name}</strong><span style="font-size:10px;color:#67e8f9;white-space:nowrap;">${biomeNames[contract.biome] || contract.biome}</span></div>
+        <p style="font-size:11px;color:#cbd5e1;line-height:1.45;margin:7px 0;">${contract.description}</p>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6;">Trvanie: <strong>${contract.duration} s</strong> • Odmeny: <strong>+${contract.credits} CR</strong><br>Materiály: ${costs}<br>Návrat: ${rewards}<br>Dokončené v bióme: <strong>${count}</strong>${contract.weatherRisk.length ? "<br>Rizikové počasie: " + contract.weatherRisk.join(", ") + " (strata " + Math.round(contract.riskLoss * 100) + " %)" : ""}</div>
+        <button type="button" data-expedition-start="${contract.id}" ${client || mission.status !== "idle" || !ready || !unlocked || !affordable ? "disabled" : ""} style="width:100%;padding:10px;margin-top:9px;border-radius:8px;border:1px solid #0e7490;background:#155e75;color:white;font-weight:800;">VYSLIŤ EXPEDÍCIU</button>
+        ${!unlocked ? '<small style="display:block;color:#fbbf24;margin-top:5px;">Najprv odomkni tento bióm.</small>' : ""}
+        ${!ready ? '<small style="display:block;color:#fbbf24;margin-top:5px;">Vyžaduje Štartovací modul, Termálnu ochranu a 2 archívne dáta.</small>' : ""}
+        ${!affordable ? '<small style="display:block;color:#fbbf24;margin-top:5px;">V HUB-e a inventári chýbajú potrebné suroviny.</small>' : ""}
+      </article>`;
+    }).join("");
+    const biomeTotal = Object.keys(biomeNames).reduce((sum, id) => sum + (Number(records[id]) || 0), 0);
+    const active = mission.status === "active" ? `<div style="padding:12px;background:#422006;border:1px solid #a16207;border-radius:9px;margin-bottom:10px;"><strong>EXPEDÍCIA V TERÉNE</strong><div style="font-size:12px;margin-top:5px;">${EXPEDITION_MISSIONS[mission.missionId]?.name || mission.missionId} • Zostáva ${Math.ceil(Number(mission.remaining) || 0)} s</div><div style="height:7px;background:#713f12;border-radius:8px;margin-top:8px;overflow:hidden;"><div style="height:100%;width:${Math.max(0,Math.min(100,100*(1-(Number(mission.remaining)||0)/(EXPEDITION_MISSIONS[mission.missionId]?.duration || 1))))}%;background:#fbbf24;"></div></div></div>` : mission.status === "ready" ? `<div style="padding:12px;background:#14532d;border:1px solid #22c55e;border-radius:9px;margin-bottom:10px;"><strong>VÝPRAVA SA VRÁTILA</strong><p style="font-size:12px;margin:5px 0;">${EXPEDITION_MISSIONS[mission.missionId]?.name || "Expedícia"} – zásielka čaká na vyzdvihnutie.</p><button type="button" data-expedition-claim ${client ? "disabled" : ""} style="width:100%;padding:10px;border-radius:8px;background:#166534;color:white;border:1px solid #4ade80;font-weight:800;">VYZDVIHNÚŤ NÁKLAD</button></div>` : "";
+    return `<section style="color:#e2e8f0;">
+      <header style="padding:14px;background:linear-gradient(120deg,#164e63,#172554);border:1px solid #0e7490;border-radius:12px;margin-bottom:12px;">
+        <div style="font-size:10px;letter-spacing:1.5px;color:#67e8f9;font-weight:800;">AETHEL-4 / TERÉNNY PRIESKUM</div>
+        <h2 style="margin:5px 0;font-size:21px;">EXPEDIČNÉ CENTRUM</h2>
+        <p style="margin:0;color:#cbd5e1;font-size:12px;">Vyber výpravu podľa biómu. Každá má vlastné náklady, trvanie, zásielku a riziko počasia.</p>
+      </header>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;">
+        <div style="padding:11px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">DOKONČENÉ VÝPRAVY</small><strong style="display:block;font-size:22px;">${Number(state.research?.expeditionsTotal) || 0}</strong></div>
+        <div style="padding:11px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">ZASTÚPENÉ BIÓMY</small><strong style="display:block;font-size:22px;">${biomeTotal} / 5</strong></div>
+      </div>
+      ${active}
+      ${cards}
+      <p style="font-size:11px;color:#94a3b8;line-height:1.5;">Výpravy sa spúšťajú iba v singleplayeri alebo na hostiteľovi, keď stojíš pri expedičnom centre. Počasie sa zaznamená pri odchode a riziko sa už počas výpravy nemení.</p>
+    </section>`;
   }
 
   function renderDronesTab() {
@@ -911,7 +957,7 @@ export function setupManagementUi(state) {
 
     const tabMeta = {
       overview: ["◈", "CENTRÁLA"], production: ["⚙", "VÝROBA"],
-      energy: ["ϟ", "ENERGIA"], logistics: ["⇢", "LOGISTIKA"], colony: ["♙", "KOLÓNIA"], drones: ["✧", "DRONY"], blueprints: ["▦", "BLUEPRINTY"],
+      energy: ["ϟ", "ENERGIA"], logistics: ["⇢", "LOGISTIKA"], colony: ["♙", "KOLÓNIA"], drones: ["✧", "DRONY"], blueprints: ["▦", "BLUEPRINTY"], expeditions: ["⌖", "EXPEDÍCIE"],
       storages: ["▤", "SKLADY"], orders: ["◆", "ZÁKAZKY"],
       upgrades: ["⌬", "MODULY"], research: ["⌖", "VÝSKUM"]
     };
@@ -959,6 +1005,8 @@ export function setupManagementUi(state) {
         ? renderDronesTab()
         : activeTab === "blueprints"
         ? renderBlueprintsTab()
+        : activeTab === "expeditions"
+        ? renderExpeditionsTab()
         : renderPlaceholderTab(activeTab);
 
     if (headerHtml !== lastHeaderHtml) {
@@ -1044,6 +1092,15 @@ export function setupManagementUi(state) {
         const x = Number(scrollEl.querySelector("[data-blueprint-x='" + id + "']")?.value);
         const y = Number(scrollEl.querySelector("[data-blueprint-y='" + id + "']")?.value);
         deployFactoryBlueprint(state, id, x, y);
+        renderDrawer();
+      }));
+
+      scrollEl.querySelectorAll("[data-expedition-start]").forEach((btn) => btn.addEventListener("click", () => {
+        startExpedition(state, btn.getAttribute("data-expedition-start"));
+        renderDrawer();
+      }));
+      scrollEl.querySelector("[data-expedition-claim]")?.addEventListener("click", () => {
+        claimExpeditionReward(state);
         renderDrawer();
       }));
 
