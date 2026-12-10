@@ -2091,6 +2091,10 @@ export function updateSimulation(state, dt) {
           b.timer = 0;
           b.bufferOut += 1;
           b.minedTotal = (Number(b.minedTotal) || 0) + 1;
+          if (deposit?.id) {
+            b.minedByDeposit = b.minedByDeposit && typeof b.minedByDeposit === "object" ? b.minedByDeposit : {};
+            b.minedByDeposit[deposit.id] = (Number(b.minedByDeposit[deposit.id]) || 0) + 1;
+          }
         }
       }
 
