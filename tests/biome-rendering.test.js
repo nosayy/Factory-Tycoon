@@ -101,3 +101,13 @@ test("robot worker professions have distinct readable armor and tool profiles", 
   assert.ok(profiles.every((profile) => typeof profile.tool === "string" && profile.tool.length > 0));
   assert.deepEqual(getRobotVisualProfile("unknown"), { accent: "#cbd5e1", panel: "#334155", tool: "utility" });
 });
+
+
+test("robot workers receive distinct visual task profiles for their workplace", () => {
+  assert.deepEqual(getBotWorkVisualProfile("miner", "miner"), { task: "extract", color: "#fbbf24", tool: "drill" });
+  assert.deepEqual(getBotWorkVisualProfile("technician", "refinery"), { task: "process", color: "#fb923c", tool: "wrench" });
+  assert.deepEqual(getBotWorkVisualProfile("engineer", "assembler"), { task: "assemble", color: "#c4b5fd", tool: "wrench" });
+  assert.deepEqual(getBotWorkVisualProfile("botanist", "greenhouse"), { task: "tend", color: "#86efac", tool: "scanner" });
+  assert.deepEqual(getBotWorkVisualProfile("medic", "clinic"), { task: "medical", color: "#fda4af", tool: "scanner" });
+  assert.equal(getBotWorkVisualProfile("scout", "recreation_hub").task, "service");
+});
