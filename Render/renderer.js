@@ -988,27 +988,43 @@ export function renderGame(ctx, state, vw, vh) {
     const isSelected = state.selectedBuildingId === b.id;
 
     if (b.type === "belt") {
-      ctx.fillStyle = "rgba(51, 65, 85, 0.85)";
-      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+      const dir = b.dir || { dx: 1, dy: 0 };
+      const side = { dx: -dir.dy, dy: dir.dx };
+      ctx.fillStyle = "#263548";
+      ctx.fillRect(px + 2, py + 2, tile - 4, tile - 4);
+      ctx.fillStyle = "#111c2a";
+      ctx.beginPath();
+      ctx.moveTo(cx - dir.dx * tile * 0.46 - side.dx * tile * 0.3, cy - dir.dy * tile * 0.46 - side.dy * tile * 0.3);
+      ctx.lineTo(cx + dir.dx * tile * 0.46 - side.dx * tile * 0.3, cy + dir.dy * tile * 0.46 - side.dy * tile * 0.3);
+      ctx.lineTo(cx + dir.dx * tile * 0.46 + side.dx * tile * 0.3, cy + dir.dy * tile * 0.46 + side.dy * tile * 0.3);
+      ctx.lineTo(cx - dir.dx * tile * 0.46 + side.dx * tile * 0.3, cy - dir.dy * tile * 0.46 + side.dy * tile * 0.3);
+      ctx.closePath(); ctx.fill();
+      ctx.save();
+      ctx.beginPath(); ctx.rect(px + 3, py + 3, tile - 6, tile - 6); ctx.clip();
+      for (let i = 0; i < 4; i++) {
+        const along = ((((animationTime * 1.8 + i * 0.25) % 1) - 0.5) * tile);
+        ctx.fillStyle = "rgba(148,163,184,0.65)";
+        ctx.beginPath();
+        ctx.arc(cx + dir.dx * along, cy + dir.dy * along, tile * 0.035, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
       ctx.strokeStyle = isSelected ? "#ffffff" : "#fbbf24";
       ctx.lineWidth = isSelected ? 2.5 : 1.3;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
-      drawDirArrow(ctx, cx, cy, b.dir, tile * 0.24, "#fde047");
-
       const beltItems = b.items || (b.itemOnBelt ? [{ id: b.itemOnBelt, progress: b.beltProgress || 0 }] : []);
-      const dir = b.dir || { dx: 1, dy: 0 };
       for (const it of beltItems) {
         const meta = ITEMS[it.id] || { color: "#facc15" };
         const offset = (it.progress - 0.5) * tile;
         const ix = cx + dir.dx * offset;
         const iy = cy + dir.dy * offset;
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.beginPath(); ctx.ellipse(ix + tile * 0.025, iy + tile * 0.045, tile * 0.16, tile * 0.12, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = meta.color;
-        ctx.beginPath();
-        ctx.arc(ix, iy, tile * 0.14, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(ix - tile * 0.105, iy - tile * 0.105, tile * 0.21, tile * 0.21, tile * 0.045); ctx.fill();
+        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = Math.max(1, tile * 0.018); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
+        ctx.fillRect(ix - tile * 0.065, iy - tile * 0.075, tile * 0.13, tile * 0.025);
       }
     } else if (b.type === "splitter") {
       const dir = b.dir || { dx: 1, dy: 0 };
@@ -1025,6 +1041,13 @@ export function renderGame(ctx, state, vw, vh) {
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.18))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText("ROZ", cx, py + tile * 0.24);
+      if (b.bufferItem) {
+        const itemColor = ITEMS[b.bufferItem]?.color || "#facc15";
+        const bob = Math.sin(animationTime * 6) * tile * 0.025;
+        ctx.fillStyle = itemColor;
+        ctx.beginPath(); ctx.roundRect(cx - tile * 0.11, cy - tile * 0.11 + bob, tile * 0.22, tile * 0.22, tile * 0.04); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
+      }
       if (b.splitFilter) {
         ctx.fillStyle = "#fde68a";
         ctx.font = `800 ${Math.max(7, Math.floor(tile * 0.13))}px system-ui, sans-serif`;
@@ -1043,6 +1066,13 @@ export function renderGame(ctx, state, vw, vh) {
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.18))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText("ZLU", cx, py + tile * 0.24);
+      if (b.bufferItem) {
+        const itemColor = ITEMS[b.bufferItem]?.color || "#facc15";
+        const bob = Math.sin(animationTime * 6 + 1) * tile * 0.025;
+        ctx.fillStyle = itemColor;
+        ctx.beginPath(); ctx.roundRect(cx - tile * 0.11, cy - tile * 0.11 + bob, tile * 0.22, tile * 0.22, tile * 0.04); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
+      }
     } else if (b.type === "logistics_office") {
       ctx.fillStyle = "rgba(120, 53, 15, 0.9)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
