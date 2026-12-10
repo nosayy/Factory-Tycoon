@@ -42,7 +42,7 @@
 - [ ] Vizuálne doladiť mierku a kontrast rúd na reálnom tablete.
 - [ ] Dokončiť animácie všetkých výrobných cyklov, pásov, postáv, dronov, počasia a prostredia.
 - [ ] Zjednotiť art direction piatich biómov; odstrániť dôležité placeholdery.
-- [~] Doplniť chýbajúcu ambientnú vrstvu a hudbu; zachovať ovládanie hlasitosti. Procedurálny podklad a atmosférický šum už reagujú na aktuálny bióm, počasie a denný cyklus, používajú existujúcu hlasitosť/stlmenie a stíchnu pri pozastavení. Zostáva posluchové doladenie na mobile/tablete a overenie vyváženia hlasitosti.
+- [~] Doplniť chýbajúcu ambientnú vrstvu a hudbu; zachovať ovládanie hlasitosti. Procedurálny podklad a atmosférický šum už reagujú na aktuálny bióm, počasie a denný cyklus, používajú existujúcu hlasitosť/stlmenie a stíchnu pri pozastavení. Pridané automatické testy odomknutia audia, hlasitosti, stlmenia, ambientnej vrstvy a zvukových signálov. Zostáva posluchové doladenie na mobile/tablete a overenie vyváženia hlasitosti.
 
 ### Co-op a výkon
 - [ ] Nasadiť externý Node relay z `render.yaml`, skopírovať jeho origin do meta `factory-coop-relay` a overiť health endpoint.
