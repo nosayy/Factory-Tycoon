@@ -79,7 +79,7 @@ function createLateCampaignState() {
     { id: "merger", type: "merger", x: 4, y: 2 },
     ...["dep_oil_1", "dep_ti_1", "dep_cr_1", "dep_ur_1"].map((id, i) => {
       const deposit = state.deposits.find((item) => item.id === id);
-      return { id: "outpost-" + i, type: "miner", x: deposit.x, y: deposit.y, minedTotal: 1 };
+      return { id: "outpost-" + i, type: "miner", x: deposit.x, y: deposit.y, minedTotal: 1, minedByDeposit: { [id]: 1 } };
     })
   ];
   return state;
@@ -145,7 +145,7 @@ test("final chapter stays locked until every rare outpost has mined its deposit"
 
   const uranium = state.deposits.find((item) => item.id === "dep_ur_1");
   state.placedBuildings.push({
-    id: "uranium-outpost", type: "miner", x: uranium.x, y: uranium.y, minedTotal: 1
+    id: "uranium-outpost", type: "miner", x: uranium.x, y: uranium.y, minedTotal: 1, minedByDeposit: { dep_ur_1: 1 }
   });
   assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
 });
@@ -255,11 +255,13 @@ test("exploration outposts must mine at least one unit from each rare deposit", 
   }
   assert.equal(getTutorialPrompt(state).text.includes("vyťaží aspoň jednu jednotku ropy"), true);
   state.placedBuildings.find((b) => b.x === state.deposits.find((d) => d.id === "dep_oil_1").x && b.y === state.deposits.find((d) => d.id === "dep_oil_1").y).minedTotal = 1;
+  state.placedBuildings.find((b) => b.x === state.deposits.find((d) => d.id === "dep_oil_1").x && b.y === state.deposits.find((d) => d.id === "dep_oil_1").y).minedByDeposit = { dep_oil_1: 1 };
   assert.equal(getTutorialPrompt(state).text.includes("vyťaží aspoň jednu jednotku titánu"), true);
   for (const id of ids.slice(1)) {
     const deposit = state.deposits.find((item) => item.id === id);
     const miner = state.placedBuildings.find((b) => b.x === deposit.x && b.y === deposit.y);
     miner.minedTotal = 1;
+    miner.minedByDeposit = { [id]: 1 };
   }
   assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
 });
