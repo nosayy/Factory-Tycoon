@@ -312,13 +312,11 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const initial = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(initial.credits).toBe(150);
 
-    for (const key of ["d", "w", "a", "s"]) {
-      await page.keyboard.down(key);
-      await page.waitForTimeout(220);
-      await page.keyboard.up(key);
-    }
+    await page.keyboard.down("d");
+    await page.waitForTimeout(180);
+    await page.keyboard.up("d");
     const moved = await page.evaluate(() => window.__factoryDebugSnapshot?.());
-    expect(Math.hypot(moved.player.x - initial.player.x, moved.player.y - initial.player.y)).toBeGreaterThan(0.05);
+    expect(moved.player.x).toBeGreaterThan(initial.player.x + 0.1);
 
     const actionHit = await page.evaluate(() => {
       const button = document.getElementById("btn-action");
