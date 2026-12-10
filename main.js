@@ -50,6 +50,7 @@ if (window.__factoryDebugMode === true) {
     buildDir: { ...(state.buildDir || state.beltDir || { dx: 1, dy: 0 }) },
     selectedTool: state.selectedTool,
     statusMessage: state.statusMessage,
+    interactionTarget: getPlayerInteractionTarget(state)?.kind || null,
     furnaceCompleted: Boolean(state.furnaceSite?.completed),
     colonistCount: Array.isArray(state.colony?.colonists) ? state.colony.colonists.length : 0,
     placedBuildings: Array.isArray(state.placedBuildings) ? state.placedBuildings.length : 0,
