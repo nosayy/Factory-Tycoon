@@ -948,4 +948,14 @@ Základná hra je pripravená na vydanie, keď:
 - Manažment kolónie vysvetľuje podmienky služby a zobrazuje počet aktívnych animátorov. Save/load zachováva novú profesiu aj pracovisko; staršie pozície ostávajú kompatibilné.
 - Cielené testy: profesia a povolené pracovisko, limit jedného pracovníka na centrum a dvoch v celej kolónii, morálka pri dostatku aj nedostatku jedla, vypnuté centrum a save/load.
 - Commits: budova `4685ab981880945327ad873925594fff23cfb99d`; simulácia `e68998ade58ac3002b8ecae63b530ae8f615c6bf` a globálny limit pracovníkov `698307a38e6ac1f4bb7b99fdbf174635b9e9d694`; save/load `d175b6214f216c7893fa602e6ba04fea5e4540d8`; UI `42021814d3e9ee1b8e664c4d7282e21e0d99bd5a`; renderer `8ca5cc2789d44af7214f2da4e4a28d9434851fc2`; testy `819767284628116e0d575460b289c904e5f78472` a kontrola globálneho limitu `d979c16233dde2d9d7102adff45fc91737e7455d`.
-- Stav: implementované; CI run `48452692634` pre commit testov `d979c16233dde2d9d7102adff45fc91737e7455d` úspešný a GitHub Pages deployment run `48452715768` pre plánovací commit `07f43de976a2c8d8d4bf5d4074765830ad3866e6` úspešný.
+- Stav: implementované; CI run `48452827358` a GitHub Pages deployment run `48452826225` úspešne dokončené pre commit `4cb05ab2b8138d816be9fd3a2c1281ac2b265276`.
+
+
+## 76. Obytný komfort a tlak na kapacitu kolónie
+- Pridaná dynamická funkcia komfortu bývania podľa obsadenosti aktuálnej obytnej kapacity (základné moduly aj obytné kupoly): pri obsadenosti do 50 % získava osada +1 morálku za úspešný 60-sekundový cyklus zásobovania; pri 50–75 % je stav neutrálny; pri 75–90 % sa uplatní -1 a pri 90 % a viac -3 morálky za cyklus.
+- Zmena sa aplikuje na morálku celej kolónie aj jednotlivých kolonistov. Pri nedostatku potravín sa uplatňuje iba existujúci silnejší postih za hlad, aby sa tresty nesčítavali. Obytná kupola automaticky zvýši kapacitu a tým zníži tlak na preplnenosť.
+- Morálka kolónie už ovplyvňuje výkon ťažby; komfort bývania preto nepriamo ovplyvňuje aj priemyselnú ekonomiku a motivuje investovať do obytných modulov skôr, než sa posádka preplní.
+- Manažment kolónie zobrazuje percentuálnu obsadenosť a stav komfortu (priestranné / vyvážené / preplnené) a vysvetľuje prahové hodnoty.
+- Cielené testy: prahové hodnoty 50/75/90 %, vplyv na morálku kolónie aj jednotlivca, priorita hladu pred komfortom a úľava po postavení obytnej kupoly. Nový systém nevyžaduje dodatočné save polia; stav sa počíta z aktuálnej populácie a kapacity.
+- Commits: simulácia `c404e62f5388ab0e502973be4c76042f96111412`; UI `29ff5e10bac2ae317283968bbc5be44a1ddb845b`; testy `9736fe2bd1ab76dce5e95af8f93fc2af56fa4a0f` a rozšírenie testu kupoly `d38751980e8fe6c860901a48221252e89fa55143`.
+- Stav: implementované; CI a GitHub Pages sa vyhodnocujú po aktualizácii plánu.
