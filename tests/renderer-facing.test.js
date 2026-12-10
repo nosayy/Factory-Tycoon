@@ -63,11 +63,15 @@ test("idle characters preserve their last movement direction", () => {
   const character = {};
   const movedLeft = getSmoothedAvatarDirection(character, -1, 0, 1);
   assert.ok(movedLeft.x < -0.99);
-  const idle = getSmoothedAvatarDirection(character, 0, 0, 2);
-  assert.ok(idle.x < -0.99);
-  assert.ok(Math.abs(idle.y) < 0.001);
-  const movedUp = getSmoothedAvatarDirection(character, 0, -1, 3.5);
-  assert.ok(movedUp.y < -0.99);
-  const idleUp = getSmoothedAvatarDirection(character, 0, 0, 4);
-  assert.ok(idleUp.y < -0.99);
+  const idleLeft = getSmoothedAvatarDirection(character, 0, 0, 2);
+  assert.ok(idleLeft.x < -0.99);
+  assert.ok(Math.abs(idleLeft.y) < 0.001);
+
+  // Turning remains deliberately eased; idle must preserve the intermediate
+  // facing exactly rather than snapping to east or continuing to rotate.
+  const turning = getSmoothedAvatarDirection(character, 0, -1, 2.1);
+  assert.ok(turning.y < idleLeft.y);
+  const idleTurning = getSmoothedAvatarDirection(character, 0, 0, 3);
+  assert.ok(Math.abs(idleTurning.x - turning.x) < 0.001);
+  assert.ok(Math.abs(idleTurning.y - turning.y) < 0.001);
 });
