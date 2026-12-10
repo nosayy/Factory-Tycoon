@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState, saveGame, loadGame, clearSave } = await import("../Core/state.js");
-const { advanceColony, assignColonistProfession, assignColonistWorkplace, COLONIST_PROFESSIONS } = await import("../Core/simulation.js");
+const { advanceColony, assignColonistProfession, assignColonistWorkplace, COLONIST_PROFESSIONS, getTechnicianProductionMultiplier } = await import("../Core/simulation.js");
 
 function clinicState() {
   const state = createInitialState();
@@ -62,4 +62,15 @@ test("illness and medic profession survive save/load normalization", () => {
   assert.equal(loaded.colony.medicalTimer, 0);
   clearSave();
   delete globalThis.localStorage;
+});
+
+test("sick workers pause their profession bonuses until treated", () => {
+  const state = clinicState();
+  const machine = { id: "smelter-1", type: "smelter" };
+  state.placedBuildings.push(machine);
+  state.colony.colonists[0].profession = "technician";
+  state.colony.colonists[0].workBuildingId = machine.id;
+  assert.equal(getTechnicianProductionMultiplier(state, machine), 1.05);
+  state.colony.colonists[0].sick = true;
+  assert.equal(getTechnicianProductionMultiplier(state, machine), 1);
 });
