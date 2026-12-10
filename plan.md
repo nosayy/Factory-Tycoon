@@ -251,7 +251,7 @@
 - [x] Kontrola listenerov, intervalov/timeoutov, RAF slučky, delta-time, NaN/undefined, async multiplayer operácií a dotykových konfliktov.
 - [x] Dočasný Node.js QA skript: 1 000 simulačných tickov, nulové suroviny, vysoký upgrade tier, poškodené A/B uloženia a neplatné delta-time.
 - [x] Dočasný Node skript odstránený; užitočné regresné testy presunuté do `tests/state.test.js`, `tests/movement.test.js` a `tests/production.test.js`.
-- [x] 1 000 tickov, nulové suroviny, tier 100, obnova po poškodenom JSON a ostatné existujúce unit testy prešli v CI; hard cap úrovní upgrade systému nie je v kóde definovaný.
+- [x] V CI prešlo 368/368 Node testov: 1 000 tickov, nulové suroviny, tier 100, obnova po poškodenom JSON, manuálna ťažba a ostatné existujúce testy; hard cap úrovní upgrade systému nie je v kóde definovaný.
 - [x] Opravené neplatné delta-time: `updateSimulation` teraz normalizuje undefined/NaN/Infinity/záporné hodnoty na nulu.
 - [x] Opravená normalizácia starých uložených pozícií hráča/kamery a úrovní upgrade, aby reťazce `NaN`/`Infinity` nepoškodili stav.
 - [x] Opravené posúvanie výskumu: manažmentový drawer má pevné hranice viewportu, `#mgmt-scroll-body` je flex scroll oblasť a `.research-list` dostáva reálnu výšku; odstránený chybný vlastný drag handler, ponechané natívne `overflow-y:auto` a `touch-action:pan-y`.
