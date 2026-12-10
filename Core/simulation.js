@@ -2110,7 +2110,8 @@ export function deployFactoryBlueprint(state, blueprintId, originX, originY) {
   state.credits -= cost;
   for (const p of placements) {
     const id = p.type + "_bp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    state.placedBuildings.push({ id, type: p.type, x: p.x, y: p.y, dir: { ...(p.dir || { dx: 1, dy: 0 }) }, enabled: true, timer: 0, items: [], itemOnBelt: null, beltProgress: 0, bufferOut: 0, bufferItem: null, splitToggle: 0, mergeCursor: 0, splitFilter: p.splitFilter || null, storage: p.type === "storage" ? {} : undefined, inputs: {}, outputs: {}, recipeId: p.recipeId || (p.type === "assembler" ? "wire_coil" : null), durability: 100 });
+    const footprint = getBuildingFootprint(p.type, p.dir);
+    state.placedBuildings.push({ id, type: p.type, x: p.x, y: p.y, w: footprint.w, h: footprint.h, dir: { ...(p.dir || { dx: 1, dy: 0 }) }, enabled: true, timer: 0, items: [], itemOnBelt: null, beltProgress: 0, bufferOut: 0, bufferItem: null, splitToggle: 0, mergeCursor: 0, splitFilter: p.splitFilter || null, storage: p.type === "storage" ? {} : undefined, inputs: {}, outputs: {}, recipeId: p.recipeId || (p.type === "assembler" ? "wire_coil" : null), durability: 100 });
   }
   state.statusMessage = "Blueprint „" + blueprint.name + "“ postavený: " + placements.length + " budov za " + cost + " CR.";
   return true;
