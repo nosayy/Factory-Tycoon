@@ -75,6 +75,8 @@ export class CoopManager {
     this._roomCode = "";
     this._reconnectTimer = null;
     this._reconnectAttempts = 0;
+    this._hostRelayReconnectTimer = null;
+    this._hostRelayReconnectAttempts = 0;
 
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", () => {
@@ -107,6 +109,18 @@ export class CoopManager {
         this.role = "client";
         this._scheduleReconnect("Opätovné pripojenie zlyhalo");
       }
+    }, delay);
+  }
+
+  _scheduleHostRelayReconnect() {
+    if (this.role !== "host" || !this._relayRoom || this._hostRelayReconnectTimer) return;
+    const delay = Math.min(8000, 1000 * (2 ** Math.min(this._hostRelayReconnectAttempts, 3)));
+    this._hostRelayReconnectAttempts += 1;
+    this._hostRelayReconnectTimer = setTimeout(async () => {
+      this._hostRelayReconnectTimer = null;
+      if (this.role !== "host" || !this._relayRoom) return;
+      const restored = await this._startHostRelay(this._relayRoom);
+      if (!restored) this._scheduleHostRelayReconnect();
     }, delay);
   }
 
@@ -173,7 +187,10 @@ export class CoopManager {
 
   disconnect() {
     if (this._reconnectTimer) clearTimeout(this._reconnectTimer);
+    if (this._hostRelayReconnectTimer) clearTimeout(this._hostRelayReconnectTimer);
     this._reconnectTimer = null;
+    this._hostRelayReconnectTimer = null;
+    this._hostRelayReconnectAttempts = 0;
     this._roomCode = "";
     this._reconnectAttempts = 0;
     this._destroyPeer();
@@ -288,6 +305,7 @@ export class CoopManager {
           data = JSON.parse(ev.data || "{}");
         } catch (_) {}
         if (typeof data.token === "string") this._relayHostToken = data.token;
+        this._hostRelayReconnectAttempts = 0;
         if (!settled) {
           settled = true;
           clearTimeout(timer);
@@ -354,6 +372,14 @@ export class CoopManager {
           es.close();
           if (this._relaySource === es) this._relaySource = null;
           resolve(false);
+        } else if (es.readyState === 2 && this._relaySource === es) {
+          this._relaySource = null;
+          this.connections = this.connections.filter((connection) => !connection._isRelay);
+          if (this.connections.length === 0) {
+            this.state.remotePlayer.active = false;
+            this.state.coopStatus = "Host (obnovujem Relay spojenie...)";
+          }
+          this._scheduleHostRelayReconnect();
         }
       };
     });
@@ -423,8 +449,17 @@ export class CoopManager {
           this.conn.open = false;
         }
         this.state.remotePlayer.active = false;
-        this.state.coopStatus = "Host ukončil miestnosť";
-        this.state.statusMessage = "Host sa odpojil";
+        this.state.coopStatus = "Host sa znovu pripája...";
+        this.state.statusMessage = "Spojenie s hostom sa obnovuje";
+      });
+
+      es.addEventListener("host_restored", () => {
+        if (this.conn && this.conn._isRelay) {
+          this.conn.open = true;
+          this.state.coopStatus = "Pripojený k hostovi (Relay)";
+          this.state.statusMessage = "Spojenie s hostom bolo obnovené";
+          this._sendRaw(this._buildMovePacket());
+        }
       });
 
       es.addEventListener("message", (ev) => {
