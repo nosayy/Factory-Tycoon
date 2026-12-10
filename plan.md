@@ -1298,8 +1298,10 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Potvrdené v kóde: hráč vedel ovládať pohyb iba joystickom alebo klávesnicou; ťuknutie na voľné miesto na mape nespustilo presun.
 - [x] Potvrdené v kóde: kolonisti sa vykresľovali na kružnici okolo HUB-u/pracoviska a nad postavou zobrazovali len skratku profesie, nie meno.
 - [x] Potvrdené v kóde: servisné a logistické drony boli v mape zobrazené iba ako malé bodové indikátory bez mena a čitateľnej siluety.
-- [x] Prvý výpočet úvodného grindu: ručná ťažba trvá 4 s/jednotku; oprava pece vyžaduje 6 surovín (24 s čistej ťažby). Základná automatizácia vyžaduje 8 železných plátov, 8 medených drôtov a 4 uhlia; pri existujúcich receptoch ide približne o ďalších 20 jednotiek surovín. Samotná ručná ťažba týchto úloh je preto rádovo minúty, nie garantovaných 20–30 minút. Výroba, predaj, cestovanie a stavby čas predlžujú, ale treba to overiť celým novým priechodom.
-- [ ] Vyvážiť začiatok tak, aby prvá významná automatizovaná továreň prirodzene vyžadovala približne 20–30 minút aktívnej hry, nie umelé čakanie. Pred zmenou cien a receptov zostaviť kompletný rozpočet zdrojov, kreditov, výrobných časov a odmien.
+- [x] Prvý audit potvrdil, že pôvodné 4 s/jednotku a náklad 8 plátov/8 drôtov/4 uhlia neposkytovali dostatočne dlhý začiatok. Tento pôvodný stav bol následne upravený.
+- [x] Nový začiatok používa 8 s ručnej ťažby za jednotku a náklad 40 železných plátov, 40 medených drôtov a 20 uhlia pre Základnú automatizáciu.
+- [x] Rozpočet zahŕňa opravu pece, suroviny a ručné spracovanie výskumu, tavenie, zostavenie komponentov a 22 železných rúd na pokrytie rozdielu ceny základných strojov. Model vychádza na približne 21,9 minúty čistej práce; presun po mape, predaj, stavba a obsluha liniek pridávajú ďalší čas.
+- [ ] Reálne odohrať nový save od začiatku na tablete a zmerať čas. Cieľ je 20–30 minút aktívnej hry pred prvou plne automatizovanou továrňou; podľa merania doladiť ceny alebo ťažobný čas.
 
 ### Pohyb hráča — prvá implementačná časť
 - [x] Pridaný presun ťuknutím na voľnú dlaždicu v režime pohybu.
@@ -1328,7 +1330,7 @@ Základná hra je pripravená na vydanie, keď:
 
 ### Ďalší postup auditu
 1. Otestovať aktuálne zmeny v CI; opraviť všetky regresie pred ďalším rozšírením.
-2. Kompletný zdrojový rozpočet kampane od štartu po prvú automatizovanú linku a prvý štartovací modul; cieľ 20–30 minút aktívneho úvodného grindu.
+2. [x] Kompletný zdrojový rozpočet od štartu po prvú automatizovanú linku; výpočtový cieľ 20–30 minút je splnený modelom (~21,9 min), reálne meranie na tablete ešte čaká.
 3. Pokračovať cez kapitoly 1–7: kredity, odmeny, odomknutia, recepty, surovinové bottlenecky, zóny a skryté soft-locky.
 4. Až potom doladiť pohyb botov, menovky, úlohy a zvyšné vizuálne/ovládacie problémy v jednom súvislom priechode.
 - [x] Doplnený regresný test celej kapitoly 1: generátor → vrták → pás → pec → lis → prvá zákazka; odmena 500 CR sa udelí presne raz.
