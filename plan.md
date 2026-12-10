@@ -1044,3 +1044,11 @@ Základná hra je pripravená na vydanie, keď:
 - Zmena je výhradne prezentačná v `Render/renderer.js`: bez nových assetov, entít, save polí, fyziky či sieťových správ. Kreslenie používa existujúci čas renderera a Canvas primitívy, takže nevytvára samostatné animátory ani časovače.
 - Commit rendereru: `f03103385d7c2d0ac5b1ac2e3035a78d26b02253`.
 - Stav: implementované; čaká sa na CI a GitHub Pages kontrolu. Po nasadení treba vizuálne skontrolovať veľkosť postavy pri rôznych úrovniach priblíženia na tablete.
+
+
+## 86. Jedinečné priemyselné siluety hlavných výrobných budov
+- Šesť kľúčových výrobných objektov už nepoužíva iba farebný štvorček a skratku. V rendereri majú vlastné čitateľné tvary: vrták s centrálnou hlavou, generátor s ventilačnou mriežkou a indikátorom, tavná pec so žeravou komorou, rafinéria s dvojicou nádrží a potrubím, assembler s lisovacím piestom a jadrový reaktor s ochranným prstencom a dvoma chladiacimi komínmi.
+- Zdieľaná priemyselná základňa, horná skosená hrana, bočný panel, podstavcové kontrolky a tieň držia vizuálnu jednotu; farebné akcenty a jemné pulzy odlišujú funkciu strojov. Výber budovy má stále jasný svetlý obrys.
+- Zmena je prezentačná v `Render/renderer.js`; nemení výrobné cykly, výkon, kolízie, umiestnenie, save dáta ani sieťovú simuláciu. Pásy, rozdeľovače, zlučovače a ostatné pomocné budovy si zachovávajú doterajšie vykreslenie.
+- Commit rendereru: `d6486c1a0f578f1060e57a9d176350a9ca2e5074`.
+- Stav: implementované; čaká sa na CI a GitHub Pages kontrolu. Kontrola na tablete má overiť čitateľnosť strojov pri bežnom aj oddialenom zobrazení.
