@@ -3005,6 +3005,50 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.restore();
   }
 
+  // A story discovery briefly sends a visible signal wave across the newly
+  // opened sector. It is tied to saved planetary time, so it remains deterministic
+  // across render rates and naturally fades without a timer or particle system.
+  const discoveryReveal = state.biomeDiscoveryReveal;
+  if (discoveryReveal?.zoneId) {
+    const revealZone = (state.zones || []).find((zone) => zone.id === discoveryReveal.zoneId && zone.unlocked);
+    const age = (Number(state.environment?.elapsed) || 0) - (Number(discoveryReveal.startedAt) || 0);
+    if (revealZone && age >= 0 && age < 7.5) {
+      const progress = Math.min(1, age / 7.5);
+      const fade = Math.sin(Math.PI * progress) * (1 - progress * 0.18);
+      const cx = ((revealZone.x1 + revealZone.x2) * 0.5) * tile;
+      const cy = ((revealZone.y1 + revealZone.y2) * 0.5) * tile;
+      const maxRadius = Math.hypot(revealZone.x2 - revealZone.x1, revealZone.y2 - revealZone.y1) * tile * 0.56;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineWidth = Math.max(2, tile * 0.075);
+      for (let ring = 0; ring < 3; ring++) {
+        const phase = (progress + ring / 3) % 1;
+        const radius = maxRadius * phase;
+        ctx.globalAlpha = fade * (1 - phase) * 0.62;
+        ctx.strokeStyle = ring === 0 ? "#a5f3fc" : "#38bdf8";
+        ctx.shadowColor = "#67e8f9";
+        ctx.shadowBlur = tile * 0.45;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(tile * 0.2, radius), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = fade * 0.3;
+      ctx.strokeStyle = "#cffafe";
+      ctx.lineWidth = Math.max(1, tile * 0.035);
+      ctx.shadowBlur = tile * 0.2;
+      for (let ray = 0; ray < 8; ray++) {
+        const angle = ray * Math.PI / 4 + progress * 0.22;
+        const inner = tile * 0.55;
+        const outer = maxRadius * (0.25 + progress * 0.72);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+        ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
   ctx.restore();
 
   // Jemná atmosféra sa viaže na bióm, v ktorom sa práve nachádza hráč.
