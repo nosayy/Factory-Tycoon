@@ -19,14 +19,15 @@
 
 ## 2. Práve dokončujeme
 
-- [~] **Grafika:** dokončiť jednotný vizuál HUB-u, každej budovy a stroja, robotických pracovníkov, dronov a všetkých ložísk rúd. Odstrániť zvyšné generické/placeholder zobrazenia.
-- [~] **Animácie:** hráč, robotickí pracovníci, drony, vrtáky, generátory, pece, rafinéria, lisy, dopravníky, svetlá a pracovné cykly.
-- [~] **Co-op plynulosť:** odstrániť dvojité vyhladzovanie vzdialeného hráča, predikovať krátke sieťové medzery, znížiť zbytočný prenos celých snapshotov a udržať animácie v reálnom čase.
-- [~] **Výskum:** zmeniť neprehľadný strom na čitateľný dotykový zoznam s jasnými stavmi, požiadavkami a nákladmi.
-- [~] **Ovládanie:** postava musí zostať vždy vzpriamená; smer pohybu sa má zobrazovať bez prevracania modelu.
-- [~] **Mobilné/tabletové HUD:** prehľadná kompaktná horná lišta, bez dlhého horizontálneho pásu.
-- [~] **Debug:** húsenica a panel sa zobrazujú iba pri otvorení hry s parametrom `?debug`; bežná hra ostáva čistá.
-- [~] **Plán:** tento súbor je skrátený na stavový prehľad; starý chronologický zoznam už nie je hlavnou navigáciou.
+- [x] **Grafika — prvý uzatvárací priechod:** HUB má samostatnú siluetu s dokovacím prstencom a jadrom; všetkých 15 typov budov má vlastné vykreslenie; ložiská Fe/Cu/Si/uhlíka/titánu/kryštálov majú odlišné tvary a farby. Robotickí pracovníci a drony sú vizuálne odlíšení. Zostáva finálne vizuálne doladenie a tabletové overenie.
+- [~] **Animácie:** hráč a robotickí pracovníci majú chôdzu/pracovnú animáciu; drony majú rotory a nákladový modul; vrták, generátor, pec, rafinéria, lis a reaktor majú samostatné pohyblivé/ pulzujúce časti. Zostáva prejsť všetky cykly a pridať chýbajúce animácie prostredia.
+- [x] **Co-op klientsky pohyb:** odstránená dvojitá interpolácia, doplnená krátka predikcia pohybu medzi paketmi, automatické prepnutie vzdialeného hráča do idle pri strate paketov; snapshoty sú menej časté (P2P 4 Hz, relay 2 Hz), pohyb ostáva 20/10 Hz.
+- [~] **Co-op server:** GitHub Pages je iba statický hosting a nevie spustiť `/api/coop`. Pripravený je samostatný Node relay, CORS a `render.yaml`; externú službu treba ešte nasadiť a jej URL nastaviť v meta `factory-coop-relay`. Kým sa to neurobí, relay fallback na Pages nie je dostupný a Co-op závisí od priameho P2P.
+- [x] **Výskum:** neprehľadný široký strom nahradený responzívnym zoznamom kariet s jasným stavom, požiadavkami a cenou; zostáva overiť na reálnom displeji.
+- [x] **Ovládanie:** odstránené otáčanie celého modelu podľa smeru pohybu; postava zostáva vzpriamená a priezor ukazuje smer.
+- [x] **Mobilné/tabletové HUD:** horná lišta prerobená na kompaktné dvojstĺpcové karty namiesto neprehľadného horizontálneho pásu.
+- [x] **Debug:** húsenica a panel sú skryté v bežnej hre a zobrazia sa iba pri otvorení s parametrom `?debug`.
+- [x] **Plán:** tento súbor je skrátený na stavový prehľad: hotové, rozpracované, zostáva a neskôr.
 
 ## 3. Zostáva dokončiť pred súvislým hraním
 
@@ -39,8 +40,9 @@
 - [ ] Doplniť chýbajúcu ambientnú vrstvu a hudbu; zachovať ovládanie hlasitosti.
 
 ### Co-op a výkon
+- [ ] Nasadiť externý Node relay z `render.yaml`, skopírovať jeho origin do meta `factory-coop-relay` a overiť health endpoint.
 - [ ] Dvojzariadeniový test: hostiteľ + klient, pohyb oboch hráčov, stavanie, inventár, výskum, výroba, zákazky a uloženie.
-- [ ] Overiť plynulý pohyb a animácie vzdialeného hráča pri P2P aj relay; pri kolísaní siete nesmie zamrznúť na poslednej snímke.
+- [ ] Overiť plynulý pohyb a animácie vzdialeného hráča pri P2P aj externom relay; pri kolísaní siete nesmie zamrznúť na poslednej snímke.
 - [ ] Overiť výpadok Wi-Fi, reconnect, návrat hostiteľa a stav miestnosti.
 - [ ] Optimalizovať vykresľovanie, snapshoty a počet animovaných objektov pre slabšie tablety.
 - [ ] Vyriešiť produkčné nasadenie relay tak, aby reštart servera nestrácal aktívne miestnosti.
