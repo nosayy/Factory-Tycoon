@@ -3,7 +3,7 @@ import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, isTileExplored, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
-import { PLANETS, getBiomeRegionAt, getIndustrialRoadAt, getIndustrialWorkAreaAt, getIndustrialLogisticsRouteAt } from "../Data/planets.js";
+import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS, getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
 import { getBiomeZoneSignalProfile } from "../Data/biome-discovery.js";
@@ -1710,70 +1710,6 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         : "#0e131d";
       ctx.fillRect(px, py, tile, tile);
       if (unlocked && biome) drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty);
-      const workArea = unlocked ? getIndustrialWorkAreaAt(state.planetId, tx, ty) : null;
-      if (workArea) {
-        ctx.save();
-        ctx.fillStyle = workArea.id === "power" ? "rgba(74, 222, 128, 0.075)"
-          : workArea.id === "storage" ? "rgba(45, 212, 191, 0.075)"
-          : workArea.id === "expansion" ? "rgba(148, 163, 184, 0.065)"
-          : "rgba(251, 146, 60, 0.075)";
-        ctx.fillRect(px + tile * 0.055, py + tile * 0.055, tile * 0.89, tile * 0.89);
-        ctx.strokeStyle = workArea.accent;
-        ctx.globalAlpha = 0.52;
-        ctx.lineWidth = Math.max(1, tile * 0.035);
-        ctx.setLineDash([Math.max(2, tile * 0.08), Math.max(2, tile * 0.055)]);
-        ctx.strokeRect(px + tile * 0.1, py + tile * 0.1, tile * 0.8, tile * 0.8);
-        ctx.setLineDash([]);
-        ctx.globalAlpha = 0.85;
-        ctx.fillStyle = workArea.accent;
-        const mark = Math.max(1.5, tile * 0.045);
-        for (const [mx, my] of [[0.18,0.18],[0.82,0.18],[0.18,0.82],[0.82,0.82]]) {
-          ctx.fillRect(px + tile * mx - mark / 2, py + tile * my - mark / 2, mark, mark);
-        }
-        ctx.restore();
-      }
-      if (unlocked && getIndustrialRoadAt(state.planetId, tx, ty)) {
-        ctx.save();
-        ctx.fillStyle = "rgba(17, 27, 38, 0.72)";
-        ctx.fillRect(px + tile * 0.035, py + tile * 0.035, tile * 0.93, tile * 0.93);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.52)";
-        ctx.lineWidth = Math.max(1, tile * 0.025);
-        ctx.strokeRect(px + tile * 0.08, py + tile * 0.08, tile * 0.84, tile * 0.84);
-        ctx.fillStyle = "rgba(203, 213, 225, 0.55)";
-        ctx.fillRect(px + tile * 0.47, py + tile * 0.18, tile * 0.06, tile * 0.18);
-        ctx.fillRect(px + tile * 0.47, py + tile * 0.64, tile * 0.06, tile * 0.18);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.42)";
-        for (const [bx, by] of [[0.15,0.15],[0.85,0.15],[0.15,0.85],[0.85,0.85]]) {
-          ctx.beginPath();
-          ctx.arc(px + tile * bx, py + tile * by, Math.max(1, tile * 0.025), 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-      const logisticsRoute = unlocked ? getIndustrialLogisticsRouteAt(state.planetId, tx, ty) : null;
-      if (logisticsRoute) {
-        ctx.save();
-        ctx.strokeStyle = logisticsRoute.accent;
-        ctx.globalAlpha = 0.78;
-        ctx.lineWidth = Math.max(1.5, tile * 0.075);
-        ctx.setLineDash([Math.max(2, tile * 0.11), Math.max(2, tile * 0.07)]);
-        ctx.beginPath();
-        ctx.moveTo(px + tile * 0.18, py + tile * 0.5);
-        ctx.lineTo(px + tile * 0.82, py + tile * 0.5);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        if (logisticsRoute.bridgeTiles?.some(([bx, by]) => bx === tx && by === ty)) {
-          ctx.fillStyle = "rgba(17, 27, 38, 0.92)";
-          ctx.fillRect(px + tile * 0.08, py + tile * 0.2, tile * 0.84, tile * 0.6);
-          ctx.strokeStyle = logisticsRoute.accent;
-          ctx.lineWidth = Math.max(1.5, tile * 0.045);
-          ctx.strokeRect(px + tile * 0.08, py + tile * 0.2, tile * 0.84, tile * 0.6);
-          ctx.fillStyle = logisticsRoute.accent;
-          ctx.fillRect(px + tile * 0.42, py + tile * 0.38, tile * 0.16, tile * 0.24);
-        }
-        ctx.restore();
-      }
-
       if (unlocked && biome && ((tx * 3 + ty * 5) % 4 === 0)) {
         ctx.save();
         ctx.globalAlpha = 0.2;
