@@ -168,6 +168,29 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       await list.focus();
       await page.keyboard.press("End");
       await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(afterWheel);
+      await page.keyboard.press("Home");
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(0);
+    } else {
+      // Exercise real Chromium touch input rather than assigning scrollTop.
+      const bounds = await list.boundingBox();
+      const x = bounds.x + Math.min(bounds.width - 18, Math.max(18, bounds.width * 0.72));
+      const startY = bounds.y + bounds.height * 0.78;
+      const endY = bounds.y + bounds.height * 0.28;
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: startY, id: 1 }] });
+      for (let step = 1; step <= 6; step++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: startY + (endY - startY) * step / 6, id: 1 }] });
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+      const afterSwipe = await list.evaluate(el => el.scrollTop);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: endY, id: 1 }] });
+      for (let step = 1; step <= 6; step++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: endY + (startY - endY) * step / 6, id: 1 }] });
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeLessThan(afterSwipe);
+      await cdp.detach();
     }
 
     await list.evaluate(el => { el.scrollTop = el.scrollHeight; });
@@ -184,6 +207,13 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
 
   test("skutočný pohyb k ložisku, ručná ťažba a výber suroviny v batohu", async ({ page }) => {
     await openFreshGame(page);
+    // The minimap is open by default and can cover the action button on
+    // compact viewports. Close it before testing the mining interaction.
+    const minimap = page.locator("#minimap-panel");
+    if (await minimap.isVisible()) {
+      await page.locator("#btn-minimap").click();
+      await expect(minimap).toBeHidden();
+    }
     const canvas = page.locator("#gameCanvas");
     const box = await canvas.boundingBox();
     const before = await page.evaluate(() => window.__factoryDebugSnapshot?.());
