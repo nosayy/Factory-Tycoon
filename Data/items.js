@@ -337,7 +337,7 @@ export const STARTER_CONFIG = {
   credits: 150,
   carryMax: 12,
   backpackTierStep: 16,
-  manualMiningSec: 4.0,
+  manualMiningSec: 8.0,
   furnaceRepair: {
     iron_ore: 4,
     coal: 2
