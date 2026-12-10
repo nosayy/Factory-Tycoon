@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -52,3 +52,14 @@ test("five biome landmarks have distinct grounded lighting profiles", () => {
   assert.equal(getBiomeLandmarkProfile("unknown").edge, getBiomeLandmarkProfile("rustlands").edge);
 });
 
+
+test("production machines have distinct readable casing detail profiles", () => {
+  const types = ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"];
+  const profiles = types.map((type) => getMachineDetailProfile(type));
+  assert.equal(new Set(profiles.map((profile) => profile.panel)).size, types.length);
+  assert.equal(new Set(profiles.map((profile) => profile.trim)).size, types.length);
+  for (const profile of profiles) {
+    assert.ok(profile.panel && profile.trim && profile.warning);
+  }
+  assert.notEqual(getMachineDetailProfile("unknown").panel, "");
+});
