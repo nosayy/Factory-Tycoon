@@ -20,6 +20,7 @@ import { setupMobile } from "./Ui/mobile.js";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 import { playGameCue, playMachineCue, playEnvironmentCue } from "./Core/audio.js";
+import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
@@ -153,9 +154,7 @@ function resizeCanvas() {
   if (!canvas || !ctx) return;
   // Touch zariadenia (najmä tablety s vysokým DPR) nepotrebujú
   // vykresľovať každý pixel displeja pre plynulú strategickú hru.
-  const isTouchDisplay = window.matchMedia?.("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
-  const dprLimit = isTouchDisplay ? 1.5 : 2;
-  const dpr = Math.min(window.devicePixelRatio || 1, dprLimit);
+  const dpr = Math.min(window.devicePixelRatio || 1, getGraphicsDprLimit());
   const { vw, vh } = getCanvasViewport();
   const targetW = Math.max(1, Math.round(vw * dpr));
   const targetH = Math.max(1, Math.round(vh * dpr));
@@ -448,7 +447,7 @@ function loop(now) {
     if (ctx) {
       resizeCanvas();
       const { vw, vh } = getCanvasViewport();
-      renderGame(ctx, state, vw, vh);
+      renderGame(ctx, state, vw, vh, getGraphicsSettings());
     }
     updateHud();
   } catch (err) {
