@@ -1159,7 +1159,7 @@ export function setupManagementUi(state) {
       scrollEl.querySelector("[data-expedition-claim]")?.addEventListener("click", () => {
         claimExpeditionReward(state);
         renderDrawer();
-      }));
+      });
 
       scrollEl.querySelectorAll("[data-colonist-workplace]").forEach((select) => select.addEventListener("change", () => { assignColonistWorkplace(state, select.getAttribute("data-colonist-workplace"), select.value); renderDrawer(); }));
       scrollEl.querySelectorAll("[data-colonist-role]").forEach((select) => {
