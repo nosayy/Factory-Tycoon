@@ -122,7 +122,7 @@ test("exploration campaign objective displays live sector and outpost progress",
   assert.match(prompt.text, /kryštálové ložisko|kryštál/i);
 
   const crystal = state.deposits.find((item) => item.id === "dep_cr_1");
-  state.placedBuildings.push({ id: "crystal-outpost-restored", type: "miner", x: crystal.x, y: crystal.y, minedTotal: 1 });
+  state.placedBuildings.push({ id: "crystal-outpost-restored", type: "miner", x: crystal.x, y: crystal.y, minedTotal: 1, minedByDeposit: { dep_cr_1: 1 } });
   assert.match(getTutorialPrompt(state).text, /Prieskum planéty: 8\/10 cieľov/);
   assert.match(getTutorialPrompt(state).text, /sektory 5\/5, ťažobné stanovištia 3\/4/);
 });
