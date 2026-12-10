@@ -125,6 +125,9 @@ export function installDebugConsole() {
     toggle.classList.toggle("has-warnings", errors === 0 && warnings > 0);
   };
   store.subscribe(render);
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("#factory-debug-clear")) store.clear();
+  });
   root.querySelector("#factory-debug-copy").addEventListener("click", async () => {
     const output = store.entries.map((entry) => "[" + entry.time + "] " + entry.level.toUpperCase() + " (" + entry.source + ") " + entry.message).join("\\n") || "Bez zachytených problémov.";
     try { await navigator.clipboard.writeText(output); summary.textContent = "Diagnostika skopírovaná do schránky."; }
