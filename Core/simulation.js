@@ -1894,7 +1894,8 @@ export function advanceColony(state, dt) {
         for (const colonist of colony.colonists) colonist.morale = Math.min(100, (Number(colonist.morale) || 70) + moraleGain);
       }
     }
-    const housingComfort = getColonyHousingComfort(state);
+    // Bývanie nesmie prekryť ani zosilniť sankciu za nedostatok jedla.
+    const housingComfort = consumed >= population ? getColonyHousingComfort(state) : 0;
     if (housingComfort !== 0) {
       colony.morale = Math.max(0, Math.min(100, (Number(colony.morale) || 70) + housingComfort));
       for (const colonist of colony.colonists) colonist.morale = Math.max(0, Math.min(100, (Number(colonist.morale) || 70) + housingComfort));
