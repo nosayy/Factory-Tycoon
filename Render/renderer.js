@@ -687,6 +687,28 @@ export function renderGame(ctx, state, vw, vh) {
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.18))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText("ZLU", cx, py + tile * 0.24);
+    } else if (b.type === "greenhouse") {
+      ctx.fillStyle = "rgba(54, 83, 20, 0.88)";
+      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.strokeStyle = isSelected ? "#ffffff" : "#a3e635";
+      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.strokeStyle = "rgba(217, 249, 157, 0.9)";
+      ctx.lineWidth = Math.max(1, tile * 0.035);
+      ctx.beginPath();
+      ctx.moveTo(px + tile * 0.2, py + tile * 0.72);
+      ctx.lineTo(cx, py + tile * 0.2);
+      ctx.lineTo(px + tile * 0.8, py + tile * 0.72);
+      ctx.stroke();
+      ctx.fillStyle = "#bef264";
+      ctx.beginPath();
+      ctx.arc(cx - tile * 0.14, cy + tile * 0.12, tile * 0.07, 0, Math.PI * 2);
+      ctx.arc(cx + tile * 0.14, cy + tile * 0.12, tile * 0.07, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.17))}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("SKL", cx, py + tile * 0.88);
     } else if (b.type === "storage") {
       const total = Object.values(b.storage || {}).reduce((s, v) => s + (Number(v) || 0), 0);
       ctx.fillStyle = "rgba(17, 94, 89, 0.9)";
