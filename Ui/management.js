@@ -382,7 +382,7 @@ export function setupManagementUi(state) {
             <div style="height:6px;background:#334155;border-radius:6px;margin:8px 0 10px;overflow:hidden;"><div style="height:100%;width:${Math.max(0,Math.min(100,drone.battery))}%;background:#22d3ee;"></div></div>
             <small style="display:block;color:#94a3b8;margin-bottom:7px;">${drone.mode === "logistics" ? "Logistika → HUB: " + (ITEMS[drone.itemId]?.name || drone.itemId || "") : drone.mode === "supply" ? "Zásobuje: " + (BUILDINGS[target?.type]?.name || target?.type || "stroj") + " • " + (ITEMS[drone.itemId]?.name || drone.itemId || "") : drone.mode === "colony_supply" ? "Zásobuje kolóniu potravinami" : target ? "Servisuje: " + (BUILDINGS[target.type]?.name || target.type) + " • " + Math.round(target.durability || 100) + " %" : "Čaká alebo sa dobíja v HUB-e"}</small>
             <select data-drone-mode="${drone.id}" ${client ? "disabled" : ""} style="width:100%;padding:8px;margin-bottom:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
-              <option value="repair" ${drone.mode !== "logistics" ? "selected" : ""}>Servis strojov</option>
+              <option value="repair" ${drone.mode === "repair" ? "selected" : ""}>Servis strojov</option>
               <option value="logistics" ${drone.mode === "logistics" ? "selected" : ""}>Preprava do HUB-u</option>
               <option value="supply" ${drone.mode === "supply" ? "selected" : ""}>Zásobovanie výroby</option>
               <option value="colony_supply" ${drone.mode === "colony_supply" ? "selected" : ""}>Zásobovanie kolónie</option>
@@ -1018,6 +1018,8 @@ export function setupManagementUi(state) {
           const itemId = scrollEl.querySelector("[data-drone-supply-item=\"" + droneId + "\"]")?.value;
           const targetId = scrollEl.querySelector("[data-drone-supply-target=\"" + droneId + "\"]")?.value;
           if (itemId && targetId) assignProductionDrone(state, droneId, select.value, targetId, itemId); else renderDrawer();
+        } else if (drone?.mode === "colony_supply") {
+          assignColonySupplyDrone(state, droneId, select.value); renderDrawer();
         }
       }));
 
