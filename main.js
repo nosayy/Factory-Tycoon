@@ -52,6 +52,7 @@ if (window.__factoryDebugMode === true) {
     selectedTool: state.selectedTool,
     statusMessage: state.statusMessage,
     interactionTarget: getPlayerInteractionTarget(state)?.kind || null,
+    isMoving: Boolean(state.playerMoveTarget || state.playerPath?.length),
     environmentElapsed: Number(state.environment?.elapsed) || 0,
     furnaceCompleted: Boolean(state.furnaceSite?.completed),
     colonistCount: Array.isArray(state.colony?.colonists) ? state.colony.colonists.length : 0,
