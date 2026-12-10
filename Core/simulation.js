@@ -1109,7 +1109,8 @@ export function triggerPlayerAction(state, dt = 0.016) {
         f.requiredOre = reqIron + reqCoal;
         if ((f.deliveredIron || 0) >= reqIron && (f.deliveredCoal || 0) >= reqCoal) {
           f.completed = true;
-          state.statusMessage = "Centrálna pec je opravená! Vytav ingoty, vyrob 40× Plát a 40× Drôt, priprav 20× Uhlie a odomkni Základnú automatizáciu.";
+          const starterCost = RESEARCH_NODES.basic_automation?.cost || { iron_plate: 40, wire_coil: 40, coal: 20 };
+          state.statusMessage = `Centrálna pec je opravená! Vytav ingoty, vyrob ${starterCost.iron_plate}× Plát a ${starterCost.wire_coil}× Drôt, priprav ${starterCost.coal}× Uhlie a odomkni Základnú automatizáciu.`;
         } else {
           state.statusMessage = `Oprava pece: Fe ${f.deliveredIron || 0}/${reqIron} • Uhlie ${f.deliveredCoal || 0}/${reqCoal}`;
         }
