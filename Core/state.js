@@ -290,8 +290,12 @@ function normalizeState(raw) {
     zones: mergedZones,
     deposits: mergedDeposits,
     ruins: (base.ruins || []).map((br) => {
-      const saved = (raw.ruins || []).find((rr) => rr.id === br.id);
-      return saved ? { ...br, ...saved } : br;
+      const saved = Array.isArray(raw.ruins) ? raw.ruins.find((rr) => rr && rr.id === br.id) : null;
+      const discovered = saved?.discovered === true;
+      const choice = discovered && (saved.choice === "survey" || saved.choice === "recover")
+        ? saved.choice
+        : (discovered ? "recover" : null);
+      return { ...br, discovered, choice };
     }),
     placedBuildings: Array.isArray(raw.placedBuildings) ? raw.placedBuildings : [],
     research: {
