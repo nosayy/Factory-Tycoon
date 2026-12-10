@@ -314,3 +314,21 @@ test("migrates 34x34 saves into the 80x80 world without losing progress or explo
   assert.equal(migrated.credits, 777);
   assert.match(migrated.statusMessage, /nové rozloženie/);
 });
+
+test("normalizes malformed numeric fields in a legacy localStorage save", () => {
+  localStorage.clear();
+  const malformed = createInitialState();
+  malformed.player.x = "NaN";
+  malformed.player.y = "Infinity";
+  malformed.camera.x = "NaN";
+  malformed.upgrades.backpackTier = "Infinity";
+  localStorage.setItem(SAVE_KEY_A, JSON.stringify(malformed));
+
+  const restored = loadGame(1);
+  assert.ok(restored);
+  assert.ok(Number.isFinite(restored.player.x));
+  assert.ok(Number.isFinite(restored.player.y));
+  assert.ok(Number.isFinite(restored.camera.x));
+  assert.ok(Number.isFinite(restored.player.carryMax));
+  assert.ok(restored.player.x >= 0.5 && restored.player.x <= 79.5);
+});
