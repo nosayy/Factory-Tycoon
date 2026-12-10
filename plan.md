@@ -1331,6 +1331,7 @@ Základná hra je pripravená na vydanie, keď:
 2. Kompletný zdrojový rozpočet kampane od štartu po prvú automatizovanú linku a prvý štartovací modul; cieľ 20–30 minút aktívneho úvodného grindu.
 3. Pokračovať cez kapitoly 1–7: kredity, odmeny, odomknutia, recepty, surovinové bottlenecky, zóny a skryté soft-locky.
 4. Až potom doladiť pohyb botov, menovky, úlohy a zvyšné vizuálne/ovládacie problémy v jednom súvislom priechode.
+- [x] Doplnený regresný test celej kapitoly 1: generátor → vrták → pás → pec → lis → prvá zákazka; odmena 500 CR sa udelí presne raz.
 5. Plný tabletový a dvojzariadeniový Co-op test zostáva manuálny; automatické Node testy ho nenahrádzajú.
 
 
