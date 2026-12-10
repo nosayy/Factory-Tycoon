@@ -125,16 +125,6 @@ export function installDebugConsole() {
     toggle.classList.toggle("has-warnings", errors === 0 && warnings > 0);
   };
   store.subscribe(render);
-  toggle.addEventListener("click", () => {
-    const opening = panel.classList.contains("hidden");
-    panel.classList.toggle("hidden", !opening);
-    toggle.setAttribute("aria-expanded", String(opening));
-  });
-  root.querySelector("#factory-debug-close").addEventListener("click", () => {
-    panel.classList.add("hidden");
-    toggle.setAttribute("aria-expanded", "false");
-  });
-  root.querySelector("#factory-debug-clear").addEventListener("click", () => store.clear());
   root.querySelector("#factory-debug-copy").addEventListener("click", async () => {
     const output = store.entries.map((entry) => "[" + entry.time + "] " + entry.level.toUpperCase() + " (" + entry.source + ") " + entry.message).join("\\n") || "Bez zachytených problémov.";
     try { await navigator.clipboard.writeText(output); summary.textContent = "Diagnostika skopírovaná do schránky."; }
