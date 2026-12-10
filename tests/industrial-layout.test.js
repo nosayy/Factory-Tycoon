@@ -16,7 +16,7 @@ test("starter yard fixed facilities have separated service access", () => {
       assert.equal(overlap, false, "fixed structures must not overlap");
     }
   }
-  for (const point of [[12, 9], [16, 10], [20, 12], [15, 17], [11, 17]]) {
+  for (const point of [[12, 9], [16, 10], [20, 12], [15, 17], [12, 17]]) {
     assert.equal(getIndustrialRoadAt(state.planetId, point[0], point[1]), true);
     assert.equal(isPlayerPositionBlocked(state, point[0] + 0.5, point[1] + 0.5), false);
   }
