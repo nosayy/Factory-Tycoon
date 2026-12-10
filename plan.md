@@ -24,6 +24,12 @@
 
 ## Slobodné stavanie — presný náhľad a orientácia
 
+### Vizuálna rotácia modelov a náhľad stavby
+- [x] Výrobné modely atlasu sa pri otočení stavby vizuálne otáčajú okolo stredu jej pôdorysu; animované časti stroja sa otáčajú spolu s modelom.
+- [x] Náhľad umiestnenia zobrazuje aj priesvitnú siluetu modelu v zvolenom smere, nie iba mriežku a šípku.
+- [ ] Overiť orientáciu všetkých modelov a hitboxov na tablete; niektoré asymetrické sprite-y môžu po otočení potrebovať vlastnú orientačnú grafiku.
+
+
 - [x] Náhľad stavby teraz zobrazuje celý skutočný pôdorys budovy (nie iba jednu dlaždicu), rozdelenie dlaždíc, rozmer a smer výstupu.
 - [x] Zelený/červený náhľad kontroluje všetky dlaždice pôdorysu vrátane odomknutia sektora, kolízií, ruín a ložísk.
 - [x] Otočenie neštvorcových budov vymení šírku a výšku; rovnaké rozmery sa ukladajú do stavby a synchronizujú v Co-op.
