@@ -61,3 +61,42 @@ export function isPointInBuildingSpriteHitbox(type, worldX, worldY, buildingX, b
 export function getBuildingSpriteHitboxTypes() {
   return Object.keys(SILHOUETTES);
 }
+
+
+function distanceToSegmentSquared(px, py, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lengthSquared = dx * dx + dy * dy;
+  if (lengthSquared <= Number.EPSILON) return (px - ax) ** 2 + (py - ay) ** 2;
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSquared));
+  const nearestX = ax + t * dx;
+  const nearestY = ay + t * dy;
+  return (px - nearestX) ** 2 + (py - nearestY) ** 2;
+}
+
+/**
+ * Physical collision follows the solid sprite silhouette, not its decorative
+ * ground platform. The radius is expressed in world tiles.
+ * Returns null for buildings without an authored sprite collision profile.
+ */
+export function isCircleOverlappingBuildingSprite(type, worldX, worldY, radius, buildingX, buildingY) {
+  const shapes = SILHOUETTES[type];
+  if (!shapes) return null;
+  const scale = 400 / 1.96;
+  const spriteX = ((worldX - (buildingX - 0.48)) / 1.96) * 400;
+  const spriteY = ((worldY - (buildingY - 0.86)) / 1.96) * 400;
+  const spriteRadius = Math.max(0, Number(radius) || 0) * scale;
+
+  // The final polygon is the decorative platform used for selection only.
+  const solidShapes = shapes.slice(0, -1);
+  return solidShapes.some((polygon) => {
+    if (pointInPolygon(spriteX, spriteY, polygon)) return true;
+    const limit = spriteRadius * spriteRadius;
+    for (let i = 0; i < polygon.length; i++) {
+      const a = polygon[i];
+      const b = polygon[(i + 1) % polygon.length];
+      if (distanceToSegmentSquared(spriteX, spriteY, a[0], a[1], b[0], b[1]) <= limit) return true;
+    }
+    return false;
+  });
+}
