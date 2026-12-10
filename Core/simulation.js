@@ -2070,11 +2070,9 @@ export function updateSimulation(state, dt) {
   const nearAnyDeposit = state.deposits.some(
     (d) => isTileUnlocked(state, d.x, d.y) && Math.hypot(p.x - (d.x + 0.5), p.y - (d.y + 0.5)) < 1.35
   );
-  if (!state.input.actionHeld || !nearAnyDeposit) {
-    p.mineProgress = 0;
-  }
+  if (!nearAnyDeposit) p.mineProgress = 0;
 
-  p.animState = p.mineProgress > 0 ? "mine" : len > 0.05 ? "walk" : "idle";
+  p.animState = state.input.actionHeld && p.mineProgress > 0 ? "mine" : len > 0.05 ? "walk" : "idle";
 
   const rp = state.remotePlayer;
   if (rp && rp.active) {
