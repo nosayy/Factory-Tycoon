@@ -264,6 +264,13 @@ export function createInitialState() {
 function normalizeState(raw) {
   const base = createInitialState();
   if (!raw || typeof raw !== "object") return base;
+  const finiteNumber = (value, fallback) => {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? numeric : fallback;
+  };
+  const safeWorldCoordinate = (value, fallback) =>
+    Math.max(0.5, Math.min(MAP_SIZE - 0.5, finiteNumber(value, fallback)));
+  const safeTier = (value, fallback) => Math.max(1, Math.floor(finiteNumber(value, fallback)));
 
   // World geometry is authored for the current 80x80 map; only unlock progress is restored.
   const mergedZones = base.zones.map((bz) => {
@@ -310,15 +317,29 @@ function normalizeState(raw) {
       : (Array.isArray(raw.exploredTiles)
         ? [...new Set(raw.exploredTiles.map((value) => Math.floor(Number(value))).filter((value) => Number.isSafeInteger(value) && value >= 0 && value < base.mapSize * base.mapSize))].slice(0, base.mapSize * base.mapSize)
         : []),
-    camera: { ...base.camera, ...migratePoint(raw.camera || {}) },
+    camera: {
+      ...base.camera,
+      ...migratePoint(raw.camera || {}),
+      x: safeWorldCoordinate(migratePoint(raw.camera || {}).x, base.camera.x),
+      y: safeWorldCoordinate(migratePoint(raw.camera || {}).y, base.camera.y)
+    },
     playerPath: Array.isArray(raw.playerPath) ? raw.playerPath.map((point) => migratePoint(point)) : [],
     playerMoveTarget: raw.playerMoveTarget ? migratePoint(raw.playerMoveTarget) : null,
     cameraFocus: raw.cameraFocus ? migratePoint(raw.cameraFocus) : null,
     biomeDiscoveryReveal: raw.biomeDiscoveryReveal ? migratePoint(raw.biomeDiscoveryReveal) : null,
-    upgrades: { ...base.upgrades, ...(raw.upgrades || {}) },
+    upgrades: {
+      ...base.upgrades,
+      ...(raw.upgrades || {}),
+      backpackTier: safeTier(raw.upgrades?.backpackTier, base.upgrades.backpackTier),
+      exosuitTier: safeTier(raw.upgrades?.exosuitTier, base.upgrades.exosuitTier),
+      logisticsTier: safeTier(raw.upgrades?.logisticsTier, base.upgrades.logisticsTier)
+    },
     player: {
       ...base.player,
       ...migratePoint(raw.player || {}),
+      x: safeWorldCoordinate(migratePoint(raw.player || {}).x, base.player.x),
+      y: safeWorldCoordinate(migratePoint(raw.player || {}).y, base.player.y),
+      speed: Math.max(0.1, Math.min(20, finiteNumber(raw.player?.speed, base.player.speed))),
       inventory: {
         ...base.player.inventory,
         ...((raw.player && raw.player.inventory) || {})
