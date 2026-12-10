@@ -152,7 +152,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       clientHeight: el.clientHeight,
       scrollHeight: el.scrollHeight,
       overflowY: getComputedStyle(el).overflowY,
-      touchAction: getComputedStyle(list).touchAction,
+      touchAction: getComputedStyle(el.querySelector(".research-list")).touchAction,
       cards: el.querySelectorAll(".research-node").length
     }));
     expect(metrics.cards).toBeGreaterThan(1);
@@ -235,9 +235,9 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       return current.interactionTarget;
     }, { timeout: 12_000 }).toBe("deposit");
 
-    // Each tap contributes one second to manual mining; four taps complete one ore.
+    // Each tap contributes one second to manual mining; eight taps complete one ore.
     const actionButton = page.locator("#btn-action");
-    for (let tap = 0; tap < 4; tap++) {
+    for (let tap = 0; tap < 8; tap++) {
       await actionButton.click();
       await page.waitForTimeout(120);
     }
