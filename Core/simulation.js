@@ -623,26 +623,39 @@ export function getBuildingAt(state, tx, ty, ignoreId = null) {
   if (lp && tx >= lp.x && tx < lp.x + lp.w && ty >= lp.y && ty < lp.y + lp.h) {
     return "launchPad";
   }
-  for (const b of state.placedBuildings) {
-    if (b.id !== ignoreId && b.x === tx && b.y === ty) return b;
+  for (const b of state.placedBuildings || []) {
+    if (b.id === ignoreId) continue;
+    const def = BUILDINGS[b.type] || {};
+    const width = Math.max(1, Number(b.w || def.footprintW) || 1);
+    const height = Math.max(1, Number(b.h || def.footprintH) || 1);
+    if (tx >= b.x && tx < b.x + width && ty >= b.y && ty < b.y + height) return b;
   }
   return null;
 }
 
 export function canPlaceBuilding(state, type, tx, ty, ignoreId = null) {
   const mapSize = state?.mapSize || MAP_SIZE;
-  if (tx < 0 || ty < 0 || tx >= mapSize || ty >= mapSize) return false;
-  if (!isTileUnlocked(state, tx, ty)) return false;
-  if (getBuildingAt(state, tx, ty, ignoreId)) return false;
+  const def = BUILDINGS[type];
+  if (!def || tx < 0 || ty < 0 || tx >= mapSize || ty >= mapSize) return false;
+  const width = Math.max(1, Number(def.footprintW) || 1);
+  const height = Math.max(1, Number(def.footprintH) || 1);
+  if (tx + width > mapSize || ty + height > mapSize) return false;
+  if (!isBuildingUnlocked(state, type)) return false;
 
-  if (!isBuildingUnlocked(state, type)) {
-    return false;
+  const deposits = state.deposits || [];
+  const ruins = state.ruins || [];
+  for (let ox = 0; ox < width; ox++) {
+    for (let oy = 0; oy < height; oy++) {
+      const x = tx + ox;
+      const y = ty + oy;
+      if (!isTileUnlocked(state, x, y) || getBuildingAt(state, x, y, ignoreId)) return false;
+      if (ruins.some((item) => item.x === x && item.y === y)) return false;
+      const hasDeposit = deposits.some((item) => item.x === x && item.y === y);
+      if (hasDeposit && !(type === "miner" && x === tx && y === ty)) return false;
+    }
   }
 
-  if (type === "miner") {
-    const onDeposit = state.deposits.some((d) => d.x === tx && d.y === ty);
-    if (!onDeposit) return false;
-  }
+  if (type === "miner" && !deposits.some((item) => item.x === tx && item.y === ty)) return false;
   return true;
 }
 
@@ -827,6 +840,8 @@ export function placeBuildingAt(state, type, tx, ty, actor = state?.player) {
     type,
     x: tx,
     y: ty,
+    w: Math.max(1, Number(def.footprintW) || 1),
+    h: Math.max(1, Number(def.footprintH) || 1),
     dir: { ...dir },
     enabled: true,
     timer: 0,
