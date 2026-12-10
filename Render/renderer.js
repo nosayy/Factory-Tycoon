@@ -1042,6 +1042,58 @@ export function getHubVisualProfile() {
   };
 }
 
+export function getHubOperationalVisualProfile(storage, timeSeconds = 0) {
+  const values = Object.values(storage || {}).map((value) => Math.max(0, Number(value) || 0));
+  const totalItems = values.reduce((sum, value) => sum + value, 0);
+  const activeSlots = values.filter((value) => value > 0).length;
+  const time = Number.isFinite(Number(timeSeconds)) ? Number(timeSeconds) : 0;
+  return {
+    totalItems,
+    activeSlots,
+    pulse: 0.5 + 0.5 * Math.sin(time * 2.4),
+    scanAngle: ((time * 0.72) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2),
+    status: totalItems > 0 ? "STORAGE_ACTIVE" : "STANDBY"
+  };
+}
+
+function drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time) {
+  const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
+  const cx = x + w / 2, cy = y + h * 0.43;
+  const profile = getHubOperationalVisualProfile(storage, time);
+  const radius = Math.min(w, h) * 0.24;
+  ctx.save();
+  // Animated reactor halo and a rotating scan arc remain visible over the atlas sprite.
+  ctx.globalAlpha = 0.16 + profile.pulse * 0.18;
+  ctx.strokeStyle = "#67e8f9";
+  ctx.lineWidth = Math.max(1.2, tile * 0.035);
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * (0.9 + profile.pulse * 0.12), 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 0.9;
+  ctx.strokeStyle = "#bae6fd";
+  ctx.lineWidth = Math.max(1.5, tile * 0.045);
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, profile.scanAngle, profile.scanAngle + Math.PI * 0.72);
+  ctx.stroke();
+  ctx.globalAlpha = 0.35 + profile.pulse * 0.55;
+  ctx.fillStyle = profile.totalItems > 0 ? "#86efac" : "#7dd3fc";
+  ctx.shadowColor = ctx.fillStyle;
+  ctx.shadowBlur = tile * 0.16;
+  ctx.beginPath();
+  ctx.arc(cx, cy, Math.max(2, tile * 0.055), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  // Three small status lamps expose activity even when the sprite atlas is loaded.
+  for (let i = 0; i < 3; i++) {
+    ctx.globalAlpha = i < profile.activeSlots ? 0.95 : 0.28;
+    ctx.fillStyle = i < profile.activeSlots ? "#86efac" : "#64748b";
+    ctx.beginPath();
+    ctx.arc(cx + (i - 1) * tile * 0.13, y + h * 0.79, Math.max(1.5, tile * 0.025), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawHubStructure(ctx, tile, hub, storage, time) {
   if (!hub) return;
   const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
@@ -1049,6 +1101,7 @@ function drawHubStructure(ctx, tile, hub, storage, time) {
   const pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
   const material = getHubVisualProfile();
   if (drawBuildingAtlasSprite(ctx, 0, x - tile * 0.34, y - tile * 0.34, w + tile * 0.68, h + tile * 0.68)) {
+    drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time);
     const lines = formatHubStorageLines(storage);
     ctx.save();
     ctx.fillStyle = "#e0f2fe";
