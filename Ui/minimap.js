@@ -241,7 +241,10 @@ export function setupMinimap(getState) {
     const px = Math.floor(Number(player.x) || 0);
     const py = Math.floor(Number(player.y) || 0);
     const zone = (state.zones || []).find((z) => z.unlocked && px >= z.x1 && px <= z.x2 && py >= z.y1 && py <= z.y2);
-    setStatus(`POZÍCIA ${px + 1}:${py + 1} • ${zone?.biome?.replaceAll("_", " ").toUpperCase() || "NEZNÁMY SEKTOR"}`);
+    const locationLabel = `POZÍCIA ${px + 1}:${py + 1} • ${zone?.biome?.replaceAll("_", " ").toUpperCase() || "NEZNÁMY SEKTOR"}`;
+    setStatus(waypoint
+      ? `CIEĽ ${waypoint.x + 1}:${waypoint.y + 1} • ${locationLabel}`
+      : locationLabel);
     return g;
   }
 
