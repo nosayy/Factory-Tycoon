@@ -1222,3 +1222,13 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Opravená obnova sektorov zo save: uloženie teraz obnovuje iba príznak `unlocked`; súradnice, bióm, cena a prístupový bod sa vždy berú z oficiálnej definície planéty. Predtým mohol poškodený alebo upravený save zmeniť geometriu/cenu sektora a narušiť pohyb aj kampaňové ciele.
 - [x] Pridaný regresný test pre zachovanie odomknutia pri obnove oficiálnej geometrie, ceny a biómu sektora.
 - [ ] Zostáva manuálne overiť, či hráč v kapitole 5 pochopí potrebu odomknúť Južný sektor a Vulkanickú roklinu, a či ekonomika poskytne 1 420 CR na ich otvorenie bez nepríjemného grindovania.
+
+
+### Mobilná debug konzola pre hĺbkový audit
+- [x] Pridaná malá plávajúca ikona húsenice 🐛 v ľavom dolnom rohu; po dotyku otvorí/zavrie diagnostický panel a neblokuje bežné herné ovládanie.
+- [x] Konzola zachytáva `console.error`, `console.warn`, globálne JavaScript chyby, neošetrené Promise rejection a zlyhania načítania zdrojov.
+- [x] Zachytáva aj chyby pri inicializácii herných modulov, ktoré sa predtým iba uložili do interného `fatalError`.
+- [x] Panel zobrazuje čas, zdroj, úroveň a správu, rozlišuje chyby/upozornenia, uchováva posledných 120 udalostí a umožňuje vymazať alebo skopírovať diagnostiku.
+- [x] Pridaný test úložiska diagnostických udalostí a limitu histórie.
+- [ ] Konzola neznamená automatickú detekciu každej logickej/hernej chyby. Zobrazuje iba zachytené runtime, konzolové a resource udalosti; doménové kontroly (napr. nesplniteľné questy, zaseknutá výroba, chybná ekonomika) treba dopĺňať explicitnými diagnostickými kontrolami počas auditu.
+- [ ] Otestovať na reálnom Chrome tablete: viditeľnosť ikony, otvorenie panelu, kopírovanie schránky a správanie pri otočení obrazovky.
