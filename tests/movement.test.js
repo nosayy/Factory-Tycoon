@@ -46,6 +46,32 @@ test("tap-to-move routes around ore deposits instead of crossing them", async ()
   assert.equal(state.playerPath.some((point) => isPlayerPositionBlocked(state, point.x, point.y)), false);
 });
 
+test("player cannot walk through an archaeological ruin", () => {
+  const state = createInitialState();
+  state.ruins = [{ id: "ruin-wall", x: 8, y: 10, discovered: false }];
+  assert.equal(isPlayerPositionBlocked(state, 8.5, 10.5), true);
+  assert.equal(isPlayerPositionBlocked(state, 7.5, 10.5), false);
+
+  state.player.x = 7.5;
+  state.player.y = 10.5;
+  state.input.joyX = 1;
+  state.input.joyY = 0;
+  updateSimulation(state, 0.2);
+  assert.ok(state.player.x < 8, "movement must stop before entering the ruin");
+});
+
+test("tap-to-move routes around archaeological ruins", async () => {
+  const { setPlayerMoveTarget } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.player.x = 7.5;
+  state.player.y = 10.5;
+  state.ruins = [{ id: "ruin-wall", x: 8, y: 10, discovered: false }];
+
+  assert.equal(setPlayerMoveTarget(state, 10, 10), true);
+  assert.ok(state.playerPath.length > 3);
+  assert.equal(state.playerPath.some((point) => isPlayerPositionBlocked(state, point.x, point.y)), false);
+});
+
 test("player can slide along the side of a building", () => {
   const state = createInitialState();
   state.player.x = 11.5;
