@@ -16,6 +16,8 @@
 - [x] Úvodný grind upravený na približne 20–30 minút podľa výpočtového modelu; reálny čas ešte treba zmerať hraním.
 - [x] Základné vektorové vizuály všetkých aktuálnych typov budov, výrobných strojov, pásov, kolonistov a dronov.
 - [x] Debug konzola zachytáva runtime chyby a diagnostiku herného stavu.
+- [x] **Etapová výstavba centrálnych stavieb:** centrálna pec má 4 vizuálne stavy (stavenisko → oceľová konštrukcia po prvom materiáli → takmer hotová pec → funkčná pec); štartovací modul má 4 vizuálne etapy priamo naviazané na 4 fázy kampane.
+- [x] **Samostatný obchod a expedície:** výkupňa surovín (obchodná markíza, symbol CR) a expedičné centrum (radarová anténa) sú dve oddelené budovy. Predaj sa vykonáva len vo výkupni; menu vysvetľuje ceny a predaj, úvodný cieľ aj sprievodca hráča upozorňujú na výkupňu. Staré uloženia sa automaticky migrujú bez straty rozbehnutej expedície.
 
 ## 2. Práve dokončujeme
 
