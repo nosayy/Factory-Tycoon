@@ -691,18 +691,47 @@ function formatHubStorageLines(storage) {
 }
 
 
+export function getHubVisualProfile() {
+  return {
+    shell: "#102b3c",
+    deck: "#1e5268",
+    edge: "#38bdf8",
+    glass: "#7dd3fc",
+    core: "#bae6fd",
+    accent: "#fef08a"
+  };
+}
+
 function drawHubStructure(ctx, tile, hub, storage, time) {
   if (!hub) return;
   const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
   const cx = x + w / 2, cy = y + h / 2;
   const pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
+  const material = getHubVisualProfile();
   ctx.save();
+  // Broad docking halo, segmented service ring and four illuminated clamps.
+  ctx.strokeStyle = "rgba(56,189,248,.24)";
+  ctx.lineWidth = Math.max(2, tile * .09);
+  ctx.beginPath(); ctx.ellipse(cx, y + h * .7, w * .68, h * .3, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = material.edge;
+  ctx.globalAlpha = .28 + pulse * .18;
+  ctx.lineWidth = Math.max(1.2, tile * .025);
+  ctx.setLineDash([tile * .18, tile * .11]);
+  ctx.beginPath(); ctx.ellipse(cx, y + h * .7, w * .68, h * .3, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+  for (const [dx,dy] of [[-.5,.7],[.5,.7],[0,.42],[0,.98]]) {
+    ctx.fillStyle = "#0b1725";
+    ctx.fillRect(cx + dx*w - tile*.09, y + dy*h - tile*.045, tile*.18, tile*.09);
+    ctx.fillStyle = pulse > .5 ? "#67e8f9" : "#0e7490";
+    ctx.fillRect(cx + dx*w - tile*.045, y + dy*h - tile*.018, tile*.09, tile*.036);
+  }
   ctx.fillStyle = "rgba(0,0,0,.38)";
   ctx.beginPath(); ctx.ellipse(cx, y + h * .78, w * .56, h * .2, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#102b3c";
+  ctx.fillStyle = material.shell;
   ctx.beginPath(); ctx.roundRect(x + tile*.05, y + tile*.17, w - tile*.1, h - tile*.23, tile*.16); ctx.fill();
-  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = Math.max(2, tile*.055); ctx.stroke();
-  ctx.fillStyle = "#1e5268";
+  ctx.strokeStyle = material.edge; ctx.lineWidth = Math.max(2, tile*.055); ctx.stroke();
+  ctx.fillStyle = material.deck;
   ctx.beginPath(); ctx.roundRect(x + tile*.2, y + tile*.28, w - tile*.4, h - tile*.43, tile*.13); ctx.fill();
   ctx.strokeStyle = "rgba(125,211,252,.8)"; ctx.lineWidth = Math.max(1, tile*.025); ctx.stroke();
   // Four docking bays and their status lights.
@@ -719,15 +748,25 @@ function drawHubStructure(ctx, tile, hub, storage, time) {
   ctx.beginPath(); ctx.ellipse(cx,cy-tile*.08,tile*.32,tile*.23,0,Math.PI,Math.PI*2); ctx.fill();
   ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = Math.max(1.5,tile*.04);
   ctx.beginPath(); ctx.ellipse(cx,cy-tile*.02,tile*.42,tile*.34,0,0,Math.PI*2); ctx.stroke();
-  ctx.fillStyle = "#bae6fd"; ctx.beginPath(); ctx.arc(cx,cy-tile*.06,tile*.09,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = material.core; ctx.beginPath(); ctx.arc(cx,cy-tile*.06,tile*.09,0,Math.PI*2); ctx.fill();
   ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = Math.max(1,tile*.025);
   ctx.beginPath(); ctx.moveTo(cx, y+tile*.22); ctx.lineTo(cx, y+tile*.02); ctx.stroke();
-  ctx.fillStyle = pulse > .5 ? "#fef08a" : "#38bdf8";
+  ctx.fillStyle = pulse > .5 ? material.accent : material.edge;
   ctx.beginPath(); ctx.arc(cx,y+tile*.02,tile*.045,0,Math.PI*2); ctx.fill();
   ctx.fillStyle = "#e0f2fe";
   ctx.font = `900 ${Math.max(10,Math.floor(tile*.24))}px system-ui,sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("HUB",cx,y+h-tile*.13);
+  // Front service ramp and raised access lights make the entrance readable at a glance.
+  ctx.fillStyle = "#334155";
+  ctx.beginPath(); ctx.moveTo(cx-tile*.28,y+h-tile*.02); ctx.lineTo(cx+tile*.28,y+h-tile*.02);
+  ctx.lineTo(cx+tile*.42,y+h+tile*.22); ctx.lineTo(cx-tile*.42,y+h+tile*.22); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = material.glass; ctx.lineWidth = Math.max(1.2,tile*.025);
+  ctx.beginPath(); ctx.moveTo(cx-tile*.3,y+h+tile*.02); ctx.lineTo(cx+tile*.3,y+h+tile*.02); ctx.stroke();
+  ctx.fillStyle = "#67e8f9";
+  for (const side of [-1,1]) {
+    ctx.beginPath(); ctx.arc(cx+side*tile*.33,y+h+tile*.1,tile*.025,0,Math.PI*2); ctx.fill();
+  }
   const lines = formatHubStorageLines(storage);
   ctx.font = `700 ${Math.max(7,Math.floor(tile*.12))}px ui-monospace,monospace`;
   ctx.fillStyle = "#bae6fd";
