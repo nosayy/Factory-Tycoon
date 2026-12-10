@@ -1332,3 +1332,7 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Pridaný výpočtový test úvodného pracovného rozpočtu: oprava pece + ručná ťažba + tavenie + zostavenie komponentov vychádza približne na 19,5 minúty čistej práce; presun po mape, predaj, stavba a obsluha liniek pridávajú ďalší čas.
 - [ ] Po CI a nasadení manuálne odohrať nový save od začiatku a zmerať reálny čas. Cieľ je 20–30 minút aktívnej hry pred prvou plne automatizovanou továrňou; ak reálny priechod vyjde mimo cieľa, upraviť ceny alebo ťažobný čas podľa nameraných dát.
 - Commity: `c8385f7ff0b8091f7701f9d5c1eced2b6c56eb3d`, `bbe135e7f9c52a6cf07ccc73e25e552f25f48992`, `95138fc69706e04b8910f3883368ef9142b0fc0d`, `f270abf25c94ed8e0283021d4ace281108922265`.
+
+
+- [x] Prvé CI po zmene cien zachytilo dva zastarané testy: pôvodný výskumný náklad 8/8/4 a pôvodný výpočet 88 sekúnd na doplnenie štartovacieho rozpočtu. Testy boli zosúladené s novými hodnotami 40/40/20 a 176 sekundami.
+- [ ] Opakovaná CI a Pages kontrola po zosúladení testov.
