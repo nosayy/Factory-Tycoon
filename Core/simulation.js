@@ -1519,7 +1519,8 @@ export const COLONIST_PROFESSIONS = {
   technician: { name: "Technik", effect: "Zvyšuje efektivitu prideleného výrobného stroja o 5 %." },
   logistician: { name: "Logistik", effect: "Zvyšuje dávku zásobovacích dronov o 2 kusy za cyklus; najviac dvaja pri kancelárii." },
   scout: { name: "Prieskumník", effect: "Skracuje trvanie expedície o 10 % za osobu; najviac dvaja v expedičnom centre." },
-  medic: { name: "Medik", effect: "Lieči chorých kolonistov v Klinike; najviac dvaja na pracovisku." }
+  medic: { name: "Medik", effect: "Lieči chorých kolonistov v Klinike; najviac dvaja na pracovisku." },
+  entertainer: { name: "Animátor", effect: "Zvyšuje morálku celej kolónie po úspešnom zásobovacom cykle; najviac dvaja v rekreačných centrách." }
 };
 
 export function getColonyHousingCapacity(state) {
@@ -1567,8 +1568,15 @@ export function assignColonistWorkplace(state, colonistId, buildingId) {
   const colony = state?.colony;
   if (!colony || (typeof window !== "undefined" && window.coopManager?.role === "client")) { if (state) state.statusMessage = "Pracoviská kolonistov môže meniť iba hostiteľ."; return false; }
   const colonist = colony.colonists.find((c) => c.id === colonistId);
-  if (!colonist || !["botanist", "miner", "technician", "engineer", "logistician", "scout", "medic"].includes(colonist.profession)) return false;
+  if (!colonist || !["botanist", "miner", "technician", "engineer", "logistician", "scout", "medic", "entertainer"].includes(colonist.profession)) return false;
   if (!buildingId) { colonist.workBuildingId = null; state.statusMessage = colonist.name + " už nemá pridelený konkrétny stroj."; return true; }
+  if (colonist.profession === "entertainer" && (state.placedBuildings || []).some((b) => b.id === buildingId && b.type === "recreation_hub")) {
+    const assigned = colony.colonists.filter((c) => c.id !== colonistId && c.profession === "entertainer" && c.workBuildingId === buildingId).length;
+    if (assigned >= 1) { state.statusMessage = "Rekreačné centrum má kapacitu jedného animátora."; return false; }
+    colonist.workBuildingId = buildingId;
+    state.statusMessage = colonist.name + " nastúpil do Rekreačného centra.";
+    return true;
+  }
   if (colonist.profession === "medic" && (state.placedBuildings || []).some((b) => b.id === buildingId && b.type === "clinic")) {
     const assignedMedics = colony.colonists.filter((c) => c.id !== colonistId && c.profession === "medic" && c.workBuildingId === buildingId).length;
     if (assignedMedics >= 2) { state.statusMessage = "Klinika má kapacitu dvoch medikov."; return false; }
@@ -1584,9 +1592,9 @@ export function assignColonistWorkplace(state, colonistId, buildingId) {
     return true;
   }
   const target = (state.placedBuildings || []).find((b) => b.id === buildingId);
-  const valid = target && (colonist.profession === "botanist" ? target.type === "greenhouse" : colonist.profession === "miner" ? target.type === "miner" : colonist.profession === "engineer" ? MAINTAINABLE_BUILDING_TYPES.has(target.type) : colonist.profession === "logistician" ? target.type === "logistics_office" : colonist.profession === "medic" ? target.type === "clinic" : ["smelter", "refinery", "assembler"].includes(target.type));
-  if (!valid) { state.statusMessage = colonist.profession === "miner" ? "Baníka možno prideliť iba k vrtáku." : colonist.profession === "engineer" ? "Inžiniera možno prideliť iba k udržiavateľnej budove." : colonist.profession === "botanist" ? "Botanika možno prideliť iba ku skleníku." : colonist.profession === "logistician" ? "Logistika možno prideliť iba k Logistickej kancelárii." : colonist.profession === "medic" ? "Medika možno prideliť iba ku Klinike." : "Technika možno prideliť iba k taviarni, rafinérii alebo montážnemu lisu."; return false; }
-  const limit = colonist.profession === "miner" ? 3 : 2;
+  const valid = target && (colonist.profession === "botanist" ? target.type === "greenhouse" : colonist.profession === "miner" ? target.type === "miner" : colonist.profession === "engineer" ? MAINTAINABLE_BUILDING_TYPES.has(target.type) : colonist.profession === "logistician" ? target.type === "logistics_office" : colonist.profession === "medic" ? target.type === "clinic" : colonist.profession === "entertainer" ? target.type === "recreation_hub" : ["smelter", "refinery", "assembler"].includes(target.type));
+  if (!valid) { state.statusMessage = colonist.profession === "miner" ? "Baníka možno prideliť iba k vrtáku." : colonist.profession === "engineer" ? "Inžiniera možno prideliť iba k udržiavateľnej budove." : colonist.profession === "botanist" ? "Botanika možno prideliť iba ku skleníku." : colonist.profession === "logistician" ? "Logistika možno prideliť iba k Logistickej kancelárii." : colonist.profession === "medic" ? "Medika možno prideliť iba ku Klinike." : colonist.profession === "entertainer" ? "Animátora možno prideliť iba do Rekreačného centra." : "Technika možno prideliť iba k taviarni, rafinérii alebo montážnemu lisu."; return false; }
+  const limit = colonist.profession === "miner" ? 3 : colonist.profession === "entertainer" ? 1 : 2;
   const assigned = colony.colonists.filter((c) => c.id !== colonistId && c.profession === colonist.profession && c.workBuildingId === buildingId).length;
   if (assigned >= limit) { state.statusMessage = "Toto pracovisko už má maximálny počet pracovníkov (" + limit + ")."; return false; }
   colonist.workBuildingId = buildingId;
@@ -1840,6 +1848,13 @@ export function advanceColony(state, dt) {
     } else {
       colony.morale = Math.min(100, (Number(colony.morale) || 70) + 2);
       for (const colonist of colony.colonists) colonist.morale = Math.min(100, (Number(colonist.morale) || 70) + 2);
+      const entertainers = Math.min(2, colony.colonists.filter((c) => c.profession === "entertainer" && isColonistHealthy(c) && (state.placedBuildings || []).some((b) => b.id === c.workBuildingId && b.type === "recreation_hub" && b.enabled !== false)).length);
+      if (entertainers > 0) {
+        const moraleGain = entertainers * 2;
+        colony.morale = Math.min(100, (Number(colony.morale) || 70) + moraleGain);
+        for (const colonist of colony.colonists) colonist.morale = Math.min(100, (Number(colonist.morale) || 70) + moraleGain);
+        state.statusMessage = "Rekreačné centrum zlepšilo náladu celej posádky.";
+      }
     }
   }
   while (colony.medicalTimer >= 30) {
