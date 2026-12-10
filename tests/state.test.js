@@ -254,14 +254,12 @@ test("migrates 34x34 saves into the 80x80 world without losing progress or explo
   localStorage.setItem(SAVE_KEY_A, JSON.stringify(legacy));
 
   const migrated = loadGame();
-  const scale = 80 / 34;
-  const scaled = (value) => Math.round((value + 0.5) * scale - 0.5);
   assert.equal(migrated.mapSize, 80);
-  assert.deepEqual([migrated.player.x, migrated.player.y], [scaled(11), scaled(12)]);
-  assert.deepEqual([migrated.camera.x, migrated.camera.y], [scaled(11), scaled(12)]);
-  assert.deepEqual([migrated.hub.x, migrated.hub.y], [scaled(10), scaled(8)]);
-  assert.deepEqual([migrated.placedBuildings[0].x, migrated.placedBuildings[0].y], [scaled(15), scaled(14)]);
-  assert.ok(migrated.exploredTiles.length > 1);
+  assert.deepEqual([migrated.player.x, migrated.player.y], [11, 12]);
+  assert.deepEqual([migrated.camera.x, migrated.camera.y], [11, 12]);
+  assert.deepEqual([migrated.hub.x, migrated.hub.y], [10, 8]);
+  assert.deepEqual([migrated.placedBuildings[0].x, migrated.placedBuildings[0].y], [15, 14]);
+  assert.ok(migrated.exploredTiles.includes(12 * 80 + 11));
   assert.equal(migrated.zones.find((zone) => zone.id === "east_copper_zone").unlocked, true);
   assert.equal(migrated.credits, 777);
   assert.match(migrated.statusMessage, /80 × 80/);
