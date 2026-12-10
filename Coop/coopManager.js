@@ -72,6 +72,9 @@ export class CoopManager {
     this._relayMoveBusy = false;
     this._relaySyncBusy = false;
     this._busy = false;
+    this._roomCode = "";
+    this._reconnectTimer = null;
+    this._reconnectAttempts = 0;
 
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", () => {
@@ -82,7 +85,35 @@ export class CoopManager {
     }
   }
 
+  _scheduleReconnect(reason = "") {
+    if (this.role !== "client" || !this._roomCode || this._reconnectTimer || this._busy) return;
+    const delay = Math.min(10000, 1000 * (2 ** Math.min(this._reconnectAttempts, 3)));
+    this._reconnectAttempts += 1;
+    this.state.remotePlayer.active = false;
+    this.state.coopStatus = "Spojenie prerušené – obnovujem...";
+    this.state.statusMessage = reason
+      ? `Co-op: ${reason}. Pokúšam sa obnoviť spojenie.`
+      : "Co-op spojenie sa obnovuje...";
+    this._reconnectTimer = setTimeout(async () => {
+      this._reconnectTimer = null;
+      if (this.role !== "client" || !this._roomCode || this._busy) return;
+      const room = this._roomCode;
+      this.role = "client";
+      const restored = await this.joinRoom(room);
+      if (restored) {
+        this._reconnectAttempts = 0;
+        this.state.statusMessage = "Co-op spojenie bolo obnovené";
+      } else {
+        this.role = "client";
+        this._scheduleReconnect("Opätovné pripojenie zlyhalo");
+      }
+    }, delay);
+  }
+
   _handleResume() {
+    if (this.role === "client" && (!this.conn || !this.conn.open)) {
+      this._scheduleReconnect("Návrat do hry");
+    }
     if (this.peer && !this.peer.destroyed && this.peer.disconnected) {
       try {
         this.peer.reconnect();
@@ -141,6 +172,10 @@ export class CoopManager {
   }
 
   disconnect() {
+    if (this._reconnectTimer) clearTimeout(this._reconnectTimer);
+    this._reconnectTimer = null;
+    this._roomCode = "";
+    this._reconnectAttempts = 0;
     this._destroyPeer();
     this.role = "none";
     this.myId = "";
@@ -474,6 +509,7 @@ export class CoopManager {
         this.conn = null;
         this.state.remotePlayer.active = false;
         this.state.coopStatus = "Odpojené od hosta";
+        this._scheduleReconnect("Spojenie s hostom sa prerušilo");
       }
     });
 
@@ -932,6 +968,7 @@ export class CoopManager {
     try {
       this._destroyPeer();
       this.role = "client";
+      this._roomCode = cleanCode;
       this.state.coopStatus = "Pripájam sa...";
       this.state.statusMessage = `Pripájam sa k ${cleanCode}...`;
 
@@ -969,6 +1006,7 @@ export class CoopManager {
         });
 
         if (p2pResult.ok) {
+          this._reconnectAttempts = 0;
           this.transport = "p2p";
           if (typeof this.onClientJoinReset === "function") {
             this.onClientJoinReset();
@@ -986,6 +1024,7 @@ export class CoopManager {
         this.state.coopStatus = "Pripájam sa cez záložný server...";
         const relayRes = await this._connectClientRelay(cleanCode);
         if (relayRes.ok) {
+          this._reconnectAttempts = 0;
           if (typeof this.onClientJoinReset === "function") {
             this.onClientJoinReset();
           }
