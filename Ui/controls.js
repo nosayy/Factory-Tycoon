@@ -120,6 +120,7 @@ export function setupControls(canvas, state, options = {}) {
         btn.classList.add("active");
         state.selectedTool = item.tool;
         state.movingBuildingId = null;
+        syncMoveControls();
         state._explicitBuildingSelect = false;
         ensurePreviewTile();
       });
@@ -381,6 +382,7 @@ export function setupControls(canvas, state, options = {}) {
       btn.classList.add("active");
       activeCategory = nextCat;
       state.movingBuildingId = null;
+      syncMoveControls();
       state._explicitBuildingSelect = false;
 
       if (activeCategory === "move") {
