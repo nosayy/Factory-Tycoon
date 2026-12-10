@@ -42,7 +42,7 @@ export function getRobotVisualProfile(profession) {
     technician: { accent: "#67e8f9", panel: "#164e63", tool: "wrench" },
     engineer: { accent: "#c4b5fd", panel: "#4c1d95", tool: "welder" },
     logistician: { accent: "#f97316", panel: "#713f12", tool: "cargo" },
-    scout: { accent: "#fb7185", panel: "#881337", tool: "scanner" },
+    scout: { accent: "#fb7185", panel: "#881337", tool: "survey_scanner" },
     medic: { accent: "#fda4af", panel: "#9f1239", tool: "medical" },
     entertainer: { accent: "#a78bfa", panel: "#5b21b6", tool: "signal" }
   };
@@ -2458,6 +2458,47 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       // Servopohon na ramenách a pulzujúci hrudný indikátor podľa pracovného cyklu.
       ctx.fillStyle="#94a3b8";ctx.strokeStyle="#e2e8f0";ctx.lineWidth=Math.max(1,tile*.018);
       ctx.beginPath();ctx.arc(-unit*.62-armSwing-botArmSwing,unit*.22,unit*.14,0,Math.PI*2);ctx.arc(unit*.62+botArmSwing,unit*.18-toolLift,unit*.14,0,Math.PI*2);ctx.fill();ctx.stroke();
+      if (animState === "mine" && robotProfile) {
+        // Každá profesia používa vlastný pracovný nástroj; animácia zostáva čisto vizuálna.
+        const toolX = unit * 0.62 + botArmSwing;
+        const toolY = unit * 0.18 - toolLift;
+        ctx.save();
+        ctx.translate(toolX, toolY);
+        ctx.rotate(Math.sin(nowSec * 9) * 0.12);
+        ctx.strokeStyle = robotProfile.accent;
+        ctx.fillStyle = robotProfile.panel;
+        ctx.lineWidth = Math.max(1, tile * 0.035);
+        if (robotProfile.tool === "drill") {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.38, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(unit * 0.32, -unit * 0.12); ctx.lineTo(unit * 0.48, 0); ctx.lineTo(unit * 0.32, unit * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (robotProfile.tool === "welder") {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.3, unit * 0.08); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(unit * 0.34, -unit * 0.12); ctx.lineTo(unit * 0.34, unit * 0.12); ctx.moveTo(unit * 0.24, 0); ctx.lineTo(unit * 0.44, 0); ctx.stroke();
+        } else if (robotProfile.tool === "scanner" || robotProfile.tool === "survey_scanner") {
+          ctx.beginPath(); ctx.arc(unit * 0.18, 0, unit * (robotProfile.tool === "survey_scanner" ? 0.22 : 0.16), -1.1, 1.1); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.32, 0); ctx.stroke();
+          if (robotProfile.tool === "survey_scanner") {
+            ctx.globalAlpha = 0.45;
+            ctx.beginPath(); ctx.arc(unit * 0.18, 0, unit * 0.3, -0.75, 0.75); ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        } else if (robotProfile.tool === "medical") {
+          ctx.fillRect(unit * 0.08, -unit * 0.14, unit * 0.28, unit * 0.28);
+          ctx.strokeRect(unit * 0.08, -unit * 0.14, unit * 0.28, unit * 0.28);
+          ctx.strokeStyle = "#fff1f2"; ctx.lineWidth = Math.max(1.5, tile * 0.045);
+          ctx.beginPath(); ctx.moveTo(unit * 0.22, -unit * 0.08); ctx.lineTo(unit * 0.22, unit * 0.08); ctx.moveTo(unit * 0.14, 0); ctx.lineTo(unit * 0.3, 0); ctx.stroke();
+        } else if (robotProfile.tool === "cargo") {
+          ctx.fillRect(unit * 0.08, -unit * 0.1, unit * 0.28, unit * 0.2);
+          ctx.strokeRect(unit * 0.08, -unit * 0.1, unit * 0.28, unit * 0.2);
+          ctx.beginPath(); ctx.moveTo(unit * 0.22, -unit * 0.1); ctx.lineTo(unit * 0.22, unit * 0.1); ctx.stroke();
+        } else if (robotProfile.tool === "signal") {
+          ctx.beginPath(); ctx.arc(unit * 0.08, 0, unit * 0.12, -1.2, 1.2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(unit * 0.08, 0, unit * 0.24, -1.2, 1.2); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.32, -unit * 0.08); ctx.lineTo(unit * 0.32, unit * 0.08); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
       const botPulse = 0.5 + 0.5 * Math.sin(nowSec * (animState === "mine" ? 16 : 5) + (facingKey ? 1 : 0));
       ctx.fillStyle = animState === "mine" ? "#fbbf24" : fillColor;
       ctx.globalAlpha = 0.55 + botPulse * 0.45;
