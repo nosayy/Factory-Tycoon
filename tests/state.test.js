@@ -25,6 +25,7 @@ globalThis.localStorage = new MemoryStorage();
 
 const stateModule = await import("../Core/state.js");
 const { createInitialState, saveGame, loadGame, SAVE_KEY_A, SAVE_KEY_B } = stateModule;
+const { getBiomeRegionAt } = await import("../Data/planets.js");
 
 test("alternates A/B slots and increments the save sequence", () => {
   localStorage.clear();
