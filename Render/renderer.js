@@ -908,12 +908,48 @@ function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   ctx.restore();
 }
 
+const BIOME_ATMOSPHERE_PROFILES = {
+  rustlands: { glow: "rgba(201, 126, 70, 0.075)", haze: "rgba(125, 75, 43, 0.035)" },
+  copper_dunes: { glow: "rgba(238, 151, 77, 0.085)", haze: "rgba(173, 101, 48, 0.045)" },
+  silicon_highlands: { glow: "rgba(113, 207, 238, 0.085)", haze: "rgba(74, 139, 173, 0.04)" },
+  carbon_basin: { glow: "rgba(143, 180, 139, 0.075)", haze: "rgba(66, 104, 79, 0.045)" },
+  volcanic_rift: { glow: "rgba(255, 104, 64, 0.09)", haze: "rgba(130, 45, 37, 0.05)" }
+};
+
+export function getBiomeAtmosphereProfile(biomeId) {
+  return BIOME_ATMOSPHERE_PROFILES[biomeId] || BIOME_ATMOSPHERE_PROFILES.rustlands;
+}
+
 function drawBiomeAtmosphere(ctx, biomeId, width, height, time, weather = "clear") {
   // Malý počet deterministických častíc vytvára pohyb bez alokovania particle objektov.
   const count = 12;
   const wind = weather === "storm" ? 1.65 : weather === "wind" ? 1.35 : weather === "rain" ? 0.82 : 1;
   const wrap = (value, size) => ((value % size) + size) % size;
+  const profile = getBiomeAtmosphereProfile(biomeId);
   ctx.save();
+
+  // Jemný farebný bloom a vzdialený opar dávajú každému sektoru vlastnú náladu.
+  // Vrstvy sú nízko kontrastné, aby neznižovali čitateľnosť strojov ani ložísk.
+  const weatherBoost = weather === "storm" ? 1.22 : weather === "rain" ? 1.1 : 1;
+  const glow = ctx.createRadialGradient(
+    width * 0.5, height * 0.48, Math.min(width, height) * 0.04,
+    width * 0.5, height * 0.48, Math.max(width, height) * 0.78
+  );
+  glow.addColorStop(0, profile.glow);
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = weatherBoost;
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+
+  const haze = ctx.createLinearGradient(0, 0, 0, height);
+  haze.addColorStop(0, profile.haze);
+  haze.addColorStop(0.58, "rgba(0,0,0,0)");
+  haze.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = weather === "storm" ? 1.25 : 1;
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.globalAlpha = 1;
   ctx.lineWidth = 1.15;
   for (let i = 0; i < count; i++) {
     const seed = i * 137.5;
