@@ -214,7 +214,7 @@ test("storage output respects the receiving belt input direction", () => {
     dir: { dx: 1, dy: 0 }, storage: { copper_ore: 1 }
   };
   const wrongBelt = {
-    id: "wrong-belt", type: "belt", x: 4, y: 2,
+    id: "wrong-belt", type: "belt", x: 5, y: 3,
     dir: { dx: 0, dy: 1 }, items: []
   };
   state.placedBuildings = [storage, wrongBelt];
@@ -270,15 +270,15 @@ test("straight belt production line delivers miner output through smelter and as
   const { updateSimulation } = await import("../Core/simulation.js");
   const state = createInitialState();
   state.placedBuildings = [
-    { id: "generator", type: "generator", x: 12, y: 12, enabled: true },
-    { id: "miner", type: "miner", x: 0, y: 0, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
-    ...[1, 2, 4, 5, 7, 8].map((x) => ({
-      id: `belt-${x}`, type: "belt", x, y: 0,
+    { id: "generator", type: "generator", x: 20, y: 20, enabled: true },
+    { id: "miner", type: "miner", x: 0, y: 5, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    ...[1, 2, 5, 6, 7, 10, 11].map((x) => ({
+      id: `belt-${x}`, type: "belt", x, y: 5,
       dir: { dx: 1, dy: 0 }, items: []
     })),
-    { id: "smelter", type: "smelter", x: 3, y: 0, enabled: true, dir: { dx: 1, dy: 0 }, inputs: {}, outputs: {} },
-    { id: "assembler", type: "assembler", x: 6, y: 0, enabled: true, dir: { dx: 1, dy: 0 }, recipeId: "iron_plate", inputs: {}, outputs: {} },
-    { id: "storage", type: "storage", x: 9, y: 0, dir: { dx: 1, dy: 0 }, storage: {} }
+    { id: "smelter", type: "smelter", x: 3, y: 4, enabled: true, dir: { dx: 1, dy: 0 }, inputs: {}, outputs: {} },
+    { id: "assembler", type: "assembler", x: 8, y: 4, enabled: true, dir: { dx: 1, dy: 0 }, recipeId: "iron_plate", inputs: {}, outputs: {} },
+    { id: "storage", type: "storage", x: 12, y: 4, dir: { dx: 1, dy: 0 }, storage: {} }
   ];
 
   for (let tick = 0; tick < 1800; tick++) updateSimulation(state, 0.1);
@@ -315,18 +315,21 @@ test("splitter input and outputs rotate correctly in all four cardinal direction
       id: "splitter", type: "splitter", x: 5, y: 5, dir,
       enabled: true, bufferItem: null, splitToggle: 0
     };
-    const forward = { id: "forward", type: "storage", x: 5 + dir.dx, y: 5 + dir.dy, storage: {} };
-    const side = { id: "side", type: "storage", x: 5 - dir.dy, y: 5 + dir.dx, storage: {} };
-    state.placedBuildings = [splitter, forward, side];
+    const right = { dx: -dir.dy, dy: dir.dx };
+    const forwardBelt = { id: "forward-belt", type: "belt", x: 5 + dir.dx, y: 5 + dir.dy, dir, items: [] };
+    const sideBelt = { id: "side-belt", type: "belt", x: 5 - dir.dy, y: 5 + dir.dx, dir: right, items: [] };
+    const forward = { id: "forward", type: "storage", x: 5 + 2 * dir.dx, y: 5 + 2 * dir.dy, storage: {} };
+    const side = { id: "side", type: "storage", x: 5 - 2 * dir.dy, y: 5 + 2 * dir.dx, storage: {} };
+    state.placedBuildings = [splitter, forwardBelt, sideBelt, forward, side];
 
     assert.equal(acceptsItemAtTile(state, "iron_ore", 5, 5, 5 - dir.dx, 5 - dir.dy), true);
     assert.equal(deliverItemToTarget(state, "iron_ore", 5, 5, 5 - dir.dx, 5 - dir.dy), true);
     updateBelts(state, 0);
-    assert.equal(forward.storage.iron_ore, 1);
     assert.equal(splitter.bufferItem, null);
-
     splitter.bufferItem = "copper_ore";
-    updateBelts(state, 0);
+    updateBelts(state, 1);
+    updateBelts(state, 1);
+    assert.equal(forward.storage.iron_ore, 1);
     assert.equal(side.storage.copper_ore, 1);
     assert.equal(splitter.bufferItem, null);
   }
@@ -359,13 +362,17 @@ test("merger pulls from its three valid input sides in all four cardinal directi
         items: [{ id: ["iron_ore", "copper_ore", "silicon_ore"][index], progress: 1 }]
       };
     });
+    const outputBelt = {
+      id: "output-belt", type: "belt",
+      x: 5 + dir.dx, y: 5 + dir.dy, dir, items: []
+    };
     const output = {
       id: "output", type: "storage",
-      x: 5 + dir.dx, y: 5 + dir.dy, storage: {}
+      x: 5 + 2 * dir.dx, y: 5 + 2 * dir.dy, storage: {}
     };
-    state.placedBuildings = [...sources, merger, output];
+    state.placedBuildings = [...sources, merger, outputBelt, output];
 
-    for (let tick = 0; tick < 3; tick++) updateBelts(state, 0);
+    for (let tick = 0; tick < 8; tick++) updateBelts(state, 1);
     assert.equal(output.storage.iron_ore, 1);
     assert.equal(output.storage.copper_ore, 1);
     assert.equal(output.storage.silicon_ore, 1);
@@ -377,23 +384,26 @@ test("merger pulls from its three valid input sides in all four cardinal directi
 test("splitter feeds two smelters through a merger into an assembler and storage without item loss", async () => {
   const { updateSimulation } = await import("../Core/simulation.js");
   const state = createInitialState();
-  state.deposits = [{ x: 0, y: 1, item: "copper_ore", richness: 1 }];
+  state.deposits = [{ x: 3, y: 5, item: "copper_ore", richness: 1 }];
   state.placedBuildings = [
-    { id: "generator-a", type: "generator", x: 12, y: 12, enabled: true },
-    { id: "generator-b", type: "generator", x: 13, y: 12, enabled: true },
-    { id: "miner", type: "miner", x: 0, y: 1, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
-    { id: "splitter", type: "splitter", x: 1, y: 1, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, splitToggle: 0 },
-    { id: "feed-a", type: "belt", x: 2, y: 1, dir: { dx: 1, dy: 0 }, items: [] },
-    { id: "smelter-a", type: "smelter", x: 3, y: 1, dir: { dx: 0, dy: 1 }, enabled: true, inputs: {}, outputs: {} },
-    { id: "feed-b", type: "belt", x: 1, y: 2, dir: { dx: 0, dy: 1 }, items: [] },
-    { id: "smelter-b", type: "smelter", x: 1, y: 3, dir: { dx: 1, dy: 0 }, enabled: true, inputs: {}, outputs: {} },
-    { id: "output-a", type: "belt", x: 3, y: 2, dir: { dx: 0, dy: 1 }, items: [] },
-    { id: "output-b", type: "belt", x: 2, y: 3, dir: { dx: 1, dy: 0 }, items: [] },
-    { id: "merger", type: "merger", x: 3, y: 3, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, mergeCursor: 0 },
-    { id: "assembler", type: "assembler", x: 4, y: 3, dir: { dx: 1, dy: 0 }, enabled: true, recipeId: "wire_coil", inputs: {}, outputs: {} },
-    { id: "final-belt-a", type: "belt", x: 5, y: 3, dir: { dx: 1, dy: 0 }, items: [] },
-    { id: "final-belt-b", type: "belt", x: 6, y: 3, dir: { dx: 1, dy: 0 }, items: [] },
-    { id: "storage", type: "storage", x: 7, y: 3, dir: { dx: 1, dy: 0 }, storage: {} }
+    { id: "generator-a", type: "generator", x: 20, y: 20, enabled: true },
+    { id: "generator-b", type: "generator", x: 23, y: 20, enabled: true },
+    { id: "miner", type: "miner", x: 3, y: 5, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    { id: "miner-belt", type: "belt", x: 4, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "splitter", type: "splitter", x: 5, y: 5, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, splitToggle: 0 },
+    { id: "feed-a", type: "belt", x: 6, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "smelter-a", type: "smelter", x: 7, y: 4, dir: { dx: 0, dy: 1 }, enabled: true, inputs: {}, outputs: {} },
+    { id: "output-a", type: "belt", x: 8, y: 6, dir: { dx: 0, dy: 1 }, items: [] },
+    { id: "feed-b", type: "belt", x: 5, y: 6, dir: { dx: 0, dy: 1 }, items: [] },
+    { id: "smelter-b", type: "smelter", x: 4, y: 7, dir: { dx: 1, dy: 0 }, enabled: true, inputs: {}, outputs: {} },
+    { id: "output-b-a", type: "belt", x: 6, y: 8, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "output-b-b", type: "belt", x: 7, y: 8, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "output-b-merger", type: "belt", x: 8, y: 8, dir: { dx: 0, dy: -1 }, items: [] },
+    { id: "merger", type: "merger", x: 8, y: 7, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, mergeCursor: 0 },
+    { id: "assembler", type: "assembler", x: 10, y: 6, dir: { dx: 1, dy: 0 }, enabled: true, recipeId: "wire_coil", inputs: {}, outputs: {} },
+    { id: "final-belt-a", type: "belt", x: 12, y: 7, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "final-belt-b", type: "belt", x: 13, y: 7, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "storage", type: "storage", x: 14, y: 6, dir: { dx: 1, dy: 0 }, storage: {} }
   ];
 
   for (let tick = 0; tick < 1800; tick++) updateSimulation(state, 0.1);
@@ -427,23 +437,26 @@ test("splitter feeds two smelters through a merger into an assembler and storage
 test("branched production line survives a 30-minute soak with repeated storage backpressure", async () => {
   const { updateSimulation } = await import("../Core/simulation.js");
   const state = createInitialState();
-  state.deposits = [{ x: 0, y: 1, item: "copper_ore", richness: 1 }];
+  state.deposits = [{ x: 3, y: 5, item: "copper_ore", richness: 1 }];
   state.placedBuildings = [
-    { id: "generator-a", type: "generator", x: 12, y: 12, enabled: true },
-    { id: "generator-b", type: "generator", x: 13, y: 12, enabled: true },
-    { id: "miner", type: "miner", x: 0, y: 1, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
-    { id: "splitter", type: "splitter", x: 1, y: 1, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, splitToggle: 0 },
-    { id: "feed-a", type: "belt", x: 2, y: 1, dir: { dx: 1, dy: 0 }, items: [] },
-    { id: "smelter-a", type: "smelter", x: 3, y: 1, dir: { dx: 0, dy: 1 }, enabled: true, inputs: {}, outputs: {} },
-    { id: "feed-b", type: "belt", x: 1, y: 2, dir: { dx: 0, dy: 1 }, items: [] },
-    { id: "smelter-b", type: "smelter", x: 1, y: 3, dir: { dx: 1, dy: 0 }, enabled: true, inputs: {}, outputs: {} },
-    { id: "output-a", type: "belt", x: 3, y: 2, dir: { dx: 0, dy: 1 }, items: [] },
-    { id: "output-b", type: "belt", x: 2, y: 3, dir: { dx: 1, dy: 0 }, items: [] },
-    { id: "merger", type: "merger", x: 3, y: 3, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, mergeCursor: 0 },
-    { id: "assembler", type: "assembler", x: 4, y: 3, dir: { dx: 1, dy: 0 }, enabled: true, recipeId: "wire_coil", inputs: {}, outputs: {} },
-    { id: "final-belt-a", type: "belt", x: 5, y: 3, dir: { dx: 1, dy: 0 }, items: [] },
-    { id: "final-belt-b", type: "belt", x: 6, y: 3, dir: { dx: 1, dy: 0 }, items: [] },
-    { id: "storage", type: "storage", x: 7, y: 3, dir: { dx: 1, dy: 0 }, storage: {} }
+    { id: "generator-a", type: "generator", x: 20, y: 20, enabled: true },
+    { id: "generator-b", type: "generator", x: 23, y: 20, enabled: true },
+    { id: "miner", type: "miner", x: 3, y: 5, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    { id: "miner-belt", type: "belt", x: 4, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "splitter", type: "splitter", x: 5, y: 5, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, splitToggle: 0 },
+    { id: "feed-a", type: "belt", x: 6, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "smelter-a", type: "smelter", x: 7, y: 4, dir: { dx: 0, dy: 1 }, enabled: true, inputs: {}, outputs: {} },
+    { id: "output-a", type: "belt", x: 8, y: 6, dir: { dx: 0, dy: 1 }, items: [] },
+    { id: "feed-b", type: "belt", x: 5, y: 6, dir: { dx: 0, dy: 1 }, items: [] },
+    { id: "smelter-b", type: "smelter", x: 4, y: 7, dir: { dx: 1, dy: 0 }, enabled: true, inputs: {}, outputs: {} },
+    { id: "output-b-a", type: "belt", x: 6, y: 8, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "output-b-b", type: "belt", x: 7, y: 8, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "output-b-merger", type: "belt", x: 8, y: 8, dir: { dx: 0, dy: -1 }, items: [] },
+    { id: "merger", type: "merger", x: 8, y: 7, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, mergeCursor: 0 },
+    { id: "assembler", type: "assembler", x: 10, y: 6, dir: { dx: 1, dy: 0 }, enabled: true, recipeId: "wire_coil", inputs: {}, outputs: {} },
+    { id: "final-belt-a", type: "belt", x: 12, y: 7, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "final-belt-b", type: "belt", x: 13, y: 7, dir: { dx: 1, dy: 0 }, items: [] },
+    { id: "storage", type: "storage", x: 14, y: 6, dir: { dx: 1, dy: 0 }, storage: {} }
   ];
 
   let consumedByDownstream = 0;
