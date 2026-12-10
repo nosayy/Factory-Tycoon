@@ -31,6 +31,7 @@ test("host accepts a zone action when the authoritative remote position is nearb
   state.remotePlayer.active = true;
   state.remotePlayer.targetX = 17.5;
   state.remotePlayer.targetY = 11.5;
+  state.research.biomeStoryClues = ["rust_archive", "rust_signal"];
 
   const result = applyHostCoopAction(state, {
     kind: "unlock_zone",
@@ -163,6 +164,7 @@ test("host rejects actions from unregistered connections", () => {
   state.remotePlayer.active = true;
   state.remotePlayer.targetX = 17.5;
   state.remotePlayer.targetY = 11.5;
+  state.research.biomeStoryClues = ["rust_archive", "rust_signal"];
 
   const manager = new CoopManager(state, (payload) => applyHostCoopAction(state, payload));
   manager.role = "host";
