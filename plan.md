@@ -32,7 +32,7 @@
 ## 3. Zostávajúce úlohy — záväzné poradie
 
 ### FÁZA A — Hrateľný základ, pohyb a odkrývanie mapy
-- [ ] **Dokončiť smerovanie a animáciu postáv:** hráč musí spoľahlivo chodiť doľava, doprava, hore, dole aj diagonálne; pri zmene smeru sa nesmie prevracať, zasekávať ani strácať snímky. Overiť státie, chôdzu, prácu a interakcie. Súčasné procedurálne zrkadlenie je iba technický základ, nie finálna profesionálna animácia.
+- [~] **Smerovanie postáv:** doplnené automatické testy smeru hráča pre doľava, doprava, hore, dole a diagonálu; existujú aj testy ôsmich póz a plynulého otáčania. Zostáva reálne overenie ovládania a profesionálna animácia/silueta postavy — procedurálne zrkadlenie nie je finálna grafika.
 - [~] **Skutočný Fog of War — prvá implementačná vrstva:** samostatná mapa objavených dlaždíc, kruhové odhaľovanie okolo hráča a zákaz odhaliť zamknutý sektor. Zostáva doladiť plynulosť hranice, správanie po odomknutí sektora a manuálne overenie v hre. Odomykacie majáky zostávajú viditeľné nad hmlou bez odhalenia skrytého obsahu.
 - [~] Objavené dlaždice sa ukladajú do save a synchronizujú z hostiteľa v Co-op snapshotoch; pridané testy persistencie a kompatibility starších save. Zostáva otestovať reálne dve zariadenia a dlhšiu reláciu.
 - [~] Hmla zakrýva terén aj objekty; hranica dostala viacvrstvový mäkký prechod. Zostáva farebné ladenie podľa biómu a vizuálne overenie na tablete. Navigačné/odomykacie body ostávajú čitateľné bez odhalenia skrytého obsahu.
