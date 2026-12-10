@@ -189,3 +189,95 @@ export function playEnvironmentCue(kind) {
     return true;
   } catch (_) { return false; }
 }
+
+
+let ambientNodes = null;
+let ambientTarget = { biome: "rustlands", weather: "clear", daylight: 1, active: false };
+
+function createAmbientNodes(audio) {
+  const master = audio.createGain();
+  master.gain.value = 0;
+  master.connect(masterGain);
+
+  const noiseBuffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+  const channel = noiseBuffer.getChannelData(0);
+  // Mäkký šum bez externých audio súborov; jediný buffer sa recykluje počas celej hry.
+  let previous = 0;
+  for (let i = 0; i < channel.length; i += 1) {
+    const white = Math.random() * 2 - 1;
+    previous = previous * 0.94 + white * 0.06;
+    channel[i] = previous * 0.55;
+  }
+  const noise = audio.createBufferSource();
+  noise.buffer = noiseBuffer;
+  noise.loop = true;
+  const filter = audio.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = 520;
+  filter.Q.value = 0.45;
+  const noiseGain = audio.createGain();
+  noiseGain.gain.value = 0.12;
+  noise.connect(filter);
+  filter.connect(noiseGain);
+  noiseGain.connect(master);
+  noise.start();
+
+  const pad = audio.createGain();
+  pad.gain.value = 0.055;
+  pad.connect(master);
+  const oscillators = [0, 1, 2].map((index) => {
+    const oscillator = audio.createOscillator();
+    const voice = audio.createGain();
+    oscillator.type = index === 1 ? "triangle" : "sine";
+    voice.gain.value = index === 0 ? 0.42 : 0.2;
+    oscillator.connect(voice);
+    voice.connect(pad);
+    oscillator.start();
+    return oscillator;
+  });
+  return { master, filter, noiseGain, oscillators, pad };
+}
+
+/**
+ * Jemná procedurálna ambientná vrstva reagujúca na bióm, počasie a denný cyklus.
+ * Volá sa z hernej slučky; všetky uzly sa vytvoria iba raz po odomknutí audia.
+ */
+export function updateAmbientAudio({ biome = "rustlands", weather = "clear", daylight = 1, active = true } = {}) {
+  const audio = ensureContext();
+  if (!audio || !unlocked || muted || masterVolume <= 0) return false;
+  try {
+    if (!ambientNodes) ambientNodes = createAmbientNodes(audio);
+    ambientTarget = { biome, weather, daylight: Math.max(0.12, Math.min(1, Number(daylight) || 0.12)), active: Boolean(active) };
+    const now = audio.currentTime;
+    const target = ambientTarget;
+    const biomes = {
+      rustlands: { tone: 110, filter: 520, level: 0.72 },
+      copper_dunes: { tone: 98, filter: 760, level: 0.78 },
+      silicon_highlands: { tone: 164.81, filter: 1250, level: 0.62 },
+      carbon_basin: { tone: 130.81, filter: 390, level: 0.82 },
+      volcanic_rift: { tone: 82.41, filter: 880, level: 0.76 }
+    };
+    const profile = biomes[target.biome] || biomes.rustlands;
+    const weatherLevel = target.weather === "storm" ? 1.35 : target.weather === "rain" ? 1.12 : target.weather === "wind" ? 1.05 : 0.72;
+    const activeLevel = target.active ? 1 : 0;
+    const masterLevel = 0.16 * profile.level * weatherLevel * (0.72 + target.daylight * 0.28) * activeLevel;
+    ambientNodes.master.gain.setTargetAtTime(masterLevel, now, 0.8);
+    ambientNodes.filter.frequency.setTargetAtTime(profile.filter * (target.weather === "storm" ? 0.72 : target.weather === "wind" ? 1.35 : 1), now, 1.2);
+    ambientNodes.noiseGain.gain.setTargetAtTime(target.weather === "clear" ? 0.055 : target.weather === "storm" ? 0.22 : 0.14, now, 0.9);
+    const base = profile.tone * (target.daylight < 0.3 ? 0.75 : 1);
+    const chord = [1, 1.25, 1.5];
+    ambientNodes.oscillators.forEach((oscillator, index) => {
+      oscillator.frequency.setTargetAtTime(base * chord[index], now, 1.8 + index * 0.35);
+    });
+    ambientNodes.pad.gain.setTargetAtTime(target.weather === "storm" ? 0.035 : 0.055, now, 1.4);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+export function stopAmbientAudio() {
+  if (!ambientNodes || !context) return false;
+  ambientNodes.master.gain.setTargetAtTime(0, context.currentTime, 0.35);
+  return true;
+}
