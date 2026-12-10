@@ -1754,8 +1754,10 @@ export function advanceDroneLogistics(state, dt) {
     drone.timer %= 10;
     const available = Math.max(0, Math.floor(Number(source.storage?.[drone.itemId]) || 0));
     const targetStock = drone.mode === "supply" ? (Number(target.inputs?.[drone.itemId]) || 0) : 0;
-    const logisticsOffice = (state.placedBuildings || []).find((b) => b.type === "logistics_office");
-    const logisticians = Math.min(2, logisticsOffice ? getAssignedColonistWorkforce(state, "logistician", logisticsOffice.id) : 0);
+    const logisticians = Math.min(2, (state.colony?.colonists || []).reduce((total, colonist) =>
+      colonist.profession === "logistician" && (state.placedBuildings || []).some((b) => b.id === colonist.workBuildingId && b.type === "logistics_office")
+        ? total + getColonistWorkContribution(colonist)
+        : total, 0));
     const batchCapacity = 5 + logisticians * 2;
     const capacity = drone.mode === "supply" ? Math.max(0, 20 - targetStock) : batchCapacity;
     const moved = Math.min(batchCapacity, available, capacity);
