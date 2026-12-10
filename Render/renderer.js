@@ -46,6 +46,119 @@ function drawDirArrow(ctx, cx, cy, dir, size, color = "#ffffff") {
   ctx.restore();
 }
 
+function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
+  const x = px + tile * 0.12;
+  const y = py + tile * 0.12;
+  const w = tile * 0.76;
+  const h = tile * 0.76;
+  const pulse = 0.5 + 0.5 * Math.sin(time * 4 + px * 0.03 + py * 0.02);
+  const accent = type === "nuclear_reactor" ? "#86efac"
+    : type === "smelter" ? "#fb923c"
+    : type === "refinery" ? "#fbbf24"
+    : type === "assembler" ? "#d8b4fe"
+    : type === "generator" ? "#86efac" : "#7dd3fc";
+  ctx.save();
+  // Základňa a spodný tieň dávajú strojom hĺbku bez samostatných sprite assetov.
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.fillRect(x + tile * 0.04, y + h - tile * 0.02, w, tile * 0.09);
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(x, y + h * 0.72, w, h * 0.28);
+  ctx.fillStyle = color;
+  ctx.fillRect(x + tile * 0.035, y + h * 0.12, w - tile * 0.07, h * 0.62);
+  ctx.strokeStyle = selected ? "#ffffff" : "#cbd5e1";
+  ctx.lineWidth = selected ? 2.8 : Math.max(1, tile * 0.035);
+  ctx.strokeRect(x + tile * 0.035, y + h * 0.12, w - tile * 0.07, h * 0.62);
+
+  // Horná hrana a bočný panel vytvárajú konzistentný priemyselný jazyk.
+  ctx.fillStyle = "#475569";
+  ctx.beginPath();
+  ctx.moveTo(x + tile * 0.035, y + h * 0.12);
+  ctx.lineTo(x + tile * 0.16, y);
+  ctx.lineTo(x + w, y);
+  ctx.lineTo(x + w - tile * 0.12, y + h * 0.12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = Math.max(1, tile * 0.025);
+  ctx.stroke();
+
+  const vent = (vx, vy, vw, vh, count = 3) => {
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(vx, vy, vw, vh);
+    ctx.strokeStyle = "rgba(226,232,240,0.55)";
+    ctx.lineWidth = Math.max(1, tile * 0.018);
+    for (let i = 1; i < count; i++) {
+      const sx = vx + (vw / count) * i;
+      ctx.beginPath(); ctx.moveTo(sx, vy + 2); ctx.lineTo(sx, vy + vh - 2); ctx.stroke();
+    }
+  };
+
+  if (type === "miner") {
+    // Vŕtacia hlava a teleskopický hrot.
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(x + w * 0.3, y + h * 0.23, w * 0.4, h * 0.38);
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.5, y + h * 0.26);
+    ctx.lineTo(x + w * 0.66, y + h * 0.53);
+    ctx.lineTo(x + w * 0.5, y + h * 0.82);
+    ctx.lineTo(x + w * 0.34, y + h * 0.53);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = Math.max(1, tile * 0.025);
+    ctx.stroke();
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(x + w * 0.2, y + h * 0.2, w * 0.6, h * 0.1);
+  } else if (type === "generator") {
+    vent(x + w * 0.13, y + h * 0.28, w * 0.42, h * 0.28, 4);
+    ctx.fillStyle = accent;
+    ctx.beginPath(); ctx.arc(x + w * 0.72, y + h * 0.43, tile * (0.09 + pulse * 0.015), 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ecfccb"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(x + w * 0.64, y + h * 0.62, w * 0.17, h * 0.07);
+  } else if (type === "smelter") {
+    ctx.fillStyle = "#431407";
+    ctx.fillRect(x + w * 0.26, y + h * 0.2, w * 0.48, h * 0.48);
+    ctx.fillStyle = "#fdba74";
+    ctx.globalAlpha = 0.65 + pulse * 0.3;
+    ctx.fillRect(x + w * 0.35, y + h * 0.38, w * 0.3, h * 0.22);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#7c2d12";
+    ctx.fillRect(x + w * 0.34, y + h * 0.08, w * 0.32, h * 0.16);
+  } else if (type === "refinery") {
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(x + w * 0.16, y + h * 0.2, w * 0.2, h * 0.5);
+    ctx.fillRect(x + w * 0.64, y + h * 0.2, w * 0.2, h * 0.5);
+    ctx.fillStyle = "#fef3c7";
+    ctx.fillRect(x + w * 0.22, y + h * 0.13, w * 0.08, h * 0.12);
+    ctx.fillRect(x + w * 0.7, y + h * 0.13, w * 0.08, h * 0.12);
+    ctx.strokeStyle = accent; ctx.lineWidth = Math.max(2, tile * 0.045);
+    ctx.beginPath(); ctx.moveTo(x + w * 0.25, y + h * 0.3); ctx.lineTo(x + w * 0.75, y + h * 0.3); ctx.lineTo(x + w * 0.75, y + h * 0.55); ctx.stroke();
+  } else if (type === "assembler") {
+    vent(x + w * 0.13, y + h * 0.24, w * 0.74, h * 0.12, 5);
+    ctx.fillStyle = "#312e81";
+    ctx.fillRect(x + w * 0.28, y + h * 0.4, w * 0.44, h * 0.25);
+    ctx.fillStyle = accent;
+    ctx.fillRect(x + w * 0.43, y + h * (0.34 + pulse * 0.025), w * 0.14, h * 0.26);
+  } else if (type === "nuclear_reactor") {
+    ctx.fillStyle = "#14532d";
+    ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.43, w * 0.29, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = accent; ctx.lineWidth = Math.max(2, tile * 0.055);
+    ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.43, w * (0.2 + pulse * 0.018), 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#dcfce7";
+    ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.43, tile * 0.07, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(x + w * 0.18, y + h * 0.08, w * 0.16, h * 0.2);
+    ctx.fillRect(x + w * 0.66, y + h * 0.08, w * 0.16, h * 0.2);
+  }
+  // Kontrolky a pásy na podstavci.
+  ctx.fillStyle = accent;
+  ctx.globalAlpha = 0.55 + pulse * 0.4;
+  ctx.fillRect(x + w * 0.12, y + h * 0.79, w * 0.12, h * 0.06);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(x + w * 0.36, y + h * 0.79, w * 0.52, h * 0.06);
+  ctx.restore();
+}
+
 function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subtitleLines = []) {
   const px = rect.x * tile;
   const py = rect.y * tile;
@@ -1013,35 +1126,30 @@ export function renderGame(ctx, state, vw, vh) {
       ctx.font = `700 ${Math.max(8, Math.floor(tile * 0.19))}px system-ui, sans-serif`;
       ctx.fillText(`${total}`, cx, py + tile * 0.54);
     } else {
-      ctx.fillStyle = def.color;
-      ctx.globalAlpha = 0.85;
-      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.globalAlpha = 1;
-
-      ctx.strokeStyle = isSelected ? "#ffffff" : "#e2e8f0";
-      ctx.lineWidth = isSelected ? 2.8 : 1.5;
-      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
-
-      if (b.type !== "generator") {
-        drawDirArrow(ctx, cx, cy, b.dir, tile * 0.22, "#0f172a");
+      const productionMachine = ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(b.type);
+      if (productionMachine) {
+        drawProductionMachine(ctx, b.type, px, py, tile, def.color, isSelected, animationTime);
+      } else {
+        ctx.fillStyle = def.color;
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = isSelected ? "#ffffff" : "#e2e8f0";
+        ctx.lineWidth = isSelected ? 2.8 : 1.5;
+        ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+        if (b.type !== "generator") drawDirArrow(ctx, cx, cy, b.dir, tile * 0.22, "#0f172a");
       }
 
       const tag =
-        b.type === "miner"
-          ? "VRT"
-          : b.type === "generator"
-          ? "GEN"
-          : b.type === "smelter"
-          ? "PEC"
-          : b.type === "assembler"
-          ? "LIS"
-          : b.type === "nuclear_reactor"
-          ? "JAD"
-          : b.type === "greenhouse"
-          ? "SKL"
-          : b.type === "logistics_office"
-          ? "LOG"
-          : b.type.toUpperCase();
+        b.type === "miner" ? "VRT"
+        : b.type === "generator" ? "GEN"
+        : b.type === "smelter" ? "PEC"
+        : b.type === "refinery" ? "RAF"
+        : b.type === "assembler" ? "LIS"
+        : b.type === "nuclear_reactor" ? "JAD"
+        : b.type === "greenhouse" ? "SKL"
+        : b.type === "logistics_office" ? "LOG"
+        : b.type.toUpperCase();
       ctx.fillStyle = "#f8fafc";
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.2))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
