@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
 const { canPlaceBuilding, isPlayerPositionBlocked } = await import("../Core/simulation.js");
-const { getIndustrialRoadAt, getIndustrialWorkAreaAt } = await import("../Data/planets.js");
+const { getIndustrialRoadAt, getIndustrialWorkAreaAt, getIndustrialLogisticsRouteAt } = await import("../Data/planets.js");
 
 test("starter yard fixed facilities have separated service access", () => {
   const state = createInitialState();
@@ -61,4 +61,42 @@ test("starter production pads are clear, unlocked and suitable for 2x2 machinery
   state.research.unlocked.basic_automation = true;
   assert.equal(canPlaceBuilding(state, "generator", 9, 12), true);
   assert.equal(canPlaceBuilding(state, "smelter", 13, 13), true);
+});
+
+
+test("starter production yard has storage and expansion pads clear of resources and fixed infrastructure", () => {
+  const state = createInitialState();
+  const storage = getIndustrialWorkAreaAt(state.planetId, 5, 12);
+  const expansion = getIndustrialWorkAreaAt(state.planetId, 5, 15);
+  assert.equal(storage?.id, "storage");
+  assert.equal(expansion?.id, "expansion");
+  state.furnaceSite.completed = true;
+  state.research.unlocked.basic_automation = true;
+  assert.equal(canPlaceBuilding(state, "storage", 5, 12), true);
+  assert.equal(canPlaceBuilding(state, "storage", 5, 15), true);
+  for (const area of [storage, expansion]) {
+    for (let x = area.x; x < area.x + area.w; x++) {
+      for (let y = area.y; y < area.y + area.h; y++) {
+        assert.equal(getIndustrialRoadAt(state.planetId, x, y), false);
+        assert.equal(state.deposits.some((deposit) => deposit.x === x && deposit.y === y), false);
+        assert.equal(state.ruins.some((ruin) => ruin.x === x && ruin.y === y), false);
+      }
+    }
+  }
+});
+
+test("marked starter logistics lanes accept belts while other service-road tiles stay protected", () => {
+  const state = createInitialState();
+  state.furnaceSite.completed = true;
+  state.research.unlocked.basic_automation = true;
+  const ironRoute = [[9,11],[10,11],[11,11],[11,12],[11,13],[12,13]];
+  const coalRoute = [[7,14],[7,13],[7,12]];
+  for (const [x, y] of [...ironRoute, ...coalRoute]) {
+    assert.ok(getIndustrialLogisticsRouteAt(state.planetId, x, y));
+    assert.equal(canPlaceBuilding(state, "belt", x, y), true);
+  }
+  assert.equal(getIndustrialLogisticsRouteAt(state.planetId, 12, 12), null);
+  assert.equal(canPlaceBuilding(state, "belt", 12, 12), false);
+  assert.equal(getIndustrialLogisticsRouteAt(state.planetId, 8, 10), null);
+  assert.equal(canPlaceBuilding(state, "belt", 8, 10), false);
 });
