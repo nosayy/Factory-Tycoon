@@ -2460,7 +2460,7 @@ export function getTutorialPrompt(state) {
     const autoCost = RESEARCH_NODES.basic_automation?.cost || { iron_plate: 40, wire_coil: 40, coal: 20 };
     return {
       step: "KAPITOLA 0 — PRVÉ VÝROBKY",
-      text: `Vytav ingoty v Peci, v BATOHU/HUB-e vyrob ručne pláty a drôty a odomkni Základnú automatizáciu (Pláty ${Math.min(havePlates, autoCost.iron_plate)}/${autoCost.iron_plate}, Drôty ${Math.min(haveWires, autoCost.wire_coil)}/${autoCost.wire_coil}, Uhlie ${Math.min(haveCoal, autoCost.coal)}/${autoCost.coal}).`
+      text: `Vytav ingoty v Peci, v BATOHU/HUB-e vyrob ručne pláty a drôty a odomkni Základnú automatizáciu (Pláty ${Math.min(havePlates, autoCost.iron_plate)}/${autoCost.iron_plate}, Drôty ${Math.min(haveWires, autoCost.wire_coil)}/${autoCost.wire_coil}, Uhlie ${Math.min(haveCoal, autoCost.coal)}/${autoCost.coal}). Ak potrebuješ kredity, prebytočné suroviny predaj vo VÝKUPNI SUROVÍN označenej symbolom CR.`
     };
   }
 
