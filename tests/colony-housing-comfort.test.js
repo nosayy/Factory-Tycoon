@@ -22,6 +22,9 @@ test("housing comfort rewards spacious housing and penalizes overcrowding", () =
   assert.equal(getColonyHousingComfort(stateWithPopulation(2)), 0);
   assert.equal(getColonyHousingComfort(stateWithPopulation(3)), -3);
   assert.equal(getColonyHousingComfort(stateWithPopulation(4, 5)), -1);
+  const dome = stateWithPopulation(3, 3);
+  dome.placedBuildings.push({ id: "dome-1", type: "habitat_dome", x: 8, y: 8 });
+  assert.equal(getColonyHousingComfort(dome), 0);
   assert.equal(getColonyHousingComfort(stateWithPopulation(0, 0)), 0);
 });
 
