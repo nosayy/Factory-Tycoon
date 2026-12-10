@@ -1232,3 +1232,9 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Pridaný test úložiska diagnostických udalostí a limitu histórie.
 - [ ] Konzola neznamená automatickú detekciu každej logickej/hernej chyby. Zobrazuje iba zachytené runtime, konzolové a resource udalosti; doménové kontroly (napr. nesplniteľné questy, zaseknutá výroba, chybná ekonomika) treba dopĺňať explicitnými diagnostickými kontrolami počas auditu.
 - [ ] Otestovať na reálnom Chrome tablete: viditeľnosť ikony, otvorenie panelu, kopírovanie schránky a správanie pri otočení obrazovky.
+
+
+### Oprava syntax chyby v management.js — debug konzola blokovaná parsovaním modulu
+- [x] Na základe hlásenia z tabletu lokalizovaná chyba na `Ui/management.js:880`: nový template literal pre panel inteligentných rozdeľovačov obsahoval navyše escapované spätné apostrofy a interpolácie `\`\`` / `\${...}` mimo nadradeného reťazca.
+- [x] Opravené delimitery a interpolácie tak, aby sa panel vykresľoval ako platný JavaScript template literal. Chyba parsovania modulu `management.js` zastavila načítanie `main.js` a preto sa nespustila ani debug konzola, ktorá sa inicializuje na začiatku hry.
+- [ ] Čaká sa na CI kontrolu syntaxe/testov a Pages nasadenie opraveného commitu; následne overiť ikonu 🐛 v Chrome na tablete.
