@@ -9,7 +9,8 @@ import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
 
 const BUILDING_SPRITE_INDEX = Object.freeze({
   hub: 0, miner: 1, smelter: 2, generator: 3, refinery: 4, assembler: 5,
-  habitat_dome: 6, greenhouse: 7, storage: 8
+  habitat_dome: 6, greenhouse: 7, storage: 8,
+  recreation_hub: 9, clinic: 10, logistics_office: 11
 });
 
 export function getBuildingSpriteIndex(type) {
@@ -1938,7 +1939,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const pulse = 0.55 + 0.45 * Math.sin(animationTime * 3.2 + px * 0.02);
       ctx.save();
       ctx.globalAlpha = 0.45 + pulse * 0.45;
-      ctx.fillStyle = b.type === "habitat_dome" ? "#a5f3fc" : b.type === "greenhouse" ? "#bef264" : "#5eead4";
+      ctx.fillStyle = b.type === "habitat_dome" ? "#a5f3fc" : b.type === "greenhouse" ? "#bef264" : b.type === "recreation_hub" ? "#c4b5fd" : b.type === "clinic" ? "#fda4af" : b.type === "logistics_office" ? "#fbbf24" : "#5eead4";
       ctx.beginPath();
       ctx.arc(cx + tile * 0.29, cy + tile * 0.2, Math.max(1.5, tile * 0.035), 0, Math.PI * 2);
       ctx.fill();
