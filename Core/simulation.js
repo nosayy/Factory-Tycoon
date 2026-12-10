@@ -529,6 +529,7 @@ export function isTileUnlocked(state, tx, ty) {
 }
 
 const EXPLORATION_REVEAL_RADIUS = 3.25;
+const exploredTileSetCache = new WeakMap();
 
 export function isTileExplored(state, tx, ty) {
   const mapSize = Math.max(1, Number(state?.mapSize) || MAP_SIZE);
@@ -536,7 +537,13 @@ export function isTileExplored(state, tx, ty) {
   const y = Math.floor(Number(ty));
   if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x >= mapSize || y >= mapSize) return false;
   const explored = state?.exploredTiles;
-  return Array.isArray(explored) && explored.includes(y * mapSize + x);
+  if (!Array.isArray(explored)) return false;
+  let exploredSet = exploredTileSetCache.get(explored);
+  if (!exploredSet) {
+    exploredSet = new Set(explored);
+    exploredTileSetCache.set(explored, exploredSet);
+  }
+  return exploredSet.has(y * mapSize + x);
 }
 
 export function revealExploredTiles(state, worldX, worldY, radius = EXPLORATION_REVEAL_RADIUS) {
@@ -2142,7 +2149,7 @@ export function updateSimulation(state, dt) {
 
   // Reveal map tiles around the authoritative player position. Discovery is
   // persistent and deliberately does not unlock progression-locked sectors.
-  revealExploredTiles(state, p.x, p.y);
+  if (window.coopManager?.role !== "client") revealExploredTiles(state, p.x, p.y);
   if (window.coopManager?.role !== "client" && state.remotePlayer?.active) {
     revealExploredTiles(state, state.remotePlayer.x, state.remotePlayer.y);
   }
