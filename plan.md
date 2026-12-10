@@ -1305,10 +1305,11 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Pridaný presun ťuknutím na voľnú dlaždicu v režime pohybu.
 - [x] Cesta sa hľadá cez odomknuté dlaždice a obchádza budovy; neplatný alebo zablokovaný cieľ je odmietnutý.
 - [x] Manuálny joystick/WASD okamžite zruší automatický presun a prevezme ovládanie.
+- [x] Kolízie pohybu teraz rešpektujú aj HUB, centrálnu pec, expedičný bod a štartovací modul, nielen dodatočne postavené stroje; cesta preto nevedie cez veľké pevné objekty.
 - [x] Na mape sa zobrazuje čiarkovaná trasa a cieľ presunu.
 - [x] Pridané testy pre obchádzanie prekážok, odmietnutie uzamknutých cieľov, prevzatie ovládania joystickom a dokončenie cesty bez krúženia.
-- [ ] Overiť na tablete v Chrome: ťuknutie na voľné miesto, pohyb cez úzke priechody, zastavenie pri budove a okamžité prevzatie joystickom.
-- Commity: `78e09989942f5ac0c6445b4da994d7184c009b97`, `5c70d5edeef052aab9474c002ea61fbcd9892fde`, `9f739af6cb53108267e3404b7f2e3450effb9944`, `74bf3795a385d6d44620b3d4a2487e08c00a392e`, `2d5af91acf30207d9b23efe0280a6047d887d599`.
+- [ ] Overiť na tablete v Chrome: ťuknutie na voľné miesto, pohyb cez úzke priechody, obchádzanie pevných objektov, zastavenie pri budove a okamžité prevzatie joystickom.
+- Commity: `78e09989942f5ac0c6445b4da994d7184c009b97`, `5c70d5edeef052aab9474c002ea61fbcd9892fde`, `9f739af6cb53108267e3404b7f2e3450effb9944`, `74bf3795a385d6d44620b3d4a2487e08c00a392e`, `2d5af91acf30207d9b23efe0280a6047d887d599`, `7e7f0a15ad2fedcd24bc3abd9060a156d04116f0`, `fbf01d71acd5ac811763d6d654d7ae2995b0baa6`.
 
 ### Roboti a kolonisti — vizuálna čitateľnosť
 - [x] Servisné/logistické drony teraz dostávajú vykreslenú 3D-iluzívnu siluetu, pulzujúce rotory, polohu na trase medzi zdrojom a cieľom a viditeľný názov.
@@ -1340,4 +1341,5 @@ Základná hra je pripravená na vydanie, keď:
 - [x] CI 256/256 úspešné a GitHub Pages deployment úspešný pre commit `5c20c93c2feb34ef5af8e8a44168c6c60fca03ee`.
 - [x] CI 255/255 úspešné pre výpočtový test celého úvodného rozpočtu; ďalší commit doplnil mená dronov a ich regresný test.
 - [x] CI 256/256 a GitHub Pages deployment úspešné pre commit `5c20c93c2feb34ef5af8e8a44168c6c60fca03ee`.
-- [ ] Opakovať CI po spresnení časového modelu centrálnej pece.
+- [x] CI 256/256 a Pages deployment úspešné pre commit `5e046031b8097a37af415e43c62897b4717038cb`.
+- [ ] Opakovať CI a Pages po doplnení kolízií pevných objektov.
