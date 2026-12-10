@@ -1061,3 +1061,11 @@ Základná hra je pripravená na vydanie, keď:
 - Úprava je sústredená v `Render/renderer.js`; nemení logistickú simuláciu, save dáta, multiplayerové správy ani ekonomiku. Používa existujúci `animationTime` a Canvas kreslenie, s orezaním valčekov do dlaždice.
 - Herný commit: `923e370e857eeebeab30577f063657c27249f3e0`.
 - Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Na tablete treba skontrolovať čitateľnosť pásov a veľkosť materiálov pri bežnom aj oddialenom zobrazení.
+
+
+## 88. Finále kampane AETHEL-4 – obrazové a zvukové potvrdenie
+- Po dosiahnutí existujúceho stavu `planetCompleted` sa nad herným svetom zobrazí kompaktný banner „AETHEL-4 • MISIA DOKONČENÁ“ s potvrdením obnovy planéty. Banner má jemný pulzujúci azúrový obrys, rešpektuje šírku obrazovky a neblokuje ovládanie ani hernú plochu.
+- Pridaná samostatná zvuková fanfára kampane. Spúšťa sa pri zmene stavovej správy iba vtedy, keď text signalizuje dokončenie misie/obnovu planéty; existujúce nastavenie hlasitosti a stlmenia sa rešpektuje.
+- Úpravy: `Render/renderer.js` commit `ff89bd41ef827fcbe7bc9525dd135e3f9392f1c1`; `Core/audio.js` commit `0bd038e1e8b218f8bd7ed2929e528c69349e9545`; `main.js` commit `7e3c7a1baf7bb79bc2fab0a83de7de3ef4bf0b97`.
+- Blok uzatvára existujúcu kampaň AETHEL-4 prezentačne; nemení jej podmienky, odmeny, postup, save dáta ani sieťovú synchronizáciu. Nepridáva novú mechaniku.
+- Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Treba skontrolovať banner aj fanfáru po dokončení kampane a pri stlmenom zvuku.
