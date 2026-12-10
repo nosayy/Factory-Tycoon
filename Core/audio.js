@@ -99,7 +99,8 @@ export function playGameCue(kind) {
     mining: [520, 390],
     discovery: [520, 700, 940],
     construction: [440, 620],
-    research: [660, 880, 1100]
+    research: [660, 880, 1100],
+    campaign_complete: [523, 659, 784, 1047, 1318]
   };
   const notes = patterns[kind];
   if (!notes) return false;
