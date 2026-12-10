@@ -603,15 +603,15 @@ test("basic automation materials can be prepared before production machines are 
 
   assert.equal(canUnlockResearch(state, "basic_automation"), true);
   assert.deepEqual(RESEARCH_NODES.basic_automation.cost, {
-    iron_plate: 8,
-    wire_coil: 8,
-    coal: 4
+    iron_plate: 40,
+    wire_coil: 40,
+    coal: 20
   });
 
   for (const itemId of ["iron_plate", "wire_coil"]) {
     const recipe = MANUAL_CRAFT_RECIPES[itemId];
     assert.ok(recipe, itemId + " must have a manual recipe before automation is unlocked");
-    assert.equal(recipe.outputQty * 4, RESEARCH_NODES.basic_automation.cost[itemId]);
+    assert.equal(recipe.outputQty * 20, RESEARCH_NODES.basic_automation.cost[itemId]);
     for (const inputId of Object.keys(recipe.inputs)) {
       assert.ok(
         Object.values(SMELTER_RECIPES).some((smelt) => smelt.output === inputId),
@@ -669,7 +669,7 @@ test("starter buildout credit gap can be covered by a short raw-ore mining sessi
   assert.equal(budget, 300);
   assert.equal(shortfall, 285);
   assert.equal(ironOreNeeded, 22);
-  assert.equal(activeMiningSeconds, 88);
+  assert.equal(activeMiningSeconds, 176);
 });
 
 test("starter production chain has balanced throughput and fits one generator", async () => {
