@@ -114,5 +114,16 @@ export const BUILDINGS = {
     powerUse: 0,
     bufferMax: 20,
     color: "#65a30d"
+  },
+  habitat_dome: {
+    id: "habitat_dome",
+    name: "Obytná kupola",
+    cost: 320,
+    powerGen: 0,
+    powerUse: 3,
+    requiredResearch: "resilient_industry",
+    requiredMaterials: { thermal_composite: 1, prism_array: 1 },
+    housingBonus: 2,
+    color: "#67e8f9"
   }
 };
