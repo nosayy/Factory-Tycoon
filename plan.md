@@ -259,6 +259,7 @@
 - [x] Opravené prekrývanie HUD tlačidiel minimapou: v portréte je pod tutoriálom doľava, v landscape je hore na stred, mimo batohu, joysticku a AKCIA.
 - [x] Playwright headless Chromium cez lokálny server `127.0.0.1:3000`: 390×844 portrét + 844×390 landscape, štart, pohyb, AKCIA, inventár, manažment, minimapa, pauza, reštart, posúvanie výskumu myšou/klávesnicou/dotykom; zachytávanie `console.error` a `pageerror` — 15 passed, 1 mobile-only skip, bez chýb.
 - [x] Dočasný portrétny E2E súbor odstránený; jeho scenár je súčasťou `tests/e2e/factory.spec.js`.
+- [x] Finálny CI beh `48672458018`: 368/368 Node testov, syntax/build úspešné, Chromium E2E 15 passed + 1 mobile-only skip; dôkazy: [browser artifacts](https://github.com/nosayy/Factory-Tycoon/actions/runs/48672458018/artifacts/16467367645).
 
 ### Nájdené chyby podľa závažnosti
 - [ ] **MAJOR — Co-op zrušenie pripájania:** `disconnect()` môže zrušiť aktuálne spojenie, ale rozbehnutý `joinRoom()`/`_connectClientRelay()` nemá cancellation/session token. Neskorá udalosť `relay_ready` môže znovu nastaviť `this.conn` a `this.transport` po odpojení. Potvrdené dočasným Node testom; oprava zostáva otvorená. Súbory: `Coop/coopManager.js` (riadky 209, 431–473, 1117–1190).
