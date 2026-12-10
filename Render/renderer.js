@@ -565,7 +565,7 @@ function drawOreDeposit(ctx, itemId, cx, cy, radius, tile, time, alpha = 1) {
   ctx.globalAlpha=alpha*pulse;
   ctx.fillStyle=p.light;
   ctx.beginPath();ctx.arc(cx-radius*.48,cy-radius*.36,Math.max(1,tile*.035),0,Math.PI*2);ctx.fill();
-  if(tile>=34){
+  if(tile>=24){
     ctx.globalAlpha=alpha;
     ctx.fillStyle="#f8fafc";ctx.font=`900 ${Math.max(7,Math.floor(tile*.13))}px system-ui,sans-serif`;
     ctx.textAlign="center";ctx.textBaseline="middle";
