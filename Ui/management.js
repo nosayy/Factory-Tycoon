@@ -839,7 +839,7 @@ export function setupManagementUi(state) {
     return `
       <section class="research-console">
         <header class="research-console__hero">
-          <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Vyber technológiu a over potrebné materiály na jej výskum.</p><small style="display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #d97706;border-radius:6px;color:#fbbf24;">ARCHÍVNE DÁTA: ${Math.max(0, Number(state.research?.archaeologyData) || 0)} • ZMAPOVANÉ BIIÓMY: ${["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].filter((id) => (state.research?.surveyedBiomes || []).includes(id)).length} / 5</small></div>
+          <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Vyber technológiu a over potrebné materiály na jej výskum.</p><small style="display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #d97706;border-radius:6px;color:#fbbf24;">ARCHÍVNE DÁTA: ${Math.max(0, Number(state.research?.archaeologyData) || 0)} • ZMAPOVANÉ BIÓMY: ${["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].filter((id) => (state.research?.surveyedBiomes || []).includes(id)).length} / 5</small></div>
           <div class="research-progress"><strong>${completed}<small> / ${total}</small></strong><span>VÝSKUM DOKONČENÝ</span><div><i style="width:${Math.round(completed / Math.max(1,total) * 100)}%"></i></div></div>
         </header>
         <div class="research-tree-viewport" data-research-viewport>
