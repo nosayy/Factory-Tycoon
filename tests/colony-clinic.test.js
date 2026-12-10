@@ -8,6 +8,7 @@ const { advanceColony, assignColonistProfession, assignColonistWorkplace, COLONI
 function clinicState() {
   const state = createInitialState();
   state.colony.rations = 0;
+  state.colony.colonists[0].profession = "technician";
   state.placedBuildings.push({ id: "clinic-1", type: "clinic", x: 4, y: 4, w: 1, h: 1, enabled: true });
   state.colony.colonists.push({ id: "medic-1", name: "Medic", profession: "technician", morale: 80, sick: false });
   return state;
