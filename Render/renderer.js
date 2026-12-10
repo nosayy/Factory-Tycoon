@@ -20,6 +20,12 @@ export function getBuildingSpriteIndex(type) {
     : null;
 }
 
+export function getDroneVisualProfile(mode) {
+  if (mode === "repair") return { color: "#67e8f9", shell: "#075985", task: "repair", cargo: false };
+  if (mode === "supply" || mode === "colony_supply") return { color: "#86efac", shell: "#166534", task: "supply", cargo: true };
+  return { color: "#fbbf24", shell: "#854d0e", task: "logistics", cargo: true };
+}
+
 const buildingAtlasImage = typeof Image !== "undefined" ? new Image() : null;
 if (buildingAtlasImage) {
   buildingAtlasImage.decoding = "async";
@@ -2427,7 +2433,10 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const bodyW = tile * 0.34;
     const bodyH = tile * 0.23;
     const rotor = Math.sin(animationTime * 18 + phase) * tile * 0.12;
-    const droneColor = mode === "repair" ? "#67e8f9" : mode === "supply" || mode === "colony_supply" ? "#86efac" : "#fbbf24";
+    const visual = getDroneVisualProfile(mode);
+    const droneColor = visual.color;
+    const hoverPulse = 0.5 + 0.5 * Math.sin(animationTime * 6 + phase);
+    const cargoSwing = Math.sin(animationTime * 7 + phase) * tile * 0.035;
     ctx.save();
     ctx.globalAlpha = 0.28;
     ctx.fillStyle = "#020617";
@@ -2454,7 +2463,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.beginPath(); ctx.moveTo(-tile*.15,0); ctx.lineTo(tile*.15,0); ctx.moveTo(0,-tile*.15); ctx.lineTo(0,tile*.15); ctx.stroke();
       ctx.restore();
     }
-    ctx.fillStyle = mode === "repair" ? "#075985" : mode === "supply" || mode === "colony_supply" ? "#166534" : "#854d0e";
+    ctx.fillStyle = visual.shell;
     ctx.strokeStyle = droneColor;
     ctx.lineWidth = Math.max(1.2, tile * 0.04);
     ctx.beginPath();
