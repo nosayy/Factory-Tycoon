@@ -254,7 +254,10 @@ export class CoopManager {
   async _postRelay(fromRole, room, targetPeerId, payload) {
     const kind = payload?.type || "";
     if (kind === "player_move") {
-      if (this._relayMoveBusy) return;
+      if (this._relayMoveBusy) {
+        this._relayMovePending = { fromRole, room, targetPeerId, payload };
+        return;
+      }
       this._relayMoveBusy = true;
     } else if (kind === "state_sync") {
       if (this._relaySyncBusy) return;
@@ -276,8 +279,14 @@ export class CoopManager {
       });
     } catch (_) {
     } finally {
-      if (kind === "player_move") this._relayMoveBusy = false;
-      else if (kind === "state_sync") this._relaySyncBusy = false;
+      if (kind === "player_move") {
+        this._relayMoveBusy = false;
+        const pending = this._relayMovePending;
+        this._relayMovePending = null;
+        if (pending && this.role !== "none") {
+          this._postRelay(pending.fromRole, pending.room, pending.targetPeerId, pending.payload);
+        }
+      } else if (kind === "state_sync") this._relaySyncBusy = false;
     }
   }
 
@@ -876,6 +885,21 @@ export class CoopManager {
 
   update(dt) {
     if (this.role === "none") return;
+
+    const remote = this.state.remotePlayer;
+    if (remote?.active && Number.isFinite(remote.targetX) && Number.isFinite(remote.targetY)) {
+      const step = Math.max(0, Math.min(0.25, Number(dt) || 0));
+      const blend = 1 - Math.exp(-18 * step);
+      const dx = remote.targetX - remote.x;
+      const dy = remote.targetY - remote.y;
+      if (Math.hypot(dx, dy) < 0.012) {
+        remote.x = remote.targetX;
+        remote.y = remote.targetY;
+      } else {
+        remote.x += dx * blend;
+        remote.y += dy * blend;
+      }
+    }
 
     const isRelay = this.role === "client"
       ? Boolean(this.conn?._isRelay)
