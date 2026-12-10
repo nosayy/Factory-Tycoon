@@ -682,3 +682,22 @@ test("miners and technicians can be assigned only to matching machines", () => {
   assert.equal(assignColonistWorkplace(state, "worker-tech", ""), true);
   assert.equal(state.colony.colonists.find((c) => c.id === "worker-tech").workBuildingId, null);
 });
+
+test("colonist workplace assignment survives save and load", () => {
+  const previousStorage = globalThis.localStorage;
+  const values = new Map();
+  globalThis.localStorage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)), removeItem: (key) => values.delete(key) };
+  try {
+    const state = createInitialState();
+    state.placedBuildings.push({ id: "persistent-smelter", type: "smelter" });
+    state.colony.colonists.push({ id: "persistent-tech", name: "Technik", profession: "technician", morale: 82 });
+    assert.equal(assignColonistWorkplace(state, "persistent-tech", "persistent-smelter"), true);
+    assert.equal(saveGame(state, 1), true);
+    const restored = loadGame(1);
+    assert.equal(restored.colony.colonists.find((c) => c.id === "persistent-tech").workBuildingId, "persistent-smelter");
+    clearSave(1);
+  } finally {
+    if (previousStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previousStorage;
+  }
+});
