@@ -66,14 +66,14 @@ test("starter production pads are clear, unlocked and suitable for 2x2 machinery
 
 test("starter production yard has storage and expansion pads clear of resources and fixed infrastructure", () => {
   const state = createInitialState();
-  const storage = getIndustrialWorkAreaAt(state.planetId, 5, 12);
-  const expansion = getIndustrialWorkAreaAt(state.planetId, 5, 15);
+  const storage = getIndustrialWorkAreaAt(state.planetId, 6, 12);
+  const expansion = getIndustrialWorkAreaAt(state.planetId, 6, 16);
   assert.equal(storage?.id, "storage");
   assert.equal(expansion?.id, "expansion");
   state.furnaceSite.completed = true;
   state.research.unlocked.basic_automation = true;
-  assert.equal(canPlaceBuilding(state, "storage", 5, 12), true);
-  assert.equal(canPlaceBuilding(state, "storage", 5, 15), true);
+  assert.equal(canPlaceBuilding(state, "storage", 6, 12), true);
+  assert.equal(canPlaceBuilding(state, "storage", 6, 16), true);
   for (const area of [storage, expansion]) {
     for (let x = area.x; x < area.x + area.w; x++) {
       for (let y = area.y; y < area.y + area.h; y++) {
@@ -90,7 +90,7 @@ test("marked starter logistics lanes accept belts while other service-road tiles
   state.furnaceSite.completed = true;
   state.research.unlocked.basic_automation = true;
   const ironRoute = [[9,11],[10,11],[11,11],[11,12],[11,13],[12,13]];
-  const coalRoute = [[7,14],[7,13],[7,12]];
+  const coalRoute = [[7,14],[8,14],[8,13],[8,12]];
   for (const [x, y] of [...ironRoute, ...coalRoute]) {
     assert.ok(getIndustrialLogisticsRouteAt(state.planetId, x, y));
     assert.equal(canPlaceBuilding(state, "belt", x, y), true);
