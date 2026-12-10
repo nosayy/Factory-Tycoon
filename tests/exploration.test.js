@@ -88,6 +88,7 @@ test("expedition validates prerequisites and materials before dispatch", () => {
   state.launchPad.completed = true;
   state.research.unlocked.thermal_suit = true;
   state.research.archaeologyData = 2;
+  state.zones.find((zone) => zone.biome === "volcanic_rift").unlocked = true;
   state.hub.storage.fuel = 4;
   assert.equal(startExpedition(state), false);
   assert.equal(state.hub.storage.fuel, 4);
@@ -106,6 +107,7 @@ test("expedition returns once after its timer and deposits rewards into the HUB"
   state.launchPad.completed = true;
   state.research.unlocked.thermal_suit = true;
   state.research.archaeologyData = 2;
+  state.zones.find((zone) => zone.biome === "volcanic_rift").unlocked = true;
   state.hub.storage.fuel = 4;
   state.hub.storage.wire_coil = 4;
   const credits = state.credits;
@@ -733,4 +735,53 @@ test("technician output bonus is local to the assigned smelter, refinery or asse
   assert.equal(getTechnicianProductionMultiplier(state, refinery), 1.05);
   assert.equal(getTechnicianProductionMultiplier(state, assembler), 1);
   assert.equal(getTechnicianProductionMultiplier(state, { id: "drill-a", type: "miner" }), 1);
+});
+
+
+test("copper and carbon expedition contracts require their own unlocked biomes", () => {
+  const state = createInitialState();
+  state.player.x = 13.5; state.player.y = 12.5;
+  state.launchPad.completed = true;
+  state.research.unlocked.thermal_suit = true;
+  state.research.archaeologyData = 2;
+  state.hub.storage.fuel = 8;
+  state.hub.storage.wire_coil = 5;
+
+  assert.equal(startExpedition(state, "relay"), false);
+  assert.equal(startExpedition(state, "deepwell"), false);
+  assert.equal(state.hub.storage.fuel, 8);
+  assert.equal(state.hub.storage.wire_coil, 5);
+
+  state.zones.find((zone) => zone.biome === "copper_dunes").unlocked = true;
+  assert.equal(startExpedition(state, "relay"), true);
+  assert.equal(state.expeditionPad.mission.remaining, 105);
+  assert.equal(advanceExpedition(state, 105), true);
+  assert.equal(claimExpeditionReward(state), true);
+  assert.equal(state.hub.storage.copper_ingot, 5);
+  assert.equal(state.research.expeditionsCompleted.copper_dunes, 1);
+
+  state.zones.find((zone) => zone.biome === "carbon_basin").unlocked = true;
+  state.hub.storage.fuel = 5;
+  state.hub.storage.wire_coil = 3;
+  assert.equal(startExpedition(state, "deepwell"), true);
+  assert.equal(state.expeditionPad.mission.remaining, 140);
+  assert.equal(advanceExpedition(state, 140), true);
+  assert.equal(claimExpeditionReward(state), true);
+  assert.equal(state.hub.storage.fuel, 6);
+  assert.equal(state.hub.storage.crystal_core, 1);
+  assert.equal(state.research.expeditionsCompleted.carbon_basin, 1);
+  assert.equal(state.research.expeditionsTotal, 2);
+});
+
+test("expedition biome requirement is validated before consuming any supplies", () => {
+  const state = createInitialState();
+  state.player.x = 13.5; state.player.y = 12.5;
+  state.launchPad.completed = true;
+  state.research.unlocked.thermal_suit = true;
+  state.research.archaeologyData = 2;
+  state.hub.storage.fuel = 4;
+  state.hub.storage.wire_coil = 4;
+  assert.equal(startExpedition(state, "signal"), false);
+  assert.equal(state.hub.storage.fuel, 4);
+  assert.equal(state.hub.storage.wire_coil, 4);
 });
