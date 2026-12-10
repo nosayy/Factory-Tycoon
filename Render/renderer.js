@@ -3,7 +3,7 @@ import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, isTileExplored, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
-import { PLANETS } from "../Data/planets.js";
+import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS, getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
 import { getBiomeZoneSignalProfile } from "../Data/biome-discovery.js";
@@ -1701,10 +1701,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const unlocked = isTileUnlocked(state, tx, ty);
       const px = ox + tx * tile;
       const py = oy + ty * tile;
-      const zone = (state.zones || []).find((z) =>
-        tx >= z.x1 && tx <= z.x2 && ty >= z.y1 && ty <= z.y2
-      );
-      const biome = zone?.biome ? PLANETS[state.planetId]?.biomes?.[zone.biome] : null;
+      const region = getBiomeRegionAt(state.planetId, tx, ty);
+      const biome = region?.biome ? PLANETS[state.planetId]?.biomes?.[region.biome] : null;
       const tileVariant = ((tx * 13 + ty * 7) % 5) === 0;
 
       ctx.fillStyle = unlocked
@@ -2073,10 +2071,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const r = tile * (dep.richness === 2 ? 0.34 : 0.28);
     const biomeMiningBonus = getBiomeMiningMultiplier(state, dep);
     if (biomeMiningBonus > 1 && inUnlockedZone) {
-      const zone = (state.zones || []).find((item) =>
-        item.unlocked && dep.x >= item.x1 && dep.x <= item.x2 &&
-        dep.y >= item.y1 && dep.y <= item.y2
-      );
+      const region = getBiomeRegionAt(state.planetId, dep.x, dep.y);
+      const zone = region && (state.zones || []).find((item) => item.id === region.zoneId && item.unlocked);
       ctx.save();
       const biomeRingColors = {
         rustlands: "#d7a36c",
@@ -3006,11 +3002,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   const biomeAtExploredTile = (tx, ty) => {
     const centerX = tx + 0.5;
     const centerY = ty + 0.5;
-    const zone = (state.zones || []).find((candidate) =>
-      centerX >= candidate.x1 && centerX <= candidate.x2 &&
-      centerY >= candidate.y1 && centerY <= candidate.y2
-    );
-    return zone?.biome || "rustlands";
+    const region = getBiomeRegionAt(state.planetId, centerX, centerY);
+    return region?.biome || "rustlands";
   };
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
@@ -3156,13 +3149,11 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
   // Jemná atmosféra sa viaže na bióm, v ktorom sa práve nachádza hráč.
   // Efekty sú kreslené priamo bez particle objektov alebo zásahu do simulácie.
-  const playerZone = (state.zones || []).find((zone) =>
-    p.x >= zone.x1 && p.x <= zone.x2 && p.y >= zone.y1 && p.y <= zone.y2
-  );
-  if (playerZone?.biome && graphicsSettings.atmosphere !== false) {
-    drawBiomeAtmosphere(ctx, playerZone.biome, vw, vh, animationTime, state.environment?.weather || "clear");
-    if (state.biomeEvents?.activeBiome === playerZone.biome && Number(state.biomeEvents.activeRemaining) > 0) {
-      drawBiomeFieldEventAtmosphere(ctx, playerZone.biome, vw, vh, animationTime, Number(state.biomeEvents.activeRemaining));
+  const playerRegion = getBiomeRegionAt(state.planetId, p.x, p.y);
+  if (playerRegion?.biome && graphicsSettings.atmosphere !== false) {
+    drawBiomeAtmosphere(ctx, playerRegion.biome, vw, vh, animationTime, state.environment?.weather || "clear");
+    if (state.biomeEvents?.activeBiome === playerRegion.biome && Number(state.biomeEvents.activeRemaining) > 0) {
+      drawBiomeFieldEventAtmosphere(ctx, playerRegion.biome, vw, vh, animationTime, Number(state.biomeEvents.activeRemaining));
     }
   }
 
