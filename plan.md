@@ -254,14 +254,14 @@
 - [x] 1 000 tickov, nulové suroviny, tier 100, obnova po poškodenom JSON a ostatné existujúce unit testy prešli v CI; hard cap úrovní upgrade systému nie je v kóde definovaný.
 - [x] Opravené neplatné delta-time: `updateSimulation` teraz normalizuje undefined/NaN/Infinity/záporné hodnoty na nulu.
 - [x] Opravená normalizácia starých uložených pozícií hráča/kamery a úrovní upgrade, aby reťazce `NaN`/`Infinity` nepoškodili stav.
-- [x] Opravené posúvanie výskumu: scroll vlastní `.research-list` (nie rodičovský panel), má `overflow-y:auto`, `tabindex=0` a `touch-action:pan-y`; odstránený chybný vlastný drag handler.
+- [x] Opravené posúvanie výskumu: manažmentový drawer má pevné hranice viewportu, `#mgmt-scroll-body` je flex scroll oblasť a `.research-list` dostáva reálnu výšku; odstránený chybný vlastný drag handler, ponechané natívne `overflow-y:auto` a `touch-action:pan-y`.
 - [x] Opravené prekrývanie HUD tlačidiel minimapou v portrétnom rozlíšení; minimapa sa presúva pod horný HUD doľava, mimo rýchlych ovládacích prvkov.
 - [~] Playwright headless Chromium na lokálnom `127.0.0.1:3000`, viewport 390×844: štart, pohyb, dostupnosť AKCIA, inventár, manažment, minimapa, pauza, reštart a zachytávanie console.error/pageerror — čaká na posledný zelený CI beh.
 - [x] Dočasný portrétny E2E súbor odstránený; jeho scenár je súčasťou `tests/e2e/factory.spec.js`.
 
 ### Nájdené chyby podľa závažnosti
 - [ ] **MAJOR — Co-op zrušenie pripájania:** `disconnect()` môže zrušiť aktuálne spojenie, ale rozbehnutý `joinRoom()`/`_connectClientRelay()` nemá cancellation/session token. Neskorá udalosť `relay_ready` môže znovu nastaviť `this.conn` a `this.transport` po odpojení. Potvrdené dočasným Node testom; oprava zostáva otvorená. Súbory: `Coop/coopManager.js` (riadky 209, 431–473, 1117–1190).
-- [x] **MAJOR — výskumné karty nebolo možné posúvať:** vlastný drag handler mieril na nesprávny kontajner a `touch-action:none` blokovalo natívny scroll. Opravené odstránením handlera a obnovením natívneho scrollu `.research-list` v `style.css`.
+- [x] **MAJOR — výskumné karty nebolo možné posúvať:** drawer nemal obmedzenú výšku a zoznam sa roztiahol na celú výšku obsahu (bez scroll viewportu); navyše vlastný drag handler mieril nesprávne a `touch-action:none` blokovalo gesto. Opravené viewportovým layoutom draweru, flex výškami a natívnym scrollom `.research-list` v `style.css`/`Ui/management.js`.
 - [x] **MAJOR — minimapa blokovala AKCIA v mobile na 390×844:** minimapa prekrývala rýchle ovládacie prvky v hornej pravej časti aj akciu podľa výšky panelu. Opravené presunom pod tutoriál doľava v `style.css`.
 - [x] **MAJOR — poškodený starý save mohol načítať NaN/Infinity pozíciu hráča a nekonečný batoh:** normalizácia preberala číselné polia bez validácie. Opravené v `Core/state.js`.
 - [x] **MINOR — neplatné delta-time mohlo zmeniť súradnice hráča na NaN:** `updateSimulation` používal delta bez vstupnej validácie. Opravené v `Core/simulation.js`.
