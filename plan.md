@@ -1098,3 +1098,14 @@ Základná hra je pripravená na vydanie, keď:
 - Zmenené súbory: `Coop/coopManager.js`, `tests/coop-security.test.js`.
 - Commits: reconnect `7d278267706f6320c7e0433cc31df1c6d9843159`; P2P/ICE a relay obnova `254d32173bd46edac4c5405cce4cbd30d34e99b6`; testy `feea76d90964fd196b4faf0535ecbfa4b049011a`.
 - Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Reálne overenie na dvoch zariadeniach pri vypnutí/zapnutí Wi-Fi zostáva potrebné; serverový relay je pamäťový proces a pri reštarte hostingu sa miestnosť stratí.
+
+
+## 92. Obnova Co-op relácie na strane hostiteľa (HTTP/SSE relay)
+- Hostiteľ teraz pri definitívnom zavretí svojho relay streamu plánuje automatické obnovenie rovnakej miestnosti. Používa existujúci kód miestnosti a autentifikačný token, s odstupmi 1, 2, 4 a 8 sekúnd; po úspešnom obnovení sa počítadlo vynuluje.
+- Pri opätovnom pripojení hostiteľa server zachová existujúci záznam miestnosti a oznámi klientovi udalosť `host_restored`. Klient obnoví stav relay spojenia a odošle pohybový heartbeat; hostiteľ dostane existujúce `peer_join` oznámenie a odošle aktuálny autoritatívny snapshot.
+- Počas krátkeho výpadku klient zostáva v miestnosti; ak sa hostiteľ vráti skôr než vyprší životnosť miestnosti, nie je potrebné vytvárať nový kód ani ručne pripájať hosťa. Reštart serverového procesu naďalej znamená stratu pamäťových miestností a tokenov – táto zmena to neskrýva ani nerieši trvalým úložiskom.
+- Manuálne odpojenie ruší čakajúci hostiteľský retry. P2P hostiteľské spojenie naďalej používa existujúci PeerJS reconnect.
+- Pridané cielené testy rastúceho intervalu hostiteľského retry a jeho zrušenia pri odpojení.
+- Zmenené súbory: `Coop/coopManager.js`, `server.js`, `tests/coop-security.test.js`.
+- Commits: hostiteľská obnova `28b60e2e9639517fbf90bb915208dae90dfd918c`; serverová udalosť obnovenia `381c37137ff3bef528951bb274aa1a2479039f86`; cielené testy `7611b736d939332a4dfae4ceda299cd6823588bb`.
+- Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Reálne overenie prerušenia Wi-Fi na dvoch zariadeniach zostáva potrebné.
