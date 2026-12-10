@@ -1133,3 +1133,14 @@ Základná hra je pripravená na vydanie, keď:
 - Oprava auditu: CI teraz spúšťa npm test (node --test) a tým automaticky zahrnie všetky tests/*.test.js; kontrola syntaxe a statický build zostávajú samostatnými krokmi.
 - Commit zmeny CI: 22756c86a507910f9823ebedf3074ad83b095412.
 - Stav: audit prebieha. Výsledky úplnej testovacej sady a ďalšie zistenia sa doplnia po dokončení workflow; zatiaľ sa nevyhlasuje release-ready stav.
+### Zistenia a opravy z prvej fázy kompletného auditu
+- CI workflow bol zúžený na pevný zoznam súborov; testy biómov, prieskumu, expedícií, časti kolónie a dronov sa vôbec nespúšťali. Workflow teraz používa npm test / node --test a objaví všetky testy automaticky.
+- Rozšírený beh odhalil zastarané testovacie predpoklady: staré časy receptúr, nesprávne vybrané ložiská mimo príslušného biómu, očakávania pred aktuálnymi cenami a chýbajúce odomknutie sektorov alebo mock localStorage. Testy boli zosúladené s aktuálnymi pravidlami a dátami.
+- Skutočná chyba: pri nedostatku potravín sa súčasne uplatnila aj penalizácia za preplnené bývanie. Morálka tak klesala viac, než stanovuje pravidlo. Bývanie teraz upravuje morálku iba po úspešnom potravinovom upkeep cykle.
+- Skutočná chyba: prekrývajúce sa hranice južného sektora a Vulkanickej rokliny mohli priradiť ložisko alebo hráča k nesprávnemu biómu. Výber zóny teraz uprednostňuje najmenšiu presnú oblasť pred širším susedným sektorom; rovnaké pravidlo platí pre ťažobné bonusy aj pohybové modifikátory.
+- Skutočná chyba: klientský SSE heartbeat zapisoval doslovné spätné lomky namiesto platných nových riadkov. Hostiteľ aj klient teraz používajú spoločnú funkciu writeSseHeartbeat; pribudol test správneho SSE komentára.
+- Po prvej aktualizácii testov sa počet neúspešných testov znížil z 19 na 3, potom na 1 (iba nepresná rovnosť desatinného čísla) a teraz sa používa tolerancia pre floating-point výpočet. Finálny beh úplnej sady pre commit aa4cd74 ešte čaká na výsledok.
+- Zmeny auditu: CI 22756c86; relay heartbeat 99b656c3 a test 3966b0cb; morálka a zóny 8e31927b, eca4f220, 89aeeeaf; aktualizácia testov v commitoch f06978b8, 50a70a84, 60704e9d, 34e36a93, 94f534b3, 49a57ff2, 4930d557, 57e02f24, 455da639, aa4cd74a.
+- Zostávajúce manuálne overenia: tablet/Chrome (orientácia, dotykové ovládanie, safe-area, čitateľnosť a výkon pri troch grafických profiloch), reálny P2P aj relay Co-op na dvoch zariadeniach pri výpadku Wi-Fi, prehratie kampane od začiatku do konca a zvukové správanie po obnovení karty. Automatické Node testy tieto kontroly nenahrádzajú.
+- Audit UI/renderera nemá v projekte samostatné browser/E2E testy; build overuje syntax, importy a existenciu assetov, nie reálne vykreslenie a interakcie v Chrome. Toto zostáva otvorenou release kontrolou.
+- Stav: audit pokračuje; hra sa zatiaľ neoznačuje ako release-ready.
