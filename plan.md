@@ -35,7 +35,7 @@
 - [~] **Smerovanie postáv:** automatické testy pokrývajú osem smerových póz, pohyb hráča vo všetkých osiach, plynulé otáčanie a zachovanie posledného smeru pri zastavení (bez samovoľného otočenia doprava). Zostáva reálne overenie ovládania a profesionálna animácia/silueta postavy — procedurálne zrkadlenie nie je finálna grafika.
 - [~] **Skutočný Fog of War — prvá implementačná vrstva:** samostatná mapa objavených dlaždíc, kruhové odhaľovanie okolo hráča a zákaz odhaliť zamknutý sektor. Zostáva doladiť plynulosť hranice, správanie po odomknutí sektora a manuálne overenie v hre. Odomykacie majáky zostávajú viditeľné nad hmlou bez odhalenia skrytého obsahu.
 - [~] Objavené dlaždice sa ukladajú do save a synchronizujú z hostiteľa v Co-op snapshotoch; pridané testy persistencie a kompatibility starších save. Zostáva otestovať reálne dve zariadenia a dlhšiu reláciu.
-- [~] Hmla zakrýva terén aj objekty; hranica dostala viacvrstvový mäkký prechod. Zostáva farebné ladenie podľa biómu a vizuálne overenie na tablete. Navigačné/odomykacie body ostávajú čitateľné bez odhalenia skrytého obsahu.
+- [~] Hmla zakrýva terén aj objekty; hranica dostala viacvrstvový mäkký prechod a teraz preberá vlastný farebný signál z posledného preskúmaného biómu (železitý, medený, kryštálový, rašelinový alebo vulkanický okraj). Neznámy terén, ložiská a stavby zostávajú úplne zakryté; odomykacie majáky ostávajú čitateľné nad hmlou. Automatické testy kontrolujú päť odlišných profilov. Zostáva vizuálne overenie plynulosti a intenzity na tablete.
 - [ ] Overiť smerovanie hráča a hmlu na reálnej mape pri pohybe, zoomovaní a zmene biómu.
 
 ### FÁZA B — Profesionálne dokončenie grafiky piatich biómov
