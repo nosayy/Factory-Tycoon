@@ -1164,17 +1164,7 @@ export function setupManagementUi(state) {
       scrollEl.innerHTML = bodyHtml;
       scrollEl.scrollTop = prevScrollTop;
 
-      // The drawer body is the actual scroll container for the long research
-      // journal and cards. Keep it keyboard-focusable and let touch gestures
-      // bubble naturally from the cards to this container.
-      scrollEl.tabIndex = activeTab === "research" ? 0 : -1;
-      if (activeTab === "research") {
-        scrollEl.setAttribute("role", "region");
-        scrollEl.setAttribute("aria-label", "Výskumné karty — posúvaj zvisle");
-      } else {
-        scrollEl.removeAttribute("role");
-        scrollEl.removeAttribute("aria-label");
-      }
+
 
       scrollEl.querySelectorAll("[data-mgmt-upgrade]").forEach((btn) => {
         btn.addEventListener("click", () => {
