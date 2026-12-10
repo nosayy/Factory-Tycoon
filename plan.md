@@ -257,7 +257,7 @@
 - [x] Opravené posúvanie výskumu: manažmentový drawer má pevné hranice viewportu, `#mgmt-scroll-body` je flex scroll oblasť a `.research-list` dostáva reálnu výšku; odstránený chybný vlastný drag handler, ponechané natívne `overflow-y:auto` a `touch-action:pan-y`.
 - [x] Výskumný archív a denník majú limitovanú výšku; na nízkej landscape obrazovke sa zároveň zmenší navigácia na 6 stĺpcov a zmenší sa horný panel, aby technologické karty dostali použiteľnú výšku.
 - [x] Opravené prekrývanie HUD tlačidiel minimapou: v portréte je pod tutoriálom doľava, v landscape je hore na stred, mimo batohu, joysticku a AKCIA.
-- [~] Playwright headless Chromium na lokálnom `127.0.0.1:3000`, viewport 390×844: štart, pohyb, dostupnosť AKCIA, inventár, manažment, minimapa, pauza, reštart a zachytávanie console.error/pageerror — čaká na posledný zelený CI beh.
+- [x] Playwright headless Chromium cez lokálny server `127.0.0.1:3000`: 390×844 portrét + 844×390 landscape, štart, pohyb, AKCIA, inventár, manažment, minimapa, pauza, reštart, posúvanie výskumu myšou/klávesnicou/dotykom; zachytávanie `console.error` a `pageerror` — 15 passed, 1 mobile-only skip, bez chýb.
 - [x] Dočasný portrétny E2E súbor odstránený; jeho scenár je súčasťou `tests/e2e/factory.spec.js`.
 
 ### Nájdené chyby podľa závažnosti
