@@ -2193,3 +2193,8 @@ body[data-layout="desktop"] #btn-action {
 .menu-audio-row output{min-width:48px;color:#a6eafa;font-size:11px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
 .audio-mute-control{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;color:#a6eafa;background:rgba(8,71,94,.35);border:1px solid rgba(96,206,230,.3);border-radius:4px 8px;font-size:9px;font-weight:900}
 .audio-mute-control input{width:18px;height:18px;accent-color:#42c7e7}
+
+
+.menu-setting-row select{min-height:38px;max-width:145px;padding:7px 28px 7px 10px;color:#c9f3ff;background:#092235;border:1px solid rgba(96,206,230,.42);border-radius:4px 8px;font-size:10px;font-weight:800;touch-action:manipulation}
+.menu-setting-row select:focus-visible{outline:2px solid #65dff5;outline-offset:2px}
+@media(max-width:560px){.menu-setting-row{align-items:flex-start;gap:9px}.menu-setting-row select{flex:0 0 125px;max-width:125px}}
