@@ -39,7 +39,7 @@
 - [ ] Overiť smerovanie hráča a hmlu na reálnej mape pri pohybe, zoomovaní a zmene biómu.
 
 ### FÁZA B — Profesionálne dokončenie grafiky piatich biómov
-- [~] **Art direction / prvá terénna vrstva:** pridané jemné horné osvetlenie, spodné kontaktné tienenie a deterministická materiálová zrnitosť dlaždíc; každý motív piatich biómov má vlastný odtieň svetla, tieňa a povrchového detailu. Ide iba o základné zjednotenie povrchu, nie o finálnu profesionálnu grafiku. Zostáva výraznejší reliéf, kvalitné objekty/dekorácie, konzistentná perspektíva a manuálne overenie pri rôznych úrovniach zoomu.
+- [~] **Art direction / prvá terénna vrstva:** pridané jemné horné osvetlenie, spodné kontaktné tienenie a deterministická materiálová zrnitosť dlaždíc; každý motív piatich biómov má vlastný odtieň svetla, tieňa a povrchového detailu. Každý bióm dostal aj vlastný jemný ambientný bloom a vzdialený farebný opar, zosilnený počas dažďa/búrky. Ide iba o základné zjednotenie povrchu, nie o finálnu profesionálnu grafiku. Zostáva výraznejší reliéf, kvalitné objekty/dekorácie, konzistentná perspektíva a manuálne overenie pri rôznych úrovniach zoomu.
 - [ ] Každý z piatich biómov musí mať jasne odlišný terén, farby, siluety, dekorácie, ložiská a atmosféru; odstrániť dôležité placeholdery.
 - [ ] Vizuálne doladiť HUB, všetkých 15 typov budov a výrobné stroje: mierka, kontrast, svetlá, materiály a čitateľnosť na tablete.
 - [ ] Dokončiť animácie výrobných cyklov, pásov, postáv, robotov, dronov, počasia a prostredia. Animácie musia fungovať počas skutočného pohybu a práce, nie iba ako statická dekorácia.
