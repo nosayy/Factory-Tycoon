@@ -2491,7 +2491,10 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     } else {
       ctx.strokeStyle = "#f0f9ff"; ctx.lineWidth = Math.max(1,tile*.025);
       ctx.beginPath(); ctx.moveTo(cx,cy+bodyH*.78); ctx.lineTo(cx,cy+bodyH*1.18); ctx.stroke();
-      ctx.fillStyle = "#67e8f9"; ctx.beginPath(); ctx.arc(cx,cy+bodyH*1.22,tile*.045,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#67e8f9"; ctx.beginPath(); ctx.arc(cx,toolY,tile*(.04+hoverPulse*.018),0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#cffafe"; ctx.globalAlpha = hoverPulse; ctx.beginPath();
+      for (let spark=0;spark<3;spark++){ const a=animationTime*9+phase+spark*Math.PI*2/3; const sx=cx+Math.cos(a)*tile*.11; const sy=toolY+Math.sin(a)*tile*.08; ctx.moveTo(sx-tile*.025,sy); ctx.lineTo(sx+tile*.025,sy); ctx.moveTo(sx,sy-tile*.025); ctx.lineTo(sx,sy+tile*.025); }
+      ctx.stroke(); ctx.globalAlpha = 1;
     }
     ctx.strokeStyle = droneColor;
     ctx.lineWidth = Math.max(1, tile * 0.025);
