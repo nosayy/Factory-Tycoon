@@ -5,6 +5,19 @@ export const BIOME_FIELD_EVENTS = {
   carbon_basin: { id: "peat_bloom", name: "Rašelinový výron", resource: "oil", multiplier: 1.35, description: "Tlakové bubliny odhaľujú nové ropné kapsy." },
   volcanic_rift: { id: "thermal_surge", name: "Termálny výboj", resource: "titanium", multiplier: 1.35, description: "Tepelný výboj sprístupňuje titánové žily." }
 };
+
+const BIOME_FIELD_EVENT_VISUALS = Object.freeze({
+  rustlands: { color: "#e5a15d", glow: "rgba(220, 145, 78, 0.075)", motion: "falling", density: 10, label: "MAGNETIC IRON RAIN" },
+  copper_dunes: { color: "#f6c477", glow: "rgba(245, 180, 95, 0.07)", motion: "sweeping", density: 12, label: "ELECTROSTATIC SANDS" },
+  silicon_highlands: { color: "#a5f3fc", glow: "rgba(103, 232, 249, 0.08)", motion: "resonance", density: 9, label: "CRYSTAL RESONANCE" },
+  carbon_basin: { color: "#b7d3a2", glow: "rgba(134, 190, 132, 0.07)", motion: "bubbling", density: 8, label: "PEAT BLOOM" },
+  volcanic_rift: { color: "#ff956b", glow: "rgba(255, 104, 64, 0.085)", motion: "embers", density: 11, label: "THERMAL SURGE" }
+});
+export function getBiomeFieldEventVisualProfile(biomeId) {
+  const profile = BIOME_FIELD_EVENT_VISUALS[biomeId];
+  return profile ? { ...profile } : null;
+}
+
 const BIOME_ORDER = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"];
 export function createBiomeEventState() {
   return { cooldown: 90, activeBiome: null, activeRemaining: 0, eventIndex: 0, totalEvents: 0 };
