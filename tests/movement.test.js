@@ -57,9 +57,9 @@ test("tap-to-move finds a path around a blocking building", async () => {
   state.player.x = 11.5;
   state.player.y = 12.5;
   state.placedBuildings = [{ id: "wall", type: "storage", x: 12, y: 12 }];
-  assert.equal(setPlayerMoveTarget(state, 13, 12), true);
+  assert.equal(setPlayerMoveTarget(state, 16, 12), true);
   assert.ok(state.playerPath.length > 2);
-  assert.equal(state.playerMoveTarget.x, 13);
+  assert.equal(state.playerMoveTarget.x, 16);
   assert.equal(state.playerPath.some((point) => isPlayerPositionBlocked(state, point.x, point.y)), false);
 });
 
@@ -98,4 +98,13 @@ test("tap-to-move reaches the requested tile and stops without circling", async 
   assert.ok(Math.abs(state.player.y - 12.5) < 0.1);
   assert.equal(state.playerPath.length, 0);
   assert.equal(state.playerMoveTarget, null);
+});
+
+
+test("player collision includes the HUB and fixed campaign structures", () => {
+  const state = createInitialState();
+  assert.equal(isPlayerPositionBlocked(state, 10.5, 8.5), true);
+  assert.equal(isPlayerPositionBlocked(state, 13.5, 8.5), true);
+  assert.equal(isPlayerPositionBlocked(state, 13.5, 12.5), true);
+  assert.equal(isPlayerPositionBlocked(state, 11.5, 12.5), false);
 });
