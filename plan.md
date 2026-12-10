@@ -887,3 +887,16 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy overujú úplnosť a vstupy receptov, časy spracovania, kategórie výsledných komponentov, kontrakty a jednorazovú evidenciu typu zákazky.
 - Commits: položky a katalóg receptov `5fc12748dce8a46135b6a8dc52d99cc78f2d4194`; kontrakty `72b7f7ddd6d3c0b522a4ca2d265e0ee3cf1ba98c`; testy `9f97067e46f225536323af88d112413b7546c820`; zapojenie receptov do Assemblera `66fc2581446687a0a912909925d2216641d63604`; oprava duplicitných definícií katalógu `20f8377956b60bcb613cceeb64566b667dd62412`; ekonomické vyváženie a rýchlosť `08ee059975cbff65a12ad81de1fd5cde1731846e`; aktualizácia testov receptov `c6316eb68b5b61d4fa0c3e04aa5e5c05e35b5668` a počtu kontraktov `f71be2c7cf9e48ebedb20936b46e3e2844609474`.
 - Stav: implementované; CI odhalilo nesúlad cien a rýchlosti troch nových receptov s existujúcimi ekonomickými limitmi a starý test očakával iba päť kontraktov. Ceny boli nastavené na 20 % prirážku k vstupom, časy na 4 s (15 kusov/min) a test aktualizovaný na osem kontraktov. Výsledná CI a Pages kontrola sa vyhodnocujú.
+
+
+## 70. Neskorý technologický strom zo vzácnych materiálov
+- Po dokončení Termálnej ochrany a štartovacieho modulu sa odomyká trojstupňová výskumná vetva, ktorá spotrebúva nové pokročilé komponenty:
+  - Metalurgia vzácnych zliatin: 2× Aethelová zliatina, 1× Prizmatické pole a 4× niklový ingot; zvyšuje rýchlosť tavieb o 10 %.
+  - Inžinierstvo hlbokých jadier: 2× Prizmatické pole, 2× geotermálny článok a 1× Termálny kompozit; zvyšuje rýchlosť ťažby o 10 %.
+  - Odolná priemyselná sieť: 2× Termálny kompozit, 1× Aethelová zliatina a 3× geotermálny článok; predlžuje servisné intervaly strojov o 20 %.
+- Výskum má striktné nadväznosti a materiály sa odpočítajú z HUB-u/batohu až po úspešnej validácii všetkých požiadaviek. Staršie uloženia zostávajú kompatibilné vďaka existujúcej schéme `research.unlocked`.
+- Assembler dostal podporu výskumného multiplikátora `assemblerSpeedMult`, aby ďalšie technológie mohli ovplyvňovať pokročilú výrobu bez obchádzania existujúcej výrobnej simulácie.
+- Manažment výskumu zobrazuje nové technológie aj s vlastnými ikonami a požiadavkami.
+- Cielené testy: postupnosť odomykania, požiadavky na vzácne komponenty, odpočet zásob, aplikovanie výskumných bonusov a bezpečné odmietnutie pri nedostatku materiálu.
+- Commits: výskumná vetva `1d7e4d60f060acae7c31275e0980235471131f15`; assembler multiplikátor `f81122e3edc25ec52fe2d55032efaa7390cb2020`; ikony výskumu `e672bdfbdcc40d0773c2fe1ff362a418cfbc14c6`; cielené testy `765e8e5dfae79e2eacae2d3db4320682b60b735d`.
+- Stav: implementované; CI a Pages workflow pre finálny testovací commit sa vyhodnocujú.
