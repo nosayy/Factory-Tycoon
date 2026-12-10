@@ -68,6 +68,7 @@ const GUIDE_SECTIONS = [
       ["SILICON HIGHLANDS · KREMÍKOVÉ VÝŠINY", "Severný hrebeň obsahuje kremík (+15 %) a prizmatické úlomky (+25 %). Búrky zhoršujú podmienky pri ťažbe kremíka a pohyb na exponovaných miestach. Ruina: Kryštálové laboratórium."],
       ["CARBON BASIN · UHOĽNÁ PANVA", "Západná panva poskytuje ropu (+20 %) a sírne kryštály (+25 %). Dážď a búrky sťažujú pohyb v mokrom teréne, ale dážď môže zlepšiť ťažbu ropy. Ruina: Opustená čerpacia stanica."],
       ["VOLCANIC RIFT · VULKANICKÁ ROKLINA", "Najnebezpečnejší sektor ukrýva titán, kryštály a urán (+15 %) aj geotermálne jadrá (+25 %). Bez výskumu Tepelného obleku je pohyb výrazne pomalší; búrky zhoršujú podmienky. Ruina: Vulkanický dátový trezor."],
+      ["PORADIE EXPANZIE", "Odomknutie sektorov stojí kredity: Medené duny 220 CR, Kremíkové výšiny 360 CR, Uhoľná panva 450 CR, južný priemyselný sektor 520 CR a Vulkanická roklina 900 CR. Juh je ďalšia oblasť Rustlands, nie šiesty bióm. Pred drahým sektorom si priprav rezervu na vrtáky, energiu a dopravu."],
       ["PRIESKUM A TRVALÉ ODMENY", "Každú ruinu môžeš obnoviť alebo vedecky zmapovať. Sken všetkých piatich biómov je povinnou súčasťou kampane a každý sken pridá +5 % výťažnosti charakteristickej vzácnej suroviny daného biómu. Expedície prinášajú ďalšie materiály a kredity."]
     ]
   },
