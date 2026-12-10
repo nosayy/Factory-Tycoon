@@ -255,6 +255,7 @@
 - [x] Opravené neplatné delta-time: `updateSimulation` teraz normalizuje undefined/NaN/Infinity/záporné hodnoty na nulu.
 - [x] Opravená normalizácia starých uložených pozícií hráča/kamery a úrovní upgrade, aby reťazce `NaN`/`Infinity` nepoškodili stav.
 - [x] Opravené posúvanie výskumu: manažmentový drawer má pevné hranice viewportu, `#mgmt-scroll-body` je flex scroll oblasť a `.research-list` dostáva reálnu výšku; odstránený chybný vlastný drag handler, ponechané natívne `overflow-y:auto` a `touch-action:pan-y`.
+- [x] Výskumný archív a denník majú limitovanú výšku (34 % panelu, na nízkej landscape obrazovke 20 %), aby samotné technologické karty nezostali stlačené na niekoľko pixelov.
 - [x] Opravené prekrývanie HUD tlačidiel minimapou v portrétnom rozlíšení; minimapa sa presúva pod horný HUD doľava, mimo rýchlych ovládacích prvkov.
 - [~] Playwright headless Chromium na lokálnom `127.0.0.1:3000`, viewport 390×844: štart, pohyb, dostupnosť AKCIA, inventár, manažment, minimapa, pauza, reštart a zachytávanie console.error/pageerror — čaká na posledný zelený CI beh.
 - [x] Dočasný portrétny E2E súbor odstránený; jeho scenár je súčasťou `tests/e2e/factory.spec.js`.
