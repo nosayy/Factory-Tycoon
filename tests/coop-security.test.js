@@ -638,8 +638,8 @@ test("relay movement keeps only the newest packet while a request is in flight",
   manager.role = "client";
   manager._relayClientToken = "test-token";
   const originalFetch = globalThis.fetch;
-  const originalLocation = window.location;
-  window.location = { hostname: "localhost", origin: "http://localhost:3000" };
+  const originalRelayUrl = window.FACTORY_COOP_RELAY_URL;
+  window.FACTORY_COOP_RELAY_URL = "http://localhost:3000";
   const requests = [];
   let releaseFirst;
   globalThis.fetch = (_url, options) => new Promise((resolve) => {
@@ -659,7 +659,7 @@ test("relay movement keeps only the newest packet while a request is in flight",
     assert.deepEqual(requests.map((request) => request.payload.x), [1, 3]);
   } finally {
     globalThis.fetch = originalFetch;
-    window.location = originalLocation;
+    window.FACTORY_COOP_RELAY_URL = originalRelayUrl;
   }
 });
 
