@@ -644,11 +644,25 @@ export function canPlaceBuilding(state, type, tx, ty, ignoreId = null) {
 
   const deposits = state.deposits || [];
   const ruins = state.ruins || [];
+  const fixedStructures = [
+    state.hub,
+    state.furnaceSite,
+    state.expeditionPad,
+    state.marketPost,
+    state.launchPad
+  ].filter(Boolean);
   for (let ox = 0; ox < width; ox++) {
     for (let oy = 0; oy < height; oy++) {
       const x = tx + ox;
       const y = ty + oy;
       if (!isTileUnlocked(state, x, y) || getBuildingAt(state, x, y, ignoreId)) return false;
+      if (fixedStructures.some((building) => {
+        const bx = Number(building.x) || 0;
+        const by = Number(building.y) || 0;
+        const bw = Math.max(1, Number(building.w) || 1);
+        const bh = Math.max(1, Number(building.h) || 1);
+        return x >= bx && x < bx + bw && y >= by && y < by + bh;
+      })) return false;
       if (getIndustrialRoadAt(state.planetId, x, y)) return false;
       if (ruins.some((item) => item.x === x && item.y === y)) return false;
       const hasDeposit = deposits.some((item) => item.x === x && item.y === y);
