@@ -1572,27 +1572,21 @@ export function getBiomeMiningMultiplier(state, deposit) {
 }
 
 export function getPlayerTerrainSpeedMultiplier(state, x, y) {
-  const unlockedZones = (state?.zones || []).filter((item) => item.unlocked);
-  const area = (item) => (item.x2 - item.x1 + 1) * (item.y2 - item.y1 + 1);
-  // Prefer the smallest exact region when sectors overlap at their edges.
-  // The one-tile tolerance is only a fallback for positions just outside it.
-  const zoneAt = unlockedZones.filter((item) =>
-    x >= item.x1 && x <= item.x2 && y >= item.y1 && y <= item.y2
-  ).sort((a, b) => area(a) - area(b))[0] || unlockedZones.filter((item) =>
-    x >= item.x1 && x <= item.x2 + 1 && y >= item.y1 && y <= item.y2 + 1
-  ).sort((a, b) => area(a) - area(b))[0];
+  const region = getBiomeRegionAt(state?.planetId, x, y);
+  const zoneAt = region && (state?.zones || []).find((item) => item.id === region.zoneId && item.unlocked);
+  const biomeAt = zoneAt ? region.biome : null;
   const tileX = Math.floor(x);
   const tileY = Math.floor(y);
   let terrainMultiplier = 1;
-  if (zoneAt?.biome === "volcanic_rift" && !state?.research?.unlocked?.thermal_suit) {
+  if (biomeAt === "volcanic_rift" && !state?.research?.unlocked?.thermal_suit) {
     terrainMultiplier = 0.72;
-  } else if (zoneAt?.biome === "rustlands" && ((tileX * 5 + tileY * 3) % 13 === 0)) {
+  } else if (biomeAt === "rustlands" && ((tileX * 5 + tileY * 3) % 13 === 0)) {
     terrainMultiplier = 1.08;
-  } else if (zoneAt?.biome === "copper_dunes" && ((tileX * 3 + tileY * 5) % 8 === 0)) {
+  } else if (biomeAt === "copper_dunes" && ((tileX * 3 + tileY * 5) % 8 === 0)) {
     terrainMultiplier = 0.9;
-  } else if (zoneAt?.biome === "silicon_highlands" && ((tileX * 11 + tileY * 7) % 10 === 0)) {
+  } else if (biomeAt === "silicon_highlands" && ((tileX * 11 + tileY * 7) % 10 === 0)) {
     terrainMultiplier = 1.12;
-  } else if (zoneAt?.biome === "carbon_basin" && ((tileX * 7 + tileY * 11) % 9 === 0)) {
+  } else if (biomeAt === "carbon_basin" && ((tileX * 7 + tileY * 11) % 9 === 0)) {
     terrainMultiplier = 0.82;
   }
 
