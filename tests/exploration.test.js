@@ -439,6 +439,7 @@ test("food shortages lower colony morale and engineers repair damaged machines",
   state.colony.rations = 0;
   state.colony.colonists[0].profession = "engineer";
   state.placedBuildings.push({ id: "test-smelter", type: "smelter", durability: 50 });
+  assert.equal(assignColonistWorkplace(state, state.colony.colonists[0].id, "test-smelter"), true);
   advanceColony(state, 60);
   assert.equal(state.colony.rations, 0);
   assert.equal(state.colony.morale, 76);
@@ -700,4 +701,15 @@ test("colonist workplace assignment survives save and load", () => {
     if (previousStorage === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = previousStorage;
   }
+});
+
+test("engineers repair only their assigned maintainable building", () => {
+  const state = createInitialState();
+  state.colony.colonists[0].profession = "engineer";
+  state.placedBuildings.push({ id: "repair-target", type: "smelter", durability: 40 }, { id: "untouched", type: "refinery", durability: 40 });
+  assert.equal(assignColonistWorkplace(state, state.colony.colonists[0].id, "repair-target"), true);
+  advanceColony(state, 20);
+  assert.equal(state.placedBuildings.find((b) => b.id === "repair-target").durability, 40.5);
+  assert.equal(state.placedBuildings.find((b) => b.id === "untouched").durability, 40);
+  assert.equal(assignColonistWorkplace(state, state.colony.colonists[0].id, "missing-building"), false);
 });
