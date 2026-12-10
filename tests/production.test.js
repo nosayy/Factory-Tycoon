@@ -53,14 +53,14 @@ test("machine output does not enter a belt from its forbidden side", () => {
 test("smelter skips an output the downstream assembler cannot accept", () => {
   const state = createInitialState();
   state.placedBuildings = [
-    { id: "generator", type: "generator", x: 2, y: 2, enabled: true },
+    { id: "generator", type: "generator", x: 0, y: 2, enabled: true },
     {
       id: "smelter", type: "smelter", x: 3, y: 2, enabled: true,
       dir: { dx: 1, dy: 0 }, inputs: {},
       outputs: { iron_ingot: 1, copper_ingot: 1 }
     },
     {
-      id: "assembler", type: "assembler", x: 4, y: 2, enabled: true,
+      id: "assembler", type: "assembler", x: 5, y: 3, enabled: true,
       dir: { dx: 1, dy: 0 }, recipeId: "wire_coil", inputs: {}, outputs: {}
     }
   ];
@@ -76,14 +76,14 @@ test("smelter skips an output the downstream assembler cannot accept", () => {
 test("assembler skips outputs the downstream recipe cannot accept", () => {
   const state = createInitialState();
   state.placedBuildings = [
-    { id: "generator", type: "generator", x: 2, y: 2, enabled: true },
+    { id: "generator", type: "generator", x: 0, y: 2, enabled: true },
     {
       id: "source-assembler", type: "assembler", x: 3, y: 2, enabled: true,
       dir: { dx: 1, dy: 0 }, recipeId: "wire_coil", inputs: {},
       outputs: { iron_plate: 1, wire_coil: 1 }
     },
     {
-      id: "target-assembler", type: "assembler", x: 4, y: 2, enabled: true,
+      id: "target-assembler", type: "assembler", x: 5, y: 3, enabled: true,
       dir: { dx: 1, dy: 0 }, recipeId: "power_coil", inputs: {}, outputs: {}
     }
   ];
@@ -104,7 +104,7 @@ test("storage output skips a blocked item and delivers the next compatible item"
       dir: { dx: 1, dy: 0 }, storage: { iron_ingot: 1, copper_ingot: 1 }
     },
     {
-      id: "assembler", type: "assembler", x: 4, y: 2, enabled: true,
+      id: "assembler", type: "assembler", x: 5, y: 3, enabled: true,
       dir: { dx: 1, dy: 0 }, recipeId: "wire_coil", inputs: {}, outputs: {}
     }
   ];
