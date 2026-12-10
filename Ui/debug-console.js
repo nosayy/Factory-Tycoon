@@ -105,6 +105,12 @@ export function installDebugConsole() {
   const list = root.querySelector("#factory-debug-list");
   const count = root.querySelector("#factory-debug-count");
   const summary = root.querySelector("#factory-debug-summary");
+  for (const item of [...list.children].reverse()) {
+    const level = item.classList.contains("debug-error") ? "error" : "warning";
+    const meta = item.querySelector("small")?.textContent || "early-runtime";
+    const message = item.querySelector("pre")?.textContent || item.textContent;
+    store.add(level, message, meta.split(" · ")[1] || "early-runtime");
+  }
   const render = () => {
     const errors = store.entries.filter((entry) => entry.level === "error").length;
     const warnings = store.entries.filter((entry) => entry.level === "warning").length;
