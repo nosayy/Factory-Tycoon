@@ -29,7 +29,7 @@ let activeSaveSlot = 1;
 let state = loadGame(1) || createInitialState();
 let fatalError = "";
 try {
-  setupMobile(state);
+  setupMobile(state, () => activeSaveSlot);
 } catch (err) {
   fatalError = `Mobile: ${err?.message || err}`;
 }
