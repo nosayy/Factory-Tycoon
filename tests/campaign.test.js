@@ -117,20 +117,20 @@ test("exploration campaign objective displays live sector and outpost progress",
   state.placedBuildings = state.placedBuildings.filter((b) => b.id !== "outpost-2" && b.id !== "outpost-3");
 
   const prompt = getTutorialPrompt(state);
-  assert.match(prompt.text, /Prieskum planéty: 7\/9 cieľov/);
+  assert.match(prompt.text, /Prieskum planéty: 7\\/10 cieľov/);
   assert.match(prompt.text, /sektory 5\/5, ťažobné stanovištia 2\/4/);
   assert.match(prompt.text, /kryštálové ložisko|kryštál/i);
 
   const crystal = state.deposits.find((item) => item.id === "dep_cr_1");
   state.placedBuildings.push({ id: "crystal-outpost-restored", type: "miner", x: crystal.x, y: crystal.y, minedTotal: 1 });
-  assert.match(getTutorialPrompt(state).text, /Prieskum planéty: 8\/9 cieľov/);
+  assert.match(getTutorialPrompt(state).text, /Prieskum planéty: 8\\/10 cieľov/);
   assert.match(getTutorialPrompt(state).text, /sektory 5\/5, ťažobné stanovištia 3\/4/);
 });
 
 test("exploration chapter now requires scientific surveys of all five biomes", () => {
   const state = createLateCampaignState();
   state.research.surveyedBiomes = [];
-  assert.equal(getTutorialPrompt(state).text.includes("Zmapuj všetkých päť biómov"), true);
+  assert.equal(getTutorialPrompt(state).text.includes("Navštív ruiny v každom prostredí"), true);
   assert.equal(getChapterSevenObjective(state), null);
   state.research.surveyedBiomes = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin"];
   assert.equal(getTutorialPrompt(state).text.includes("Zmapuj všetkých päť biómov"), true);
@@ -240,7 +240,7 @@ test("exploration chapter requires actual mining and describes outpost objective
   assert.match(uranium.briefing, /umiestni Vrták priamo na uránové ložisko/i);
   assert.match(uranium.briefing, /vyťaží aspoň jednu jednotku uránu/i);
   assert.doesNotMatch(uranium.briefing, /napoj.*logistik/i);
-  assert.match(CHAPTER_SIX.completionText, /všetky štyri strategické stanovištia už vyťažili prvé suroviny/i);
+  assert.match(CHAPTER_SIX.completionText, /strategické stanovištia získali prvé vzorky/i);
   assert.doesNotMatch(CHAPTER_SIX.completionText, /ložiská sú napojené/i);
 });
 
