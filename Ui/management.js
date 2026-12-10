@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, assignColonistWorkplace, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -327,6 +327,7 @@ export function setupManagementUi(state) {
         <select data-colonist-role="${person.id}" ${client ? "disabled" : ""} style="width:100%;min-width:0;padding:8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
           ${Object.entries(COLONIST_PROFESSIONS).map(([id, role]) => `<option value="${id}" ${person.profession === id ? "selected" : ""}>${role.name}</option>`).join("")}
         </select>
+        ${["miner", "technician"].includes(person.profession) ? `<select data-colonist-workplace="${person.id}" ${client ? "disabled" : ""} style="width:100%;min-width:0;padding:8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;"><option value="">Bez prideleného stroja</option>${(state.placedBuildings || []).filter((b) => (person.profession === "miner" ? b.type === "miner" : ["smelter","refinery","assembler"].includes(b.type))).map((b) => `<option value="${b.id}" ${person.workBuildingId === b.id ? "selected" : ""}>${BUILDINGS[b.type]?.name || b.type} (${b.x}, ${b.y})</option>`).join("")}</select>` : ""}
       </article>
     `).join("");
     const cost = 100 + people.length * 40;
@@ -1046,6 +1047,7 @@ export function setupManagementUi(state) {
         renderDrawer();
       }));
 
+      scrollEl.querySelectorAll("[data-colonist-workplace]").forEach((select) => select.addEventListener("change", () => { assignColonistWorkplace(state, select.getAttribute("data-colonist-workplace"), select.value); renderDrawer(); }));
       scrollEl.querySelectorAll("[data-colonist-role]").forEach((select) => {
         select.addEventListener("change", () => {
           assignColonistProfession(state, select.getAttribute("data-colonist-role"), select.value);
