@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, assignColonistWorkplace, getColonyHousingCapacity, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, saveFactoryBlueprint, deployFactoryBlueprint, EXPEDITION_MISSIONS, startExpedition, claimExpeditionReward } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, assignColonistWorkplace, getColonyHousingCapacity, getColonyHousingComfort, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, saveFactoryBlueprint, deployFactoryBlueprint, EXPEDITION_MISSIONS, startExpedition, claimExpeditionReward } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -321,6 +321,10 @@ export function setupManagementUi(state) {
     const roleCounts = Object.fromEntries(Object.keys(COLONIST_PROFESSIONS).map((id) => [id, people.filter((p) => p.profession === id).length]));
     const morale = Math.max(0, Math.min(100, Number(colony.morale) || 0));
     const moraleLabel = morale >= 75 ? "STABILNÁ" : morale >= 45 ? "NAPÄTÁ" : "KRITICKÁ";
+    const housingCapacity = getColonyHousingCapacity(state);
+    const occupancy = housingCapacity > 0 ? people.length / housingCapacity : 0;
+    const housingComfort = getColonyHousingComfort(state);
+    const housingLabel = housingComfort < 0 ? "PREPLNENÉ" : housingComfort > 0 ? "PRIESTRANNÉ" : "VYVÁŽENÉ";
     const client = window.coopManager?.role === "client";
     const rows = people.map((person) => `
       <article style="display:grid;grid-template-columns:minmax(90px,1fr) minmax(130px,1.2fr);gap:10px;align-items:center;padding:10px;background:#172554;border:1px solid #334155;border-radius:9px;margin-bottom:8px;">
@@ -344,6 +348,7 @@ export function setupManagementUi(state) {
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">MORÁLKA • ${moraleLabel}</small><strong style="display:block;font-size:22px;">${Math.round(morale)} %</strong></div>
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">DÁVKY POTRAVÍN</small><strong style="display:block;font-size:22px;">${Math.floor(Number(colony.rations) || 0)}</strong></div>
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">VOĽNÉ MIESTA</small><strong style="display:block;font-size:22px;">${Math.max(0, getColonyHousingCapacity(state) - people.length)}</strong></div>
+          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">KOMFORT BÝVANIA • ${housingLabel}</small><strong style="display:block;font-size:22px;">${Math.round(occupancy * 100)} %</strong></div>
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">CHORÍ KOLONISTI</small><strong style="display:block;font-size:22px;">${people.filter((p) => p.sick).length}</strong></div>
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">ANIMÁTORI V SLUŽBE</small><strong style="display:block;font-size:22px;">${people.filter((p) => p.profession === "entertainer" && !p.sick && (state.placedBuildings || []).some((b) => b.id === p.workBuildingId && b.type === "recreation_hub" && b.enabled !== false)).length} / 2</strong></div>
         </div>
@@ -355,7 +360,7 @@ export function setupManagementUi(state) {
         ${rows || '<p style="color:#94a3b8;">Zatiaľ nemáš žiadnych kolonistov.</p>'}
         <button type="button" data-colony-expand ${client || Number(state.credits) < (180 + Math.max(0, (Number(colony.housing) || 3) - 3) * 60) || (Number(state.hub?.storage?.iron_plate) || 0) < 6 || (Number(state.hub?.storage?.wire_coil) || 0) < 4 ? "disabled" : ""} style="width:100%;padding:11px;border-radius:9px;border:1px solid #a78bfa;background:#4c1d95;color:white;font-weight:800;margin-top:8px;">ROZŠÍRIŤ OBYTNÝ MODUL — +2 MIESTA</button>
         <button type="button" data-colony-recruit ${client || people.length >= getColonyHousingCapacity(state) || Number(state.credits) < cost ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #38bdf8;background:#075985;color:white;font-weight:800;margin-top:8px;">VERBOVAŤ KOLONISTU — ${cost} CR</button>
-        <p style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:10px;">Botanik pestuje 1 dávku každých 30 s; pridelenie ku skleníku pridá ďalšiu dávku za cyklus. Každý kolonista spotrebuje 1 dávku za 60 s. Obytný modul pridá 2 miesta za 180 CR + 6 plátov + 4 drôty; Obytná kupola pridá ďalšie 2 miesta, vyžaduje Odolnú priemyselnú sieť, 320 CR, 1× Termálny kompozit a 1× Prizmatické pole (max. 3). Baníci zrýchľujú vrtáky, technici výrobu, inžinieri opravujú stroje a logisti zvyšujú dávku dronov o 2 kusy za cyklus (max. 2 v Logistickej kancelárii). Nedostatok jedla znižuje morálku a môže spôsobiť ochorenie; medik pridelený ku Klinike vylieči jedného chorého každých 30 s (max. dvaja medici).</p>
+        <p style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:10px;">Botanik pestuje 1 dávku každých 30 s; pridelenie ku skleníku pridá ďalšiu dávku za cyklus. Každý kolonista spotrebuje 1 dávku za 60 s. Obytný modul pridá 2 miesta za 180 CR + 6 plátov + 4 drôty; Obytná kupola pridá ďalšie 2 miesta, vyžaduje Odolnú priemyselnú sieť, 320 CR, 1× Termálny kompozit a 1× Prizmatické pole (max. 3). Baníci zrýchľujú vrtáky, technici výrobu, inžinieri opravujú stroje a logisti zvyšujú dávku dronov o 2 kusy za cyklus (max. 2 v Logistickej kancelárii). Nedostatok jedla znižuje morálku a môže spôsobiť ochorenie; medik pridelený ku Klinike vylieči jedného chorého každých 30 s (max. dvaja medici). Pri obsadenosti bývania 90 % a viac klesá morálka o 3 body za zásobovací cyklus; pri obsadenosti do 50 % získava osada +1 bod. Rozšírenie obytných modulov alebo kupoly preto pomáha udržať pohodlie aj pri raste populácie.</p>
       </section>
     `;
   }
