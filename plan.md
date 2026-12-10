@@ -98,3 +98,6 @@
 - [x] Automatické testy pokrývajú perzistentné odkrývanie jednotlivých dlaždíc, hranice odomknutých sektorov a skrytie nepreskúmaných ložísk na minimape; vizuálne overenie v hre ešte chýba.
 - [ ] Relay miestnosti sú iba v pamäti procesu; reštart servera ich vymaže.
 - [ ] Tabletové vizuálne overenie a dvojzariadeniové hranie neboli vykonané.
+
+
+- [x] **Kontrola rozšírenia atlasu služobných budov:** CI pre commit `b41889f7` prešlo — 320/320 testov, kontrola JavaScript syntaxe aj statický build úspešné. Vizuálne overenie na tablete zostáva otvorené.
