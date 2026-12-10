@@ -128,6 +128,22 @@ export function setupMinimap(getState) {
       }
     }
 
+    // Sector unlock beacons remain navigable without revealing the locked biome.
+    for (const zone of zones) {
+      if (zone.unlocked || zone.padX == null || zone.padY == null) continue;
+      const p = tileCenter(g, zone.padX, zone.padY);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = "rgba(45, 35, 12, .96)";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = Math.max(1, g.cell * 0.16);
+      const side = Math.max(2.2, g.cell * 0.48);
+      ctx.fillRect(-side / 2, -side / 2, side, side);
+      ctx.strokeRect(-side / 2, -side / 2, side, side);
+      ctx.restore();
+    }
+
     // Only show known deposits: a radar ping alone never leaks through the fog.
     for (const deposit of state?.deposits || []) {
       if (!isMinimapTileVisible(state, deposit.x, deposit.y)) continue;
