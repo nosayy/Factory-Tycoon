@@ -292,6 +292,138 @@ function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subt
   });
 }
 
+
+function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
+  const total = Math.max(1, (furnace.requiredIron || 4) + (furnace.requiredCoal || 2));
+  const delivered = Math.max(0, Number(furnace.deliveredIron) || 0) + Math.max(0, Number(furnace.deliveredCoal) || 0);
+  const stage = furnace.completed ? 3 : delivered <= 0 ? 0 : delivered >= Math.ceil(total * .5) ? 2 : 1;
+  const labels = [
+    "STAVENISKO",
+    "OCEĽOVÁ KONŠTRUKCIA",
+    "PEC • DOKONČENIE",
+    "CENTRÁLNA PEC"
+  ];
+  const fill = ["rgba(120,72,35,.28)","rgba(100,116,139,.34)","rgba(154,72,24,.4)","rgba(194,65,12,.42)"][stage];
+  const edge = ["#d6a36a","#cbd5e1","#fdba74","#fb923c"][stage];
+  drawWorldStructure(ctx,tile,furnace,fill,edge,labels[stage],[
+    `Fe ${furnace.deliveredIron||0}/${furnace.requiredIron||4} • C ${furnace.deliveredCoal||0}/${furnace.requiredCoal||2}`,
+    stage===3 ? "TAVENIE AKTÍVNE" : `VÝSTAVBA ${stage}/3`
+  ]);
+  const x=furnace.x*tile,y=furnace.y*tile,w=furnace.w*tile,h=furnace.h*tile;
+  ctx.save();
+  ctx.lineCap="round";ctx.lineJoin="round";
+  // Ťažká základová platňa a servisné koľajnice.
+  ctx.fillStyle="#1e293b";ctx.fillRect(x+tile*.18,y+tile*1.52,w-tile*.36,tile*.25);
+  ctx.fillStyle="#64748b";ctx.fillRect(x+tile*.22,y+tile*1.72,w-tile*.44,tile*.045);
+  if(stage===0){
+    // Počiatočné stavenisko: výkopy, drevené podpery a žeriavové lešenie.
+    ctx.strokeStyle="#c08457";ctx.lineWidth=Math.max(2,tile*.055);
+    for(const xx of [.28,.72]){ctx.beginPath();ctx.moveTo(x+tile*xx,y+tile*.68);ctx.lineTo(x+tile*xx,y+tile*1.58);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(x+tile*.22,y+tile*.72);ctx.lineTo(x+tile*.78,y+tile*.72);ctx.moveTo(x+tile*.28,y+tile*1.08);ctx.lineTo(x+tile*.72,y+tile*1.08);ctx.stroke();
+    ctx.fillStyle="#d97706";ctx.fillRect(x+tile*.38,y+tile*1.28,tile*.24,tile*.14);
+    ctx.strokeStyle="#fbbf24";ctx.setLineDash([tile*.08,tile*.06]);ctx.strokeRect(x+tile*.12,y+tile*.55,w-tile*.24,tile*.95);ctx.setLineDash([]);
+  }else if(stage===1){
+    // Prvá dodávka materiálu: oceľový skelet a nosníky pece.
+    ctx.fillStyle="#475569";ctx.fillRect(x+tile*.23,y+tile*.82,tile*.54,tile*.72);
+    ctx.strokeStyle="#cbd5e1";ctx.lineWidth=Math.max(2,tile*.05);
+    ctx.strokeRect(x+tile*.23,y+tile*.82,tile*.54,tile*.72);
+    ctx.beginPath();ctx.moveTo(x+tile*.23,y+tile*1.02);ctx.lineTo(x+tile*.77,y+tile*1.02);
+    ctx.moveTo(x+tile*.23,y+tile*1.34);ctx.lineTo(x+tile*.77,y+tile*1.34);
+    ctx.moveTo(x+tile*.23,y+tile*.82);ctx.lineTo(x+tile*.77,y+tile*1.54);
+    ctx.moveTo(x+tile*.77,y+tile*.82);ctx.lineTo(x+tile*.23,y+tile*1.54);ctx.stroke();
+    ctx.fillStyle="#94a3b8";ctx.fillRect(x+tile*.39,y+tile*.66,tile*.22,tile*.16);
+  }else{
+    // Takmer hotová a hotová pec: žiaruvzdorné telo, komín, dvierka a žiara.
+    ctx.fillStyle=stage===3?"#7c2d12":"#713f12";
+    ctx.fillRect(x+tile*.2,y+tile*.88,tile*.6,tile*.66);
+    ctx.strokeStyle="#fdba74";ctx.lineWidth=Math.max(2,tile*.045);ctx.strokeRect(x+tile*.2,y+tile*.88,tile*.6,tile*.66);
+    ctx.fillStyle="#292524";ctx.fillRect(x+tile*.37,y+tile*1.12,tile*.26,tile*.34);
+    const glow=.55+.35*Math.sin(time*4);
+    ctx.fillStyle="#fb923c";ctx.globalAlpha=glow;ctx.fillRect(x+tile*.4,y+tile*1.17,tile*.2,tile*.24);ctx.globalAlpha=1;
+    ctx.fillStyle="#57534e";ctx.fillRect(x+tile*.58,y+tile*.45,tile*.16,tile*.48);
+    ctx.fillStyle="#94a3b8";ctx.fillRect(x+tile*.55,y+tile*.42,tile*.22,tile*.08);
+    if(stage===3){
+      ctx.fillStyle="#334155";ctx.fillRect(x+tile*.22,y+tile*.72,tile*.56,tile*.12);
+      ctx.strokeStyle="#f97316";ctx.lineWidth=Math.max(2,tile*.04);ctx.beginPath();ctx.arc(x+tile*.5,y+tile*1.3,tile*.22,Math.PI,Math.PI*2);ctx.stroke();
+      ctx.fillStyle="#fdba74";ctx.globalAlpha=.5+.4*Math.sin(time*3);ctx.beginPath();ctx.arc(x+tile*.5,y+tile*1.3,tile*.12,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    }else{
+      ctx.strokeStyle="#fbbf24";ctx.lineWidth=Math.max(2,tile*.04);ctx.setLineDash([tile*.07,tile*.05]);ctx.strokeRect(x+tile*.15,y+tile*.62,w-tile*.3,tile*.94);ctx.setLineDash([]);
+    }
+  }
+  ctx.restore();
+}
+
+function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, phaseText, detailText, time) {
+  const stage = completed ? 4 : Math.max(0,Math.min(3,Number(phaseIndex)||0));
+  const titles=["ZÁKLADNÝ TRUP","KONŠTRUKCIA MODULU","ENERGETICKÉ JADRO","ŠTARTOVACIE ZOSTAVY","MODUL PRIPRAVENÝ"];
+  drawWorldStructure(ctx,tile,module,completed?"rgba(22,163,74,.4)":"rgba(91,33,182,.34)",completed?"#86efac":"#c4b5fd",titles[stage],[phaseText,detailText]);
+  const x=module.x*tile,y=module.y*tile,w=module.w*tile;
+  ctx.save();
+  ctx.lineJoin="round";
+  ctx.fillStyle="#1e293b";ctx.fillRect(x+tile*.18,y+tile*1.48,w-tile*.36,tile*.3);
+  ctx.fillStyle="#64748b";ctx.fillRect(x+tile*.22,y+tile*1.72,w-tile*.44,tile*.05);
+  // Základný trup je prítomný od začiatku.
+  ctx.fillStyle="#475569";ctx.fillRect(x+tile*.92,y+tile*.88,tile*1.16,tile*.64);
+  ctx.strokeStyle="#c4b5fd";ctx.lineWidth=Math.max(2,tile*.045);ctx.strokeRect(x+tile*.92,y+tile*.88,tile*1.16,tile*.64);
+  ctx.fillStyle="#94a3b8";ctx.fillRect(x+tile*.78,y+tile*1.42,tile*1.44,tile*.12);
+  if(stage>=1){
+    // Po fáze 1 pribudnú nosné rámy a bočné servisné ramená.
+    ctx.fillStyle="#64748b";ctx.fillRect(x+tile*.72,y+tile*.7,tile*.13,tile*.84);ctx.fillRect(x+tile*2.15,y+tile*.7,tile*.13,tile*.84);
+    ctx.strokeStyle="#e9d5ff";ctx.beginPath();ctx.moveTo(x+tile*.78,y+tile*.76);ctx.lineTo(x+tile*2.22,y+tile*.76);ctx.stroke();
+    ctx.fillStyle="#a78bfa";ctx.fillRect(x+tile*.85,y+tile*.66,tile*1.3,tile*.09);
+  }
+  if(stage>=2){
+    // Po fáze 2 sa rozsvieti energetické jadro a rozvody.
+    const pulse=.6+.4*Math.sin(time*3.5);
+    ctx.fillStyle="#0e7490";ctx.fillRect(x+tile*1.28,y+tile*.96,tile*.44,tile*.42);
+    ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(2,tile*.04);ctx.globalAlpha=pulse;ctx.strokeRect(x+tile*1.28,y+tile*.96,tile*.44,tile*.42);
+    ctx.beginPath();ctx.arc(x+tile*1.5,y+tile*1.17,tile*.13,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+    ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(1.5,tile*.025);
+    for(const xx of [1.02,1.98]){ctx.beginPath();ctx.moveTo(x+tile*xx,y+tile*1.18);ctx.lineTo(x+tile*1.28,y+tile*1.18);ctx.stroke();}
+  }
+  if(stage>=3){
+    // Po fáze 3 pribudnú štartovacie svorky, veža a stabilizačné krídla.
+    ctx.fillStyle="#94a3b8";ctx.fillRect(x+tile*.38,y+tile*.62,tile*.2,tile*.96);ctx.fillRect(x+tile*2.42,y+tile*.62,tile*.2,tile*.96);
+    ctx.fillStyle="#cbd5e1";ctx.fillRect(x+tile*.28,y+tile*.58,tile*.4,tile*.1);ctx.fillRect(x+tile*2.32,y+tile*.58,tile*.4,tile*.1);
+    ctx.strokeStyle="#ddd6fe";ctx.lineWidth=Math.max(2,tile*.04);ctx.beginPath();ctx.moveTo(x+tile*.48,y+tile*.62);ctx.lineTo(x+tile*1.5,y+tile*.35);ctx.lineTo(x+tile*2.52,y+tile*.62);ctx.stroke();
+    if(completed){ctx.fillStyle="#86efac";ctx.globalAlpha=.55+.35*Math.sin(time*2.8);ctx.beginPath();ctx.arc(x+tile*1.5,y+tile*.43,tile*.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+  }
+  ctx.restore();
+}
+
+function drawExpeditionCenter(ctx,tile,rect,mission,time){
+  const active=mission.status==="active",ready=mission.status==="ready";
+  drawWorldStructure(ctx,tile,rect,active?"rgba(120,53,15,.38)":ready?"rgba(21,128,61,.38)":"rgba(8,91,105,.34)",active?"#fbbf24":ready?"#86efac":"#67e8f9",ready?"NÁVRAT TÍMU":active?"EXPEDÍCIA":"EXPEDIČNÉ CENTRUM",[active?`NÁVRAT ${Math.ceil(mission.remaining||0)} s`:ready?"VYZDVIHNI ZÁSIELKU":"VÝPRAVY A PRIESKUM"]);
+  const x=rect.x*tile,y=rect.y*tile;
+  ctx.save();
+  ctx.fillStyle="#164e63";ctx.fillRect(x+tile*.2,y+tile*.86,tile*1.6,tile*.7);
+  ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(2,tile*.04);ctx.strokeRect(x+tile*.2,y+tile*.86,tile*1.6,tile*.7);
+  // Otočná radarová anténa odlišuje centrum od obchodnej budovy.
+  ctx.strokeStyle="#cbd5e1";ctx.lineWidth=Math.max(2,tile*.05);ctx.beginPath();ctx.moveTo(x+tile*1.08,y+tile*.9);ctx.lineTo(x+tile*1.08,y+tile*.35);ctx.stroke();
+  ctx.save();ctx.translate(x+tile*1.08,y+tile*.38);ctx.rotate(time*.65);ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(2,tile*.055);ctx.beginPath();ctx.ellipse(0,0,tile*.42,tile*.18,-.25,Math.PI,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-tile*.42,0);ctx.lineTo(tile*.42,0);ctx.stroke();ctx.restore();
+  ctx.fillStyle=active?"#fbbf24":ready?"#86efac":"#67e8f9";ctx.globalAlpha=.65+.35*Math.sin(time*3);ctx.beginPath();ctx.arc(x+tile*.48,y+tile*1.05,tile*.07,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle="#0f172a";ctx.fillRect(x+tile*.38,y+tile*1.3,tile*.4,tile*.16);
+  ctx.restore();
+}
+
+function drawMarketPost(ctx,tile,rect,time){
+  drawWorldStructure(ctx,tile,rect,"rgba(120,53,15,.34)","#fbbf24","VÝKUPŇA SUROVÍN",["PREDAJ MATERIÁLU","KREDITY • CR"]);
+  const x=rect.x*tile,y=rect.y*tile;
+  ctx.save();
+  // Samostatný obchodný pavilón: markíza, váha a prepravné debny.
+  ctx.fillStyle="#78350f";ctx.fillRect(x+tile*.2,y+tile*.92,tile*1.6,tile*.62);
+  ctx.strokeStyle="#fbbf24";ctx.lineWidth=Math.max(2,tile*.04);ctx.strokeRect(x+tile*.2,y+tile*.92,tile*1.6,tile*.62);
+  ctx.fillStyle="#d97706";ctx.beginPath();ctx.moveTo(x+tile*.12,y+tile*.9);ctx.lineTo(x+tile*.42,y+tile*.62);ctx.lineTo(x+tile*1.58,y+tile*.62);ctx.lineTo(x+tile*1.88,y+tile*.9);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#fde68a";ctx.lineWidth=Math.max(1.5,tile*.025);ctx.stroke();
+  ctx.fillStyle="#fef3c7";ctx.font=`900 ${Math.max(10,tile*.32)}px system-ui`;ctx.textAlign="center";ctx.fillText("CR",x+tile,y+tile*1.32);
+  ctx.fillStyle="#92400e";ctx.fillRect(x+tile*1.28,y+tile*1.12,tile*.38,tile*.32);
+  ctx.strokeStyle="#fcd34d";ctx.strokeRect(x+tile*1.28,y+tile*1.12,tile*.38,tile*.32);
+  ctx.fillStyle="#d6d3d1";ctx.fillRect(x+tile*.3,y+tile*1.55,tile*.42,tile*.14);
+  ctx.fillStyle="#a8a29e";ctx.fillRect(x+tile*.34,y+tile*1.49,tile*.34,tile*.07);
+  const blink=.5+.5*Math.sin(time*3);ctx.fillStyle="#fde68a";ctx.globalAlpha=blink;ctx.beginPath();ctx.arc(x+tile*1.62,y+tile*.76,tile*.045,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  ctx.restore();
+}
+
 function drawRuinLandmark(ctx, ruin, tile, cx, cy, time) {
   const palette = RUIN_BIOME_COLORS[ruin.biome] || ["rgba(45, 212, 191, 0.12)", "#99f6e4"];
   const surveyed = ruin.discovered && ruin.choice === "survey";
@@ -1124,76 +1256,25 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   // HUB — centrálna základňa s dokovacím prstencom, jadrom a skladovým stavom.
   drawHubStructure(ctx, tile, state.hub, state.hub?.storage, animationTime);
 
-  // Centrálna pec / stavenisko
+  // Centrálna pec mení siluetu podľa skutočne dodaných materiálov.
   const f = state.furnaceSite;
-  if (!f.completed) {
-    const reqFe = f.requiredIron ?? 4;
-    const reqCoal = f.requiredCoal ?? 2;
-    drawWorldStructure(
-      ctx,
-      tile,
-      f,
-      "rgba(234, 88, 12, 0.22)",
-      "#fb923c",
-      "STAVBA PECE",
-      [
-        `Fe: ${f.deliveredIron ?? f.deliveredOre ?? 0} / ${reqFe}`,
-        `Uhlie: ${f.deliveredCoal ?? 0} / ${reqCoal}`
-      ]
-    );
-  } else {
-    drawWorldStructure(
-      ctx,
-      tile,
-      f,
-      "rgba(194, 65, 12, 0.35)",
-      "#fdba74",
-      "CENTRÁLNA PEC",
-      [
-        `In: ${(f.inputOre || 0) + (f.inputCopperOre || 0) + (f.inputSiliconOre || 0)}`,
-        `Out: ${(f.outputIngot || 0) + (f.outputCopperIngot || 0) + (f.outputSiliconWafer || 0)}`
-      ]
-    );
-  }
+  drawFurnaceSiteStructure(ctx,tile,f,animationTime);
 
-  // Expedičná plocha zobrazuje stav terénneho tímu priamo vo svete.
+  // Expedícia a obchod sú dve odlišné budovy s odlišnou funkciou.
   const expeditionMission = state.expeditionPad?.mission || {};
-  const expeditionConfig = EXPEDITION_MISSIONS[expeditionMission.missionId];
-  const expeditionActive = expeditionMission.status === "active";
-  const expeditionReady = expeditionMission.status === "ready";
-  drawWorldStructure(
-    ctx,
-    tile,
-    state.expeditionPad,
-    expeditionActive ? "rgba(180, 83, 9, 0.34)" : expeditionReady ? "rgba(21, 128, 61, 0.42)" : "rgba(21, 128, 61, 0.32)",
-    expeditionActive ? "#fbbf24" : expeditionReady ? "#86efac" : "#4ade80",
-    expeditionReady ? "ZÁSIELKA" : expeditionActive ? "TÍM V TERÉNE" : "EXPEDÍCIA",
-    [expeditionConfig?.name || "VÝBER V MANAŽMENTE", expeditionActive ? "NÁVRAT " + Math.ceil(Number(expeditionMission.remaining) || 0) + " s" : expeditionReady ? "VYZDVIHNI NÁKLAD" : "VYBER VÝPRAVU"]
-  );
+  drawExpeditionCenter(ctx,tile,state.expeditionPad,expeditionMission,animationTime);
+  drawMarketPost(ctx,tile,state.marketPost,animationTime);
 
-  // Štartovací modul
+  // Štartovací modul rastie po jednej viditeľnej etape za každú kampaňovú fázu.
   const lp = state.launchPad;
   if (lp) {
     const { phase } = getActiveLaunchRequirement(state);
     const reqEntries = Object.entries(phase.requirements).slice(0, 2);
-    const line1 = lp.completed
-      ? "MODUL PRIPRAVENÝ"
-      : `FÁZA ${lp.phaseIndex + 1}/${LAUNCH_PHASES.length}`;
+    const line1 = lp.completed ? "VŠETKY 4 FÁZY HOTOVÉ" : `FÁZA ${lp.phaseIndex + 1}/${LAUNCH_PHASES.length}`;
     const line2 = lp.completed
-      ? "Aethel-4 splnená"
-      : reqEntries
-          .map(([k, r]) => `${k.split("_")[0].toUpperCase()}:${lp.delivered?.[k] || 0}/${r}`)
-          .join(" ");
-
-    drawWorldStructure(
-      ctx,
-      tile,
-      lp,
-      lp.completed ? "rgba(22, 163, 74, 0.42)" : "rgba(126, 34, 206, 0.35)",
-      lp.completed ? "#86efac" : "#d8b4fe",
-      "ŠTARTOVACÍ MODUL",
-      [line1, line2]
-    );
+      ? "AETHEL-4 • PRIPRAVENÝ"
+      : reqEntries.map(([k, r]) => `${k.split("_")[0].toUpperCase()}:${lp.delivered?.[k] || 0}/${r}`).join(" ");
+    drawLaunchModuleStructure(ctx,tile,lp,lp.phaseIndex,lp.completed,line1,line2,animationTime);
   }
 
   // Postavené budovy a pásy
@@ -1717,7 +1798,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   // Kolonisti sú viditeľní priamo pri svojom pracovisku; nevyžadujú samostatné entity ani časovače.
   const colonists = state.colony?.colonists || [];
   const colonistLayoutSignature = [
-    [state.hub,state.furnaceSite,state.expeditionPad,state.launchPad].map((r) => r ? [r.x,r.y,r.w||1,r.h||1].join(":") : "-").join(","),
+    [state.hub,state.furnaceSite,state.expeditionPad,state.marketPost,state.launchPad].map((r) => r ? [r.x,r.y,r.w||1,r.h||1].join(":") : "-").join(","),
     (state.zones || []).map((z) => z.id + (z.unlocked ? "1" : "0")).join(","),
     (state.placedBuildings || []).map((b) => [b.id,b.x,b.y,b.w||1,b.h||1].join(":")).join("|")
   ].join("/");
