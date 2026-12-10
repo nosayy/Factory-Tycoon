@@ -1285,6 +1285,7 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Ciele ropy, titánu, kryštálu a uránu kontrolujú počítadlo príslušného ložiska, nie súhrnnú ťažbu vrtáka.
 - [x] Uloženie hry aj Co-op snapshot prenášajú celý objekt budovy; nová mapa počítadiel preto zostáva súčasťou existujúcej serializácie bez zmeny formátu save.
 - [x] Testovacie fixtures kampane aktualizované na per-deposit počítadlá; pridaný regresný test, že 99 jednotiek vyťažených inde nesplní ropný cieľ.
-- [ ] Čaká na CI a Pages deployment posledných commitov.
+- [x] Prvá CI kontrola zachytila zastaraný testovací fixture pre obnovený kryštálový vrták; fixture doplnený o `minedByDeposit.dep_cr_1` v commite `0af0016f7ef62caa0be42b0e674af1b4129e56c4`.
+- [ ] Čaká na opakovanú CI a Pages kontrolu po oprave fixture.
 - [ ] Manuálne overiť v hre: vyťažiť inú surovinu, presunúť vrták na strategické ložisko a potvrdiť, že cieľ sa dokončí až po prvej jednotke z neho.
 - Commity: `4e6c57bc2077a41e4d5d5585650d1e415c6f40dd`, `cbd32e301e477ddd7a0a3c617f8ecc82c14a195e`, `d509389fe30ab4f374d69acec23d14eeeaefdf25`, `1af27f6528742e27bb0e3c9c7d557230517d5471`.
