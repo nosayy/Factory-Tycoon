@@ -208,3 +208,14 @@
 - [x] Testovacie zostavy rozdeľovačov a výroby používajú neprekrývajúce sa pôdorysy; neplatné staré testovacie rozmiestnenia boli nahradené reálnymi pásmi a skladmi.
 - [x] Pridané testy výstupov skladov a pecí vo všetkých štyroch smeroch a test rotovaného obdĺžnikového pôdorysu zo staršieho uloženia.
 - [ ] Po úspešnom CI doplniť samostatné prehliadačové smoke/E2E testy menu, nového uloženia, hrania, dotykového ovládania a obnovy po reload; následne manuálne overiť na tablete a v dvoch zariadeniach Co-op.
+
+
+## Automatizované hranie v reálnom Chromium prehliadači
+- [x] Pripravená Playwright infraštruktúra pre desktop Chromium a mobilný profil Pixel 7.
+- [x] Testovacie scenáre skutočne otvárajú hru a klikajú na menu, päť slotov, nastavenia, multiplayer formulár, inventár, minimapu, sprievodcu a HUD.
+- [x] Test scenár overuje uloženie a opätovné načítanie slotu po obnovení stránky.
+- [x] Debug režim poskytuje iba read-only snímku herného stavu, aby test vedel overiť skutočný pohyb hráča, rotáciu a zoom bez zásahu do hry.
+- [x] GitHub Actions spúšťa Chromium testy a ukladá screenshoty, video, trace a konzolové chyby ako artefakty pri zlyhaní.
+- [ ] Po prvom CI behu odstrániť všetky nájdené chyby a potvrdiť stabilitu scenárov.
+- [ ] Rozšíriť interakčné testy o odomknutie stavieb, skutočné umiestnenie a presun budov, výrobný reťazec, obchod, expedície, výskum, kolonistov, drony, blueprinty a biómy.
+- [ ] Samostatne vykonať manuálny test na fyzickom tablete a dvojzariadenový Co-op test; automatizácia prehliadača ich nenahrádza.
