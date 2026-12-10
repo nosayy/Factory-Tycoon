@@ -8,7 +8,8 @@ import {
   sellSelectedBuilding,
   distToRect,
   isBuildingUnlocked,
-  getPlayerInteractionTarget
+  getPlayerInteractionTarget,
+  setPlayerMoveTarget
 } from "../Core/simulation.js";
 import { floatingActionButtons } from "../Render/renderer.js";
 import { handleBack } from "./mobile.js";
@@ -576,12 +577,13 @@ export function setupControls(canvas, state, options = {}) {
       );
       if (zonePad) {
         const distPad = Math.hypot(state.player.x - (zonePad.padX + 0.5), state.player.y - (zonePad.padY + 0.5));
-        if (distPad <= 1.6) {
-          triggerPlayerAction(state, 0.25);
-        } else {
-          state.statusMessage = `Príď k bodu zóny ${zonePad.name} (${zonePad.cost} CR)`;
-        }
+        if (distPad <= 1.6) triggerPlayerAction(state, 0.25);
+        else setPlayerMoveTarget(state, zonePad.padX, zonePad.padY);
+        return;
       }
+
+      // Ťuknutie na voľnú dlaždicu v režime pohybu zadá cieľ postave.
+      setPlayerMoveTarget(state, tilePos.x, tilePos.y);
       return;
     }
 
