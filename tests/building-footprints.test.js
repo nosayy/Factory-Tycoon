@@ -27,7 +27,7 @@ test("large buildings cannot cover deposits, ruins, locked tiles or leave map bo
   const state = unlockedState();
   assert.equal(canPlaceBuilding(state, "refinery", 24, 24), false, "must not cover the adjacent ore deposit");
   assert.equal(canPlaceBuilding(state, "assembler", 29, 29), false, "must not cover a ruin");
-  assert.equal(canPlaceBuilding(state, "generator", 32, 32), false, "must not cross into a locked region");
+  assert.equal(canPlaceBuilding(state, "generator", 32, 33), false, "must not cross into a locked region");
   assert.equal(canPlaceBuilding(state, "smelter", 79, 79), false, "must fit inside the map");
 });
 
