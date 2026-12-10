@@ -850,7 +850,7 @@ export function setupManagementUi(state) {
     const icons = {
       basic_automation: "◉", advanced_mining: "⛏", alloy_smelting: "⚒",
       express_belts: "⇢", grid_optimization: "ϟ", maintenance_tech: "⌬",
-      exploration_radar: "⌖", thermal_suit: "♨"
+      exploration_radar: "⌖", thermal_suit: "♨", rare_metallurgy: "⚒", deep_core_engineering: "⌘", resilient_industry: "⬡"
     };
     const getNodeMarkup = (node, rootNode = false) => {
       const isUnlocked = Boolean(unlocked[node.id]);
