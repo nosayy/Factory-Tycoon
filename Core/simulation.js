@@ -29,9 +29,11 @@ export { getResearchMultiplier };
 
 const MAINTAINABLE_BUILDING_TYPES = new Set(["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"]);
 
+export function isColonistHealthy(colonist) { return !colonist?.sick; }
+
 export function getTechnicianProductionMultiplier(state, building) {
   if (!building || !["smelter", "refinery", "assembler"].includes(building.type)) return 1;
-  const assigned = (state?.colony?.colonists || []).filter((colonist) => colonist.profession === "technician" && colonist.workBuildingId === building.id).length;
+  const assigned = (state?.colony?.colonists || []).filter((colonist) => colonist.profession === "technician" && isColonistHealthy(colonist) && colonist.workBuildingId === building.id).length;
   return 1 + Math.min(2, assigned) * 0.05;
 }
 
@@ -1354,7 +1356,7 @@ export function startExpedition(state, missionId = "signal") {
     if (rest > 0) inventory[item] = (Number(inventory[item]) || 0) - rest;
   }
   const weather = state.environment?.weather || "clear";
-  const scouts = Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "scout" && c.workBuildingId === "expedition_pad").length);
+  const scouts = Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "scout" && isColonistHealthy(c) && c.workBuildingId === "expedition_pad").length);
   const duration = Math.max(30, Math.ceil(config.duration * (1 - scouts * 0.1)));
   mission.status = "active";
   mission.missionId = config.id;
@@ -1727,7 +1729,7 @@ export function advanceDroneLogistics(state, dt) {
     drone.timer %= 10;
     const available = Math.max(0, Math.floor(Number(source.storage?.[drone.itemId]) || 0));
     const targetStock = drone.mode === "supply" ? (Number(target.inputs?.[drone.itemId]) || 0) : 0;
-    const logisticians = Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "logistician" && (state.placedBuildings || []).some((b) => b.id === c.workBuildingId && b.type === "logistics_office")).length);
+    const logisticians = Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "logistician" && isColonistHealthy(c) && (state.placedBuildings || []).some((b) => b.id === c.workBuildingId && b.type === "logistics_office")).length);
     const batchCapacity = 5 + logisticians * 2;
     const capacity = drone.mode === "supply" ? Math.max(0, 20 - targetStock) : batchCapacity;
     const moved = Math.min(batchCapacity, available, capacity);
@@ -1809,8 +1811,8 @@ export function advanceColony(state, dt) {
   if (!colony || !Array.isArray(colony.colonists)) return;
   const step = Math.max(0, Math.min(3600, Number(dt) || 0));
   colony.medicalTimer = (Number(colony.medicalTimer) || 0) + step;
-  const botanists = colony.colonists.filter((c) => c.profession === "botanist").length;
-  const greenhouseBotanists = colony.colonists.filter((c) => c.profession === "botanist" && (state.placedBuildings || []).some((b) => b.id === c.workBuildingId && b.type === "greenhouse")).length;
+  const botanists = colony.colonists.filter((c) => c.profession === "botanist" && isColonistHealthy(c)).length;
+  const greenhouseBotanists = colony.colonists.filter((c) => c.profession === "botanist" && isColonistHealthy(c) && (state.placedBuildings || []).some((b) => b.id === c.workBuildingId && b.type === "greenhouse")).length;
   colony.rationTimer = (Number(colony.rationTimer) || 0) + step;
   colony.upkeepTimer = (Number(colony.upkeepTimer) || 0) + step;
   while (colony.rationTimer >= 30) {
@@ -1842,7 +1844,7 @@ export function advanceColony(state, dt) {
   }
   while (colony.medicalTimer >= 30) {
     colony.medicalTimer -= 30;
-    const medics = Math.min(2, colony.colonists.filter((c) => c.profession === "medic" && (state.placedBuildings || []).some((b) => b.id === c.workBuildingId && b.type === "clinic")).length);
+    const medics = Math.min(2, colony.colonists.filter((c) => c.profession === "medic" && isColonistHealthy(c) && (state.placedBuildings || []).some((b) => b.id === c.workBuildingId && b.type === "clinic")).length);
     for (let i = 0; i < medics; i++) {
       const patient = colony.colonists.find((c) => c.sick);
       if (!patient) break;
@@ -1856,7 +1858,7 @@ export function advanceColony(state, dt) {
     if (patient.sick) patient.sicknessTimer = (Number(patient.sicknessTimer) || 0) + step;
   }
   for (const building of state.placedBuildings || []) {
-    const engineers = Math.min(2, colony.colonists.filter((c) => c.profession === "engineer" && c.workBuildingId === building.id).length);
+    const engineers = Math.min(2, colony.colonists.filter((c) => c.profession === "engineer" && isColonistHealthy(c) && c.workBuildingId === building.id).length);
     if (engineers > 0 && MAINTAINABLE_BUILDING_TYPES.has(building.type) && Number(building.durability) < 100) {
       building.durability = Math.min(100, (Number(building.durability) || 0) + engineers * step * 0.025);
     }
@@ -2011,7 +2013,7 @@ export function updateSimulation(state, dt) {
       b.bufferOut = b.bufferOut || 0;
 
       if (b.bufferOut < (BUILDINGS.miner.bufferMax || 12)) {
-        const miningMult = getResearchMultiplier(state, "miningSpeedMult") * (1 + Math.min(3, (state.colony?.colonists || []).filter((c) => c.profession === "miner" && c.workBuildingId === b.id).length) * 0.12) * (0.65 + 0.35 * Math.min(1, Math.max(0, Number(state.colony?.morale) || 0) / 80));
+        const miningMult = getResearchMultiplier(state, "miningSpeedMult") * (1 + Math.min(3, (state.colony?.colonists || []).filter((c) => c.profession === "miner" && isColonistHealthy(c) && c.workBuildingId === b.id).length) * 0.12) * (0.65 + 0.35 * Math.min(1, Math.max(0, Number(state.colony?.morale) || 0) / 80));
         b.timer = (b.timer || 0) + dt * eff * richMult * miningMult * condition;
         if (b.timer >= BUILDINGS.miner.cycleSec) {
           b.timer = 0;
