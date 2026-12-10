@@ -144,3 +144,22 @@ test("short mining taps accumulate progress while the player stays at the deposi
   triggerPlayerAction(state, 1);
   assert.ok(state.player.mineProgress > firstTapProgress);
 });
+
+
+test("tapping a distant structure finds a nearby walkable interaction tile", async () => {
+  const { setPlayerMoveTargetNearRect } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.player.x = 7.5;
+  state.player.y = 12.5;
+  assert.equal(setPlayerMoveTargetNearRect(state, state.expeditionPad), true);
+  assert.ok(state.playerPath.length > 0);
+  const target = state.playerMoveTarget;
+  assert.equal(isPlayerPositionBlocked(state, target.x + 0.5, target.y + 0.5), false);
+  const nearest = Math.min(
+    Math.abs(target.x - (state.expeditionPad.x - 1)),
+    Math.abs(target.x - (state.expeditionPad.x + state.expeditionPad.w)),
+    Math.abs(target.y - (state.expeditionPad.y - 1)),
+    Math.abs(target.y - (state.expeditionPad.y + state.expeditionPad.h))
+  );
+  assert.equal(nearest, 0);
+});
