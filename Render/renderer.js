@@ -342,6 +342,110 @@ function formatHubStorageLines(storage) {
   return lines.slice(0, 5);
 }
 
+
+function drawHubStructure(ctx, tile, hub, storage, time) {
+  if (!hub) return;
+  const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
+  const cx = x + w / 2, cy = y + h / 2;
+  const pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,.38)";
+  ctx.beginPath(); ctx.ellipse(cx, y + h * .78, w * .56, h * .2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#102b3c";
+  ctx.beginPath(); ctx.roundRect(x + tile*.05, y + tile*.17, w - tile*.1, h - tile*.23, tile*.16); ctx.fill();
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = Math.max(2, tile*.055); ctx.stroke();
+  ctx.fillStyle = "#1e5268";
+  ctx.beginPath(); ctx.roundRect(x + tile*.2, y + tile*.28, w - tile*.4, h - tile*.43, tile*.13); ctx.fill();
+  ctx.strokeStyle = "rgba(125,211,252,.8)"; ctx.lineWidth = Math.max(1, tile*.025); ctx.stroke();
+  // Four docking bays and their status lights.
+  for (const [dx,dy] of [[-.34,-.25],[.34,-.25],[-.34,.25],[.34,.25]]) {
+    const bx = cx + dx*w, by = cy + dy*h;
+    ctx.fillStyle = "#0b1725"; ctx.beginPath(); ctx.roundRect(bx-tile*.14,by-tile*.1,tile*.28,tile*.2,tile*.04); ctx.fill();
+    ctx.fillStyle = pulse > .5 ? "#67e8f9" : "#0e7490";
+    ctx.fillRect(bx-tile*.08,by-tile*.025,tile*.16,tile*.05);
+  }
+  // Central command core and glass roof.
+  ctx.fillStyle = "#0c2434";
+  ctx.beginPath(); ctx.ellipse(cx,cy-tile*.02,tile*.42,tile*.34,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "rgba(56,189,248,.24)";
+  ctx.beginPath(); ctx.ellipse(cx,cy-tile*.08,tile*.32,tile*.23,0,Math.PI,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = Math.max(1.5,tile*.04);
+  ctx.beginPath(); ctx.ellipse(cx,cy-tile*.02,tile*.42,tile*.34,0,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle = "#bae6fd"; ctx.beginPath(); ctx.arc(cx,cy-tile*.06,tile*.09,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = Math.max(1,tile*.025);
+  ctx.beginPath(); ctx.moveTo(cx, y+tile*.22); ctx.lineTo(cx, y+tile*.02); ctx.stroke();
+  ctx.fillStyle = pulse > .5 ? "#fef08a" : "#38bdf8";
+  ctx.beginPath(); ctx.arc(cx,y+tile*.02,tile*.045,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#e0f2fe";
+  ctx.font = `900 ${Math.max(10,Math.floor(tile*.24))}px system-ui,sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("HUB",cx,y+h-tile*.13);
+  const lines = formatHubStorageLines(storage);
+  ctx.font = `700 ${Math.max(7,Math.floor(tile*.12))}px ui-monospace,monospace`;
+  ctx.fillStyle = "#bae6fd";
+  lines.slice(0,3).forEach((line,index)=>ctx.fillText(line,cx,y+h+tile*(.12+index*.13),w*1.35));
+  ctx.restore();
+}
+
+function drawOreDeposit(ctx, itemId, cx, cy, radius, tile, time, alpha = 1) {
+  const palettes = {
+    iron_ore: { base:"#513b35", dark:"#292b32", mid:"#9b6447", light:"#e7a36c", label:"Fe" },
+    copper_ore: { base:"#31545a", dark:"#17424a", mid:"#c46d3b", light:"#ffc078", label:"Cu" },
+    silicon_ore: { base:"#294a61", dark:"#163044", mid:"#53b9d5", light:"#c2f5ff", label:"Si" },
+    coal: { base:"#343b45", dark:"#151b25", mid:"#687786", light:"#c4d0d9", label:"C" },
+    titanium_ore: { base:"#48515e", dark:"#222c3a", mid:"#9eafc5", light:"#f0f7ff", label:"Ti" },
+    crystal_core: { base:"#48345f", dark:"#211536", mid:"#a78bfa", light:"#ede9fe", label:"Cr" }
+  };
+  const p = palettes[itemId] || { base:"#46515e", dark:"#202a36", mid:"#94a3b8", light:"#e2e8f0", label:"?" };
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = "rgba(0,0,0,.38)";
+  ctx.beginPath(); ctx.ellipse(cx,cy+radius*.55,radius*1.15,radius*.48,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = p.base;
+  ctx.beginPath(); ctx.ellipse(cx,cy,radius*1.15,radius*.82,0,0,Math.PI*2); ctx.fill();
+  const shard = (ox,oy,sx,sy,flip=1) => {
+    ctx.beginPath();
+    ctx.moveTo(cx+ox*radius,cy+oy*radius);
+    ctx.lineTo(cx+(ox+sx*.48)*radius,cy+(oy-sy)*radius);
+    ctx.lineTo(cx+(ox+sx)*radius,cy+(oy+sy*.1)*radius);
+    ctx.lineTo(cx+(ox+sx*.42)*radius,cy+(oy+sy*.62)*radius);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=p.dark; ctx.lineWidth=Math.max(1,tile*.018); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+(ox+sx*.48)*radius,cy+(oy-sy)*radius);
+    ctx.lineTo(cx+(ox+sx*.42)*radius,cy+(oy+sy*.62)*radius);
+    ctx.lineTo(cx+(ox+sx)*radius,cy+(oy+sy*.1)*radius); ctx.closePath();
+    ctx.fillStyle=p.light; ctx.globalAlpha=alpha*.72; ctx.fill(); ctx.globalAlpha=alpha;
+  };
+  ctx.fillStyle=p.mid;
+  if(itemId==="coal"){
+    for(const [ox,oy,s] of [[-.6,-.15,.42],[-.1,-.38,.48],[.35,-.12,.42],[-.25,.25,.5],[.45,.3,.3]]){
+      ctx.beginPath();ctx.arc(cx+ox*radius,cy+oy*radius,radius*s,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=p.dark;ctx.lineWidth=Math.max(1,tile*.025);ctx.stroke();
+    }
+  } else if(itemId==="iron_ore"){
+    shard(-.72,.05,.72,.72);shard(-.1,-.3,.65,.82);shard(.35,.05,.5,.65);
+    ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1,tile*.025);
+    ctx.beginPath();ctx.moveTo(cx-radius*.55,cy+radius*.05);ctx.lineTo(cx-radius*.08,cy-radius*.35);ctx.stroke();
+  } else if(itemId==="copper_ore"){
+    shard(-.62,.08,.6,.7);shard(-.08,-.28,.65,.8);shard(.36,.1,.48,.58);
+    ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1.5,tile*.035);
+    ctx.beginPath();ctx.moveTo(cx-radius*.58,cy+radius*.18);ctx.lineTo(cx-radius*.12,cy-radius*.12);ctx.lineTo(cx+radius*.52,cy+radius*.1);ctx.stroke();
+  } else {
+    shard(-.62,.12,.58,.75);shard(-.18,-.34,.7,.95);shard(.32,.08,.56,.78);
+  }
+  const pulse = .65 + .35*Math.sin(time*2.6+cx*.01);
+  ctx.globalAlpha=alpha*pulse;
+  ctx.fillStyle=p.light;
+  ctx.beginPath();ctx.arc(cx-radius*.48,cy-radius*.36,Math.max(1,tile*.035),0,Math.PI*2);ctx.fill();
+  if(tile>=34){
+    ctx.globalAlpha=alpha;
+    ctx.fillStyle="#f8fafc";ctx.font=`900 ${Math.max(7,Math.floor(tile*.13))}px system-ui,sans-serif`;
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(p.label,cx,cy+radius*1.05);
+  }
+  ctx.restore();
+}
+
 function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   const cx = (x + 0.5) * tile;
   const cy = (y + 0.5) * tile;
@@ -872,18 +976,13 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     }
 
     ctx.fillStyle = itemMeta.color;
-    ctx.globalAlpha = inUnlockedZone ? 0.38 : 0.22;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha = inUnlockedZone ? 0.24 : 0.12;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.65, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = radarDetected && !inUnlockedZone ? "#67e8f9" : "#f8fafc";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
+    drawOreDeposit(ctx, dep.item, cx, cy, r, tile, animationTime, inUnlockedZone ? 1 : .65);
+    ctx.strokeStyle = radarDetected && !inUnlockedZone ? "#67e8f9" : "rgba(248,250,252,.72)";
+    ctx.lineWidth = Math.max(1,tile*.025);
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2); ctx.stroke();
   }
 
   // Päť archeologických lokalít má vlastné siluety a čitateľný stav objavu.
@@ -894,16 +993,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     drawRuinLandmark(ctx, ruin, tile, rx, ry, animationTime);
   }
 
-  // HUB — zobrazuje všetky nenulové položky v sklade
-  drawWorldStructure(
-    ctx,
-    tile,
-    state.hub,
-    "rgba(14, 116, 144, 0.35)",
-    "#38bdf8",
-    "HUB",
-    formatHubStorageLines(state.hub?.storage)
-  );
+  // HUB — centrálna základňa s dokovacím prstencom, jadrom a skladovým stavom.
+  drawHubStructure(ctx, tile, state.hub, state.hub?.storage, animationTime);
 
   // Centrálna pec / stavenisko
   const f = state.furnaceSite;
