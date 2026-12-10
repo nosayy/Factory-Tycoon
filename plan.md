@@ -1289,3 +1289,37 @@ Základná hra je pripravená na vydanie, keď:
 - [ ] Čaká na opakovanú CI a Pages kontrolu po oprave fixture.
 - [ ] Manuálne overiť v hre: vyťažiť inú surovinu, presunúť vrták na strategické ložisko a potvrdiť, že cieľ sa dokončí až po prvej jednotke z neho.
 - Commity: `4e6c57bc2077a41e4d5d5585650d1e415c6f40dd`, `cbd32e301e477ddd7a0a3c617f8ecc82c14a195e`, `d509389fe30ab4f374d69acec23d14eeeaefdf25`, `1af27f6528742e27bb0e3c9c7d557230517d5471`, `0af0016f7ef62caa0be42b0e674af1b4129e56c4`, `0a4b1b460abcf90966f9d196462fd545e5399a5b`.
+
+
+## Release audit — hrateľnosť, pohyb a úvodná ekonomika (10. 12. 2026)
+
+### Zistenia z prvého prechodu
+- [x] Potvrdené v kóde: kamera sleduje hráča a drží ho približne v strede obrazovky. Pri pohybe preto vizuálne cestuje svet okolo postavy; nejde o kruhovú trajektóriu hráča. Samotné ovládanie však doteraz nemalo alternatívu k joysticku/WASD.
+- [x] Potvrdené v kóde: hráč vedel ovládať pohyb iba joystickom alebo klávesnicou; ťuknutie na voľné miesto na mape nespustilo presun.
+- [x] Potvrdené v kóde: kolonisti sa vykresľovali na kružnici okolo HUB-u/pracoviska a nad postavou zobrazovali len skratku profesie, nie meno.
+- [x] Potvrdené v kóde: servisné a logistické drony boli v mape zobrazené iba ako malé bodové indikátory bez mena a čitateľnej siluety.
+- [x] Prvý výpočet úvodného grindu: ručná ťažba trvá 4 s/jednotku; oprava pece vyžaduje 6 surovín (24 s čistej ťažby). Základná automatizácia vyžaduje 8 železných plátov, 8 medených drôtov a 4 uhlia; pri existujúcich receptoch ide približne o ďalších 20 jednotiek surovín. Samotná ručná ťažba týchto úloh je preto rádovo minúty, nie garantovaných 20–30 minút. Výroba, predaj, cestovanie a stavby čas predlžujú, ale treba to overiť celým novým priechodom.
+- [ ] Vyvážiť začiatok tak, aby prvá významná automatizovaná továreň prirodzene vyžadovala približne 20–30 minút aktívnej hry, nie umelé čakanie. Pred zmenou cien a receptov zostaviť kompletný rozpočet zdrojov, kreditov, výrobných časov a odmien.
+
+### Pohyb hráča — prvá implementačná časť
+- [x] Pridaný presun ťuknutím na voľnú dlaždicu v režime pohybu.
+- [x] Cesta sa hľadá cez odomknuté dlaždice a obchádza budovy; neplatný alebo zablokovaný cieľ je odmietnutý.
+- [x] Manuálny joystick/WASD okamžite zruší automatický presun a prevezme ovládanie.
+- [x] Na mape sa zobrazuje čiarkovaná trasa a cieľ presunu.
+- [x] Pridané testy pre obchádzanie prekážok, odmietnutie uzamknutých cieľov, prevzatie ovládania joystickom a dokončenie cesty bez krúženia.
+- [ ] Overiť na tablete v Chrome: ťuknutie na voľné miesto, pohyb cez úzke priechody, zastavenie pri budove a okamžité prevzatie joystickom.
+- Commity: `78e09989942f5ac0c6445b4da994d7184c009b97`, `5c70d5edeef052aab9474c002ea61fbcd9892fde`, `9f739af6cb53108267e3404b7f2e3450effb9944`, `74bf3795a385d6d44620b3d4a2487e08c00a392e`, `2d5af91acf30207d9b23efe0280a6047d887d599`.
+
+### Roboti a kolonisti — vizuálna čitateľnosť
+- [x] Servisné/logistické drony teraz dostávajú vykreslenú 3D-iluzívnu siluetu, pulzujúce rotory, polohu na trase medzi zdrojom a cieľom a viditeľný názov.
+- [x] Kolonisti už neobiehajú pracovisko po kružnici; vizuálne sa presúvajú medzi HUB-om a prideleným pracoviskom a pri stroji majú pracovnú animáciu.
+- [x] Menovka kolonistu zobrazuje jeho meno a skratku profesie.
+- [ ] Vizuálne overiť veľkosť a čitateľnosť mien, pohyb a výkon pri viacerých jednotkách na tablete.
+- Commity: `46704df14bc6882b43916996e7e5092e20c7271a`, `d40cfba5fb6771cdf4f5cda6611878799ffff368`.
+
+### Ďalší postup auditu
+1. Otestovať aktuálne zmeny v CI; opraviť všetky regresie pred ďalším rozšírením.
+2. Kompletný zdrojový rozpočet kampane od štartu po prvú automatizovanú linku a prvý štartovací modul; cieľ 20–30 minút aktívneho úvodného grindu.
+3. Pokračovať cez kapitoly 1–7: kredity, odmeny, odomknutia, recepty, surovinové bottlenecky, zóny a skryté soft-locky.
+4. Až potom doladiť pohyb botov, menovky, úlohy a zvyšné vizuálne/ovládacie problémy v jednom súvislom priechode.
+5. Plný tabletový a dvojzariadeniový Co-op test zostáva manuálny; automatické Node testy ho nenahrádzajú.
