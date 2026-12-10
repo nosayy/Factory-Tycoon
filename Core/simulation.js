@@ -22,6 +22,7 @@ import {
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { PLANETS } from "../Data/planets.js";
+import { recordBiomeDiscoveryClue } from "../Data/biome-discovery.js";
 import { updateEnvironment } from "./environment.js";
 import { advanceBiomeEvents, getBiomeEventMiningMultiplier, BIOME_FIELD_EVENTS } from "./biome-events.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
@@ -932,6 +933,8 @@ export function discoverRuin(state, ruinId, choice = "recover") {
   const baseReward = Math.max(0, Math.floor(Number(ruin.rewardCredits) || 0));
   const reward = choice === "survey" ? Math.round(baseReward * 1.5) : baseReward;
   state.credits = (Number(state.credits) || 0) + reward;
+  const storyClue = recordBiomeDiscoveryClue(state, ruin.biome, "ruin", ruin.id);
+  const storyMessage = storyClue ? " • PRÍBEHOVÁ STOPA: " + storyClue.title + " — " + storyClue.description : "";
   if (choice === "recover") {
     const salvageId = ruin.salvageItem;
     const salvageQty = Math.max(0, Math.floor(Number(ruin.salvageQuantity) || 0));
@@ -941,7 +944,7 @@ export function discoverRuin(state, ruinId, choice = "recover") {
       state.hub.storage = state.hub.storage || {};
       state.hub.storage[salvageId] = (Number(state.hub.storage[salvageId]) || 0) + salvageQty;
     }
-    state.statusMessage = "Objavené: " + ruin.name + " • " + ruin.lore + " • Obnova: +" + reward + " CR" + (salvageName ? " • HUB: +" + salvageQty + "× " + salvageName : "");
+    state.statusMessage = "Objavené: " + ruin.name + " • " + ruin.lore + " • Obnova: +" + reward + " CR" + (salvageName ? " • HUB: +" + salvageQty + "× " + salvageName : "") + storyMessage;
   } else {
     state.research = state.research || { unlocked: {} };
     state.research.unlocked = state.research.unlocked || {};
@@ -960,7 +963,7 @@ export function discoverRuin(state, ruinId, choice = "recover") {
       state.hub.storage.crystal_core = (Number(state.hub.storage.crystal_core) || 0) + 1;
       milestoneMessage = " • MILNÍK: všetkých 5 biómov zmapovaných • +300 CR • HUB: +1× Energetické jadro";
     }
-    state.statusMessage = "Objavené: " + ruin.name + " • Prieskumný sken uložený do výskumu • +" + reward + " CR • Dáta starých civilizácií: " + state.research.archaeologyData + " • Biómy: " + surveyCount + "/5" + milestoneMessage;
+    state.statusMessage = "Objavené: " + ruin.name + " • Prieskumný sken uložený do výskumu • +" + reward + " CR • Dáta starých civilizácií: " + state.research.archaeologyData + " • Biómy: " + surveyCount + "/5" + milestoneMessage + storyMessage;
   }
   return true;
 }
@@ -1482,6 +1485,8 @@ export function claimExpeditionReward(state) {
     state.research.archaeologyData = Math.max(0, Number(state.research.archaeologyData) || 0) + config.archaeologyData;
   }
   const completedId = config.id;
+  const storyClue = recordBiomeDiscoveryClue(state, config.biome, "expedition", config.id);
+  const storyMessage = storyClue ? " • PRÍBEHOVÁ STOPA: " + storyClue.title + " — " + storyClue.description : "";
   state.research.expeditionsCompleted = state.research.expeditionsCompleted || {};
   state.research.expeditionsCompleted[config.biome] = (Number(state.research.expeditionsCompleted[config.biome]) || 0) + 1;
   state.research.expeditionsTotal = (Number(state.research.expeditionsTotal) || 0) + 1;
@@ -1499,7 +1504,7 @@ export function claimExpeditionReward(state) {
   state.statusMessage = "Expedícia dokončená (" + config.name + "): " + delivered.join(", ") + " a +" + credits + " CR" +
     (config.archaeologyData ? " • +" + config.archaeologyData + " archívne dáta" : "") +
     " • Dokončené výpravy v bióme: " + biomeRuns +
-    (penalty > 0 ? " • Počasie znížilo časť nákladu." : "") + " (uložené v HUB-e).";
+    (penalty > 0 ? " • Počasie znížilo časť nákladu." : "") + " (uložené v HUB-e)." + storyMessage;
   return true;
 }
 export function getBiomeMiningMultiplier(state, deposit) {
