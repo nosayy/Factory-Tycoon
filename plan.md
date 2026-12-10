@@ -1126,3 +1126,10 @@ Základná hra je pripravená na vydanie, keď:
 - Vizuálne približovanie vzdialeného hráča dynamicky znižuje rýchlosť dobiehania cieľa pri vyššom jitteri (rozsah follow rate 9–18), čím tlmí náhle zmeny pri nepravidelnom príchode paketov. Autoritatívne cieľové súradnice, hostiteľské kontroly pohybu a sieťový protokol zostávajú nezmenené.
 - Pridaný cielený test, ktorý simuluje pravidelný a následne oneskorený paket a overuje jemnejšie vyhladzovanie pri jitteri.
 - Zmena nerieši fyzickú latenciu ani stratu paketov; môže zvýšiť vizuálne zaostávanie za vzdialeným hráčom pri nestabilnej sieti. Reálne porovnanie na dvoch zariadeniach zostáva potrebné.
+
+## Kompletný audit pred vydaním — priebežný záznam (10. 12. 2026)
+- Rozsah auditu: kampaň AETHEL-4 a postup kapitol, päť biómov a vzácne suroviny, produkčné reťazce a logistika, ekonomika a výskum, uložené pozície a migrácie, kolónia/drony/expedície, Co-op P2P/relay a obnova spojenia, UI/dotykové ovládanie, audio/grafika/výkon, build a nasadenie.
+- Prvé zistenie: pôvodný .github/workflows/ci.yml spúšťal len vybraný zoznam testov a vynechával viaceré existujúce testovacie súbory (biómy, expedície, prieskum, klinika, bývanie, infraštruktúra, rekreácia, logistická profesia a výskum vzácnych surovín). Zelené CI preto nepokrývalo celú testovaciu sadu.
+- Oprava auditu: CI teraz spúšťa npm test (node --test) a tým automaticky zahrnie všetky tests/*.test.js; kontrola syntaxe a statický build zostávajú samostatnými krokmi.
+- Commit zmeny CI: 22756c86a507910f9823ebedf3074ad83b095412.
+- Stav: audit prebieha. Výsledky úplnej testovacej sady a ďalšie zistenia sa doplnia po dokončení workflow; zatiaľ sa nevyhlasuje release-ready stav.
