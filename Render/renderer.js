@@ -2221,17 +2221,18 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.translate(cx, cy);
       ctx.rotate(Math.atan2(dir.dy, dir.dx));
       ctx.fillStyle = beltVisual.bed;
-      ctx.fillRect(-tile * 0.46, -tile * 0.34, tile * 0.92, tile * 0.68);
+      // End plates reach the tile boundary so adjoining conveyor pieces read as one route.
+      ctx.fillRect(-tile * 0.5, -tile * 0.34, tile, tile * 0.68);
       ctx.fillStyle = "#0b1420";
       ctx.fillRect(-tile * 0.43, -tile * 0.245, tile * 0.86, tile * 0.49);
       // Raised metal rails with a bright inner edge make the belt lane readable.
       for (const railY of [-0.31, 0.31]) {
         ctx.fillStyle = "#0b1420";
-        ctx.fillRect(-tile * 0.46, tile * (railY - 0.045), tile * 0.92, tile * 0.09);
+        ctx.fillRect(-tile * 0.5, tile * (railY - 0.045), tile, tile * 0.09);
         ctx.fillStyle = beltVisual.rail;
-        ctx.fillRect(-tile * 0.44, tile * (railY - 0.025), tile * 0.88, tile * 0.025);
+        ctx.fillRect(-tile * 0.48, tile * (railY - 0.025), tile * 0.96, tile * 0.025);
         ctx.fillStyle = "rgba(226,232,240,.42)";
-        ctx.fillRect(-tile * 0.4, tile * (railY + 0.018), tile * 0.8, Math.max(1, tile * 0.012));
+        ctx.fillRect(-tile * 0.44, tile * (railY + 0.018), tile * 0.88, Math.max(1, tile * 0.012));
       }
       // Moving transverse rollers create visible motion even while the belt is empty.
       ctx.save();
@@ -2262,7 +2263,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.globalAlpha = 1;
       // End rollers and fasteners anchor the moving assembly to its frame.
       ctx.fillStyle = "#a9bacb";
-      for (const endX of [-0.39, 0.39]) {
+      for (const endX of [-0.47, 0.47]) {
         for (const sideY of [-0.27, 0.27]) {
           ctx.beginPath();
           ctx.arc(tile * endX, tile * sideY, Math.max(1, tile * 0.025), 0, Math.PI * 2);
