@@ -719,6 +719,17 @@ export function placeBuildingAt(state, type, tx, ty, actor = state?.player) {
     state.statusMessage = `Nedostatok kreditov (${def.cost} CR)`;
     return false;
   }
+  const materialStock = state.hub?.storage || {};
+  const materialNeeds = def.requiredMaterials || {};
+  const missingMaterials = Object.entries(materialNeeds).filter(([id, qty]) => (Number(materialStock[id]) || 0) < qty);
+  if (missingMaterials.length) {
+    state.statusMessage = "Nedostatok materiálov v HUB-e: " + missingMaterials.map(([id, qty]) => `${ITEMS[id]?.name || id} ${Math.max(0, qty - (Number(materialStock[id]) || 0))}`).join(", ");
+    return false;
+  }
+  if (type === "habitat_dome" && (state.placedBuildings || []).filter((item) => item.type === "habitat_dome").length >= 3) {
+    state.statusMessage = "Dosiahnutý limit troch obytných kupol.";
+    return false;
+  }
   if (!isPlayerWithinBuildRange(state, tx, ty, actor)) {
     state.statusMessage = "Príď bližšie k miestu stavby";
     return false;
@@ -731,6 +742,7 @@ export function placeBuildingAt(state, type, tx, ty, actor = state?.player) {
 
   const dir = state.buildDir || state.beltDir || { dx: 1, dy: 0 };
   state.credits -= def.cost;
+  for (const [itemId, qty] of Object.entries(materialNeeds)) materialStock[itemId] -= qty;
   const created = {
     id: `${type}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     type,
@@ -1499,11 +1511,17 @@ export const COLONIST_PROFESSIONS = {
   technician: { name: "Technik", effect: "Zvyšuje efektivitu prideleného výrobného stroja o 5 %." }
 };
 
+export function getColonyHousingCapacity(state) {
+  const base = Math.max(0, Number(state?.colony?.housing) || 0);
+  const domes = (state?.placedBuildings || []).filter((b) => b.type === "habitat_dome").length;
+  return base + domes * (BUILDINGS.habitat_dome.housingBonus || 2);
+}
+
 export function recruitColonist(state) {
   const colony = state?.colony;
   if (!colony) return false;
   if (typeof window !== "undefined" && window.coopManager?.role === "client") { state.statusMessage = "Nových kolonistov môže verbovať iba hostiteľ."; return false; }
-  if (colony.colonists.length >= colony.housing) { state.statusMessage = "Obytná kapacita je plná. Najprv rozšír obytný modul."; return false; }
+  if (colony.colonists.length >= getColonyHousingCapacity(state)) { state.statusMessage = "Obytná kapacita je plná. Postav Obytnú kupolu alebo rozšír obytný modul."; return false; }
   const cost = 100 + colony.colonists.length * 40;
   if ((Number(state.credits) || 0) < cost) { state.statusMessage = `Nábor potrebuje ${cost} CR.`; return false; }
   const id = Math.max(1, Number(colony.nextColonistId) || 1);
