@@ -9,6 +9,34 @@ import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
 
 export const floatingActionButtons = [];
 
+const avatarFacingCache = new WeakMap();
+
+export function smoothAvatarFacingAngle(currentAngle, targetAngle, deltaSeconds, turnSpeed = 12) {
+  const delta = Math.atan2(
+    Math.sin(targetAngle - currentAngle),
+    Math.cos(targetAngle - currentAngle)
+  );
+  const elapsed = Math.max(0, Math.min(0.1, Number(deltaSeconds) || 0));
+  const speed = Math.max(0, Number(turnSpeed) || 0);
+  return currentAngle + delta * (1 - Math.exp(-speed * elapsed));
+}
+
+function getSmoothedAvatarDirection(entity, dirX, dirY, nowSec) {
+  let x = Number(dirX) || 0;
+  let y = Number(dirY) || 0;
+  if (Math.hypot(x, y) < 0.001) { x = 1; y = 0; }
+  const targetAngle = Math.atan2(y, x);
+  if (!entity || typeof entity !== "object") return { x, y };
+  const cached = avatarFacingCache.get(entity);
+  if (!cached) {
+    avatarFacingCache.set(entity, { angle: targetAngle, time: nowSec });
+    return { x: Math.cos(targetAngle), y: Math.sin(targetAngle) };
+  }
+  cached.angle = smoothAvatarFacingAngle(cached.angle, targetAngle, nowSec - cached.time);
+  cached.time = nowSec;
+  return { x: Math.cos(cached.angle), y: Math.sin(cached.angle) };
+}
+
 /**
  * Quantizes a movement vector to one of eight stable character facings.
  * The character stays upright; left-facing poses are mirrored rather than rotated.
@@ -1609,6 +1637,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       strokeColor,
       dirX = 1,
       dirY = 0,
+      facingKey = null,
       animState = "idle",
       mineProgress = 0,
       label = "",
@@ -1620,7 +1649,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const cx = x * tile;
     const cy = y * tile + walkBob;
     const unit = tile * 0.34;
-    const facing = getAvatarFacingPose(dirX, dirY);
+    const smoothedDirection = getSmoothedAvatarDirection(facingKey, dirX, dirY, nowSec);
+    const facing = getAvatarFacingPose(smoothedDirection.x, smoothedDirection.y);
     const faceX = facing.faceX * unit;
     const faceY = facing.faceY * unit;
 
@@ -1937,6 +1967,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       strokeColor: "#0f172a",
       dirX: dx || 1,
       dirY: dy,
+      facingKey: colonist,
       animState: workAnimation,
       label: `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}`,
       isBot: true
@@ -1969,6 +2000,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       strokeColor: "#ffffff",
       dirX: rp.dirX ?? 1,
       dirY: rp.dirY ?? 0,
+      facingKey: rp,
       animState: rp.animState || "idle",
       mineProgress: rp.mineProgress || 0,
       label: "SPOLUHRÁČ"
@@ -1981,6 +2013,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     strokeColor: "#f8fafc",
     dirX: p.dirX ?? 1,
     dirY: p.dirY ?? 0,
+    facingKey: p,
     animState: p.animState || "idle",
     mineProgress: p.mineProgress || 0
   });
