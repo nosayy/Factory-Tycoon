@@ -138,6 +138,18 @@ test("exploration chapter now requires scientific surveys of all five biomes", (
   assert.equal(getChapterSevenObjective(state)?.id, "activate_reactor");
 });
 
+test("outpost progress cannot reuse mining totals earned at another deposit", () => {
+  const state = createLateCampaignState();
+  const oil = state.deposits.find((deposit) => deposit.id === "dep_oil_1");
+  const miner = state.placedBuildings.find((building) => building.x === oil.x && building.y === oil.y);
+  miner.minedTotal = 99;
+  miner.minedByDeposit = {};
+  assert.equal(getTutorialPrompt(state).text.includes("vyťaží aspoň jednu jednotku ropy"), true);
+
+  miner.minedByDeposit.dep_oil_1 = 1;
+  assert.equal(getTutorialPrompt(state).text.includes("vyťaží aspoň jednu jednotku ropy"), false);
+});
+
 test("final chapter stays locked until every rare outpost has mined its deposit", () => {
   const state = createLateCampaignState();
   state.placedBuildings = state.placedBuildings.filter((b) => b.id !== "outpost-3");
@@ -252,6 +264,7 @@ test("exploration outposts must mine at least one unit from each rare deposit", 
     const deposit = state.deposits.find((item) => item.id === id);
     const miner = state.placedBuildings.find((b) => b.x === deposit.x && b.y === deposit.y);
     miner.minedTotal = 0;
+    miner.minedByDeposit = {};
   }
   assert.equal(getTutorialPrompt(state).text.includes("vyťaží aspoň jednu jednotku ropy"), true);
   state.placedBuildings.find((b) => b.x === state.deposits.find((d) => d.id === "dep_oil_1").x && b.y === state.deposits.find((d) => d.id === "dep_oil_1").y).minedTotal = 1;
