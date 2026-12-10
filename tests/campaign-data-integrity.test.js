@@ -102,3 +102,22 @@ test("opening grind budget targets twenty to thirty minutes before the first aut
   assert.ok(totalPlannedSeconds >= 20 * 60, `opening work is only ${Math.round(totalPlannedSeconds / 60)} minutes`);
   assert.ok(totalPlannedSeconds <= 30 * 60, `opening work exceeds intended grind window: ${Math.round(totalPlannedSeconds / 60)} minutes`);
 });
+
+
+test("all raw inputs for the longer opening grind are reachable in the start sector", () => {
+  const planet = PLANETS["aethel-4"];
+  const start = planet.zones.find((zone) => zone.id === "start_zone");
+  assert.ok(start, "AETHEL-4 must define its starting sector");
+  for (const rawId of ["iron_ore", "copper_ore", "coal"]) {
+    const deposit = planet.deposits.find((item) =>
+      item.item === rawId &&
+      item.x >= start.x1 && item.x <= start.x2 &&
+      item.y >= start.y1 && item.y <= start.y2
+    );
+    assert.ok(deposit, rawId + " must be available before any sector unlock");
+  }
+  assert.equal(SMELTER_RECIPES.iron_ingot.input, "iron_ore");
+  assert.equal(SMELTER_RECIPES.copper_ingot.input, "copper_ore");
+  assert.equal(MANUAL_CRAFT_RECIPES.iron_plate.inputs.iron_ingot, 2);
+  assert.equal(MANUAL_CRAFT_RECIPES.wire_coil.inputs.copper_ingot, 2);
+});
