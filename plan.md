@@ -938,4 +938,14 @@ Základná hra je pripravená na vydanie, keď:
 - Nové zdravotné polia kolonistov a časovač kliniky sa ukladajú. Migrácia starších pozícií dopĺňa bezpečné predvolené hodnoty a zachováva profesie Medik.
 - Cielené testy: katalóg profesie, povolené a zakázané pracoviská, kapacita dvoch medikov, vznik ochorenia pri nedostatku potravín, liečenie v 30-sekundovom cykle a save/load zdravotného stavu.
 - Commits: budova Klinika `0902d1e41e3e71719fd2485e3d4d17076753d582`; simulácia a profesia `13813ad45edbaf673a260b1fc02040b7a889046a`; migrácia uložených pozícií `e068a1f1ec7bf70447c14d2ea365987671319efc`; UI kolónie `3cd6bcdd6068d106512c270d68dd38b6d87e412a` a oprava šablóny `e170f422addda7a8da57c90845408bc677b7c92d`; renderer `048a3dab8d536637b1771ff0b582be7357907ad9`; oprava hlásenia pri nedostatku jedla `052a52a28929b811c5aa0d4d3f4562d2d1786bfc`; testy `3abb2962ba3bd6066100bf2a4817e3947477000c` a deterministická oprava testu `7e7e16b89932a2f8ac9499e98ac54a1ece6152d9`.
-- Stav: implementované; CI run `48448533700` a Pages deployment run `48448531658` sa vyhodnocujú; predchádzajúca CI kontrola pre základnú implementáciu (run `48448426100`) úspešne prešla.
+- Stav: implementované; CI run `48448584851` a GitHub Pages deployment run `48448584080` úspešne dokončené pre commit plánu `7125afe1792dc0c74c43e77974d7fcee4691ad39`.
+
+
+## 75. Oddych a spokojnosť kolónie – Rekreačné centrum
+- Pridaná budova Rekreačné centrum: cena 260 CR, spotreba 4 MW a odomknutie po výskume Odolná priemyselná sieť. Budova má vlastný vizuál na mape a používa existujúce dátovo riadené stavebné menu.
+- Pridaná profesia Animátor. Možno ho priradiť iba do Rekreačného centra; jedno centrum má jedno pracovné miesto a celá kolónia môže mať najviac dvoch aktívnych animátorov.
+- Mechanika je previazaná so zásobovaním: po úspešnom 60-sekundovom cykle spotreby potravín poskytuje každý zdravý animátor v zapnutom centre ďalšie +2 body morálky celej kolónie a všetkých kolonistov. Pri nedostatku potravín sa bonus neuplatní; chorý animátor ani vypnuté centrum službu neposkytujú. Hráč tak musí zvážiť investíciu 260 CR, energetickú spotrebu a pridelenie pracovníka namiesto výrobnej profesie.
+- Manažment kolónie vysvetľuje podmienky služby a zobrazuje počet aktívnych animátorov. Save/load zachováva novú profesiu aj pracovisko; staršie pozície ostávajú kompatibilné.
+- Cielené testy: profesia a povolené pracovisko, limit jedného pracovníka na centrum a dvoch v celej kolónii, morálka pri dostatku aj nedostatku jedla, vypnuté centrum a save/load.
+- Commits: budova `4685ab981880945327ad873925594fff23cfb99d`; simulácia `e68998ade58ac3002b8ecae63b530ae8f615c6bf` a globálny limit pracovníkov `698307a38e6ac1f4bb7b99fdbf174635b9e9d694`; save/load `d175b6214f216c7893fa602e6ba04fea5e4540d8`; UI `42021814d3e9ee1b8e664c4d7282e21e0d99bd5a`; renderer `8ca5cc2789d44af7214f2da4e4a28d9434851fc2`; testy `819767284628116e0d575460b289c904e5f78472` a kontrola globálneho limitu `d979c16233dde2d9d7102adff45fc91737e7455d`.
+- Stav: implementované; CI a GitHub Pages sa vyhodnocujú po aktualizácii plánu.
