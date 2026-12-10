@@ -10,7 +10,7 @@ function spritePoint(type, x, y, cellX, cellY) {
 
 test("sprite hitboxes cover the visible ground platform for every authored building", () => {
   const types = getBuildingSpriteHitboxTypes();
-  assert.deepEqual(types.sort(), ["assembler", "generator", "hub", "miner", "nuclear_reactor", "refinery", "smelter"]);
+  assert.deepEqual(types.sort(), ["assembler", "generator", "habitat_dome", "greenhouse", "hub", "miner", "nuclear_reactor", "refinery", "smelter", "storage"]);
   for (const type of types) {
     // Atlas cell point (200,270), the centre of the shared ground platform.
     const [worldX, worldY] = spritePoint(type, 12, 8, 200, 270);
@@ -73,4 +73,15 @@ test("nuclear reactor uses its procedural foundation dimensions for tap and coll
   assert.equal(isCircleOverlappingBuildingSprite("nuclear_reactor", x + 0.5, y + 0.5, 0.02, x, y), true);
   // The collision radius does not extend into the walkable margin around the foundation.
   assert.equal(isCircleOverlappingBuildingSprite("nuclear_reactor", x - 0.16, y + 0.5, 0.02, x, y), false);
+});
+
+
+test("habitat dome, greenhouse and storage use authored solid-body hitboxes", () => {
+  for (const type of ["habitat_dome", "greenhouse", "storage"]) {
+    const [centerX, centerY] = spritePoint(type, 20, 20, 200, 220);
+    assert.equal(isPointInBuildingSpriteHitbox(type, centerX, centerY, 20, 20), true, type);
+    assert.equal(isCircleOverlappingBuildingSprite(type, centerX, centerY, 0.02, 20, 20), true, type);
+    const [cornerX, cornerY] = spritePoint(type, 20, 20, 10, 10);
+    assert.equal(isCircleOverlappingBuildingSprite(type, cornerX, cornerY, 0.02, 20, 20), false, type);
+  }
 });
