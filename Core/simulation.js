@@ -22,7 +22,7 @@ import {
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { PLANETS } from "../Data/planets.js";
-import { recordBiomeDiscoveryClue } from "../Data/biome-discovery.js";
+import { recordBiomeDiscoveryClue, getBiomeZoneDiscoveryStatus } from "../Data/biome-discovery.js";
 import { updateEnvironment } from "./environment.js";
 import { advanceBiomeEvents, getBiomeEventMiningMultiplier, BIOME_FIELD_EVENTS } from "./biome-events.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
@@ -1032,10 +1032,25 @@ export function triggerPlayerAction(state, dt = 0.016) {
           state.statusMessage = `Odomykám zónu ${z.name} u hosta...`;
           return;
         }
-        if (state.credits >= z.cost) {
-          state.credits -= z.cost;
+        const discovery = getBiomeZoneDiscoveryStatus(state, z.id);
+        if (discovery.required && !discovery.ready) {
+          state.statusMessage = "Neznáma oblasť: " + discovery.requirement.title + " • Chýbajúce stopy: " +
+            discovery.missing.map((id) => ({
+              rust_archive: "archív prvej kolónie",
+              rust_signal: "záchranná expedícia",
+              copper_relay: "medený komunikačný uzol",
+              copper_expedition: "obnova relé",
+              silicon_lab: "kryštálové laboratórium",
+              silicon_survey: "vedecký prieskum kryštálov",
+              carbon_pump: "opustená čerpacia stanica",
+              carbon_expedition: "prieskum hlbinnej studne"
+            }[id] || id)).join(", ");
+        } else if (discovery.required || state.credits >= z.cost) {
+          if (!discovery.required) state.credits -= z.cost;
           z.unlocked = true;
-          state.statusMessage = `Odomknutá zóna: ${z.name}`;
+          state.statusMessage = discovery.required
+            ? "SIGNÁL POTVRDENÝ • OBLASŤ ODHALENÁ: " + z.name + " • " + discovery.requirement.title
+            : "Odomknutá zóna: " + z.name;
         } else {
           state.statusMessage = `Odomknutie zóny ${z.name} stojí ${z.cost} CR`;
         }
@@ -3050,12 +3065,24 @@ export function applyHostCoopAction(state, payload) {
     if (Math.hypot(rpx - (z.padX + 0.5), rpy - (z.padY + 0.5)) > MAX_DIST) {
       return { ok: false, message: "Príď bližšie k odomykaciemu bodu zóny" };
     }
-    if (state.credits < z.cost) {
+    const discovery = getBiomeZoneDiscoveryStatus(state, z.id);
+    if (discovery.required && !discovery.ready) {
+      return {
+        ok: false,
+        message: "Chýbajú príbehové stopy: " + discovery.missing.join(", ")
+      };
+    }
+    if (!discovery.required && state.credits < z.cost) {
       return { ok: false, message: `Odomknutie zóny ${z.name} stojí ${z.cost} CR` };
     }
-    state.credits -= z.cost;
+    if (!discovery.required) state.credits -= z.cost;
     z.unlocked = true;
-    return { ok: true, message: `Odomknutá zóna: ${z.name}` };
+    return {
+      ok: true,
+      message: discovery.required
+        ? "SIGNÁL POTVRDENÝ • OBLASŤ ODHALENÁ: " + z.name + " • " + discovery.requirement.title
+        : `Odomknutá zóna: ${z.name}`
+    };
   }
 
   if (payload.kind === "transfer") {
