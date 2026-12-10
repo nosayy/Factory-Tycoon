@@ -89,7 +89,7 @@ test("player can slide along the side of a building", () => {
 
 test("collision uses the configured building footprint", () => {
   const state = createInitialState();
-  state.placedBuildings = [{ id: "large", type: "splitter", x: 5, y: 5, w: 2, h: 2 }];
+  state.placedBuildings = [{ id: "large", type: "belt", x: 5, y: 5, w: 2, h: 2 }];
   assert.equal(isPlayerPositionBlocked(state, 6.5, 6.5), true);
   assert.equal(isPlayerPositionBlocked(state, 4.5, 5.5), false);
 });
