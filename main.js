@@ -8,7 +8,7 @@ import {
   applyClientCoopAck,
   isBuildingUnlocked
 } from "./Core/simulation.js";
-import { renderGame } from "./Render/renderer.js?v=world-80x80-1";
+import { renderGame } from "./Render/renderer.js?v=world-layout-grid-2";
 import { setupControls } from "./Ui/controls.js?v=building-hitboxes-1";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
