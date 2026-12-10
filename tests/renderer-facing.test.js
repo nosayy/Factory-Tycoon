@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -108,4 +108,26 @@ test("robot workers spend a meaningful cycle working at their assigned workplace
 test("robot worker activity timing remains safe for invalid or negative render time", () => {
   assert.deepEqual(getColonistActivityProfile(NaN, 0), getColonistActivityProfile(0, 0));
   assert.deepEqual(getColonistActivityProfile(-10, 0), getColonistActivityProfile(0, 0));
+});
+
+
+test("HUB atlas overlay exposes live storage activity and deterministic scan motion", () => {
+  const empty = getHubOperationalVisualProfile({}, 2);
+  const loaded = getHubOperationalVisualProfile({ iron_ore: 12, copper_ore: 4, coal: 0 }, 2);
+  assert.equal(empty.status, "STANDBY");
+  assert.equal(empty.activeSlots, 0);
+  assert.equal(loaded.status, "STORAGE_ACTIVE");
+  assert.equal(loaded.totalItems, 16);
+  assert.equal(loaded.activeSlots, 2);
+  assert.equal(loaded.pulse, empty.pulse);
+  assert.equal(loaded.scanAngle, empty.scanAngle);
+  assert.notEqual(getHubOperationalVisualProfile({}, 3).scanAngle, empty.scanAngle);
+});
+
+test("HUB operational visual profile safely handles malformed storage and time", () => {
+  const profile = getHubOperationalVisualProfile({ iron_ore: "bad", copper_ore: -5, coal: 3 }, NaN);
+  assert.equal(profile.totalItems, 3);
+  assert.equal(profile.activeSlots, 1);
+  assert.equal(profile.pulse, 0.5);
+  assert.equal(profile.scanAngle, 0);
 });
