@@ -416,28 +416,73 @@ function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subt
   const py = rect.y * tile;
   const pw = rect.w * tile;
   const ph = rect.h * tile;
+  const inset = Math.max(1, tile * .035);
+  const corner = Math.max(3, tile * .13);
 
-  ctx.fillStyle = fillColor;
-  ctx.fillRect(px + 2, py + 2, pw - 4, ph - 4);
+  ctx.save();
+  // Ground shadow and layered foundation give every world structure depth.
+  ctx.fillStyle = "rgba(2, 6, 14, .42)";
+  ctx.beginPath();
+  ctx.roundRect(px + inset * 2, py + inset * 3, pw - inset * 4, ph - inset * 2, Math.max(2, tile * .08));
+  ctx.fill();
+  ctx.fillStyle = "#111c29";
+  ctx.fillRect(px + inset, py + ph - tile * .12, pw - inset * 2, tile * .1);
+
+  const panel = ctx.createLinearGradient(px, py, px + pw, py + ph);
+  panel.addColorStop(0, "rgba(255,255,255,.10)");
+  panel.addColorStop(.22, fillColor);
+  panel.addColorStop(1, "rgba(2,6,14,.32)");
+  ctx.fillStyle = panel;
+  ctx.fillRect(px + inset, py + inset, pw - inset * 2, ph - inset * 2);
+
+  // Recessed inner frame, bright upper edge and four reinforced corners.
+  ctx.strokeStyle = "rgba(2,6,14,.72)";
+  ctx.lineWidth = Math.max(2, tile * .065);
+  ctx.strokeRect(px + inset * 2, py + inset * 2, pw - inset * 4, ph - inset * 4);
   ctx.strokeStyle = borderColor;
-  ctx.lineWidth = Math.max(1.5, tile * 0.05);
-  ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
+  ctx.lineWidth = Math.max(1.2, tile * .028);
+  ctx.strokeRect(px + inset * 2, py + inset * 2, pw - inset * 4, ph - inset * 4);
+  ctx.globalAlpha = .72;
+  ctx.lineWidth = Math.max(1.5, tile * .045);
+  for (const [sx, sy] of [[1,1],[-1,1],[1,-1],[-1,-1]]) {
+    const cx = sx > 0 ? px + inset * 2 : px + pw - inset * 2;
+    const cy = sy > 0 ? py + inset * 2 : py + ph - inset * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + sy * corner);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + sx * corner, cy);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Narrow title rail keeps labels legible without hiding the building art.
+  const railY = py + tile * .08;
+  const railH = Math.max(3, tile * .055);
+  ctx.fillStyle = borderColor;
+  ctx.globalAlpha = .78;
+  ctx.fillRect(px + tile * .12, railY, pw - tile * .24, railH);
+  ctx.globalAlpha = 1;
 
   ctx.fillStyle = "#f8fafc";
-  ctx.font = `700 ${Math.max(10, Math.floor(tile * 0.25))}px system-ui, sans-serif`;
+  ctx.font = `800 ${Math.max(10, Math.floor(tile * .25))}px system-ui, sans-serif`;
   ctx.textAlign = "center";
-  ctx.fillText(title, px + pw / 2, py + tile * 0.36);
+  ctx.textBaseline = "alphabetic";
+  ctx.shadowColor = "rgba(0,0,0,.85)";
+  ctx.shadowBlur = Math.max(2, tile * .045);
+  ctx.fillText(title, px + pw / 2, py + tile * .36, Math.max(20, pw - tile * .2));
 
+  ctx.shadowBlur = 0;
   ctx.fillStyle = "#e2e8f0";
-  ctx.font = `600 ${Math.max(8.5, Math.floor(tile * 0.19))}px system-ui, sans-serif`;
-  const stepY = tile * 0.24;
-  const startY = py + tile * 0.64;
+  ctx.font = `650 ${Math.max(8.5, Math.floor(tile * .19))}px system-ui, sans-serif`;
+  const stepY = tile * .24;
+  const startY = py + tile * .64;
   subtitleLines.forEach((line, idx) => {
     const yPos = startY + idx * stepY;
     if (yPos < py + ph - 4) {
-      ctx.fillText(line, px + pw / 2, yPos);
+      ctx.fillText(line, px + pw / 2, yPos, Math.max(20, pw - tile * .18));
     }
   });
+  ctx.restore();
 }
 
 
