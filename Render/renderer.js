@@ -726,6 +726,18 @@ export function renderGame(ctx, state, vw, vh) {
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.16))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText("LOG", cx, py + tile * 0.88);
+    } else if (b.type === "clinic") {
+      ctx.fillStyle = "rgba(136, 19, 55, 0.88)";
+      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.strokeStyle = isSelected ? "#ffffff" : "#fb7185";
+      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+      ctx.fillStyle = "#ffe4e6";
+      ctx.fillRect(cx - tile * 0.09, cy - tile * 0.27, tile * 0.18, tile * 0.54);
+      ctx.fillRect(cx - tile * 0.27, cy - tile * 0.09, tile * 0.54, tile * 0.18);
+      ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.16))}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("MED", cx, py + tile * 0.9);
     } else if (b.type === "greenhouse") {
       ctx.fillStyle = "rgba(54, 83, 20, 0.88)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
@@ -928,7 +940,8 @@ export function renderGame(ctx, state, vw, vh) {
     technician: "#67e8f9",
     engineer: "#c4b5fd",
     logistician: "#fbbf24",
-    scout: "#fb7185"
+    scout: "#fb7185",
+    medic: "#fda4af"
   };
   const professionLabels = {
     botanist: "BOT",
@@ -936,7 +949,8 @@ export function renderGame(ctx, state, vw, vh) {
     technician: "TECH",
     engineer: "INZ",
     logistician: "LOG",
-    scout: "PR"
+    scout: "PR",
+    medic: "MED"
   };
   for (let index = 0; index < colonists.length; index++) {
     const colonist = colonists[index];
