@@ -980,3 +980,13 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy: požiadavka výskumu, odmietnutie neznámeho materiálu, správne bočné a priame smerovanie, blokovaný preferovaný výstup a návrat k pôvodnému striedavému režimu. Pôvodné logistické testy naďalej chránia kompatibilitu starých rozdeľovačov.
 - Commits: jadro smerovania `5e3caaa4a8c589ceeb660729b6f870baf4cceb8c`; výskum `f17d078622b58ff295d0fdb49e0d014b485cafc8`; blueprinty a konfigurácia `9a4eb3ce2c16244182d1eef82cf03e5709298cdc`; UI `6ddbd8439b5700ccdc4ea4cdce7d4aaf7790c7ce`; vizuálne označenie `b21f082216b80dd632186556dcc66759370cb975`; cielené testy `7b1814a48965c0db27df9e98b465307de4c91f1a`; zaradenie do CI `cde2b352da4ece29e3744b7b3be15571d567d4ab`.
 - Stav: implementácia a cielené testy zapracované; CI run `48455103015` a GitHub Pages deployment run `48455101574` sa vyhodnocujú. Pred potvrdením vydania treba overiť oba výsledky.
+
+
+## 79. Diagnostika výrobných liniek a identifikácia úzkych miest
+- Do výrobnej vrstvy pribudla samostatná analýza aktuálneho stavu strojov: priechodný tok, chýbajúci vstup, plný výstup, nedostatok energie, porucha a vypnutý stroj. Diagnostika rešpektuje konkrétny recept lisu, vstupné množstvá, kapacity výstupných zásobníkov a stav napájacej siete.
+- Manažment > Výroba teraz zobrazuje súhrn počtu strojov bez blokovania a počty jednotlivých typov problémov. Najvážnejšie zásahy sú zoradené podľa priority: porucha, energia, zablokovaný výstup, chýbajúci vstup a vypnutý stroj.
+- Každé zistené úzke miesto má praktický ďalší krok: oprava, rozšírenie/uvoľnenie energetickej siete, odvoz materiálu z výstupu alebo doplnenie konkrétnej vstupnej suroviny. Panel sa prepočítava z aktuálneho stavu, neukladá odvodené údaje a nevyžaduje migráciu save.
+- Diagnostika nezamieňa nečinný stroj bez vstupov s energetickým problémom; stav napájania označí iba pri reálnom odbere a zníženej účinnosti siete.
+- Cielené testy pokrývajú plné výstupy a chýbajúce vstupy, prioritu poruchy a nedostatku energie, nečinné stroje a receptové požiadavky montážneho lisu.
+- Commits: analytické jadro `e8a3b7b4ffda08e5cdff35dac8ace073bec2edf7`, korekcia diagnostiky nečinných strojov `80930729a3f4f134ad77907c317b8935f8043939`, manažment UI `9586352976879a8fc0a945d6b9d5989a2c91bb68`, cielené testy `be9b3e431a328c1da818aa8ebba01acdb10d1e5d`, CI konfigurácia `61be4050025e5041c3e79da8109c283518759ac6`.
+- Stav: implementované; CI run `48467391488` a GitHub Pages deployment run `48467398320` sa vyhodnocujú. Nasadenie potvrdím až po úspešnom dokončení Pages workflow.
