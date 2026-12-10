@@ -1,13 +1,91 @@
 import { MAP_SIZE, getTileSize } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
-import { isTileUnlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
+import { isTileUnlocked, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
 import { PLANETS } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
 
 export const floatingActionButtons = [];
+
+const colonistRouteCache = new WeakMap();
+
+function getColonistVisualRoute(state, colonist, home, workplace) {
+  const mapSize = Math.max(1, Number(state.mapSize) || MAP_SIZE);
+  const layoutKey = [
+    home.x, home.y, home.w, home.h,
+    workplace?.id || "home", workplace?.x || 0, workplace?.y || 0,
+    workplace?.w || 1, workplace?.h || 1,
+    (state.zones || []).map((z) => z.id + (z.unlocked ? "1" : "0")).join(","),
+    (state.placedBuildings || []).map((b) => [b.id,b.x,b.y,b.w||1,b.h||1].join(":")).join("|")
+  ].join("/");
+  const cached = colonistRouteCache.get(colonist);
+  if (cached?.key === layoutKey) return cached.route;
+
+  const exitTiles = (rect) => {
+    const x=Math.floor(rect.x), y=Math.floor(rect.y);
+    const w=Math.max(1,Math.floor(rect.w||1)), h=Math.max(1,Math.floor(rect.h||1));
+    const candidates=[];
+    for(let dx=0;dx<w;dx++){candidates.push({x:x+dx,y:y-1});candidates.push({x:x+dx,y:y+h});}
+    for(let dy=0;dy<h;dy++){candidates.push({x:x-1,y:y+dy});candidates.push({x:x+w,y:y+dy});}
+    return candidates.filter(p=>p.x>=0&&p.y>=0&&p.x<mapSize&&p.y<mapSize&&
+      isTileUnlocked(state,p.x,p.y)&&!isPlayerPositionBlocked(state,p.x+.5,p.y+.5));
+  };
+  const homePoint={x:home.x+home.w/2,y:home.y+home.h/2};
+  const targetRect=workplace||home;
+  const targetPoint={x:targetRect.x+(targetRect.w||1)/2,y:targetRect.y+(targetRect.h||1)/2};
+  const starts=exitTiles(home).sort((a,b)=>Math.hypot(a.x+.5-homePoint.x,a.y+.5-homePoint.y)-Math.hypot(b.x+.5-homePoint.x,b.y+.5-homePoint.y));
+  const goals=exitTiles(targetRect).sort((a,b)=>Math.hypot(a.x+.5-targetPoint.x,a.y+.5-targetPoint.y)-Math.hypot(b.x+.5-targetPoint.x,b.y+.5-targetPoint.y));
+  if(!starts.length||!goals.length){
+    const fallback=[homePoint,targetPoint];
+    colonistRouteCache.set(colonist,{key:layoutKey,route:fallback});
+    return fallback;
+  }
+  const start=starts[0], goal=goals[0];
+  const startIndex=start.y*mapSize+start.x, goalIndex=goal.y*mapSize+goal.x;
+  const parent=new Int32Array(mapSize*mapSize); parent.fill(-2); parent[startIndex]=-1;
+  const queue=new Int32Array(mapSize*mapSize); let head=0,tail=0; queue[tail++]=startIndex;
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  while(head<tail&&parent[goalIndex]===-2){
+    const index=queue[head++],x=index%mapSize,y=Math.floor(index/mapSize);
+    for(const [dx,dy] of dirs){
+      const nx=x+dx,ny=y+dy;
+      if(nx<0||ny<0||nx>=mapSize||ny>=mapSize)continue;
+      const next=ny*mapSize+nx;
+      if(parent[next]!==-2||!isTileUnlocked(state,nx,ny)||isPlayerPositionBlocked(state,nx+.5,ny+.5))continue;
+      parent[next]=index;queue[tail++]=next;
+    }
+  }
+  const route=[];
+  if(parent[goalIndex]!==-2){
+    let cursor=goalIndex;
+    while(cursor!==-1){route.push({x:cursor%mapSize+.5,y:Math.floor(cursor/mapSize)+.5});cursor=parent[cursor];}
+    route.reverse();
+  } else {
+    route.push({x:start.x+.5,y:start.y+.5},{x:goal.x+.5,y:goal.y+.5});
+  }
+  colonistRouteCache.set(colonist,{key:layoutKey,route});
+  return route;
+}
+
+function sampleVisualRoute(route, progress) {
+  if(!route?.length)return {x:0,y:0,dx:0,dy:0};
+  if(route.length===1)return {x:route[0].x,y:route[0].y,dx:0,dy:0};
+  const lengths=[];let total=0;
+  for(let i=1;i<route.length;i++){const len=Math.hypot(route[i].x-route[i-1].x,route[i].y-route[i-1].y);lengths.push(len);total+=len;}
+  let remaining=Math.max(0,Math.min(1,progress))*total;
+  for(let i=0;i<lengths.length;i++){
+    const a=route[i],b=route[i+1],len=lengths[i];
+    if(remaining<=len||i===lengths.length-1){
+      const t=len?Math.max(0,Math.min(1,remaining/len)):0;
+      return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,dx:b.x-a.x,dy:b.y-a.y};
+    }
+    remaining-=len;
+  }
+  const last=route[route.length-1],prev=route[route.length-2];
+  return {x:last.x,y:last.y,dx:last.x-prev.x,dy:last.y-prev.y};
+}
 
 const RUIN_BIOME_COLORS = {
   rustlands: ["rgba(155, 104, 64, 0.18)", "#d7a36c"],
@@ -1619,24 +1697,22 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       x: home.x + home.w / 2 - 0.28 + (index % 2) * 0.56,
       y: home.y + home.h / 2 + 0.35 + (index % 3) * 0.12
     };
-    const workPoint = workplace
-      ? { x: workplace.x + (workplace.w || 1) / 2, y: workplace.y + (workplace.h || 1) / 2 }
-      : homePoint;
-    // Pracovníci chodia medzi HUB-om a prideleným pracoviskom; na pracovisku
-    // zostanú pri stroji. Už neobiehajú budovu po kružnici.
+    const route = getColonistVisualRoute(state, colonist, home, workplace);
+    // Robotický pracovník používa trasu okolo prekážok, nie priamku cez stroje.
     const routePhase = (animationTime / 8 + index * 0.29) % 2;
     const travel = routePhase <= 1 ? routePhase : 2 - routePhase;
-    const workerX = homePoint.x + (workPoint.x - homePoint.x) * travel;
-    const workerY = homePoint.y + (workPoint.y - homePoint.y) * travel;
+    const routeSample = sampleVisualRoute(route, travel);
+    const workerX = routeSample.x;
+    const workerY = routeSample.y;
     if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1) continue;
     const profession = colonist.profession || "botanist";
-    const atWork = Boolean(workplace) && travel > 0.88;
+    const atWork = Boolean(workplace) && travel > 0.94;
     const workAnimation = atWork && ["miner", "smelter", "refinery", "assembler"].includes(workplace.type)
       ? "mine"
       : atWork ? "idle" : workplace ? "walk" : "idle";
     const direction = routePhase <= 1 ? 1 : -1;
-    const dx = (workPoint.x - homePoint.x) * direction;
-    const dy = (workPoint.y - homePoint.y) * direction;
+    const dx = routeSample.dx * direction;
+    const dy = routeSample.dy * direction;
     drawEngineerAvatar(workerX, workerY, {
       fillColor: professionColors[profession] || "#cbd5e1",
       strokeColor: "#0f172a",
