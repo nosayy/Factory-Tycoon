@@ -255,15 +255,15 @@
 - [x] Opravené neplatné delta-time: `updateSimulation` teraz normalizuje undefined/NaN/Infinity/záporné hodnoty na nulu.
 - [x] Opravená normalizácia starých uložených pozícií hráča/kamery a úrovní upgrade, aby reťazce `NaN`/`Infinity` nepoškodili stav.
 - [x] Opravené posúvanie výskumu: manažmentový drawer má pevné hranice viewportu, `#mgmt-scroll-body` je flex scroll oblasť a `.research-list` dostáva reálnu výšku; odstránený chybný vlastný drag handler, ponechané natívne `overflow-y:auto` a `touch-action:pan-y`.
-- [x] Výskumný archív a denník majú limitovanú výšku (34 % panelu, na nízkej landscape obrazovke 20 %), aby samotné technologické karty nezostali stlačené na niekoľko pixelov.
-- [x] Opravené prekrývanie HUD tlačidiel minimapou v portrétnom rozlíšení; minimapa sa presúva pod horný HUD doľava, mimo rýchlych ovládacích prvkov.
+- [x] Výskumný archív a denník majú limitovanú výšku; na nízkej landscape obrazovke sa zároveň zmenší navigácia na 6 stĺpcov a zmenší sa horný panel, aby technologické karty dostali použiteľnú výšku.
+- [x] Opravené prekrývanie HUD tlačidiel minimapou: v portréte je pod tutoriálom doľava, v landscape je hore na stred, mimo batohu, joysticku a AKCIA.
 - [~] Playwright headless Chromium na lokálnom `127.0.0.1:3000`, viewport 390×844: štart, pohyb, dostupnosť AKCIA, inventár, manažment, minimapa, pauza, reštart a zachytávanie console.error/pageerror — čaká na posledný zelený CI beh.
 - [x] Dočasný portrétny E2E súbor odstránený; jeho scenár je súčasťou `tests/e2e/factory.spec.js`.
 
 ### Nájdené chyby podľa závažnosti
 - [ ] **MAJOR — Co-op zrušenie pripájania:** `disconnect()` môže zrušiť aktuálne spojenie, ale rozbehnutý `joinRoom()`/`_connectClientRelay()` nemá cancellation/session token. Neskorá udalosť `relay_ready` môže znovu nastaviť `this.conn` a `this.transport` po odpojení. Potvrdené dočasným Node testom; oprava zostáva otvorená. Súbory: `Coop/coopManager.js` (riadky 209, 431–473, 1117–1190).
 - [x] **MAJOR — výskumné karty nebolo možné posúvať:** drawer nemal obmedzenú výšku a zoznam sa roztiahol na celú výšku obsahu (bez scroll viewportu); navyše vlastný drag handler mieril nesprávne a `touch-action:none` blokovalo gesto. Opravené viewportovým layoutom draweru, flex výškami a natívnym scrollom `.research-list` v `style.css`/`Ui/management.js`.
-- [x] **MAJOR — minimapa blokovala AKCIA v mobile na 390×844:** minimapa prekrývala rýchle ovládacie prvky v hornej pravej časti aj akciu podľa výšky panelu. Opravené presunom pod tutoriál doľava v `style.css`.
+- [x] **MAJOR — minimapa blokovala AKCIA v mobile na 390×844:** minimapa prekrývala rýchle ovládacie prvky aj AKCIA v kompaktnom landscape. Opravené umiestnením mimo ovládacích zón v portréte aj landscape v `style.css`; Playwright teraz kontroluje zásahové body batohu a AKCIA.
 - [x] **MAJOR — poškodený starý save mohol načítať NaN/Infinity pozíciu hráča a nekonečný batoh:** normalizácia preberala číselné polia bez validácie. Opravené v `Core/state.js`.
 - [x] **MINOR — neplatné delta-time mohlo zmeniť súradnice hráča na NaN:** `updateSimulation` používal delta bez vstupnej validácie. Opravené v `Core/simulation.js`.
 - [ ] **CRITICAL — nič potvrdené v tomto audite.**
