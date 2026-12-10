@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -34,6 +34,13 @@ test("production machine classes have distinct readable accent materials", () =>
   const accents = types.map((type) => getProductionMachineAccent(type));
   assert.equal(new Set(accents).size, types.length);
   assert.equal(getProductionMachineAccent("unknown"), "#94a3b8");
+});
+
+test("HUB visual profile defines readable industrial shell and lighting", () => {
+  const profile = getHubVisualProfile();
+  assert.ok(profile.shell && profile.deck && profile.edge && profile.glass && profile.core && profile.accent);
+  assert.notEqual(profile.shell, profile.deck);
+  assert.notEqual(profile.edge, profile.accent);
 });
 
 test("five biome landmarks have distinct grounded lighting profiles", () => {
