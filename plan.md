@@ -841,3 +841,15 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy pokrývajú dokončenie všetkých piatich biómov, jednorazovú odmenu, uloženie/načítanie postupu a migráciu starších save súborov.
 - Commits: simulácia `6d3aa4fb8ebc6d14f726e71d18d314e33e3bddad`; save/load `0158246b15ec9a24fbd70c703d13b4fd7dfbee93`; UI `375192aa011bdc0b10dd240e4897d4d31681f2e3`, oprava textu `cd2fabb38a6cfe5a893168b4d8740dd2b800c0ac`; prieskumné testy `2f09ea848f8ebed63ef9ea9e0572cecc7ded09df`; testy migrácie `6f7944319ba49fb8723fc7d30216488be513c236`.
 - Stav: implementované; čaká sa na CI a Pages deployment. Veľký test celej hry zostáva odložený do dokončenia všetkých piatich biómov.
+
+
+## 66. Päť samostatných expedičných kontraktov a terénny prehľad
+- Expedičný katalóg teraz pokrýva všetkých päť biómov vlastnou výpravou: Rustlands (Zber opusteného skladu), Copper Dunes (Obnova medeného relé), Silicon Highlands (Vedecký prieskum kryštálov), Carbon Basin (Prieskum ropnej studne) a Volcanic Rift (Stopa starého signálu).
+- Každá výprava má vlastné trvanie, náklady, zásielku surovín, kreditovú odmenu a rizikové počasie. Riziko sa zaznamená pri odchode a zmena počasia počas misie ho spätne nemení.
+- Spustenie kontroluje odomknutie príslušného biómu ešte pred odpočítaním zásob. Chybové hlásenie vypíše konkrétne chýbajúce materiály; už neexistujú iba tri pevne zakódované varianty textu.
+- Nová karta **Expedície** v manažmente zobrazuje všetkých päť kontraktov, ich podmienky, náklady, odmeny, riziko počasia, počet dokončení v bióme, aktívny časovač a vyzdvihnutie návratovej zásielky. Klient co-op nemôže spustiť ani vyzdvihnúť hostiteľskú expedíciu.
+- Simulácia eviduje počet dokončených výprav pre každý bióm aj celkový počet. Výskyt biómu v prehľade sa počíta ako počet rôznych biómov s aspoň jednou dokončenou výpravou, nie ako surový počet misií.
+- Záznamy sa ukladajú v research state a pri načítaní sa normalizujú: neznáme biómy sa zahodia, počty sa orežú na nezáporné celé čísla.
+- Cielené testy pokrývajú odomknutie biómov pred spotrebou zásob, úspešné medené a uhoľné výpravy, odmeny, počítadlá, päťbiómový katalóg, riziko počasia a jeho nemenný snapshot počas misie; samostatný test pokrýva save/load počítadiel.
+- Commits: katalóg a simulácia `b15dfd79907e248df503d6479f01769ed1cc3892`, oprava hlásenia `4752abc02a6d9dced852fc42a7de9d0ff1c2817e`, záznamy save/load `6e47d2944ae0f09a304410c87035bbb4e037aa9f`, UI `cfab02b84e1ec435396279aacfec75a6b19bcda1`, testy kontraktov a záznamov `864493b8dffadb3861f7ea5a8b2e67e9a9197923`, `c12cef46d7f7d3b4ef2dbd4490a9dd52ca89ff3b`; opravy prehľadu a výslednej správy `27fedf9fd6f6fe29796747d7f12591bfa38d2733`, `fa92e33ccab9a31783bc06cd92a2d248022d9749`; rozšírené testy `e48712f4aa0a482e22cee6bb17f29bd43961744d`.
+- Stav: implementované; posledné CI testy a Pages deployment sa vyhodnocujú. Veľký integračný test celej hry zostáva odložený do dokončenia obsahu všetkých piatich biómov.
