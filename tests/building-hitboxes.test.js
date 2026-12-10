@@ -30,7 +30,7 @@ test("sprite hitboxes reject transparent atlas corners and distant taps", () => 
 });
 
 test("non-sprite building types return null to preserve rectangular footprint selection", () => {
-  assert.equal(isPointInBuildingSpriteHitbox("clinic", 12.5, 8.5, 12, 8), null);
+  assert.equal(isPointInBuildingSpriteHitbox("splitter", 12.5, 8.5, 12, 8), null);
   assert.equal(isPointInBuildingSpriteHitbox("belt", 12.5, 8.5, 12, 8), null);
 });
 
@@ -52,7 +52,7 @@ test("physical collision follows solid sprite silhouettes and ignores decorative
 });
 
 test("non-sprite structures retain their existing footprint collision fallback", () => {
-  assert.equal(isCircleOverlappingBuildingSprite("clinic", 12.5, 8.5, 0.22, 12, 8), null);
+  assert.equal(isCircleOverlappingBuildingSprite("splitter", 12.5, 8.5, 0.22, 12, 8), null);
 });
 
 
