@@ -919,7 +919,7 @@ Základná hra je pripravená na vydanie, keď:
 - Simulácia zostáva hostiteľská: logistické bonusy sa počítajú v autoritatívnom kroku dronovej logistiky a klient nemôže meniť pracoviská kolonistov. Staré uloženia nevyžadujú migráciu; existujúce profesie a priradenia ostávajú platné.
 - Cielené testy: odomknutie a parametre budovy, povolené/zakázané pracoviská, limit dvoch logistikov a dávka dronu 5/7/9 kusov.
 - Commits: budova `d9800128cf68d0daed610526603d2c5362d6dadb`; simulácia a profesia `8ae47096b281b5686c15ff159e10d3e819e56caa`; dotykové stavebné menu `d4807f70dae2b0ea8372e37bfa3cc260e190c82c`; UI kolónie `abfc0d8c75bbc94b552343b3da2196450e3ad01f`; renderer `b38db1da0e326b39d172e6969dc4af70d7013c00`; testy `a86685cefd38847ac787fcc4257f9d1d1de10567`, oprava validácie a testovacích prípadov `ce651d4bc2baa0696561ef68eb7ad703e43ca721`, `0e258459a81af06de677bf64e01ea9fd0b201f60`, `ba5075cf45eddf5c78893b50cf9d06bcd593919d`.
-- Stav: implementované; CI run `48447219113` pre finálny commit `176c61f` úspešný. GitHub Pages deployment run `48447217195` pre rovnaký commit bol pri poslednej kontrole ešte v stave `in_progress`; overiť finálny výsledok. Ďalšie rozšírenie kolónie má nadviazať na logistiku a prepojiť pracovné špecializácie s expedíciami a výrobou.
+- Stav: implementované; CI run `48447219113` úspešný. Následný Pages deployment run `48447297768` bol dokončený úspešne (nasadenie vetvy po zapracovaní logistickej kancelárie).
 
 ## 73. Prieskumníci a špecializované expedičné tímy
 - Pridaná profesia Prieskumník s vlastným farebným označením a skratkou v rendereri. Kolonistu možno v správe kolónie preradiť na prieskumníka a priradiť ho k expedičnému centru; expedičné centrum prijíma najviac dvoch prieskumníkov.
@@ -928,4 +928,14 @@ Základná hra je pripravená na vydanie, keď:
 - Opravená aj migrácia uložených pozícií: profesie Logistik a Prieskumník sa zachovajú pri načítaní namiesto nežiaducej konverzie na Technika. Existujúce staršie profesie zostávajú podporované.
 - Cielené testy: zmena profesie, platné/neplatné pracovisko, limit dvoch prieskumníkov, skrátenie výpravy o 10/20 %, snapshot času pri odchode a save/load kompatibilita profesií aj pracoviska.
 - Commits: jadro expedícií a profesia 5381ee995bac893422d5c47ceda0bb1eb194cd0b; save/load migrácia e6457c698fc40984024752520824542edace8d0d; manažment kolónie 084750f939dc60a8a16cefb489f5d34b9f10a676; renderer cb520c0b55df6e4a12edfa9a9bbf0ecad495cd5d; testy f0a6c96c6941a12a1a324cb6111d2784c83fd753, 8301c8f034ab83907412c7cadbe37cd4b07b014d; oprava UI a ETA 2a77fb22b81a8996a4e74deb157e728e6a78e71f, 63c1d84da2fadba7647b78516b8f85244759596f.
-- Stav: implementované; čaká sa na CI a Pages kontrolu.
+- Stav: implementované; CI run `48447812547` a GitHub Pages deployment run `48447810587` dokončené úspešne pre commit `ebcab74ce368fa3c3f71d6f51844b339d6862f76`.
+
+
+## 74. Zdravotná starostlivosť kolónie a Klinika
+- Pridaná Klinika ako pokročilá kolonistická budova: cena 280 CR, spotreba 3 MW a odomknutie po výskume Odolná priemyselná sieť. Má vlastný vizuálny motív na mape a je dostupná cez existujúce dátovo riadené stavebné menu.
+- Pridaná profesia Medik. Medika možno priradiť iba ku Klinike; jedna Klinika má kapacitu najviac dvoch medikov. Manažment kolónie zobrazuje profesiu, pracovisko, zdravotný stav a počet chorých kolonistov.
+- Nedostatok potravín pri pravidelnom zásobovacom cykle môže spôsobiť ochorenie dosiaľ zdravého kolonistu. Medik na Klinike ošetrí jedného chorého každých 30 sekúnd, obnoví mu časť morálky a mierne zlepší celkovú morálku kolónie. Bez medika pretrváva zdravotný problém; zásobovanie potravinami zostáva základnou prevenciou.
+- Nové zdravotné polia kolonistov a časovač kliniky sa ukladajú. Migrácia starších pozícií dopĺňa bezpečné predvolené hodnoty a zachováva profesie Medik.
+- Cielené testy: katalóg profesie, povolené a zakázané pracoviská, kapacita dvoch medikov, vznik ochorenia pri nedostatku potravín, liečenie v 30-sekundovom cykle a save/load zdravotného stavu.
+- Commits: budova Klinika `0902d1e41e3e71719fd2485e3d4d17076753d582`; simulácia a profesia `13813ad45edbaf673a260b1fc02040b7a889046a`; migrácia uložených pozícií `e068a1f1ec7bf70447c14d2ea365987671319efc`; UI kolónie `3cd6bcdd6068d106512c270d68dd38b6d87e412a` a oprava šablóny `e170f422addda7a8da57c90845408bc677b7c92d`; renderer `048a3dab8d536637b1771ff0b582be7357907ad9`; oprava hlásenia pri nedostatku jedla `052a52a28929b811c5aa0d4d3f4562d2d1786bfc`; testy `3abb2962ba3bd6066100bf2a4817e3947477000c` a deterministická oprava testu `7e7e16b89932a2f8ac9499e98ac54a1ece6152d9`.
+- Stav: implementované; CI run `48448426100` a Pages deployment run `48448423708` sa vyhodnocujú.
