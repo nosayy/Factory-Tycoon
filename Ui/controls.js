@@ -5,6 +5,7 @@ import {
   triggerPlayerAction,
   rotateBuildDirection,
   startMoveSelectedBuilding,
+  cancelMoveSelectedBuilding,
   sellSelectedBuilding,
   distToRect,
   isBuildingUnlocked,
@@ -131,12 +132,31 @@ export function setupControls(canvas, state, options = {}) {
     });
   }
 
+  const btnCancelMove = document.getElementById("btn-cancel-move");
+
+  function syncMoveControls() {
+    const moving = Boolean(state.movingBuildingId);
+    if (btnCancelMove) btnCancelMove.classList.toggle("hidden", !moving);
+    const placeButton = document.getElementById("btn-place");
+    if (placeButton) placeButton.textContent = moving ? "POTVRDIŤ PRESUN" : "POLOŽIŤ";
+  }
+
+  function beginSelectedBuildingMove() {
+    const started = startMoveSelectedBuilding(state);
+    syncMoveControls();
+    return started;
+  }
+
+  function cancelBuildingMove() {
+    const cancelled = cancelMoveSelectedBuilding(state);
+    if (cancelled) syncMoveControls();
+    return cancelled;
+  }
+
   function confirmPlacement() {
     if (state.movingBuildingId) {
       const target = state.hoverTile;
-      if (target) {
-        placeBuildingAt(state, "move", target.x, target.y);
-      }
+      if (target && placeBuildingAt(state, "move", target.x, target.y)) syncMoveControls();
       return;
     }
     if (state.selectedTool === "move" || state._explicitBuildingSelect) {
@@ -211,6 +231,7 @@ export function setupControls(canvas, state, options = {}) {
 
     if (e.key === "Escape") {
       e.preventDefault();
+      if (cancelBuildingMove()) return;
       handleBack();
       return;
     }
@@ -274,6 +295,10 @@ export function setupControls(canvas, state, options = {}) {
   const btnPlace = document.getElementById("btn-place");
   if (btnPlace) {
     btnPlace.addEventListener("click", confirmPlacement);
+  }
+
+  if (btnCancelMove) {
+    btnCancelMove.addEventListener("click", cancelBuildingMove);
   }
 
   const joyZone = document.getElementById("joystick-zone");
@@ -472,7 +497,7 @@ export function setupControls(canvas, state, options = {}) {
       if (hadMoved && !hadMultiTouch && !downHitButtonId && dragMoveCandidate && !state.movingBuildingId) {
         state.selectedBuildingId = dragMoveCandidate.id;
         state._explicitBuildingSelect = true;
-        startMoveSelectedBuilding(state);
+        beginSelectedBuildingMove();
         dragMoveOffset = {
           x: downTilePos.x - Number(dragMoveCandidate.x),
           y: downTilePos.y - Number(dragMoveCandidate.y)
@@ -539,7 +564,7 @@ export function setupControls(canvas, state, options = {}) {
       if (hitUp === hitOnDown || movedDist < 22) {
         if (hitOnDown === "rotate") rotateBuildDirection(state, true);
         else if (hitOnDown === "confirm") confirmPlacement();
-        else if (hitOnDown === "move_b") startMoveSelectedBuilding(state);
+        else if (hitOnDown === "move_b") beginSelectedBuildingMove();
         else if (hitOnDown === "sell_b") sellSelectedBuilding(state);
       }
       return;
