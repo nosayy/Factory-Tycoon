@@ -31,9 +31,24 @@ const MAINTAINABLE_BUILDING_TYPES = new Set(["miner", "generator", "smelter", "r
 
 export function isColonistHealthy(colonist) { return !colonist?.sick; }
 
+export function getColonistWorkContribution(colonist) {
+  if (!isColonistHealthy(colonist)) return 0;
+  const morale = Math.max(0, Math.min(100, Number.isFinite(Number(colonist?.morale)) ? Number(colonist.morale) : 70));
+  if (morale < 25) return 0.5;
+  if (morale < 50) return 0.75;
+  return 1;
+}
+
+export function getAssignedColonistWorkforce(state, profession, buildingId) {
+  return (state?.colony?.colonists || []).reduce((total, colonist) =>
+    colonist.profession === profession && colonist.workBuildingId === buildingId
+      ? total + getColonistWorkContribution(colonist)
+      : total, 0);
+}
+
 export function getTechnicianProductionMultiplier(state, building) {
   if (!building || !["smelter", "refinery", "assembler"].includes(building.type)) return 1;
-  const assigned = (state?.colony?.colonists || []).filter((colonist) => colonist.profession === "technician" && isColonistHealthy(colonist) && colonist.workBuildingId === building.id).length;
+  const assigned = getAssignedColonistWorkforce(state, "technician", building.id);
   return 1 + Math.min(2, assigned) * 0.05;
 }
 
@@ -1739,7 +1754,8 @@ export function advanceDroneLogistics(state, dt) {
     drone.timer %= 10;
     const available = Math.max(0, Math.floor(Number(source.storage?.[drone.itemId]) || 0));
     const targetStock = drone.mode === "supply" ? (Number(target.inputs?.[drone.itemId]) || 0) : 0;
-    const logisticians = Math.min(2, (state.colony?.colonists || []).filter((c) => c.profession === "logistician" && isColonistHealthy(c) && (state.placedBuildings || []).some((b) => b.id === c.workBuildingId && b.type === "logistics_office")).length);
+    const logisticsOffice = (state.placedBuildings || []).find((b) => b.type === "logistics_office");
+    const logisticians = Math.min(2, logisticsOffice ? getAssignedColonistWorkforce(state, "logistician", logisticsOffice.id) : 0);
     const batchCapacity = 5 + logisticians * 2;
     const capacity = drone.mode === "supply" ? Math.max(0, 20 - targetStock) : batchCapacity;
     const moved = Math.min(batchCapacity, available, capacity);
@@ -2047,7 +2063,7 @@ export function updateSimulation(state, dt) {
       b.bufferOut = b.bufferOut || 0;
 
       if (b.bufferOut < (BUILDINGS.miner.bufferMax || 12)) {
-        const miningMult = getResearchMultiplier(state, "miningSpeedMult") * (1 + Math.min(3, (state.colony?.colonists || []).filter((c) => c.profession === "miner" && isColonistHealthy(c) && c.workBuildingId === b.id).length) * 0.12) * (0.65 + 0.35 * Math.min(1, Math.max(0, Number(state.colony?.morale) || 0) / 80));
+        const miningMult = getResearchMultiplier(state, "miningSpeedMult") * (1 + Math.min(3, getAssignedColonistWorkforce(state, "miner", b.id)) * 0.12) * (0.65 + 0.35 * Math.min(1, Math.max(0, Number(state.colony?.morale) || 0) / 80));
         b.timer = (b.timer || 0) + dt * eff * richMult * miningMult * condition;
         if (b.timer >= BUILDINGS.miner.cycleSec) {
           b.timer = 0;
