@@ -75,3 +75,21 @@ test("AETHEL-4 biome rewards and campaign outposts point to real deposits and it
     assert.ok(ITEMS[itemId], `${depositId} references missing item ${itemId}`);
   }
 });
+
+
+test("opening grind budget targets roughly twenty minutes before basic automation", () => {
+  const node = RESEARCH_NODES.basic_automation;
+  const manualSeconds = 8;
+  const furnaceRawUnits = 4 + 2;
+  const automationRawUnits = node.cost.iron_plate + node.cost.wire_coil + node.cost.coal;
+  const rawExtractionSeconds = (furnaceRawUnits + automationRawUnits) * manualSeconds;
+  const smeltingSeconds = (node.cost.iron_plate + node.cost.wire_coil) * SMELTER_RECIPES.iron_ore.time;
+  const assemblyCycles =
+    Math.ceil(node.cost.iron_plate / ASSEMBLER_RECIPES.iron_plate.outputQty) +
+    Math.ceil(node.cost.wire_coil / ASSEMBLER_RECIPES.wire_coil.outputQty);
+  const assemblySeconds = assemblyCycles * ASSEMBLER_RECIPES.iron_plate.time;
+  const plannedCoreSeconds = rawExtractionSeconds + smeltingSeconds + assemblySeconds;
+  assert.equal(manualSeconds, 8);
+  assert.ok(plannedCoreSeconds >= 19 * 60, `opening core work is only ${Math.round(plannedCoreSeconds / 60)} minutes`);
+  assert.ok(plannedCoreSeconds <= 24 * 60, `opening core work exceeds intended grind window: ${Math.round(plannedCoreSeconds / 60)} minutes`);
+});
