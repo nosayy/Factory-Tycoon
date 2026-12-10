@@ -9,6 +9,45 @@ import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
 
 export const floatingActionButtons = [];
 
+/**
+ * Quantizes a movement vector to one of eight stable character facings.
+ * The character stays upright; left-facing poses are mirrored rather than rotated.
+ */
+export function getAvatarFacingPose(dirX = 1, dirY = 0) {
+  let x = Number(dirX) || 0;
+  let y = Number(dirY) || 0;
+  const length = Math.hypot(x, y);
+  if (length < 0.001) {
+    x = 1;
+    y = 0;
+  } else {
+    x /= length;
+    y /= length;
+  }
+
+  const sector = Math.round(Math.atan2(y, x) / (Math.PI / 4));
+  const angle = sector * (Math.PI / 4);
+  const facingX = Math.cos(angle);
+  const facingY = Math.sin(angle);
+  const mirrorX = facingX < -0.2;
+  const localFacingX = mirrorX ? -facingX : facingX;
+  const backFacing = facingY < -0.35 && Math.abs(facingX) < 0.72;
+
+  return {
+    facingX,
+    facingY,
+    mirrorX,
+    backFacing,
+    frontAlpha: backFacing ? 0.12 : 1,
+    visorAlpha: backFacing ? 0.08 : Math.max(0.42, Math.min(1, 0.72 + facingY * 0.18 + Math.abs(facingX) * 0.1)),
+    faceX: localFacingX * 0.3,
+    faceY: facingY * 0.14,
+    horizontalWeight: Math.abs(facingX),
+    verticalWeight: Math.abs(facingY)
+  };
+}
+
+
 const colonistRouteCache = new WeakMap();
 const colonistWalkabilityCache = new WeakMap();
 
