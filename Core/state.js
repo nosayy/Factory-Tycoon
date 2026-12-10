@@ -103,7 +103,7 @@ export function createInitialState() {
     beltDir: { dx: 1, dy: 0 },
     buildDir: { dx: 1, dy: 0 },
     zoom: 1,
-    camera: { x: 11, y: 12 },
+    camera: { x: 16, y: 14 },
 
     upgrades: {
       backpackTier: 1,
@@ -125,8 +125,8 @@ export function createInitialState() {
     playerMoveTarget: null,
 
     player: {
-      x: 11,
-      y: 12,
+      x: 16,
+      y: 14,
       dirX: 1,
       dirY: 0,
       animState: "idle",
@@ -152,10 +152,10 @@ export function createInitialState() {
 
     remotePlayer: {
       active: false,
-      x: 12,
-      y: 12,
-      targetX: 12,
-      targetY: 12,
+      x: 17,
+      y: 14,
+      targetX: 17,
+      targetY: 14,
       dirX: 1,
       dirY: 0,
       animState: "idle",
@@ -173,7 +173,7 @@ export function createInitialState() {
     ruins: (planetDef.ruins || []).map((r) => ({ ...r, discovered: false })),
 
     hub: {
-      x: 10,
+      x: 8,
       y: 8,
       w: 2,
       h: 2,
@@ -192,7 +192,7 @@ export function createInitialState() {
     },
 
     furnaceSite: {
-      x: 13,
+      x: 11,
       y: 8,
       w: 2,
       h: 2,
@@ -215,7 +215,7 @@ export function createInitialState() {
 
     // Samostatná obchodná výkupňa; expedície majú vlastné centrum na inom mieste.
     marketPost: {
-      x: 13,
+      x: 11,
       y: 12,
       w: 2,
       h: 2
@@ -223,14 +223,14 @@ export function createInitialState() {
 
     expeditionPad: {
       x: 15,
-      y: 6,
+      y: 8,
       w: 2,
       h: 2,
       mission: { status: "idle", remaining: 0, completedRuns: 0, missionId: null, dispatchWeather: null, riskPenalty: 0, lastMissionId: null, lastRiskPenalty: 0 }
     },
 
     launchPad: {
-      x: 9,
+      x: 8,
       y: 15,
       w: 3,
       h: 2,
