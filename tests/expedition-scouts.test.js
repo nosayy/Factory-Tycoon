@@ -172,3 +172,18 @@ test("unknown ready expedition IDs survive normalization for safe manual recover
   clearSave();
   delete globalThis.localStorage;
 });
+
+
+test("claiming a ready expedition initializes missing research before updating completion data", () => {
+  const state = {
+    expeditionPad: { mission: { status: "ready", missionId: "salvage", riskPenalty: 0, completedRuns: 0 } },
+    hub: { storage: {} },
+    credits: 0
+  };
+  assert.equal(claimExpeditionReward(state), true);
+  assert.equal(state.research.expeditionsTotal, 1);
+  assert.equal(state.research.expeditionsCompleted.rustlands, 1);
+  assert.equal(state.hub.storage.iron_plate, EXPEDITION_MISSIONS.salvage.rewards.iron_plate);
+  assert.equal(state.credits, EXPEDITION_MISSIONS.salvage.credits);
+  assert.equal(state.expeditionPad.mission.status, "idle");
+});
