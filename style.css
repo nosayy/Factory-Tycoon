@@ -2726,3 +2726,135 @@ html.debug-mode #factory-debug { display: block !important; }
   }
   .mgmt-worker-row b { text-align: left; }
 }
+
+
+/* HUD CASCADE RECONCILIATION — final layout authority.
+   Older visual passes remain above for component styling; this block owns geometry. */
+#hud-controls {
+  position: fixed;
+  top: calc(10px + var(--safe-top));
+  right: calc(12px + var(--safe-right));
+  bottom: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  align-items: stretch;
+  width: 176px;
+  gap: 5px;
+  pointer-events: none;
+}
+#hud-controls::before {
+  display: block;
+}
+#hud-controls button {
+  min-width: 0;
+  min-height: 38px;
+  height: auto;
+  padding: 6px 5px;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+#btn-backpack {
+  grid-column: 1 / -1;
+}
+#hud-top {
+  position: fixed;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  pointer-events: none;
+}
+#hud-top .hud-pill {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#hud-top #hud-order {
+  grid-column: 1 / -1;
+}
+#hud-bottom {
+  min-height: 48px;
+  max-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right));
+  align-items: center;
+}
+#hud-bottom .cat-btn {
+  flex: 0 0 auto;
+  min-height: 38px;
+}
+#build-submenu {
+  max-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right));
+}
+@media (max-width: 900px) {
+  #hud-controls {
+    right: calc(10px + var(--safe-right));
+    width: 176px;
+  }
+}
+@media (max-width: 699px) {
+  #hud-controls {
+    top: auto;
+    bottom: calc(154px + var(--safe-bottom));
+    right: calc(10px + var(--safe-right));
+    width: 136px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  #hud-controls button {
+    min-height: 38px;
+    padding: 5px 3px;
+    font-size: 9px !important;
+  }
+  #btn-backpack {
+    min-height: 39px !important;
+  }
+  #hud-bottom {
+    width: auto;
+    max-width: calc(100vw - 118px - var(--safe-left) - var(--safe-right));
+    min-height: 44px;
+    gap: 4px;
+    padding: 4px;
+  }
+  #hud-bottom .cat-btn {
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+  #build-submenu {
+    bottom: calc(60px + var(--safe-bottom));
+    max-width: calc(100vw - 18px - var(--safe-left) - var(--safe-right));
+  }
+}
+@media (max-width: 699px) and (orientation: landscape) {
+  #hud-controls {
+    top: calc(10px + var(--safe-top));
+    bottom: auto;
+    width: 154px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #hud-controls button {
+    min-height: 34px;
+    height: 34px;
+    padding: 3px 2px;
+    font-size: 8px !important;
+  }
+  #btn-backpack {
+    min-height: 36px !important;
+  }
+  #hud-bottom {
+    max-width: calc(100vw - 140px - var(--safe-left) - var(--safe-right));
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  #hud-controls::before {
+    display: none;
+  }
+  #hud-controls button {
+    min-height: 30px;
+    height: 30px;
+    padding: 2px;
+  }
+}
