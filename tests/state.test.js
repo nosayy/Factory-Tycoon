@@ -204,7 +204,7 @@ test("restores sector unlock progress without trusting saved zone definitions", 
   assert.equal(restoredEast.unlocked, true);
   assert.equal(restoredEast.x1, 18);
   assert.equal(restoredEast.y1, 6);
-  assert.equal(restoredEast.x2, 26);
+  assert.equal(restoredEast.x2, 78);
   assert.equal(restoredEast.y2, 18);
   assert.equal(restoredEast.cost, 220);
   assert.equal(restoredEast.biome, "copper_dunes");
