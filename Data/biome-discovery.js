@@ -226,3 +226,25 @@ export function getBiomeZoneDiscoveryStatus(state, zoneId) {
   const missing = requirement.clueIds.filter((id) => !recorded.has(id));
   return { required: true, ready: missing.length === 0, found, missing, requirement };
 }
+
+
+// Vizuálny stav signálu nad nepreskúmaným sektorom. Neodhaľuje obsah mapy
+// a nemení pravidlá odomykania; iba zobrazuje, koľko stôp už hráč našiel.
+export function getBiomeZoneSignalProfile(state, zoneId) {
+  const requirement = getBiomeZoneDiscoveryRequirement(zoneId);
+  if (!requirement) return null;
+  const status = getBiomeZoneDiscoveryStatus(state, zoneId);
+  const total = requirement.clueIds.length;
+  const found = status.found.length;
+  return {
+    zoneId,
+    title: requirement.title,
+    found,
+    total,
+    ready: status.ready,
+    strength: total ? found / total : 0,
+    label: status.ready ? "SIGNÁL POTVRDENÝ" : found ? "SIGNÁL ČIASTOČNE ZACHYTENÝ" : "SLABÝ VZDIALENÝ SIGNÁL",
+    color: status.ready ? "#86efac" : found ? "#67e8f9" : "#facc15",
+    missing: [...status.missing]
+  };
+}
