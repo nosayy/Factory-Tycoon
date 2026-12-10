@@ -113,8 +113,9 @@ html, body {
 
 #btn-rotate { order: 3; }
 #btn-place { order: 4; }
-#btn-zoom-in { order: 5; font-size: 15px !important; }
-#btn-zoom-out { order: 6; font-size: 15px !important; }
+#btn-cancel-move { order: 5; background: rgba(127, 29, 29, 0.96) !important; border-color: #fca5a5 !important; }
+#btn-zoom-in { order: 6; font-size: 15px !important; }
+#btn-zoom-out { order: 7; font-size: 15px !important; }
 
 #main-menu {
   position: fixed;
