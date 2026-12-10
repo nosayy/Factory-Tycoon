@@ -910,3 +910,13 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy: bonus kapacity, materiálová validácia a atomický odpočet, nábor do rozšírenej kapacity, limit troch kupol a kompatibilita starších pozícií.
 - Commits: definícia budovy `54faf7e857e738f70d4899581ab975157cd540f8`; simulácia a kapacita `c42b073694ccfe12317e7a5171f10d054ffce9a3`; dotykové stavebné menu `ddeb0a22f6167ad83a5747d2fd0e919a50a49b20`; manažment kolónie `eaae59971582571b250555130c9559fd2bc4275b`; testy `f9158a4977fa1924a01710d5ae62f08a58fb5d3f`, úprava testovacích súradníc a rozpočtu `3eda01e4dfb45b3737e4aa8f0f9c37e813028f26`.
 - Stav: implementované; čaká sa na výsledok automatických kontrol a následné overenie Pages deploymentu.
+
+
+## 72. Špecializovaná logistika kolónie a profesia logistika
+- Pridaná Logistická kancelária ako samostatná budova: 240 CR, spotreba 2 MW a odomknutie po výskume Expresné pásy. Je dostupná v dotykovom stavebnom menu a má vlastný vizuálny motív v rendereri.
+- Pridaná profesia Logistik. Kolonista sa môže priradiť iba k Logistickej kancelárii; kancelária prijíma najviac dvoch logistikov. Rozhranie kolónie zobrazuje profesiu, pracovisko a jej efekt.
+- Každý pridelený logistik zvyšuje dávku zásobovacieho dronu o 2 kusy za 10-sekundový cyklus; základná dávka 5 sa tak zvýši na 7 alebo 9 kusov. Bonus platí pre zásobovanie výrobných strojov, presun skladu do HUB-u aj zásobovanie kolónie, pričom existujúce limity vstupných bufferov a dostupných zásob ostávajú zachované.
+- Simulácia zostáva hostiteľská: logistické bonusy sa počítajú v autoritatívnom kroku dronovej logistiky a klient nemôže meniť pracoviská kolonistov. Staré uloženia nevyžadujú migráciu; existujúce profesie a priradenia ostávajú platné.
+- Cielené testy: odomknutie a parametre budovy, povolené/zakázané pracoviská, limit dvoch logistikov a dávka dronu 5/7/9 kusov.
+- Commits: budova `d9800128cf68d0daed610526603d2c5362d6dadb`; simulácia a profesia `8ae47096b281b5686c15ff159e10d3e819e56caa`; dotykové stavebné menu `d4807f70dae2b0ea8372e37bfa3cc260e190c82c`; UI kolónie `abfc0d8c75bbc94b552343b3da2196450e3ad01f`; renderer `b38db1da0e326b39d172e6969dc4af70d7013c00`; testy `a86685cefd38847ac787fcc4257f9d1d1de10567`, oprava validácie a testovacích prípadov `ce651d4bc2baa0696561ef68eb7ad703e43ca721`, `0e258459a81af06de677bf64e01ea9fd0b201f60`, `ba5075cf45eddf5c78893b50cf9d06bcd593919d`.
+- Stav: implementované; CI a Pages kontrola pre túto revíziu sa vyhodnocujú. Ďalšie rozšírenie kolónie má nadviazať na logistiku a prepojiť pracovné špecializácie s expedíciami a výrobou.
