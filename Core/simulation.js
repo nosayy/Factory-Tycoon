@@ -1453,7 +1453,7 @@ export function isPlayerPathAllowed(state, fromX, fromY, toX, toY) {
 export const COLONIST_PROFESSIONS = {
   botanist: { name: "Botanik", effect: "Pestuje dávky potravín pre posádku." },
   miner: { name: "Baník", effect: "Zvyšuje výkon prideleného vrtáka o 12 %." },
-  engineer: { name: "Inžinier", effect: "Opravuje poškodené stroje a predlžuje ich životnosť." },
+  engineer: { name: "Inžinier", effect: "Opravuje iba pridelenú budovu alebo stroj." },
   technician: { name: "Technik", effect: "Zvyšuje efektivitu prideleného výrobného stroja o 5 %." }
 };
 
