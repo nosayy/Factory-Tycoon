@@ -163,3 +163,26 @@ test("tapping a distant structure finds a nearby walkable interaction tile", asy
   );
   assert.equal(nearest, 0);
 });
+
+
+test("player facing follows left, right, up, down and diagonal movement input", () => {
+  const cases = [
+    { x: -1, y: 0, expectedX: -1, expectedY: 0 },
+    { x: 1, y: 0, expectedX: 1, expectedY: 0 },
+    { x: 0, y: -1, expectedX: 0, expectedY: -1 },
+    { x: 0, y: 1, expectedX: 0, expectedY: 1 },
+    { x: -1, y: -1, expectedX: -Math.SQRT1_2, expectedY: -Math.SQRT1_2 }
+  ];
+
+  for (const movement of cases) {
+    const state = createInitialState();
+    state.player.x = 11.5;
+    state.player.y = 12.5;
+    state.input.joyX = movement.x;
+    state.input.joyY = movement.y;
+    updateSimulation(state, 0.02);
+    assert.ok(Math.abs(state.player.dirX - movement.expectedX) < 0.001);
+    assert.ok(Math.abs(state.player.dirY - movement.expectedY) < 0.001);
+    assert.equal(state.player.animState, "walk");
+  }
+});
