@@ -1601,6 +1601,17 @@ export function isPlayerPositionBlocked(state, x, y) {
     const dy = y - closestY;
     if (dx * dx + dy * dy < PLAYER_COLLISION_RADIUS * PLAYER_COLLISION_RADIUS) return true;
   }
+  // Rudy sú fyzické prekážky: ich stred je v strede dlaždice a obrys
+  // musí blokovať aj joystickový pohyb aj automatické hľadanie cesty.
+  const depositRadius = 0.38;
+  const combinedRadius = PLAYER_COLLISION_RADIUS + depositRadius;
+  const combinedRadiusSquared = combinedRadius * combinedRadius;
+  for (const deposit of state?.deposits || []) {
+    if (!deposit || !Number.isFinite(Number(deposit.x)) || !Number.isFinite(Number(deposit.y))) continue;
+    const dx = x - (Number(deposit.x) + 0.5);
+    const dy = y - (Number(deposit.y) + 0.5);
+    if (dx * dx + dy * dy < combinedRadiusSquared) return true;
+  }
   return false;
 }
 
