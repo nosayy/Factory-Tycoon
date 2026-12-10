@@ -1189,3 +1189,11 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Pridaný regresný test simulujúci poškodené ID misie; overuje, že nevzniknú cudzie kredity ani suroviny a zásielka sa nestratí.
 - [x] Platné expedície nemenia náklady, trvanie, riziko počasia ani odmeny.
 - [ ] Zostáva fyzicky prejsť všetkých päť typov expedícií na tablete a overiť čitateľnosť rizika počasia, stavu návratu a vyzdvihnutia.
+
+
+### Ruiny a vedecký prieskum — bezpečná obnova uloženého stavu
+- [x] Potvrdené prepojenie piatich ruín s piatimi biómami, kapitolou 6, archívnymi dátami pre Termálnu ochranu a trvalými +5 % bonusmi na charakteristické vzácne ložiská.
+- [x] Opravené načítanie ruín: definície lokality z `Data/planets.js` (súradnice, bióm, odmena, korisť a príbeh) sa už nedajú prepísať obsahom uloženia. Ukladá sa a obnovuje iba stav `discovered` a platná voľba `survey`/`recover`; nepravdivé typy a nepodporované voľby sa normalizujú bezpečne.
+- [x] Regresný test simuluje poškodené uloženie s pozmenenými súradnicami, odmenou a korisťou a overuje, že sa obnoví oficiálna definícia ruiny, pričom platný vedecký sken zostane zachovaný.
+- [x] Bez zmeny cien, odmien, výskumných požiadaviek alebo kampane.
+- [ ] Zostáva manuálne overiť na tablete čitateľnosť výberu Obnova materiálu/Vedecký prieskum a dokončiť kapitolu 6 v reálnom hraní.
