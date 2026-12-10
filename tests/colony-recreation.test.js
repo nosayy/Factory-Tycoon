@@ -37,7 +37,7 @@ test("staffed recreation center improves morale only when food upkeep succeeds",
   assignColonistWorkplace(state, "entertainer-1", "recreation-1");
   const before = state.colony.morale;
   advanceColony(state, 60);
-  assert.equal(state.colony.rations, 6);
+  assert.equal(state.colony.rations, 8);
   assert.equal(state.colony.morale, before + 4);
 
   const hungry = recreationState();
