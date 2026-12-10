@@ -286,3 +286,11 @@
 - [x] Zmena je výhradne vizuálna; fyzický tok surovín a pravidlá smerovania zostávajú v Core/logistics.js.
 - [x] Regresný test pokrýva oba smery bočného vstupu, rovný prívod a nepripojený pás.
 - [ ] Vizuálne overiť na tablete pri všetkých štyroch smeroch a pri rôznych úrovniach zoomu.
+
+
+### Robotickí pracovníci — skutočný pracovný cyklus a stavové menovky
+- [x] Robot už netrávi iba krátky okamih na pracovisku: vizuálny cyklus má cestu na pracovisko, dlhšiu pracovnú fázu a návrat k HUB-u.
+- [x] Pracovná fáza používa existujúce profesijné nástroje a pracovné animácie; simulácia produkcie, úlohy kolonistov a ekonomika sa nemenia.
+- [x] Nad robotom sa zobrazuje meno a profesia, pod menom stavová menovka PRACUJE / PRESUN / VOĽNÝ.
+- [x] Testy pokrývajú odchod, pracovnú fázu, návrat aj neplatný/negatívny čas.
+- [ ] Overiť čitateľnosť menoviek a pohyb robotov na tablete pri rôznych úrovniach zoomu.
