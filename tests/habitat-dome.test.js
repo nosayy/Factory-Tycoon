@@ -24,7 +24,9 @@ test("habitat dome is a late-game facility with a bounded +2 housing bonus", () 
   assert.equal(BUILDINGS.habitat_dome.cost, 320);
   assert.equal(BUILDINGS.habitat_dome.housingBonus, 2);
   assert.equal(getColonyHousingCapacity(state), 3);
-  assert.equal(placeBuildingAt(state, "habitat_dome", 12, 12), true);
+  state.player.x = 2;
+  state.player.y = 30.5;
+  assert.equal(placeBuildingAt(state, "habitat_dome", 3, 30), true);
   assert.equal(getColonyHousingCapacity(state), 5);
   assert.equal(state.hub.storage.thermal_composite, 4);
   assert.equal(state.hub.storage.prism_array, 4);
@@ -42,7 +44,7 @@ test("dome placement rejects missing materials without spending credits or parti
 
 test("colonists can be recruited into dome capacity and the three-dome cap is enforced", () => {
   const state = preparedState();
-  for (const [x, y] of [[12, 12], [14, 12], [16, 12]]) {
+  for (const [x, y] of [[3, 30], [6, 30], [9, 30]]) {
     state.player.x = x - 1;
     state.player.y = y + 0.5;
     assert.equal(placeBuildingAt(state, "habitat_dome", x, y), true);
@@ -50,7 +52,7 @@ test("colonists can be recruited into dome capacity and the three-dome cap is en
   assert.equal(getColonyHousingCapacity(state), 9);
   while (state.colony.colonists.length < 9) assert.equal(recruitColonist(state), true);
   assert.equal(recruitColonist(state), false);
-  assert.equal(placeBuildingAt(state, "habitat_dome", 12, 15), false);
+  assert.equal(placeBuildingAt(state, "habitat_dome", 12, 30), false);
   assert.equal(getColonyHousingCapacity(state), 9);
 });
 
