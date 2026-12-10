@@ -306,8 +306,7 @@ function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
   const fill = ["rgba(120,72,35,.28)","rgba(100,116,139,.34)","rgba(154,72,24,.4)","rgba(194,65,12,.42)"][stage];
   const edge = ["#d6a36a","#cbd5e1","#fdba74","#fb923c"][stage];
   drawWorldStructure(ctx,tile,furnace,fill,edge,labels[stage],[
-    `Fe ${furnace.deliveredIron||0}/${furnace.requiredIron||4} • C ${furnace.deliveredCoal||0}/${furnace.requiredCoal||2}`,
-    stage===3 ? "TAVENIE AKTÍVNE" : `VÝSTAVBA ${stage}/3`
+    `Fe ${furnace.deliveredIron||0}/${furnace.requiredIron||4} • C ${furnace.deliveredCoal||0}/${furnace.requiredCoal||2}`
   ]);
   const x=furnace.x*tile,y=furnace.y*tile,w=furnace.w*tile,h=furnace.h*tile;
   ctx.save();
@@ -356,7 +355,7 @@ function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
 function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, phaseText, detailText, time) {
   const stage = completed ? 4 : Math.max(0,Math.min(3,Number(phaseIndex)||0));
   const titles=["ZÁKLADNÝ TRUP","KONŠTRUKCIA MODULU","ENERGETICKÉ JADRO","ŠTARTOVACIE ZOSTAVY","MODUL PRIPRAVENÝ"];
-  drawWorldStructure(ctx,tile,module,completed?"rgba(22,163,74,.4)":"rgba(91,33,182,.34)",completed?"#86efac":"#c4b5fd",titles[stage],[phaseText,detailText]);
+  drawWorldStructure(ctx,tile,module,completed?"rgba(22,163,74,.4)":"rgba(91,33,182,.34)",completed?"#86efac":"#c4b5fd",titles[stage],[phaseText]);
   const x=module.x*tile,y=module.y*tile,w=module.w*tile;
   ctx.save();
   ctx.lineJoin="round";
