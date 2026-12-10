@@ -855,6 +855,47 @@ export function renderGame(ctx, state, vw, vh) {
     ctx.restore();
   }
 
+  // Kolonisti sú viditeľní priamo pri svojom pracovisku; nevyžadujú samostatné entity ani časovače.
+  const colonists = state.colony?.colonists || [];
+  const professionColors = {
+    botanist: "#86efac",
+    miner: "#fbbf24",
+    technician: "#67e8f9",
+    engineer: "#c4b5fd"
+  };
+  const professionLabels = {
+    botanist: "BOT",
+    miner: "BAN",
+    technician: "TECH",
+    engineer: "INZ"
+  };
+  for (let index = 0; index < colonists.length; index++) {
+    const colonist = colonists[index];
+    const workplace = (state.placedBuildings || []).find((building) => building.id === colonist.workBuildingId);
+    const home = state.hub || { x: 10, y: 8, w: 2, h: 2 };
+    const phase = animationTime * 0.72 + index * 2.17;
+    const orbit = phase + (index % 2) * Math.PI;
+    const workerX = workplace
+      ? workplace.x + 0.5 + Math.cos(orbit) * 0.42
+      : home.x + home.w / 2 + Math.cos(orbit) * (0.72 + (index % 3) * 0.13);
+    const workerY = workplace
+      ? workplace.y + 0.5 + Math.sin(orbit) * 0.34
+      : home.y + home.h / 2 + Math.sin(orbit) * (0.58 + (index % 2) * 0.16);
+    if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1) continue;
+    const profession = colonist.profession || "botanist";
+    const workAnimation = workplace && ["miner", "smelter", "refinery", "assembler"].includes(workplace.type)
+      ? "mine"
+      : "walk";
+    drawEngineerAvatar(workerX, workerY, {
+      fillColor: professionColors[profession] || "#cbd5e1",
+      strokeColor: "#0f172a",
+      dirX: Math.cos(orbit),
+      dirY: Math.sin(orbit),
+      animState: workAnimation,
+      label: professionLabels[profession] || "KOL"
+    });
+  }
+
   const rp = state.remotePlayer;
   if (rp && rp.active) {
     drawEngineerAvatar(rp.x, rp.y, {
