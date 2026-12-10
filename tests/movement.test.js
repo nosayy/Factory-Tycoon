@@ -257,3 +257,18 @@ test("tap-to-move routes around a nuclear reactor", async () => {
   assert.ok(state.playerPath.length > 2);
   assert.equal(state.playerPath.some((point) => isPlayerPositionBlocked(state, point.x, point.y)), false);
 });
+
+
+test("player movement respects the new habitat greenhouse and storage silhouettes", async () => {
+  for (const type of ["habitat_dome", "greenhouse", "storage"]) {
+    const state = createInitialState();
+    state.placedBuildings = [{ id: type, type, x: 22, y: 22, w: 1, h: 1 }];
+    assert.equal(isPlayerPositionBlocked(state, 22.5, 22.5), true, type);
+    state.player.x = 21.5;
+    state.player.y = 22.5;
+    const { setPlayerMoveTarget } = await import("../Core/simulation.js");
+    assert.equal(setPlayerMoveTarget(state, 25, 22), true, type);
+    assert.ok(state.playerPath.length > 2, type);
+    assert.equal(state.playerPath.some((point) => isPlayerPositionBlocked(state, point.x, point.y)), false, type);
+  }
+});
