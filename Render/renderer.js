@@ -537,11 +537,19 @@ function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, pha
     for(const xx of [1.02,1.98]){ctx.beginPath();ctx.moveTo(x+tile*xx,y+tile*1.18);ctx.lineTo(x+tile*1.28,y+tile*1.18);ctx.stroke();}
   }
   if(stage>=3){
-    // Po fáze 3 pribudnú štartovacie svorky, veža a stabilizačné krídla.
+    // Štartovacie svorky, stabilizačné krídla a servisné panely.
     ctx.fillStyle="#94a3b8";ctx.fillRect(x+tile*.38,y+tile*.62,tile*.2,tile*.96);ctx.fillRect(x+tile*2.42,y+tile*.62,tile*.2,tile*.96);
     ctx.fillStyle="#cbd5e1";ctx.fillRect(x+tile*.28,y+tile*.58,tile*.4,tile*.1);ctx.fillRect(x+tile*2.32,y+tile*.58,tile*.4,tile*.1);
     ctx.strokeStyle="#ddd6fe";ctx.lineWidth=Math.max(2,tile*.04);ctx.beginPath();ctx.moveTo(x+tile*.48,y+tile*.62);ctx.lineTo(x+tile*1.5,y+tile*.35);ctx.lineTo(x+tile*2.52,y+tile*.62);ctx.stroke();
-    if(completed){ctx.fillStyle="#86efac";ctx.globalAlpha=.55+.35*Math.sin(time*2.8);ctx.beginPath();ctx.arc(x+tile*1.5,y+tile*.43,tile*.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+    ctx.fillStyle="#312e81";ctx.fillRect(x+tile*.88,y+tile*1.53,tile*.34,tile*.1);ctx.fillRect(x+tile*1.78,y+tile*1.53,tile*.34,tile*.1);
+    ctx.strokeStyle="#c4b5fd";ctx.lineWidth=Math.max(1,tile*.025);ctx.strokeRect(x+tile*.88,y+tile*1.53,tile*.34,tile*.1);ctx.strokeRect(x+tile*1.78,y+tile*1.53,tile*.34,tile*.1);
+    const beacon=.55+.45*Math.sin(time*2.8);
+    ctx.fillStyle=completed?"#86efac":"#a78bfa";ctx.globalAlpha=beacon;
+    ctx.beginPath();ctx.arc(x+tile*1.5,y+tile*.43,tile*(completed?.22:.12),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    if(completed){
+      ctx.strokeStyle="#86efac";ctx.globalAlpha=.35+.25*beacon;ctx.lineWidth=Math.max(2,tile*.035);
+      ctx.beginPath();ctx.ellipse(x+tile*1.5,y+tile*.98,tile*.88,tile*.62,0,Math.PI,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+    }
   }
   ctx.restore();
 }
@@ -557,6 +565,17 @@ function drawExpeditionCenter(ctx,tile,rect,mission,time){
   ctx.strokeStyle="#cbd5e1";ctx.lineWidth=Math.max(2,tile*.05);ctx.beginPath();ctx.moveTo(x+tile*1.08,y+tile*.9);ctx.lineTo(x+tile*1.08,y+tile*.35);ctx.stroke();
   ctx.save();ctx.translate(x+tile*1.08,y+tile*.38);ctx.rotate(time*.65);ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(2,tile*.055);ctx.beginPath();ctx.ellipse(0,0,tile*.42,tile*.18,-.25,Math.PI,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-tile*.42,0);ctx.lineTo(tile*.42,0);ctx.stroke();ctx.restore();
   ctx.fillStyle=active?"#fbbf24":ready?"#86efac":"#67e8f9";ctx.globalAlpha=.65+.35*Math.sin(time*3);ctx.beginPath();ctx.arc(x+tile*.48,y+tile*1.05,tile*.07,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  // Skenovací lúč radaru sa pohybuje nezávisle od pevnej antény.
+  const sweep=(time*.65)%(Math.PI*2);
+  ctx.strokeStyle=ready?"rgba(134,239,172,.52)":"rgba(103,232,249,.42)";
+  ctx.lineWidth=Math.max(1,tile*.018);ctx.beginPath();
+  ctx.moveTo(x+tile*1.08,y+tile*.38);
+  ctx.lineTo(x+tile*(1.08+Math.cos(sweep)*.48),y+tile*(.38+Math.sin(sweep)*.2));ctx.stroke();
+  // Dve servisné nohy a svetelné vodiace značky pri vstupe.
+  ctx.fillStyle="#334155";ctx.fillRect(x+tile*.3,y+tile*1.48,tile*.16,tile*.18);ctx.fillRect(x+tile*1.55,y+tile*1.48,tile*.16,tile*.18);
+  ctx.fillStyle=ready?"#86efac":"#22d3ee";
+  for(let i=0;i<4;i++){ctx.globalAlpha=.45+.45*Math.sin(time*3-i*.65);ctx.fillRect(x+tile*(.62+i*.22),y+tile*1.65,tile*.1,tile*.035);}
+  ctx.globalAlpha=1;
   ctx.fillStyle="#0f172a";ctx.fillRect(x+tile*.38,y+tile*1.3,tile*.4,tile*.16);
   ctx.restore();
 }
@@ -575,6 +594,15 @@ function drawMarketPost(ctx,tile,rect,time){
   ctx.strokeStyle="#fcd34d";ctx.strokeRect(x+tile*1.28,y+tile*1.12,tile*.38,tile*.32);
   ctx.fillStyle="#d6d3d1";ctx.fillRect(x+tile*.3,y+tile*1.55,tile*.42,tile*.14);
   ctx.fillStyle="#a8a29e";ctx.fillRect(x+tile*.34,y+tile*1.49,tile*.34,tile*.07);
+  // Predajný pult má čitateľnú pásovú markízu a váhovú plošinu.
+  for(let i=0;i<5;i++){
+    ctx.fillStyle=i%2===0?"#fef3c7":"#b45309";
+    ctx.fillRect(x+tile*(.4+i*.24),y+tile*.64,tile*.12,tile*.23);
+  }
+  ctx.fillStyle="#292524";ctx.fillRect(x+tile*.28,y+tile*1.57,tile*.5,tile*.09);
+  ctx.fillStyle="#fcd34d";ctx.fillRect(x+tile*.34,y+tile*1.55,tile*.38,tile*.035);
+  ctx.strokeStyle="#fef3c7";ctx.lineWidth=Math.max(1,tile*.02);
+  ctx.beginPath();ctx.moveTo(x+tile*.52,y+tile*1.48);ctx.lineTo(x+tile*.52,y+tile*1.58);ctx.stroke();
   const blink=.5+.5*Math.sin(time*3);ctx.fillStyle="#fde68a";ctx.globalAlpha=blink;ctx.beginPath();ctx.arc(x+tile*1.62,y+tile*.76,tile*.045,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   ctx.restore();
 }
