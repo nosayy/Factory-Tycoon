@@ -1077,3 +1077,13 @@ Základná hra je pripravená na vydanie, keď:
 - Úprava je v `main.js`; nemení pravidlá simulácie počas aktívnej hry, rýchlosť výroby, save formát, sieťové správy ani ovládanie. Cieľom je znížiť záťaž GPU na tabletoch a zabrániť nečakanému posunu hry pri návrate do Chrome.
 - Herný commit: `36705e8a7b4ae8dbe353e5c466975fbaae343ee0`.
 - Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Na tablete treba porovnať ostrosť pri DPR limite 1.5 a overiť, že po prepnutí aplikácie hra nepokračuje na pozadí.
+
+
+## 90. Hrateľné nastavenia grafiky
+- V hlavnom menu → Nastavenia pribudla voľba kvality grafiky: **Výkon**, **Vyvážená** a **Vysoká**. Voľba mení limit rozlíšenia canvasu (DPR 1 / 1,5 / 2) a po zmene sa canvas okamžite prepočíta; nejde iba o textovú predvoľbu.
+- Pribudol prepínač atmosférických efektov. Vypnutie odstráni ambientné častice a jemné pohybové detaily piatich biómov, pričom terén, objekty, budovy a herná simulácia zostávajú nezmenené.
+- Nastavenia sa ukladajú samostatne do localStorage, nezávisle od uložených pozícií, a obnovia sa po opätovnom spustení hry. Predvolené nastavenie je Vyvážená kvalita a zapnutá atmosféra.
+- Zmenené súbory: `Core/graphics-settings.js`, `Ui/menu-v2.js`, `index.html`, `main.js`, `Render/renderer.js`, `style.css`.
+- Blok je súčasťou dokončenia grafiky a optimalizácie pre tablety; nepridáva hernú mechaniku ani nemení save formát, ekonomiku či multiplayer.
+- Commits: nastavenia `4750142accd30735ba6e92af094ef9d883b3e542`; zapojenie a UI následne v histórii repozitára.
+- Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Treba otestovať prepínanie všetkých troch profilov na tablete, návrat do hry a zachovanie voľby po obnovení stránky.
