@@ -160,3 +160,21 @@ export function getBiomeDiscoveryStory(biomeId) {
 export function getBiomeDiscoveryStoryForZone(zoneId) {
   return Object.values(BIOME_DISCOVERY_STORIES).find((story) => story.zoneId === zoneId) || null;
 }
+
+export function getBiomeDiscoveryClue(biomeId, source, sourceId) {
+  const story = getBiomeDiscoveryStory(biomeId);
+  if (!story || !["ruin", "expedition"].includes(source)) return null;
+  return story.clues.find((clue) => clue.source === source && clue.sourceId === sourceId) || null;
+}
+
+export function recordBiomeDiscoveryClue(state, biomeId, source, sourceId) {
+  const clue = getBiomeDiscoveryClue(biomeId, source, sourceId);
+  if (!clue || !state) return null;
+  state.research = state.research || {};
+  const recorded = Array.isArray(state.research.biomeStoryClues)
+    ? state.research.biomeStoryClues
+    : (state.research.biomeStoryClues = []);
+  if (recorded.includes(clue.id)) return null;
+  recorded.push(clue.id);
+  return clue;
+}
