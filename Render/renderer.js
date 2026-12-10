@@ -299,8 +299,8 @@ function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
   const stage = furnace.completed ? 3 : delivered <= 0 ? 0 : delivered >= Math.ceil(total * .5) ? 2 : 1;
   const labels = [
     "STAVENISKO",
-    "OCEĽOVÁ KONŠTRUKCIA",
-    "PEC • DOKONČENIE",
+    "KONŠTRUKCIA PECE",
+    "TAKMER HOTOVÁ",
     "CENTRÁLNA PEC"
   ];
   const fill = ["rgba(120,72,35,.28)","rgba(100,116,139,.34)","rgba(154,72,24,.4)","rgba(194,65,12,.42)"][stage];
@@ -393,7 +393,7 @@ function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, pha
 
 function drawExpeditionCenter(ctx,tile,rect,mission,time){
   const active=mission.status==="active",ready=mission.status==="ready";
-  drawWorldStructure(ctx,tile,rect,active?"rgba(120,53,15,.38)":ready?"rgba(21,128,61,.38)":"rgba(8,91,105,.34)",active?"#fbbf24":ready?"#86efac":"#67e8f9",ready?"NÁVRAT TÍMU":active?"EXPEDÍCIA":"EXPEDIČNÉ CENTRUM",[active?`NÁVRAT ${Math.ceil(mission.remaining||0)} s`:ready?"VYZDVIHNI ZÁSIELKU":"VÝPRAVY A PRIESKUM"]);
+  drawWorldStructure(ctx,tile,rect,active?"rgba(120,53,15,.38)":ready?"rgba(21,128,61,.38)":"rgba(8,91,105,.34)",active?"#fbbf24":ready?"#86efac":"#67e8f9",ready?"NÁVRAT TÍMU":active?"V TERÉNE":"EXPEDÍCIE",[active?`NÁVRAT ${Math.ceil(mission.remaining||0)} s`:ready?"VYZDVIHNI ZÁSIELKU":"VÝPRAVY A PRIESKUM"]);
   const x=rect.x*tile,y=rect.y*tile;
   ctx.save();
   ctx.fillStyle="#164e63";ctx.fillRect(x+tile*.2,y+tile*.86,tile*1.6,tile*.7);
@@ -407,7 +407,7 @@ function drawExpeditionCenter(ctx,tile,rect,mission,time){
 }
 
 function drawMarketPost(ctx,tile,rect,time){
-  drawWorldStructure(ctx,tile,rect,"rgba(120,53,15,.34)","#fbbf24","VÝKUPŇA SUROVÍN",["PREDAJ MATERIÁLU","KREDITY • CR"]);
+  drawWorldStructure(ctx,tile,rect,"rgba(120,53,15,.34)","#fbbf24","VÝKUPŇA",["SUROVINY • CR","PREDAJ MATERIÁLU"]);
   const x=rect.x*tile,y=rect.y*tile;
   ctx.save();
   // Samostatný obchodný pavilón: markíza, váha a prepravné debny.
