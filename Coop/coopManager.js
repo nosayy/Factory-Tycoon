@@ -980,7 +980,7 @@ export class CoopManager {
       ? Boolean(this.conn?._isRelay)
       : this.connections.some((c) => c._isRelay);
 
-    const moveInterval = isRelay ? 0.1 : 0.05;
+    const moveInterval = isRelay ? 0.067 : 0.04;
     const snapInterval = isRelay ? 0.5 : 0.25;
 
     this.syncTimer += dt;
@@ -989,7 +989,7 @@ export class CoopManager {
       this.syncTimer = 0;
       const p = this.state.player;
       const sig = `${p.x.toFixed(2)},${p.y.toFixed(2)},${(p.dirX ?? 1).toFixed(2)},${(p.dirY ?? 0).toFixed(2)},${p.animState || "idle"},${(p.mineProgress || 0).toFixed(2)}`;
-      if (!isRelay || sig !== this._lastMoveSig || this.idleHeartbeat >= 0.6) {
+      if (sig !== this._lastMoveSig || this.idleHeartbeat >= 0.6) {
         this._lastMoveSig = sig;
         this.idleHeartbeat = 0;
         this._sendRaw(this._buildMovePacket());
