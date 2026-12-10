@@ -91,6 +91,9 @@ export function createInitialState() {
       expeditionsTotal: 0
     },
 
+    playerPath: [],
+    playerMoveTarget: null,
+
     player: {
       x: 11,
       y: 12,
