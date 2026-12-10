@@ -945,14 +945,8 @@ export function setupManagementUi(state) {
             </div>${state.biomeEvents?.activeBiome ? `<small style="display:inline-block;margin:6px 0 0 6px;padding:5px 8px;border:1px solid #22d3ee;border-radius:6px;color:#a5f3fc;">ANOMÁLIA: ${{rustlands:"ŽELEZNÝ DÁŽĎ",copper_dunes:"NABITÝ PIESOK",silicon_highlands:"KRYŠTÁLOVÁ REZONANCIA",carbon_basin:"RAŠELINOVÝ VÝRON",volcanic_rift:"TERMÁLNY VÝBOJ"}[state.biomeEvents.activeBiome]} • ${Math.ceil(Number(state.biomeEvents.activeRemaining)||0)} s</small>` : `<small style="display:inline-block;margin:6px 0 0 6px;padding:5px 8px;border:1px solid #475569;border-radius:6px;color:#94a3b8;">ĎALŠIA BIÓMOVÁ ANOMÁLIA ZA ${Math.ceil(Number(state.biomeEvents?.cooldown)||0)} s</small>`}</div>
           <div class="research-progress"><strong>${completed}<small> / ${total}</small></strong><span>VÝSKUM DOKONČENÝ</span><div><i style="width:${Math.round(completed / Math.max(1,total) * 100)}%"></i></div></div>
         </header>
-        <div class="research-tree-viewport" data-research-viewport>
-          <div class="research-tree" data-research-stage>
-            <div class="research-tree__root">${root ? getNodeMarkup(root, true) : ""}</div>
-            <div class="research-tree__trunk" aria-hidden="true"></div>
-            <div class="research-tree__branches">
-              ${branches.map((node) => getNodeMarkup(node)).join("")}
-            </div>
-          </div>
+        <div class="research-list" aria-label="Zoznam technológií">
+          ${nodes.map((node) => getNodeMarkup(node, !node.requires)).join("")}
         </div>
         <footer class="research-legend"><span><i class="is-researched"></i> DOKONČENÉ</span><span><i class="is-available"></i> DOSTUPNÉ</span><span><i class="is-locked"></i> ZAMKNUTÉ</span></footer>
       </section>
