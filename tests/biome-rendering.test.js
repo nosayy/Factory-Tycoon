@@ -77,7 +77,7 @@ test("authored isometric sprite atlas maps the first building family to stable c
   assert.equal(getBuildingSpriteIndex("miner"), 1);
   assert.equal(getBuildingSpriteIndex("smelter"), 2);
   assert.equal(getBuildingSpriteIndex("generator"), 3);
-  assert.equal(getBuildingSpriteIndex("nuclear_reactor"), 3);
+  assert.equal(getBuildingSpriteIndex("nuclear_reactor"), null);
   assert.equal(getBuildingSpriteIndex("refinery"), 4);
   assert.equal(getBuildingSpriteIndex("assembler"), 5);
   assert.equal(getBuildingSpriteIndex("belt"), null);
