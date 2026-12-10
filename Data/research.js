@@ -97,5 +97,14 @@ export const RESEARCH_NODES = {
     requiresLaunchPad: true,
     cost: { thermal_composite: 2, aethel_alloy: 1, geothermal_cell: 3 },
     effect: { maintenanceDurability: 1.2 }
+  },
+  smart_routing: {
+    id: "smart_routing",
+    name: "Inteligentné triedenie toku",
+    desc: "Odomyká materiálové filtre na rozdeľovačoch. Vybraný materiál sa odkloní do bočnej vetvy, ostatné pokračujú priamo.",
+    requires: "resilient_industry",
+    requiresLaunchPad: true,
+    cost: { prism_array: 2, thermal_composite: 2, power_coil: 12 },
+    effect: { smartRouting: true }
   }
 };
