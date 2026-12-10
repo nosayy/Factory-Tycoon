@@ -13,6 +13,7 @@ import {
   setPlayerMoveTargetNearRect
 } from "../Core/simulation.js";
 import { floatingActionButtons } from "../Render/renderer.js";
+import { isPointInBuildingSpriteHitbox } from "../Data/buildingHitboxes.js";
 import { handleBack } from "./mobile.js";
 
 const buildItemLabel = (type) => {
@@ -515,12 +516,26 @@ export function setupControls(canvas, state, options = {}) {
 
     if (state.selectedTool === "move") {
       if (wasMoved) return;
-      const clickedBuilding = state.placedBuildings.find((b) =>
-        tilePos.x >= Number(b.x) &&
-        tilePos.x < Number(b.x) + Math.max(1, Number(b.w) || 1) &&
-        tilePos.y >= Number(b.y) &&
-        tilePos.y < Number(b.y) + Math.max(1, Number(b.h) || 1)
-      );
+      const clickPoint = toCanvasCoords(e.clientX, e.clientY);
+      const clickTileSize = getTileSize(state, clickPoint.vw, clickPoint.vh);
+      const clickOriginX = clickPoint.vw / 2 - state.camera.x * clickTileSize;
+      const clickOriginY = clickPoint.vh / 2 - state.camera.y * clickTileSize;
+      const worldPoint = {
+        x: (clickPoint.x - clickOriginX) / clickTileSize,
+        y: (clickPoint.y - clickOriginY) / clickTileSize
+      };
+      // Check newest/topmost buildings first. Sprite buildings use their visible
+      // silhouette (including the ground platform), not the old rectangular tile footprint.
+      const clickedBuilding = [...state.placedBuildings].reverse().find((b) => {
+        const spriteHit = isPointInBuildingSpriteHitbox(
+          b.type, worldPoint.x, worldPoint.y, Number(b.x), Number(b.y)
+        );
+        if (spriteHit !== null) return spriteHit;
+        return tilePos.x >= Number(b.x) &&
+          tilePos.x < Number(b.x) + Math.max(1, Number(b.w) || 1) &&
+          tilePos.y >= Number(b.y) &&
+          tilePos.y < Number(b.y) + Math.max(1, Number(b.h) || 1);
+      });
       if (clickedBuilding) {
         state.selectedBuildingId = clickedBuilding.id;
         state._explicitBuildingSelect = true;
