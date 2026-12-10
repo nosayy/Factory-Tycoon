@@ -105,5 +105,14 @@ export const BUILDINGS = {
     bufferMax: 100,
     requiredResearch: "basic_automation",
     color: "#14b8a6"
+  },
+  greenhouse: {
+    id: "greenhouse",
+    name: "Skleník",
+    cost: 160,
+    powerGen: 0,
+    powerUse: 0,
+    bufferMax: 20,
+    color: "#65a30d"
   }
 };
