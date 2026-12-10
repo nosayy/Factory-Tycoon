@@ -1,6 +1,6 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, saveFactoryBlueprint, deployFactoryBlueprint } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -380,19 +380,20 @@ export function setupManagementUi(state) {
           return `<article style="padding:11px;background:#172554;border:1px solid #334155;border-radius:9px;margin-bottom:8px;">
             <div style="display:flex;justify-content:space-between;gap:8px;"><strong>${drone.name}</strong><strong style="color:#67e8f9;">${Math.round(drone.battery)} % batérie</strong></div>
             <div style="height:6px;background:#334155;border-radius:6px;margin:8px 0 10px;overflow:hidden;"><div style="height:100%;width:${Math.max(0,Math.min(100,drone.battery))}%;background:#22d3ee;"></div></div>
-            <small style="display:block;color:#94a3b8;margin-bottom:7px;">${drone.mode === "logistics" ? "Logistika → HUB: " + (ITEMS[drone.itemId]?.name || drone.itemId || "") : drone.mode === "supply" ? "Zásobuje: " + (BUILDINGS[target?.type]?.name || target?.type || "stroj") + " • " + (ITEMS[drone.itemId]?.name || drone.itemId || "") : target ? "Servisuje: " + (BUILDINGS[target.type]?.name || target.type) + " • " + Math.round(target.durability || 100) + " %" : "Čaká alebo sa dobíja v HUB-e"}</small>
+            <small style="display:block;color:#94a3b8;margin-bottom:7px;">${drone.mode === "logistics" ? "Logistika → HUB: " + (ITEMS[drone.itemId]?.name || drone.itemId || "") : drone.mode === "supply" ? "Zásobuje: " + (BUILDINGS[target?.type]?.name || target?.type || "stroj") + " • " + (ITEMS[drone.itemId]?.name || drone.itemId || "") : drone.mode === "colony_supply" ? "Zásobuje kolóniu potravinami" : target ? "Servisuje: " + (BUILDINGS[target.type]?.name || target.type) + " • " + Math.round(target.durability || 100) + " %" : "Čaká alebo sa dobíja v HUB-e"}</small>
             <select data-drone-mode="${drone.id}" ${client ? "disabled" : ""} style="width:100%;padding:8px;margin-bottom:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
               <option value="repair" ${drone.mode !== "logistics" ? "selected" : ""}>Servis strojov</option>
               <option value="logistics" ${drone.mode === "logistics" ? "selected" : ""}>Preprava do HUB-u</option>
               <option value="supply" ${drone.mode === "supply" ? "selected" : ""}>Zásobovanie výroby</option>
+              <option value="colony_supply" ${drone.mode === "colony_supply" ? "selected" : ""}>Zásobovanie kolónie</option>
             </select>
             <select data-drone-target="${drone.id}" ${client || drone.mode !== "repair" ? "disabled" : ""} style="width:100%;padding:8px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
               <option value="">Bez prideleného stroja</option>
               ${machines.map(b => `<option value="${b.id}" ${drone.targetBuildingId === b.id && drone.mode === "repair" ? "selected" : ""}>${BUILDINGS[b.type]?.name || b.type} • (${b.x}, ${b.y}) • ${Math.round(b.durability || 100)} %</option>`).join("")}
             </select>
-            <select data-drone-storage="${drone.id}" ${client || !["logistics","supply"].includes(drone.mode) ? "disabled" : ""} style="width:100%;padding:8px;margin-top:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
+            <select data-drone-storage="${drone.id}" ${client || !["logistics","supply","colony_supply"].includes(drone.mode) ? "disabled" : ""} style="width:100%;padding:8px;margin-top:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
               <option value="">Vyber sklad</option>
-              ${storages.map(b => `<option value="${b.id}" ${(drone.mode === "supply" ? drone.sourceStorageId : drone.targetBuildingId) === b.id ? "selected" : ""}>Sklad (${b.x}, ${b.y})</option>`).join("")}
+              ${storages.map(b => `<option value="${b.id}" ${(drone.mode === "supply" || drone.mode === "colony_supply" ? drone.sourceStorageId : drone.targetBuildingId) === b.id ? "selected" : ""}>Sklad (${b.x}, ${b.y})</option>`).join("")}
             </select>
             <select data-drone-item="${drone.id}" ${client || drone.mode !== "logistics" ? "disabled" : ""} style="width:100%;padding:8px;margin-top:7px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;">
               <option value="">Vyber surovinu</option>
@@ -406,6 +407,7 @@ export function setupManagementUi(state) {
               <option value="">Vyber vstupnú surovinu</option>
               ${supplyItems.map(([id, item]) => `<option value="${id}" ${drone.itemId === id && drone.mode === "supply" ? "selected" : ""}>${item.name} • ${id}</option>`).join("")}
             </select>
+            <div style="padding:8px;margin-top:7px;border-radius:7px;background:#14532d;color:#dcfce7;font-size:11px;">Kolónia: automatická preprava balených dávok potravín zo skladu do zásob posádky.</div>
           </article>`;
         }).join("") || '<p style="color:#94a3b8;">Zatiaľ nemáš servisný dron.</p>'}
         <button type="button" data-drone-buy ${client || drones.length >= 2 || Number(state.credits) < 220 || (Number(state.hub?.storage?.wire_coil) || 0) < 2 || (Number(state.hub?.storage?.power_coil) || 0) < 1 ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #22d3ee;background:#155e75;color:white;font-weight:800;">OBSTARAŤ DRON — 220 CR + 2 DRÔTOVÉ + 1 ENERGETICKÁ CIEVKA</button>
@@ -996,8 +998,9 @@ export function setupManagementUi(state) {
         const droneId = select.getAttribute("data-drone-mode");
         const drone = state.drones?.units?.find(d => d.id === droneId);
         if (!drone) return;
-        drone.mode = ["logistics","supply"].includes(select.value) ? select.value : "repair";
+        drone.mode = ["logistics","supply","colony_supply"].includes(select.value) ? select.value : "repair";
         drone.targetBuildingId = null; drone.sourceStorageId = null; drone.itemId = null; drone.timer = 0;
+        if (drone.mode === "colony_supply") drone.itemId = "ration_pack";
         renderDrawer();
       }));
       scrollEl.querySelectorAll("[data-drone-item]").forEach((select) => select.addEventListener("change", () => {
