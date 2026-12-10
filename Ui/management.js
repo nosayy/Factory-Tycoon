@@ -4,7 +4,7 @@ import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlo
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
-import { getResearchMultiplier } from "../Core/logistics.js";
+import { getResearchMultiplier, setSplitterFilter } from "../Core/logistics.js";
 
 const TABS = [
   { id: "overview", label: "Prehľad" },
@@ -814,6 +814,9 @@ export function setupManagementUi(state) {
 
   function renderLogisticsTab() {
     const belts = (state.placedBuildings || []).filter((b) => b.type === "belt");
+    const splitters = (state.placedBuildings || []).filter((b) => b.type === "splitter");
+    const smartRouting = Boolean(state.research?.unlocked?.smart_routing);
+    const itemOptions = Object.values(ITEMS).map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
     // Pás stojí, keď prvý predmet došiel na koniec a cieľ ho neprijal.
     const blocked = belts.filter((b) => (b.items?.[0]?.progress || 0) >= 1);
     const inside = (r, x, y) => r && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
@@ -845,8 +848,22 @@ export function setupManagementUi(state) {
     }).join("");
 
     const items = belts.reduce((sum, b) => sum + (b.items?.length || 0), 0);
-    return `<div style="margin-bottom:10px;">Pásy: <b>${belts.length}</b> | Predmety na nich: <b>${items}</b> | Stojí: <b>${blocked.length}</b></div>
-      ${rows || '<div style="color:#4ade80;">Žiadny pás nestojí.</div>'}`;
+    const routingPanel = splitters.length ? \`
+      <section style="margin:12px 0;padding:12px;border:1px solid #475569;border-radius:10px;background:#172554;">
+        <strong style="display:block;color:#bae6fd;margin-bottom:6px;">INTELIGENTNÉ ROZDEĽOVAČE • \${splitters.length}</strong>
+        <p style="font-size:11px;color:#cbd5e1;line-height:1.5;margin:4px 0 10px;">Po výskume Inteligentné triedenie toku môžeš vybrať jeden materiál pre bočnú vetvu. Všetky ostatné materiály pokračujú rovno. Ak je cieľ plný, predmet zostane bezpečne v rozdeľovači.</p>
+        \${splitters.map((b) => \`<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #334155;font-size:11px;color:#e2e8f0;">
+          <span><b>Rozdeľovač</b> (\${b.x}, \${b.y})<small style="display:block;color:#94a3b8;">\${b.splitFilter ? "Bočne: " + (ITEMS[b.splitFilter]?.name || b.splitFilter) : "Režim: striedavé rozdeľovanie"}</small></span>
+          <select data-split-filter="\${b.id}" \${!smartRouting || window.coopManager?.role === "client" ? "disabled" : ""} style="max-width:145px;padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #64748b;">
+            <option value="">Striedavo</option>
+            \${itemOptions}
+          </select>
+        </label>\`).join("")}
+        \${!smartRouting ? '<small style="color:#fbbf24;">Vyžaduje výskum Inteligentné triedenie toku.</small>' : window.coopManager?.role === "client" ? '<small style="color:#fbbf24;">Nastavenie filtrov môže meniť iba hostiteľ.</small>' : ""}
+      </section>\` : "";
+    return \`<div style="margin-bottom:10px;">Pásy: <b>\${belts.length}</b> | Predmety na nich: <b>\${items}</b> | Stojí: <b>\${blocked.length}</b></div>
+      \${routingPanel}
+      \${rows || '<div style="color:#4ade80;">Žiadny pás nestojí.</div>'}\`;
   }
 
   function renderResearchTab() {
@@ -859,7 +876,7 @@ export function setupManagementUi(state) {
     const icons = {
       basic_automation: "◉", advanced_mining: "⛏", alloy_smelting: "⚒",
       express_belts: "⇢", grid_optimization: "ϟ", maintenance_tech: "⌬",
-      exploration_radar: "⌖", thermal_suit: "♨", rare_metallurgy: "⚒", deep_core_engineering: "⌘", resilient_industry: "⬡"
+      exploration_radar: "⌖", thermal_suit: "♨", rare_metallurgy: "⚒", deep_core_engineering: "⌘", resilient_industry: "⬡", smart_routing: "⇄"
     };
     const getNodeMarkup = (node, rootNode = false) => {
       const isUnlocked = Boolean(unlocked[node.id]);
@@ -1249,6 +1266,14 @@ export function setupManagementUi(state) {
         });
       });
 
+      scrollEl.querySelectorAll("[data-split-filter]").forEach((select) => {
+        const splitter = state.placedBuildings?.find((b) => b.id === select.getAttribute("data-split-filter"));
+        if (!splitter) return;
+        select.value = splitter.splitFilter || "";
+        select.addEventListener("change", () => {
+          if (setSplitterFilter(state, splitter.id, select.value)) renderDrawer();
+        });
+      });
       scrollEl.querySelectorAll("[data-set-recipe]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const [id, recId] = (btn.getAttribute("data-set-recipe") || "").split(":");
