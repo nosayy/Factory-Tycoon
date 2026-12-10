@@ -24,6 +24,14 @@
 
 ## Slobodné stavanie — presný náhľad a orientácia
 
+### Priame dotykové presúvanie a bezpečné zrušenie
+- [x] V režime POHYB možno budovu chytiť priamo na mape a potiahnutím premiestniť; zachová sa offset dotyku voči pôdorysu.
+- [x] Počas presunu sa zobrazuje rovnaký farebný náhľad kolízií a presný pôdorys.
+- [x] Tlačidlo sa mení na POTVRDIŤ PRESUN a samostatné ZRUŠIŤ PRESUN je dostupné počas presunu.
+- [x] Escape zruší rozpracovaný presun namiesto otvorenia hlavného menu; pôvodná pozícia budovy zostáva nedotknutá až do potvrdenia.
+- [ ] Manuálne overiť ťahanie na dotykovej obrazovke, pinch zoom a správanie v Co-op.
+
+
 ### Vizuálna rotácia modelov a náhľad stavby
 - [x] Výrobné modely atlasu sa pri otočení stavby vizuálne otáčajú okolo stredu jej pôdorysu; animované časti stroja sa otáčajú spolu s modelom.
 - [x] Náhľad umiestnenia zobrazuje aj priesvitnú siluetu modelu v zvolenom smere, nie iba mriežku a šípku.
