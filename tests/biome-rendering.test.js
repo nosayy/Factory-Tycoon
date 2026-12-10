@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -23,6 +23,15 @@ test("each biome has a distinct deterministic terrain detail language", () => {
 test("unknown terrain motifs safely fall back to the rustlands material profile", () => {
   assert.deepEqual(getBiomeSurfaceProfile("unknown"), getBiomeSurfaceProfile("strata"));
   assert.deepEqual(getBiomeSurfaceProfile(undefined), getBiomeSurfaceProfile("strata"));
+});
+
+test("Fog of War frontiers inherit distinct colors from all five biomes", () => {
+  const biomes = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"];
+  const profiles = biomes.map(getFogBoundaryProfile);
+  assert.equal(new Set(profiles.map((profile) => profile.edge)).size, biomes.length);
+  assert.equal(new Set(profiles.map((profile) => profile.glow)).size, biomes.length);
+  assert.ok(profiles.every((profile) => profile.edge.startsWith("rgba(") && profile.glow.startsWith("rgba(")));
+  assert.deepEqual(getFogBoundaryProfile("unknown"), getFogBoundaryProfile("rustlands"));
 });
 
 test("each biome has a distinct ambient glow and haze profile", () => {
