@@ -22,6 +22,14 @@
 
 **Dôležité:** tieto položky znamenajú, že existuje implementácia a automatické testy. Neznamenajú, že sú všetky vizuálne finálne alebo manuálne otestované na tablete.
 
+## Zmena smeru — slobodné stavanie hráča
+
+- [x] Odstránené pravidlo, ktoré zakazovalo stavať na predtým vyznačených servisných cestách a logistických trasách. Staré odporúčané trasy už nie sú stavebnou prekážkou.
+- [x] Z renderera odstránené umelé farebné pracovné plochy, prerušované logistické vodiace čiary a pevne vykreslené servisné cesty. Terén sa zobrazuje bez predstierania hotovej továrenskej infraštruktúry.
+- [x] Hráč môže stavať na ľubovoľnom odomknutom a voľnom mieste mapy; naďalej platia skutočné pravidlá: rozmery stavby, kolízie s existujúcimi objektmi, ložiská pre vrtáky, ruiny a hranice mapy/sektora.
+- [~] Príbehové objekty (HUB, centrálna pec, expedície, výkupňa a štartovací modul) zatiaľ zostávajú samostatnými kampaňovými objektmi na svojich kotvách. Nasledujúci krok má oddeliť ich príbehovú funkciu od stavebnej mriežky a umožniť premiestňovanie tam, kde to neporuší kampaň.
+- [ ] Doplniť pre hráča presné zobrazenie footprintu, otočenia a kolíznej validity pri náhľade stavby; potom preveriť stavanie na dotykovej obrazovke.
+
 ## 2. Aktuálne rozpracované
 
 - [~] **Grafika a animácie:** všetky aktuálne typy budov majú vlastné vektorové vykreslenie; HUB má vlastnú siluetu. Hráč, spoluhráč a roboti majú technický základ ôsmich smerových póz a plynulého otáčania. Stroje, drony a biómové častice majú čiastočné animácie. Zostáva profesionálne doladenie, skutočné vizuálne overenie a dokončenie chýbajúcich animácií.
