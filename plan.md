@@ -22,6 +22,14 @@
 
 **Dôležité:** tieto položky znamenajú, že existuje implementácia a automatické testy. Neznamenajú, že sú všetky vizuálne finálne alebo manuálne otestované na tablete.
 
+## Slobodné stavanie — presný náhľad a orientácia
+
+- [x] Náhľad stavby teraz zobrazuje celý skutočný pôdorys budovy (nie iba jednu dlaždicu), rozdelenie dlaždíc, rozmer a smer výstupu.
+- [x] Zelený/červený náhľad kontroluje všetky dlaždice pôdorysu vrátane odomknutia sektora, kolízií, ruín a ložísk.
+- [x] Otočenie neštvorcových budov vymení šírku a výšku; rovnaké rozmery sa ukladajú do stavby a synchronizujú v Co-op.
+- [x] Otočenie existujúcej stavby sa odmietne, ak by nový pôdorys narazil do iného objektu alebo uzamknutého terénu.
+- [ ] Zostáva vizuálne otestovať na tablete a preveriť rotáciu každého finálneho modelu/kolízneho hitboxu.
+
 ## Zmena smeru — slobodné stavanie hráča
 
 - [x] Odstránené pravidlo, ktoré zakazovalo stavať na predtým vyznačených servisných cestách a logistických trasách. Staré odporúčané trasy už nie sú stavebnou prekážkou.
