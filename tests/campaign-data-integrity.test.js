@@ -6,12 +6,14 @@ import {
   REFINERY_RECIPES,
   ASSEMBLER_RECIPES,
   MANUAL_CRAFT_RECIPES,
-  LAUNCH_PHASES
+  LAUNCH_PHASES,
+  STARTER_CONFIG
 } from "../Data/items.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { ORDERS } from "../Data/orders.js";
 import { PLANETS } from "../Data/planets.js";
 import { CHAPTER_SIX } from "../Data/quests.js";
+import { BUILDINGS } from "../Data/buildings.js";
 
 const recipeSets = {
   smelter: SMELTER_RECIPES,
@@ -77,7 +79,7 @@ test("AETHEL-4 biome rewards and campaign outposts point to real deposits and it
 });
 
 
-test("opening grind budget targets roughly twenty minutes before basic automation", () => {
+test("opening grind budget targets twenty to thirty minutes before the first automated factory", () => {
   const node = RESEARCH_NODES.basic_automation;
   const manualSeconds = 8;
   const furnaceRawUnits = 4 + 2;
@@ -89,7 +91,14 @@ test("opening grind budget targets roughly twenty minutes before basic automatio
     Math.ceil(node.cost.wire_coil / ASSEMBLER_RECIPES.wire_coil.outputQty);
   const assemblySeconds = assemblyCycles * ASSEMBLER_RECIPES.iron_plate.time;
   const plannedCoreSeconds = rawExtractionSeconds + smeltingSeconds + assemblySeconds;
-  assert.equal(manualSeconds, 8);
-  assert.ok(plannedCoreSeconds >= 19 * 60, `opening core work is only ${Math.round(plannedCoreSeconds / 60)} minutes`);
-  assert.ok(plannedCoreSeconds <= 24 * 60, `opening core work exceeds intended grind window: ${Math.round(plannedCoreSeconds / 60)} minutes`);
+  const starterBuildout =
+    BUILDINGS.generator.cost + BUILDINGS.miner.cost + BUILDINGS.smelter.cost +
+    BUILDINGS.assembler.cost + BUILDINGS.belt.cost;
+  const starterBudget = STARTER_CONFIG.credits + node.rewardCredits;
+  const creditOreUnits = Math.ceil(Math.max(0, starterBuildout - starterBudget) / ITEMS.iron_ore.sellPrice);
+  const creditMiningSeconds = creditOreUnits * manualSeconds;
+  const totalPlannedSeconds = plannedCoreSeconds + creditMiningSeconds;
+  assert.equal(manualSeconds, STARTER_CONFIG.manualMiningSec);
+  assert.ok(totalPlannedSeconds >= 20 * 60, `opening work is only ${Math.round(totalPlannedSeconds / 60)} minutes`);
+  assert.ok(totalPlannedSeconds <= 30 * 60, `opening work exceeds intended grind window: ${Math.round(totalPlannedSeconds / 60)} minutes`);
 });
