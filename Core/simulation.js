@@ -1719,9 +1719,10 @@ export function purchaseServiceDrone(state) {
   state.credits -= cost;
   for (const [id, qty] of Object.entries(needs)) stock[id] -= qty;
   const id = Math.max(1, Number(state.drones.nextId) || 1);
-  units.push({ id: "drone-" + id, name: "Servisný dron " + id, mode: "repair", targetBuildingId: null, sourceStorageId: null, itemId: null, battery: 100, timer: 0 });
+  const callsign = ["ISKRA", "BLIK"][id - 1] || "DRON-" + String(id).padStart(2, "0");
+  units.push({ id: "drone-" + id, name: callsign, mode: "repair", targetBuildingId: null, sourceStorageId: null, itemId: null, battery: 100, timer: 0 });
   state.drones.nextId = id + 1;
-  state.statusMessage = "Servisný dron " + id + " je pripravený. Priraď mu stroj na údržbu.";
+  state.statusMessage = callsign + " je pripravený. Priraď mu stroj na údržbu.";
   return true;
 }
 
