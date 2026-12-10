@@ -338,6 +338,25 @@ function drawProductionMachine(ctx, type, px, py, tile, color, selected, time) {
   ctx.globalAlpha = 1;
   ctx.fillStyle = "#0f172a";
   ctx.fillRect(x + w * 0.36, y + h * 0.79, w * 0.52, h * 0.06);
+
+  // Fine industrial edge lighting unifies the silhouettes without hiding their
+  // distinct working parts. Keep the brightest accents on the upper-left edge.
+  ctx.globalAlpha = 0.72;
+  ctx.strokeStyle = "rgba(226, 240, 252, 0.78)";
+  ctx.lineWidth = Math.max(0.8, tile * 0.018);
+  ctx.beginPath();
+  ctx.moveTo(x + tile * 0.055, y + h * 0.16);
+  ctx.lineTo(x + tile * 0.16, y + tile * 0.025);
+  ctx.lineTo(x + w - tile * 0.14, y + tile * 0.025);
+  ctx.stroke();
+
+  // A short, material-tinted service strip makes machine type accents readable
+  // at normal mobile zoom without relying on tiny labels.
+  ctx.globalAlpha = 0.82;
+  ctx.fillStyle = accent;
+  ctx.fillRect(x + w * 0.08, y + h * 0.9, w * 0.2, Math.max(1.5, tile * 0.025));
+  ctx.globalAlpha = 0.42 + pulse * 0.18;
+  ctx.fillRect(x + w * 0.34, y + h * 0.9, w * 0.58, Math.max(1.5, tile * 0.025));
   ctx.restore();
 }
 
