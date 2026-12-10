@@ -526,3 +526,39 @@ test("two independent mining lines preserve inventory through a 30-minute shared
   }
   assert.equal(state.powerEfficiency, 1);
 });
+
+test("conveyor belts can turn freely when the upstream belt feeds the next tile", () => {
+  const state = createInitialState();
+  const upstream = {
+    id: "turn-upstream", type: "belt", x: 4, y: 4,
+    dir: { dx: 1, dy: 0 }, items: [{ id: "iron_ore", progress: 1 }]
+  };
+  const turning = {
+    id: "turning", type: "belt", x: 5, y: 4,
+    dir: { dx: 0, dy: 1 }, items: []
+  };
+  const downstream = {
+    id: "turn-downstream", type: "belt", x: 5, y: 5,
+    dir: { dx: -1, dy: 0 }, items: []
+  };
+  state.placedBuildings = [upstream, turning, downstream];
+
+  assert.equal(acceptsItemAtTile(state, "iron_ore", turning.x, turning.y, upstream.x, upstream.y), true);
+  assert.equal(deliverItemToTarget(state, "iron_ore", turning.x, turning.y, upstream.x, upstream.y), true);
+  assert.equal(turning.items.length, 1);
+
+  turning.items[0].progress = 1;
+  updateBelts(state, 0);
+  assert.equal(turning.items.length, 0);
+  assert.equal(downstream.items.length, 1);
+  assert.equal(downstream.items[0].id, "iron_ore");
+});
+
+test("a belt rejects a neighboring belt that is not actually feeding into it", () => {
+  const state = createInitialState();
+  state.placedBuildings = [
+    { id: "wrong-way", type: "belt", x: 4, y: 4, dir: { dx: 0, dy: -1 }, items: [{ id: "iron_ore", progress: 1 }] },
+    { id: "target", type: "belt", x: 5, y: 4, dir: { dx: 0, dy: 1 }, items: [] }
+  ];
+  assert.equal(acceptsItemAtTile(state, "iron_ore", 5, 4, 4, 4), false);
+});
