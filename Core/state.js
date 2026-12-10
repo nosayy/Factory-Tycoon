@@ -192,7 +192,7 @@ export function createInitialState() {
     },
 
     expeditionPad: {
-      x: 15,
+      x: 16,
       y: 9,
       w: 2,
       h: 2,
@@ -354,7 +354,7 @@ function normalizeState(raw) {
   // Staršie uloženia používali miesto dnešnej výkupne ako expedičnú plochu.
   // Zachovaj rozbehnutú misiu, ale premiestni expedičné centrum vedľa výkupne.
   if (!raw.marketPost && Number(raw.expeditionPad?.x) === 13 && Number(raw.expeditionPad?.y) === 12) {
-    merged.expeditionPad.x = 15;
+    merged.expeditionPad.x = 16;
     merged.expeditionPad.y = 9;
   }
 
