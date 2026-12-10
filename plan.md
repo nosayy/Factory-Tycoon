@@ -1314,11 +1314,12 @@ Základná hra je pripravená na vydanie, keď:
 ### Roboti a kolonisti — vizuálna čitateľnosť
 - [x] Servisné/logistické drony teraz dostávajú vykreslenú 3D-iluzívnu siluetu, pulzujúce rotory, polohu na trase medzi zdrojom a cieľom a viditeľný názov.
 - [x] Nové drony dostávajú vlastné volacie mená ISKRA a BLIK; pre ďalšie ID je pripravené bezpečné pomenovanie DRON-03 atď. Mená sa ukladajú v existujúcom poli a zobrazujú sa priamo nad robotom.
-- [x] Pridaný test nákupu dvoch dronov a jedinečnosti ich mien.
+- [x] Staršie uloženia s automatickými názvami „Servisný dron 1/2“ sa pri načítaní migrujú na ISKRA/BLIK; používateľské vlastné názvy ostávajú zachované.
+- [x] Pridané testy nákupu dvoch dronov a migrácie mien v starom save.
 - [x] Kolonisti už neobiehajú pracovisko po kružnici; vizuálne sa presúvajú medzi HUB-om a prideleným pracoviskom a pri stroji majú pracovnú animáciu.
 - [x] Menovka kolonistu zobrazuje jeho meno a skratku profesie.
 - [ ] Vizuálne overiť veľkosť a čitateľnosť mien, pohyb a výkon pri viacerých jednotkách na tablete.
-- Commity: `46704df14bc6882b43916996e7e5092e20c7271a`, `d40cfba5fb6771cdf4f5cda6611878799ffff368`, `db8d8abd0f3f2ea90f849186d35875b3f0ac2c62`, `99ea851618fa629887b726b7c8fa3551ac89bf9a`.
+- Commity: `46704df14bc6882b43916996e7e5092e20c7271a`, `d40cfba5fb6771cdf4f5cda6611878799ffff368`, `db8d8abd0f3f2ea90f849186d35875b3f0ac2c62`, `99ea851618fa629887b726b7c8fa3551ac89bf9a`, `98d4b8a4ae98837772b639cd62de2100227002b4`, `9d5e420a871d00bff58f1325bab3f33d6409205b`, `db862387e03ce9ab0239965dc0b6414c525d3187`.
 
 ### Ďalší postup auditu
 1. Otestovať aktuálne zmeny v CI; opraviť všetky regresie pred ďalším rozšírením.
@@ -1344,4 +1345,4 @@ Základná hra je pripravená na vydanie, keď:
 - [x] CI 256/256 a Pages deployment úspešné pre commit `5e046031b8097a37af415e43c62897b4717038cb`.
 - [x] Prvá CI po započítaní pevných objektov správne odhalila zastarané očakávania testov, ktoré predtým prechádzali cez expedičný bod a HUB; testy presunuté na voľný priechod a cieľ mimo expedičného bodu.
 - [x] CI 257/257 úspešné pre commit `a9a4e6ae16946666228016bf625def46fdff3f4f`.
-- [ ] Pages deployment po poslednej oprave testov.
+- [x] Pages deployment pre pohybové opravy úspešný; migrácia mien starších dronov a jej test čakajú na novú CI/Pages kontrolu.
