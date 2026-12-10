@@ -285,7 +285,7 @@ const relaySweepTimer = setInterval(() => {
         entry.clients.delete(cid);
       } else {
         try {
-          cRes.write(': ping\\n\\n');
+          writeSseHeartbeat(cRes);
         } catch (_) {}
       }
     }
