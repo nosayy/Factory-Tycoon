@@ -5,7 +5,7 @@ import { isTileUnlocked, isTileExplored, isPlayerPositionBlocked, getBuildingAt,
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
 import { PLANETS } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
-import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
+import { BIOME_FIELD_EVENTS, getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
 import { getBiomeZoneSignalProfile } from "../Data/biome-discovery.js";
 
 const BUILDING_SPRITE_INDEX = Object.freeze({
@@ -1528,6 +1528,45 @@ function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   ctx.ellipse(0, tile * 0.25, tile * 0.66, tile * 0.16, 0, 0, Math.PI * 2);
   ctx.stroke();
   ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+
+function drawBiomeFieldEventAtmosphere(ctx, biomeId, width, height, time, remaining) {
+  const profile = getBiomeFieldEventVisualProfile(biomeId);
+  if (!profile || !(remaining > 0)) return;
+  const intensity = Math.min(1, Math.max(0, remaining / 8));
+  const wrap = (value, size) => ((value % size) + size) % size;
+  ctx.save();
+  const glow = ctx.createRadialGradient(width * 0.52, height * 0.52, 0, width * 0.52, height * 0.52, Math.max(width, height) * 0.72);
+  glow.addColorStop(0, profile.glow);
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.globalAlpha = 0.55 + intensity * 0.45;
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+  for (let i = 0; i < profile.density; i++) {
+    const seed = i * 91.73;
+    const phase = time * (profile.motion === "sweeping" ? 0.34 : profile.motion === "falling" ? 0.2 : 0.13) + seed;
+    const x = wrap(seed * 4.7 + phase * (profile.motion === "sweeping" ? width * 0.22 : 13), width);
+    const y = wrap(seed * 7.1 + (profile.motion === "falling" ? time * 34 : profile.motion === "embers" ? -time * 24 : Math.sin(phase) * 20), height);
+    const pulse = 0.38 + (Math.sin(time * 2.2 + i * 1.7) + 1) * 0.22;
+    const size = 1.1 + (i % 3) * 0.65;
+    ctx.globalAlpha = pulse * (0.45 + intensity * 0.45);
+    ctx.strokeStyle = profile.color;
+    ctx.fillStyle = profile.color;
+    ctx.lineWidth = 1.15;
+    if (profile.motion === "resonance") {
+      const r = size * (1.4 + (Math.sin(time * 3 + i) + 1) * 0.8);
+      ctx.beginPath(); ctx.moveTo(x, y - r * 2); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r * 2); ctx.lineTo(x - r, y); ctx.closePath(); ctx.stroke();
+    } else if (profile.motion === "bubbling") {
+      ctx.beginPath(); ctx.arc(x, y, size * (1 + pulse), 0, Math.PI * 2); ctx.stroke();
+    } else if (profile.motion === "sweeping") {
+      ctx.beginPath(); ctx.moveTo(x - size * 4, y + size); ctx.quadraticCurveTo(x, y - size, x + size * 4, y); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(x, y - size * 2); ctx.lineTo(x + size * 0.6, y + size * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, size * 0.65, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   ctx.restore();
 }
 
@@ -3078,8 +3117,11 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   const playerZone = (state.zones || []).find((zone) =>
     p.x >= zone.x1 && p.x <= zone.x2 && p.y >= zone.y1 && p.y <= zone.y2
   );
-  if (playerZone?.biome) {
-    if (graphicsSettings.atmosphere !== false) drawBiomeAtmosphere(ctx, playerZone.biome, vw, vh, animationTime, state.environment?.weather || "clear");
+  if (playerZone?.biome && graphicsSettings.atmosphere !== false) {
+    drawBiomeAtmosphere(ctx, playerZone.biome, vw, vh, animationTime, state.environment?.weather || "clear");
+    if (state.biomeEvents?.activeBiome === playerZone.biome && Number(state.biomeEvents.activeRemaining) > 0) {
+      drawBiomeFieldEventAtmosphere(ctx, playerZone.biome, vw, vh, animationTime, Number(state.biomeEvents.activeRemaining));
+    }
   }
 
   // Denný cyklus a počasie sú iba ľahká obrazovková vrstva; nemenia geometriu sveta.
