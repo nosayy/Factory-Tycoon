@@ -1,4 +1,5 @@
 import { MAP_SIZE, getTotalCarried, getExpectedCarryMax } from "./state.js";
+import { getBiomeRegionAt } from "../Data/planets.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { isCircleOverlappingBuildingSprite } from "../Data/buildingHitboxes.js";
 import {
@@ -522,10 +523,10 @@ export function buyUpgrade(state, kind) {
 }
 
 export function isTileUnlocked(state, tx, ty) {
-  for (const z of state.zones) {
-    if (z.unlocked && tx >= z.x1 && tx <= z.x2 && ty >= z.y1 && ty <= z.y2) {
-      return true;
-    }
+  const region = getBiomeRegionAt(state?.planetId, tx, ty);
+  if (region) return (state?.zones || []).some((zone) => zone.id === region.zoneId && zone.unlocked);
+  for (const zone of state?.zones || []) {
+    if (zone.unlocked && tx >= zone.x1 && tx <= zone.x2 && ty >= zone.y1 && ty <= zone.y2) return true;
   }
   return false;
 }
@@ -1537,37 +1538,35 @@ export function claimExpeditionReward(state) {
 }
 export function getBiomeMiningMultiplier(state, deposit) {
   if (!state || !deposit) return 1;
-  const zone = (state.zones || [])
-    .filter((item) => item.unlocked && deposit.x >= item.x1 && deposit.x <= item.x2 &&
-      deposit.y >= item.y1 && deposit.y <= item.y2)
-    .sort((a, b) => (a.x2 - a.x1 + 1) * (a.y2 - a.y1 + 1) -
-      (b.x2 - b.x1 + 1) * (b.y2 - b.y1 + 1))[0];
+  const region = getBiomeRegionAt(state.planetId, deposit.x, deposit.y);
+  const zone = region && (state.zones || []).find((item) => item.id === region.zoneId && item.unlocked);
+  const biomeId = region?.biome || biomeId;
   let biomeMultiplier = 1;
-  if (zone?.biome === "rustlands" && deposit.item === "iron_ore") biomeMultiplier = 1.1;
-  if (zone?.biome === "rustlands" && deposit.item === "nickel_ore") biomeMultiplier = 1.25;
-  if (zone?.biome === "copper_dunes" && deposit.item === "malachite") biomeMultiplier = 1.25;
-  if (zone?.biome === "silicon_highlands" && deposit.item === "prism_shard") biomeMultiplier = 1.25;
-  if (zone?.biome === "carbon_basin" && deposit.item === "sulfur_crystal") biomeMultiplier = 1.25;
-  if (zone?.biome === "volcanic_rift" && deposit.item === "geothermal_core") biomeMultiplier = 1.25;
-  if (zone?.biome === "copper_dunes" && deposit.item === "copper_ore") biomeMultiplier = 1.15;
-  if (zone?.biome === "silicon_highlands" && deposit.item === "silicon_ore") biomeMultiplier = 1.15;
-  if (zone?.biome === "carbon_basin" && deposit.item === "oil") biomeMultiplier = 1.2;
-  if (zone?.biome === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item)) biomeMultiplier = 1.15;
+  if (biomeId === "rustlands" && deposit.item === "iron_ore") biomeMultiplier = 1.1;
+  if (biomeId === "rustlands" && deposit.item === "nickel_ore") biomeMultiplier = 1.25;
+  if (biomeId === "copper_dunes" && deposit.item === "malachite") biomeMultiplier = 1.25;
+  if (biomeId === "silicon_highlands" && deposit.item === "prism_shard") biomeMultiplier = 1.25;
+  if (biomeId === "carbon_basin" && deposit.item === "sulfur_crystal") biomeMultiplier = 1.25;
+  if (biomeId === "volcanic_rift" && deposit.item === "geothermal_core") biomeMultiplier = 1.25;
+  if (biomeId === "copper_dunes" && deposit.item === "copper_ore") biomeMultiplier = 1.15;
+  if (biomeId === "silicon_highlands" && deposit.item === "silicon_ore") biomeMultiplier = 1.15;
+  if (biomeId === "carbon_basin" && deposit.item === "oil") biomeMultiplier = 1.2;
+  if (biomeId === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item)) biomeMultiplier = 1.15;
 
   // Vedecký sken ruiny poskytuje trvalý bonus na charakteristickú vzácnu surovinu biómu.
-  const biomeDefinition = PLANETS[state.planetId || "aethel-4"]?.biomes?.[zone?.biome];
+  const biomeDefinition = PLANETS[state.planetId || "aethel-4"]?.biomes?.[biomeId];
   const surveyBonus = biomeDefinition?.surveyBonus;
-  if (surveyBonus?.item === deposit.item && (state.research?.surveyedBiomes || []).includes(zone?.biome)) {
+  if (surveyBonus?.item === deposit.item && (state.research?.surveyedBiomes || []).includes(biomeId)) {
     biomeMultiplier *= Math.max(1, Number(surveyBonus.multiplier) || 1);
   }
 
   const weather = state.environment?.weather || "clear";
   let weatherMultiplier = 1;
-  if (zone?.biome === "rustlands" && deposit.item === "iron_ore" && weather === "rain") weatherMultiplier = 0.95;
-  if (zone?.biome === "copper_dunes" && deposit.item === "copper_ore" && weather === "wind") weatherMultiplier = 1.1;
-  if (zone?.biome === "silicon_highlands" && deposit.item === "silicon_ore" && weather === "storm") weatherMultiplier = 0.9;
-  if (zone?.biome === "carbon_basin" && deposit.item === "oil" && weather === "rain") weatherMultiplier = 1.1;
-  if (zone?.biome === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item) && weather === "storm") weatherMultiplier = 0.85;
+  if (biomeId === "rustlands" && deposit.item === "iron_ore" && weather === "rain") weatherMultiplier = 0.95;
+  if (biomeId === "copper_dunes" && deposit.item === "copper_ore" && weather === "wind") weatherMultiplier = 1.1;
+  if (biomeId === "silicon_highlands" && deposit.item === "silicon_ore" && weather === "storm") weatherMultiplier = 0.9;
+  if (biomeId === "carbon_basin" && deposit.item === "oil" && weather === "rain") weatherMultiplier = 1.1;
+  if (biomeId === "volcanic_rift" && ["titanium", "crystal", "uranium"].includes(deposit.item) && weather === "storm") weatherMultiplier = 0.85;
   return biomeMultiplier * weatherMultiplier * getBiomeEventMiningMultiplier(state, deposit);
 }
 
