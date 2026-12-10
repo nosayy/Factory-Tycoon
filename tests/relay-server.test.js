@@ -137,7 +137,7 @@ test("relay heartbeat writes a valid SSE comment frame", () => {
   };
 
   assert.equal(writeSseHeartbeat(response), true);
-  assert.deepEqual(chunks, [": ping\\n\\n"]);
+  assert.deepEqual(chunks, [": ping" + String.fromCharCode(10, 10)]);
   response.writableEnded = true;
   assert.equal(writeSseHeartbeat(response), false);
   assert.equal(chunks.length, 1);
