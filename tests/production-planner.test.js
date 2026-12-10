@@ -34,18 +34,21 @@ test("production diagnostics prioritize broken and energy-starved machines", () 
   assert.equal(result.bottlenecks[1].status, "power");
 });
 
-test("idle machines are not falsely reported as power bottlenecks", () => {
+test("idle machines are not falsely reported as power bottlenecks during a network shortage", () => {
   const result = analyzeProductionLines({
-    powerEfficiency: 0,
-    powerUsed: 0,
+    powerEfficiency: 0.5,
+    powerUsed: 24,
     placedBuildings: [
       { id: "smelter-idle", type: "smelter", enabled: true, inputs: {}, outputs: {} },
+      { id: "assembler-active", type: "assembler", enabled: true, recipeId: "wire_coil", inputs: { copper_ingot: 2 }, outputs: {} },
       { id: "miner-disabled", type: "miner", enabled: false }
     ]
   });
   assert.equal(result.counts.input, 1);
-  assert.equal(result.counts.power || 0, 0);
+  assert.equal(result.counts.power, 1);
   assert.equal(result.counts.disabled, 1);
+  assert.equal(result.bottlenecks.find((machine) => machine.id === "smelter-idle").status, "input");
+  assert.equal(result.bottlenecks.find((machine) => machine.id === "assembler-active").status, "power");
 });
 
 test("assembler diagnostics respect its selected recipe and required quantities", () => {
