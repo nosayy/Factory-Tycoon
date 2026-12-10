@@ -82,7 +82,9 @@ export function createInitialState() {
 
     research: {
       unlocked: {},
-      archaeologyData: 0
+      archaeologyData: 0,
+      surveyedBiomes: [],
+      allBiomesSurveyRewardClaimed: false
     },
 
     player: {
@@ -291,7 +293,9 @@ function normalizeState(raw) {
       ...base.research,
       ...(raw.research || {}),
       unlocked: { ...((raw.research && raw.research.unlocked) || {}) },
-      archaeologyData: Math.max(0, Number(raw.research?.archaeologyData) || 0)
+      archaeologyData: Math.max(0, Number(raw.research?.archaeologyData) || 0),
+      surveyedBiomes: Array.isArray(raw.research?.surveyedBiomes) ? [...new Set(raw.research.surveyedBiomes.filter((id) => ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].includes(id)))] : [],
+      allBiomesSurveyRewardClaimed: Boolean(raw.research?.allBiomesSurveyRewardClaimed)
     },
     input: {
       joyX: 0,
