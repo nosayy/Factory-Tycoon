@@ -229,3 +229,11 @@
 - [x] Výskumný zoznam podporuje koliesko myši, fokus/klávesnicu a dotykové zvislé posúvanie (touch-action: pan-y).
 - [x] Pridaný Chromium E2E test, ktorý overuje reálnu výšku obsahu, overflow, zmenu scroll pozície kolieskom a klávesou End, dostupnosť poslednej karty a mobilné touch CSS.
 - [ ] Manuálne overiť na fyzickom tablete/telefóne, že swipe prstom po kartách výskumu plynulo posúva obsah.
+
+
+### Pohyb a posúvanie výskumných kariet — reálny dotykový test
+- [x] Rozšírený Chromium E2E scenár: desktop skúša koliesko myši, klávesy End/Home a návrat na prvú kartu.
+- [x] Mobilný Chromium posiela skutočné dotykové udalosti cez emulované zariadenie; testuje potiahnutie prstom nahor aj nadol a overuje zmenu scroll pozície.
+- [x] Overuje sa, že prvá aj posledná karta sú po posunutí reálne viditeľné vnútri výskumného panela.
+- [x] Opravený nezávislý E2E problém: pred testom ručnej ťažby sa zatvorí predvolene otvorená minimapa, ktorá prekrývala tlačidlo AKCIA.
+- [ ] Čakať na CI; úspešnosť dotykového gesta sa označí až po zelenom behu Chromium.
