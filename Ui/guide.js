@@ -60,6 +60,18 @@ const GUIDE_SECTIONS = [
     ]
   },
   {
+    id: "biomes", tab: "Biómy", title: "Každý sektor AETHEL-4 má vlastné podmienky.",
+    lead: "Pred expanziou si pozri, čo v sektore získaš a čo ťa môže spomaliť. Vzácne ložiská, počasie a terén menia hodnotu každej výpravy.",
+    items: [
+      ["RUSTLANDS · ŽELEZITÁ PLANINA", "Centrálna plošina a južný priemyselný sektor. Železo je tu výdatnejšie (+10 %), nikel získava výrazný bonus (+25 %). Dážď môže mierne spomaliť pohyb na rozrušených miestach. Ruina: Archív prvej kolónie."],
+      ["COPPER DUNES · MEDENÉ DUNY", "Východný sektor ponúka meď (+15 %) a vzácny malachit (+25 %). Vietor znižuje rýchlosť pohybu v piesku, no zároveň zvyšuje ťažbu medi. Ruina: Medený komunikačný uzol."],
+      ["SILICON HIGHLANDS · KREMÍKOVÉ VÝŠINY", "Severný hrebeň obsahuje kremík (+15 %) a prizmatické úlomky (+25 %). Búrky zhoršujú podmienky pri ťažbe kremíka a pohyb na exponovaných miestach. Ruina: Kryštálové laboratórium."],
+      ["CARBON BASIN · UHOĽNÁ PANVA", "Západná panva poskytuje ropu (+20 %) a sírne kryštály (+25 %). Dážď a búrky sťažujú pohyb v mokrom teréne, ale dážď môže zlepšiť ťažbu ropy. Ruina: Opustená čerpacia stanica."],
+      ["VOLCANIC RIFT · VULKANICKÁ ROKLINA", "Najnebezpečnejší sektor ukrýva titán, kryštály a urán (+15 %) aj geotermálne jadrá (+25 %). Bez výskumu Tepelného obleku je pohyb výrazne pomalší; búrky zhoršujú podmienky. Ruina: Vulkanický dátový trezor."],
+      ["PRIESKUM A TRVALÉ ODMENY", "Každú ruinu môžeš obnoviť alebo vedecky zmapovať. Sken všetkých piatich biómov je povinnou súčasťou kampane a každý sken pridá +5 % výťažnosti charakteristickej vzácnej suroviny daného biómu. Expedície prinášajú ďalšie materiály a kredity."]
+    ]
+  },
+  {
     id: "energy", tab: "Energia", title: "Bez energie sa továreň zastaví.",
     lead: "Energetický panel v hornej lište ukazuje dostupnú a spotrebovanú energiu. Sleduj bilanciu pri každom rozšírení výroby.",
     items: [
