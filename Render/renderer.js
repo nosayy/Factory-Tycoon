@@ -952,6 +952,29 @@ function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   ctx.ellipse(0, tile * 0.04, tile * 0.78, tile * 0.52, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
+  // A low, biome-specific plinth separates landmark silhouettes from flat terrain.
+  ctx.fillStyle = profile.base;
+  ctx.strokeStyle = profile.edge;
+  ctx.lineWidth = Math.max(1, tile * 0.024);
+  ctx.beginPath();
+  if (biomeId === "silicon_highlands") {
+    ctx.moveTo(-tile * .66, tile * .2); ctx.lineTo(-tile * .42, tile * .38);
+    ctx.lineTo(tile * .46, tile * .38); ctx.lineTo(tile * .68, tile * .16);
+    ctx.lineTo(tile * .42, tile * .04); ctx.lineTo(-tile * .44, tile * .04);
+  } else if (biomeId === "volcanic_rift") {
+    ctx.moveTo(-tile * .72, tile * .18); ctx.lineTo(-tile * .48, tile * .39);
+    ctx.lineTo(tile * .52, tile * .39); ctx.lineTo(tile * .72, tile * .13);
+    ctx.lineTo(tile * .18, tile * .02); ctx.lineTo(-tile * .42, tile * .05);
+  } else {
+    ctx.ellipse(0, tile * .2, tile * .7, tile * .2, 0, 0, Math.PI * 2);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.globalAlpha = .34;
+  ctx.strokeStyle = profile.edge;
+  ctx.beginPath();
+  ctx.moveTo(-tile * .48, tile * .23); ctx.lineTo(tile * .45, tile * .23);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
   ctx.lineWidth = Math.max(1, tile * 0.035);
   ctx.strokeStyle = "rgba(10, 15, 22, 0.72)";
   if (biomeId === "rustlands") {
@@ -1004,6 +1027,48 @@ function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
     ctx.beginPath(); ctx.moveTo(-tile * 0.12, -tile * 0.58);
     ctx.lineTo(tile * 0.02, -tile * 0.12); ctx.lineTo(-tile * 0.1, tile * 0.28); ctx.stroke();
   }
+  // Fine authored accents give each landmark a recognizable material language.
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = profile.edge;
+  ctx.fillStyle = profile.edge;
+  ctx.lineWidth = Math.max(1, tile * .018);
+  ctx.globalAlpha = .72;
+  if (biomeId === "rustlands") {
+    // Industrial ruins: exposed rivets and a pair of weathered support braces.
+    for (const px of [-.48, .48]) {
+      ctx.beginPath(); ctx.arc(tile * px, tile * .12, tile * .035, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.moveTo(-tile * .4, tile * .24); ctx.lineTo(-tile * .16, -tile * .24);
+    ctx.moveTo(tile * .34, tile * .2); ctx.lineTo(tile * .14, -tile * .18); ctx.stroke();
+  } else if (biomeId === "copper_dunes") {
+    // Wind-cut dune bands with a bright sunward crest.
+    for (let band = 0; band < 3; band++) {
+      ctx.globalAlpha = .22 + band * .1;
+      ctx.beginPath(); ctx.ellipse(0, tile * (.12 + band * .075), tile * (.34 + band * .12), tile * .07, -.04, .08, Math.PI - .08); ctx.stroke();
+    }
+  } else if (biomeId === "silicon_highlands") {
+    // Crystal facets catch the cold light on alternating faces.
+    ctx.beginPath(); ctx.moveTo(-tile * .28, -tile * .78); ctx.lineTo(-tile * .06, -tile * .2);
+    ctx.lineTo(-tile * .28, tile * .12); ctx.moveTo(tile * .22, -tile * .54);
+    ctx.lineTo(tile * .04, -tile * .08); ctx.stroke();
+    ctx.globalAlpha = .35 + pulse * .3;
+    ctx.beginPath(); ctx.arc(-tile * .28, -tile * .52, tile * .045, 0, Math.PI * 2); ctx.fill();
+  } else if (biomeId === "carbon_basin") {
+    // Bioluminescent seed pods along the swamp growth.
+    for (const [px, py] of [[-.36, -.22], [.34, -.34], [.16, -.56]]) {
+      ctx.globalAlpha = .42 + pulse * .28;
+      ctx.beginPath(); ctx.arc(tile * px, tile * py, tile * .035, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (biomeId === "volcanic_rift") {
+    // Ember vents pulse around the cooled basalt rim.
+    ctx.globalAlpha = .35 + pulse * .35;
+    for (const [px, py] of [[-.42, .04], [.38, .12], [.12, -.28]]) {
+      ctx.beginPath(); ctx.arc(tile * px, tile * py, tile * .045, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
   // Shared lit footing and a restrained pulse tie the landmark into the biome lighting.
   ctx.globalAlpha = 0.42 + pulse * 0.16;
   ctx.strokeStyle = profile.edge;
