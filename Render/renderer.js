@@ -75,6 +75,130 @@ function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subt
   });
 }
 
+function drawRuinLandmark(ctx, ruin, tile, cx, cy, time) {
+  const palette = RUIN_BIOME_COLORS[ruin.biome] || ["rgba(45, 212, 191, 0.12)", "#99f6e4"];
+  const surveyed = ruin.discovered && ruin.choice === "survey";
+  const restored = ruin.discovered && !surveyed;
+  const accent = surveyed ? "#67e8f9" : restored ? "#cbd5e1" : palette[1];
+  const metal = surveyed ? "#164e63" : restored ? "#475569" : "#334155";
+  const stone = ruin.biome === "volcanic_rift" ? "#29232a" : ruin.biome === "silicon_highlands" ? "#263746" : "#3b332d";
+  const pulse = (Math.sin(time * 2.2 + ruin.x * 0.7 + ruin.y * 0.4) + 1) * 0.5;
+  const s = tile;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalAlpha = surveyed ? 0.94 : restored ? 0.82 : 0.9;
+
+  // Spoločná kamenná základňa a tieň.
+  ctx.fillStyle = "rgba(2, 6, 12, 0.42)";
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.12, s * 0.48, s * 0.25, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = stone;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = Math.max(1.2, s * 0.035);
+  ctx.beginPath();
+  ctx.roundRect(-s * 0.43, -s * 0.12, s * 0.86, s * 0.42, s * 0.06);
+  ctx.fill();
+  ctx.stroke();
+
+  if (ruin.biome === "rustlands") {
+    // Zrútený železitý archív s nosnými piliermi a vrstvenou strechou.
+    ctx.fillStyle = metal;
+    ctx.fillRect(-s * 0.34, -s * 0.54, s * 0.13, s * 0.63);
+    ctx.fillRect(s * 0.21, -s * 0.43, s * 0.13, s * 0.52);
+    ctx.fillRect(-s * 0.34, -s * 0.55, s * 0.68, s * 0.12);
+    ctx.fillStyle = accent;
+    ctx.fillRect(-s * 0.25, -s * 0.29, s * 0.49, s * 0.035);
+    ctx.fillRect(-s * 0.22, -s * 0.17, s * 0.38, s * 0.025);
+  } else if (ruin.biome === "copper_dunes") {
+    // Komunikačný relé so stožiarom, parabolou a panelom.
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(2, s * 0.055);
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.08); ctx.lineTo(0, -s * 0.62);
+    ctx.moveTo(-s * 0.18, -s * 0.08); ctx.lineTo(0, -s * 0.53); ctx.lineTo(s * 0.18, -s * 0.08);
+    ctx.stroke();
+    ctx.fillStyle = metal;
+    ctx.beginPath();
+    ctx.ellipse(s * 0.16, -s * 0.5, s * 0.2, s * 0.1, -0.5, Math.PI, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#f4b56b";
+    ctx.fillRect(-s * 0.33, -s * 0.04, s * 0.19, s * 0.13);
+  } else if (ruin.biome === "silicon_highlands") {
+    // Laboratórium obklopené tromi prizmatickými ihlami.
+    ctx.fillStyle = metal;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.25, -s * 0.1); ctx.lineTo(-s * 0.18, -s * 0.4);
+    ctx.lineTo(0, -s * 0.5); ctx.lineTo(s * 0.18, -s * 0.4);
+    ctx.lineTo(s * 0.25, -s * 0.1); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    for (const [x, h] of [[-0.31, 0.36], [0, 0.62], [0.3, 0.43]]) {
+      ctx.fillStyle = "#67c8df";
+      ctx.beginPath();
+      ctx.moveTo(s * x, -s * 0.08 - s * h);
+      ctx.lineTo(s * (x + 0.075), -s * 0.08 - s * h * 0.36);
+      ctx.lineTo(s * x, -s * 0.08);
+      ctx.lineTo(s * (x - 0.075), -s * 0.08 - s * h * 0.36);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.strokeStyle = "#d9faff";
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.16, -s * 0.02); ctx.lineTo(-s * 0.16, s * 0.19);
+    ctx.lineTo(s * 0.16, s * 0.19); ctx.lineTo(s * 0.16, -s * 0.02);
+    ctx.stroke();
+  } else if (ruin.biome === "carbon_basin") {
+    // Opustená čerpacia stanica s tlakovými nádržami a ramenom pumpy.
+    ctx.fillStyle = metal; ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(1.2, s * 0.03);
+    ctx.beginPath();
+    ctx.roundRect(-s * 0.32, -s * 0.43, s * 0.2, s * 0.48, s * 0.07);
+    ctx.roundRect(s * 0.12, -s * 0.33, s * 0.2, s * 0.38, s * 0.07);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.2, -s * 0.46); ctx.lineTo(s * 0.24, -s * 0.57);
+    ctx.lineTo(s * 0.34, -s * 0.48); ctx.moveTo(s * 0.24, -s * 0.57);
+    ctx.lineTo(s * 0.18, -s * 0.18); ctx.stroke();
+    ctx.fillStyle = "#a3e6b5";
+    ctx.fillRect(-s * 0.25, -s * 0.3, s * 0.06, s * 0.08);
+  } else if (ruin.biome === "volcanic_rift") {
+    // Vulkanický dátový trezor s masívnym kruhovým pancierovým uzáverom.
+    ctx.fillStyle = metal;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.42, -s * 0.08); ctx.lineTo(-s * 0.34, -s * 0.49);
+    ctx.lineTo(-s * 0.18, -s * 0.62); ctx.lineTo(s * 0.2, -s * 0.62);
+    ctx.lineTo(s * 0.38, -s * 0.42); ctx.lineTo(s * 0.43, -s * 0.08);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#171b24";
+    ctx.beginPath(); ctx.arc(0, -s * 0.29, s * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = accent; ctx.lineWidth = Math.max(2, s * 0.045);
+    ctx.beginPath(); ctx.arc(0, -s * 0.29, s * 0.16, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.4, s * 0.14); ctx.lineTo(-s * 0.2, s * 0.04); ctx.lineTo(-s * 0.08, s * 0.17);
+    ctx.moveTo(s * 0.18, s * 0.16); ctx.lineTo(s * 0.3, s * 0.03); ctx.lineTo(s * 0.42, s * 0.12);
+    ctx.stroke();
+  }
+
+  // Amber značí neobjavenú lokalitu, S vedecký sken a R obnovenú ruinu.
+  if (!ruin.discovered) {
+    ctx.globalAlpha = 0.42 + pulse * 0.28;
+    ctx.strokeStyle = "#fbbf24";
+    ctx.lineWidth = Math.max(1.2, s * 0.025);
+    ctx.beginPath(); ctx.arc(0, -s * 0.4, s * (0.48 + pulse * 0.035), 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = `700 ${Math.max(9, Math.floor(s * 0.25))}px system-ui, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✧", 0, -s * 0.4);
+  } else {
+    ctx.globalAlpha = surveyed ? 0.55 + pulse * 0.3 : 0.9;
+    ctx.strokeStyle = accent; ctx.lineWidth = Math.max(1.2, s * 0.03);
+    ctx.beginPath(); ctx.arc(0, -s * 0.34, s * 0.46, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = accent;
+    ctx.font = `700 ${Math.max(8, Math.floor(s * 0.19))}px system-ui, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(surveyed ? "S" : "R", 0, -s * 0.34);
+  }
+  ctx.restore();
+}
+
 function formatHubStorageLines(storage) {
   const st = storage || {};
   const entries = Object.entries(st)
@@ -534,34 +658,12 @@ export function renderGame(ctx, state, vw, vh) {
     ctx.stroke();
   }
 
-  // Ruins remain visible after discovery as restored sites.
+  // Päť archeologických lokalít má vlastné siluety a čitateľný stav objavu.
   for (const ruin of state.ruins || []) {
     if (!isTileUnlocked(state, ruin.x, ruin.y)) continue;
     const rx = (ruin.x + 0.5) * tile;
     const ry = (ruin.y + 0.5) * tile;
-    ctx.save();
-    if (ruin.discovered) {
-      const colors = RUIN_BIOME_COLORS[ruin.biome] || ["rgba(45, 212, 191, 0.12)", "#99f6e4"];
-      const surveyed = ruin.choice === "survey";
-      ctx.fillStyle = colors[0];
-      ctx.strokeStyle = colors[1];
-      ctx.lineWidth = Math.max(1.2, tile * 0.035);
-      ctx.beginPath();
-      ctx.roundRect(rx - tile * 0.29, ry - tile * 0.2, tile * 0.58, tile * 0.4, tile * 0.07);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = colors[1];
-      ctx.font = `700 ${Math.max(9, Math.floor(tile * 0.22))}px system-ui, sans-serif`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(surveyed ? "S" : "R", rx, ry);
-    } else {
-      ctx.fillStyle = "rgba(251, 191, 36, 0.18)"; ctx.strokeStyle = "#fbbf24";
-      ctx.lineWidth = Math.max(1.5, tile * 0.045); ctx.beginPath();
-      ctx.arc(rx, ry, tile * 0.31, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#fef3c7";
-      ctx.font = `700 ${Math.max(10, Math.floor(tile * 0.34))}px system-ui, sans-serif`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✧", rx, ry);
-    }
-    ctx.restore();
+    drawRuinLandmark(ctx, ruin, tile, rx, ry, animationTime);
   }
 
   // HUB — zobrazuje všetky nenulové položky v sklade
