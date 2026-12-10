@@ -147,3 +147,28 @@ test("persists planetary time and weather while migrating old saves", () => {
   const migrated = loadGame();
   assert.deepEqual(migrated.environment, { elapsed: 0, weatherIndex: 0, weatherRemaining: 78, weather: "clear" });
 });
+
+
+test("persists surveyed biome checklist and the one-time milestone reward flag", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  state.research.surveyedBiomes = ["rustlands", "volcanic_rift", "rustlands"];
+  state.research.allBiomesSurveyRewardClaimed = true;
+  state.hub.storage.crystal_core = 1;
+  assert.equal(saveGame(state), true);
+  const restored = loadGame();
+  assert.deepEqual(restored.research.surveyedBiomes, ["rustlands", "volcanic_rift"]);
+  assert.equal(restored.research.allBiomesSurveyRewardClaimed, true);
+  assert.equal(restored.hub.storage.crystal_core, 1);
+});
+
+test("migrates older saves without biome survey progress", () => {
+  localStorage.clear();
+  const legacy = createInitialState();
+  delete legacy.research.surveyedBiomes;
+  delete legacy.research.allBiomesSurveyRewardClaimed;
+  localStorage.setItem(SAVE_KEY_A, JSON.stringify(legacy));
+  const restored = loadGame();
+  assert.deepEqual(restored.research.surveyedBiomes, []);
+  assert.equal(restored.research.allBiomesSurveyRewardClaimed, false);
+});
