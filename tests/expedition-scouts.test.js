@@ -105,3 +105,70 @@ test("unknown expedition mission IDs never fall back to another mission's reward
   assert.equal(state.expeditionPad.mission.status, "ready");
   assert.match(state.statusMessage, /neznámy typ expedície/i);
 });
+
+
+test("expedition save restores canonical center geometry and preserves a valid in-flight mission", () => {
+  const memory = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => memory.get(key) ?? null,
+    setItem: (key, value) => memory.set(key, value),
+    removeItem: (key) => memory.delete(key)
+  };
+  const state = expeditionReadyState(0);
+  state.expeditionPad.x = 999;
+  state.expeditionPad.y = 998;
+  state.expeditionPad.w = 99;
+  state.expeditionPad.h = 99;
+  state.expeditionPad.mission = {
+    status: "active",
+    missionId: "survey",
+    remaining: 73,
+    duration: 160,
+    completedRuns: 2,
+    scoutCount: 1,
+    dispatchWeather: "storm",
+    riskPenalty: 0.15,
+    lastMissionId: "salvage",
+    lastRiskPenalty: 0.2
+  };
+
+  assert.equal(saveGame(state), true);
+  const loaded = loadGame();
+  assert.ok(loaded);
+  assert.equal(loaded.expeditionPad.x, 13);
+  assert.equal(loaded.expeditionPad.y, 12);
+  assert.equal(loaded.expeditionPad.w, 2);
+  assert.equal(loaded.expeditionPad.h, 2);
+  assert.equal(loaded.expeditionPad.mission.status, "active");
+  assert.equal(loaded.expeditionPad.mission.missionId, "survey");
+  assert.equal(loaded.expeditionPad.mission.remaining, 73);
+  assert.equal(loaded.expeditionPad.mission.duration, 160);
+  assert.equal(loaded.expeditionPad.mission.completedRuns, 2);
+  assert.equal(loaded.expeditionPad.mission.riskPenalty, 0.15);
+  clearSave();
+  delete globalThis.localStorage;
+});
+
+test("unknown ready expedition IDs survive normalization for safe manual recovery", () => {
+  const memory = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => memory.get(key) ?? null,
+    setItem: (key, value) => memory.set(key, value),
+    removeItem: (key) => memory.delete(key)
+  };
+  const state = createInitialState();
+  state.expeditionPad.mission = {
+    status: "ready",
+    missionId: "unknown_legacy_payload",
+    remaining: 0,
+    completedRuns: 1
+  };
+  assert.equal(saveGame(state), true);
+  const loaded = loadGame();
+  assert.equal(loaded.expeditionPad.mission.status, "ready");
+  assert.equal(loaded.expeditionPad.mission.missionId, "unknown_legacy_payload");
+  assert.equal(claimExpeditionReward(loaded), false);
+  assert.equal(loaded.expeditionPad.mission.status, "ready");
+  clearSave();
+  delete globalThis.localStorage;
+});
