@@ -217,6 +217,8 @@
 - [x] Test scenár overuje uloženie a opätovné načítanie slotu po obnovení stránky.
 - [x] Debug režim poskytuje iba read-only snímku herného stavu, aby test vedel overiť skutočný pohyb hráča, rotáciu a zoom bez zásahu do hry.
 - [x] GitHub Actions spúšťa Chromium testy a ukladá screenshoty, video, trace a konzolové chyby ako artefakty pri zlyhaní.
-- [ ] Po prvom CI behu odstrániť všetky nájdené chyby a potvrdiť stabilitu scenárov.
+- [x] Prvý úspešný CI beh: 7 reálnych Chromium scenárov prešlo, 1 desktopový skipol mobilný-only test; 363 jednotkových testov, syntax a build tiež prešli.
+- [x] Opravené testovacie mazanie localStorage pri reload-e; uloženie sa teraz kontroluje naprieč obnovením stránky.
+- [x] Všetkých 12 kariet manažmentu sa v prehliadači otvorí a vykreslí; debug konzola sa otvára a zatvára bez chyby.
 - [ ] Rozšíriť interakčné testy o odomknutie stavieb, skutočné umiestnenie a presun budov, výrobný reťazec, obchod, expedície, výskum, kolonistov, drony, blueprinty a biómy.
 - [ ] Samostatne vykonať manuálny test na fyzickom tablete a dvojzariadenový Co-op test; automatizácia prehliadača ich nenahrádza.
