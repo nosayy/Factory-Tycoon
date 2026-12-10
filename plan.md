@@ -272,3 +272,9 @@
 ### Pamäť a životný cyklus
 - [x] Nenašiel sa potvrdený opakovaný listener/timer leak pri bežnom single-page životnom cykle. Globálne handlery a RAF slučka sa registrujú pri štarte aplikácie; menu timer má cleanup a serverový sweep timer je `unref()`.
 - [ ] Co-op asynchrónna operácia po `disconnect()` zostáva otvoreným lifecycle/race problémom vyššie.
+
+### Počasie — búrkový blesk a svetelná odozva
+- [x] Búrka dostala deterministický cyklus krátkych zábleskov s druhým slabším dozvukom; blesk má vlastnú kreslenú siluetu a studenú svetelnú žiaru.
+- [x] Záblesk je iba renderovacia vrstva, nezasahuje do simulácie, poškodenia ani ekonomiky; nepoužíva nové intervaly, timery ani alokované particle entity.
+- [x] Pridané testy vrcholu záblesku, dozvuku, opakovateľnej pozície a bezpečného spracovania NaN/záporného času.
+- [ ] Overiť intenzitu a čitateľnosť blesku na tablete pri dennom aj nočnom cykle a pri zníženej grafickej kvalite.
