@@ -18,6 +18,7 @@ import {
   getActiveLaunchRequirement,
   deliverToLaunchPad,
   deliverItemToTarget,
+  getBuildingOutputPort,
   updateBelts,
   getResearchMultiplier
 } from "./logistics.js";
@@ -2373,6 +2374,7 @@ export function updateSimulation(state, dt) {
     if (b.enabled === false || getBuildingDurabilityMultiplier(b) <= 0) continue;
     const condition = getBuildingDurabilityMultiplier(b);
     const dir = b.dir || { dx: 1, dy: 0 };
+    const outputPort = getBuildingOutputPort(b);
 
     if (b.type === "miner") {
       const deposit = state.deposits.find((d) => d.x === b.x && d.y === b.y);
@@ -2395,7 +2397,7 @@ export function updateSimulation(state, dt) {
       }
 
       if (b.bufferOut > 0) {
-        if (deliverItemToTarget(state, itemType, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
+        if (deliverItemToTarget(state, itemType, outputPort.targetX, outputPort.targetY, outputPort.sourceX, outputPort.sourceY)) {
           b.bufferOut -= 1;
         }
       }
@@ -2451,7 +2453,7 @@ export function updateSimulation(state, dt) {
 
       for (const outKey of Object.keys(b.outputs || {})) {
         if ((b.outputs[outKey] || 0) > 0 &&
-            deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
+            deliverItemToTarget(state, outKey, outputPort.targetX, outputPort.targetY, outputPort.sourceX, outputPort.sourceY)) {
           b.outputs[outKey] -= 1;
           break;
         }
@@ -2497,7 +2499,7 @@ export function updateSimulation(state, dt) {
       }
       for (const outKey of Object.keys(b.outputs)) {
         if ((b.outputs[outKey] || 0) > 0 &&
-            deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
+            deliverItemToTarget(state, outKey, outputPort.targetX, outputPort.targetY, outputPort.sourceX, outputPort.sourceY)) {
           b.outputs[outKey] -= 1;
           break;
         }
@@ -2529,7 +2531,7 @@ export function updateSimulation(state, dt) {
         // Najprv odíde aj výstup zo starého receptu.
         for (const outKey of Object.keys(b.outputs)) {
           if ((b.outputs[outKey] || 0) > 0 &&
-              deliverItemToTarget(state, outKey, b.x + dir.dx, b.y + dir.dy, b.x, b.y)) {
+              deliverItemToTarget(state, outKey, outputPort.targetX, outputPort.targetY, outputPort.sourceX, outputPort.sourceY)) {
             b.outputs[outKey] -= 1;
             break;
           }
