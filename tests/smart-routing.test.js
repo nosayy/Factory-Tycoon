@@ -17,7 +17,7 @@ function routingState() {
   const forward = { id: "forward", type: "storage", x: 3, y: 1, storage: {} };
   const side = { id: "side", type: "storage", x: 1, y: 3, storage: {} };
   state.placedBuildings = [splitter, forwardBelt, sideBelt, forward, side];
-  return { state, splitter, forward, side };
+  return { state, splitter, forward, side, forwardBelt, sideBelt };
 }
 
 test("smart routing requires research and rejects unknown materials", () => {
@@ -46,7 +46,7 @@ test("selected material is diverted sideways while all other materials continue 
 });
 
 test("smart routing holds a filtered item when its preferred side output is blocked", () => {
-  const { state, splitter, side, forward } = routingState();
+  const { state, splitter, side, forward, sideBelt } = routingState();
   setSplitterFilter(state, splitter.id, "silicon_ore");
   sideBelt.items = [
     { id: "iron_ore", progress: 0 },
