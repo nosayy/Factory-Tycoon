@@ -1496,11 +1496,11 @@ export function assignColonistWorkplace(state, colonistId, buildingId) {
   const colony = state?.colony;
   if (!colony || (typeof window !== "undefined" && window.coopManager?.role === "client")) { if (state) state.statusMessage = "Pracoviská kolonistov môže meniť iba hostiteľ."; return false; }
   const colonist = colony.colonists.find((c) => c.id === colonistId);
-  if (!colonist || !["miner", "technician"].includes(colonist.profession)) return false;
+  if (!colonist || !["miner", "technician", "engineer"].includes(colonist.profession)) return false;
   if (!buildingId) { colonist.workBuildingId = null; state.statusMessage = colonist.name + " už nemá pridelený konkrétny stroj."; return true; }
   const target = (state.placedBuildings || []).find((b) => b.id === buildingId);
-  const valid = target && (colonist.profession === "miner" ? target.type === "miner" : ["smelter", "refinery", "assembler"].includes(target.type));
-  if (!valid) { state.statusMessage = colonist.profession === "miner" ? "Baníka možno prideliť iba k vrtáku." : "Technika možno prideliť iba k taviarni, rafinérii alebo montážnemu lisu."; return false; }
+  const valid = target && (colonist.profession === "miner" ? target.type === "miner" : colonist.profession === "engineer" ? MAINTAINABLE_BUILDING_TYPES.has(target.type) : ["smelter", "refinery", "assembler"].includes(target.type));
+  if (!valid) { state.statusMessage = colonist.profession === "miner" ? "Baníka možno prideliť iba k vrtáku." : colonist.profession === "engineer" ? "Inžiniera možno prideliť iba k udržiavateľnej budove." : "Technika možno prideliť iba k taviarni, rafinérii alebo montážnemu lisu."; return false; }
   const limit = colonist.profession === "miner" ? 3 : 2;
   const assigned = colony.colonists.filter((c) => c.id !== colonistId && c.profession === colonist.profession && c.workBuildingId === buildingId).length;
   if (assigned >= limit) { state.statusMessage = "Tento stroj už má maximálny počet pracovníkov (" + limit + ")."; return false; }
@@ -1750,12 +1750,10 @@ export function advanceColony(state, dt) {
       for (const colonist of colony.colonists) colonist.morale = Math.min(100, (Number(colonist.morale) || 70) + 2);
     }
   }
-  const engineers = Math.min(2, colony.colonists.filter((c) => c.profession === "engineer").length);
-  if (engineers > 0) {
-    for (const building of state.placedBuildings || []) {
-      if (MAINTAINABLE_BUILDING_TYPES.has(building.type) && Number(building.durability) < 100) {
-        building.durability = Math.min(100, (Number(building.durability) || 0) + engineers * step * 0.025);
-      }
+  for (const building of state.placedBuildings || []) {
+    const engineers = Math.min(2, colony.colonists.filter((c) => c.profession === "engineer" && c.workBuildingId === building.id).length);
+    if (engineers > 0 && MAINTAINABLE_BUILDING_TYPES.has(building.type) && Number(building.durability) < 100) {
+      building.durability = Math.min(100, (Number(building.durability) || 0) + engineers * step * 0.025);
     }
   }
 }
