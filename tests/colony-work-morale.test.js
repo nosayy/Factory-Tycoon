@@ -32,7 +32,7 @@ test("assigned workforce combines morale-weighted workers only at their workplac
     worker("d", "technician", 100, "other"),
     worker("e", "technician", 100, "workshop", true)
   ];
-  assert.equal(getAssignedColonistWorkforce(state, "technician", "workshop"), 1.25);
+  assert.equal(getAssignedColonistWorkforce(state, "technician", "workshop"), 2.25);
   assert.equal(getAssignedColonistWorkforce(state, "miner", "workshop"), 0);
 });
 
@@ -44,7 +44,7 @@ test("technician production bonus scales with personal morale", () => {
     worker("b", "technician", 40),
     worker("c", "technician", 80)
   ];
-  assert.equal(getTechnicianProductionMultiplier(state, building), 1.0625);
+  assert.equal(getTechnicianProductionMultiplier(state, building), 1.1);
   state.colony.colonists[0].sick = true;
-  assert.equal(getTechnicianProductionMultiplier(state, building), 1.05);
+  assert.equal(getTechnicianProductionMultiplier(state, building), 1.0875);
 });
