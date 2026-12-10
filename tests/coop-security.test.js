@@ -242,7 +242,7 @@ test("host validates guest build and demolition range using the guest position",
   state.player.y = 2;
   state.remotePlayer.active = true;
   state.remotePlayer.targetX = 13.5;
-  state.remotePlayer.targetY = 11.5;
+  state.remotePlayer.targetY = 13.5;
   state.research.unlocked.basic_automation = true;
   state.credits = 1000;
 
@@ -250,7 +250,7 @@ test("host validates guest build and demolition range using the guest position",
     kind: "build",
     tool: "storage",
     x: 13,
-    y: 11,
+    y: 13,
     dir: { dx: 1, dy: 0 }
   });
   assert.equal(build.ok, true);
@@ -261,7 +261,7 @@ test("host validates guest build and demolition range using the guest position",
   const demolish = applyHostCoopAction(state, {
     kind: "demolish",
     x: 13,
-    y: 11
+    y: 13
   });
   assert.equal(demolish.ok, true);
   assert.equal(state.placedBuildings.length, 0);
@@ -271,9 +271,9 @@ test("host rejects moving a building to a destination outside guest range", () =
   const state = createInitialState();
   state.remotePlayer.active = true;
   state.remotePlayer.targetX = 13.5;
-  state.remotePlayer.targetY = 11.5;
+  state.remotePlayer.targetY = 13.5;
   state.research.unlocked.basic_automation = true;
-  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 13, y: 11 }];
+  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 13, y: 13 }];
 
   const result = applyHostCoopAction(state, {
     kind: "move_building",
@@ -292,18 +292,18 @@ test("host accepts moving a building to a nearby destination", () => {
   state.research.unlocked.basic_automation = true;
   state.remotePlayer.active = true;
   state.remotePlayer.targetX = 13.5;
-  state.remotePlayer.targetY = 11.5;
-  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 13, y: 11 }];
+  state.remotePlayer.targetY = 13.5;
+  state.placedBuildings = [{ id: "storage-1", type: "storage", x: 13, y: 13 }];
 
   const result = applyHostCoopAction(state, {
     kind: "move_building",
     buildingId: "storage-1",
-    x: 14,
+    x: 16,
     y: 11
   });
 
   assert.equal(result.ok, true);
-  assert.equal(state.placedBuildings[0].x, 14);
+  assert.equal(state.placedBuildings[0].x, 16);
   assert.equal(state.placedBuildings[0].y, 11);
 });
 
