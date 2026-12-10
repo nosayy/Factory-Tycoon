@@ -186,7 +186,9 @@
       }, true);
       window.addEventListener("error", (event) => {
         if (event.target?.tagName === "SCRIPT") {
-          show("CHYBA: nepodarilo sa načítať skript " + (event.target.src || ""), true);
+          const message = "Nepodarilo sa načítať skript " + (event.target.src || "");
+          show("CHYBA: " + message, true);
+          fallbackLog("error", "resource", message);
         } else if (event.message) {
           const file = event.filename ? event.filename.split("/").pop() : "";
           const where = file ? " (" + file + ":" + (event.lineno || "?") + ":" + (event.colno || "?") + ")" : "";
