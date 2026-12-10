@@ -1052,3 +1052,12 @@ Základná hra je pripravená na vydanie, keď:
 - Zmena je prezentačná v `Render/renderer.js`; nemení výrobné cykly, výkon, kolízie, umiestnenie, save dáta ani sieťovú simuláciu. Pásy, rozdeľovače, zlučovače a ostatné pomocné budovy si zachovávajú doterajšie vykreslenie.
 - Commit rendereru: `d6486c1a0f578f1060e57a9d176350a9ca2e5074`.
 - Stav: implementované; čaká sa na CI a GitHub Pages kontrolu. Kontrola na tablete má overiť čitateľnosť strojov pri bežnom aj oddialenom zobrazení.
+
+
+## 87. Pohyb materiálov a vizuálne dokončenie dopravníkov
+- Dopravníkové pásy dostali priemyselnejšie spracovanie povrchu: tmavé vodiace lôžko, priečne valčeky a jemné smerové pohyblivé značky. Pohyb sa odvodzuje výhradne z existujúceho render času, takže nevznikajú nové simulačné entity ani časovače.
+- Materiál na páse je vykreslený ako malý hranatý prepravovaný kus s tieňom a svetelným odleskom; jeho poloha naďalej presne vychádza z existujúceho simulačného progressu. Rýchlosť a smer hry sa nemenia.
+- Rozdeľovač a zlučovač teraz zobrazujú materiál čakajúci v ich existujúcom bufferi. Jemné nadvihnutie položky zlepšuje čitateľnosť toku bez zmeny pravidiel smerovania, filtrov alebo kapacít.
+- Úprava je sústredená v `Render/renderer.js`; nemení logistickú simuláciu, save dáta, multiplayerové správy ani ekonomiku. Používa existujúci `animationTime` a Canvas kreslenie, s orezaním valčekov do dlaždice.
+- Herný commit: `923e370e857eeebeab30577f063657c27249f3e0`.
+- Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú. Na tablete treba skontrolovať čitateľnosť pásov a veľkosť materiálov pri bežnom aj oddialenom zobrazení.
