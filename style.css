@@ -2928,12 +2928,15 @@ html.debug-mode #factory-debug { display: block !important; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   #minimap-panel {
-    top: auto;
-    bottom: calc(8px + var(--safe-bottom));
-    right: calc(8px + var(--safe-right));
+    top: calc(var(--hud-safe-top) + 4px);
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
     width: 166px;
-    max-height: calc(100dvh - 16px - var(--safe-top) - var(--safe-bottom));
+    max-height: calc(100dvh - var(--hud-safe-top) - 12px - var(--safe-bottom));
     padding: 6px;
+    gap: 4px;
   }
   #minimap-canvas { max-height: 112px; }
 }
