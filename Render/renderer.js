@@ -10,6 +10,22 @@ import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
 export const floatingActionButtons = [];
 
 const colonistRouteCache = new WeakMap();
+const colonistWalkabilityCache = new WeakMap();
+
+function getColonistWalkabilityGrid(state, layoutSignature, mapSize) {
+  const cached = colonistWalkabilityCache.get(state);
+  if (cached?.key === layoutSignature) return cached.grid;
+  const grid = new Uint8Array(mapSize * mapSize);
+  for (let y = 0; y < mapSize; y++) {
+    for (let x = 0; x < mapSize; x++) {
+      if (isTileUnlocked(state, x, y) && !isPlayerPositionBlocked(state, x + .5, y + .5)) {
+        grid[y * mapSize + x] = 1;
+      }
+    }
+  }
+  colonistWalkabilityCache.set(state, { key: layoutSignature, grid });
+  return grid;
+}
 
 function getColonistVisualRoute(state, colonist, home, workplace, layoutSignature) {
   const mapSize = Math.max(1, Number(state.mapSize) || MAP_SIZE);
@@ -21,6 +37,7 @@ function getColonistVisualRoute(state, colonist, home, workplace, layoutSignatur
   ].join("/");
   const cached = colonistRouteCache.get(colonist);
   if (cached?.key === layoutKey) return cached.route;
+  const walkable = getColonistWalkabilityGrid(state, layoutSignature, mapSize);
 
   const exitTiles = (rect) => {
     const x=Math.floor(rect.x), y=Math.floor(rect.y);
@@ -29,7 +46,7 @@ function getColonistVisualRoute(state, colonist, home, workplace, layoutSignatur
     for(let dx=0;dx<w;dx++){candidates.push({x:x+dx,y:y-1});candidates.push({x:x+dx,y:y+h});}
     for(let dy=0;dy<h;dy++){candidates.push({x:x-1,y:y+dy});candidates.push({x:x+w,y:y+dy});}
     return candidates.filter(p=>p.x>=0&&p.y>=0&&p.x<mapSize&&p.y<mapSize&&
-      isTileUnlocked(state,p.x,p.y)&&!isPlayerPositionBlocked(state,p.x+.5,p.y+.5));
+      walkable[p.y * mapSize + p.x] === 1);
   };
   const homePoint={x:home.x+home.w/2,y:home.y+home.h/2};
   const targetRect=workplace||home;
@@ -52,7 +69,7 @@ function getColonistVisualRoute(state, colonist, home, workplace, layoutSignatur
       const nx=x+dx,ny=y+dy;
       if(nx<0||ny<0||nx>=mapSize||ny>=mapSize)continue;
       const next=ny*mapSize+nx;
-      if(parent[next]!==-2||!isTileUnlocked(state,nx,ny)||isPlayerPositionBlocked(state,nx+.5,ny+.5))continue;
+      if(parent[next]!==-2||walkable[next]!==1)continue;
       parent[next]=index;queue[tail++]=next;
     }
   }
@@ -1669,6 +1686,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   // Kolonisti sú viditeľní priamo pri svojom pracovisku; nevyžadujú samostatné entity ani časovače.
   const colonists = state.colony?.colonists || [];
   const colonistLayoutSignature = [
+    [state.hub,state.furnaceSite,state.expeditionPad,state.launchPad].map((r) => r ? [r.x,r.y,r.w||1,r.h||1].join(":") : "-").join(","),
     (state.zones || []).map((z) => z.id + (z.unlocked ? "1" : "0")).join(","),
     (state.placedBuildings || []).map((b) => [b.id,b.x,b.y,b.w||1,b.h||1].join(":")).join("|")
   ].join("/");
