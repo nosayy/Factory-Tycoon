@@ -167,7 +167,11 @@ test.beforeEach(async ({ page }) => {
     if (message.type() === "error") page.__factoryBrowserErrors.push({ type: "console", message: message.text() });
   });
   await page.addInitScript(() => {
-    localStorage.clear();
-    sessionStorage.clear();
+    // Clear one time per isolated test context, not on reload: persistence is
+    // itself part of the scenario and must survive a document navigation.
+    if (sessionStorage.getItem("__factory_e2e_initialized") !== "1") {
+      localStorage.clear();
+      sessionStorage.setItem("__factory_e2e_initialized", "1");
+    }
   });
 });
