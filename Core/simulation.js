@@ -1540,7 +1540,8 @@ export function getBiomeMiningMultiplier(state, deposit) {
   if (!state || !deposit) return 1;
   const region = getBiomeRegionAt(state.planetId, deposit.x, deposit.y);
   const zone = region && (state.zones || []).find((item) => item.id === region.zoneId && item.unlocked);
-  const biomeId = region?.biome || biomeId;
+  const biomeId = region?.biome || zone?.biome;
+  if (!zone) return 1;
   let biomeMultiplier = 1;
   if (biomeId === "rustlands" && deposit.item === "iron_ore") biomeMultiplier = 1.1;
   if (biomeId === "rustlands" && deposit.item === "nickel_ore") biomeMultiplier = 1.25;
