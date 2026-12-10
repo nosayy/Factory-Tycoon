@@ -13,7 +13,7 @@ const { BUILDINGS } = await import("../Data/buildings.js");
 function preparedState() {
   const state = createInitialState();
   state.research.unlocked.resilient_industry = true;
-  state.credits = 2000;
+  state.credits = 10000;
   state.hub.storage.thermal_composite = 5;
   state.hub.storage.prism_array = 5;
   return state;
@@ -28,27 +28,27 @@ test("habitat dome is a late-game facility with a bounded +2 housing bonus", () 
   assert.equal(getColonyHousingCapacity(state), 5);
   assert.equal(state.hub.storage.thermal_composite, 4);
   assert.equal(state.hub.storage.prism_array, 4);
-  assert.equal(state.credits, 1680);
+  assert.equal(state.credits, 9680);
 });
 
 test("dome placement rejects missing materials without spending credits or partial stock", () => {
   const state = preparedState();
   state.hub.storage.prism_array = 0;
   assert.equal(placeBuildingAt(state, "habitat_dome", 12, 12), false);
-  assert.equal(state.credits, 2000);
+  assert.equal(state.credits, 10000);
   assert.equal(state.hub.storage.thermal_composite, 5);
   assert.equal(state.placedBuildings.length, 0);
 });
 
 test("colonists can be recruited into dome capacity and the three-dome cap is enforced", () => {
   const state = preparedState();
-  for (const [x, y] of [[12, 12], [13, 12], [14, 12]]) {
+  for (const [x, y] of [[12, 12], [12, 13], [12, 14]]) {
     assert.equal(placeBuildingAt(state, "habitat_dome", x, y), true);
   }
   assert.equal(getColonyHousingCapacity(state), 9);
   while (state.colony.colonists.length < 9) assert.equal(recruitColonist(state), true);
   assert.equal(recruitColonist(state), false);
-  assert.equal(placeBuildingAt(state, "habitat_dome", 15, 12), false);
+  assert.equal(placeBuildingAt(state, "habitat_dome", 12, 15), false);
   assert.equal(getColonyHousingCapacity(state), 9);
 });
 
