@@ -567,8 +567,12 @@ export class CoopManager {
     rp._lastMoveAt = Date.now();
   }
 
-  _setupConnection(conn, onFail) {
+  _setupConnection(conn, onFail, sessionId = this._sessionId) {
     conn.on("open", () => {
+      if (sessionId !== this._sessionId) {
+        try { conn.close(); } catch (_) {}
+        return;
+      }
       if (this.role === "host") {
         if (!this.connections.includes(conn) && this.connections.some((existing) => existing.open)) {
           try {
@@ -594,11 +598,12 @@ export class CoopManager {
     });
 
     conn.on("data", (msg) => {
+      if (sessionId !== this._sessionId) return;
       this._handleMessage(msg, conn);
     });
 
     conn.on("iceStateChanged", (iceState) => {
-      if (iceState !== "failed") return;
+      if (sessionId !== this._sessionId || iceState !== "failed") return;
       if (this.role === "client" && this.conn === conn) {
         this._scheduleReconnect("WebRTC spojenie zlyhalo");
       } else if (typeof onFail === "function") {
@@ -607,6 +612,7 @@ export class CoopManager {
     });
 
     conn.on("close", () => {
+      if (sessionId !== this._sessionId) return;
       if (this.role === "host") {
         this.connections = this.connections.filter((c) => c !== conn);
         this.state.remotePlayer.active = this.connections.length > 0;
@@ -1172,7 +1178,7 @@ export class CoopManager {
               reliable: true,
               serialization: "json"
             });
-            this._setupConnection(conn, (reason) => finish(false, reason));
+            this._setupConnection(conn, (reason) => finish(false, reason), sessionId);
             conn.on("open", () => finish(true));
           });
 
