@@ -1329,10 +1329,11 @@ Základná hra je pripravená na vydanie, keď:
 - [x] Ručná ťažba na AETHEL-4 pred automatizáciou zvýšená zo 4 na 8 sekúnd za jednotku; exoskelet naďalej poskytuje zrýchlenie.
 - [x] Cena Základnej automatizácie upravená na 40× železný plát, 40× medený drôt a 20× uhlie.
 - [x] Pokyn po oprave pece aj živý tutorial teraz zobrazujú rovnaké presné požiadavky ako výskum.
-- [x] Pridaný výpočtový test úvodného pracovného rozpočtu: oprava pece + ručná ťažba + tavenie + zostavenie komponentov vychádza približne na 19,5 minúty čistej práce; presun po mape, predaj, stavba a obsluha liniek pridávajú ďalší čas.
+- [x] Pridaný výpočtový test úvodného pracovného rozpočtu: oprava pece + ručná ťažba + tavenie + zostavenie komponentov + 22 železných rúd na pokrytie rozdielu ceny základných strojov vychádza približne na 22,4 minúty čistej práce; presun po mape, predaj, stavba a obsluha liniek pridávajú ďalší čas.
 - [ ] Po CI a nasadení manuálne odohrať nový save od začiatku a zmerať reálny čas. Cieľ je 20–30 minút aktívnej hry pred prvou plne automatizovanou továrňou; ak reálny priechod vyjde mimo cieľa, upraviť ceny alebo ťažobný čas podľa nameraných dát.
-- Commity: `c8385f7ff0b8091f7701f9d5c1eced2b6c56eb3d`, `bbe135e7f9c52a6cf07ccc73e25e552f25f48992`, `95138fc69706e04b8910f3883368ef9142b0fc0d`, `f270abf25c94ed8e0283021d4ace281108922265`.
+- Commity: `c8385f7ff0b8091f7701f9d5c1eced2b6c56eb3d`, `bbe135e7f9c52a6cf07ccc73e25e552f25f48992`, `95138fc69706e04b8910f3883368ef9142b0fc0d`, `f270abf25c94ed8e0283021d4ace281108922265`, `3808c2ddfb71060525bd84ce958c28aff3ab1db9`, `b2487a09b037a6377d8dbc422bae8ad78d58f20e`.
 
 
 - [x] Prvé CI po zmene cien zachytilo dva zastarané testy: pôvodný výskumný náklad 8/8/4 a pôvodný výpočet 88 sekúnd na doplnenie štartovacieho rozpočtu. Testy boli zosúladené s novými hodnotami 40/40/20 a 176 sekundami.
-- [ ] Opakovaná CI a Pages kontrola po zosúladení testov.
+- [x] CI 255/255 úspešné a GitHub Pages deployment úspešný pre commit `57154eb99c4408d6a6f34f28243b4b5770fa89cf`.
+- [ ] Opakovaná CI a Pages kontrola po rozšírení testu o celý štartovací kreditový deficit.
