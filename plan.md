@@ -1012,3 +1012,11 @@ Základná hra je pripravená na vydanie, keď:
 - Commits: päť siluet ruín `45a75c92cd1d1b8efd136eec81f0fd0144623070`; názvy lokalít na mape `f01bd468153b3aff98a07924b51a496654f4ebbc`; archív lokalít vo výskume `613403ca6a0a8048d6dbcc89522db13581a2f8e9`.
 - CI run `48470051904` úspešný; GitHub Pages deployment run `48470051138` úspešne dokončený pre commit `49a182dab07b70f4f86692f05cbc11fe7fbd6ef0`.
 - Stav: implementované, CI úspešné a herná verzia s blokom 81 nasadená.
+
+
+## 82. Charakteristické geologické dominanty piatich biómov AETHEL-4
+- Každý bióm dostal jednu väčšiu, ľahko rozpoznateľnú geologickú dominantu priamo v hernom svete: vrstvený železitý monolit (Rustlands), dvojitý vetrom vyhĺbený medený oblúk (Copper Dunes), vysoký prizmatický hrebeň (Silicon Highlands), zhluk rašelinových koreňov a výduchov (Carbon Basin) a rozštiepený čadičový zub so žeravou puklinou (Volcanic Rift).
+- Dominanty dopĺňajú existujúce dlaždicové motívy, ložiskové povrchové signály a päť archeologických ruín; nenahrádzajú ich ani nemenia rozloženie surovín. Každý útvar má vlastnú siluetu a materiálovú paletu, takže identita biómu je čitateľná aj pri oddialenej kamere.
+- Objekty sú kreslené Canvas primitívami na piatich pevných súradniciach mapy, zobrazujú sa až po odomknutí príslušnej oblasti a nevyžadujú asset súbory, nové save polia ani ďalšiu hernú mechaniku. Jemný pulz sa používa iba na detailoch rašeliniska a lávovej pukliny; bez particle slučiek a bez zásahu do simulácie.
+- Zmena: renderer 640799748860a9d414e01f3c9eb1d8ae77995ae6.
+- Stav: implementované; CI a GitHub Pages deployment pre herný commit sa vyhodnocujú. Ide o obsahové dokončenie prostredí v rámci existujúceho plánu, nie o rozšírenie rozsahu hry.
