@@ -385,3 +385,11 @@ test("final campaign HUD follows the best active reactor instead of an older dis
   assert.match(prompt.text, /uránové články 5\/6/);
   assert.match(prompt.text, /kondenzátor vložený/);
 });
+
+
+test("chapter zero tutorial explains tap-to-move and cumulative mining taps", () => {
+  const state = createInitialState();
+  const prompt = getTutorialPrompt(state);
+  assert.match(prompt.text, /Ťukni na voľné miesto na mape pre presun/);
+  assert.match(prompt.text, /čiastočná ťažba sa sčítava/);
+});
