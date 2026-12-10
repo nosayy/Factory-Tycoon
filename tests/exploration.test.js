@@ -458,8 +458,10 @@ test("food shortages lower colony morale and engineers repair damaged machines",
   const state = createInitialState();
   state.colony.rations = 0;
   state.colony.colonists[0].profession = "engineer";
+  state.colony.colonists.push({ id: "healthy-engineer", name: "Technik", profession: "engineer", morale: 82 });
   state.placedBuildings.push({ id: "test-smelter", type: "smelter", durability: 50 });
   assert.equal(assignColonistWorkplace(state, state.colony.colonists[0].id, "test-smelter"), true);
+  assert.equal(assignColonistWorkplace(state, "healthy-engineer", "test-smelter"), true);
   advanceColony(state, 60);
   assert.equal(state.colony.rations, 0);
   assert.equal(state.colony.morale, 76);
