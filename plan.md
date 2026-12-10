@@ -1028,3 +1028,11 @@ Základná hra je pripravená na vydanie, keď:
 - Vizuálna vrstva je zámerne jemná, aby neprekryla hráča, budovy, ložiská ani dotykové ovládanie na tablete. Nezasahuje do simulácie ani do online synchronizácie.
 - Zmena: renderer `1f9a69d808072413407eaa3f1920203bb9b678ba`.
 - Stav: implementované; CI a GitHub Pages deployment sa vyhodnocujú.
+
+
+## 84. Praktický terénny sprievodca piatimi biómami a expanziou
+- Sprievodca v hre dostal samostatnú kartu **Biómy** s praktickým prehľadom piatich prostredí AETHEL-4. Pre každý bióm vysvetľuje jeho sektor, charakteristické suroviny a existujúce bonusy ťažby, vplyv počasia/terénu a názov ruiny, ktorú hráč môže preskúmať.
+- Sprievodca vysvetľuje aj trvalú odmenu vedeckého skenu (+5 % na vzácnu surovinu biómu) a úlohu expedícií. Doplnil som presné ceny odomknutia sektorov: Copper Dunes 220 CR, Silicon Highlands 360 CR, Carbon Basin 450 CR, južný priemyselný sektor 520 CR a Volcanic Rift 900 CR. Výslovne rozlišuje šesť sektorov a päť unikátnych biómov – južný sektor patrí do Rustlands.
+- Obsah je odvodený z aktuálnych definícií planéty a existujúcich výpočtov v simulácii; nemení ekonomiku, pohyb, ťažbu, kampaň, save ani multiplayer. Cieľom je zlepšiť plánovanie expanzie a vysvetliť už implementované rozdiely bez pridávania novej mechaniky.
+- Commits: terénny sprievodca `4f943c4d797eb6d1277e8ba2382078cf11740c4c`; ceny a plánovanie sektorov `0c4d0bac9cd9a4a07aba2a67d5df9edae2b7f5ad`.
+- Stav: obsah zapracovaný; automatická CI a GitHub Pages kontrola sa vyhodnocujú.
