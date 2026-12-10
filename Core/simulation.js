@@ -859,7 +859,21 @@ export function discoverRuin(state, ruinId, choice = "recover") {
     state.research = state.research || { unlocked: {} };
     state.research.unlocked = state.research.unlocked || {};
     state.research.archaeologyData = Math.max(0, Number(state.research.archaeologyData) || 0) + 1;
-    state.statusMessage = "Objavené: " + ruin.name + " • Prieskumný sken uložený do výskumu • +" + reward + " CR • Dáta starých civilizácií: " + state.research.archaeologyData;
+    const biomeId = ruin.biome;
+    const surveyableBiomes = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"];
+    state.research.surveyedBiomes = Array.isArray(state.research.surveyedBiomes) ? state.research.surveyedBiomes : [];
+    if (surveyableBiomes.includes(biomeId) && !state.research.surveyedBiomes.includes(biomeId)) state.research.surveyedBiomes.push(biomeId);
+    const surveyCount = surveyableBiomes.filter((id) => state.research.surveyedBiomes.includes(id)).length;
+    let milestoneMessage = "";
+    if (surveyCount === surveyableBiomes.length && !state.research.allBiomesSurveyRewardClaimed) {
+      state.research.allBiomesSurveyRewardClaimed = true;
+      state.credits += 300;
+      state.hub = state.hub || { storage: {} };
+      state.hub.storage = state.hub.storage || {};
+      state.hub.storage.crystal_core = (Number(state.hub.storage.crystal_core) || 0) + 1;
+      milestoneMessage = " • MILNÍK: všetkých 5 biómov zmapovaných • +300 CR • HUB: +1× Energetické jadro";
+    }
+    state.statusMessage = "Objavené: " + ruin.name + " • Prieskumný sken uložený do výskumu • +" + reward + " CR • Dáta starých civilizácií: " + state.research.archaeologyData + " • Biómy: " + surveyCount + "/5" + milestoneMessage;
   }
   return true;
 }
