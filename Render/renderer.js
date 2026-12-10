@@ -847,6 +847,51 @@ function drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty) {
   ctx.restore();
 }
 
+const BIOME_PROP_HIGHLIGHTS = {
+  strata: "#f0c18a",
+  dune: "#ffd29a",
+  crystal: "#e5fcff",
+  mire: "#c5e0ad",
+  lava: "#ffd0a8"
+};
+
+export function getBiomePropHighlight(motif) {
+  return BIOME_PROP_HIGHLIGHTS[motif] || BIOME_PROP_HIGHLIGHTS.strata;
+}
+
+function drawBiomePropLighting(ctx, motif, cx, cy, tile) {
+  const highlight = getBiomePropHighlight(motif);
+  ctx.save();
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = "rgba(5, 9, 14, 0.8)";
+  ctx.beginPath();
+  ctx.ellipse(cx + tile * 0.025, cy + tile * 0.14, tile * 0.24, tile * 0.085, -0.08, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.globalAlpha = 0.68;
+  ctx.strokeStyle = highlight;
+  ctx.lineWidth = Math.max(0.8, tile * 0.018);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  if (motif === "crystal") {
+    ctx.moveTo(cx - tile * 0.16, cy - tile * 0.08);
+    ctx.lineTo(cx - tile * 0.13, cy - tile * 0.32);
+    ctx.moveTo(cx + tile * 0.015, cy - tile * 0.12);
+    ctx.lineTo(cx + tile * 0.015, cy - tile * 0.3);
+  } else if (motif === "mire") {
+    ctx.moveTo(cx - tile * 0.18, cy + tile * 0.025);
+    ctx.quadraticCurveTo(cx - tile * 0.02, cy - tile * 0.08, cx + tile * 0.12, cy + tile * 0.015);
+  } else if (motif === "lava") {
+    ctx.moveTo(cx - tile * 0.12, cy - tile * 0.13);
+    ctx.lineTo(cx - tile * 0.015, cy - tile * 0.005);
+  } else {
+    ctx.moveTo(cx - tile * 0.15, cy - tile * 0.1);
+    ctx.quadraticCurveTo(cx - tile * 0.02, cy - tile * 0.22, cx + tile * 0.11, cy - tile * 0.07);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   const cx = (x + 0.5) * tile;
   const cy = (y + 0.5) * tile;
@@ -1227,6 +1272,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
           ctx.fillStyle = "rgba(245, 158, 11, 0.65)";
           ctx.fillRect(cx - tile * 0.1, cy - tile * 0.18, tile * 0.08, tile * 0.08);
         }
+        drawBiomePropLighting(ctx, biome.motif, cx, cy, tile);
         ctx.restore();
       }
 
