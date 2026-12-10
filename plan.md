@@ -990,3 +990,12 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy pokrývajú plné výstupy a chýbajúce vstupy, prioritu poruchy a nedostatku energie, nečinné stroje a receptové požiadavky montážneho lisu.
 - Commits: analytické jadro `e8a3b7b4ffda08e5cdff35dac8ace073bec2edf7`, korekcia diagnostiky nečinných strojov `80930729a3f4f134ad77907c317b8935f8043939`, manažment UI `9586352976879a8fc0a945d6b9d5989a2c91bb68`, cielené testy `be9b3e431a328c1da818aa8ebba01acdb10d1e5d`, CI konfigurácia `61be4050025e5041c3e79da8109c283518759ac6`.
 - Stav: implementované; CI run `48467391488` a GitHub Pages deployment run `48467398320` sa vyhodnocujú. Nasadenie potvrdím až po úspešnom dokončení Pages workflow.
+
+
+## 80. Dokončenie vedeckého prieskumu piatich biómov AETHEL-4
+- Každý z piatich biómov má konkrétnu trvalú odmenu za vedecké zmapovanie jeho ruiny: +5 % výťažnosť charakteristickej vzácnej suroviny (nikel, malachit, prizmatické úlomky, sírne kryštály alebo geotermálne jadrá). Bonus sa uplatňuje iba na správny typ ložiska v odomknutom sektore daného biómu a násobí existujúce biome/weather/anomália modifikátory; bez vedeckého skenu zostáva pôvodná ekonomika nezmenená.
+- Kampaňová kapitola 6 teraz vyžaduje vedecký sken všetkých piatich biómov. Ruiny a voľba „Skenovať“ tak nie sú voliteľnou odbočkou: sú priamo previazané s dokončením prieskumu planéty pred finálnou kapitolou.
+- Výskumná konzola zobrazuje stav každého biómu a presný bonus, ktorý vedecký sken odomkne. Hráč tak vidí dôvod navštíviť konkrétnu ruinu a dlhodobý strategický prínos.
+- Zachovaná kompatibilita uložených pozícií: používa sa existujúce pole `research.surveyedBiomes`, bez nových save polí a bez zmeny formátu. Hostiteľská simulácia naďalej udeľuje skeny a výťažnostné bonusy.
+- Cielené overenie dopĺňa testy prínosu skenu, obmedzenia bonusu na správny bióm a postupu kampane cez všetkých päť skenov. Nasleduje CI a Pages kontrola.
+- Stav: implementácia a cielené testy zapracované; čaká sa na automatické kontroly a nasadenie.
