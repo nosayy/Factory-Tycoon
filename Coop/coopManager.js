@@ -642,12 +642,19 @@ export class CoopManager {
       const now = Date.now();
       let packetGapMs = 50;
       if (rp._lastPacketAt) {
-        packetGapMs = Math.max(16, Math.min(2000, now - rp._lastPacketAt));
-        const mean = Number.isFinite(rp._moveIntervalMs) ? rp._moveIntervalMs : packetGapMs;
-        rp._moveJitterMs = Number.isFinite(rp._moveJitterMs)
-          ? rp._moveJitterMs + (Math.abs(packetGapMs - mean) - rp._moveJitterMs) * 0.2
-          : 0;
-        rp._moveIntervalMs = mean + (packetGapMs - mean) * 0.1;
+        const rawGap = Math.max(0, now - rp._lastPacketAt);
+        packetGapMs = Math.max(16, Math.min(2000, rawGap));
+        if (rawGap <= 250) {
+          const mean = Number.isFinite(rp._moveIntervalMs) ? rp._moveIntervalMs : packetGapMs;
+          rp._moveJitterMs = Number.isFinite(rp._moveJitterMs)
+            ? rp._moveJitterMs + (Math.abs(packetGapMs - mean) - rp._moveJitterMs) * 0.2
+            : 0;
+          rp._moveIntervalMs = mean + (packetGapMs - mean) * 0.1;
+        } else {
+          // A deliberate idle heartbeat / tab pause is not network jitter.
+          rp._moveJitterMs = 0;
+          rp._moveIntervalMs = 50;
+        }
       }
       const previousX = Number.isFinite(rp.targetX) ? rp.targetX : rp.x;
       const previousY = Number.isFinite(rp.targetY) ? rp.targetY : rp.y;
