@@ -341,3 +341,32 @@ test("mid-campaign milestones grant one-time credits to fund continued expansion
   updateSimulation(state, 0);
   assert.equal(state.credits, startingCredits + 700);
 });
+
+
+test("final campaign HUD follows the best active reactor instead of an older disabled one", () => {
+  const state = createLateCampaignState();
+  state.placedBuildings.push(
+    {
+      id: "old-reactor",
+      type: "nuclear_reactor",
+      x: 5, y: 5,
+      enabled: false,
+      durability: 100,
+      inputs: { crystal_capacitor: 0, uranium_cell: 0 },
+      outputs: {}
+    },
+    {
+      id: "active-reactor",
+      type: "nuclear_reactor",
+      x: 7, y: 5,
+      enabled: true,
+      durability: 100,
+      inputs: { crystal_capacitor: 1, uranium_cell: 5 },
+      outputs: {}
+    }
+  );
+
+  const prompt = getTutorialPrompt(state);
+  assert.match(prompt.text, /uránové články 5\/6/);
+  assert.match(prompt.text, /kondenzátor vložený/);
+});
