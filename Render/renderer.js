@@ -21,6 +21,27 @@ export function getBuildingSpriteIndex(type) {
     : null;
 }
 
+export function getBeltTurnProfile(belt, placedBuildings = []) {
+  if (!belt || belt.type !== "belt") return null;
+  const dir = belt.dir || { dx: 1, dy: 0 };
+  const dx = Number(dir.dx) || 0;
+  const dy = Number(dir.dy) || 0;
+  if (Math.abs(dx) + Math.abs(dy) !== 1) return null;
+  const source = placedBuildings.find((candidate) => {
+    if (candidate === belt || candidate.type !== "belt") return false;
+    const sourceDir = candidate.dir || { dx: 1, dy: 0 };
+    return candidate.x + sourceDir.dx === belt.x && candidate.y + sourceDir.dy === belt.y;
+  });
+  if (!source) return null;
+  const side = { dx: -dy, dy: dx };
+  const incomingX = belt.x - source.x;
+  const incomingY = belt.y - source.y;
+  const along = incomingX * dx + incomingY * dy;
+  const across = incomingX * side.dx + incomingY * side.dy;
+  if (along !== 0 || Math.abs(across) !== 1) return null;
+  return { entrySide: Math.sign(across), outgoing: { dx, dy } };
+}
+
 export function getDroneVisualProfile(mode) {
   if (mode === "repair") return { color: "#67e8f9", shell: "#075985", task: "repair", cargo: false };
   if (mode === "supply" || mode === "colony_supply") return { color: "#86efac", shell: "#166534", task: "supply", cargo: true };
@@ -2231,6 +2252,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const dir = b.dir || { dx: 1, dy: 0 };
       const side = { dx: -dir.dy, dy: dir.dx };
       const beltVisual = getConveyorVisualProfile();
+      const turnProfile = getBeltTurnProfile(b, state.placedBuildings || []);
       // The conveyor is drawn in its own local axis so rails and rollers stay
       // correctly aligned for every supported belt direction.
       ctx.save();
@@ -2249,6 +2271,37 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.fillRect(-tile * 0.48, tile * (railY - 0.025), tile * 0.96, tile * 0.025);
         ctx.fillStyle = "rgba(226,232,240,.42)";
         ctx.fillRect(-tile * 0.44, tile * (railY + 0.018), tile * 0.88, Math.max(1, tile * 0.012));
+      }
+      // Rounded transfer elbow for a perpendicular upstream conveyor.
+      // Visual only: item routing remains simulation-owned.
+      if (turnProfile) {
+        const sideSign = turnProfile.entrySide;
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, tile * sideSign * 0.47);
+        ctx.bezierCurveTo(tile * 0.02, tile * sideSign * 0.20, tile * 0.20, tile * sideSign * 0.02, tile * 0.47, 0);
+        ctx.strokeStyle = "#07111b";
+        ctx.lineWidth = tile * 0.54;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, tile * sideSign * 0.47);
+        ctx.bezierCurveTo(tile * 0.02, tile * sideSign * 0.20, tile * 0.20, tile * sideSign * 0.02, tile * 0.47, 0);
+        ctx.strokeStyle = beltVisual.bed;
+        ctx.lineWidth = tile * 0.43;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(tile * 0.01, tile * sideSign * 0.44);
+        ctx.bezierCurveTo(tile * 0.04, tile * sideSign * 0.22, tile * 0.22, tile * sideSign * 0.04, tile * 0.44, tile * 0.01);
+        ctx.strokeStyle = beltVisual.motion;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = Math.max(1, tile * 0.018);
+        ctx.setLineDash([tile * 0.07, tile * 0.07]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+        ctx.restore();
       }
       // Moving transverse rollers create visible motion even while the belt is empty.
       ctx.save();
