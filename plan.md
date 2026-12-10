@@ -875,3 +875,15 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy: päť surovín a ich ceny, poloha nálezísk vo vlastnom bióme, bohatostná trieda, biome špecializácia, zamknuté zóny a migrácia existujúcich save súborov.
 - Commits: náleziská `4f8266ee64c5640cfdd43e23890d947ef752220c`; katalóg surovín `445731056b714b5836adf7d8cf91aeacf83d7b53`; bonusy ťažby `8ae354befd07c5bfa6a10820ccdd89008c9b0966`; renderer `4a11198dcad28c84784b70977158b826f4671481`; tavbové recepty `a69648ea867117c4bbccf90784c888f22f84376c`; vyváženie rýchlosti a cien `afd4462acd40ac2fa88a03de32568f79483fca2d`; testy nálezísk `bd9d3c83f324ac3a8bed90ae4252c96d77152105` a receptov `c176af1f1c8c331d81a2854623aeead9c798be7a`.
 - Stav: implementované; CI pre zmeny katalógu, simulácie a rendereru prešlo. CI testovacieho commitu nálezísk prešlo; Prvá kontrola nových receptov odhalila odchýlku od výrobnej rýchlosti a cenového limitu; obe hodnoty boli upravené v `afd4462`. Nová CI kontrola a Pages deployment sa vyhodnocujú.
+
+
+## 69. Pokročilé výrobné reťazce z piatich biómov
+- Vzácne výstupy z tavieb už nie sú iba predajné suroviny. Pridané tri viacstupňové recepty do existujúceho Assemblera:
+  - Aethelová zliatina: 1× niklový ingot + 1× malachitový ingot + 1× rafinovaná sírna zlúčenina; 6 s.
+  - Prizmatické pole: 1× prizmatická šošovka + 1× geotermálny článok + 1× medený drôt; 6 s.
+  - Termálny kompozit: 1× Aethelová zliatina + 1× prizmatické pole + 1× titánový rám; 8 s.
+- Výstupy sú nové komponenty v inventári a sklade a možno ich spracovať cez existujúce výrobné buffery, pásy a zásobovacie drony.
+- Do HUB zákaziek pribudli tri neskoré kontrakty: Zliatina piatich biómov (3×), Kalibrované prizmatické polia (2×) a Termálne kompozity pre hlboký prieskum (2×). Odmeny sa počítajú existujúcim pravidlom 120 % hodnoty dodávky a dokončenia sa evidujú samostatne.
+- Cielené testy overujú úplnosť a vstupy receptov, časy spracovania, kategórie výsledných komponentov, kontrakty a jednorazovú evidenciu typu zákazky.
+- Commits: položky a katalóg receptov `5fc12748dce8a46135b6a8dc52d99cc78f2d4194`; kontrakty `72b7f7ddd6d3c0b522a4ca2d265e0ee3cf1ba98c`; testy `9f97067e46f225536323af88d112413b7546c820`; zapojenie receptov do Assemblera `66fc2581446687a0a912909925d2216641d63604`; oprava duplicitných definícií katalógu `20f8377956b60bcb613cceeb64566b667dd62412`.
+- Stav: implementované; prvé CI pokusy odhalili chybnú pozíciu definícií receptov a duplicitné kľúče v katalógu položiek. Opravené v commitoch `66fc258` a `20f8377`; výsledná CI a Pages kontrola sa vyhodnocujú.
