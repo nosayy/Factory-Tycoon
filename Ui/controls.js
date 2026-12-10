@@ -576,7 +576,7 @@ export function setupControls(canvas, state, options = {}) {
     if (state.movingBuildingId) {
       const dropX = savedDragOffset ? tilePos.x - savedDragOffset.x : tilePos.x;
       const dropY = savedDragOffset ? tilePos.y - savedDragOffset.y : tilePos.y;
-      placeBuildingAt(state, "move", dropX, dropY);
+      if (placeBuildingAt(state, "move", dropX, dropY)) syncMoveControls();
       return;
     }
 
