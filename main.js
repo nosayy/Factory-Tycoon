@@ -238,7 +238,7 @@ try {
 function handleActionTap(explicitTarget = null) {
   const target = explicitTarget || getPlayerInteractionTarget(state);
   if (!target) return false;
-  if (["hub", "expedition", "furnace", "assembler", "nuclear_reactor", "launchPad", "storage", "ruin"].includes(target.kind)) {
+  if (["hub", "market", "expedition", "furnace", "assembler", "nuclear_reactor", "launchPad", "storage", "ruin"].includes(target.kind)) {
     if (transferApi) {
       transferApi.openModal(target);
       return true;
