@@ -1233,7 +1233,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const cx = x * tile;
     const cy = y * tile + walkBob;
     const unit = tile * 0.34;
-    const facing = Math.atan2(dirY, dirX);
+    const faceX = Math.max(-1, Math.min(1, Number(dirX) || 0)) * unit * 0.13;
+    const faceY = Math.max(-1, Math.min(1, Number(dirY) || 0)) * unit * 0.13;
 
     // Tieň zostáva ukotvený na teréne, zatiaľ čo končatiny sa animujú nad ním.
     ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
@@ -1243,7 +1244,6 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(facing);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
@@ -1315,7 +1315,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.stroke();
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.ellipse(unit * 0.1, -unit * 0.62, unit * 0.24, unit * 0.2, 0, -Math.PI * 0.85, Math.PI * 0.85);
+    ctx.ellipse(unit * 0.1 + faceX, -unit * 0.62 + faceY, unit * 0.24, unit * 0.2, 0, -Math.PI * 0.85, Math.PI * 0.85);
     ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.7)";
     ctx.lineWidth = Math.max(1, tile * 0.025);
