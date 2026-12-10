@@ -142,7 +142,7 @@ export const CHAPTER_FIVE = {
     {
       id: "composite_contract",
       label: "Splň zákazku na kompozitné panely",
-      briefing: "Preukáž zvládnutie pokročilej výroby: vyrob polymér a titánové rámy, zostav kompozitné panely a splň obchodnú zákazku Kompozitné panely.",
+      briefing: "Preukáž zvládnutie pokročilej výroby: vyrob polymér a titánové rámy, zostav 4 kompozitné panely a splň zákazku v HUB-e. Titán ťažíš vo Vulkanickej rokline; ak ju ešte nemáš, najprv odomkni Južný priemyselný sektor a potom samotnú roklinu. Túto prípravu môžeš urobiť už počas kapitoly 5.",
       complete: (s) => (Array.isArray(s.orders?.completedIds) && s.orders.completedIds.includes("composites"))
     }
   ]
