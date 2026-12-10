@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
 const { canPlaceBuilding, getBuildingAt } = await import("../Core/simulation.js");
+const { getBuildingRenderRotation } = await import("../Render/renderer.js");
 
 function unlockedState() {
   const state = createInitialState();
@@ -63,4 +64,13 @@ test("rectangular structures rotate their footprint and reject blocked rotated p
   } finally {
     delete BUILDINGS.test_rotatable;
   }
+});
+
+
+test("machine artwork rotation follows all four cardinal building directions", () => {
+  assert.equal(getBuildingRenderRotation({ dx: 1, dy: 0 }), 0);
+  assert.equal(getBuildingRenderRotation({ dx: 0, dy: 1 }), Math.PI / 2);
+  assert.equal(getBuildingRenderRotation({ dx: -1, dy: 0 }), Math.PI);
+  assert.equal(getBuildingRenderRotation({ dx: 0, dy: -1 }), -Math.PI / 2);
+  assert.equal(getBuildingRenderRotation({ dx: 0, dy: 0 }), 0);
 });
