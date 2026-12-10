@@ -165,9 +165,12 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       await page.mouse.wheel(0, 650);
       await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
       const afterWheel = await list.evaluate(el => el.scrollTop);
+      expect(afterWheel).toBeGreaterThan(0);
       await list.focus();
+      await page.keyboard.press("Home");
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(0);
       await page.keyboard.press("End");
-      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(afterWheel);
+      await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
       await page.keyboard.press("Home");
       await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(0);
     } else {
@@ -233,11 +236,15 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       return Math.hypot(current.player.x - approachTile.x, current.player.y - approachTile.y);
     }, { timeout: 12_000 }).toBeLessThan(0.65);
 
-    await page.locator("#btn-action").click();
+    // Mining is a held action; a short click only starts the action cycle.
+    const actionButton = page.locator("#btn-action");
+    await actionButton.dispatchEvent("pointerdown", { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0 });
+    await page.waitForTimeout(1400);
+    await page.evaluate(() => window.dispatchEvent(new PointerEvent("pointerup", { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0 })));
     await expect.poll(async () => {
       const current = await page.evaluate(() => window.__factoryDebugSnapshot?.());
       return current.player.inventory.iron_ore;
-    }).toBe(1);
+    }, { timeout: 10_000 }).toBeGreaterThan(0);
 
     await page.locator("#btn-backpack").click();
     await expect(page.locator("#satisfactory-drawer")).toBeVisible();
