@@ -900,3 +900,13 @@ Základná hra je pripravená na vydanie, keď:
 - Cielené testy: postupnosť odomykania, požiadavky na vzácne komponenty, odpočet zásob, aplikovanie výskumných bonusov a bezpečné odmietnutie pri nedostatku materiálu.
 - Commits: výskumná vetva `1d7e4d60f060acae7c31275e0980235471131f15`; assembler multiplikátor `f81122e3edc25ec52fe2d55032efaa7390cb2020`; ikony výskumu `e672bdfbdcc40d0773c2fe1ff362a418cfbc14c6`; cielené testy `765e8e5dfae79e2eacae2d3db4320682b60b735d`; oprava uzatváracej zátvorky výskumného stromu a assembler bonusu `2262ea2572819b72a9c1d8651c7dc7c2e9fab605`.
 - Stav: implementované; prvá CI kontrola zachytila chýbajúcu uzatváraciu zátvorku pri poslednej pôvodnej technológii. Opravené v `2262ea2`; finálna CI a Pages kontrola sa vyhodnocujú.
+
+
+## 71. Pokročilá obytná infraštruktúra kolónie
+- Pridaná Obytná kupola ako neskorá špecializovaná budova: cena 320 CR, spotreba 3 MW, odomknutie po výskume Odolná priemyselná sieť a materiálové požiadavky 1× Termálny kompozit + 1× Prizmatické pole z HUB-u.
+- Každá kupola pridáva +2 miesta pre kolonistov; maximálny počet kupol je 3 (+6 miest). Kapacita sa odvodzuje priamo z existujúcich postavených budov, takže sa neukladá duplicitná hodnota a staré uložené pozície si zachovávajú pôvodnú kapacitu.
+- Nábor kolonistov používa spoločnú funkciu výpočtu kapacity. Rozhranie kolónie zobrazuje správny počet obyvateľov a voľných miest aj pri kupolách; popis vysvetľuje cenu, materiály a limit.
+- Kupola je dostupná v dotykovom stavebnom menu. Výstavba kontroluje výskum, kredity, materiály a limit ešte pred odpočítaním zdrojov; nedostatok ľubovoľného materiálu nespôsobí čiastočnú spotrebu.
+- Cielené testy: bonus kapacity, materiálová validácia a atomický odpočet, nábor do rozšírenej kapacity, limit troch kupol a kompatibilita starších pozícií.
+- Commits: definícia budovy `54faf7e857e738f70d4899581ab975157cd540f8`; simulácia a kapacita `c42b073694ccfe12317e7a5171f10d054ffce9a3`; dotykové stavebné menu `ddeb0a22f6167ad83a5747d2fd0e919a50a49b20`; manažment kolónie `eaae59971582571b250555130c9559fd2bc4275b`; testy `f9158a4977fa1924a01710d5ae62f08a58fb5d3f`, úprava testovacích súradníc a rozpočtu `3eda01e4dfb45b3737e4aa8f0f9c37e813028f26`.
+- Stav: implementované; čaká sa na výsledok automatických kontrol a následné overenie Pages deploymentu.
