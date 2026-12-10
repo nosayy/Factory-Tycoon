@@ -1,7 +1,7 @@
 import { MAP_SIZE } from "../Core/state.js";
 import { isTileExplored, isTileUnlocked } from "../Core/simulation.js";
 import { ITEMS } from "../Data/items.js";
-import { PLANETS } from "../Data/planets.js";
+import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 
 const MAP_COLORS = {
   rustlands: "#986b4a",
@@ -122,8 +122,9 @@ export function setupMinimap(getState) {
           ctx.fillRect(px, py, g.cell + 0.35, g.cell + 0.35);
           continue;
         }
-        const zone = zones.find((z) => x >= z.x1 && x <= z.x2 && y >= z.y1 && y <= z.y2);
-        const base = MAP_COLORS[zone?.biome] || "#526778";
+        const region = getBiomeRegionAt(state?.planetId, x, y);
+        const zone = region && zones.find((candidate) => candidate.id === region.zoneId);
+        const base = MAP_COLORS[region?.biome] || "#526778";
         ctx.fillStyle = base;
         ctx.globalAlpha = zone?.unlocked ? 0.92 : 0.48;
         ctx.fillRect(px + 0.15, py + 0.15, Math.max(0.5, g.cell - 0.3), Math.max(0.5, g.cell - 0.3));
@@ -243,8 +244,9 @@ export function setupMinimap(getState) {
     const player = state.player || {};
     const px = Math.floor(Number(player.x) || 0);
     const py = Math.floor(Number(player.y) || 0);
-    const zone = (state.zones || []).find((z) => z.unlocked && px >= z.x1 && px <= z.x2 && py >= z.y1 && py <= z.y2);
-    const locationLabel = `POZÍCIA ${px + 1}:${py + 1} • ${zone?.biome?.replaceAll("_", " ").toUpperCase() || "NEZNÁMY SEKTOR"}`;
+    const region = getBiomeRegionAt(state.planetId, px, py);
+    const zone = region && (state.zones || []).find((candidate) => candidate.id === region.zoneId && candidate.unlocked);
+    const locationLabel = `POZÍCIA ${px + 1}:${py + 1} • ${region && zone ? region.biome.replaceAll("_", " ").toUpperCase() : "NEZNÁMY SEKTOR"}`;
     setStatus(waypoint
       ? `CIEĽ ${waypoint.x + 1}:${waypoint.y + 1} • ${locationLabel}`
       : locationLabel);
