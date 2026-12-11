@@ -144,7 +144,7 @@ export function drawContinuousBiomeBackground({ ctx, state, tile, ox, oy, minTx 
     glow.addColorStop(0, (biome.accent || "#ffffff") + "12");
     glow.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = glow;
-    ctx.fillRect(left, top, size, size);
+    ctx.fillRect(left, top, width, height);
     ctx.restore();
   }
   ctx.restore();
