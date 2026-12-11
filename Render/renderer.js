@@ -3969,7 +3969,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       label = "",
       statusLabel = "",
       isBot = false,
-      robotProfile = null
+      robotProfile = null,
+      workProfile = null
     } = opts;
     const phase = nowSec * 14;
     const walkBob = animState === "walk" ? Math.sin(phase) * tile * 0.035 : 0;
