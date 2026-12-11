@@ -1702,9 +1702,11 @@ export function isPlayerPositionBlocked(state, x, y) {
   const combinedRadiusSquared = combinedRadius * combinedRadius;
   for (const deposit of state?.deposits || []) {
     if (!deposit || !Number.isFinite(Number(deposit.x)) || !Number.isFinite(Number(deposit.y))) continue;
+    const depositRadius = Math.max(0.12, Math.min(0.5, Number.isFinite(Number(deposit.collisionRadius)) ? Number(deposit.collisionRadius) : 0.38));
+    const obstacleRadius = PLAYER_COLLISION_RADIUS + depositRadius;
     const dx = x - (Number(deposit.x) + 0.5);
     const dy = y - (Number(deposit.y) + 0.5);
-    if (dx * dx + dy * dy < combinedRadiusSquared) return true;
+    if (dx * dx + dy * dy < obstacleRadius * obstacleRadius) return true;
   }
 
   // Archeologické ruiny majú pevnú kamennú základňu; hráč nimi nesmie prechádzať.
