@@ -318,7 +318,6 @@ export function drawBiomeSurfaceDetail(ctx, motif, px, py, tile, tx, ty) {
     ctx.lineTo(x - span * 0.34, y + tile * 0.055);
     ctx.stroke();
   }
-  drawBiomeSurfaceDetail(ctx, biome.motif, px, py, tile, tx, ty);
   ctx.restore();
 }
 
