@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
 
 test("player, robots and drones keep consistent readable scale at mobile and desktop tile sizes", () => {
   assert.equal(getCharacterVisualUnit(16), 5.44);
@@ -328,4 +328,13 @@ test("each authored biome ruin uses its own landmark atlas cell", () => {
     [0, 1, 2, 3, 4]
   );
   assert.equal(getRuinAtlasIndex("unknown_biome"), 0);
+});
+
+
+test("five biome decoration atlas cells are distinct and deterministic", () => {
+  assert.deepEqual(
+    ["strata", "dune", "crystal", "mire", "lava"].map(getBiomeDecorationAtlasIndex),
+    [0, 1, 2, 3, 4]
+  );
+  assert.equal(getBiomeDecorationAtlasIndex("unknown"), 0);
 });
