@@ -1,0 +1,39 @@
+/**
+ * Shared source layout for authored sprite atlases.
+ * Cell coordinates are expressed in source pixels, never screen pixels.
+ */
+export const TEXTURE_ATLASES = Object.freeze({
+  buildings: Object.freeze({
+    src: "../Assets/building-atlas.svg",
+    columns: 3,
+    rows: 5,
+    cellWidth: 400,
+    cellHeight: 400,
+    count: 15
+  })
+});
+
+export function getAtlasCellRect(atlas, index) {
+  const columns = Math.floor(Number(atlas?.columns));
+  const rows = Math.floor(Number(atlas?.rows));
+  const cellWidth = Number(atlas?.cellWidth);
+  const cellHeight = Number(atlas?.cellHeight);
+  const cellIndex = Number(index);
+  const count = Number.isFinite(Number(atlas?.count))
+    ? Math.max(0, Math.floor(Number(atlas.count)))
+    : columns * rows;
+
+  if (!Number.isInteger(columns) || columns < 1 ||
+      !Number.isInteger(rows) || rows < 1 ||
+      !Number.isFinite(cellWidth) || cellWidth <= 0 ||
+      !Number.isFinite(cellHeight) || cellHeight <= 0 ||
+      !Number.isInteger(cellIndex) || cellIndex < 0 || cellIndex >= count ||
+      cellIndex >= columns * rows) return null;
+
+  return {
+    x: (cellIndex % columns) * cellWidth,
+    y: Math.floor(cellIndex / columns) * cellHeight,
+    width: cellWidth,
+    height: cellHeight
+  };
+}
