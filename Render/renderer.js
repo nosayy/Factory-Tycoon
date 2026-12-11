@@ -238,6 +238,19 @@ export function getBuildingRenderRotation(dir = { dx: 1, dy: 0 }) {
   return 0;
 }
 
+export function getBuildingAtlasSpriteTransform(tile, footprint, baseFootprint, dir) {
+  const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
+  const width = Math.max(1, Number(footprint?.w) || 1);
+  const height = Math.max(1, Number(footprint?.h) || 1);
+  return {
+    angle: getBuildingRenderRotation(dir),
+    centerX: width * size / 2,
+    centerY: height * size / 2,
+    width: Math.max(1, Number(baseFootprint?.w) || width) * size * 0.96,
+    height: Math.max(1, Number(baseFootprint?.h) || height) * size * 0.96
+  };
+}
+
 function drawProductionMachine(ctx, type, px, py, tile, color, selected, time, dir, footprint, status) {
   const angle = getBuildingRenderRotation(dir);
   if (!angle) {
@@ -3626,15 +3639,16 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       }
       // Draw the authored, unrotated footprint around the centre of the actual
       // (already rotated) footprint. This preserves proportions for rectangular buildings.
-      const baseWidth = Math.max(1, Number(def.footprintW) || footprintH) * tile * 0.96;
-      const baseHeight = Math.max(1, Number(def.footprintH) || footprintW) * tile * 0.96;
-      const centerX = px + footprintW * tile / 2;
-      const centerY = py + footprintH * tile / 2;
+      const transform = getBuildingAtlasSpriteTransform(tile,
+        { w: footprintW, h: footprintH },
+        { w: def.footprintW, h: def.footprintH }, b.dir
+      );
       ctx.save();
-      ctx.translate(centerX, centerY);
-      ctx.rotate(spriteAngle);
+      ctx.translate(px + transform.centerX, py + transform.centerY);
+      ctx.rotate(transform.angle);
       const drawn = drawBuildingAtlasSprite(
-        ctx, spriteIndex, -baseWidth / 2, -baseHeight / 2, baseWidth, baseHeight
+        ctx, spriteIndex, -transform.width / 2, -transform.height / 2,
+        transform.width, transform.height
       );
       ctx.restore();
       return drawn;
