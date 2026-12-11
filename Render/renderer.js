@@ -1704,6 +1704,45 @@ function biomeTileNoise(x, y, salt = 0) {
   return ((value ^ (value >>> 16)) >>> 0) / 4294967295;
 }
 
+export function getBiomeVegetationProfile(motif, timeSeconds = 0, seed = 0) {
+  const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
+  const safeSeed = Number.isFinite(Number(seed)) ? Number(seed) : 0;
+  if (motif !== "strata" && motif !== "mire") return null;
+  const phase = time * (motif === "mire" ? 1.15 : 0.78) + safeSeed * 0.37;
+  return {
+    motif,
+    sway: Math.sin(phase) * (motif === "mire" ? 0.12 : 0.075),
+    pulse: 0.5 + 0.5 * Math.sin(phase * 1.7)
+  };
+}
+
+function drawBiomeVegetation(ctx, motif, px, py, tile, tx, ty, time) {
+  const profile = getBiomeVegetationProfile(motif, time, tx * 17 + ty * 11);
+  if (!profile || tile < 14) return;
+  const cx = px + tile * (0.28 + ((tx + ty) % 3) * 0.2);
+  const baseY = py + tile * (0.72 - ((tx * 3 + ty) % 2) * 0.08);
+  const scale = 0.72 + ((tx * 5 + ty * 7) % 4) * 0.1;
+  ctx.save();
+  ctx.translate(cx, baseY);
+  ctx.rotate(profile.sway);
+  ctx.globalAlpha = motif === "mire" ? 0.62 + profile.pulse * 0.2 : 0.52 + profile.pulse * 0.16;
+  ctx.strokeStyle = motif === "mire" ? "#8da98b" : "#b5a078";
+  ctx.fillStyle = motif === "mire" ? "#466b50" : "#817653";
+  ctx.lineWidth = Math.max(1, tile * 0.025);
+  const height = tile * 0.22 * scale;
+  for (let i = -1; i <= 1; i++) {
+    const offset = i * tile * 0.075;
+    ctx.beginPath();
+    ctx.moveTo(offset, 0);
+    ctx.quadraticCurveTo(offset - tile * 0.035, -height * 0.62, offset + tile * 0.025, -height);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.ellipse(0, 0, tile * 0.11, tile * 0.035, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function getBiomeTransitionEdges(currentBiome, neighbors = {}) {
   if (!currentBiome) return [];
   return ["north", "east", "south", "west"].filter(side => {
@@ -2397,6 +2436,12 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.fill();
         ctx.stroke();
         ctx.restore();
+      }
+
+      if (unlocked && biome && ((tx * 19 + ty * 23) % 17 === 0) &&
+        !hasDepositInfluence("iron_ore", tx, ty) &&
+        !hasDepositInfluence("oil", tx, ty)) {
+        drawBiomeVegetation(ctx, biome.motif, px, py, tile, tx, ty, animationTime);
       }
 
       // Charakteristické drobné objekty biómu: deterministické a lacné na vykreslenie.
