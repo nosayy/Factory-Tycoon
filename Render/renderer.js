@@ -481,6 +481,21 @@ export function getSmoothedAvatarDirection(entity, dirX, dirY, nowSec) {
  * Quantizes a movement vector to one of eight stable character facings.
  * The character stays upright; left-facing poses are mirrored rather than rotated.
  */
+export function getAvatarWalkMotion(phase, facing, unit, isBot = false) {
+  const gait = Math.sin(Number(phase) || 0);
+  const size = Math.max(0, Number(unit) || 0);
+  const horizontal = Math.max(0, Math.min(1, Number(facing?.horizontalWeight) || 0));
+  const vertical = Math.max(0, Math.min(1, Number(facing?.verticalWeight) || 0));
+  return {
+    strideX: gait * size * 0.42 * horizontal,
+    strideY: gait * size * 0.2 * vertical,
+    armSwingX: -gait * size * 0.24 * horizontal,
+    armSwingY: gait * size * 0.12 * vertical,
+    botArmSwingX: isBot ? -gait * size * 0.2 * horizontal : 0,
+    botArmSwingY: isBot ? gait * size * 0.1 * vertical : 0
+  };
+}
+
 export function getAvatarFacingPose(dirX = 1, dirY = 0) {
   let x = Number(dirX) || 0;
   let y = Number(dirY) || 0;
@@ -4277,14 +4292,16 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       workProfile = null
     } = opts;
     const phase = nowSec * 14;
-    const walkBob = animState === "walk" ? Math.sin(phase) * tile * 0.035 : 0;
+    const isWalking = animState === "walk";
     const isWorking = animState === "mine" || animState === "work";
     const workPulse = isWorking ? Math.sin(nowSec * 18) : 0;
     const cx = x * tile;
-    const cy = y * tile + walkBob;
     const unit = getCharacterVisualUnit(tile, isBot);
     const smoothedDirection = getSmoothedAvatarDirection(facingKey, dirX, dirY, nowSec);
     const facing = getAvatarFacingPose(smoothedDirection.x, smoothedDirection.y);
+    const walkMotion = getAvatarWalkMotion(phase, facing, unit, isBot);
+    const walkBob = isWalking ? Math.sin(phase * 2) * unit * 0.045 : 0;
+    const cy = y * tile + walkBob;
     const faceX = facing.faceX * unit;
     const faceY = facing.faceY * unit;
 
@@ -4309,9 +4326,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.fill();
     ctx.stroke();
 
-    const gait = animState === "walk" ? Math.sin(phase) : 0;
-    const strideX = gait * unit * 0.42 * facing.horizontalWeight;
-    const strideY = gait * unit * 0.2 * facing.verticalWeight;
+    const strideX = isWalking ? walkMotion.strideX : 0;
+    const strideY = isWalking ? walkMotion.strideY : 0;
     ctx.strokeStyle = "#1e293b";
     ctx.lineWidth = unit * 0.29;
     ctx.beginPath();
@@ -4389,22 +4405,28 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     }
 
     // Ramená: pri práci sa predná ruka zdvihne ako pri obsluhe nástroja.
-    const armSwing = animState === "walk" ? Math.sin(phase + Math.PI) * unit * 0.24 * facing.horizontalWeight : 0;
+    const armSwingX = isWalking ? walkMotion.armSwingX : 0;
+    const armSwingY = isWalking ? walkMotion.armSwingY : 0;
+    const botArmSwingX = isWalking ? walkMotion.botArmSwingX : 0;
+    const botArmSwingY = isWalking ? walkMotion.botArmSwingY : 0;
     const toolLift = isWorking ? unit * (0.25 + workPulse * 0.13) : 0;
-    const botArmSwing = isBot && animState === "walk" ? Math.sin(phase + Math.PI) * unit * 0.2 : 0;
+    const leftHandX = -unit * 0.62 + armSwingX - botArmSwingX;
+    const leftHandY = unit * 0.22 + armSwingY - botArmSwingY;
+    const rightHandX = unit * 0.62 - armSwingX + botArmSwingX;
+    const rightHandY = unit * 0.18 - armSwingY + botArmSwingY - toolLift;
     ctx.strokeStyle = fillColor;
     ctx.lineWidth = unit * 0.25;
     ctx.beginPath();
     ctx.moveTo(-unit * 0.4, -unit * 0.28);
-    ctx.lineTo(-unit * 0.62 - armSwing - botArmSwing, unit * 0.22);
+    ctx.lineTo(leftHandX, leftHandY);
     ctx.moveTo(unit * 0.4, -unit * 0.28);
-    ctx.lineTo(unit * 0.62 + botArmSwing, unit * 0.18 - toolLift);
+    ctx.lineTo(rightHandX, rightHandY);
     ctx.stroke();
     ctx.strokeStyle = strokeColor;
     ctx.lineWidth = Math.max(1, tile * 0.035);
     ctx.beginPath();
-    ctx.arc(-unit * 0.62 - armSwing, unit * 0.22, unit * 0.11, 0, Math.PI * 2);
-    ctx.arc(unit * 0.62, unit * 0.18 - toolLift, unit * 0.11, 0, Math.PI * 2);
+    ctx.arc(leftHandX, leftHandY, unit * 0.11, 0, Math.PI * 2);
+    ctx.arc(rightHandX, rightHandY, unit * 0.11, 0, Math.PI * 2);
     ctx.stroke();
 
     // Helma s priezorom orientovaným podľa smeru pohybu.
@@ -4441,11 +4463,11 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.beginPath(); ctx.arc(unit * 0.57, -unit * 1.0, unit * 0.075, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
       // Servopohon na ramenách a pulzujúci hrudný indikátor podľa pracovného cyklu.
       ctx.fillStyle="#94a3b8";ctx.strokeStyle="#e2e8f0";ctx.lineWidth=Math.max(1,tile*.018);
-      ctx.beginPath();ctx.arc(-unit*.62-armSwing-botArmSwing,unit*.22,unit*.14,0,Math.PI*2);ctx.arc(unit*.62+botArmSwing,unit*.18-toolLift,unit*.14,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.arc(leftHandX,leftHandY,unit*.14,0,Math.PI*2);ctx.arc(rightHandX,rightHandY,unit*.14,0,Math.PI*2);ctx.fill();ctx.stroke();
       if (animState === "mine" && robotProfile) {
         // Každá profesia používa vlastný pracovný nástroj; animácia zostáva čisto vizuálna.
-        const toolX = unit * 0.62 + botArmSwing;
-        const toolY = unit * 0.18 - toolLift;
+        const toolX = rightHandX;
+        const toolY = rightHandY;
         ctx.save();
         ctx.translate(toolX, toolY);
         ctx.rotate(Math.sin(nowSec * 9) * 0.12);
