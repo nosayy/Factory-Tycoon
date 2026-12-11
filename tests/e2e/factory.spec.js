@@ -35,7 +35,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     else await input.press("Enter");
     await expect(form).toBeHidden();
     await expect(page.locator("#factory-debug-list")).toContainText("HRÁČ OZNAČIL PROBLÉM: Označenie z E2E testu");
-    await expect(page.locator("#factory-debug-summary")).toContainText("pridaný do časovej osi reportu");
+    await expect(page.locator("#factory-debug-summary")).toContainText("Označenie uložené v reporte");
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.locator("#factory-debug-copy").click();
     const copiedReport = await page.evaluate(() => navigator.clipboard.readText());
