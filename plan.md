@@ -41,6 +41,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [~] Pridaný automatický test dosiahnuteľnosti každého ložiska a ruiny cez skutočný pathfinder po odomknutí sektorov, plus štyroch rohov mapy; kompletný manuálny priechod na tablete zostáva otvorený.
 - [~] Automatický test kontroluje priechodnosť prirodzeného terénu na vzorkách všetkých piatich biómov a potvrdzuje viacero voľných 2×2 miest na továrenské budovy v každom zo šiestich sektorov; kompletná vizuálna kontrola okrajov, úzkych miest a dekorácií na tablete zostáva otvorená.
 - [~] Voľné stavebné plochy sú automaticky kontrolované pre všetkých šesť sektorov; manuálne overiť ich praktickú použiteľnosť pri hraní.
+- [~] Automatické testy overujú, že HUB, pec, výkupňa, expedičné centrum a štartovacia rampa majú aspoň jednu dosiahnuteľnú stranu na interakciu a celé pôdorysy zostávajú v odomknutom štartovacom sektore; manuálne overiť pohodlnosť prístupu na tablete.
 
 ### 1.2 Päť biómov
 
