@@ -211,6 +211,7 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 - [x] Doplnený `ARCHITECTURE.md` s mapou modulov, vstupnými bodmi, build/deploy hranicami a pravidlami pre budúce presuny.
 - [x] Zlúčené duplicitné importy `Data/items.js` v rendereri a `Data/planets.js` v simulácii bez zmeny exportov.
 - [~] Prvý bezpečný krok rozdelenia renderera: vizuálne profily budov, pásov, dronov, kolonistov a robotov presunuté do `Render/visual-profiles.js`; pôvodné exporty `renderer.js` zostávajú zachované. Čaká na celý CI/E2E beh.
+- [~] Druhý krok: čisté profily biomov, ložísk, ruín, hmly a atmosféry presunuté do `Render/biome-profiles.js`; pôvodné exporty renderera zostávajú zachované. Pridané samostatné unit testy; čaká na CI/E2E.
 - [~] CI odhalilo skutočnú chybu v pozícii nákladu na páse smerujúcom doľava: smer sa násobil dvakrát (lokálna súradnica aj rotácia). Oprava odstraňuje druhé násobenie; regresný test už pokrýva všetky štyri smery. Čaká na nový kompletný CI beh.
 - [ ] Spustiť kompletné testy, lint, build a Chromium E2E; porovnať výsledný obsah a správanie GitHub Pages.
 - [ ] Po úspešnom CI označiť audit ako dokončený. Ručné testovanie na tablete zostáva samostatným krokom.
