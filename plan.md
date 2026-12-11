@@ -369,3 +369,19 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - Ak screenshot ešte nebol vytvorený, artefakt nie je dostupný alebo sa nedá otvoriť používateľovi, výslovne to oznámiť a neposielať nefunkčnú adresu.
 - Pri viacerých záberoch poslať prehľad všetkých relevantných súborov (napr. štart, celá mapa a jednotlivé biómy), nie iba všeobecné tvrdenie, že screenshoty existujú.
 - Do záznamu každej zmeny doplniť pole **Presná adresa screenshotov:** s funkčným odkazom/cestou a názvami súborov. Toto pole je povinné; bez neho QA záznam nie je kompletný.
+
+
+## QA výsledok po zúžení lávového prúdu — 11. 12. 2026, 20:42
+
+- **Commit:** `81a85aaa625a5a1b7a016c48def801592c3beef2`.
+- **Zmena:** `Data/terrain-features.js` — lávové pole `south_lava_flow` má užšiu kľukatú polygonálnu geometriu a upravenú stredovú `flowPath`. Zachované herné parametre: spomalenie na 90 %, expozícia a varovania po 3/7/12 sekundách; ochranný oblek naďalej potláča expozíciu, nie obchádzku.
+- **Regresný test:** `tests/terrain-features.test.js` kontroluje maximálnu šírku a výšku koridoru, aby sa láva nevrátila k širokému kruhovému poľu.
+- **CI:** GitHub Actions run `48859824655` — úspech. Kompletná test suite, JavaScript syntax, statický build, reálne Chromium gameplay testy aj upload browser evidence prešli.
+- **Presná adresa screenshotov:** https://github.com/nosayy/Factory-Tycoon/actions/runs/48859824655 — artefakt `factory-tycoon-browser-evidence`, ID `16560773951`. Súbory v `test-results/biome-tour/`: `00-full-map.png`, `00-start-area.png`, `00b-starter-base-detail.png`, `01-rustlands.png`, `02-copper-dunes.png`, `03-silicon-highlands.png`, `04-carbon-basin.png`, `05-volcanic-rift.png`.
+- **Vizuálna kontrola:** otvorené a prezreté `00-full-map.png`, `00-start-area.png` a `05-volcanic-rift.png`. Láva má teraz čitateľnejší úzky kľukatý tvar a nie je kruhovou škvrnou. Celá mapa však stále pôsobí riedko; hranice biómov sú v prehľade viditeľne schodovité. Štartovacia oblasť je z väčšej časti zakrytá Fog of War — zatiaľ to nepovažujem za potvrdenú chybu, treba overiť zámer a čitateľnosť úvodu.
+- **Opravy po kontrole:** v tomto kole nebola potrebná ďalšia oprava geometrie lávy. Otvorené zostáva vizuálne doplnenie prírodných útvarov a kontrola organickosti biomových hraníc.
+- **Výsledok:** [~] Automatické overenie prešlo a láva bola vizuálne skontrolovaná; celý vizuál Mapy 1 ešte nie je hotový.
+
+### Ďalší konkrétny blok
+
+- [ ] Doplniť väčšie, deterministicky rozmiestnené world-space prírodné útvary pre všetkých päť biómov. Nesmú kopírovať štvorcovú mriežku, zasahovať do ložísk/ruín ani vytvárať herné kolízie. Najprv implementovať a overiť jeden súvislý blok; potom screenshoty celej mapy a všetkých piatich biómov a iterovať podľa nálezov.
