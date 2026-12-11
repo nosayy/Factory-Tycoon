@@ -263,6 +263,17 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         p3: { x: turnProfile.outgoing.dx * 0.5, y: turnProfile.outgoing.dy * 0.5 }
       } : null;
       // Deliberate square 90-degree elbow: two straight legs meeting at the tile corner.
+      const turnPoint = (t) => {
+        if (t <= 0.5) {
+          const u = t * 2;
+          return { x: turnPath.p0.x * (1 - u), y: turnPath.p0.y * (1 - u) };
+        }
+        const u = (t - 0.5) * 2;
+        return { x: turnPath.p3.x * u, y: turnPath.p3.y * u };
+      };
+      const turnTangent = (t) => t < 0.5
+        ? { x: -turnPath.p0.x, y: -turnPath.p0.y }
+        : { x: turnPath.p3.x, y: turnPath.p3.y };
       const drawTurnTrack = (stroke, width) => {
         if (!turnPath) return;
         ctx.beginPath();
