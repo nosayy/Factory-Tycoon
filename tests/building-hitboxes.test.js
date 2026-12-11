@@ -91,10 +91,10 @@ test("habitat dome, greenhouse and storage use authored solid-body hitboxes", ()
 test("recreation hub, clinic and logistics office have solid authored silhouettes", () => {
   for (const type of ["recreation_hub", "clinic", "logistics_office"]) {
     const [centerX, centerY] = spritePoint(type, 20, 20, 200, 220, 2, 2);
-    assert.equal(isPointInBuildingSpriteHitbox(type, centerX, centerY, 20, 20), true, type);
-    assert.equal(isCircleOverlappingBuildingSprite(type, centerX, centerY, 0.02, 20, 20), true, type);
+    assert.equal(isPointInBuildingSpriteHitbox(type, centerX, centerY, 20, 20, 2, 2), true, type);
+    assert.equal(isCircleOverlappingBuildingSprite(type, centerX, centerY, 0.02, 20, 20, 2, 2), true, type);
     const [cornerX, cornerY] = spritePoint(type, 20, 20, 10, 10, 2, 2);
-    assert.equal(isCircleOverlappingBuildingSprite(type, cornerX, cornerY, 0.02, 20, 20), false, type);
+    assert.equal(isCircleOverlappingBuildingSprite(type, cornerX, cornerY, 0.02, 20, 20, 2, 2), false, type);
   }
 });
 
@@ -102,9 +102,9 @@ test("recreation hub, clinic and logistics office have solid authored silhouette
 test("splitter and merger use their own solid isometric junction hitboxes", () => {
   for (const type of ["splitter", "merger"]) {
     const [centerX, centerY] = spritePoint(type, 20, 20, 200, 220, 2, 2);
-    assert.equal(isPointInBuildingSpriteHitbox(type, centerX, centerY, 20, 20), true, type);
-    assert.equal(isCircleOverlappingBuildingSprite(type, centerX, centerY, 0.02, 20, 20), true, type);
+    assert.equal(isPointInBuildingSpriteHitbox(type, centerX, centerY, 20, 20, 2, 2), true, type);
+    assert.equal(isCircleOverlappingBuildingSprite(type, centerX, centerY, 0.02, 20, 20, 2, 2), true, type);
     const [cornerX, cornerY] = spritePoint(type, 20, 20, 10, 10, 2, 2);
-    assert.equal(isCircleOverlappingBuildingSprite(type, cornerX, cornerY, 0.02, 20, 20), false, type);
+    assert.equal(isCircleOverlappingBuildingSprite(type, cornerX, cornerY, 0.02, 20, 20, 2, 2), false, type);
   }
 });
