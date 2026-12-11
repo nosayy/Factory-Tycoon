@@ -230,6 +230,45 @@ export function getRobotVisualProfile(profession) {
   return profiles[profession] || { accent: "#cbd5e1", panel: "#334155", tool: "utility" };
 }
 
+const BIOME_TERRAIN_ATLAS_INDEX = Object.freeze({ strata: 0, dune: 1, crystal: 2, mire: 3, lava: 4 });
+
+export function getBiomeTerrainAtlasIndex(motif) {
+  return Object.prototype.hasOwnProperty.call(BIOME_TERRAIN_ATLAS_INDEX, motif)
+    ? BIOME_TERRAIN_ATLAS_INDEX[motif]
+    : BIOME_TERRAIN_ATLAS_INDEX.strata;
+}
+
+const terrainAtlasLayout = TEXTURE_ATLASES.terrain;
+const terrainAtlasImage = typeof Image !== "undefined" ? new Image() : null;
+let terrainAtlasBitmap = null;
+if (terrainAtlasImage) {
+  terrainAtlasImage.decoding = "async";
+  terrainAtlasImage.onload = () => {
+    if (typeof createImageBitmap !== "function") return;
+    createImageBitmap(terrainAtlasImage).then((bitmap) => {
+      terrainAtlasBitmap?.close?.();
+      terrainAtlasBitmap = bitmap;
+    }).catch(() => {});
+  };
+  terrainAtlasImage.src = new URL(terrainAtlasLayout.src, import.meta.url).href;
+}
+
+function drawBiomeTerrainAtlas(ctx, motif, px, py, tile, tx, ty) {
+  const source = terrainAtlasBitmap || (terrainAtlasImage?.complete && terrainAtlasImage.naturalWidth ? terrainAtlasImage : null);
+  const cell = getAtlasCellRect(terrainAtlasLayout, getBiomeTerrainAtlasIndex(motif));
+  if (!source || !cell) return false;
+  ctx.save();
+  if (biomeTileNoise(tx, ty, 151) > 0.5) {
+    ctx.translate(px + tile, py);
+    ctx.scale(-1, 1);
+    ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, 0, 0, tile, tile);
+  } else {
+    ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, px, py, tile, tile);
+  }
+  ctx.restore();
+  return true;
+}
+
 const buildingAtlasLayout = TEXTURE_ATLASES.buildings;
 const buildingAtlasImage = typeof Image !== "undefined" ? new Image() : null;
 let buildingAtlasBitmap = null;
@@ -3102,13 +3141,13 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const py = oy + ty * tile;
       const region = getBiomeRegionAt(state.planetId, tx, ty);
       const biome = region?.biome ? PLANETS[state.planetId]?.biomes?.[region.biome] : null;
-      const tileVariant = ((tx * 13 + ty * 7) % 5) === 0;
-
-      ctx.fillStyle = unlocked
-        ? (tileVariant ? biome?.alternate || "#202c3b" : biome?.base || "#172030")
-        : "#0e131d";
+      // Keep the construction grid invisible: use one continuous biome base tone.
+      ctx.fillStyle = unlocked ? biome?.base || "#172030" : "#0e131d";
       ctx.fillRect(px, py, tile, tile);
-      if (unlocked && biome) drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty);
+      if (unlocked && biome) {
+        drawBiomeTerrainAtlas(ctx, biome.motif, px, py, tile, tx, ty);
+        drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty);
+      }
       if (unlocked && biome && region?.biome) drawBiomeTransition(ctx, region.biome, biome, px, py, tile, tx, ty, state);
       if (unlocked && biome && ((tx * 3 + ty * 5) % 4 === 0)) {
         ctx.save();
