@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -220,4 +220,28 @@ test("large biome formations remain visible at normal mobile zoom without clutte
   assert.equal(shouldDrawBiomeFormation(32, 0, true), false);
   assert.equal(shouldDrawBiomeFormation(32, 0, false, true), false);
   assert.equal(shouldDrawBiomeFormation(Number.NaN, 0), false);
+});
+
+
+test("biome transitions are drawn only on real neighboring biome boundaries", () => {
+  assert.deepEqual(
+    getBiomeTransitionEdges("rustlands", {
+      north: "rustlands",
+      east: "copper_dunes",
+      south: null,
+      west: "silicon_highlands"
+    }),
+    ["east", "west"]
+  );
+  assert.deepEqual(
+    getBiomeTransitionEdges("volcanic_rift", {
+      north: "carbon_basin",
+      east: "copper_dunes",
+      south: "silicon_highlands",
+      west: "rustlands"
+    }),
+    ["north", "east", "south", "west"]
+  );
+  assert.deepEqual(getBiomeTransitionEdges("carbon_basin", {}), []);
+  assert.deepEqual(getBiomeTransitionEdges("", { east: "rustlands" }), []);
 });
