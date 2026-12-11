@@ -44,40 +44,6 @@ export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy
       const biome = region?.biome ? PLANETS[state.planetId]?.biomes?.[region.biome] : null;
       // Continuous biome ground is rendered once behind all gameplay objects.
       // This loop now contributes only tile-addressed gameplay decorations.
-      if (unlocked && biome && ((tx * 3 + ty * 5) % 4 === 0)) {
-        ctx.save();
-        ctx.globalAlpha = 0.2;
-        ctx.strokeStyle = biome.accent;
-        ctx.lineWidth = Math.max(1, tile * 0.025);
-        ctx.beginPath();
-        if (biome.motif === "dune") {
-          ctx.moveTo(px + tile * 0.12, py + tile * 0.68);
-          ctx.quadraticCurveTo(px + tile * 0.5, py + tile * 0.38, px + tile * 0.88, py + tile * 0.62);
-          ctx.moveTo(px + tile * 0.18, py + tile * 0.82);
-          ctx.quadraticCurveTo(px + tile * 0.52, py + tile * 0.58, px + tile * 0.82, py + tile * 0.76);
-        } else if (biome.motif === "crystal") {
-          ctx.moveTo(px + tile * 0.5, py + tile * 0.2);
-          ctx.lineTo(px + tile * 0.66, py + tile * 0.58);
-          ctx.lineTo(px + tile * 0.5, py + tile * 0.82);
-          ctx.lineTo(px + tile * 0.34, py + tile * 0.58);
-          ctx.closePath();
-        } else if (biome.motif === "mire") {
-          ctx.ellipse(px + tile * 0.5, py + tile * 0.55, tile * 0.24, tile * 0.12, -0.2, 0, Math.PI * 2);
-        } else if (biome.motif === "lava") {
-          ctx.moveTo(px + tile * 0.25, py + tile * 0.2);
-          ctx.lineTo(px + tile * 0.44, py + tile * 0.48);
-          ctx.lineTo(px + tile * 0.34, py + tile * 0.68);
-          ctx.lineTo(px + tile * 0.72, py + tile * 0.88);
-        } else {
-          ctx.moveTo(px + tile * 0.2, py + tile * 0.36);
-          ctx.lineTo(px + tile * 0.8, py + tile * 0.36);
-          ctx.moveTo(px + tile * 0.3, py + tile * 0.68);
-          ctx.lineTo(px + tile * 0.7, py + tile * 0.68);
-        }
-        ctx.stroke();
-        ctx.restore();
-      }
-
       // Železné, medené a kremíkové polia majú vlastné povrchové signály pri strategických ložiskách.
       if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "strata" && hasDepositInfluence("iron_ore", tx, ty)) {
         ctx.save();
