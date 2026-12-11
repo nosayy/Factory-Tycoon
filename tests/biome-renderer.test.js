@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { getBiomeRegionAt } from "../Data/planets.js";
 import {
   drawBiomeVegetation,
   drawBiomeTransition,
@@ -34,12 +35,26 @@ test("all five biome surface detail patterns draw safely at normal zoom", () => 
 
 
 test("biome boundary renderer blends only at actual neighboring biome edges in all directions", () => {
-  const cases = [
-    { x: 33, y: 10, expected: "east" },
-    { x: 34, y: 10, expected: "west" },
-    { x: 10, y: 33, expected: "south" },
-    { x: 10, y: 34, expected: "north" }
+  const directions = [
+    ["east", 1, 0],
+    ["west", -1, 0],
+    ["south", 0, 1],
+    ["north", 0, -1]
   ];
+  // The field-based biome boundaries are organic, not fixed at old sector
+  // coordinates. Find a real neighboring pair for each edge direction.
+  const cases = directions.map(([expected, dx, dy]) => {
+    for (let y = 1; y < 79; y++) {
+      for (let x = 1; x < 79; x++) {
+        const current = getBiomeRegionAt("aethel-4", x, y);
+        const neighbor = getBiomeRegionAt("aethel-4", x + dx, y + dy);
+        if (current?.biome && neighbor?.biome && current.biome !== neighbor.biome) {
+          return { x, y, expected, biomeId: current.biome };
+        }
+      }
+    }
+    assert.fail("Expected to find an organic biome boundary on the " + expected + " edge");
+  });
   for (const sample of cases) {
     const gradients = [];
     const fills = [];
@@ -52,13 +67,15 @@ test("biome boundary renderer blends only at actual neighboring biome edges in a
       },
       fillRect(...args) { fills.push(args); }
     };
-    const region = sample.x === 34 || sample.y === 34
-      ? (sample.x === 34 ? "copper_dunes" : "silicon_highlands")
-      : "rustlands";
-    const biome = {
-      accent: region === "rustlands" ? "#9b6840" : region === "copper_dunes" ? "#e28a45" : "#78d8ef"
-    };
-    drawBiomeTransition(ctx, region, biome, 0, 0, 32, sample.x, sample.y, { planetId: "aethel-4" });
+    const region = sample.biomeId;
+    const accent = {
+      rustlands: "#9b6840",
+      copper_dunes: "#e28a45",
+      silicon_highlands: "#78d8ef",
+      carbon_basin: "#8da18b",
+      volcanic_rift: "#fb784a"
+    }[region];
+    drawBiomeTransition(ctx, region, { accent }, 0, 0, 32, sample.x, sample.y, { planetId: "aethel-4" });
     assert.ok(gradients.length > 0, `${sample.expected} edge should create a transition gradient`);
     assert.equal(gradients.length, fills.length, "each transition gradient must be applied to a surface strip");
     assert.ok(gradients.every((gradient) => gradient.stops.length === 2));
