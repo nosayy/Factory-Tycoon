@@ -250,6 +250,8 @@ test("drone cargo is visible only while carrying an assigned item outbound", () 
 test("drone docks at the center of full rotated building footprints", () => {
   assert.deepEqual(getDroneDockPoint({ x: 4, y: 7, w: 2, h: 3 }), { x: 5, y: 8.5 });
   assert.deepEqual(getDroneDockPoint({ x: 9, y: 2, w: 1, h: 1 }), { x: 9.5, y: 2.5 });
+  assert.deepEqual(getDroneDockPoint({ x: 6, y: 4 }), { x: 6.5, y: 4.5 });
+  assert.deepEqual(getDroneDockPoint(null), { x: 11, y: 9 });
 });
 
 test("drone route endpoints match assigned storage, production, repair and HUB", () => {
