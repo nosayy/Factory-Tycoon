@@ -3874,20 +3874,26 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(Math.atan2(dir.dy, dir.dx));
-      ctx.fillStyle = beltVisual.bed;
-      // End plates reach the tile boundary so adjoining conveyor pieces read as one route.
-      ctx.fillRect(-tile * 0.5, -tile * 0.34, tile, tile * 0.68);
-      ctx.fillStyle = "#0b1420";
-      ctx.fillRect(-tile * 0.43, -tile * 0.245, tile * 0.86, tile * 0.49);
-      // Raised metal rails with a bright inner edge make the belt lane readable.
-      for (const railY of [-0.31, 0.31]) {
-        ctx.fillStyle = "#0b1420";
+      // A low shadow and inset metal frame seat the belt into the ground instead
+      // of making it look like a bright rectangle floating over the terrain.
+      ctx.fillStyle = "rgba(4, 10, 16, 0.34)";
+      ctx.fillRect(-tile * 0.5, -tile * 0.355, tile, tile * 0.71);
+      ctx.fillStyle = "#263746";
+      ctx.fillRect(-tile * 0.5, -tile * 0.33, tile, tile * 0.66);
+      // Muted side plates; their narrow top edge catches light without a neon outline.
+      for (const railY of [-0.285, 0.285]) {
+        ctx.fillStyle = "#172633";
         ctx.fillRect(-tile * 0.5, tile * (railY - 0.045), tile, tile * 0.09);
         ctx.fillStyle = beltVisual.rail;
-        ctx.fillRect(-tile * 0.48, tile * (railY - 0.025), tile * 0.96, tile * 0.025);
-        ctx.fillStyle = "rgba(226,232,240,.42)";
-        ctx.fillRect(-tile * 0.44, tile * (railY + 0.018), tile * 0.88, Math.max(1, tile * 0.012));
+        ctx.globalAlpha = 0.72;
+        ctx.fillRect(-tile * 0.47, tile * (railY - 0.026), tile * 0.94, Math.max(1, tile * 0.014));
+        ctx.globalAlpha = 1;
       }
+      // The moving lane is recessed and deliberately darker than the machine frames.
+      ctx.fillStyle = "#101c27";
+      ctx.fillRect(-tile * 0.43, -tile * 0.225, tile * 0.86, tile * 0.45);
+      ctx.fillStyle = "rgba(129, 153, 171, 0.14)";
+      ctx.fillRect(-tile * 0.42, -tile * 0.225, tile * 0.84, Math.max(1, tile * 0.018));
       // Rounded transfer elbow for a perpendicular upstream conveyor.
       // Visual only: item routing remains simulation-owned.
       if (turnProfile) {
