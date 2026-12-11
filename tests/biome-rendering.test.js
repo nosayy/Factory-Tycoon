@@ -157,8 +157,8 @@ test("production machines have distinct readable casing detail profiles", () => 
 });
 
 test("conveyor machine couplings only appear at real production ports", () => {
-  const miner = { id: "miner", type: "miner", x: 2, y: 2, dir: { dx: 1, dy: 0 } };
-  const beltFromMiner = { id: "belt-from-miner", type: "belt", x: 3, y: 2, dir: { dx: 1, dy: 0 } };
+  const miner = { id: "miner", type: "miner", x: 2, y: 2, w: 2, h: 2, dir: { dx: 1, dy: 0 } };
+  const beltFromMiner = { id: "belt-from-miner", type: "belt", x: 4, y: 3, dir: { dx: 1, dy: 0 } };
   assert.deepEqual(getBeltMachineConnectionProfile(beltFromMiner, [miner, beltFromMiner]), {
     input: true, output: false
   });
