@@ -1,6 +1,65 @@
 import { getCharacterVisualUnit, getRobotWorkAnimationProfile } from "./visual-profiles.js";
 import { getSmoothedAvatarDirection, getAvatarFacingPose, getAvatarWalkMotion } from "./character-profiles.js";
 
+function drawRobotEquipmentModule(ctx, unit, tile, profile) {
+  if (!profile) return;
+  const size = unit * 0.58;
+  const x = -unit * 0.72;
+  const y = -unit * 0.22;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = profile.panel || "#1e293b";
+  ctx.strokeStyle = profile.accent || "#cbd5e1";
+  ctx.lineWidth = Math.max(1, tile * 0.018);
+  ctx.beginPath();
+  ctx.roundRect(-size * 0.5, -size * 0.5, size, size, size * 0.16);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = profile.accent || "#cbd5e1";
+  ctx.fillStyle = profile.accent || "#cbd5e1";
+  ctx.lineWidth = Math.max(1, tile * 0.022);
+  const s = size;
+  switch (profile.tool) {
+    case "drill":
+      ctx.beginPath(); ctx.moveTo(0, -s * 0.28); ctx.lineTo(0, s * 0.18);
+      ctx.moveTo(-s * 0.12, s * 0.04); ctx.lineTo(0, s * 0.28); ctx.lineTo(s * 0.12, s * 0.04); ctx.stroke();
+      break;
+    case "wrench":
+      ctx.beginPath(); ctx.moveTo(-s * 0.18, s * 0.2); ctx.lineTo(s * 0.12, -s * 0.1);
+      ctx.arc(s * 0.18, -s * 0.18, s * 0.12, Math.PI * 0.1, Math.PI * 1.2); ctx.stroke();
+      break;
+    case "welder":
+      ctx.beginPath(); ctx.moveTo(-s * 0.2, s * 0.12); ctx.lineTo(s * 0.12, -s * 0.08);
+      ctx.moveTo(s * 0.16, -s * 0.2); ctx.lineTo(s * 0.16, -s * 0.04);
+      ctx.moveTo(s * 0.08, -s * 0.12); ctx.lineTo(s * 0.24, -s * 0.12); ctx.stroke();
+      break;
+    case "scanner":
+      ctx.beginPath(); ctx.arc(-s * 0.08, s * 0.08, s * 0.1, -1.2, 1.2);
+      ctx.arc(-s * 0.08, s * 0.08, s * 0.22, -1.05, 1.05); ctx.stroke();
+      break;
+    case "survey_scanner":
+      ctx.beginPath(); ctx.moveTo(-s * 0.2, s * 0.18); ctx.lineTo(s * 0.12, -s * 0.12);
+      ctx.arc(s * 0.08, -s * 0.1, s * 0.24, -1.25, 0.2); ctx.stroke();
+      break;
+    case "medical":
+      ctx.fillRect(-s * 0.07, -s * 0.25, s * 0.14, s * 0.5);
+      ctx.fillRect(-s * 0.25, -s * 0.07, s * 0.5, s * 0.14);
+      break;
+    case "cargo":
+      ctx.strokeRect(-s * 0.22, -s * 0.18, s * 0.44, s * 0.36);
+      ctx.beginPath(); ctx.moveTo(0, -s * 0.18); ctx.lineTo(0, s * 0.18); ctx.stroke();
+      break;
+    case "signal":
+      ctx.beginPath(); ctx.arc(-s * 0.16, s * 0.16, s * 0.2, -1.35, -0.15);
+      ctx.arc(-s * 0.16, s * 0.16, s * 0.34, -1.35, -0.15); ctx.stroke();
+      break;
+    default:
+      ctx.beginPath(); ctx.moveTo(-s * 0.2, 0); ctx.lineTo(s * 0.2, 0);
+      ctx.moveTo(0, -s * 0.2); ctx.lineTo(0, s * 0.2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
     const {
       fillColor,
@@ -50,6 +109,7 @@ export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
     ctx.roundRect(-unit * 0.72, -unit * 0.28, unit * 0.42, unit * 0.9, unit * 0.12);
     ctx.fill();
     ctx.stroke();
+    if (isBot) drawRobotEquipmentModule(ctx, unit, tile, robotProfile);
 
     const strideX = isWalking ? walkMotion.strideX : 0;
     const strideY = isWalking ? walkMotion.strideY : 0;
