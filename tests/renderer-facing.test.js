@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -383,4 +383,20 @@ test("drone route endpoints match assigned storage, production, repair and HUB",
   assert.deepEqual(repair.to, { x: 13, y: 9 });
   const colony = getDroneRoutePoints(state, { mode: "colony_supply", sourceStorageId: "store" });
   assert.deepEqual(colony.to, { x: 22, y: 22 });
+});
+
+test("deposit visuals communicate richness tiers without trusting malformed values", () => {
+  const low = getDepositVisualProfile({ item: "iron_ore", x: 8, y: 10, richness: 1 }, 4);
+  const medium = getDepositVisualProfile({ item: "iron_ore", x: 8, y: 10, richness: 2 }, 4);
+  const rich = getDepositVisualProfile({ item: "iron_ore", x: 8, y: 10, richness: 3 }, 4);
+  assert.equal(low.ringCount, 1);
+  assert.equal(medium.ringCount, 2);
+  assert.equal(rich.ringCount, 3);
+  assert.ok(low.sizeScale < medium.sizeScale && medium.sizeScale < rich.sizeScale);
+  assert.equal(rich.label, "RICH");
+  assert.equal(getDepositVisualProfile({ item: "copper_ore", richness: 99 }).richness, 3);
+  assert.equal(getDepositVisualProfile({ item: "coal", richness: 0 }).richness, 1);
+  assert.equal(getDepositVisualProfile({ item: "coal", richness: NaN }).sizeScale, 0.84);
+  assert.equal(getDepositVisualProfile(null), null);
+  assert.equal(getDepositVisualProfile({ item: "coal" }, NaN).pulse >= 0, true);
 });
