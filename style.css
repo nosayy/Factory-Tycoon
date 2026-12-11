@@ -2242,6 +2242,8 @@ body[data-layout="desktop"] #btn-action {
 /* RELEASE FINISH: debug controls exist only in explicit ?debug mode. */
 #factory-debug { display: none !important; }
 html.debug-mode #factory-debug { display: block !important; }
+.debug-menu-entry { display: none !important; }
+html.debug-mode .debug-menu-entry { display: flex !important; }
 
 /* Research is a readable, touch-first list rather than a tiny pannable canvas. */
 .research-console {
