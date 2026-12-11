@@ -341,3 +341,11 @@
 - [x] Prechod je deterministický a nemení vlastníctvo dlaždíc, Fog of War, odomykanie sektorov, pohyb, kolízie ani stavanie.
 - [x] Pridané testy výberu hraničných strán vrátane rovnakých biómov a chýbajúcich susedov.
 - [ ] Vizuálne overiť všetkých päť biómov na skutočných hraniciach mapy v Chrome/tablete a pri odomykaní nového územia.
+
+### Jemná vegetácia a vietor v prirodzenom teréne
+- [x] Pridané riedke suché trsy do skalnatých/vrstevnatých oblastí a mokraďové steblá do močiarneho terénu.
+- [x] Steblá sa jemne kývu podľa času a deterministickej fázy dlaždice; nevznikajú nové particle objekty ani časovače.
+- [x] Dekorácie sa kreslia iba na odomknutom teréne a vynechávajú vybrané strategické ložiská.
+- [x] Kryštálové a vulkanické oblasti zostávajú bez nevhodnej vegetácie.
+- [x] Pridané testy deterministického kývania, limitov animácie a bezpečného spracovania neplatného času.
+- [ ] Skontrolovať hustotu vegetácie a čitateľnosť pri zoomovaní na tablete; vizuálne porovnať všetkých päť biómov.
