@@ -400,15 +400,17 @@ function drawSpriteMachineActivity(ctx, type, px, py, tile, time) {
   const cy = py + tile * 0.48;
   const phase = time * profile.speed + px * 0.013 + py * 0.009;
   const pulse = 0.5 + 0.5 * Math.sin(phase);
+  const scale = Math.max(0.65, Math.min(1.5, tile / 48));
   ctx.save();
   ctx.globalAlpha = 0.62 + pulse * 0.32;
   ctx.strokeStyle = profile.color;
   ctx.fillStyle = profile.color;
   ctx.lineWidth = Math.max(1.2, tile * 0.018);
-  if (profile.motion === "drill" || profile.motion === "rotor") {
+  if (profile.motion === "drill") {
+    // Vrták: otáčajúca sa hlava, pulzujúci kontakt s ložiskom a vibrácie.
     ctx.save();
     ctx.translate(cx + tile * 0.19, cy + tile * 0.11);
-    ctx.rotate(phase * (profile.motion === "drill" ? 1 : 1.35));
+    ctx.rotate(phase * 1.25);
     const radius = tile * 0.075;
     for (let blade = 0; blade < 4; blade++) {
       ctx.rotate(Math.PI / 2);
@@ -418,33 +420,74 @@ function drawSpriteMachineActivity(ctx, type, px, py, tile, time) {
     }
     ctx.beginPath(); ctx.arc(0, 0, tile * 0.025, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+    for (let ring = 0; ring < 2; ring++) {
+      const radius = tile * (0.11 + ((time * 0.7 + ring * 0.5) % 1) * 0.1);
+      ctx.globalAlpha = (1 - ((time * 0.7 + ring * 0.5) % 1)) * 0.35;
+      ctx.beginPath(); ctx.arc(cx + tile * 0.19, cy + tile * 0.2, radius, 0, Math.PI * 2); ctx.stroke();
+    }
+  } else if (profile.motion === "rotor") {
+    // Generátor: rotor a pulzujúce elektrické kontakty.
+    ctx.save();
+    ctx.translate(cx + tile * 0.19, cy + tile * 0.11);
+    ctx.rotate(phase * 1.8);
+    const radius = tile * 0.075;
+    for (let blade = 0; blade < 4; blade++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.beginPath(); ctx.ellipse(0, -radius * 0.62, radius * 0.22, radius * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, tile * 0.025, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = 0.25 + pulse * 0.55;
+    ctx.beginPath(); ctx.arc(cx + tile * 0.19, cy + tile * 0.11, tile * 0.13, phase, phase + Math.PI * 0.8); ctx.stroke();
   } else if (profile.motion === "heat") {
+    // Tavná pec: živý plameň a stúpajúce iskry.
     const flicker = 0.5 + 0.5 * Math.sin(phase * 1.7);
+    ctx.lineWidth = Math.max(1.4, tile * 0.028);
     ctx.beginPath();
     ctx.moveTo(cx + tile * 0.12, cy + tile * 0.18);
     ctx.quadraticCurveTo(cx + tile * (0.06 + flicker * 0.04), cy + tile * 0.02, cx + tile * 0.2, cy - tile * (0.025 + flicker * 0.035));
     ctx.quadraticCurveTo(cx + tile * 0.31, cy + tile * 0.08, cx + tile * 0.25, cy + tile * 0.18);
     ctx.stroke();
-  } else if (profile.motion === "flow") {
-    const flow = (time * 0.42) % 1;
-    for (let bead = 0; bead < 3; bead++) {
-      const x = cx - tile * 0.2 + ((flow + bead / 3) % 1) * tile * 0.4;
-      ctx.beginPath(); ctx.arc(x, cy + tile * 0.13, tile * 0.022, 0, Math.PI * 2); ctx.fill();
+    for (let spark = 0; spark < 3; spark++) {
+      const drift = (time * (0.34 + spark * 0.07) + spark * 0.31) % 1;
+      const sx = cx + tile * (0.13 + spark * 0.07) + Math.sin(phase + spark) * tile * 0.025;
+      const sy = cy + tile * 0.03 - drift * tile * 0.19;
+      ctx.globalAlpha = (1 - drift) * 0.75;
+      ctx.beginPath(); ctx.arc(sx, sy, Math.max(1, tile * 0.018), 0, Math.PI * 2); ctx.fill();
     }
+  } else if (profile.motion === "flow") {
+    // Rafinéria: kvapky alebo tlakové impulzy prechádzajú potrubím.
+    const flow = (time * 0.42) % 1;
+    for (let bead = 0; bead < 4; bead++) {
+      const progress = (flow + bead / 4) % 1;
+      const x = cx - tile * 0.2 + progress * tile * 0.4;
+      ctx.globalAlpha = 0.25 + (1 - progress) * 0.65;
+      ctx.beginPath(); ctx.arc(x, cy + tile * 0.13 + Math.sin(progress * Math.PI * 2) * tile * 0.018, tile * 0.022, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 0.35 + pulse * 0.45;
+    ctx.beginPath(); ctx.arc(cx + tile * 0.2, cy + tile * 0.1, tile * (0.075 + pulse * 0.012), -Math.PI * 0.7, Math.PI * 0.7); ctx.stroke();
   } else if (profile.motion === "arm") {
-    const angle = Math.sin(phase) * 0.32;
+    // Lis: rameno vykoná opakovaný lisovací zdvih a krátky návrat.
+    const cycle = (time * 0.52) % 1;
+    const press = cycle < 0.58 ? cycle / 0.58 : 1 - (cycle - 0.58) / 0.42;
+    const angle = -0.5 + press * 0.78;
     ctx.save(); ctx.translate(cx + tile * 0.18, cy + tile * 0.05); ctx.rotate(angle);
+    ctx.lineWidth = Math.max(2, tile * 0.04);
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, tile * 0.16); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, tile * 0.17, tile * 0.025, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, tile * 0.17, tile * 0.03, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+    ctx.globalAlpha = 0.25 + (1 - press) * 0.6;
+    ctx.beginPath(); ctx.ellipse(cx + tile * 0.18, cy + tile * 0.24, tile * 0.12, tile * 0.035, 0, 0, Math.PI * 2); ctx.stroke();
   } else if (profile.motion === "containment") {
-    ctx.beginPath(); ctx.arc(cx + tile * 0.18, cy + tile * 0.1, tile * (0.07 + pulse * 0.012), 0, Math.PI * 2); ctx.stroke();
+    // Reaktor: stabilizačný prstenec a obiehajúca energetická kapsula.
+    ctx.beginPath(); ctx.arc(cx + tile * 0.18, cy + tile * 0.1, tile * (0.07 + pulse * 0.018), 0, Math.PI * 2); ctx.stroke();
     const angle = phase * 0.7;
-    ctx.beginPath(); ctx.arc(cx + tile * 0.18 + Math.cos(angle) * tile * 0.075, cy + tile * 0.1 + Math.sin(angle) * tile * 0.075, tile * 0.018, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + tile * 0.18 + Math.cos(angle) * tile * 0.075, cy + tile * 0.1 + Math.sin(angle) * tile * 0.075, tile * 0.022, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.2 + pulse * 0.35;
+    ctx.beginPath(); ctx.arc(cx + tile * 0.18, cy + tile * 0.1, tile * 0.14, angle - 0.8, angle + 0.8); ctx.stroke();
   }
   ctx.restore();
 }
-
 function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time) {
   const spriteIndex = getBuildingSpriteIndex(type);
   if (spriteIndex !== null && spriteIndex > 0 && drawBuildingAtlasSprite(
