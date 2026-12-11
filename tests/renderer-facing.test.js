@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile, getBeltTurnProfile, getMachineFlowVisualProfile, getMachineInputTransferVisualProfiles, getMachineOutputTransferVisualProfile, getLogisticsNodeVisualProfile, getLogisticsConnectionVisuals, getLogisticsTransferVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile, getBeltTurnProfile, getBeltItemVisualPosition, getMachineFlowVisualProfile, getMachineInputTransferVisualProfiles, getMachineOutputTransferVisualProfile, getLogisticsNodeVisualProfile, getLogisticsConnectionVisuals, getLogisticsTransferVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -89,6 +89,22 @@ test("conveyor visual profile detects only a real perpendicular upstream turn", 
   assert.equal(getBeltTurnProfile(belt, [belt]), null);
 });
 
+
+
+test("conveyor cargo follows the curved path through a 90-degree turn", () => {
+  const incoming = { type: "belt", x: 4, y: 4, dir: { dx: 1, dy: 0 }, items: [] };
+  const turning = { type: "belt", x: 5, y: 4, dir: { dx: 0, dy: 1 }, items: [] };
+  const line = [incoming, turning];
+  const start = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 0 }, 32, line);
+  const middle = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 0.5 }, 32, line);
+  const end = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 1 }, 32, line);
+  assert.ok(Math.abs(start.x - 5 * 32) < 0.001, "cargo enters from the west edge");
+  assert.ok(Math.abs(start.y - 4.5 * 32) < 0.001);
+  assert.ok(middle.x < 5.5 * 32 && middle.y > 4.5 * 32, "cargo visibly follows the elbow");
+  assert.ok(Math.abs(end.x - 5.5 * 32) < 0.001);
+  assert.ok(Math.abs(end.y - 4.97 * 32) < 0.001, "cargo exits toward the southbound belt");
+  assert.ok([start, middle, end].every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
+});
 
 test("robot workers spend a meaningful cycle working at their assigned workplace", () => {
   const outbound = getColonistActivityProfile(1, 0);
