@@ -14,19 +14,23 @@
 - **Rozsah:** dokončiť existujúcu hru. Nepridávať nové mechaniky ani diagnostiku bez konkrétneho dôvodu.
 - **Pravidlo odškrtávania:** [x] = implementované a overené; [~] = implementované čiastočne alebo čaká na manuálne overenie; [ ] = ešte treba urobiť.
 
-## Aktuálny stav v skratke\n\n- [~] Vizuálny QA priechod celej mapy: Playwright teraz sníma celú odomknutú mapu 80×80 aj samostatné zábery piatich biómov v konzistentnom desktope. Predbežná kontrola dát odhalila nelogické prekrývanie obdĺžnikových zón a malé izolované vrecká cudzích biómov v štartovacej oblasti; treba vyhodnotiť snímku a následne prepracovať geografické rozloženie a organické SVG hranice. QA nemení bežné uložené hry.
+## Aktuálny stav v skratke
 
-- [x] Mobilný runtime renderer: používateľ potvrdil, že hra beží bez chybových hlásení. Opravené boli chýbajúce závislosti a premenné vrátane `SHORT_LABELS`, `LAUNCH_PHASES`, `getBuildingSpriteBounds`, `p/rp`, atmosférických funkcií a `state.environment`.
-- [x] Záverečné automatické overenie rendereru: po zjednotení URL modulu zdieľajú `main.js` a `Ui/controls.js` rovnakú inštanciu rendereru. CI na commite `c64226b`: 489/489 unit testov, 21/21 Chromium testov, JavaScript syntax a statický build prešli; jeden E2E scenár bol zámerne preskočený. Používateľ zároveň potvrdil bezchybný runtime a funkčné ovládanie na svojom zariadení.
-- [x] Synchronizácia vstupnej stránky: `index.html` odkazuje na existujúci `style.css` a `main.js`; hlavné HUD, menu, minimapa, sprievodca a debug prvky sú prítomné. Nové používateľské prvky treba pri každej ďalšej funkcii zapojiť aj do indexu a štýlov.
+- [x] **Geometria štartovacej oblasti:** štartovacie budovy a prvý okruh surovín sú chránené organickým Rustlands jadrom; identita Rustlands po celej južnej časti je stabilná. Sektorové odomykanie sa opiera o biomové pole, nie o prekrývajúce sa obdĺžniky minimapy.
+- [x] **Päť biomových polí:** každé pole má súvislú oblasť a vyvážený podiel mapy; Silicon Highlands dostali miernu korekciu váhy. Rustlands už nemení ID podľa severnej/južnej polohy.
+- [x] **Svetový povrch:** základ sa kreslí ako súvislá svetová plocha, nie ako dlaždicové obdĺžniky. Vrstevnice sú redšie, menej kontrastné a organickejšie.
+- [x] **Automatické screenshoty biomov:** QA kamera používa skutočné kotvy polí, nie staré obdĺžnikové centrá. Pridaný je samostatný screenshot skutočného prvého štartu ešte pred presunom kamery.
+- [x] **Jednotkové testy, syntax a build:** commit `9a92f79` prešiel 537/537 jednotkovými testami, JavaScript syntaxou a statickým buildom. Najnovší beh po úprave vrstevníc má rovnaké tri kontroly úspešné; Chromium priechod ešte beží.
+- [~] **Vizuálne QA:** starší screenshotový priechod potvrdil správne centrovanie všetkých piatich biomov. Treba ešte prezrieť nový screenshot prvého štartu a snímky po úprave vrstevníc; potom kontrolovať prípadné detaily a opakovať záber.
+- [~] **Manuálny test na tablete:** automatické Chromium testy nenahrádzajú kontrolu reálneho dotyku a výkonu na používateľovom zariadení. Túto kontrolu necháme na neskorší veľký test Mapy 1.
 
 | Oblasť | Stav | Čo to znamená |
 |---|---|---|
-| Herné základy | [x] | Základné ovládanie a herné interakcie potvrdil používateľ; 489 unit a 21 Chromium testov prešlo. Dlhší výkonový test celej Mapy 1 zostáva otvorený. |
-| Mapa 1 | [~] | Päť biómov, regióny, zdroje a ruiny sú v dátach; chýba vizuálna a herná kontrola celej mapy. |
-| UX a balans | [~] | Základné rozhranie funguje; treba overiť zrozumiteľnosť a úvodnú progresiu hraním. |
-| Co-op | [~] | P2P/relay základ a oprava race condition sú implementované; relay nie je nasadený a chýba test dvoch zariadení. |
-| Vydanie | [ ] | Záverečný priechod a manuálne testy sa robia až po dokončení Mapy 1. |
+| Herné základy | [x] | Pohyb, ťažba, výroba, výstavba, menu, HUD a základné systémy prechádzajú automatickými testami. |
+| Mapa 1 | [~] | Päť biomov a ich geografia sú implementované; dokončuje sa vizuálna kontrola štartu a celej mapy. |
+| UX a balans | [~] | Základné rozhranie funguje; zrozumiteľnosť úvodu a tempo progresie sa overia hraním. |
+| Co-op | [~] | Základ P2P/relay a hostiteľská autorita sú implementované; stále chýba test dvoch reálnych zariadení. |
+| Vydanie | [ ] | Záverečný priechod a manuálne testy až po dokončení Mapy 1. |
 
 ## Základ hry — už implementované
 
