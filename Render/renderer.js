@@ -47,8 +47,8 @@ export function getDroneDockPoint(building, fallback = { x: 10, y: 8, w: 2, h: 2
   const target = building && typeof building === "object" ? building : fallback;
   const x = Number.isFinite(Number(target?.x)) ? Number(target.x) : Number(fallback?.x) || 0;
   const y = Number.isFinite(Number(target?.y)) ? Number(target.y) : Number(fallback?.y) || 0;
-  const w = Math.max(1, Number.isFinite(Number(target?.w)) ? Number(target.w) : Number(fallback?.w) || 1);
-  const h = Math.max(1, Number.isFinite(Number(target?.h)) ? Number(target.h) : Number(fallback?.h) || 1);
+  const w = Math.max(1, Number.isFinite(Number(target?.w)) ? Number(target.w) : (target === fallback ? Number(fallback?.w) || 1 : 1));
+  const h = Math.max(1, Number.isFinite(Number(target?.h)) ? Number(target.h) : (target === fallback ? Number(fallback?.h) || 1 : 1));
   return { x: x + w / 2, y: y + h / 2 };
 }
 
