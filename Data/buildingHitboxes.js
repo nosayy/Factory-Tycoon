@@ -76,11 +76,41 @@ const SILHOUETTES = Object.freeze({
   ]
 });
 
-function getSpriteTransform(type, buildingX, buildingY, buildingW = 1, buildingH = 1) {
+function getSpriteTransform(type, buildingX, buildingY, buildingW = 1, buildingH = 1, dir = { dx: 1, dy: 0 }) {
+  const width = Math.max(1, Number(buildingW) || 1);
+  const height = Math.max(1, Number(buildingH) || 1);
   if (type === "hub") {
-    return { x: buildingX - 0.34, y: buildingY - 0.34, width: Math.max(1, buildingW) + 0.68, height: Math.max(1, buildingH) + 0.68 };
+    return { x: buildingX - 0.34, y: buildingY - 0.34, width: width + 0.68, height: height + 0.68, centerX: buildingX + width / 2, centerY: buildingY + height / 2, angle: 0 };
   }
-  return { x: buildingX - 0.48, y: buildingY - 0.86, width: 1.96, height: 1.96 };
+  const vertical = Number(dir?.dx) === 0 && Number(dir?.dy) !== 0;
+  const baseWidth = vertical ? height : width;
+  const baseHeight = vertical ? width : height;
+  const angle = Number(dir?.dx) < 0 ? Math.PI :
+    Number(dir?.dy) > 0 ? Math.PI / 2 :
+    Number(dir?.dy) < 0 ? -Math.PI / 2 : 0;
+  const centerX = buildingX + width / 2;
+  const centerY = buildingY + height / 2;
+  return {
+    x: centerX - baseWidth * 0.48,
+    y: centerY - baseHeight * 0.48,
+    width: baseWidth * 0.96,
+    height: baseHeight * 0.96,
+    centerX,
+    centerY,
+    angle
+  };
+}
+
+function toUnrotatedWorldPoint(worldX, worldY, transform) {
+  if (!transform.angle) return { x: worldX, y: worldY };
+  const dx = worldX - transform.centerX;
+  const dy = worldY - transform.centerY;
+  const cos = Math.cos(transform.angle);
+  const sin = Math.sin(transform.angle);
+  return {
+    x: transform.centerX + dx * cos + dy * sin,
+    y: transform.centerY - dx * sin + dy * cos
+  };
 }
 
 function pointInPolygon(x, y, polygon) {
