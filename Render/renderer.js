@@ -502,6 +502,44 @@ export function getStormLightningProfile(elapsed = 0) {
   return { flash: Math.max(0, Math.min(1, flash)), strikeX, cycleIndex };
 }
 
+export function getLogisticsNodeVisualProfile(state, building) {
+  if (!building || !["storage", "splitter", "merger"].includes(building.type)) return null;
+  const buildings = state?.placedBuildings || [];
+  const findBelt = (x, y, dir) => buildings.find((candidate) =>
+    candidate.type === "belt" && candidate.x === x && candidate.y === y &&
+    (candidate.dir?.dx ?? 1) === dir.dx && (candidate.dir?.dy ?? 0) === dir.dy
+  ) || null;
+  if (building.enabled === false) {
+    return { type: building.type, status: "DISABLED", label: "VYPNUTÉ", color: "#94a3b8", item: null, connected: false, fill: 0 };
+  }
+  if (building.type === "storage") {
+    const total = Object.values(building.storage || {}).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0);
+    const capacity = Math.max(1, Number(BUILDINGS.storage?.bufferMax) || 100);
+    const port = getBuildingOutputPort(building);
+    const dir = building.dir || { dx: 1, dy: 0 };
+    const connected = Boolean(findBelt(port.targetX, port.targetY, dir));
+    const status = total >= capacity ? "FULL" : total > 0 ? (connected ? "READY" : "NO_ROUTE") : "EMPTY";
+    return { type: building.type, status, label: status === "FULL" ? "PLNÝ" : status === "READY" ? "ZÁSOBY" : status === "NO_ROUTE" ? "BEZ ODBERU" : "PRÁZDNY", color: status === "FULL" ? "#fbbf24" : status === "READY" ? "#4ade80" : status === "NO_ROUTE" ? "#fb923c" : "#94a3b8", item: null, connected, fill: Math.min(1, total / capacity), total, capacity };
+  }
+  const item = typeof building.bufferItem === "string" ? building.bufferItem : null;
+  const dir = building.dir || { dx: 1, dy: 0 };
+  const outputs = building.type === "splitter"
+    ? [{ dx: dir.dx, dy: dir.dy }, { dx: -dir.dy, dy: dir.dx }]
+    : [{ dx: dir.dx, dy: dir.dy }];
+  const connectedCount = outputs.filter((offset) => findBelt(building.x + offset.dx, building.y + offset.dy, offset)).length;
+  const status = item ? (connectedCount ? "LOADED" : "BLOCKED") : "EMPTY";
+  return {
+    type: building.type,
+    status,
+    label: status === "LOADED" ? "PRENOSÍ" : status === "BLOCKED" ? "BLOK" : "ČAKÁ",
+    color: status === "LOADED" ? "#4ade80" : status === "BLOCKED" ? "#fb7185" : "#94a3b8",
+    item,
+    connected: connectedCount > 0,
+    connectedCount,
+    fill: item ? 1 : 0
+  };
+}
+
 export function getMachineFlowVisualProfile(state, building) {
   if (!building || !["smelter", "refinery", "assembler"].includes(building.type)) return null;
   const sum = (record) => Object.values(record || {}).reduce((total, value) => total + Math.max(0, Number(value) || 0), 0);
@@ -658,6 +696,26 @@ function drawMachineFlowOverlay(ctx, tile, building, profile) {
   ctx.textBaseline = "middle";
   const label = profile.outputState === "FULL" ? "VYSTUP PLNÝ" : profile.outputCount > 0 ? "VÝSTUP PRIPRAVENÝ" : profile.inputCount > 0 ? "VSTUP NALOŽENÝ" : "ČAKÁ NA SUROVINY";
   ctx.fillText(label, x + width / 2, baseY + tile * 0.105, width * 0.92);
+  ctx.restore();
+}
+
+function drawLogisticsNodeOverlay(ctx, tile, building, profile, cx, cy) {
+  if (!profile) return;
+  const width = Math.max(1, Number(building.w) || 1) * tile;
+  const left = building.x * tile + width / 2 - tile * 0.3;
+  const top = building.y * tile + Math.max(0.72, (Number(building.h) || 1) - 0.18) * tile;
+  ctx.save();
+  ctx.fillStyle = "rgba(2,8,18,.9)";
+  ctx.beginPath();
+  ctx.roundRect(left, top, tile * 0.6, tile * 0.19, tile * 0.035);
+  ctx.fill();
+  ctx.fillStyle = profile.color;
+  ctx.fillRect(left + tile * 0.035, top + tile * 0.035, tile * 0.53 * profile.fill, tile * 0.035);
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = `800 ${Math.max(5, Math.floor(tile * 0.065))}px system-ui,sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(profile.label, left + tile * 0.3, top + tile * 0.13);
   ctx.restore();
 }
 
@@ -3099,6 +3157,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.arc(cx + tile * 0.29, cy + tile * 0.2, Math.max(1.5, tile * 0.035), 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
+      if (["storage", "splitter", "merger"].includes(b.type)) {
+        drawLogisticsNodeOverlay(ctx, tile, b, getLogisticsNodeVisualProfile(state, b), cx, cy);
+      }
       if (b.type === "storage") {
         const total = Object.values(b.storage || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
         const ratio = Math.max(0, Math.min(1, total / Math.max(1, Number(def.bufferMax) || 100)));
