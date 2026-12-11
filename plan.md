@@ -116,10 +116,10 @@ Mapa bude mať samostatné vrstvy s vlastnou geometriou a pravidlami. Štvorcov�
 ### 1.5 Mapa, súvislý povrch a biomová geografia
 
 - [x] Chromium vizuálny audit vytvoril reálne screenshoty celej mapy 80×80 aj samostatných záberov všetkých piatich biómov. Potvrdil viditeľnú štvorcovú textúru podkladu, obdĺžnikové bloky biomov a neorganické hranice; zábery sú uložené v CI artefakte factory-tycoon-browser-evidence.
-- [~] Prvý krok novej vrstvenej architektúry: základný povrch sa kreslí ako jedna súvislá world-space vrstva nezávislá od stavebnej mriežky. Organické krivky nahrádzajú štvorcové tile podklady; Fog of War zostáva samostatnou vrchnou vrstvou. Čaká na CI a kontrolný screenshot po nasadení.
-- [ ] Prepracovať geometriu piatich biomov na päť prirodzených, súvislých a vyvážených oblastí bez izolovaných kapsí a dlhých obdĺžnikových pásov; zachovať HUB a štartovaciu oblasť, ale premiestniť vzdialené ložiská a ruiny do logických domovských biomov.
-- [ ] Nahradiť ostré dátové hranice organickými SVG maskami a širokými prechodmi medzi materiálmi; herná mriežka ostane iba pre stavanie, pohyb a kolízie.
-- [ ] Doplniť povrchové kontúry a drobnú textúru ako samostatné world-space dekorácie, nie opakované štvorcové vzory na každom políčku.
+- [~] Prvý krok novej vrstvenej architektúry: základný povrch sa kreslí ako jedna súvislá world-space vrstva nezávislá od stavebnej mriežky. Päť biome polí používa nízkofrekvenčný deterministický field, z ktorého sa generujú vyhladené vektorové obrysy; Fog of War zostáva samostatnou vrchnou vrstvou. Vykresľovanie je orezané na viditeľný viewport kvôli výkonu tabletu. Čaká na CI a kontrolný screenshot po nasadení.
+- [~] Prepracovaná geometria biomov na päť súvislých field oblastí s organicky zvlnenými hranicami. Automatický audit cieľuje 15–25 % mapy na každý bióm a jednu súvislú komponentu; HUB a úvodné železo/uhlík/štartovacia meď zostali v Rustlands. Vzdialené ložiská a všetkých päť ruín boli premiestnené do domovských biomov. Čaká na kompletný CI a nový screenshot celej mapy.
+- [~] Hranice biomov už nevychádzajú z obdĺžnikových sektorov: field mapa sa prevádza na vyhladené vektorové obrysy a materiálové prechody. Samostatný export do SVG masiek a širšie prelínanie materiálov zostávajú ďalším krokom; herná mriežka ostáva pre stavanie, pohyb a kolízie.
+- [~] Základné biomové kontúry sa kreslia v world-space v rámci masky biomu; jemná textúra a dekorácie sa budú dopĺňať samostatne, nie opakovanými štvorcovými vzormi na každom políčku.
 
 ### 1.5 Budovy, objekty a mierka
 - [x] Zjednotený predný vstup HUB-u: SVG atlas aj procedurálny fallback majú zúženú prístupovú rampu s bočnými svetlami; pridaný samostatný regresný test geometrie rampy.
