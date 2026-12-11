@@ -1373,19 +1373,36 @@ function drawBuildingGroundIdentity(ctx, tile, building, time) {
   const px = x * tile, py = y * tile, width = w * tile, height = h * tile;
   const pulse = 0.5 + 0.5 * Math.sin((Number(time) || 0) * 1.8 + x * 0.31 + y * 0.17);
   ctx.save();
+  const apron = tile * 0.14;
+  // A low-contrast modular apron visually seats the building into the terrain.
+  // It is only painted ground decoration; construction and collision grids stay unchanged.
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = "#07111d";
+  ctx.beginPath();
+  ctx.roundRect(px - apron, py - apron, width + apron * 2, height + apron * 2, tile * 0.16);
+  ctx.fill();
   ctx.globalAlpha = 0.12 + pulse * 0.08;
   ctx.fillStyle = profile.color;
   ctx.beginPath();
   ctx.roundRect(px + tile * 0.04, py + tile * 0.04, width - tile * 0.08, height - tile * 0.08, tile * 0.12);
   ctx.fill();
-  ctx.globalAlpha = 0.38 + pulse * 0.18;
+  ctx.globalAlpha = 0.48 + pulse * 0.16;
   ctx.strokeStyle = profile.color;
   ctx.lineWidth = Math.max(1, tile * 0.018);
   ctx.setLineDash(profile.pattern === "warning" ? [tile * 0.08, tile * 0.06] : []);
   ctx.beginPath();
-  ctx.roundRect(px + tile * 0.08, py + tile * 0.08, width - tile * 0.16, height - tile * 0.16, tile * 0.1);
+  ctx.roundRect(px - apron * 0.72, py - apron * 0.72, width + apron * 1.44, height + apron * 1.44, tile * 0.13);
   ctx.stroke();
   ctx.setLineDash([]);
+  // Four small corner clamps make the apron read as a manufactured foundation.
+  const clamp = Math.max(1.2, tile * 0.035);
+  ctx.globalAlpha = 0.7;
+  ctx.fillStyle = profile.color;
+  for (const [sx, sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]) {
+    const cx = sx < 0 ? px - apron * 0.72 : px + width + apron * 0.72;
+    const cy = sy < 0 ? py - apron * 0.72 : py + height + apron * 0.72;
+    ctx.fillRect(cx - clamp / 2, cy - clamp / 2, clamp, clamp);
+  }
   if (profile.pattern === "slots") {
     const slots = Math.min(4, Math.max(2, w * h));
     for (let i = 0; i < slots; i++) {
