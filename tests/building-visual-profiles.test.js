@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getBuildingRenderRotation, getBuildingAtlasSpriteTransform } from "../Render/visual-profiles.js";
+import { getBuildingRenderRotation } from "../Render/machine-profiles.js";
+import { getBuildingAtlasSpriteTransform } from "../Render/visual-profiles.js";
 
 test("building render rotation covers cardinal directions", () => {
   assert.equal(getBuildingRenderRotation({ dx: 1, dy: 0 }), 0);
