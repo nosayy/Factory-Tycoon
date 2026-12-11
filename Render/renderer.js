@@ -593,7 +593,9 @@ function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected
   const w = tile * 0.76;
   const h = tile * 0.76;
   const pulse = 0.5 + 0.5 * Math.sin(time * 4 + px * 0.03 + py * 0.02);
-  const accent = getProductionMachineAccent(type);\n  if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time);\n  drawMachineStatusIndicator(ctx, status, px, py, tile);
+  const accent = getProductionMachineAccent(type);
+  if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time);
+  drawMachineStatusIndicator(ctx, status, px, py, tile);
   const detail = getMachineDetailProfile(type);
   ctx.save();
   // Základňa a spodný tieň dávajú strojom hĺbku bez samostatných sprite assetov.
