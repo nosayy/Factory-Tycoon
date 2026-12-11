@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -401,9 +401,21 @@ test("deposit visuals communicate richness tiers without trusting malformed valu
   assert.equal(getDepositVisualProfile({ item: "coal" }, NaN).pulse >= 0, true);
 });
 
+test("miner conveyor link only reports a correctly oriented adjacent output belt", () => {
+  const miner = { id: "m1", type: "miner", x: 8, y: 10, w: 2, h: 2, dir: { dx: 1, dy: 0 } };
+  const belt = { id: "b1", type: "belt", x: 10, y: 11, dir: { dx: 1, dy: 0 } };
+  const connected = getMinerConveyorLinkProfile(miner, [miner, belt]);
+  assert.equal(connected.connected, true);
+  assert.deepEqual([connected.sourceX, connected.sourceY, connected.targetX, connected.targetY], [9, 11, 10, 11]);
+  assert.equal(connected.beltId, "b1");
+  assert.equal(getMinerConveyorLinkProfile(miner, [miner, { ...belt, dir: { dx: 0, dy: 1 } }]).connected, false);
+  assert.equal(getMinerConveyorLinkProfile(miner, [miner, { ...belt, x: 11 }]).connected, false);
+  assert.equal(getMinerConveyorLinkProfile({ type: "smelter" }, [belt]), null);
+});
+
 test("miner extraction visual follows real cycle progress and output buffer", () => {
   const deposit = { item: "copper_ore", richness: 3, x: 8, y: 10 };
-  const working = getMinerExtractionVisualProfile({ type: "miner", timer: 1.5, bufferOut: 6, enabled: true }, deposit, 2);
+  const working = getMinerExtractionVisualProfile({ type: "miner", x: 8, y: 10, timer: 1.5, bufferOut: 6, enabled: true }, deposit, 2);
   assert.equal(working.active, true);
   assert.ok(working.progress > 0 && working.progress <= 1);
   assert.equal(working.bufferRatio, 0.5);
