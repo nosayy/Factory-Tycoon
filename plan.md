@@ -416,3 +416,12 @@
 - [x] Chýbajúci pás a plný pás majú odlišný stav; prázdny buffer nevytvára falošný tok.
 - [x] Regresné testy pokrývajú pripravený výstup, chýbajúcu trasu, plný pás a otočený stroj.
 - [ ] Manuálne overiť čitateľnosť pri rôznych zoomoch a na tablete.
+
+
+### Výrobné stroje — viditeľný prísun vstupných surovín
+- [x] Taviareň, rafinéria a montážna linka rozpoznávajú skutočné pásy, ktoré smerujú do ich footprintu.
+- [x] Zobrazujú sa iba materiály prijateľné pre recept danej budovy; montážna linka rešpektuje vybraný recept.
+- [x] Pulz vychádza z reálneho itemu na páse a jeho progress hodnoty, nie z vymysleného výrobného stavu.
+- [x] Fungujú viacpolíčkové a otočené stroje; nesprávny smer, cudzí materiál a prázdny pás nevytvárajú tok.
+- [x] Regresné testy pokrývajú taviareň, montážnu linku, rafinériu, nesprávny smer a otočený pôdorys.
+- [ ] Manuálne overiť čitateľnosť viacerých súčasných vstupov na tablete.
