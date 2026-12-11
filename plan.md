@@ -424,3 +424,19 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - CI: behy 48865263814 / 48865252373 sa spúšťajú; finálny úspech zatiaľ nepotvrdený.
 - Screenshoty po zmene: zatiaľ nie sú k dispozícii. Po úspešnom Chromium behu treba skontrolovať celú mapu aj všetkých päť biómov; výslednú adresu artefaktu doplniť sem a používateľovi ju vždy poslať.
 - Stav: [~] Implementácia čaká na automatické testy a vizuálnu kontrolu screenshotov. Ak nové ložiská vytvoria neprirodzené zhluky alebo sa budú prekrývať s terénom/objektmi, upraviť generátor a zopakovať celý cyklus.
+
+
+
+## Kompletný resprite a animácie budov — vizuálny audit — 11. 12. 2026
+
+- **Požiadavka:** používateľ upozornil, že dizajn a animácie budov v skutočnej hre nesedia a budovy pôsobia nekonzistentne. Cieľom je prepracovať vizuál každej budovy, nie iba upraviť jednu atlasovú textúru.
+- **Východiskový commit:** `e55e5e51a7c69f4718e8e2ec87bdcbab7985646a`.
+- **Východiskový CI:** run `48865316884` — úspešný; artefakt `factory-tycoon-browser-evidence`, ID `16564313072`.
+- **Presná adresa screenshotov:** https://github.com/nosayy/Factory-Tycoon/actions/runs/48865316884/artifacts/16564313072 — v `test-results/biome-tour/`: `00-start-area.png`, `00b-starter-base-detail.png`, `00-full-map.png` a päť záberov biómov.
+- **Vizuálna kontrola východiskového stavu:** otvorené `00b-starter-base-detail.png` a `00-start-area.png`. Hub má čitateľnú atlasovú siluetu, ale menovka a skladový stav sa tlačia k spodnej hrane; centrálna pec je v štádiu staveniska prevažne tenká drôtená konštrukcia bez presvedčivej hmoty; štartovací modul pôsobí oproti hubu príliš nízko a plocho; expedícia a výkupňa sú rozpoznateľné, ale majú odlišnú mierku, základňu a úroveň detailov. V štartovacom zábere je navyše väčšina okolitých objektov utlmená fogom, takže treba vytvoriť samostatnú scénu, v ktorej budú všetky budovy dobre viditeľné.
+- **Technický audit zdrojov:** budovy sú rozdelené medzi `Assets/building-atlas.svg`, `Assets/special-structure-atlas.svg`, `Render/atlas-renderer.js`, `Render/machine-renderer.js`, `Render/structure-renderer.js`, `Render/visual-profiles.js` a `Data/buildings.js`. Špeciálne štruktúry majú kombináciu ručne kreslených tvarov a atlasových sprite-ov; treba preveriť, či sa vrstvy navzájom neduplikujú alebo neposúvajú. Stroje používajú spoločný atlas a spoločné profily animácií, preto treba skontrolovať každý typ aj rotáciu.
+- **Plánovaný postup:** najprv vytvoriť Playwright showcase/testovaciu scénu so všetkými typmi budov a strojov, bez Fog of War, pri jednotnom izometrickom uhle. Zachytiť desktop aj mobilný landscape a viac časových okamihov pre rotujúce/pulzujúce časti. Potom rozdeliť resprite do tematických blokov: (1) základné stroje a ich siluety, (2) hub a logistické/energetické budovy, (3) špeciálne stavby a ich konštrukčné fázy, (4) animácie, svetlá, tiene a kontakt s terénom. Po každom bloku test → screenshot → vizuálna kontrola → oprava.
+- **Kritériá prijatia:** každá budova má vlastnú jasnú siluetu a materiálový jazyk; rovnakú perspektívu a mierku vzhľadom na footprint; konzistentný podstavec a tieň; žiadne dvojité vykreslenie, orezanie, plávajúce časti ani prekrývanie menoviek; animácie sú viditeľné, plynulé a viazané na správny stav; rotácia stroja zachováva správne napojenie vstupov/výstupov. Musí sa skontrolovať každý typ budovy, nie iba náhodná vzorka.
+- **Testy a CI:** východiskový CI run `48865316884` úspešný. Nová showcase scéna a cielené vizuálne testy ešte nie sú vytvorené.
+- **Opravy po kontrole:** zatiaľ žiadne — toto je iba východiskový audit, nie hotový resprite.
+- **Výsledok:** [~] Potvrdené vizuálne nedostatky a určený rozsah. Implementácia a následné screenshotové QA sú otvorené.
