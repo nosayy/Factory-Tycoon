@@ -13,7 +13,7 @@ import {
   setPlayerMoveTarget,
   setPlayerMoveTargetNearRect
 } from "../Core/simulation.js";
-import { floatingActionButtons } from "../Render/renderer.js?v=belt-square-elbow-v11";
+import { floatingActionButtons } from "../Render/renderer.js?v=belt-square-elbow-v12";
 import { isPointInBuildingSpriteHitbox } from "../Data/buildingHitboxes.js";
 import { handleBack } from "./mobile.js";
 
