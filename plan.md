@@ -34,7 +34,7 @@
 - [x] HUB, robotickí pracovníci, drony, kolonisti a expedície — základné systémy.
 - [~] Opravený `ReferenceError: isBuildingUnderLoad is not defined` v energetickom prehľade: manažment teraz importuje helper priamo zo simulácie; čaká na CI a kontrolu v hre.
 - [~] Rozšírená debug diagnostika: JS/Promise/sieť/zdroje/výkon, herný stav a telemetria; časová os vstupov, čas behu a ručné označenie chyby. Opravené priame dotykové uloženie označenia; kopírovanie reportu má Clipboard API, legacy fallback a viditeľné textové pole na ručné kopírovanie pri blokovanej schránke. Pridaný Chromium E2E test núdzového kopírovania; čaká na CI a overenie na tablete.
-- [x] Samostatná výkupňa a expedičné centrum; etapová výstavba vybraných štartovacích objektov.
+- [x] Samostatná výkupňa a expedičné centrum; etapová výstavba vybraných štartovacích objektov.\n- [~] Geometria SVG pec/modul/expedícia/výkupňa je teraz v jednom zdieľanom profile, ktorý používajú renderer aj hitboxy; regresný test porovnáva hranice v tile aj pixel priestore. Čaká na CI a neskoršie vizuálne overenie na tablete.
 
 ## 1. MAPA 1 — hlavný kontrolný zoznam
 
