@@ -661,10 +661,12 @@ export function getProductionMachineAccent(type) {
 export function getConveyorVisualProfile() {
   return {
     bed: "#182635",
-    rail: "#8da2b8",
-    roller: "#52677b",
-    motion: "#c5d6e5",
-    accent: "#fbbf24"
+    frame: "#263746",
+    lane: "#101c27",
+    rail: "#718596",
+    roller: "#425565",
+    motion: "#9fb4c4",
+    accent: "#d6a64b"
   };
 }
 
@@ -3878,7 +3880,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       // of making it look like a bright rectangle floating over the terrain.
       ctx.fillStyle = "rgba(4, 10, 16, 0.34)";
       ctx.fillRect(-tile * 0.5, -tile * 0.355, tile, tile * 0.71);
-      ctx.fillStyle = "#263746";
+      ctx.fillStyle = beltVisual.frame;
       ctx.fillRect(-tile * 0.5, -tile * 0.33, tile, tile * 0.66);
       // Muted side plates; their narrow top edge catches light without a neon outline.
       for (const railY of [-0.285, 0.285]) {
@@ -3890,7 +3892,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.globalAlpha = 1;
       }
       // The moving lane is recessed and deliberately darker than the machine frames.
-      ctx.fillStyle = "#101c27";
+      ctx.fillStyle = beltVisual.lane;
       ctx.fillRect(-tile * 0.43, -tile * 0.225, tile * 0.86, tile * 0.45);
       ctx.fillStyle = "rgba(129, 153, 171, 0.14)";
       ctx.fillRect(-tile * 0.42, -tile * 0.225, tile * 0.84, Math.max(1, tile * 0.018));
