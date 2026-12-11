@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
 import { ITEMS } from "../Data/items.js";
 import { getBiomeMiningMultiplier } from "../Core/simulation.js";
+import { getBiomeRegionAt } from "../Data/planets.js";
 
 const rareVeins = [
   ["rustlands", "nickel_ore", 13, 15, 48],
@@ -58,5 +59,24 @@ test("rare biome deposits are added to existing saves without resetting player p
   } finally {
     if (previousStorage === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = previousStorage;
+  }
+});
+
+
+test("industrial connection between the northern and southern plateaus contains a mineable iron vein", () => {
+  const state = createInitialState();
+  const expected = [
+    ["dep_rust_industrial_1", 42, 40],
+    ["dep_rust_industrial_2", 43, 40],
+    ["dep_rust_industrial_3", 42, 41]
+  ];
+  for (const [id, x, y] of expected) {
+    const deposit = state.deposits.find((entry) => entry.id === id);
+    assert.ok(deposit, "missing industrial iron deposit " + id);
+    assert.equal(deposit.item, "iron_ore");
+    assert.equal(deposit.richness, 2);
+    const region = getBiomeRegionAt("aethel-4", x, y);
+    assert.equal(region?.id, "rustlands_industrial_extension");
+    assert.equal(region?.biome, "rustlands");
   }
 });
