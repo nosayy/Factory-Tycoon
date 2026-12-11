@@ -181,6 +181,8 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 - [ ] Manuálne overiť čitateľnosť zjednodušeného sveta na tablete.
 - **Zásada:** žiadne ďalšie diagnostické vrstvy ani nové mechaniky bez jasného prínosu pre hrateľnosť alebo opravu chyby.
 
+- [~] Ručné označenie problému v debug menu používa dotykový formulár namiesto `prompt()`; označenia sa ukladajú samostatne od obmedzenej časovej osi vstupov, aby ich intenzívne hranie nevymazalo. Jednotkový test pokrýva 320 následných udalostí a Chromium test kontroluje aj obsah skopírovaného JSON reportu.
+
 ## Automatické overenie a obmedzenia
 
 - [x] Existuje automatická testovacia sada pre mapu, biómy, zdroje, ruiny, pohyb, stavanie, výrobu, ukladanie a Co-op.
