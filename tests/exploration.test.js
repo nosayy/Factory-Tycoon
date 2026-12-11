@@ -69,7 +69,7 @@ test("ruin discovery rejects unsupported choice values without consuming the sit
 });
 
 
-test("thermal protection requires three archive scans and removes volcanic slowdown", () => {
+test("thermal suit research requires archive scans while ordinary volcanic ground stays safe", () => {
   const state = createInitialState();
   state.launchPad.completed = true;
   state.research.unlocked.exploration_radar = true;
@@ -134,7 +134,7 @@ test("expedition returns once after its timer and deposits rewards into the HUB"
 });
 
 
-test("carbon basin mire patches slow movement while firm ground stays normal", () => {
+test("carbon basin ground has no arbitrary tile-based movement penalty", () => {
   const state = createInitialState();
   const basin = state.zones.find((zone) => zone.id === "west_coal_zone");
   basin.unlocked = true;
@@ -173,7 +173,7 @@ test("active expedition progress survives save and load", () => {
 });
 
 
-test("each remaining surface biome has a distinct deterministic movement effect", () => {
+test("biome movement is not assigned by arbitrary tile identifiers", () => {
   const state = createInitialState();
   const rust = state.zones.find((zone) => zone.id === "start_zone");
   const copper = state.zones.find((zone) => zone.id === "east_copper_zone");
@@ -327,7 +327,7 @@ test("ruin discovery choice and reward state survive save/load without reopening
 });
 
 
-test("volcanic terrain penalty is removed by thermal suit research", () => {
+test("volcanic terrain is safe outside authored lava features", () => {
   const state = createInitialState();
   const volcano = state.zones.find((zone) => zone.id === "deep_volcano_zone");
   volcano.unlocked = true;
@@ -338,7 +338,7 @@ test("volcanic terrain penalty is removed by thermal suit research", () => {
 });
 
 
-test("all five biome terrain modifiers match their intended movement effects", () => {
+test("biome weather modifiers are separate from authored physical terrain features", () => {
   const state = createInitialState();
   for (const zone of state.zones) zone.unlocked = true;
 
