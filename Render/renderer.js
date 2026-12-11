@@ -572,8 +572,8 @@ export function getAvatarFacingPose(dirX = 1, dirY = 0) {
     visorAlpha: backFacing ? 0.08 : Math.max(0.42, Math.min(1, 0.72 + facingY * 0.18 + Math.abs(facingX) * 0.1)),
     faceX: localFacingX * 0.3,
     faceY: facingY * 0.14,
-    horizontalWeight: Math.abs(facingX),
-    verticalWeight: Math.abs(facingY)
+    horizontalWeight: Math.abs(facingX) < 1e-9 ? 0 : Math.abs(facingX),
+    verticalWeight: Math.abs(facingY) < 1e-9 ? 0 : Math.abs(facingY)
   };
 }
 
@@ -2324,9 +2324,9 @@ export function getBuildingGroundApron(building, tileSize) {
     color: identity.color,
     x: x * tile - margin,
     y: y * tile - margin,
-    width: w * tile + margin * 2,
-    height: h * tile + margin * 2,
-    margin
+    width: Math.round((w * tile + margin * 2) * 100) / 100,
+    height: Math.round((h * tile + margin * 2) * 100) / 100,
+    margin: Math.round(margin * 100) / 100
   };
 }
 
