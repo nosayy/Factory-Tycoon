@@ -201,6 +201,8 @@ export {
 
 export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   const animationTime = performance.now() * 0.001;
+  const p = state.player;
+  const rp = state.remotePlayer;
   floatingActionButtons.length = 0;
   const tile = getTileSize(state, vw, vh);
   const ox = vw / 2 - (state.camera?.x || 0) * tile;
