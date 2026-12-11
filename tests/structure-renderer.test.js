@@ -116,8 +116,10 @@ test("special facility sprite bounds use one shared tile-space transform", () =>
   ];
   for (const [type, rect, expected] of fixtures) {
     const bounds = getSpecialStructureRenderBounds(type, 32, rect);
-    assert.deepEqual({ x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, expected, type);
-    assert.equal(bounds.baselineY, (rect.y + 2.02) * 32, type);
+    for (const key of ["x", "y", "width", "height"]) {
+      assert.ok(Math.abs(bounds[key] - expected[key]) < 1e-9, `${type} ${key}: ${bounds[key]} !== ${expected[key]}`);
+    }
+    assert.ok(Math.abs(bounds.baselineY - (rect.y + 2.02) * 32) < 1e-9, type);
   }
   assert.equal(getSpecialStructureRenderBounds("unknown", 32, { x: 0, y: 0, w: 1, h: 1 }), null);
 });
