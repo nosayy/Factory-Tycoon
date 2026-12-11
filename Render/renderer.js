@@ -1244,6 +1244,46 @@ export function getHubOperationalVisualProfile(storage, timeSeconds = 0) {
   };
 }
 
+export function getHubDockingVisualProfile(timeSeconds = 0, dockedDroneCount = 0) {
+  const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
+  const count = Math.max(0, Math.floor(Number(dockedDroneCount) || 0));
+  return {
+    pulse: 0.5 + 0.5 * Math.sin(time * 1.8),
+    beaconPhase: ((time * 0.45) % 1 + 1) % 1,
+    occupiedBays: Math.min(4, count),
+    availableBays: Math.max(0, 4 - Math.min(4, count))
+  };
+}
+
+function drawHubAtlasDockingOverlay(ctx, tile, hub, time) {
+  const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
+  const cx = x + w / 2, front = y + h + tile * 0.13;
+  const profile = getHubDockingVisualProfile(time);
+  ctx.save();
+  // A compact four-bay landing apron remains visible with either atlas or procedural art.
+  ctx.globalAlpha = 0.34 + profile.pulse * 0.22;
+  ctx.fillStyle = "#0b2535";
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = Math.max(1, tile * 0.025);
+  ctx.beginPath();
+  ctx.roundRect(cx - w * 0.34, front - tile * 0.075, w * 0.68, tile * 0.15, tile * 0.06);
+  ctx.fill();
+  ctx.stroke();
+  ctx.globalAlpha = 0.72;
+  for (let i = 0; i < 4; i++) {
+    const bx = cx + (i - 1.5) * w * 0.16;
+    ctx.fillStyle = i < 2 ? "#67e8f9" : "#0e7490";
+    ctx.fillRect(bx - tile * 0.035, front - tile * 0.012, tile * 0.07, tile * 0.024);
+  }
+  ctx.globalAlpha = 0.5 + profile.pulse * 0.4;
+  ctx.strokeStyle = "#bae6fd";
+  ctx.beginPath();
+  ctx.moveTo(cx, y + h * 0.88);
+  ctx.lineTo(cx, front + tile * 0.11);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time) {
   const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
   const cx = x + w / 2, cy = y + h * 0.43;
@@ -1289,6 +1329,7 @@ function drawHubStructure(ctx, tile, hub, storage, time) {
   const pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
   const material = getHubVisualProfile();
   if (drawBuildingAtlasSprite(ctx, 0, x - tile * 0.34, y - tile * 0.34, w + tile * 0.68, h + tile * 0.68)) {
+    drawHubAtlasDockingOverlay(ctx, tile, hub, time);
     drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time);
     const lines = formatHubStorageLines(storage);
     ctx.save();
