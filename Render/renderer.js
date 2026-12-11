@@ -43,7 +43,7 @@ export function getBeltTurnProfile(belt, placedBuildings = []) {
   return { entrySide: Math.sign(across), outgoing: { dx, dy } };
 }
 
-export function getDroneFlightProfile(from, to, progress) {
+export function getDroneFlightProfile(from, to, progress, direction = "outbound") {
   const safeFrom = { x: Number.isFinite(Number(from?.x)) ? Number(from.x) : 0, y: Number.isFinite(Number(from?.y)) ? Number(from.y) : 0 };
   const safeTo = { x: Number.isFinite(Number(to?.x)) ? Number(to.x) : safeFrom.x, y: Number.isFinite(Number(to?.y)) ? Number(to.y) : safeFrom.y };
   const raw = Number.isFinite(Number(progress)) ? Math.max(0, Math.min(1, Number(progress))) : 0;
@@ -59,7 +59,7 @@ export function getDroneFlightProfile(from, to, progress) {
     heading: Math.atan2(dy, dx),
     progress: raw,
     docked: raw <= 0.025 || raw >= 0.975,
-    phase: raw < 0.5 ? "outbound" : "returning"
+    phase: direction === "returning" ? "returning" : "outbound"
   };
 }
 
@@ -3229,8 +3229,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       }
     }
     const cycle = ((animationTime / 5.5 + index * 0.37) % 2);
-    const progress = cycle <= 1 ? cycle : 2 - cycle;
-    const flight = getDroneFlightProfile(from, to, progress);
+    const returning = cycle > 1;
+    const progress = returning ? 2 - cycle : cycle;
+    const flight = getDroneFlightProfile(returning ? to : from, returning ? from : to, progress, returning ? "returning" : "outbound");
     const x = flight.x;
     const y = flight.y - flight.altitude;
     if (x < minTx - 2 || x > maxTx + 2 || y < minTy - 2 || y > maxTy + 2) continue;
