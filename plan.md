@@ -96,6 +96,8 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 
 ### 1.5 Budovy, objekty a mierka
 
+- [~] Prepracované základy vizuálu budov: odstránené nepriehľadné obdĺžnikové sivé/čierne podstavce okolo bežných stavieb aj plné panelové plochy pod centrálnou pecou, modulom, expedíciou a výkupňou. Nahradené jemným eliptickým kontaktným tieňom, malým farebným servisným markerom a kompaktným identifikačným štítkom; terén biómu zostáva viditeľný okolo objektov. Pridané regresné testy bez obdĺžnikových podstavcov. Ďalšie doladenie siluet pec/modul/expedícia/výkup pokračuje v tomto bloku; vizuálna kontrola na tablete zostáva otvorená.
+
 - [~] Atlasové sprity budov sa teraz vykresľujú podľa celého uloženého pôdorysu (vrátane otočených rozmerov); pridaný regresný test hraníc sprite. Manuálne vizuálne porovnanie s postavou na tablete zostáva otvorené.
 - [~] Prvý krok spoločného atlasového systému: rozloženie 15 buniek atlasu budov je definované na jednom mieste, vykresľovanie používa bezpečný výber buniek a po načítaní prednostne používa znovupoužiteľný `ImageBitmap` s fallbackom na `Image`. Pridané testy hraníc atlasu; rozšírenie na terén, zdroje, dekorácie a postavy ešte čaká.
 - [~] Vytvorený SVG atlas terénu s piatimi odlišnými materiálmi (strata, piesočné duny, kryštalické platne, močaristá pôda a vulkanický čadič) a zapojený do vykresľovania. Odstránené pravidelné striedanie dvoch štvorcových odtieňov pôdy; základ biómu je súvislý a atlas dodáva povrchovú kresbu. Automatický test mapovania piatich motívov; vizuálna kontrola prechodov a opakovania na tablete zostáva otvorená.
