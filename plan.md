@@ -104,11 +104,11 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [~] Asymetrické atlasové budovy sa kreslia okolo stredu otočeného pôdorysu so zachovaným pomerom strán. Výstupné porty obdĺžnikovej budovy 3×2 majú teraz regresné testy pre uložený aj starší pôdorys vo všetkých štyroch smeroch. Manuálna kontrola sprite/kolízie a napojenia pásov na tablete zostáva otvorená.
 - [~] HUB si zachováva centrálny dokovací prstenec a skladové jadro; výkupňa má výraznú cenovú tabuľu CR a predajný pult; expedičné centrum má otočný radar a novú čitateľnejšiu radarovú obrazovku. Automatické overenie vizuálnych profilov a manuálna kontrola čitateľnosti pri mobilnom zoome zostávajú otvorené.
 - [~] Centrálna pec má štyri rozlíšené stavy (stavenisko, oceľová konštrukcia, takmer hotová pec, dokončená pec) a štartovací modul sleduje štyri kampanové fázy; doplnené regresné testy hraníc stavov vrátane rozdielu medzi dodaním materiálu a potvrdeným dokončením. Vizuálna kontrola všetkých etáp na tablete zostáva otvorená.
-- [ ] Skontrolovať, či žiadny dôležitý objekt nezaniká pod dekoráciami alebo inými spritmi.
+- [~] Poradie hlavných vrstiev je: terén a dekorácie → ložiská/ruiny/budovy/stroje → postavy → lietajúce drony → Fog of War. Drony boli presunuté nad postavy, aby sa zachovala ich výška v scéne. Ostáva manuálne skontrolovať, či žiadny dôležitý objekt nezaniká pri reálnom mobilnom priblížení.
 
 ### 1.6 Animácie a živý svet
 
-- [~] Základné animácie strojov, pásov, postavy, robotov, dronov a prostredia sú implementované. Chôdza hráča a robotov synchronizuje ruky a nohy vo všetkých ôsmich smeroch. Pracovné roboty teraz používajú nástroj podľa pridelenej úlohy (vrták, kľúč, skener a pod.) s odlišným pohybom; odstránená duplicitná pracovná kresba a text nad robotom. Regresné testy pokrývajú pracovné profily; vizuálna kontrola na tablete zostáva otvorená.
+- [~] Základné animácie strojov, pásov, postavy, robotov, dronov a prostredia sú implementované. Chôdza hráča a robotov synchronizuje ruky a nohy vo všetkých ôsmich smeroch. Pracovné roboty používajú nástroj podľa pridelenej úlohy; odstránená duplicitná pracovná kresba a text nad robotom. Poradie vykreslenia upravené tak, aby sa drony kreslili nad postavami (lietajúca jednotka už nie je prekrytá hráčom/robotom). Regresné testy profilov zostávajú; vizuálna kontrola na tablete je otvorená.
 - [x] Opravené odovzdanie pracovného profilu robotovi, ktoré spôsobovalo chybu pri pracovnej animácii.
 - [ ] Vizuálne overiť pohyb postavy vo všetkých smeroch a pri zastavení.
 - [ ] Vizuálne overiť pracovný cyklus robotov a to, že ich animácia zodpovedá činnosti.

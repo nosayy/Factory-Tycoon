@@ -230,6 +230,10 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
   drawBuildPreview(ctx, state, tile);
 
+  drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy);
+  drawPlayerPath(ctx, state, tile);
+  drawPlayerAvatars(ctx, state, tile, animationTime);
+
   // Drony majú vlastnú čitateľnú siluetu a pohybujú sa medzi skutočným zdrojom a cieľom.
   const hubPoint = {
     x: (state.hub?.x || 10) + (state.hub?.w || 2) / 2,
@@ -255,10 +259,6 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const statusLabel = battery < 5 ? "NABÍJA SA" : drone.mode === "repair" ? (flight.docked ? "SERVIS" : "LETÍ K STROJU") : (flight.docked ? "NAKLADÁ / VYKLADÁ" : cargo.loaded ? "PREVÁŽA NÁKLAD" : "VRACIA SA PRÁZDNY");
     drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo, flight);
   }
-
-  drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy);
-  drawPlayerPath(ctx, state, tile);
-  drawPlayerAvatars(ctx, state, tile, animationTime);
 
   drawFogAndDiscovery(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy);
 
