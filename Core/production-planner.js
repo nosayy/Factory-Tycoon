@@ -180,7 +180,7 @@ function getLogisticsNodeConnections(state, building) {
     addIncoming(fp.x - dir.dx, fp.y - dir.dy, dir.dx, dir.dy);
     addIncoming(fp.x - right.dx, fp.y - right.dy, right.dx, right.dy);
     addIncoming(fp.x + right.dx, fp.y + right.dy, -right.dx, -right.dy);
-    addOutput(fp.x + fp.w * dir.dx, fp.y + fp.h * dir.dy, dir.dx, dir.dy);
+    addOutput(fp.x + (dir.dx > 0 ? fp.w : dir.dx < 0 ? -1 : 0), fp.y + (dir.dy > 0 ? fp.h : dir.dy < 0 ? -1 : 0), dir.dx, dir.dy);
   }
   return { incoming, outputs };
 }
@@ -235,9 +235,9 @@ export function analyzeProductionLines(state) {
     .map((building) => ({ id: building.id, type: building.type, name: BUILDINGS[building.type]?.name || building.type, x: Number.isFinite(Number(building.x)) ? Number(building.x) : null, y: Number.isFinite(Number(building.y)) ? Number(building.y) : null, ...classifyMachine(state, building) }));
   const counts = { running: 0, input: 0, output: 0, power: 0, broken: 0, disabled: 0 };
   for (const machine of machines) counts[machine.status] = (counts[machine.status] || 0) + 1;
-  const priority = ["broken", "power", "output", "input", "disabled"];
+  const machinePriority = ["broken", "power", "output", "input", "disabled"];
   const bottlenecks = machines.filter((machine) => machine.status !== "running")
-    .sort((a, b) => priority.indexOf(a.status) - priority.indexOf(b.status));
+    .sort((a, b) => machinePriority.indexOf(a.status) - machinePriority.indexOf(b.status));
   const logistics = analyzeLogisticsNodes(state);
   const priority = ["broken", "power", "blocked", "output", "input", "disabled"];
   const combined = [...bottlenecks, ...logistics.bottlenecks]
