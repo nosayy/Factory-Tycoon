@@ -1,5 +1,5 @@
 import { ITEMS } from "../Data/items.js";
-import { drawBuildingAtlasSprite, drawRuinAtlasSprite } from "./atlas-renderer.js";
+import { drawBuildingAtlasSprite, drawRuinAtlasSprite, drawSpecialStructureSprite } from "./atlas-renderer.js";
 import { getRuinLandmarkScale } from "./biome-profiles.js";
 import { getDroneDockPoint, getDroneRoutePoints, getDroneFlightProfile } from "./visual-profiles.js";
 
@@ -156,7 +156,11 @@ export function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
       ctx.strokeStyle="#fbbf24";ctx.lineWidth=Math.max(2,tile*.04);ctx.setLineDash([tile*.07,tile*.05]);ctx.strokeRect(x+tile*.15,y+tile*.62,w-tile*.3,tile*.94);ctx.setLineDash([]);
     }
   }
+  drawSpecialStructureSprite(ctx, `furnace_${stage}`, x - tile * .04, y + tile * .08, w + tile * .08, Math.max(h, tile * 1.75));
   ctx.restore();
+}
+
+export function drawLaunchModuleStructure  ctx.restore();
 }
 
 export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, phaseText, detailText, time) {
@@ -210,7 +214,11 @@ export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, complet
       ctx.beginPath();ctx.ellipse(x+tile*1.5,y+tile*.98,tile*.88,tile*.62,0,Math.PI,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
     }
   }
+  drawSpecialStructureSprite(ctx, `launch_module_${stage}`, x - tile * .02, y + tile * .02, w + tile * .04, tile * 2.0);
   ctx.restore();
+}
+
+export function drawExpeditionCenter  ctx.restore();
 }
 
 export function drawExpeditionCenter(ctx,tile,rect,mission,time){
@@ -258,7 +266,11 @@ export function drawExpeditionCenter(ctx,tile,rect,mission,time){
   ctx.strokeStyle="#a5f3fc";ctx.beginPath();ctx.moveTo(x+tile*1.08,y+tile*1.36);ctx.lineTo(x+tile*(1.08+Math.cos(sweep)*.28),y+tile*(1.36+Math.sin(sweep)*.1));ctx.stroke();
   ctx.fillStyle="#cffafe";ctx.beginPath();ctx.arc(x+tile*(1.08+Math.cos(sweep)*.2),y+tile*(1.36+Math.sin(sweep)*.07),Math.max(1.5,tile*.025),0,Math.PI*2);ctx.fill();
   ctx.restore();
+  drawSpecialStructureSprite(ctx, "expedition_center", x, y + tile * .02, tile * 2, tile * 2);
   ctx.restore();
+}
+
+export function drawMarketPost  ctx.restore();
 }
 
 export function drawMarketPost(ctx,tile,rect,time){
@@ -288,7 +300,11 @@ export function drawMarketPost(ctx,tile,rect,time){
   ctx.strokeStyle="#fef3c7";ctx.lineWidth=Math.max(1,tile*.02);
   ctx.beginPath();ctx.moveTo(x+tile*.52,y+tile*1.48);ctx.lineTo(x+tile*.52,y+tile*1.58);ctx.stroke();
   const blink=.5+.5*Math.sin(time*3);ctx.fillStyle="#fde68a";ctx.globalAlpha=blink;ctx.beginPath();ctx.arc(x+tile*1.62,y+tile*.76,tile*.045,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+  drawSpecialStructureSprite(ctx, "market_post", x, y + tile * .02, tile * 2, tile * 2);
   ctx.restore();
+}
+
+export function getRuinDiscoverySignalProfile  ctx.restore();
 }
 
 export function getRuinDiscoverySignalProfile(ruin, timeSeconds = 0) {
