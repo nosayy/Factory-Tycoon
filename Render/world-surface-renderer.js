@@ -158,7 +158,9 @@ export function drawContinuousBiomeBackground({ ctx, state, tile, ox, oy, minTx 
   ctx.rect(left, top, width, height);
   ctx.clip();
   ctx.fillStyle = planet.groundPrimary || "#24272b";
-  ctx.fillRect(left, top, width, height);
+  ctx.beginPath();
+  ctx.rect(left, top, width, height);
+  ctx.fill();
 
   for (const region of planet.worldRegions) {
     const biome = planet.biomes?.[region.biome];
@@ -196,7 +198,11 @@ export function drawContinuousBiomeBackground({ ctx, state, tile, ox, oy, minTx 
     glow.addColorStop(0, (biome.accent || "#ffffff") + "12");
     glow.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = glow;
-    ctx.fillRect(left, top, width, height);
+    ctx.beginPath();
+    ctx.arc(centerX, centerY,
+      Math.max(tile * 3, Math.hypot(region.x2 - region.x1, region.y2 - region.y1) * tile * 0.72),
+      0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
   ctx.restore();
