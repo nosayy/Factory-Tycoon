@@ -385,3 +385,17 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 ### Ďalší konkrétny blok
 
 - [ ] Doplniť väčšie, deterministicky rozmiestnené world-space prírodné útvary pre všetkých päť biómov. Nesmú kopírovať štvorcovú mriežku, zasahovať do ložísk/ruín ani vytvárať herné kolízie. Najprv implementovať a overiť jeden súvislý blok; potom screenshoty celej mapy a všetkých piatich biómov a iterovať podľa nálezov.
+
+
+## World-space biomové útvary — prvá implementačná iterácia — 11. 12. 2026
+
+- **Commity:** `d294bb012daf235e4e5ada347052572c3d4acf66` (nový renderer), `40a1af57ed9b3745dae078598cff6b4a5c875cc6` (zapojenie do terénnej vrstvy), `84a45ab31a71d8a211291733ac499ca9c1dca91b` (hustota), `a512935ca08d0233f60d6178085731672feca8cb` (regresné testy).
+- **Oblasť a súbory:** nový `Render/world-detail-renderer.js`; upravený `Render/terrain-renderer.js`; nový `tests/world-detail-renderer.test.js`.
+- **Zmena a dôvod:** pridané deterministické world-space skupiny skalných vrstiev, dunových hrebeňov, kryštálových výrastkov, močiarnej vegetácie a sopečnej kôry. Ich poloha používa spojité súradnice s jitterom, nie stredy štvorcových dlaždíc. Dekorácie sú čisto vizuálne, bez kolízie. Generovanie necháva ochranný odstup od ložísk, ruín, budov a hlavných štartovacích objektov. Hustota bola po prvom odhade upravená na prah 0,29; finálny vizuálny počet sa musí posúdiť na screenshotov.
+- **Testy:** nové testy deterministickosti, prítomnosti motívov všetkých piatich biómov, spojitých súradníc a odstupov od zdrojov/ruín/budov.
+- **CI:** run `48861661182` pre HEAD `a512935ca08d0233f60d6178085731672feca8cb` je v čase zápisu stále `in_progress`; prešli checkout a inštalácia závislostí, inštalácia Chromium ešte beží. Unit suite, syntax, build, Chromium E2E a screenshoty zatiaľ čakajú.
+- **Presná adresa screenshotov:** zatiaľ žiadne nové screenshoty pre tento blok — čaká sa na Chromium test a jeho artefakt. Po dokončení budú priložené do tohto záznamu presné názvy a URL.
+- **Vizuálna kontrola a nálezy:** zatiaľ neoverené; žiadne tvrdenie o dokončení ani o výslednej hustote.
+- **Opravy po kontrole:** zatiaľ žiadne; po CI a screenshotoch sa bude pokračovať cyklom úprava → test → screenshot → kontrola → oprava.
+- **Výsledok:** [~] Implementácia a regresné testy sú commitnuté; čaká na CI, reálne Chromium screenshoty a vizuálnu kontrolu.
+
