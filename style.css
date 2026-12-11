@@ -2978,3 +2978,53 @@ html.debug-mode #factory-debug { display: block !important; }
   .research-node p { font-size: 7px; }
   .research-legend { padding: 2px 4px; }
 }
+
+/* PINNED MINIMAP — permanent, compact upper-right navigation. */
+#minimap-panel {
+  position: fixed !important;
+  top: calc(var(--hud-safe-top) + 8px) !important;
+  right: calc(10px + var(--safe-right)) !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 168px !important;
+  max-width: min(168px, calc(100vw - 20px - var(--safe-left) - var(--safe-right))) !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  padding: 5px !important;
+  gap: 0 !important;
+  border-radius: 8px !important;
+  background: rgba(7, 18, 29, .78) !important;
+  border: 1px solid rgba(115, 188, 218, .34) !important;
+  box-shadow: 0 5px 16px rgba(0,0,0,.28) !important;
+  backdrop-filter: blur(7px) !important;
+  -webkit-backdrop-filter: blur(7px) !important;
+  pointer-events: auto;
+}
+#minimap-panel .minimap-header,
+#minimap-panel .minimap-legend,
+#minimap-panel .minimap-footer { display: none !important; }
+#minimap-canvas {
+  width: 100% !important;
+  max-height: none !important;
+  aspect-ratio: 1 / 1;
+  border: 0 !important;
+  border-radius: 4px !important;
+}
+@media (max-width: 700px) {
+  #minimap-panel {
+    top: calc(var(--hud-safe-top) + 6px) !important;
+    right: calc(8px + var(--safe-right)) !important;
+    width: 150px !important;
+    padding: 4px !important;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #minimap-panel {
+    top: calc(var(--hud-safe-top) + 4px) !important;
+    right: calc(8px + var(--safe-right)) !important;
+    left: auto !important;
+    width: 132px !important;
+    padding: 4px !important;
+  }
+}
