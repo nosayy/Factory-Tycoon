@@ -82,8 +82,10 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
     localX = 3 * u * u * t * 0.02 + 3 * u * t * t * 0.20 + t * t * t * 0.47;
     localY = side * (u * u * u * 0.5 + 3 * u * u * t * 0.20 + 3 * u * t * t * 0.02);
   } else {
-    localX = dx * (progress - 0.5);
-    localY = dy * (progress - 0.5);
+    // The direction vector is already applied by the rotation below.
+    // Applying dx/dy here as well reverses left- and vertical-facing belts twice.
+    localX = progress - 0.5;
+    localY = 0;
   }
   const angle = Math.atan2(dy, dx);
   const cos = Math.cos(angle);

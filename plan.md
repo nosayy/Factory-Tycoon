@@ -209,6 +209,7 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 - [ ] Presunúť súbory po malých skupinách a opraviť všetky importy, cesty assetov, build a test konfiguráciu.
 - [ ] Odstrániť iba potvrdené nepoužívané súbory; zachovať licencie, externé knižnice, používateľské podklady a súbory potrebné pre hosting.
 - [x] Doplnený `ARCHITECTURE.md` s mapou modulov, vstupnými bodmi, build/deploy hranicami a pravidlami pre budúce presuny.
+- [~] CI odhalilo skutočnú chybu v pozícii nákladu na páse smerujúcom doľava: smer sa násobil dvakrát (lokálna súradnica aj rotácia). Oprava odstraňuje druhé násobenie; regresný test už pokrýva všetky štyri smery. Čaká na nový kompletný CI beh.
 - [ ] Spustiť kompletné testy, lint, build a Chromium E2E; porovnať výsledný obsah a správanie GitHub Pages.
 - [ ] Po úspešnom CI označiť audit ako dokončený. Ručné testovanie na tablete zostáva samostatným krokom.
 
