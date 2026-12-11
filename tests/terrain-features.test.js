@@ -22,6 +22,10 @@ function state(unlocked = true, thermalSuit = false) {
 test("lava field is a continuous irregular polygon, not a collection of tile hazards", () => {
   const lava = TERRAIN_FEATURES.find((feature) => feature.type === "lava_flow");
   assert.ok(lava.points.length >= 8);
+  const xs = lava.points.map(([x]) => x);
+  const ys = lava.points.map(([, y]) => y);
+  assert.ok(Math.max(...xs) - Math.min(...xs) <= 5.5, "lava should read as a narrow flow, not a broad circular field");
+  assert.ok(Math.max(...ys) - Math.min(...ys) <= 8.5, "lava flow should stay within its authored corridor");
   assert.equal(isPointInTerrainFeature(lava, 62, 66), true);
   assert.equal(isPointInTerrainFeature(lava, 55, 66), false);
   assert.equal(isPointInTerrainFeature(lava, 80, 80), false);
