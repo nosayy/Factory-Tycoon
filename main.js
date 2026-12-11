@@ -20,6 +20,7 @@ import { setupMobile } from "./Ui/mobile.js";
 import { setupMinimap } from "./Ui/minimap.js?v=dual-view-1";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
+import { BUILDINGS } from "./Data/buildings.js";
 import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, stopAmbientAudio } from "./Core/audio.js";
 import { getDaylight } from "./Core/environment.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
@@ -113,6 +114,45 @@ if (window.__factoryDebugMode === true) {
     state.playerPath = [];
     state.camera = { x: 14, y: 12 };
     state.zoom = 1.18;
+    return true;
+  };
+
+  // Building showcase QA seam: lays out every buildable type and the five
+  // unique starter facilities in a clean, fully revealed inspection area.
+  // This is only available with ?debug and runs on a disposable E2E save.
+  window.__factoryDebugVisitBuildingShowcase = () => {
+    for (const zone of state.zones || []) zone.unlocked = true;
+    const explored = new Set(Array.isArray(state.exploredTiles) ? state.exploredTiles : []);
+    for (let y = 20; y <= 58; y++) {
+      for (let x = 24; x <= 60; x++) explored.add(y * state.mapSize + x);
+    }
+    state.exploredTiles = [...explored];
+    state.placedBuildings = Object.entries(BUILDINGS).map(([type, definition], index) => {
+      const col = index % 5;
+      const row = Math.floor(index / 5);
+      const w = Math.max(1, Number(definition.footprintW) || 1);
+      const h = Math.max(1, Number(definition.footprintH) || 1);
+      return {
+        id: `qa_showcase_${type}`, type, x: 28 + col * 4, y: 25 + row * 4,
+        w, h, dir: { dx: 1, dy: 0 }, enabled: true,
+        inputs: {}, outputs: {}, storage: {}, items: [],
+        bufferOut: 0, bufferItem: null, bufferCount: 0,
+        splitToggle: false, splitFilter: null, recipeId: "wire_coil",
+        durability: 100, maxDurability: 100
+      };
+    });
+    state.hub.x = 28; state.hub.y = 39;
+    state.furnaceSite.x = 33; state.furnaceSite.y = 39;
+    state.furnaceSite.completed = false;
+    state.furnaceSite.deliveredIron = 2; state.furnaceSite.deliveredCoal = 1;
+    state.marketPost.x = 38; state.marketPost.y = 39;
+    state.expeditionPad.x = 43; state.expeditionPad.y = 39;
+    state.launchPad.x = 48; state.launchPad.y = 39;
+    state.launchPad.phaseIndex = 2; state.launchPad.completed = false;
+    state.player.x = 40; state.player.y = 36;
+    state.playerMoveTarget = null; state.playerPath = [];
+    state.camera = { x: 40, y: 36 };
+    state.zoom = 0.76;
     return true;
   };
 
