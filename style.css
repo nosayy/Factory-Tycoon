@@ -3134,3 +3134,10 @@ body.build-mode #gameCanvas:active { cursor: grabbing; }
 body:not(.build-mode) #btn-rotate,
 body:not(.build-mode) #btn-place,
 body:not(.build-mode) #btn-cancel-move { display: none !important; }
+
+/* Expanded diagnostics: compact metrics and trace severity on narrow screens. */
+#factory-debug-panel { max-height: min(76dvh, 680px); }
+#factory-debug-metrics { max-height: 76px; overflow: auto; padding: 5px 6px; border: 1px solid #334155; border-radius: 5px; color: #a5c4dd; font-size: 9px; line-height: 1.4; overflow-wrap: anywhere; }
+#factory-debug-list li.debug-info { border-left-color: #38bdf8; }
+#factory-debug-list li.debug-trace { border-left-color: #64748b; opacity: .88; }
+#factory-debug-list li.debug-error pre, #factory-debug-list li.debug-warning pre { color: #f8fafc; }
