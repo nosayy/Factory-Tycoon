@@ -483,3 +483,14 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Neskorší blok:** po dokončení obsahu prejsť celú hru od nového uloženia až po koniec; merať čas, tempo a náročnosť jednotlivých míľnikov; následne upraviť tutorial, štartovacie zdroje, ceny, výskum, odomykanie sektorov a dĺžku výrobných reťazcov.
 - **Prijatie:** kampaň má prirodzenú progresiu a pri bežnom hraní poskytuje aspoň päť hodín obsahu; hráč má priebežne jasné ciele a dôvod skúmať ďalšie oblasti.
 - **Stav:** [ ] Odložené do fázy kompletného auditu hrateľnosti. Teraz nepridávať ďalšie rozširujúce funkcie len kvôli predlžovaniu času.
+
+
+## Samostatný plán progresie kampane na 5+ hodín
+
+- Vytvorený dokument `docs/campaign-progression-5h-plan.md` — cieľová dĺžka, sedem etáp kampane, existujúce systémy, riziká, neskoršie meranie a kritériá dokončenia.
+- Dokument vychádza z existujúcich kapitol 1–7 v `Data/quests.js`, výskumu v `Data/research.js`, receptov a surovín v `Data/items.js` a mapy v `Data/planets.js`.
+- Cieľové pásmo je 5:30–6:30 aktívneho hrania; absolútne minimum 5 hodín. Čas sa nesmie umelo vytvárať nečinným čakaním alebo bezcieľnym grindom.
+- Rozhodnutie používateľa: začiatok hry a jeho balans sa odkladá až po dokončení obsahu Mapy 1 a kompletnom priechode kampane.
+- **Commit dokumentu:** `a641217be4213cfa8956d9cc39de3a673af73140`.
+- **Stav:** [x] Návrhový plán vytvorený. [ ] Obsah a všetkých sedem kapitol dokončiť. [ ] Následne odmerať reálny priechod a upraviť ekonomiku/progresiu.
+- **Poznámka:** časové rozpočty sú zatiaľ návrhové odhady, nie výsledky merania ani záväzné herné časy.
