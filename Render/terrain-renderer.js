@@ -1,15 +1,6 @@
 import { isTileUnlocked } from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
 import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
-import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
-import { getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation } from "./biome-profiles.js";
-import { drawBiomeTerrainAtlas } from "./atlas-renderer.js";
-import {
-  drawBiomeTileSurface,
-  drawBiomeSurfaceDetail,
-  drawBiomeTransition,
-  drawBiomeVegetation,
-  drawBiomePropLighting
-} from "./biome-renderer.js";
+import { getBiomeDecorationClearanceTiles } from "./biome-profiles.js";
 import { drawTerrainFeatureSurfaces } from "./terrain-feature-renderer.js?v=world-surface-layers-v1";
 import { drawContinuousBiomeBackground } from "./world-surface-renderer.js?v=organic-world-surface-v1";
 
