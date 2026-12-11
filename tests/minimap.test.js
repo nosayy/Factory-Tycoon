@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState } from "../Core/state.js";
 import { revealExploredTiles } from "../Core/simulation.js";
-import { isMinimapTileVisible } from "../Ui/minimap.js";
+import { isMinimapTileVisible, mapGeometry } from "../Ui/minimap.js";
 
 test("minimap reveals only explored tiles inside unlocked sectors", () => {
   const state = createInitialState();
@@ -33,4 +33,16 @@ test("minimap does not reveal unexplored deposits or ruins", () => {
     revealExploredTiles(state, deposit.x + 0.5, deposit.y + 0.5, 1);
     assert.equal(isMinimapTileVisible(state, deposit.x, deposit.y), true);
   }
+});
+
+test("compact minimap zooms into the player area instead of compressing the whole map", () => {
+  const canvas = { width: 340, height: 340 };
+  const geometry = mapGeometry(canvas, 80, { x: 40, y: 40 }, 18);
+  assert.equal(geometry.visibleSize, 18);
+  assert.ok(geometry.startX > 0 && geometry.startY > 0);
+  assert.ok(geometry.cell > 17);
+  const full = mapGeometry(canvas, 80);
+  assert.equal(full.startX, 0);
+  assert.equal(full.visibleSize, 80);
+  assert.ok(full.cell < geometry.cell);
 });

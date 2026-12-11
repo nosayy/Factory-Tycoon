@@ -17,18 +17,22 @@ const BUILDING_COLORS = {
   belt: "#f5d36a", splitter: "#72d8ed", merger: "#b9a0ff", storage: "#8fc7e8"
 };
 
-function mapGeometry(canvas, mapSize) {
+export function mapGeometry(canvas, mapSize, center = null, viewportTiles = mapSize) {
   const width = canvas.width;
   const height = canvas.height;
   const pad = 13;
-  const cell = Math.min((width - pad * 2) / mapSize, (height - pad * 2) / mapSize);
-  return { x: (width - cell * mapSize) / 2, y: (height - cell * mapSize) / 2, cell, size: mapSize };
+  const visibleSize = Math.max(1, Math.min(mapSize, Math.floor(viewportTiles)));
+  const maxStart = Math.max(0, mapSize - visibleSize);
+  const startX = center ? Math.max(0, Math.min(maxStart, Math.floor(Number(center.x) - visibleSize / 2))) : 0;
+  const startY = center ? Math.max(0, Math.min(maxStart, Math.floor(Number(center.y) - visibleSize / 2))) : 0;
+  const cell = Math.min((width - pad * 2) / visibleSize, (height - pad * 2) / visibleSize);
+  return { x: (width - cell * visibleSize) / 2, y: (height - cell * visibleSize) / 2, cell, size: mapSize, startX, startY, visibleSize };
 }
 
 function tileCenter(geometry, x, y) {
   return {
-    x: geometry.x + (x + 0.5) * geometry.cell,
-    y: geometry.y + (y + 0.5) * geometry.cell
+    x: geometry.x + (x - (geometry.startX || 0) + 0.5) * geometry.cell,
+    y: geometry.y + (y - (geometry.startY || 0) + 0.5) * geometry.cell
   };
 }
 
@@ -80,26 +84,36 @@ export function setupMinimap(getState) {
 
   const setOpen = (value) => {
     open = Boolean(value);
-    panel.classList.toggle("hidden", !open);
+    panel.classList.toggle("hidden", false);
+    panel.classList.toggle("expanded", open);
+    panel.setAttribute("aria-modal", open ? "true" : "false");
+    panel.setAttribute("aria-label", open ? "Veľká mapa kolónie" : "Náhľad okolia kolónie");
+    document.body.classList.toggle("minimap-expanded", open);
     if (open) {
       lastDrawAt = 0;
-      setStatus("MAPA KOLÓNIE • klikni na preskúmané miesto pre orientačný cieľ");
-      update(true);
+      setStatus("MAPA KOLÓNIE • ťukni na preskúmané miesto pre orientačný cieľ");
     }
+    update(true);
   };
-  clear?.addEventListener("click", () => {
+  clear?.addEventListener("click", (event) => {
+    event.stopPropagation();
     waypoint = null;
     setStatus("Orientačný cieľ bol odstránený.");
     update(true);
   });
+  close?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setOpen(false);
+  });
 
-  // The minimap is a permanent compact navigation widget in the upper-right HUD.
-  close?.remove();
-  setOpen(true);
+  // The compact map is always visible; tapping it opens the full colony map.
+  setOpen(false);
 
   function draw(state) {
     const mapSize = Math.max(1, Number(state?.mapSize) || MAP_SIZE);
-    const g = mapGeometry(canvas, mapSize);
+    const playerPosition = state?.player || { x: mapSize / 2, y: mapSize / 2 };
+    const visibleTiles = open ? mapSize : Math.min(mapSize, 18);
+    const g = mapGeometry(canvas, mapSize, open ? null : playerPosition, visibleTiles);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
@@ -109,8 +123,8 @@ export function setupMinimap(getState) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     const zones = Array.isArray(state?.zones) ? state.zones : [];
-    for (let y = 0; y < mapSize; y++) {
-      for (let x = 0; x < mapSize; x++) {
+    for (let y = g.startY; y < g.startY + g.visibleSize; y++) {
+      for (let x = g.startX; x < g.startX + g.visibleSize; x++) {
         const px = g.x + x * g.cell;
         const py = g.y + y * g.cell;
         if (!isMinimapTileVisible(state, x, y)) {
@@ -131,6 +145,7 @@ export function setupMinimap(getState) {
     // Sector unlock beacons remain navigable without revealing the locked biome.
     for (const zone of zones) {
       if (zone.unlocked || zone.padX == null || zone.padY == null) continue;
+      if (zone.padX < g.startX || zone.padY < g.startY || zone.padX >= g.startX + g.visibleSize || zone.padY >= g.startY + g.visibleSize) continue;
       const p = tileCenter(g, zone.padX, zone.padY);
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -148,19 +163,19 @@ export function setupMinimap(getState) {
     for (const deposit of state?.deposits || []) {
       if (!isMinimapTileVisible(state, deposit.x, deposit.y)) continue;
       const p = tileCenter(g, deposit.x, deposit.y);
-      roundedMarker(ctx, p.x, p.y, ITEMS[deposit.item]?.color || "#d1d5db", Math.max(1.1, g.cell * 0.18));
+      roundedMarker(ctx, p.x, p.y, ITEMS[deposit.item]?.color || "#d1d5db", Math.max(2.4, Math.min(5, g.cell * 0.34)));
     }
 
     // Ruins become map markers only after their discovery and tile reveal.
     for (const ruin of state?.ruins || []) {
       if (!ruin.discovered || !isMinimapTileVisible(state, ruin.x, ruin.y)) continue;
       const p = tileCenter(g, ruin.x, ruin.y);
-      roundedMarker(ctx, p.x, p.y, "#d8b4fe", Math.max(1.8, g.cell * 0.25));
+      roundedMarker(ctx, p.x, p.y, "#d8b4fe", Math.max(3.2, Math.min(6, g.cell * 0.48)));
     }
 
     for (const building of state?.placedBuildings || []) {
       if (!isMinimapTileVisible(state, Math.floor(building.x), Math.floor(building.y))) continue;
-      drawStructure(ctx, g, building, BUILDING_COLORS[building.type] || "#d5e5f2", Math.max(1.6, g.cell * 0.3));
+      drawStructure(ctx, g, building, BUILDING_COLORS[building.type] || "#d5e5f2", Math.max(2.8, Math.min(6, g.cell * 0.46)));
     }
 
     const staticStructures = [
@@ -172,7 +187,7 @@ export function setupMinimap(getState) {
     ];
     for (const [structure, color] of staticStructures) {
       if (!structure || !isMinimapTileVisible(state, Math.floor(structure.x), Math.floor(structure.y))) continue;
-      drawStructure(ctx, g, structure, color, Math.max(2.1, g.cell * 0.36));
+      drawStructure(ctx, g, structure, color, Math.max(3.4, Math.min(7, g.cell * 0.54)));
     }
 
     if (waypoint && isMinimapTileVisible(state, waypoint.x, waypoint.y)) {
@@ -207,9 +222,10 @@ export function setupMinimap(getState) {
       ctx.strokeStyle = "#09243a";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(g.cell * 0.85, 0);
-      ctx.lineTo(-g.cell * 0.55, -g.cell * 0.48);
-      ctx.lineTo(-g.cell * 0.55, g.cell * 0.48);
+      const arrow = Math.max(3.5, Math.min(10, g.cell * 0.72));
+      ctx.moveTo(arrow, 0);
+      ctx.lineTo(-arrow * 0.68, -arrow * 0.62);
+      ctx.lineTo(-arrow * 0.68, arrow * 0.62);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -229,7 +245,6 @@ export function setupMinimap(getState) {
   }
 
   function update(force = false) {
-    if (!open) return;
     const now = performance.now();
     if (!force && now - lastDrawAt < 250) return;
     lastDrawAt = now;
@@ -250,15 +265,19 @@ export function setupMinimap(getState) {
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (!open) return;
     event.preventDefault();
     const state = getState?.();
     if (!state) return;
+    if (!open) {
+      setOpen(true);
+      return;
+    }
+    event.stopPropagation();
     const rect = canvas.getBoundingClientRect();
     const mapSize = Math.max(1, Number(state.mapSize) || MAP_SIZE);
     const g = mapGeometry(canvas, mapSize);
-    const x = Math.floor(((event.clientX - rect.left) * canvas.width / rect.width - g.x) / g.cell);
-    const y = Math.floor(((event.clientY - rect.top) * canvas.height / rect.height - g.y) / g.cell);
+    const x = Math.floor(g.startX + ((event.clientX - rect.left) * canvas.width / rect.width - g.x) / g.cell);
+    const y = Math.floor(g.startY + ((event.clientY - rect.top) * canvas.height / rect.height - g.y) / g.cell);
     if (x < 0 || y < 0 || x >= mapSize || y >= mapSize) return;
     if (!isMinimapTileVisible(state, x, y)) {
       setStatus("Táto oblasť ešte nie je preskúmaná.");
@@ -271,7 +290,7 @@ export function setupMinimap(getState) {
 
   return {
     update,
-    close: () => setOpen(true),
+    close: () => setOpen(false),
     isOpen: () => open,
     getWaypoint: () => waypoint ? { ...waypoint } : null
   };
