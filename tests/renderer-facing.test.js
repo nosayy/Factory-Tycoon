@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile, getMachineFlowVisualProfile, getLogisticsNodeVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile, getMachineFlowVisualProfile, getLogisticsNodeVisualProfile, getLogisticsConnectionVisuals } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -399,6 +399,45 @@ test("deposit visuals communicate richness tiers without trusting malformed valu
   assert.equal(getDepositVisualProfile({ item: "coal", richness: NaN }).sizeScale, 0.84);
   assert.equal(getDepositVisualProfile(null), null);
   assert.equal(getDepositVisualProfile({ item: "coal" }, NaN).pulse >= 0, true);
+});
+
+test("logistics connection overlay exposes real splitter, merger and storage ports", () => {
+  const splitter = { id: "sp", type: "splitter", x: 10, y: 10, dir: { dx: 1, dy: 0 }, bufferItem: "iron_ore" };
+  const incoming = { type: "belt", x: 9, y: 10, dir: { dx: 1, dy: 0 }, items: [] };
+  const forward = { type: "belt", x: 11, y: 10, dir: { dx: 1, dy: 0 }, items: [] };
+  const side = { type: "belt", x: 10, y: 11, dir: { dx: 0, dy: 1 }, items: [] };
+  const splitPorts = getLogisticsConnectionVisuals({ placedBuildings: [splitter, incoming, forward, side] }, splitter);
+  assert.deepEqual(splitPorts.map((port) => [port.role, port.x, port.y, port.connected]), [
+    ["INPUT", 9, 10, true], ["OUT", 11, 10, true], ["SIDE", 10, 11, true]
+  ]);
+  const missingSide = getLogisticsConnectionVisuals({ placedBuildings: [splitter, incoming, forward] }, splitter);
+  assert.equal(missingSide.find((port) => port.role === "SIDE").connected, false);
+
+  const merger = { id: "mg", type: "merger", x: 20, y: 20, dir: { dx: 1, dy: 0 }, bufferItem: null };
+  const mergeInputs = [
+    { type: "belt", x: 19, y: 20, dir: { dx: 1, dy: 0 } },
+    { type: "belt", x: 20, y: 19, dir: { dx: 0, dy: 1 } },
+    { type: "belt", x: 20, y: 21, dir: { dx: 0, dy: -1 } }
+  ];
+  const mergeOut = { type: "belt", x: 21, y: 20, dir: { dx: 1, dy: 0 } };
+  const mergePorts = getLogisticsConnectionVisuals({ placedBuildings: [merger, ...mergeInputs, mergeOut] }, merger);
+  assert.equal(mergePorts.filter((port) => port.role === "INPUT" && port.connected).length, 3);
+  assert.equal(mergePorts.find((port) => port.role === "OUT").connected, true);
+
+  const storage = { type: "storage", x: 30, y: 30, w: 2, h: 2, dir: { dx: 1, dy: 0 }, storage: {} };
+  const storageIn = { type: "belt", x: 29, y: 30, dir: { dx: 1, dy: 0 } };
+  const storageOut = { type: "belt", x: 32, y: 31, dir: { dx: 1, dy: 0 } };
+  const storagePorts = getLogisticsConnectionVisuals({ placedBuildings: [storage, storageIn, storageOut] }, storage);
+  assert.equal(storagePorts.find((port) => port.role === "OUT").connected, true);
+  assert.equal(storagePorts.filter((port) => port.role === "INPUT" && port.connected).length, 1);
+
+  const rotated = { type: "splitter", x: 40, y: 40, dir: { dx: 0, dy: -1 }, bufferItem: null };
+  const rotatedInput = { type: "belt", x: 40, y: 41, dir: { dx: 0, dy: -1 } };
+  const rotatedOut = { type: "belt", x: 40, y: 39, dir: { dx: 0, dy: -1 } };
+  const rotatedSide = { type: "belt", x: 41, y: 40, dir: { dx: 1, dy: 0 } };
+  const rotatedPorts = getLogisticsConnectionVisuals({ placedBuildings: [rotated, rotatedInput, rotatedOut, rotatedSide] }, rotated);
+  assert.equal(rotatedPorts.every((port) => port.connected), true);
+  assert.deepEqual(getLogisticsConnectionVisuals({}, null), []);
 });
 
 test("logistics node profile reflects storage levels and splitter/merger buffers", () => {
