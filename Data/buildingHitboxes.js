@@ -127,7 +127,7 @@ function pointInPolygon(x, y, polygon) {
 
 /**
  * Test a tap against the visible sprite silhouette in world-tile coordinates.
- * The renderer places each 400px atlas cell at x-0.48, y-0.86 with a 1.96x scale.
+ * The renderer centres each atlas cell in the stored footprint at 96% of its dimensions.
  */
 export function isPointInBuildingSpriteHitbox(type, worldX, worldY, buildingX, buildingY, buildingW = 1, buildingH = 1, dir = { dx: 1, dy: 0 }) {
   const shapes = SILHOUETTES[type];
