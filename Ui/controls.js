@@ -145,6 +145,7 @@ export function setupControls(canvas, state, options = {}) {
       btn.dataset.tool = item.tool;
       btn.textContent = item.label;
       btn.addEventListener("click", () => {
+        if (!buildMode) return;
         submenuEl.querySelectorAll(".build-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         state.selectedTool = item.tool;
@@ -329,16 +330,25 @@ export function setupControls(canvas, state, options = {}) {
 
   const btnRotate = document.getElementById("btn-rotate");
   if (btnRotate) {
-    btnRotate.addEventListener("click", () => rotateBuildDirection(state));
+    btnRotate.addEventListener("click", () => {
+      if (!buildMode) return;
+      rotateBuildDirection(state);
+    });
   }
 
   const btnPlace = document.getElementById("btn-place");
   if (btnPlace) {
-    btnPlace.addEventListener("click", confirmPlacement);
+    btnPlace.addEventListener("click", () => {
+      if (!buildMode) return;
+      confirmPlacement();
+    });
   }
 
   if (btnCancelMove) {
-    btnCancelMove.addEventListener("click", cancelBuildingMove);
+    btnCancelMove.addEventListener("click", () => {
+      if (!buildMode) return;
+      cancelBuildingMove();
+    });
   }
 
   const joyZone = document.getElementById("joystick-zone");
