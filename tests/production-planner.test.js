@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyzeProductionLines, analyzeLogisticsNodes } from "../Core/production-planner.js";
+import { analyzeProductionLines, analyzeLogisticsNodes, analyzeProductionNetwork } from "../Core/production-planner.js";
 import { BUILDINGS } from "../Data/buildings.js";
 
 test("production diagnostics identify input and output bottlenecks with practical actions", () => {
@@ -185,4 +185,30 @@ test("combined production report includes logistics bottlenecks without changing
   assert.equal(result.logistics.total, 1);
   assert.equal(result.bottlenecks.length, 2);
   assert.ok(result.bottlenecks.some((entry) => entry.type === "splitter"));
+});
+
+
+test("whole-factory network tracing follows splitter branches to terminal buildings", () => {
+  const source = { id: "smelter-network", type: "smelter", x: 0, y: 0, w: 2, h: 2, dir: { dx: 1, dy: 0 }, outputs: { iron_ingot: 3 } };
+  const feed = { id: "network-feed", type: "belt", x: 2, y: 1, dir: { dx: 1, dy: 0 }, items: [] };
+  const splitter = { id: "network-split", type: "splitter", x: 3, y: 1, dir: { dx: 1, dy: 0 }, bufferItem: null };
+  const direct = { id: "network-direct", type: "belt", x: 4, y: 1, dir: { dx: 1, dy: 0 }, items: [] };
+  const side = { id: "network-side", type: "belt", x: 3, y: 2, dir: { dx: 0, dy: 1 }, items: [] };
+  const storageA = { id: "network-storage-a", type: "storage", x: 5, y: 0, w: 2, h: 2, dir: { dx: 1, dy: 0 }, storage: {} };
+  const storageB = { id: "network-storage-b", type: "storage", x: 2, y: 3, w: 2, h: 2, dir: { dx: 1, dy: 0 }, storage: {} };
+  const state = { placedBuildings: [source, feed, splitter, direct, side, storageA, storageB] };
+  const report = analyzeProductionNetwork(state);
+  assert.equal(report.summary.sources, 1);
+  assert.equal(report.summary.connected, 1);
+  assert.equal(report.summary.branches, 1);
+  assert.equal(report.routes[0].terminalCount, 2);
+  assert.deepEqual(new Set(report.routes[0].terminalIds), new Set(["network-storage-a", "network-storage-b"]));
+});
+
+test("whole-factory network tracing reports a missing belt segment", () => {
+  const source = { id: "smelter-gap", type: "smelter", x: 0, y: 0, w: 2, h: 2, dir: { dx: 1, dy: 0 }, outputs: { iron_ingot: 1 } };
+  const report = analyzeProductionNetwork({ placedBuildings: [source] });
+  assert.equal(report.summary.attention, 1);
+  assert.equal(report.routes[0].status, "attention");
+  assert.equal(report.routes[0].gaps, 1);
 });
