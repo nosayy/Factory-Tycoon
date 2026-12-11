@@ -308,3 +308,11 @@
 - [x] Rovnaký stav sa vykresľuje v atlasovej aj procedurálnej verzii HUB-u.
 - [x] Pridaný regresný test pre prázdnu flotilu, dokovaný dron a poškodené vstupy.
 - [ ] Overiť synchronizáciu svetiel s vizuálnym pristátím na tablete a v Co-op; súčasné dronové letové cykly sú renderované vizuálne, nejde o nový ekonomický stav nakladania.
+
+### HUB — svetelný obvod základne
+- [x] Za budovou sa vykresľuje samostatný obvodový navigačný okruh podľa skutočného pôdorysu HUB-u.
+- [x] Štyri rohové/smerové majáky pulzujú a postupne vysielajú svetelný signál; vnútorný obrys jemne reaguje na čas.
+- [x] Efekt je iba na renderovacej vrstve: nevytvára cesty, kolízie, zakázané stavebné miesta ani povinné logistické trasy.
+- [x] Efekt sa kreslí pod HUB-om, takže zostáva správne prekrytý budovou a funguje s atlasovým aj procedurálnym vzhľadom.
+- [x] Pridaný test deterministického pulzu, obiehania majáka a neplatného času.
+- [ ] Overiť vizuálnu čitateľnosť na tablete pri rôznych úrovniach zoomu a počas počasia.
