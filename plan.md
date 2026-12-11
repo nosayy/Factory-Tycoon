@@ -112,7 +112,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Opravené odovzdanie pracovného profilu robotovi, ktoré spôsobovalo chybu pri pracovnej animácii.
 - [ ] Vizuálne overiť pohyb postavy vo všetkých smeroch a pri zastavení.
 - [ ] Vizuálne overiť pracovný cyklus robotov a to, že ich animácia zodpovedá činnosti.
-- [~] Surovina na priamom páse sa pohybuje po osi pásu; na 90° zákrute teraz sleduje zakrivenú Bézierovu trasu od správnej vstupnej hrany po výstup. Opravený aj smer vykresleného oblúka. Pridaný regresný test vstupu, stredu a výstupu zákruty. Skutočný tok a čitateľnosť pri viacerých pásoch čakajú na CI a kontrolu na tablete.
+- [~] Surovina na priamom páse sa pohybuje po osi pásu; smer 90° zákruty bol opravený podľa skutočnej vstupnej hrany a výstupného smeru. Regresné testy teraz kontrolujú vstup zo všetkých štyroch strán a výstupnú hranu. Vizuálne napojenie viacerých pásov zostáva otvorené na kontrolu v hre.
 - [~] Letová animácia dronov rozlišuje vzlet, cestovný let a pristátie; výška sa premieta do tieňa, rotor a kývanie tela sa prispôsobujú fáze letu a návrat zachováva smerovú fázu. Pridané regresné testy hraníc a vizuálnych parametrov; skutočné správanie a čitateľnosť treba ešte potvrdiť na tablete.
 - [ ] Skontrolovať denné/nočné a poveternostné efekty, ak sú aktívne v hre; nesmú znižovať čitateľnosť.
 - [ ] Skontrolovať výkon animácií na mobilnom/tabletovom rozlíšení.

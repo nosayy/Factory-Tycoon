@@ -141,7 +141,7 @@ export function getBeltTurnProfile(belt, placedBuildings = []) {
   const along = incomingX * dx + incomingY * dy;
   const across = incomingX * side.dx + incomingY * side.dy;
   if (along !== 0 || Math.abs(across) !== 1) return null;
-  return { entrySide: Math.sign(across), outgoing: { dx, dy } };
+  return { entrySide: -Math.sign(across), outgoing: { dx, dy } };
 }
 
 export function getDroneDockPoint(building, fallback = { x: 10, y: 8, w: 2, h: 2 }) {
