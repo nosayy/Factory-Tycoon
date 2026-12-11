@@ -399,3 +399,15 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Opravy po kontrole:** zatiaľ žiadne; po CI a screenshotoch sa bude pokračovať cyklom úprava → test → screenshot → kontrola → oprava.
 - **Výsledok:** [~] Implementácia a regresné testy sú commitnuté; čaká na CI, reálne Chromium screenshoty a vizuálnu kontrolu.
 
+
+
+## Vizuálna kontrola prvej world-space iterácie — 11. 12. 2026
+
+- **Screenshotový beh:** GitHub Actions run `48861742739` (HEAD `578391ecb407fe10bad8ef4945dbcda0c57206a9`, ktorý obsahuje renderer z `a512935`); CI úspešné. Artefakt `factory-tycoon-browser-evidence`, ID `16564251634`.
+- **Presná adresa screenshotov:** https://github.com/nosayy/Factory-Tycoon/actions/runs/48861742739/artifacts/16564251634
+- **Prezreté súbory:** `test-results/biome-tour/00-full-map.png`, `01-rustlands.png`, `02-copper-dunes.png`, `03-silicon-highlands.png`, `04-carbon-basin.png`, `05-volcanic-rift.png`.
+- **Vizuálne nálezy:** dunové zvlnenia sú čitateľné, v uhoľnej panve sú viditeľné rastlinné línie; skalné, kryštálové a sopečné world-space skupiny sú však na bežnom priblížení príliš slabé alebo sa strácajú oproti ložiskám. Celá mapa je stále riedka. Prvá implementácia preto nie je vizuálne hotová.
+- **Oprava po screenshotoch:** commit `68247830218148f4f8ae0992a46d7b39987903de` zväčšuje útvary a zvyšuje ich kontrast (scale 1.05–1.77 tile, alpha 0.52). Čaká na nový CI beh a nové screenshoty; nejde o potvrdenú opravu, kým ju neuvidíme.
+- **Testovacia poznámka:** predchádzajúci CI beh `48861661182` mal 25 úspešných Chromium testov a jeden opakovaný desktopový timeout pri zatváraní manažment draweru (`#management-drawer` zostal podľa testu viditeľný). Následný beh `48861742739` prešiel celý. Ide o potenciálne nestabilný E2E test/časovanie; sledovať, či sa opakuje.
+- **Výsledok:** [~] Prvá iterácia skontrolovaná; vizuálna oprava commitnutá a čaká na nové screenshoty.
+
