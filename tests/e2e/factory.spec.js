@@ -23,6 +23,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
   test("visual tour: captures all five biome regions", async ({ page, isMobile }) => {
     test.skip(isMobile, "Biome evidence is captured at a consistent desktop viewport.");
     await openFreshGame(page, false);
+    // Capture the real first-play view before the QA camera visits other areas.
+    // This is the primary visual check for the starter HUB, furnace and access lanes.
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: "test-results/biome-tour/00-start-area.png", fullPage: false });
     const fullMapPrepared = await page.evaluate(() => window.__factoryDebugVisitFullMap?.());
     expect(fullMapPrepared, "Could not frame the complete 80x80 map").toBe(true);
     await page.waitForTimeout(700);
