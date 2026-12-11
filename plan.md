@@ -82,7 +82,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [ ] Skontrolovať mierku ložísk, ruín, stromov/skál, robotov a dronov vo všetkých úrovniach priblíženia.
 - [~] Kolízne siluety atlasových budov sa teraz počítajú z rovnakého pôdorysu a rozmerov ako vykreslený sprite a pri obdĺžnikových budovách sa otáčajú spolu s ním; doplnené regresné testy vodorovnej/zvislej kolízie aj voľného priestoru vedľa budovy. Manuálna kontrola priechodnosti a interakčných strán na tablete zostáva otvorená.
 - [~] Asymetrické atlasové budovy sa kreslia okolo stredu otočeného pôdorysu so zachovaným pomerom strán. Výstupné porty obdĺžnikovej budovy 3×2 majú teraz regresné testy pre uložený aj starší pôdorys vo všetkých štyroch smeroch. Manuálna kontrola sprite/kolízie a napojenia pásov na tablete zostáva otvorená.
-- [ ] Skontrolovať, že HUB, výkupňa a expedičné centrum sú na prvý pohľad odlíšiteľné.
+- [~] HUB si zachováva centrálny dokovací prstenec a skladové jadro; výkupňa má výraznú cenovú tabuľu CR a predajný pult; expedičné centrum má otočný radar a novú čitateľnejšiu radarovú obrazovku. Automatické overenie vizuálnych profilov a manuálna kontrola čitateľnosti pri mobilnom zoome zostávajú otvorené.
 - [ ] Skontrolovať vizuálne fázy stavby štartovacích príbehových objektov a finálny vzhľad po dokončení.
 - [ ] Skontrolovať, či žiadny dôležitý objekt nezaniká pod dekoráciami alebo inými spritmi.
 
