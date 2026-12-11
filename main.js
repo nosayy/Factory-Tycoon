@@ -9,7 +9,7 @@ import {
   isBuildingUnlocked
 } from "./Core/simulation.js";
 import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=build-preview-scope-fix-1";
-import { setupControls } from "./Ui/controls.js?v=building-hitboxes-1";
+import { setupControls } from "./Ui/controls.js?v=floating-actions-shared-1";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
 import { setupManagementUi } from "./Ui/management.js";

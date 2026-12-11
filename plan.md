@@ -10,7 +10,7 @@
 ## Aktuálny stav v skratke
 
 - [x] Mobilný runtime renderer: používateľ potvrdil, že hra beží bez chybových hlásení. Opravené boli chýbajúce závislosti a premenné vrátane `SHORT_LABELS`, `LAUNCH_PHASES`, `getBuildingSpriteBounds`, `p/rp`, atmosférických funkcií a `state.environment`.
-- [~] Záverečné automatické overenie rendereru: na aktuálnom commite prešli kompletné testy hry, kontrola JavaScript syntaxe a statický build; reálne Chromium gameplay testy ešte bežia. Až po ich úspechu uzavrieť renderer ako hotový.
+- [~] Záverečné automatické overenie rendereru: kompletné testy hry, JavaScript syntax a statický build prešli. Chromium gameplay testy: 19 prešlo, 2 zlyhali pri otočení plávajúceho tlačidla. Príčina: `main.js` a `Ui/controls.js` načítavali `renderer.js` pod rozdielnymi query URL, čím vznikli dve samostatné inštancie modulu a nezdieľané pole `floatingActionButtons`. Zjednocuje sa URL modulu a obnovuje cache vstupného `index.html`; čaká na nový CI a mobilné potvrdenie.
 - [x] Synchronizácia vstupnej stránky: `index.html` odkazuje na existujúci `style.css` a `main.js`; hlavné HUD, menu, minimapa, sprievodca a debug prvky sú prítomné. Nové používateľské prvky treba pri každej ďalšej funkcii zapojiť aj do indexu a štýlov.
 
 | Oblasť | Stav | Čo to znamená |
@@ -237,7 +237,7 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 - [~] Opravené vrstvenie debug konzoly: hlavné menu malo `z-index: 10000`, zatiaľ čo konzola mala `9999`, preto ju menu prekrylo aj po kliknutí. `#factory-debug` a panel sú teraz nad menu (`10020/10021`). Čaká na CI, nasadenie a potvrdenie na mobile.
 
 - [~] Opravená chyba `SHORT_LABELS is not defined`: skratky názvov surovín sú exportované z `machine-renderer.js` a explicitne importované v `structure-renderer.js`, kde ich používa HUB sklad. Čaká na kompletný CI/Chromium test a následné overenie na mobile.
-- [ ] Spustiť kompletné testy, lint, build a Chromium E2E; porovnať výsledný obsah a správanie GitHub Pages.
+- [~] Oprava zdieľania `floatingActionButtons`: `main.js` a `Ui/controls.js` teraz používajú identickú URL `renderer.js`; vstupný `index.html` dostal novú cache verziu. Čaká na CI a Chromium E2E.
 - [ ] Po úspešnom CI označiť audit ako dokončený. Ručné testovanie na tablete zostáva samostatným krokom.
 
 **Pravidlo bezpečnosti:** žiadne hromadné mazanie ani presuny bez dôkazu o nepoužívaní a bez aktualizácie všetkých odkazov. Pri neistote súbor ponechať a označiť na neskoršie rozhodnutie.
