@@ -33,7 +33,7 @@
 - [~] Doplniť a vizuálne odlíšiť veľké terénne prvky piatich biómov bez preplnenia mapy: pridané sú riedke, deterministické nízke formácie (vrstvené skaly, dunové hrebene, kryštálové zhluky, mokraďové vyvýšeniny a lávové platne). Sú iba dekoráciou pod objektmi, neblokujú pohyb/stavanie a nevznikajú pri ložiskách. Čaká sa na CI a neskoršie tabletové vizuálne overenie.
 - [~] Animácie postavy, robotov, strojov, pásov a prostredia sa postupne dokončujú. Opravené odovzdanie pracovného profilu robotovi: pri pracovnej animácii už renderer nesiahne na nedefinovanú premennú. Zostáva vizuálne overenie na tablete.
 - [ ] Skontrolovať vizuálnu mierku budov, ložísk, ruín, robotov a dronov.
-- [~] Rozšírený obsah 80 × 80 mapy sa kontroluje po regiónoch. Všetkých 13 regiónov má aspoň jedno ložisko; všetkých päť príbehových ruín je v regióne svojho natívneho biómu. Doplnená je aj železná žila v priemyselnom prepojení. Regresné testy kontrolujú pokrytie regiónov, ložiská aj ruiny; zostáva vizuálna kontrola orientačných bodov a tabletové overenie.
+- [~] Rozšírený obsah 80 × 80 mapy sa kontroluje po regiónoch. Všetky konkrétne herné regióny okrem zámerného štartovacieho výplňového regiónu majú ložiská; každé ložisko aj všetkých päť príbehových ruín musí patriť do správneho biómu. Doplnená je aj železná žila v priemyselnom prepojení. Regresné testy kontrolujú pokrytie, ložiská a ruiny; zostáva vizuálna kontrola orientačných bodov a tabletové overenie.
 - [ ] Zachovať príbehové odomykanie cez ruiny/expedície a slobodné objavovanie s Fog of War.
 
 ### 2. Dokončiť UX a progresiu
