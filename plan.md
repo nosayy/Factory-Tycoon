@@ -292,3 +292,12 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 - Oprava debug vrstvenia: `style.css` commit `91c8d3f` — koreň debug konzoly je nad hernými overlaymi, aby panel nebol prekrytý sprievodcom/menu.
 - E2E kamera: `tests/e2e/factory.spec.js` commit `817eecd` — limit zmeny kamery znížený na 0,01, stále vyžaduje reálny nenulový posun; nejde o vypnutie kontroly.
 - **Stav po týchto dvoch commitoch zatiaľ NIE JE overený novým CI behom.** Pred ďalším označením za hotové treba spustiť/overiť nový CI beh, skontrolovať screenshoty z artefaktu a vyriešiť 11 unit zlyhaní aj prípadný desktopový debug problém. Štart/initial screen zostáva prioritnou vizuálnou bránou.
+
+
+## Nadviazanie QA — 11. 12. 2026, 19:15 UTC
+
+- Po commite `817eecd` pribudlo ďalších 11 commitov; aktuálny overovaný HEAD je `10bad11fa66d95907c00edba7ebc9574293a8e3d`.
+- Zmeny po predchádzajúcom QA: opravy validácie sektorov a načítania save v `Core/simulation.js` / `Data/planets.js`; regresné testy upravené tak, aby používali aktuálne organické biomové polia a ich reálne súradnice; debug vizuálna prehliadka biomov teraz centruje kameru na skutočné field anchors.
+- Nový GitHub Actions beh `48856117718` pre HEAD `10bad11f` je spustený. Checkout a inštalácia Node závislostí prešli; práve prebieha inštalácia Chromium. Unit testy, syntax, build a Chromium E2E ešte nezačali, preto výsledok zatiaľ nie je známy.
+- Predošlý beh `48853389766` stále dokladá 11 unit zlyhaní a 2 desktopové E2E zlyhania; nejde o stav aktuálneho HEAD a nesmie sa zamieňať s novým výsledkom.
+- Ďalší krok: počkať na dokončenie behu `48856117718`, skontrolovať všetky zlyhania a browser-evidence artefakt; až potom meniť herný kód podľa aktuálnych dôkazov. Štartovacia obrazovka a skutočný prvý vstup do hry zostávajú prioritnou bránou.
