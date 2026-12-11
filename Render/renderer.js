@@ -1704,6 +1704,44 @@ function biomeTileNoise(x, y, salt = 0) {
   return ((value ^ (value >>> 16)) >>> 0) / 4294967295;
 }
 
+export function getBiomeTransitionEdges(currentBiome, neighbors = {}) {
+  if (!currentBiome) return [];
+  return ["north", "east", "south", "west"].filter(side => {
+    const neighbor = neighbors?.[side];
+    return Boolean(neighbor && neighbor !== currentBiome);
+  });
+}
+
+function drawBiomeTransition(ctx, biomeId, biome, px, py, tile, tx, ty, state) {
+  if (!biomeId || !biome || tile < 12) return;
+  const neighbors = {
+    north: getBiomeRegionAt(state.planetId, tx, ty - 1)?.biome,
+    east: getBiomeRegionAt(state.planetId, tx + 1, ty)?.biome,
+    south: getBiomeRegionAt(state.planetId, tx, ty + 1)?.biome,
+    west: getBiomeRegionAt(state.planetId, tx - 1, ty)?.biome
+  };
+  const edges = getBiomeTransitionEdges(biomeId, neighbors);
+  if (!edges.length) return;
+  ctx.save();
+  const depth = tile * 0.22;
+  const tint = biome.accent || "#cbd5e1";
+  for (const side of edges) {
+    let gradient;
+    if (side === "north") gradient = ctx.createLinearGradient(0, py, 0, py + depth);
+    else if (side === "south") gradient = ctx.createLinearGradient(0, py + tile - depth, 0, py + tile);
+    else if (side === "west") gradient = ctx.createLinearGradient(px, 0, px + depth, 0);
+    else gradient = ctx.createLinearGradient(px + tile - depth, 0, px + tile, 0);
+    gradient.addColorStop(0, tint + "2b");
+    gradient.addColorStop(1, tint + "00");
+    ctx.fillStyle = gradient;
+    if (side === "north") ctx.fillRect(px, py, tile, depth);
+    else if (side === "south") ctx.fillRect(px, py + tile - depth, tile, depth);
+    else if (side === "west") ctx.fillRect(px, py, depth, tile);
+    else ctx.fillRect(px + tile - depth, py, depth, tile);
+  }
+  ctx.restore();
+}
+
 function drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty) {
   if (!biome || tile < 12) return;
   const profile = getBiomeSurfaceProfile(biome.motif);
@@ -2254,6 +2292,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         : "#0e131d";
       ctx.fillRect(px, py, tile, tile);
       if (unlocked && biome) drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty);
+      if (unlocked && biome && region?.biome) drawBiomeTransition(ctx, region.biome, biome, px, py, tile, tx, ty, state);
       if (unlocked && biome && ((tx * 3 + ty * 5) % 4 === 0)) {
         ctx.save();
         ctx.globalAlpha = 0.2;
