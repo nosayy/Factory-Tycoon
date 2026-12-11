@@ -446,9 +446,13 @@ export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy
         ctx.restore();
       }
 
-      ctx.strokeStyle = unlocked ? "rgba(148, 163, 184, 0.14)" : "rgba(71, 85, 105, 0.12)";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(px, py, tile, tile);
+      // Unlocked terrain is a continuous natural surface, not a visible construction grid.
+      // Keep tile outlines only on locked fog cells so the exploration boundary stays readable.
+      if (!unlocked) {
+        ctx.strokeStyle = "rgba(71, 85, 105, 0.12)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px, py, tile, tile);
+      }
     }
   }
 }
