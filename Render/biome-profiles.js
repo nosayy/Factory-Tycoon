@@ -50,7 +50,8 @@ export function shouldDrawBiomeFormation(tileSize, seed, nearDeposit = false, ne
   const tile = Number(tileSize);
   const normalizedSeed = Number(seed);
   return Number.isFinite(tile) && tile >= 16 &&
-    Number.isFinite(normalizedSeed) && normalizedSeed === 0 &&
+    Number.isFinite(normalizedSeed) && Number.isInteger(normalizedSeed) &&
+    Math.abs(normalizedSeed) % 37 === 0 &&
     !nearDeposit && !nearLandmark;
 }
 
