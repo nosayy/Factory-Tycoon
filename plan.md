@@ -78,7 +78,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 
 ### Vizuálna integrácia a HUD — aktuálny blok
 - [~] Minimapa je pripnutá napevno do pravého horného rohu, zmenšená na kompaktný štvorcový náhľad; starý prepínač je skrytý a panel zostáva viditeľný aj pri starom stave `hidden`. E2E kontroluje trvalé zobrazenie; presnú čitateľnosť a nekolidovanie s ovládaním treba ešte potvrdiť na telefóne/tablete.
-- [ ] Zjednotiť izometrickú perspektívu, mierku, tieňovanie, obrysy a farebné akcenty strojov, budov, ložísk a dekorácií podľa jednej grafickej normy.
+- [~] Pri atlasových strojoch odstránená druhá pulzujúca kontrolka, ktorá sa prekrývala s prevádzkovým indikátorom a vlastnými svetlami sprite; zostáva jedna čitateľná prevádzková značka a samotná animácia stroja. Zjednotenie perspektívy, mierky, tieňovania a farebných akcentov celej štartovacej základne je stále otvorené.
 - [ ] Upraviť hustotu a umiestnenie popisov, aby neprekrývali stroje, ložiská a interakčné body.
 - [ ] Vykonať vizuálnu kontrolu celej štartovacej základne pri bežnom mobilnom priblížení.
 
