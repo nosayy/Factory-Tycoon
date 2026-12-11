@@ -463,3 +463,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Presná adresa screenshotov:** čaká sa na artefakt nového CI behu; cieľový záber `00c-all-buildings-showcase.png`.
 - **Vizuálna kontrola:** zmena zatiaľ nie je potvrdená screenshotom; po CI treba skontrolovať vrták v showcase aj reálnu mierku pri páse/ložisku.
 - **Výsledok:** [~] Opravená technická príčina miniatúrnej mierky a zväčšená animácia; vizuálna QA otvorená.
+
+
+### Rozptýlenie ložísk — implementácia prvej úpravy
+
+- **Commity:** `20835f08087dcf7c222a32b6d6c5ac20e851d2ba` (rozostup generátora), `f54bcf73887f6fe37b01dca05eefed996183f27e` (test minimálneho odstupu), `fd248c7937367ebf3e2801c0a1875634f16a4310` (oprava formátovania komentára v zdrojovom súbore).
+- **Zmena:** nové automaticky generované ložiská musia byť od seba vzdialené aspoň 10,5 svetovej jednotky namiesto 6,2. Pôvodné malé štartovacie žily zostávajú nedotknuté.
+- **Testy a CI:** čakajú na nový CI beh.
+- **Presná adresa screenshotov:** čaká sa na nový browser artefakt; treba prezrieť `00-full-map.png` a päť záberov biómov.
+- **Vizuálna kontrola:** zatiaľ nepotvrdená. Treba skontrolovať, či nevznikli priveľké prázdne plochy a či každý bióm stále ponúka vhodné zdroje.
+- **Výsledok:** [~] Rozostupy upravené v kóde a regresnom teste; čaká sa na CI a screenshotovú kontrolu.
