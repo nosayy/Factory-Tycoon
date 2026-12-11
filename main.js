@@ -12,7 +12,7 @@ import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=specia
 import { setupControls } from "./Ui/controls.js?v=special-structures-svg-v1";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
-import { setupManagementUi } from "./Ui/management.js";
+import { setupManagementUi } from "./Ui/management.js?v=research-svg-v1";
 import { setupTransferModal } from "./Ui/transfer.js";
 import { setupColonyGuide } from "./Ui/guide.js";
 import { CoopManager } from "./Coop/coopManager.js";
