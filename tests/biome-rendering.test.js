@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -183,4 +183,30 @@ test("ruin landmark silhouette is slightly larger than its ground tile", () => {
   assert.equal(getRuinLandmarkScale(32), 34.56);
   assert.equal(getRuinLandmarkScale(16), 17.28);
   assert.equal(getRuinLandmarkScale(0), 1.08);
+});
+
+
+test("biome decoration clearance protects resource deposits and ruin silhouettes", () => {
+  const clearance = getBiomeDecorationClearanceTiles(
+    [
+      { item: "iron_ore", x: 8, y: 10 },
+      { item: "oil", x: 20, y: 20 }
+    ],
+    [{ x: 30, y: 30 }]
+  );
+
+  assert.ok(clearance.has("8,10"));
+  assert.ok(clearance.has("9,10"));
+  assert.ok(clearance.has("20,22"), "oil gets a slightly wider visual clearance");
+  assert.ok(clearance.has("30,28"), "ruins keep a clear two-tile visual approach");
+  assert.equal(clearance.has("12,10"), false);
+  assert.equal(clearance.has("24,20"), false);
+});
+
+test("biome decoration clearance ignores malformed landmark coordinates", () => {
+  const clearance = getBiomeDecorationClearanceTiles(
+    [{ item: "iron_ore", x: Number.NaN, y: 2 }],
+    [{ x: "invalid", y: 3 }]
+  );
+  assert.equal(clearance.size, 0);
 });
