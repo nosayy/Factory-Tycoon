@@ -9,9 +9,9 @@
 
 ## Aktuálny stav v skratke
 
-- [~] Oprava HUB skladu: mobilný report potvrdil, že samotný cache-busting problém nevyriešil. Odstránená priama závislosť `structure-renderer.js` od `SHORT_LABELS` z `machine-renderer.js`; sklad používa vlastnú lokálnu mapu krátkych názvov. Čaká na CI, nové Pages nasadenie a opakovaný mobilný report.
-- [~] Renderer: opravený chýbajúci import `LAUNCH_PHASES` v `world-layer-renderer.js`; táto konštanta sa používa pri kreslení stavu štartovacieho modulu. Čaká na CI, nasadenie a nový mobilný report.
-- [~] Renderer: opravené odovzdanie `state.environment` do `drawWeatherOverlay` (predtým nedefinovaná premenná `environment`); čaká na CI, Pages a nový mobilný report.
+- [x] Mobilný runtime renderer: používateľ potvrdil, že hra beží bez chybových hlásení. Opravené boli chýbajúce závislosti a premenné vrátane `SHORT_LABELS`, `LAUNCH_PHASES`, `getBuildingSpriteBounds`, `p/rp`, atmosférických funkcií a `state.environment`.
+- [~] Záverečné automatické overenie rendereru: na aktuálnom commite prešli kompletné testy hry, kontrola JavaScript syntaxe a statický build; reálne Chromium gameplay testy ešte bežia. Až po ich úspechu uzavrieť renderer ako hotový.
+- [x] Synchronizácia vstupnej stránky: `index.html` odkazuje na existujúci `style.css` a `main.js`; hlavné HUD, menu, minimapa, sprievodca a debug prvky sú prítomné. Nové používateľské prvky treba pri každej ďalšej funkcii zapojiť aj do indexu a štýlov.
 
 | Oblasť | Stav | Čo to znamená |
 |---|---|---|
