@@ -3192,6 +3192,97 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.restore();
       }
 
+      // Rare, low-profile geological formations give each biome a readable
+      // large-scale silhouette. They are ground decoration only: no collision,
+      // resource changes, or extra simulation objects.
+      const formationSeed = (tx * 37 + ty * 61 + tx * ty * 7) % 67;
+      const nearAnyDeposit = trackedDepositItems.some((item) => hasDepositInfluence(item, tx, ty));
+      if (unlocked && biome && tile >= 20 && formationSeed === 0 && !nearAnyDeposit) {
+        const fx = px + tile * (0.5 + (((tx * 13 + ty * 5) % 5) - 2) * 0.035);
+        const fy = py + tile * (0.56 + (((tx * 3 + ty * 17) % 5) - 2) * 0.025);
+        const width = tile * (0.62 + ((tx + ty) % 3) * 0.07);
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = biome.accent;
+        ctx.strokeStyle = "rgba(5, 10, 17, 0.62)";
+        ctx.lineWidth = Math.max(1, tile * 0.022);
+        if (biome.motif === "strata") {
+          ctx.beginPath();
+          ctx.moveTo(fx - width * 0.5, fy + tile * 0.13);
+          ctx.lineTo(fx - width * 0.38, fy - tile * 0.12);
+          ctx.lineTo(fx - width * 0.08, fy - tile * 0.25);
+          ctx.lineTo(fx + width * 0.42, fy - tile * 0.04);
+          ctx.lineTo(fx + width * 0.5, fy + tile * 0.14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.globalAlpha = 0.34;
+          ctx.beginPath();
+          ctx.moveTo(fx - width * 0.34, fy + tile * 0.015);
+          ctx.lineTo(fx + width * 0.34, fy + tile * 0.015);
+          ctx.stroke();
+        } else if (biome.motif === "dune") {
+          ctx.beginPath();
+          ctx.moveTo(fx - width * 0.52, fy + tile * 0.12);
+          ctx.quadraticCurveTo(fx - width * 0.2, fy - tile * 0.3, fx + width * 0.08, fy - tile * 0.08);
+          ctx.quadraticCurveTo(fx + width * 0.35, fy - tile * 0.24, fx + width * 0.52, fy + tile * 0.12);
+          ctx.quadraticCurveTo(fx, fy + tile * 0.27, fx - width * 0.52, fy + tile * 0.12);
+          ctx.fill();
+          ctx.stroke();
+        } else if (biome.motif === "crystal") {
+          const spire = (x, height, halfWidth) => {
+            ctx.beginPath();
+            ctx.moveTo(x, fy - height);
+            ctx.lineTo(x + halfWidth * 0.48, fy - height * 0.18);
+            ctx.lineTo(x + halfWidth * 0.3, fy + tile * 0.12);
+            ctx.lineTo(x - halfWidth * 0.3, fy + tile * 0.12);
+            ctx.lineTo(x - halfWidth * 0.48, fy - height * 0.18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          };
+          spire(fx, tile * 0.42, tile * 0.22);
+          spire(fx - tile * 0.2, tile * 0.27, tile * 0.15);
+          spire(fx + tile * 0.2, tile * 0.31, tile * 0.16);
+          ctx.globalAlpha = 0.46;
+          ctx.strokeStyle = "#e0fbff";
+          ctx.beginPath();
+          ctx.moveTo(fx, fy - tile * 0.36);
+          ctx.lineTo(fx, fy + tile * 0.02);
+          ctx.stroke();
+        } else if (biome.motif === "mire") {
+          ctx.beginPath();
+          ctx.ellipse(fx, fy + tile * 0.06, width * 0.5, tile * 0.2, -0.08, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.globalAlpha = 0.24;
+          ctx.fillStyle = "#172d2a";
+          ctx.beginPath();
+          ctx.ellipse(fx + width * 0.12, fy + tile * 0.04, width * 0.2, tile * 0.075, 0.12, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (biome.motif === "lava") {
+          ctx.beginPath();
+          ctx.moveTo(fx - width * 0.5, fy + tile * 0.08);
+          ctx.lineTo(fx - width * 0.32, fy - tile * 0.2);
+          ctx.lineTo(fx + width * 0.08, fy - tile * 0.27);
+          ctx.lineTo(fx + width * 0.48, fy - tile * 0.02);
+          ctx.lineTo(fx + width * 0.34, fy + tile * 0.16);
+          ctx.lineTo(fx - width * 0.22, fy + tile * 0.2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.globalAlpha = 0.4;
+          ctx.strokeStyle = "#fb784a";
+          ctx.lineWidth = Math.max(1, tile * 0.035);
+          ctx.beginPath();
+          ctx.moveTo(fx - width * 0.12, fy - tile * 0.12);
+          ctx.lineTo(fx + width * 0.02, fy + tile * 0.02);
+          ctx.lineTo(fx - width * 0.04, fy + tile * 0.13);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       if (unlocked && biome?.motif === "lava" && !state.research?.unlocked?.thermal_suit && ((tx * 5 + ty * 3) % 4 === 0)) {
         ctx.save();
         ctx.globalAlpha = 0.2;
