@@ -3470,10 +3470,10 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.fill();
       ctx.globalAlpha = 1;
       if (["storage", "splitter", "merger"].includes(b.type)) {
-        drawLogisticsNodeOverlay(ctx, tile, b, getLogisticsNodeVisualProfile(state, b), cx, cy);
+        // Keep logistics buildings free of technical status labels.
       }
       if (["storage", "splitter", "merger"].includes(b.type)) {
-        drawLogisticsPortOverlay(ctx, tile, b, state);
+        // Port checks remain available in management when needed.
       }
       if (b.type === "storage") {
         const total = Object.values(b.storage || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
@@ -3588,21 +3588,6 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.strokeStyle = isSelected ? "#ffffff" : beltVisual.accent;
       ctx.lineWidth = isSelected ? 2.5 : 1.3;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
-      const beltFlow = getBeltFlowVisualProfile(b, state.placedBuildings || []);
-      const flowLabel = beltFlow.status === "BLOCKED" ? "BLOK" : beltFlow.status === "QUEUE" ? "RAD" : beltFlow.status === "NO_ROUTE" ? "KONIEC" : beltFlow.status === "MOVING" ? "TOK" : beltFlow.status === "CONNECTED" ? "NAPOJ" : "";
-      if (flowLabel) {
-        ctx.save();
-        ctx.fillStyle = "rgba(2,8,18,.88)";
-        ctx.beginPath();
-        ctx.roundRect(cx - tile * 0.24, cy - tile * 0.48, tile * 0.48, tile * 0.13, tile * 0.035);
-        ctx.fill();
-        ctx.fillStyle = beltFlow.color;
-        ctx.font = `800 ${Math.max(5, Math.floor(tile * 0.075))}px system-ui,sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(flowLabel, cx, cy - tile * 0.415);
-        ctx.restore();
-      }
       const beltItems = b.items || (b.itemOnBelt ? [{ id: b.itemOnBelt, progress: b.beltProgress || 0 }] : []);
       for (const it of beltItems) {
         const meta = ITEMS[it.id] || { color: "#facc15" };
@@ -3639,7 +3624,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.beginPath(); ctx.roundRect(cx - tile * 0.11, cy - tile * 0.11 + bob, tile * 0.22, tile * 0.22, tile * 0.04); ctx.fill();
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
       }
-      drawLogisticsTransferPulse(ctx, tile, b, state, animationTime, cx, cy);
+      // Actual item movement remains visible on belts without extra diagnostic pulses.
       if (b.splitFilter) {
         ctx.fillStyle = "#fde68a";
         ctx.font = `800 ${Math.max(7, Math.floor(tile * 0.13))}px system-ui, sans-serif`;
@@ -3774,14 +3759,12 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         const machineStatus = getMachineOperationalStatus(state, b);
         drawProductionMachine(ctx, b.type, px, py, tile, def.color, isSelected, animationTime, b.dir, { w: b.w || 2, h: b.h || 2 }, machineStatus);
         if (["smelter", "refinery", "assembler"].includes(b.type)) {
-          drawMachineFlowOverlay(ctx, tile, b, getMachineFlowVisualProfile(state, b));
-          drawMachineOutputTransferOverlay(ctx, tile, b, state, animationTime);
-          drawMachineInputTransferOverlay(ctx, tile, b, state);
+          // Detailed flow diagnostics remain available in management, not over the world view.
         }
         if (b.type === "miner") {
           const deposit = (state.deposits || []).find((item) => item.x === b.x && item.y === b.y);
           drawMinerExtractionOverlay(ctx, tile, b, deposit, animationTime, machineStatus);
-          drawMinerConveyorLink(ctx, tile, b, state.placedBuildings || [], animationTime);
+          // Mining activity remains visible without extra connection labels.
         }
       } else {
         ctx.fillStyle = def.color;
