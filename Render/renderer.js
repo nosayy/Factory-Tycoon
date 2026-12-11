@@ -150,7 +150,7 @@ function drawProductionMachine(ctx, type, px, py, tile, color, selected, time, d
   ctx.translate(px + width / 2, py + height / 2);
   ctx.rotate(angle);
   ctx.translate(-(px + width / 2), -(py + height / 2));
-  drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time);
+  drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, status);
   ctx.restore();
 }
 
