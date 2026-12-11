@@ -400,7 +400,6 @@ function drawSpriteMachineActivity(ctx, type, px, py, tile, time) {
   const cy = py + tile * 0.48;
   const phase = time * profile.speed + px * 0.013 + py * 0.009;
   const pulse = 0.5 + 0.5 * Math.sin(phase);
-  const scale = Math.max(0.65, Math.min(1.5, tile / 48));
   ctx.save();
   ctx.globalAlpha = 0.62 + pulse * 0.32;
   ctx.strokeStyle = profile.color;
