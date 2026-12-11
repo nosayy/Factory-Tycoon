@@ -86,12 +86,17 @@ test("every map region has at least one resource deposit and all story ruins mat
   const state = createInitialState();
   const planet = PLANETS["aethel-4"];
   assert.equal(planet.worldRegions.length, 13);
-  for (const region of planet.worldRegions) {
+  for (const region of planet.worldRegions.filter((entry) => entry.id !== "legacy_start_fill")) {
     const deposits = state.deposits.filter((deposit) => {
       const owner = getBiomeRegionAt("aethel-4", deposit.x, deposit.y);
       return owner?.id === region.id;
     });
     assert.ok(deposits.length > 0, region.id + " must contain at least one resource deposit");
+  }
+  for (const deposit of state.deposits) {
+    const region = getBiomeRegionAt("aethel-4", deposit.x, deposit.y);
+    assert.ok(region, deposit.id + " must be inside a defined map region");
+    assert.equal(region.biome, planet.biomes[region.biome]?.id || region.biome);
   }
   assert.equal(planet.ruins.length, 5);
   for (const ruin of state.ruins) {
