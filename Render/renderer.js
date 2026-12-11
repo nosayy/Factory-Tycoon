@@ -1,4 +1,4 @@
-import { drawTerrainTiles } from "./terrain-renderer.js?v=biome-surface-detail-v1";
+import { drawTerrainTiles } from "./terrain-renderer.js?v=seamless-biome-ground-v1";
 import { drawBiomeAtmosphere, drawBiomeFieldEventAtmosphere } from "./biome-renderer.js?v=atmosphere-import-1";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
 import { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-square-elbow-v10";
