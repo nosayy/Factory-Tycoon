@@ -52,6 +52,24 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 
 ### 1.2 Päť biómov
 
+**Nová architektúra sveta — oddelenie vzhľadu od hernej mriežky**
+
+Mapa bude mať samostatné vrstvy s vlastnou geometriou a pravidlami. Štvorcová mriežka zostáva iba pre logiku stavania, vlastníctvo sektorov, navigáciu a tvrdé kolízie.
+
+1. **Súvislý biome background:** organické SVG/masky a plynulé farebné prechody cez celý svet; bez štvorcových podstavcov. Toto je základná vrstva, ktorá určuje vizuálny charakter planéty.
+2. **Mäkké terénne prvky a nebezpečenstvá:** lávové prúdy, rašeliniská, pieskové polia, kryštálové platne či geotermálne oblasti. Majú vlastné polygonálne/SVG hranice, polohu v spojitom priestore a samostatné efekty pohybu, tepla alebo počasia; nie sú automaticky kolíziou.
+3. **Dekorácie:** vegetácia, kamene, kryštály, geologické útvary, trosky a atmosférické efekty. Sú samostatné objekty s vlastnou mierkou a ochranou okolo zdrojov či ruín.
+4. **Tvrdé bloky:** ložiská, ruiny, budovy, stroje a pevné prekážky. Môžu používať štvorcový pôdorys pre umiestnenie, ale kolízia sleduje iba skutočnú pevnú siluetu.
+5. **Herné pravidlá:** efekty sa vyhodnocujú podľa skutočnej polohy hráča v tvare prvku, nie podľa náhodného ID dlaždice. Každý prvok môže definovať rýchlosť, expozíciu, varovania, ochrannú výbavu a neskôr aj poškodenie.
+
+- [~] Prvý spojitý terénny prvok: nepravidelné lávové pole v juhovýchodnej vulkanickej oblasti má vlastnú svetovú geometriu nezávislú od dlaždíc. Spomaľuje hráča na 90 % a po 3/7/12 sekundách pobytu postupne varuje pred prehriatím a hroziacim kolapsom; tepelný oblek potláča expozíciu. Pridané testy geometrie, odomykania, rýchlosti, varovaní a organického vykreslenia. Zvyšok biomu nie je automaticky nebezpečný.
+- [~] Pohybové postihy založené na náhodnom vzorci jednotlivých štvorcov boli odstránené. Počasie zostáva samostatným biome-wide modifikátorom; ďalšie terénne efekty sa budú pridávať iba cez spojité prvky s vlastnou geometriou.
+- [ ] Nahradiť štvorcové vykreslenie základného povrchu jednou súvislou vrstvou planéty s organickými SVG/maskami piatich biomov; herná mriežka zostane iba pod ňou pre logiku.
+- [ ] Prepracovať geografiu piatich biomov na súvislé a vyvážené územia bez izolovaných kapsí; zachovať štartovací Rustlands areál, všetky ložiská, ruiny a odomykanie sektorov.
+- [ ] Doplniť ďalšie mäkké terénne prvky (rašelinisko, pieskové presypy, kryštálové polia, geotermálne prieduchy) s vlastnými pohybovými/ochrannými pravidlami.
+- [ ] Až potom doladiť hustotu dekorácií a tvrdé prekážky podľa nového tvaru krajiny.
+
+
 - [x] Rustlands — Planina železnej hrdze.
 - [x] Copper Dunes — Medené duny.
 - [x] Silicon Highlands — Kremíkové výšiny.
