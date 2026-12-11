@@ -544,17 +544,12 @@ export function buyUpgrade(state, kind) {
 }
 
 export function isTileUnlocked(state, tx, ty) {
-  // Biome fields describe visual/ecological geography, not sector ownership.
-  // A soft biome boundary may cross a sector edge and must never lock a
-  // walkable tile inside a sector the player has already unlocked.
-  const x = Math.floor(Number(tx));
-  const y = Math.floor(Number(ty));
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
-  return (state?.zones || []).some((zone) =>
-    zone.unlocked === true &&
-    x >= Number(zone.x1) && x <= Number(zone.x2) &&
-    y >= Number(zone.y1) && y <= Number(zone.y2)
-  );
+  const zones = state?.zones || [];
+  const region = getBiomeRegionAt(state?.planetId, tx, ty);
+  const owningZone = region && zones.find((zone) => zone.id === region.zoneId);
+  if (owningZone) return owningZone.unlocked === true;
+  // Minimal/custom test states and older third-party map definitions may not include region IDs.
+  return zones.some((zone) => zone.unlocked && tx >= zone.x1 && tx <= zone.x2 && ty >= zone.y1 && ty <= zone.y2);
 }
 
 const EXPLORATION_REVEAL_RADIUS = 3.25;
