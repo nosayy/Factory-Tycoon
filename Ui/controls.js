@@ -13,7 +13,7 @@ import {
   setPlayerMoveTarget,
   setPlayerMoveTargetNearRect
 } from "../Core/simulation.js";
-import { floatingActionButtons } from "../Render/renderer.js?v=clean-building-ground-v2";
+import { floatingActionButtons } from "../Render/renderer.js?v=special-structures-svg-v1";
 import { isPointInBuildingSpriteHitbox } from "../Data/buildingHitboxes.js";
 import { handleBack } from "./mobile.js";
 
