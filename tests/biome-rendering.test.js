@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getBiomeTerrainAtlasIndex, getResourceAtlasIndex} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex} from "../Render/renderer.js";
 
 test("player, robots and drones keep consistent readable scale at mobile and desktop tile sizes", () => {
   assert.equal(getCharacterVisualUnit(16), 5.44);
@@ -319,4 +319,13 @@ test("resource deposits map to stable authored atlas cells", () => {
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
   );
   assert.equal(getResourceAtlasIndex("unknown_resource"), 14);
+});
+
+
+test("each authored biome ruin uses its own landmark atlas cell", () => {
+  assert.deepEqual(
+    ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].map(getRuinAtlasIndex),
+    [0, 1, 2, 3, 4]
+  );
+  assert.equal(getRuinAtlasIndex("unknown_biome"), 0);
 });
