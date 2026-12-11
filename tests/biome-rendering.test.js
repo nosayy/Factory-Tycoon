@@ -154,3 +154,18 @@ test("storm lightning has deterministic timed flashes and safe fallback timing",
   assert.equal(getStormLightningProfile(-10).flash, 0);
   assert.ok(getStormLightningProfile(2.62).flash > 0);
 });
+
+
+test("building atlas sprites fill their complete rotated footprint bounds", async () => {
+  const { getBuildingSpriteBounds } = await import("../Render/renderer.js");
+  const one = getBuildingSpriteBounds(32, { w: 1, h: 1 });
+  assert.deepEqual(one, { x: 0.6400000000000006, y: 0.6400000000000006, width: 30.72, height: 30.72 });
+  const two = getBuildingSpriteBounds(32, { w: 2, h: 2 });
+  assert.equal(two.width, 61.44);
+  assert.equal(two.height, 61.44);
+  assert.ok(two.x > 0 && two.x < 32);
+  assert.ok(two.y > 0 && two.y < 32);
+  const rotated = getBuildingSpriteBounds(32, { w: 2, h: 1 });
+  assert.equal(rotated.width, 61.44);
+  assert.equal(rotated.height, 30.72);
+});
