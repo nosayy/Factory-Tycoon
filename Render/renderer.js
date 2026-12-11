@@ -421,17 +421,24 @@ export function getMachineOperationalStatus(state, building) {
   }
   const outputs = building.outputs || {};
   const outputLimit = BUILDINGS[building.type]?.bufferMax || 20;
-  const outputFull = Object.values(outputs).some((amount) => Number(amount) >= outputLimit);
-  if (outputFull) return { id: "blocked", label: "VÝSTUP PLNÝ", color: "#fbbf24", active: false };
   let hasInputs = false;
+  let outputBlocked = false;
   if (building.type === "smelter") {
-    hasInputs = Object.entries(SMELTER_RECIPES_FOR_RENDER).some(([item, recipe]) => Number(building.inputs?.[item]) > 0);
+    const availableRecipes = Object.entries(SMELTER_RECIPES_FOR_RENDER)
+      .filter(([item]) => Number(building.inputs?.[item]) > 0);
+    hasInputs = availableRecipes.length > 0;
+    outputBlocked = hasInputs && availableRecipes.every(([, recipe]) => Number(outputs[recipe.output]) >= outputLimit);
   } else if (building.type === "refinery") {
-    hasInputs = Object.keys(REFINERY_RECIPES_FOR_RENDER).some((item) => Number(building.inputs?.[item]) > 0);
+    const availableRecipes = Object.entries(REFINERY_RECIPES_FOR_RENDER)
+      .filter(([item]) => Number(building.inputs?.[item]) > 0);
+    hasInputs = availableRecipes.length > 0;
+    outputBlocked = hasInputs && availableRecipes.every(([, recipe]) => Number(outputs[recipe.output]) >= outputLimit);
   } else if (building.type === "assembler") {
     const recipe = ASSEMBLER_RECIPES_FOR_RENDER[building.recipeId || "wire_coil"];
     hasInputs = Boolean(recipe) && Object.entries(recipe.inputs).every(([item, amount]) => Number(building.inputs?.[item]) >= amount);
+    outputBlocked = Boolean(recipe) && Number(outputs[recipe.output]) >= outputLimit;
   }
+  if (outputBlocked) return { id: "blocked", label: "VÝSTUP PLNÝ", color: "#fbbf24", active: false };
   if (!hasInputs) return { id: "waiting_input", label: "ČAKÁ NA SUROVINY", color: "#fbbf24", active: false };
   return { id: "working", label: "VYRÁBA", color: "#4ade80", active: true };
 }
