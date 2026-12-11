@@ -294,6 +294,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         drawTurnTrack("#101923", tile * 0.68);
         drawTurnTrack(beltVisual.frame, tile * 0.66);
         drawTurnTrack(beltVisual.lane, tile * 0.45);
+        drawTurnTrack("rgba(10,18,27,.42)", tile * 0.34);
+        drawTurnTrack("rgba(178,205,220,.16)", Math.max(1, tile * 0.012));
         // Curved side rails use the same offset as straight belt rails, so
         // both edges meet cleanly at the two tile borders.
         for (const offset of [-0.285, 0.285]) {
@@ -355,23 +357,29 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
           ctx.fillRect(tile * (end.x - 0.012), -tile * 0.145, tile * 0.024, tile * 0.29);
         }
       }
-      // Rollers follow the same centerline as the moving material, including elbows.
+      // Animated tread plates travel around the exact same Bézier centerline as cargo.
+      // Their orientation follows the tangent, so the turn reads as a real moving belt.
       if (turnProfile) {
-        for (let i = 0; i < 5; i++) {
-          const t = (i + 1) / 6;
+        const treadPhase = (animationTime * 0.78) % 1;
+        for (let i = 0; i < 9; i++) {
+          const t = (i / 9 + treadPhase) % 1;
+          if (t < 0.035 || t > 0.965) continue;
           const point = turnPoint(t);
           const tangent = turnTangent(t);
-          const x = point.x, y = point.y;
           const angle = Math.atan2(tangent.y, tangent.x);
           ctx.save();
-          ctx.translate(x * tile, y * tile);
+          ctx.translate(point.x * tile, point.y * tile);
           ctx.rotate(angle);
+          ctx.lineCap = "round";
+          ctx.strokeStyle = "rgba(5,12,20,.72)";
+          ctx.lineWidth = Math.max(2, tile * 0.055);
+          ctx.beginPath(); ctx.moveTo(0, -tile * 0.19); ctx.lineTo(0, tile * 0.19); ctx.stroke();
           ctx.strokeStyle = beltVisual.roller;
-          ctx.lineWidth = Math.max(1, tile * 0.035);
-          ctx.beginPath(); ctx.moveTo(0, -tile * 0.205); ctx.lineTo(0, tile * 0.205); ctx.stroke();
-          ctx.strokeStyle = "rgba(226,232,240,.48)";
-          ctx.lineWidth = Math.max(1, tile * 0.012);
-          ctx.beginPath(); ctx.moveTo(tile * 0.008, -tile * 0.18); ctx.lineTo(tile * 0.008, tile * 0.18); ctx.stroke();
+          ctx.lineWidth = Math.max(1.5, tile * 0.026);
+          ctx.beginPath(); ctx.moveTo(-tile * 0.004, -tile * 0.185); ctx.lineTo(-tile * 0.004, tile * 0.185); ctx.stroke();
+          ctx.strokeStyle = "rgba(235,245,250,.48)";
+          ctx.lineWidth = Math.max(1, tile * 0.009);
+          ctx.beginPath(); ctx.moveTo(-tile * 0.008, -tile * 0.17); ctx.lineTo(-tile * 0.008, tile * 0.17); ctx.stroke();
           ctx.restore();
         }
       } else {
@@ -391,12 +399,23 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       // Small moving chevrons indicate flow along the belt centerline.
       const flow = (animationTime * 1.1) % 1;
       if (turnProfile) {
-        for (const t of [0.34 + flow * 0.12, 0.68 + flow * 0.12]) {
+        for (const t of [0.24 + flow * 0.18, 0.58 + flow * 0.18]) {
           const point = turnPoint(t);
-          const x = point.x, y = point.y;
-          ctx.fillStyle = beltVisual.motion;
-          ctx.globalAlpha = 0.58;
-          ctx.beginPath(); ctx.arc(x * tile, y * tile, Math.max(1, tile * 0.025), 0, Math.PI * 2); ctx.fill();
+          const tangent = turnTangent(t);
+          const angle = Math.atan2(tangent.y, tangent.x);
+          ctx.save();
+          ctx.translate(point.x * tile, point.y * tile);
+          ctx.rotate(angle);
+          ctx.strokeStyle = beltVisual.motion;
+          ctx.globalAlpha = 0.68;
+          ctx.lineWidth = Math.max(1.2, tile * 0.022);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-tile * 0.045, -tile * 0.055);
+          ctx.lineTo(tile * 0.012, 0);
+          ctx.lineTo(-tile * 0.045, tile * 0.055);
+          ctx.stroke();
+          ctx.restore();
         }
       } else {
         for (let i = 0; i < 2; i++) {
@@ -635,19 +654,23 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       if (!itemPosition) continue;
       const ix = itemPosition.x;
       const iy = itemPosition.y;
-      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.save();
+      ctx.translate(ix, iy);
+      ctx.rotate(itemPosition.angle || 0);
+      ctx.fillStyle = "rgba(0,0,0,0.38)";
       ctx.beginPath();
-      ctx.ellipse(ix + tile * 0.025, iy + tile * 0.045, tile * 0.16, tile * 0.12, 0, 0, Math.PI * 2);
+      ctx.ellipse(tile * 0.025, tile * 0.045, tile * 0.16, tile * 0.12, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = meta.color;
       ctx.beginPath();
-      ctx.roundRect(ix - tile * 0.105, iy - tile * 0.105, tile * 0.21, tile * 0.21, tile * 0.045);
+      ctx.roundRect(-tile * 0.105, -tile * 0.105, tile * 0.21, tile * 0.21, tile * 0.045);
       ctx.fill();
       ctx.strokeStyle = "#f8fafc";
       ctx.lineWidth = Math.max(1, tile * 0.018);
       ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,0.5)";
-      ctx.fillRect(ix - tile * 0.065, iy - tile * 0.075, tile * 0.13, tile * 0.025);
+      ctx.fillStyle = "rgba(255,255,255,0.52)";
+      ctx.fillRect(-tile * 0.065, -tile * 0.075, tile * 0.13, tile * 0.025);
+      ctx.restore();
     }
   }
 }

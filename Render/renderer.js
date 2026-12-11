@@ -1,7 +1,7 @@
 import { drawTerrainTiles } from "./terrain-renderer.js";
 import { drawBiomeAtmosphere, drawBiomeFieldEventAtmosphere } from "./biome-renderer.js?v=atmosphere-import-1";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
-import { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-elbow-flow-v4";
+import { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-elbow-v5";
 export { getBuildingRenderRotation } from "./machine-profiles.js";
 export { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-elbow-flow-v4";
 
@@ -9,7 +9,7 @@ export { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-elb
 import { drawEngineerAvatarSprite } from "./character-renderer.js";
 import { drawDroneAvatarSprite } from "./drone-renderer.js";
 import { drawColonists, drawPlayerPath, drawPlayerAvatars } from "./actor-renderer.js";
-import { drawWorldLayer } from "./world-layer-renderer.js?v=conveyor-flow-v4";
+import { drawWorldLayer } from "./world-layer-renderer.js?v=conveyor-elbow-v5";
 import { drawBuildPreview } from "./build-preview-renderer.js";
 import { drawFogAndDiscovery } from "./fog-renderer.js";
 import { drawWeatherOverlay } from "./weather-renderer.js";

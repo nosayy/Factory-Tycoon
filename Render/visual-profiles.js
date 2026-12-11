@@ -67,6 +67,7 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
   const turn = getBeltTurnProfile(belt, placedBuildings);
   let localX;
   let localY;
+  let angle = Math.atan2(dy, dx);
   if (turn) {
     // Match the drawn elbow and enter from the side occupied by the source belt.
     const t = progress;
@@ -77,6 +78,9 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
     const p2 = { x: p3.x - dx * 0.30, y: p3.y - dy * 0.30 };
     localX = u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x;
     localY = u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y;
+    const tangentX = 3*u*u*(p1.x-p0.x) + 6*u*t*(p2.x-p1.x) + 3*t*t*(p3.x-p2.x);
+    const tangentY = 3*u*u*(p1.y-p0.y) + 6*u*t*(p2.y-p1.y) + 3*t*t*(p3.y-p2.y);
+    angle = Math.atan2(tangentY, tangentX);
   } else {
     localX = (progress - 0.5) * dx;
     localY = (progress - 0.5) * dy;
@@ -84,6 +88,7 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
   return {
     x: (x + 0.5 + localX) * tile,
     y: (y + 0.5 + localY) * tile,
+    angle,
     progress
   };
 }

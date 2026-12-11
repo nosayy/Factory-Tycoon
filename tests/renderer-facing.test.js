@@ -104,6 +104,8 @@ test("conveyor cargo follows the curved path through a 90-degree turn", () => {
   assert.ok(Math.abs(end.x - 5.5 * 32) < 0.001);
   assert.ok(Math.abs(end.y - 5 * 32) < 0.001, "cargo reaches the exact south edge of this southbound elbow");
   assert.ok([start, middle, end].every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
+  assert.ok(Math.abs(start.angle) < 0.001, "cargo enters the elbow facing east");
+  assert.ok(Math.abs(end.angle + Math.PI / 2) < 0.001, "cargo leaves the elbow facing north");
 });
 
 test("conveyor cargo crosses both elbow seams without a positional jump", () => {
