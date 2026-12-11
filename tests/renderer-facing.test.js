@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -130,4 +130,23 @@ test("HUB operational visual profile safely handles malformed storage and time",
   assert.equal(profile.activeSlots, 1);
   assert.equal(profile.pulse, 0.5);
   assert.equal(profile.scanAngle, 0);
+});
+
+
+test("production machines use distinct motion signatures", () => {
+  const expected = {
+    miner: "drill",
+    generator: "rotor",
+    smelter: "heat",
+    refinery: "flow",
+    assembler: "arm",
+    nuclear_reactor: "containment"
+  };
+  for (const [type, motion] of Object.entries(expected)) {
+    const profile = getMachineAnimationProfile(type);
+    assert.equal(profile.motion, motion, type);
+    assert.ok(profile.speed > 0, type);
+    assert.match(profile.color, /^#[0-9a-f]{6}$/i, type);
+  }
+  assert.equal(new Set(Object.values(expected)).size, 6);
 });
