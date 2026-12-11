@@ -3107,3 +3107,27 @@ html.debug-mode #factory-debug { display: block !important; }
   #minimap-panel { top:calc(6px + var(--safe-top)) !important; right:calc(6px + var(--safe-right)) !important; width:116px !important; }
   #hud-controls { top:calc(var(--hud-safe-top) + 124px) !important; bottom:auto !important; }
 }
+
+
+/* Separate factory construction from character gameplay. */
+#btn-build-mode {
+  order: 8;
+  background: linear-gradient(135deg, rgba(8, 92, 130, .98), rgba(15, 54, 83, .98)) !important;
+  border-color: rgba(103, 232, 249, .7) !important;
+}
+#btn-build-mode.active {
+  background: linear-gradient(135deg, #0e7490, #075985) !important;
+  border-color: #67e8f9 !important;
+  box-shadow: 0 0 12px rgba(34, 211, 238, .24);
+}
+body.build-mode #joystick-zone,
+body.build-mode #btn-action {
+  display: none !important;
+}
+body:not(.build-mode) #hud-bottom,
+body:not(.build-mode) #build-submenu {
+  opacity: .48;
+  pointer-events: none;
+}
+body.build-mode #gameCanvas { cursor: grab; }
+body.build-mode #gameCanvas:active { cursor: grabbing; }
