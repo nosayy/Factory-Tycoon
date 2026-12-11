@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile, getMachineFlowVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -399,6 +399,26 @@ test("deposit visuals communicate richness tiers without trusting malformed valu
   assert.equal(getDepositVisualProfile({ item: "coal", richness: NaN }).sizeScale, 0.84);
   assert.equal(getDepositVisualProfile(null), null);
   assert.equal(getDepositVisualProfile({ item: "coal" }, NaN).pulse >= 0, true);
+});
+
+test("machine flow profile reports real buffers and correctly connected output belt", () => {
+  const machine = { id: "sm1", type: "smelter", x: 8, y: 10, w: 2, h: 2, dir: { dx: 1, dy: 0 }, inputs: { iron_ore: 3 }, outputs: { iron_ingot: 5 } };
+  const belt = { id: "out1", type: "belt", x: 10, y: 11, dir: { dx: 1, dy: 0 } };
+  const state = { placedBuildings: [machine, belt] };
+  const profile = getMachineFlowVisualProfile(state, machine);
+  assert.equal(profile.inputCount, 3);
+  assert.equal(profile.outputCount, 5);
+  assert.equal(profile.outputConnected, true);
+  assert.equal(profile.outputBeltId, "out1");
+  assert.equal(profile.outputPort.x, 10);
+  assert.equal(profile.outputPort.y, 11);
+  const disconnected = getMachineFlowVisualProfile({ placedBuildings: [machine] }, machine);
+  assert.equal(disconnected.outputConnected, false);
+  assert.equal(disconnected.outputState, "READY");
+  const full = getMachineFlowVisualProfile({ placedBuildings: [machine] }, { ...machine, outputs: { iron_ingot: 20 } });
+  assert.equal(full.outputState, "FULL");
+  assert.equal(full.outputRatio, 1);
+  assert.equal(getMachineFlowVisualProfile(state, { type: "miner" }), null);
 });
 
 test("conveyor flow profile distinguishes empty, moving, queued, blocked and disconnected belts", () => {
