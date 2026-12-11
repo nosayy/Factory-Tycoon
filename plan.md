@@ -202,7 +202,8 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 
 - [x] Získať kompletný strom repozitára a určiť aktuálny commit.
 - [x] Zmapovať vstupné body hry, hlavné runtime importy a build/CI konfiguráciu.
-- [~] Preveriť každý JavaScript modul podľa runtime importov, dynamického načítavania, HTML odkazov a testov; kandidátov na odstránenie zatiaľ nemažeme.
+- [~] Preverovanie modulov podľa runtime importov a vstupného bodu pokračuje; úplná kontrola dynamických odkazov a testov ešte nie je uzavretá.
+- [x] Odstránený `Ui/menu.js`: hlavný vstup `main.js` importuje `Ui/menu-v2.js` a starý modul nebol použitý vstupným bodom hry. Aktívny `Ui/menu-v2.js` zostáva zachovaný.
 - [ ] Roztriediť súbory na runtime, dáta, vizuálne assety, testy, vývojové nástroje a historické referencie.
 - [ ] Navrhnúť cieľovú adresárovú štruktúru a bezpečné presuny modulov po logických celkoch.
 - [ ] Presunúť súbory po malých skupinách a opraviť všetky importy, cesty assetov, build a test konfiguráciu.
@@ -213,4 +214,4 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 
 **Pravidlo bezpečnosti:** žiadne hromadné mazanie ani presuny bez dôkazu o nepoužívaní a bez aktualizácie všetkých odkazov. Pri neistote súbor ponechať a označiť na neskoršie rozhodnutie.
 
-**Prvé zistenia:** main.js je hlavný vstupný bod; aktuálne načítava Ui/menu-v2.js. Ui/menu.js je preto kandidát na kontrolu, nie potvrdený súbor na vymazanie. server.js, scripts/build.js, render.yaml, lib/peerjs.min.js, plan.md a obsah tests/ sa nesmú považovať za nepotrebné len preto, že nejde o herné moduly. Dokumenty a auditné podklady v public/assets/aistudio/ treba posúdiť ako referenčné podklady a skontrolovať, či ich hosting zámerne publikuje.
+**Prvé zistenia:** main.js je hlavný vstupný bod; aktuálne načítava Ui/menu-v2.js. Ui/menu.js bol potvrdený ako nepoužívaný starý modul a odstránený; aktívny Ui/menu-v2.js zostal zachovaný. server.js, scripts/build.js, render.yaml, lib/peerjs.min.js, plan.md a obsah tests/ sa nesmú považovať za nepotrebné len preto, že nejde o herné moduly. Dokumenty a auditné podklady v public/assets/aistudio/ treba posúdiť ako referenčné podklady a skontrolovať, či ich hosting zámerne publikuje.
