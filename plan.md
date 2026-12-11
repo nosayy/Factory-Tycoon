@@ -505,3 +505,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Ďalší E2E nález:** run `48867475902`, artefakt `16566356591`: test nová hra/HUD/inventár/minimapa/sprievodca/uloženie načítanie zlyhal pri navigácii do sekcie expedícií v manažmente. Na mobile je cieľová karta mimo viditeľnej oblasti alebo ju prekryje menu; na desktope test očakáva `aria-pressed=true`, no tlačidlo tento atribút nemá. Treba skontrolovať navigáciu manažmentu a opraviť prístupnosť/test selektor.
 - **Presné adresy:** [artefakt mapy a showcase](https://github.com/nosayy/Factory-Tycoon/actions/runs/48867705693/artifacts/16567250149); [artefakt E2E zlyhania](https://github.com/nosayy/Factory-Tycoon/actions/runs/48867475902/artifacts/16566356591).
 - **Stav:** [~] Rozmiestnenie ložísk vizuálne predbežne potvrdené, ďalšie riedenie pozastavené. [~] Budovy vizuálne predbežne skontrolované, detailný QA vrtáka otvorený. [ ] Opraviť 6 unit regresií a navigáciu sekcií manažmentu; potom zopakovať plnú sadu testov a screenshoty.
+
+
+### Regresie vrtáka 2×2 a navigácia manažmentu — oprava podľa CI, 11. 12. 2026
+
+- **Diagnóza:** po zväčšení footprintu vrtáka na 2×2 zostali niektoré staršie simulačné testy s implicitným 1×1 vrtákom a pásom priamo na susednom políčku. Produkčný výstup 2×2 vrtáka je správne posunutý na stred vonkajšej hrany, preto staré fixture prestali predstavovať reálne rozloženie. Test spojenia pásu tiež používal starú súradnicu.
+- **Zmeny:** `tests/biome-rendering.test.js` používa skutočný 2×2 footprint a správnu polohu pásu; staré logistické simulačné fixture explicitne zachovávajú 1×1 rozmery ako historické/legacy scenáre; `tests/industrial-layout.test.js` vyberá železné ložisko s voľným 2×2 priestorom a overuje, že taký štartovací bod existuje.
+- **Mobilný manažment:** `style.css` zobrazuje na úzkych obrazovkách všetkých 12 sekcií v dvoch radoch (6 stĺpcov), aby posledná karta Expedície nebola vytlačená pod obsah panela.
+- **Commity:** `e2a1a4d2fdca13061d2ccff509aa67ecc6c4bc9f`, `964902f24ae4aefb037ab0f7c85c9d26f41b33d3`, `d5685d075dc8b696fde9b5b04c082e092dee6c7b`, `005801ff349725ced815900fae4bacdecdd31485`.
+- **Testy a screenshoty:** čaká sa na CI z posledného commitu; nič zatiaľ neoznačovať za opravené, kým neprejde celá sada a nové desktop/mobile E2E.
+- **Stav:** [~] Opravy pripravené, čaká sa na automatické overenie.
