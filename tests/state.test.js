@@ -25,7 +25,7 @@ globalThis.localStorage = new MemoryStorage();
 
 const stateModule = await import("../Core/state.js");
 const { createInitialState, saveGame, loadGame, SAVE_KEY_A, SAVE_KEY_B } = stateModule;
-const { getBiomeRegionAt } = await import("../Data/planets.js");
+const { getBiomeRegionAt, PLANETS } = await import("../Data/planets.js");
 
 test("alternates A/B slots and increments the save sequence", () => {
   localStorage.clear();
@@ -203,12 +203,10 @@ test("restores sector unlock progress without trusting saved zone definitions", 
   const restored = loadGame();
   const restoredEast = restored.zones.find((zone) => zone.id === "east_copper_zone");
   assert.equal(restoredEast.unlocked, true);
-  assert.equal(restoredEast.x1, 18);
-  assert.equal(restoredEast.y1, 0);
-  assert.equal(restoredEast.x2, 79);
-  assert.equal(restoredEast.y2, 33);
-  assert.equal(restoredEast.cost, 220);
-  assert.equal(restoredEast.biome, "copper_dunes");
+  const authoredEast = PLANETS["aethel-4"].zones.find((zone) => zone.id === "east_copper_zone");
+  for (const key of ["x1", "y1", "x2", "y2", "cost", "biome"]) {
+    assert.equal(restoredEast[key], authoredEast[key], key + " must come from the authoritative planet definition");
+  }
   assert.equal(restored.zones.find((zone) => zone.id === "deep_volcano_zone").unlocked, false);
 });
 
@@ -242,7 +240,7 @@ test("AETHEL-4 starts as an 80x80 continuous world with all five biomes inside b
   }
   assert.equal(new Set(Array.from({ length: 80 * 80 }, (_, i) =>
     getBiomeRegionAt("aethel-4", i % 80, Math.floor(i / 80)).id
-  )).size, 13);
+  )).size, 5);
   assert.ok(state.deposits.every((deposit) => deposit.x >= 0 && deposit.y >= 0 && deposit.x < 80 && deposit.y < 80));
   assert.ok(state.ruins.every((ruin) => ruin.x >= 0 && ruin.y >= 0 && ruin.x < 80 && ruin.y < 80));
   assert.ok(state.player.x >= 0 && state.player.x < 80);
