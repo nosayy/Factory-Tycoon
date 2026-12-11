@@ -269,6 +269,46 @@ function drawBiomeTerrainAtlas(ctx, motif, px, py, tile, tx, ty) {
   return true;
 }
 
+const RESOURCE_ATLAS_INDEX = Object.freeze({
+  iron_ore: 0, copper_ore: 1, silicon_ore: 2, oil: 3, coal: 4,
+  titanium: 5, titanium_ore: 5, nickel_ore: 6, malachite: 7,
+  prism_shard: 8, sulfur_crystal: 9, geothermal_core: 10,
+  crystal: 11, uranium: 12, crystal_core: 13
+});
+
+export function getResourceAtlasIndex(itemId) {
+  return Object.prototype.hasOwnProperty.call(RESOURCE_ATLAS_INDEX, itemId)
+    ? RESOURCE_ATLAS_INDEX[itemId]
+    : 14;
+}
+
+const resourceAtlasLayout = TEXTURE_ATLASES.resources;
+const resourceAtlasImage = typeof Image !== "undefined" ? new Image() : null;
+let resourceAtlasBitmap = null;
+if (resourceAtlasImage) {
+  resourceAtlasImage.decoding = "async";
+  resourceAtlasImage.onload = () => {
+    if (typeof createImageBitmap !== "function") return;
+    createImageBitmap(resourceAtlasImage).then((bitmap) => {
+      resourceAtlasBitmap?.close?.();
+      resourceAtlasBitmap = bitmap;
+    }).catch(() => {});
+  };
+  resourceAtlasImage.src = new URL(resourceAtlasLayout.src, import.meta.url).href;
+}
+
+function drawResourceAtlasSprite(ctx, itemId, cx, cy, radius, alpha = 1) {
+  const source = resourceAtlasBitmap || (resourceAtlasImage?.complete && resourceAtlasImage.naturalWidth ? resourceAtlasImage : null);
+  const cell = getAtlasCellRect(resourceAtlasLayout, getResourceAtlasIndex(itemId));
+  if (!source || !cell) return false;
+  const size = radius * 2.5;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, cx - size / 2, cy - size / 2, size, size);
+  ctx.restore();
+  return true;
+}
+
 const buildingAtlasLayout = TEXTURE_ATLASES.buildings;
 const buildingAtlasImage = typeof Image !== "undefined" ? new Image() : null;
 let buildingAtlasBitmap = null;
@@ -2413,6 +2453,7 @@ export function getDepositVisualProfile(deposit, timeSeconds = 0) {
 }
 
 function drawOreDeposit(ctx, itemId, cx, cy, radius, tile, time, alpha = 1) {
+  if (drawResourceAtlasSprite(ctx, itemId, cx, cy, radius, alpha)) return;
   const palettes = {
     iron_ore: { base:"#513b35", dark:"#292b32", mid:"#9b6447", light:"#e7a36c", label:"Fe" },
     copper_ore: { base:"#31545a", dark:"#17424a", mid:"#c46d3b", light:"#ffc078", label:"Cu" },
