@@ -67,7 +67,7 @@ export function setupControls(canvas, state, options = {}) {
     if (btnBuildMode) {
       btnBuildMode.classList.toggle("active", buildMode);
       btnBuildMode.setAttribute("aria-pressed", String(buildMode));
-      btnBuildMode.textContent = buildMode ? "HRANIE" : "STAVAŤ";
+      btnBuildMode.textContent = buildMode ? "▶ HRANIE" : "🏗️ STAVAŤ";
       btnBuildMode.title = buildMode ? "Prepnúť do režimu hrania" : "Prepnúť do režimu stavania";
     }
     options.onBuildModeChange?.(buildMode);
