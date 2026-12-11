@@ -168,6 +168,21 @@ test("building atlas sprites fill their complete rotated footprint bounds", asyn
   const rotated = getBuildingSpriteBounds(32, { w: 2, h: 1 });
   assert.equal(rotated.width, 61.44);
   assert.equal(rotated.height, 30.72);
+  const { getBuildingAtlasSpriteTransform } = await import("../Render/renderer.js");
+  const vertical = getBuildingAtlasSpriteTransform(
+    32, { w: 1, h: 2 }, { w: 2, h: 1 }, { dx: 0, dy: 1 }
+  );
+  assert.equal(vertical.angle, Math.PI / 2);
+  assert.equal(vertical.centerX, 16);
+  assert.equal(vertical.centerY, 32);
+  assert.equal(vertical.width, 61.44);
+  assert.equal(vertical.height, 30.72);
+  const horizontal = getBuildingAtlasSpriteTransform(
+    32, { w: 2, h: 1 }, { w: 2, h: 1 }, { dx: 1, dy: 0 }
+  );
+  assert.equal(horizontal.angle, 0);
+  assert.equal(horizontal.centerX, 32);
+  assert.equal(horizontal.centerY, 16);
 });
 
 
