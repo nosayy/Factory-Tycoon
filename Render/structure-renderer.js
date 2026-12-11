@@ -160,9 +160,6 @@ export function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
   ctx.restore();
 }
 
-export function drawLaunchModuleStructure  ctx.restore();
-}
-
 export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, phaseText, detailText, time) {
   const stage = getLaunchModuleVisualStage({ completed, phaseIndex });
   const titles=["ZÁKLADNÝ TRUP","KONŠTRUKCIA MODULU","ENERGETICKÉ JADRO","ŠTARTOVACIE ZOSTAVY","MODUL PRIPRAVENÝ"];
@@ -218,9 +215,6 @@ export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, complet
   ctx.restore();
 }
 
-export function drawExpeditionCenter  ctx.restore();
-}
-
 export function drawExpeditionCenter(ctx,tile,rect,mission,time){
   const active=mission.status==="active",ready=mission.status==="ready";
   drawWorldStructure(ctx,tile,rect,active?"rgba(120,53,15,.38)":ready?"rgba(21,128,61,.38)":"rgba(8,91,105,.34)",active?"#fbbf24":ready?"#86efac":"#67e8f9",ready?"NÁVRAT TÍMU":active?"V TERÉNE":"EXPEDÍCIE",[active?`NÁVRAT ${Math.ceil(mission.remaining||0)} s`:ready?"VYZDVIHNI ZÁSIELKU":"VÝPRAVY A PRIESKUM"]);
@@ -270,9 +264,6 @@ export function drawExpeditionCenter(ctx,tile,rect,mission,time){
   ctx.restore();
 }
 
-export function drawMarketPost  ctx.restore();
-}
-
 export function drawMarketPost(ctx,tile,rect,time){
   drawWorldStructure(ctx,tile,rect,"rgba(120,53,15,.34)","#fbbf24","VÝKUPŇA",["SUROVINY • CR","PREDAJ MATERIÁLU"]);
   const x=rect.x*tile,y=rect.y*tile;
@@ -300,11 +291,8 @@ export function drawMarketPost(ctx,tile,rect,time){
   ctx.strokeStyle="#fef3c7";ctx.lineWidth=Math.max(1,tile*.02);
   ctx.beginPath();ctx.moveTo(x+tile*.52,y+tile*1.48);ctx.lineTo(x+tile*.52,y+tile*1.58);ctx.stroke();
   const blink=.5+.5*Math.sin(time*3);ctx.fillStyle="#fde68a";ctx.globalAlpha=blink;ctx.beginPath();ctx.arc(x+tile*1.62,y+tile*.76,tile*.045,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  drawSpecialStructureSprite(ctx, "market_post", x, y + tile * .02, tile * 2, tile * 2);
+  drawSpecialStructureSprite(ctx, "market_post", x, y + tile * .44, tile * 2, tile * 1.58);
   ctx.restore();
-}
-
-export function getRuinDiscoverySignalProfile  ctx.restore();
 }
 
 export function getRuinDiscoverySignalProfile(ruin, timeSeconds = 0) {
