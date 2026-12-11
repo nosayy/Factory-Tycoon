@@ -14,7 +14,7 @@ import {
   setPlayerMoveTargetNearRect
 } from "../Core/simulation.js";
 import { floatingActionButtons } from "../Render/renderer.js?v=special-structures-svg-v1";
-import { isPointInBuildingSpriteHitbox } from "../Data/buildingHitboxes.js?v=fixed-facility-hitboxes-v1";
+import { isPointInBuildingSpriteHitbox } from "../Data/buildingHitboxes.js?v=fixed-facility-hitboxes-v2";
 import { handleBack } from "./mobile.js";
 
 const buildItemLabel = (type) => {
