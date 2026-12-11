@@ -45,4 +45,9 @@ test("compact minimap zooms into the player area instead of compressing the whol
   assert.equal(full.startX, 0);
   assert.equal(full.visibleSize, 80);
   assert.ok(full.cell < geometry.cell);
+  const fractional = mapGeometry(canvas, 80, { x: 40.25, y: 38.75 }, 20);
+  assert.equal(fractional.startX, 30.25);
+  assert.equal(fractional.startY, 28.75);
 });
+
+test("zoomed minimap viewport remains inside world bounds", () => { const g = mapGeometry({ width: 340, height: 340 }, 80, { x: 0, y: 80 }, 16); assert.equal(g.startX, 0); assert.equal(g.startY, 64); assert.ok(g.startX + g.visibleSize <= 80); assert.ok(g.startY + g.visibleSize <= 80); });

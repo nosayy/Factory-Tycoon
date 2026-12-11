@@ -190,6 +190,9 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#minimap-canvas").click();
     await expect(page.locator("#minimap-panel")).toHaveClass(/expanded/);
     await expect(page.locator("#minimap-panel .minimap-legend")).toBeVisible();
+    await expect(page.locator("#minimap-canvas")).toHaveCSS("touch-action", "none");
+    await page.locator("#minimap-canvas").dispatchEvent("wheel", { deltaY: -120, clientX: 180, clientY: 180 });
+    await expect(page.locator("#minimap-status")).toContainText("ZOOM 1.2×");
     await expect(page.locator("#btn-minimap-close")).toBeVisible();
     await page.locator("#btn-minimap-close").click();
     await expect(page.locator("#minimap-panel")).not.toHaveClass(/expanded/);
