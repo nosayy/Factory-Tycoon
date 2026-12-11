@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -140,6 +140,17 @@ test("HUB drone traffic profile reports docked and active drone states safely", 
   assert.equal(malformed.total, 2);
   assert.ok(Number.isFinite(malformed.docked));
   assert.ok(Number.isFinite(malformed.approaching));
+});
+
+test("player-built facilities receive distinct non-restrictive ground identities", () => {
+  assert.deepEqual(getBuildingGroundIdentity("storage"), { group: "storage", color: "#38bdf8", pattern: "slots" });
+  assert.equal(getBuildingGroundIdentity("miner").group, "production");
+  assert.equal(getBuildingGroundIdentity("smelter").pattern, "workzone");
+  assert.equal(getBuildingGroundIdentity("generator").group, "power");
+  assert.equal(getBuildingGroundIdentity("nuclear_reactor").pattern, "warning");
+  assert.equal(getBuildingGroundIdentity("habitat_dome").group, "colony");
+  assert.equal(getBuildingGroundIdentity("belt"), null);
+  assert.equal(getBuildingGroundIdentity("unknown_building"), null);
 });
 
 test("HUB perimeter guidance profile animates deterministically and handles invalid time", () => {
