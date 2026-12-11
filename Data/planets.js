@@ -112,6 +112,10 @@ export const PLANETS = {
       { id: "dep_si_south_2", item: "prism_shard", x: 25, y: 42, richness: 3 },
       { id: "dep_rust_south_1", item: "iron_ore", x: 18, y: 62, richness: 3 },
       { id: "dep_rust_south_2", item: "copper_ore", x: 28, y: 70, richness: 3 },
+      // Doplnková železná žila v priemyselnom prepojení severnej a južnej plošiny.
+      { id: "dep_rust_industrial_1", item: "iron_ore", x: 42, y: 40, richness: 2 },
+      { id: "dep_rust_industrial_2", item: "iron_ore", x: 43, y: 40, richness: 2 },
+      { id: "dep_rust_industrial_3", item: "iron_ore", x: 42, y: 41, richness: 2 },
       { id: "dep_carbon_south_1", item: "coal", x: 43, y: 59, richness: 3 },
       { id: "dep_carbon_south_2", item: "sulfur_crystal", x: 50, y: 71, richness: 3 },
       { id: "dep_volcanic_south_1", item: "titanium", x: 65, y: 58, richness: 3 },
