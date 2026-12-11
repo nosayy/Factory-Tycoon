@@ -684,16 +684,9 @@ export function setupControls(canvas, state, options = {}) {
       }
       return;
     }
-    if (hitOnDown) {
-      const hitUp = hitFloatingButton(e.clientX, e.clientY);
-      if (hitUp === hitOnDown) {
-        if (hitOnDown === "rotate") rotateBuildDirection(state, true);
-        else if (hitOnDown === "confirm") confirmPlacement();
-        else if (hitOnDown === "move_b") beginSelectedBuildingMove();
-        else if (hitOnDown === "sell_b") sellSelectedBuilding(state);
-      }
-      return;
-    }
+    // Plávajúce stavebné akcie sú neplatné mimo Build Mode.
+    // Nevykonávame ich ani pri zastaranom pointer hit-teste.
+    if (hitOnDown) return;
 
     const tilePos = movedDist <= 8 && savedDownTile ? savedDownTile : screenToTile(e.clientX, e.clientY);
     state.hoverTile = tilePos;
