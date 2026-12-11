@@ -1,4 +1,4 @@
-import { drawTerrainTiles } from "./terrain-renderer.js?v=geological-formations-v1";
+import { drawTerrainTiles } from "./terrain-renderer.js?v=world-surface-layers-v1";
 import { drawBiomeAtmosphere, drawBiomeFieldEventAtmosphere } from "./biome-renderer.js?v=atmosphere-import-1";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
 import { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-square-elbow-v10";
@@ -9,14 +9,14 @@ export { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-squ
 import { drawEngineerAvatarSprite } from "./character-renderer.js?v=robot-equipment-v1";
 import { drawDroneAvatarSprite } from "./drone-renderer.js?v=robot-equipment-v2";
 import { drawColonists, drawPlayerPath, drawPlayerAvatars } from "./actor-renderer.js";
-import { drawWorldLayer } from "./world-layer-renderer.js?v=special-geometry-v2";
+import { drawWorldLayer } from "./world-layer-renderer.js?v=world-surface-layers-v1";
 import { drawBuildPreview } from "./build-preview-renderer.js";
 import { drawFogAndDiscovery } from "./fog-renderer.js";
 import { drawWeatherOverlay } from "./weather-renderer.js";
 import { MAP_SIZE, getTileSize } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { SMELTER_RECIPES as SMELTER_RECIPES_FOR_RENDER, REFINERY_RECIPES as REFINERY_RECIPES_FOR_RENDER, ASSEMBLER_RECIPES as ASSEMBLER_RECIPES_FOR_RENDER, ITEMS, LAUNCH_PHASES } from "../Data/items.js";
-import { isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBuildingFootprint, getBiomeMiningMultiplier, isBuildingUnderLoad, getBuildingDurabilityMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
+import { isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBuildingFootprint, getBiomeMiningMultiplier, isBuildingUnderLoad, getBuildingDurabilityMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
 import { getActiveLaunchRequirement, getResearchMultiplier, getBuildingOutputPort } from "../Core/logistics.js";
 import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
