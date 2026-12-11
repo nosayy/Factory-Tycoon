@@ -371,4 +371,5 @@
 - [x] Opravené zarovnanie kontaktnej hlavy vrtáka: jej stred sa počíta z celého uloženého pôdorysu (vrátane otočených a starších stavieb bez explicitných rozmerov), nie z ľavého horného dlaždicového bodu.
 - [x] Pridané regresné testy priebehu cyklu, plného bufferu, vypnutého stroja a neplatných vstupov.
 - [ ] Overiť čitateľnosť vrtáka, kontaktnej stopy a výstupného ukazovateľa na tablete pri rôznych zoomoch.
+- [x] Vizuálne prepojenie výstupu vrtáka s dopravníkom: renderer overuje skutočný výstupný port a susedný pás so správnym smerom; spoj je zelený a animovaný pri platnom napojení, žltý pri chýbajúcom/nesprávnom páse. Logistika a ekonomika zostávajú nezmenené; regresné testy pokrývajú správny smer aj nesprávnu orientáciu/vzdialenosť.
 - Poznámka: ložiská sa v aktuálnej simulácii nevyčerpávajú; vizuál preto zobrazuje skutočný cyklus a buffer stroja, nie vymyslený úbytok zásoby.
