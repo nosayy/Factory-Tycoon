@@ -1,7 +1,8 @@
 import { MAP_SIZE, getTileSize } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
+import { SMELTER_RECIPES as SMELTER_RECIPES_FOR_RENDER, REFINERY_RECIPES as REFINERY_RECIPES_FOR_RENDER, ASSEMBLER_RECIPES as ASSEMBLER_RECIPES_FOR_RENDER } from "../Data/items.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
-import { isTileUnlocked, isTileExplored, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBuildingFootprint, getBiomeMiningMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
+import { isTileUnlocked, isTileExplored, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBuildingFootprint, getBiomeMiningMultiplier, isBuildingUnderLoad, getBuildingDurabilityMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
 import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
@@ -104,10 +105,10 @@ export function getBuildingRenderRotation(dir = { dx: 1, dy: 0 }) {
   return 0;
 }
 
-function drawProductionMachine(ctx, type, px, py, tile, color, selected, time, dir, footprint) {
+function drawProductionMachine(ctx, type, px, py, tile, color, selected, time, dir, footprint, status) {
   const angle = getBuildingRenderRotation(dir);
   if (!angle) {
-    drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time);
+    drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, status);
     return;
   }
   const width = Math.max(1, Number(footprint?.w) || 1) * tile;
@@ -382,6 +383,59 @@ export function getStormLightningProfile(elapsed = 0) {
   return { flash: Math.max(0, Math.min(1, flash)), strikeX, cycleIndex };
 }
 
+export function getMachineOperationalStatus(state, building) {
+  if (!building || !["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(building.type)) {
+    return { id: "idle", label: "POHOTOVOSŤ", color: "#94a3b8", active: false };
+  }
+  if (building.enabled === false) return { id: "disabled", label: "VYPNUTÉ", color: "#94a3b8", active: false };
+  if (getBuildingDurabilityMultiplier(building) <= 0) return { id: "damaged", label: "PORUCHA", color: "#fb7185", active: false };
+  const efficiency = Number.isFinite(Number(state?.powerEfficiency))
+    ? Math.max(0, Math.min(1, Number(state.powerEfficiency)))
+    : 1;
+  if (isBuildingUnderLoad(building, state) && efficiency < 0.999) {
+    return { id: "low_power", label: "MÁLO ENERGIE", color: "#fbbf24", active: false };
+  }
+  if (building.type === "miner") {
+    if ((Number(building.bufferOut) || 0) >= (BUILDINGS.miner.bufferMax || 12)) {
+      return { id: "blocked", label: "VÝSTUP PLNÝ", color: "#fbbf24", active: false };
+    }
+    const deposit = (state?.deposits || []).find((item) => item.x === building.x && item.y === building.y);
+    return deposit
+      ? { id: "working", label: "ŤAŽÍ", color: "#4ade80", active: true }
+      : { id: "waiting_input", label: "CHÝBA LOŽISKO", color: "#fbbf24", active: false };
+  }
+  if (building.type === "generator") {
+    const hasDemand = (state?.placedBuildings || []).some((other) =>
+      other !== building && other.enabled !== false && isBuildingUnderLoad(other, state)
+    );
+    return hasDemand
+      ? { id: "working", label: "VYRÁBA ENERGIU", color: "#4ade80", active: true }
+      : { id: "standby", label: "POHOTOVOSŤ", color: "#94a3b8", active: false };
+  }
+  if (building.type === "nuclear_reactor") {
+    const fueled = (Number(building.inputs?.uranium_cell) || 0) > 0 &&
+      (Number(building.inputs?.crystal_capacitor) || 0) > 0;
+    return fueled
+      ? { id: "working", label: "REAKCIA AKTÍVNA", color: "#4ade80", active: true }
+      : { id: "waiting_input", label: "CHÝBA PALIVO", color: "#fbbf24", active: false };
+  }
+  const outputs = building.outputs || {};
+  const outputLimit = BUILDINGS[building.type]?.bufferMax || 20;
+  const outputFull = Object.values(outputs).some((amount) => Number(amount) >= outputLimit);
+  if (outputFull) return { id: "blocked", label: "VÝSTUP PLNÝ", color: "#fbbf24", active: false };
+  let hasInputs = false;
+  if (building.type === "smelter") {
+    hasInputs = Object.entries(SMELTER_RECIPES_FOR_RENDER).some(([item, recipe]) => Number(building.inputs?.[item]) > 0);
+  } else if (building.type === "refinery") {
+    hasInputs = Object.keys(REFINERY_RECIPES_FOR_RENDER).some((item) => Number(building.inputs?.[item]) > 0);
+  } else if (building.type === "assembler") {
+    const recipe = ASSEMBLER_RECIPES_FOR_RENDER[building.recipeId || "wire_coil"];
+    hasInputs = Boolean(recipe) && Object.entries(recipe.inputs).every(([item, amount]) => Number(building.inputs?.[item]) >= amount);
+  }
+  if (!hasInputs) return { id: "waiting_input", label: "ČAKÁ NA SUROVINY", color: "#fbbf24", active: false };
+  return { id: "working", label: "VYRÁBA", color: "#4ade80", active: true };
+}
+
 export function getMachineAnimationProfile(type) {
   const profiles = {
     miner: { motion: "drill", color: "#7dd3fc", speed: 5.2 },
@@ -392,6 +446,23 @@ export function getMachineAnimationProfile(type) {
     nuclear_reactor: { motion: "containment", color: "#4ade80", speed: 1.8 }
   };
   return profiles[type] || { motion: "idle", color: "#94a3b8", speed: 1 };
+}
+
+function drawMachineStatusIndicator(ctx, status, px, py, tile) {
+  if (!status || status.id === "idle") return;
+  const radius = Math.max(3, tile * 0.055);
+  const x = px + tile * 0.78;
+  const y = py + tile * 0.16;
+  ctx.save();
+  ctx.globalAlpha = 0.96;
+  ctx.fillStyle = "rgba(8, 15, 24, 0.88)";
+  ctx.beginPath(); ctx.arc(x, y, radius * 1.65, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = status.color;
+  ctx.lineWidth = Math.max(1.3, tile * 0.022);
+  ctx.beginPath(); ctx.arc(x, y, radius * 1.25, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = status.color;
+  ctx.beginPath(); ctx.arc(x, y, radius * (status.active ? 0.72 : 0.48), 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
 }
 
 function drawSpriteMachineActivity(ctx, type, px, py, tile, time) {
@@ -487,13 +558,13 @@ function drawSpriteMachineActivity(ctx, type, px, py, tile, time) {
   }
   ctx.restore();
 }
-function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time) {
+function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, status) {
   const spriteIndex = getBuildingSpriteIndex(type);
   if (spriteIndex !== null && spriteIndex > 0 && drawBuildingAtlasSprite(
     ctx, spriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96
   )) {
     const pulse = 0.55 + 0.45 * Math.sin(time * 3.4 + px * 0.02 + py * 0.01);
-    drawSpriteMachineActivity(ctx, type, px, py, tile, time);
+    if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time);\n    drawMachineStatusIndicator(ctx, status, px, py, tile);
     ctx.save();
     ctx.globalAlpha = 0.35 + pulse * 0.65;
     ctx.fillStyle = type === "smelter" ? "#ffb15e" : type === "generator" || type === "nuclear_reactor" ? "#7df9d0" : "#7deaff";
@@ -514,7 +585,7 @@ function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected
   const w = tile * 0.76;
   const h = tile * 0.76;
   const pulse = 0.5 + 0.5 * Math.sin(time * 4 + px * 0.03 + py * 0.02);
-  const accent = getProductionMachineAccent(type);
+  const accent = getProductionMachineAccent(type);\n  if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time);\n  drawMachineStatusIndicator(ctx, status, px, py, tile);
   const detail = getMachineDetailProfile(type);
   ctx.save();
   // Základňa a spodný tieň dávajú strojom hĺbku bez samostatných sprite assetov.
@@ -2614,7 +2685,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     } else {
       const productionMachine = ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(b.type);
       if (productionMachine) {
-        drawProductionMachine(ctx, b.type, px, py, tile, def.color, isSelected, animationTime, b.dir, { w: b.w || 2, h: b.h || 2 });
+        drawProductionMachine(ctx, b.type, px, py, tile, def.color, isSelected, animationTime, b.dir, { w: b.w || 2, h: b.h || 2 }, getMachineOperationalStatus(state, b));
       } else {
         ctx.fillStyle = def.color;
         ctx.globalAlpha = 0.85;
