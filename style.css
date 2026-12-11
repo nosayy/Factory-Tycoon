@@ -3131,3 +3131,7 @@ body:not(.build-mode) #build-submenu {
 }
 body.build-mode #gameCanvas { cursor: grab; }
 body.build-mode #gameCanvas:active { cursor: grabbing; }
+
+body:not(.build-mode) #btn-rotate,
+body:not(.build-mode) #btn-place,
+body:not(.build-mode) #btn-cancel-move { display: none !important; }
