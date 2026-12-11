@@ -597,7 +597,10 @@ test("conveyor flow profile distinguishes empty, moving, queued, blocked and dis
   assert.equal(getBeltFlowVisualProfile(belt, [belt]).status, "NO_ROUTE");
   const next = { type: "belt", x: 5, y: 4, dir: { dx: 1, dy: 0 }, items: [] };
   assert.equal(getBeltFlowVisualProfile(belt, [belt, next]).status, "CONNECTED");
-  assert.equal(getBeltFlowVisualProfile(belt, [belt, { ...next, dir: { dx: 0, dy: 1 } }]).status, "NO_ROUTE");
+  const turning = { ...next, dir: { dx: 0, dy: 1 } };
+  const turnProfile = getBeltTurnProfile(turning, [belt, turning]);
+  assert.equal(getBeltFlowVisualProfile(belt, [belt, turning]).status, "CONNECTED");
+  assert.ok(turnProfile, "90° receiving belt must expose a valid turn profile");
   assert.equal(getBeltFlowVisualProfile({ ...belt, items: [{ id: "iron_ore", progress: 0.4 }] }, [belt, next]).status, "MOVING");
   assert.equal(getBeltFlowVisualProfile({ ...belt, items: [{ id: "iron_ore", progress: 0.2 }, { id: "copper_ore", progress: 0.1 }] }, [belt, next]).status, "QUEUE");
   const fullNext = { ...next, items: [{ id: "iron_ore" }, { id: "iron_ore" }, { id: "iron_ore" }] };
