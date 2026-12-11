@@ -473,3 +473,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Presná adresa screenshotov:** čaká sa na nový browser artefakt; treba prezrieť `00-full-map.png` a päť záberov biómov.
 - **Vizuálna kontrola:** zatiaľ nepotvrdená. Treba skontrolovať, či nevznikli priveľké prázdne plochy a či každý bióm stále ponúka vhodné zdroje.
 - **Výsledok:** [~] Rozostupy upravené v kóde a regresnom teste; čaká sa na CI a screenshotovú kontrolu.
+
+
+## Celkový rozsah hry a neskoršia optimalizácia progresie
+
+- **Cieľ kampane:** minimálne 5+ hodín plnohodnotného hrania na prvej kompletnej mape/kampani. Čas má vychádzať z obsahu a zmysluplnej progresie, nie z umelého čakania.
+- **Rozsah:** päť biómov, prieskum mapy, hľadanie konkrétnych surovín, výrobné reťazce, výskum, rozširovanie továrne a postupné odomykanie obsahu.
+- **Dôležité rozhodnutie:** začiatok hry a jeho tempo sa zatiaľ cielene neoptimalizujú. Najprv dokončiť hlavné systémy a obsah Mapy 1.
+- **Neskorší blok:** po dokončení obsahu prejsť celú hru od nového uloženia až po koniec; merať čas, tempo a náročnosť jednotlivých míľnikov; následne upraviť tutorial, štartovacie zdroje, ceny, výskum, odomykanie sektorov a dĺžku výrobných reťazcov.
+- **Prijatie:** kampaň má prirodzenú progresiu a pri bežnom hraní poskytuje aspoň päť hodín obsahu; hráč má priebežne jasné ciele a dôvod skúmať ďalšie oblasti.
+- **Stav:** [ ] Odložené do fázy kompletného auditu hrateľnosti. Teraz nepridávať ďalšie rozširujúce funkcie len kvôli predlžovaniu času.
