@@ -29,8 +29,8 @@ test("host accepts a zone action when the authoritative remote position is nearb
   const state = createInitialState();
   state.credits = 1000;
   state.remotePlayer.active = true;
-  state.remotePlayer.targetX = 17.5;
-  state.remotePlayer.targetY = 11.5;
+  state.remotePlayer.targetX = 60.5;
+  state.remotePlayer.targetY = 20.5;
   state.research.biomeStoryClues = ["rust_archive", "rust_signal"];
 
   const result = applyHostCoopAction(state, {
@@ -185,8 +185,8 @@ test("host processes a repeated request id only once", () => {
   state.credits = 2000;
   state.research.biomeStoryClues = ["rust_archive", "rust_signal"];
   state.remotePlayer.active = true;
-  state.remotePlayer.targetX = 17.5;
-  state.remotePlayer.targetY = 11.5;
+  state.remotePlayer.targetX = 60.5;
+  state.remotePlayer.targetY = 20.5;
 
   const manager = new CoopManager(state, (payload) => applyHostCoopAction(state, payload));
   manager.role = "host";
