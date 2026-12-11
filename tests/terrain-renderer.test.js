@@ -36,7 +36,7 @@ test("unlocked biome terrain does not draw visible tile grid outlines", () => {
   const ctx = new Proxy({}, {
     get(target, key) {
       if (key in target) return target[key];
-      if (key === "createLinearGradient") return () => ({ addColorStop() {} });
+      if (key === "createLinearGradient" || key === "createRadialGradient") return () => ({ addColorStop() {} });
       return (...args) => calls.push(String(key));
     },
     set(target, key, value) {
