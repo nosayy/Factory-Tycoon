@@ -1,4 +1,5 @@
 import { ITEMS } from "../Data/items.js";
+import { getSpecialStructureTileBounds } from "../Data/specialStructureGeometry.js?v=special-geometry-v1";
 import { drawBuildingAtlasSprite, drawRuinAtlasSprite, drawSpecialStructureSprite } from "./atlas-renderer.js";
 import { getRuinLandmarkScale } from "./biome-profiles.js";
 import { getDroneDockPoint, getDroneRoutePoints, getDroneFlightProfile } from "./visual-profiles.js";
@@ -91,20 +92,15 @@ export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, titl
 
 export function getSpecialStructureRenderBounds(type, tile, rect) {
   const size = Math.max(1, Number(tile) || 1);
-  const x = Number(rect?.x) || 0;
-  const y = Number(rect?.y) || 0;
-  const w = Math.max(1, Number(rect?.w) || 1);
-  const profiles = {
-    furnaceSite: { x: -0.04, width: 0.08 },
-    launchPad: { x: -0.02, width: 0.04 },
-    expeditionPad: { x: 0, width: 0 },
-    marketPost: { x: 0, width: 0 }
+  const bounds = getSpecialStructureTileBounds(type, rect);
+  if (!bounds) return null;
+  return {
+    x: bounds.x * size,
+    y: bounds.y * size,
+    width: bounds.width * size,
+    height: bounds.height * size,
+    baselineY: bounds.baselineY * size
   };
-  const profile = profiles[type];
-  if (!profile) return null;
-  return { x: (x + profile.x) * size, y: (y + 0.44) * size,
-    width: (w + profile.width) * size, height: 1.58 * size,
-    baselineY: (y + 2.02) * size };
 }
 
 export function drawStructureStatusLight(ctx, x, y, tile, color, timeSeconds = 0, phase = 0) {
