@@ -84,3 +84,16 @@ test("debug session records a bounded real-player action timeline and issue mark
   assert.equal(report.actionTimeline[1].description, "Pás sa zasekol v zákrute");
   assert.ok(report.session.durationMs >= 0);
 });
+
+
+test("manual issue markers are included in copied reports and preserve the player description", () => {
+  const store = createDebugStore(10);
+  store.recordAction("POINTER_DOWN", { pointerType: "touch", x: 42, y: 58 });
+  const marker = store.markIssue("Tlačidlo stavania nereaguje");
+  const report = store.getReport();
+  assert.equal(marker.type, "USER_MARKER");
+  assert.equal(marker.description, "Tlačidlo stavania nereaguje");
+  assert.equal(report.actionTimeline.at(-1).type, "USER_MARKER");
+  assert.equal(report.actionTimeline.at(-1).description, "Tlačidlo stavania nereaguje");
+  assert.ok(report.events.some((event) => event.source === "user-marker" && event.message.includes("Tlačidlo stavania nereaguje")));
+});
