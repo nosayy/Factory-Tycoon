@@ -147,7 +147,8 @@ export function createInitialState() {
       },
       carryItem: null,
       carryCount: 0,
-      mineProgress: 0
+      mineProgress: 0,
+      terrainExposure: { featureId: null, seconds: 0, warningLevel: 0 }
     },
 
     remotePlayer: {
@@ -343,7 +344,8 @@ function normalizeState(raw) {
       inventory: {
         ...base.player.inventory,
         ...((raw.player && raw.player.inventory) || {})
-      }
+      },
+      terrainExposure: { featureId: null, seconds: 0, warningLevel: 0 }
     },
     remotePlayer: {
       ...base.remotePlayer,
