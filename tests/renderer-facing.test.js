@@ -91,20 +91,26 @@ test("conveyor visual profile detects only a real perpendicular upstream turn", 
 
 
 
-test("conveyor cargo follows the curved path through a 90-degree turn", () => {
+test("conveyor cargo follows two straight legs through an exact 90-degree elbow", () => {
   const incoming = { type: "belt", x: 4, y: 4, dir: { dx: 1, dy: 0 }, items: [] };
   const turning = { type: "belt", x: 5, y: 4, dir: { dx: 0, dy: 1 }, items: [] };
   const line = [incoming, turning];
   const start = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 0 }, 32, line);
+  const quarter = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 0.25 }, 32, line);
   const middle = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 0.5 }, 32, line);
+  const threeQuarter = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 0.75 }, 32, line);
   const end = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 1 }, 32, line);
   assert.ok(Math.abs(start.x - 5 * 32) < 0.001, "cargo enters from the west edge");
   assert.ok(Math.abs(start.y - 4.5 * 32) < 0.001);
-  assert.ok(middle.x < 5.5 * 32 && middle.y > 4.5 * 32, "cargo visibly follows the elbow");
+  assert.ok(Math.abs(quarter.x - 5.25 * 32) < 0.001 && Math.abs(quarter.y - 4.5 * 32) < 0.001, "first leg stays perfectly straight");
+  assert.ok(Math.abs(middle.x - 5.5 * 32) < 0.001 && Math.abs(middle.y - 4.5 * 32) < 0.001, "cargo reaches the exact square corner");
+  assert.ok(Math.abs(threeQuarter.x - 5.5 * 32) < 0.001 && Math.abs(threeQuarter.y - 4.25 * 32) < 0.001, "second leg stays perfectly straight");
   assert.ok(Math.abs(end.x - 5.5 * 32) < 0.001);
   assert.ok(Math.abs(end.y - 5 * 32) < 0.001, "cargo reaches the exact south edge of this southbound elbow");
   assert.ok([start, middle, end].every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
   assert.ok(Math.abs(start.angle) < 0.001, "cargo enters the elbow facing east");
+  assert.ok(Math.abs(quarter.angle) < 0.001, "cargo stays aligned with the first straight leg");
+  assert.ok(Math.abs(threeQuarter.angle - Math.PI / 2) < 0.001, "cargo aligns with the second straight leg");
   assert.ok(Math.abs(end.angle - Math.PI / 2) < 0.001, "cargo leaves this elbow facing south");
 });
 

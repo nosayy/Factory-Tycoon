@@ -69,18 +69,19 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
   let localY;
   let angle = Math.atan2(dy, dx);
   if (turn) {
-    // Match the drawn elbow and enter from the side occupied by the source belt.
-    const t = progress;
-    const u = 1 - t;
-    const p0 = { x: turn.entry.dx * 0.5, y: turn.entry.dy * 0.5 };
-    const p3 = { x: dx * 0.5, y: dy * 0.5 };
-    const p1 = { x: p0.x - turn.entry.dx * 0.30, y: p0.y - turn.entry.dy * 0.30 };
-    const p2 = { x: p3.x - dx * 0.30, y: p3.y - dy * 0.30 };
-    localX = u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x;
-    localY = u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y;
-    const tangentX = 3*u*u*(p1.x-p0.x) + 6*u*t*(p2.x-p1.x) + 3*t*t*(p3.x-p2.x);
-    const tangentY = 3*u*u*(p1.y-p0.y) + 6*u*t*(p2.y-p1.y) + 3*t*t*(p3.y-p2.y);
-    angle = Math.atan2(tangentY, tangentX);
+    // Cargo follows two straight half-tile legs with a crisp 90-degree turn.
+    // The corner is at progress 0.5, so the visual path joins both belt edges exactly.
+    if (progress <= 0.5) {
+      const k = progress * 2;
+      localX = turn.entry.dx * (0.5 - 0.5 * k);
+      localY = turn.entry.dy * (0.5 - 0.5 * k);
+      angle = Math.atan2(-turn.entry.dy, -turn.entry.dx);
+    } else {
+      const k = (progress - 0.5) * 2;
+      localX = dx * 0.5 * k;
+      localY = dy * 0.5 * k;
+      angle = Math.atan2(dy, dx);
+    }
   } else {
     localX = (progress - 0.5) * dx;
     localY = (progress - 0.5) * dy;

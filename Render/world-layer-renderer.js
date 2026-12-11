@@ -255,39 +255,37 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.fillStyle = beltVisual.frame;
         ctx.fillRect(-tile * 0.5, -tile * 0.33, tile, tile * 0.66);
       }
-      const turnPath = turnProfile ? (() => {
-        const p0 = { x: turnProfile.entry.dx * 0.5, y: turnProfile.entry.dy * 0.5 };
-        const p3 = { x: turnProfile.outgoing.dx * 0.5, y: turnProfile.outgoing.dy * 0.5 };
-        return {
-          p0,
-          p1: { x: p0.x - turnProfile.entry.dx * 0.30, y: p0.y - turnProfile.entry.dy * 0.30 },
-          p2: { x: p3.x - turnProfile.outgoing.dx * 0.30, y: p3.y - turnProfile.outgoing.dy * 0.30 },
-          p3
-        };
-      })() : null;
+      // A true square elbow: two straight half-tile legs meeting at one exact
+      // 90-degree corner. This deliberately matches the rectangular straight belts.
+      const turnPath = turnProfile ? {
+        p0: { x: turnProfile.entry.dx * 0.5, y: turnProfile.entry.dy * 0.5 },
+        corner: { x: 0, y: 0 },
+        p3: { x: turnProfile.outgoing.dx * 0.5, y: turnProfile.outgoing.dy * 0.5 },
+        incoming: turnProfile.incoming,
+        outgoing: turnProfile.outgoing
+      } : null;
       const turnPoint = (t) => {
-        const u = 1 - t, p = turnPath;
-        return {
-          x: u*u*u*p.p0.x + 3*u*u*t*p.p1.x + 3*u*t*t*p.p2.x + t*t*t*p.p3.x,
-          y: u*u*u*p.p0.y + 3*u*u*t*p.p1.y + 3*u*t*t*p.p2.y + t*t*t*p.p3.y
-        };
+        const p = turnPath;
+        if (t <= 0.5) {
+          const k = Math.max(0, Math.min(1, t * 2));
+          return { x: p.p0.x * (1 - k), y: p.p0.y * (1 - k) };
+        }
+        const k = Math.max(0, Math.min(1, (t - 0.5) * 2));
+        return { x: p.p3.x * k, y: p.p3.y * k };
       };
-      const turnTangent = (t) => {
-        const u = 1 - t, p = turnPath;
-        return {
-          x: 3*u*u*(p.p1.x-p.p0.x) + 6*u*t*(p.p2.x-p.p1.x) + 3*t*t*(p.p3.x-p.p2.x),
-          y: 3*u*u*(p.p1.y-p.p0.y) + 6*u*t*(p.p2.y-p.p1.y) + 3*t*t*(p.p3.y-p.p2.y)
-        };
-      };
+      const turnTangent = (t) => t < 0.5
+        ? { x: -turnPath.p0.x, y: -turnPath.p0.y }
+        : { x: turnPath.p3.x, y: turnPath.p3.y };
       const drawTurnTrack = (stroke, width) => {
         const p = turnPath;
         ctx.beginPath();
         ctx.moveTo(p.p0.x * tile, p.p0.y * tile);
-        ctx.bezierCurveTo(p.p1.x * tile, p.p1.y * tile, p.p2.x * tile, p.p2.y * tile, p.p3.x * tile, p.p3.y * tile);
+        ctx.lineTo(0, 0);
+        ctx.lineTo(p.p3.x * tile, p.p3.y * tile);
         ctx.strokeStyle = stroke;
         ctx.lineWidth = width;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
+        ctx.lineCap = "butt";
+        ctx.lineJoin = "miter";
         ctx.stroke();
       };
       if (turnProfile) {
@@ -296,25 +294,24 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         drawTurnTrack(beltVisual.lane, tile * 0.45);
         drawTurnTrack("rgba(10,18,27,.42)", tile * 0.34);
         drawTurnTrack("rgba(178,205,220,.16)", Math.max(1, tile * 0.012));
-        // Curved side rails use the same offset as straight belt rails, so
-        // both edges meet cleanly at the two tile borders.
+        // Each rail is a true offset polyline. Its mitered corner is the exact
+        // intersection of the two straight rail runs, not a sampled curve.
+        const n1 = { x: -turnPath.incoming.dy, y: turnPath.incoming.dx };
+        const n2 = { x: -turnPath.outgoing.dy, y: turnPath.outgoing.dx };
         for (const offset of [-0.285, 0.285]) {
+          const points = [
+            { x: turnPath.p0.x + n1.x * offset, y: turnPath.p0.y + n1.y * offset },
+            { x: (n1.x + n2.x) * offset, y: (n1.y + n2.y) * offset },
+            { x: turnPath.p3.x + n2.x * offset, y: turnPath.p3.y + n2.y * offset }
+          ];
           ctx.beginPath();
-          for (let i = 0; i <= 20; i++) {
-            const t = i / 20;
-            const point = turnPoint(t);
-            const tangent = turnTangent(t);
-            const length = Math.hypot(tangent.x, tangent.y) || 1;
-            const nx = -tangent.y / length;
-            const ny = tangent.x / length;
-            const x = (point.x + nx * offset) * tile;
-            const y = (point.y + ny * offset) * tile;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
+          ctx.moveTo(points[0].x * tile, points[0].y * tile);
+          ctx.lineTo(points[1].x * tile, points[1].y * tile);
+          ctx.lineTo(points[2].x * tile, points[2].y * tile);
           ctx.strokeStyle = "#172633";
           ctx.lineWidth = tile * 0.09;
-          ctx.lineCap = "round";
+          ctx.lineCap = "butt";
+          ctx.lineJoin = "miter";
           ctx.stroke();
           ctx.strokeStyle = beltVisual.rail;
           ctx.lineWidth = Math.max(1, tile * 0.035);
@@ -357,7 +354,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
           ctx.fillRect(tile * (end.x - 0.012), -tile * 0.145, tile * 0.024, tile * 0.29);
         }
       }
-      // Animated tread plates travel around the exact same Bézier centerline as cargo.
+      // Animated tread plates travel along the same two straight legs and sharp corner as cargo.
       // Their orientation follows the tangent, so the turn reads as a real moving belt.
       if (turnProfile) {
         const treadPhase = (animationTime * 0.78) % 1;
@@ -370,7 +367,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
           ctx.save();
           ctx.translate(point.x * tile, point.y * tile);
           ctx.rotate(angle);
-          ctx.lineCap = "round";
+          ctx.lineCap = "butt";
           ctx.strokeStyle = "rgba(5,12,20,.72)";
           ctx.lineWidth = Math.max(2, tile * 0.055);
           ctx.beginPath(); ctx.moveTo(0, -tile * 0.19); ctx.lineTo(0, tile * 0.19); ctx.stroke();
@@ -396,7 +393,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         }
         ctx.restore();
       }
-      // Small moving chevrons indicate flow along the belt centerline.
+      // Small moving chevrons indicate flow along the two straight legs.
       const flow = (animationTime * 1.1) % 1;
       if (turnProfile) {
         for (const t of [0.24 + flow * 0.18, 0.58 + flow * 0.18]) {
