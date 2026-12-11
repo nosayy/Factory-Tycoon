@@ -3,6 +3,19 @@ import { drawBuildingAtlasSprite, drawRuinAtlasSprite } from "./atlas-renderer.j
 import { getRuinLandmarkScale } from "./biome-profiles.js";
 import { getDroneDockPoint, getDroneRoutePoints, getDroneFlightProfile } from "./visual-profiles.js";
 
+const HUB_STORAGE_SHORT_LABELS = {
+  iron_ore: "FeRuda",
+  copper_ore: "CuRuda",
+  coal: "Uhlie",
+  silicon_ore: "SiRuda",
+  iron_ingot: "FeIng",
+  copper_ingot: "CuIng",
+  silicon_wafer: "SiBlok",
+  wire_coil: "Drôt",
+  iron_plate: "Plát",
+  power_coil: "Cievka"
+};
+
 const RUIN_BIOME_COLORS = {
   rustlands: ["rgba(155, 104, 64, 0.18)", "#d7a36c"],
   copper_dunes: ["rgba(226, 138, 69, 0.18)", "#f4b56b"],
@@ -23,8 +36,7 @@ import {
   drawMinerExtractionOverlay,
   drawMachineStatusIndicator,
   drawSpriteMachineActivity,
-  drawProductionMachineUnrotated,
-  SHORT_LABELS
+  drawProductionMachineUnrotated
 } from "./machine-renderer.js?v=hub-storage-fix-2";
 
 export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subtitleLines = []) {
@@ -471,7 +483,7 @@ export function formatHubStorageLines(storage) {
   const st = storage || {};
   const entries = Object.entries(st)
     .filter(([, qty]) => (Number(qty) || 0) > 0)
-    .map(([id, qty]) => `${SHORT_LABELS[id] || ITEMS[id]?.name || id}:${qty}`);
+    .map(([id, qty]) => `${HUB_STORAGE_SHORT_LABELS[id] || ITEMS[id]?.name || id}:${qty}`);
 
   if (entries.length === 0) {
     return ["Prázdny sklad"];
