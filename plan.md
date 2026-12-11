@@ -555,3 +555,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Testy:** `tests/world-detail-renderer.test.js` overuje stabilitu vzoriek, dostatočnú hustotu, nezarovnanie na mriežku a rozdielnosť vzoriek medzi biómami.
 - **Commity:** `b76f56b6878254feb16d8c27b36ce8181bb72b93` (renderer), `dccc328b4be708cd31ed6ec56770199f084cd1e4` (regresné testy).
 - **QA:** čaká sa na CI a nový screenshotový artefakt. Vizuálne potvrdiť najmä Rustlands štrk pri bežnom priblížení a na mobile; ak textúra pôsobí príliš bodkovane alebo zaťažuje render, upraviť hustotu/veľkosť podľa screenshotov.
+
+
+### Obnovenie zaseknutého Chromium QA – povrchové materiály
+- Pôvodný CI run [48877335761](https://github.com/nosayy/Factory-Tycoon/actions/runs/48877335761) dokončil unit testy, kontrolu syntaxe a build úspešne, ale Chromium E2E zostalo visieť v stave `in_progress` bez novej aktualizácie a bez artefaktov. Po uplynutí limitu 20 minút ide o neštandardne zaseknutý runner; jeho výsledok sa nepovažuje za úspešný.
+- Obnovujeme overenie novým CI behom bez zásahu do herného kódu. Povrchové materiály sa nemenia, kým nebudú k dispozícii reálne screenshoty.
+- Ďalší krok: skontrolovať nový beh, stiahnuť screenshotový artefakt a vizuálne vyhodnotiť všetkých päť biómov na desktope aj mobile.
+- Stav: [~] Unit/syntax/build v pôvodnom behu prešli; Chromium a vizuálna QA čakajú na nový beh.
