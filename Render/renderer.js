@@ -691,6 +691,32 @@ export function getMachineFlowVisualProfile(state, building) {
   };
 }
 
+export function getMachineOutputTransferVisualProfile(state, building, timeSeconds = 0) {
+  if (!building || !["smelter", "refinery", "assembler"].includes(building.type)) return null;
+  const outputEntry = Object.entries(building.outputs || {})
+    .find(([, quantity]) => Number.isFinite(Number(quantity)) && Number(quantity) > 0);
+  if (!outputEntry) return { status: "EMPTY", itemId: null, ready: false, blocked: false, connected: false };
+  const [itemId] = outputEntry;
+  const port = getBuildingOutputPort(building);
+  const direction = building.dir || { dx: 1, dy: 0 };
+  const belt = (state?.placedBuildings || []).find((candidate) =>
+    candidate.type === "belt" && candidate.x === port.targetX && candidate.y === port.targetY &&
+    (candidate.dir?.dx ?? 1) === direction.dx && (candidate.dir?.dy ?? 0) === direction.dy
+  );
+  if (!belt) {
+    return { status: "NO_ROUTE", itemId, ready: false, blocked: false, connected: false, ...port };
+  }
+  const items = Array.isArray(belt.items) ? belt.items : [];
+  const last = items[items.length - 1];
+  const capacity = Math.max(1, Number(BUILDINGS.belt?.maxItems) || 3);
+  const ready = items.length < capacity && (!last || Number(last.progress) > 0.34);
+  const phase = Number.isFinite(timeSeconds) ? ((timeSeconds % 0.64) + 0.64) % 0.64 / 0.64 : 0;
+  return {
+    status: ready ? "READY" : "BLOCKED", itemId, ready, blocked: !ready, connected: true,
+    progress: ready ? phase : 0, ...port, beltId: belt.id || null
+  };
+}
+
 export function getMachineOperationalStatus(state, building) {
   if (!building || !["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(building.type)) {
     return { id: "idle", label: "POHOTOVOSŤ", color: "#94a3b8", active: false };
@@ -791,6 +817,42 @@ export function getMinerExtractionVisualProfile(building, deposit, timeSeconds =
     contactPulse: active ? 0.5 + 0.5 * Math.sin(time * 9.5) : 0,
     item: typeof deposit?.item === "string" ? deposit.item : "iron_ore"
   };
+}
+
+function drawMachineOutputTransferOverlay(ctx, tile, building, state, time) {
+  const profile = getMachineOutputTransferVisualProfile(state, building, time);
+  if (!profile || profile.status === "EMPTY") return;
+  const sourceX = ((profile.sourceX ?? building.x) + 0.5) * tile;
+  const sourceY = ((profile.sourceY ?? building.y) + 0.5) * tile;
+  const targetX = ((profile.targetX ?? building.x) + 0.5) * tile;
+  const targetY = ((profile.targetY ?? building.y) + 0.5) * tile;
+  const color = profile.ready ? (ITEMS[profile.itemId]?.color || "#4ade80") : profile.blocked ? "#fb7185" : "#fbbf24";
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = profile.ready ? 0.82 : 0.48;
+  ctx.lineWidth = Math.max(2, tile * 0.055);
+  ctx.setLineDash(profile.ready ? [tile * 0.08, tile * 0.055] : [tile * 0.035, tile * 0.06]);
+  ctx.beginPath(); ctx.moveTo(sourceX, sourceY); ctx.lineTo(targetX, targetY); ctx.stroke();
+  ctx.setLineDash([]);
+  if (profile.ready) {
+    const t = 0.12 + profile.progress * 0.76;
+    const x = sourceX + (targetX - sourceX) * t;
+    const y = sourceY + (targetY - sourceY) * t;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = tile * 0.14;
+    ctx.beginPath(); ctx.arc(x, y, Math.max(2.5, tile * 0.07), 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = Math.max(1, tile * 0.018);
+    ctx.stroke();
+  } else {
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(targetX, targetY, Math.max(2.5, tile * 0.075), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
 
 function drawMachineFlowOverlay(ctx, tile, building, profile) {
@@ -3639,6 +3701,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         drawProductionMachine(ctx, b.type, px, py, tile, def.color, isSelected, animationTime, b.dir, { w: b.w || 2, h: b.h || 2 }, machineStatus);
         if (["smelter", "refinery", "assembler"].includes(b.type)) {
           drawMachineFlowOverlay(ctx, tile, b, getMachineFlowVisualProfile(state, b));
+          drawMachineOutputTransferOverlay(ctx, tile, b, state, animationTime);
         }
         if (b.type === "miner") {
           const deposit = (state.deposits || []).find((item) => item.x === b.x && item.y === b.y);
