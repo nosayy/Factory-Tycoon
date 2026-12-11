@@ -158,14 +158,14 @@ test("ruin discovery ground signal changes from scanning to discovered state", (
   assert.ok(invalid.pulse >= 0 && invalid.pulse <= 1);
 });
 
-test("biome vegetation animation is deterministic, wind-driven and limited to natural biomes", () => {
+test("biome vegetation animation is deterministic, wind-driven and supports all five biomes", () => {
   const mire = getBiomeVegetationProfile("mire", 5, 12);
   assert.deepEqual(mire, getBiomeVegetationProfile("mire", 5, 12));
   assert.ok(Math.abs(mire.sway) <= 0.12);
   assert.ok(mire.pulse >= 0 && mire.pulse <= 1);
   assert.ok(Math.abs(getBiomeVegetationProfile("strata", 5, 12).sway) <= 0.075);
-  assert.equal(getBiomeVegetationProfile("crystal", 5, 12), null);
-  assert.equal(getBiomeVegetationProfile("lava", 5, 12), null);
+  assert.equal(getBiomeVegetationProfile("crystal", 5, 12).motif, "crystal");
+  assert.equal(getBiomeVegetationProfile("lava", 5, 12).motif, "lava");
   const invalid = getBiomeVegetationProfile("mire", NaN, NaN);
   assert.equal(invalid.sway, 0);
   assert.equal(invalid.pulse, 0.5);
