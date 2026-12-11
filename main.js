@@ -541,6 +541,24 @@ function loop(now) {
   if (diagnosticTimer >= 8) {
     diagnosticTimer = 0;
     try {
+      const memory = performance.memory ? { usedMB: Math.round(performance.memory.usedJSHeapSize / 1048576), totalMB: Math.round(performance.memory.totalJSHeapSize / 1048576), limitMB: Math.round(performance.memory.jsHeapSizeLimit / 1048576) } : "nepodporované";
+      debugConsole.setContext({
+        slot: activeSaveSlot,
+        viewport: window.innerWidth + "×" + window.innerHeight,
+        layout: document.body.dataset.layout || "unknown",
+        canvas: canvas ? canvas.width + "×" + canvas.height : "missing",
+        dpr: window.devicePixelRatio || 1,
+        fps: Math.round(1 / Math.max(dt, 0.001)),
+        memory,
+        player: state.player ? { x: Number(state.player.x.toFixed?.(2) ?? state.player.x), y: Number(state.player.y.toFixed?.(2) ?? state.player.y) } : null,
+        buildings: state.placedBuildings?.length || 0,
+        buildMode: Boolean(state.buildMode),
+        selectedTool: state.selectedTool || "none",
+        input: state.input ? { joyX: state.input.joyX || 0, joyY: state.input.joyY || 0, actionHeld: Boolean(state.input.actionHeld), keys: [...(state.input.keys || [])] } : null,
+        environment: { weather: state.environment?.weather || "unknown", elapsed: Math.round(state.environment?.elapsed || 0) },
+        coop: coopManager ? { role: coopManager.role, connections: coopManager.connections?.length || 0, status: state.coopStatus || "unknown" } : { role: "none", connections: 0 },
+        fatalError: fatalError || null
+      });
       for (const finding of collectGameDiagnostics(state)) {
         debugConsole.add(finding.level, finding.message, finding.source, finding.key);
       }
