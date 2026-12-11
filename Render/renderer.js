@@ -9,7 +9,7 @@ export { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-squ
 import { drawEngineerAvatarSprite } from "./character-renderer.js?v=robot-equipment-v1";
 import { drawDroneAvatarSprite } from "./drone-renderer.js?v=robot-equipment-v2";
 import { drawColonists, drawPlayerPath, drawPlayerAvatars } from "./actor-renderer.js";
-import { drawWorldLayer } from "./world-layer-renderer.js?v=machine-fallback-footprint-v1";
+import { drawWorldLayer } from "./world-layer-renderer.js?v=hub-atlas-ramp-v1";
 import { drawBuildPreview } from "./build-preview-renderer.js";
 import { drawFogAndDiscovery } from "./fog-renderer.js";
 import { drawWeatherOverlay } from "./weather-renderer.js";
