@@ -505,9 +505,10 @@ export function getStormLightningProfile(elapsed = 0) {
 export function getLogisticsNodeVisualProfile(state, building) {
   if (!building || !["storage", "splitter", "merger"].includes(building.type)) return null;
   const buildings = state?.placedBuildings || [];
-  const findBelt = (x, y, dir) => buildings.find((candidate) =>
-    candidate.type === "belt" && candidate.x === x && candidate.y === y &&
-    (candidate.dir?.dx ?? 1) === dir.dx && (candidate.dir?.dy ?? 0) === dir.dy
+  const findOutputTarget = (x, y, dir) => buildings.find((candidate) =>
+    candidate.x === x && candidate.y === y &&
+    (candidate.type !== "belt" ||
+      ((candidate.dir?.dx ?? 1) === dir.dx && (candidate.dir?.dy ?? 0) === dir.dy))
   ) || null;
   if (building.enabled === false) {
     return { type: building.type, status: "DISABLED", label: "VYPNUTÉ", color: "#94a3b8", item: null, connected: false, fill: 0 };
@@ -517,7 +518,7 @@ export function getLogisticsNodeVisualProfile(state, building) {
     const capacity = Math.max(1, Number(BUILDINGS.storage?.bufferMax) || 100);
     const port = getBuildingOutputPort(building);
     const dir = building.dir || { dx: 1, dy: 0 };
-    const connected = Boolean(findBelt(port.targetX, port.targetY, dir));
+    const connected = Boolean(findOutputTarget(port.targetX, port.targetY, dir));
     const status = total >= capacity ? "FULL" : total > 0 ? (connected ? "READY" : "NO_ROUTE") : "EMPTY";
     return { type: building.type, status, label: status === "FULL" ? "PLNÝ" : status === "READY" ? "ZÁSOBY" : status === "NO_ROUTE" ? "BEZ ODBERU" : "PRÁZDNY", color: status === "FULL" ? "#fbbf24" : status === "READY" ? "#4ade80" : status === "NO_ROUTE" ? "#fb923c" : "#94a3b8", item: null, connected, fill: Math.min(1, total / capacity), total, capacity };
   }
@@ -526,7 +527,7 @@ export function getLogisticsNodeVisualProfile(state, building) {
   const outputs = building.type === "splitter"
     ? [{ dx: dir.dx, dy: dir.dy }, { dx: -dir.dy, dy: dir.dx }]
     : [{ dx: dir.dx, dy: dir.dy }];
-  const connectedCount = outputs.filter((offset) => findBelt(building.x + offset.dx, building.y + offset.dy, offset)).length;
+  const connectedCount = outputs.filter((offset) => findOutputTarget(building.x + offset.dx, building.y + offset.dy, offset)).length;
   const status = item ? (connectedCount ? "LOADED" : "BLOCKED") : "EMPTY";
   return {
     type: building.type,
