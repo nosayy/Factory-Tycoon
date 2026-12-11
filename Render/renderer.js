@@ -202,9 +202,10 @@ export function getBotWorkVisualProfile(profession, buildingType) {
   return { task: "service", color: "#67e8f9", tool: "scanner" };
 }
 
-export function getCharacterVisualUnit(tile) {
+export function getCharacterVisualUnit(tile, isBot = false) {
   const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
-  return size * 0.34;
+  // Hráč zostáva o trochu vyšší; servisní roboti sú kompaktnejší.
+  return size * 0.34 * (isBot ? 0.88 : 1);
 }
 
 export function getDroneVisualDimensions(tile) {
@@ -4281,7 +4282,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const workPulse = isWorking ? Math.sin(nowSec * 18) : 0;
     const cx = x * tile;
     const cy = y * tile + walkBob;
-    const unit = getCharacterVisualUnit(tile);
+    const unit = getCharacterVisualUnit(tile, isBot);
     const smoothedDirection = getSmoothedAvatarDirection(facingKey, dirX, dirY, nowSec);
     const facing = getAvatarFacingPose(smoothedDirection.x, smoothedDirection.y);
     const faceX = facing.faceX * unit;
