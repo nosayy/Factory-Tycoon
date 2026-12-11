@@ -1648,6 +1648,23 @@ function drawHubStructure(ctx, tile, hub, storage, time, state = null) {
   ctx.restore();
 }
 
+export function getDepositVisualProfile(deposit, timeSeconds = 0) {
+  if (!deposit || typeof deposit !== "object" || typeof deposit.item !== "string") return null;
+  const rawRichness = Number(deposit.richness);
+  const richness = Number.isFinite(rawRichness) ? Math.max(1, Math.min(3, Math.round(rawRichness))) : 1;
+  const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
+  const x = Number.isFinite(Number(deposit.x)) ? Number(deposit.x) : 0;
+  const y = Number.isFinite(Number(deposit.y)) ? Number(deposit.y) : 0;
+  return {
+    item: deposit.item,
+    richness,
+    sizeScale: richness === 1 ? 0.84 : richness === 2 ? 1 : 1.16,
+    ringCount: richness,
+    pulse: 0.5 + 0.5 * Math.sin(time * 1.7 + x * 0.31 + y * 0.47),
+    label: richness === 3 ? "RICH" : richness === 2 ? "MED" : "LOW"
+  };
+}
+
 function drawOreDeposit(ctx, itemId, cx, cy, radius, tile, time, alpha = 1) {
   const palettes = {
     iron_ore: { base:"#513b35", dark:"#292b32", mid:"#9b6447", light:"#e7a36c", label:"Fe" },
@@ -2740,7 +2757,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const itemMeta = ITEMS[dep.item] || { color: "#94a3b8" };
     const cx = (dep.x + 0.5) * tile;
     const cy = (dep.y + 0.5) * tile;
-    const r = tile * (dep.richness === 2 ? 0.34 : 0.28);
+    const depositVisual = getDepositVisualProfile(dep, animationTime);
+    const r = tile * 0.3 * depositVisual.sizeScale;
     const biomeMiningBonus = getBiomeMiningMultiplier(state, dep);
     if (biomeMiningBonus > 1 && inUnlockedZone) {
       const region = getBiomeRegionAt(state.planetId, dep.x, dep.y);
@@ -2777,13 +2795,18 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     }
 
     ctx.fillStyle = itemMeta.color;
-    ctx.globalAlpha = inUnlockedZone ? 0.24 : 0.12;
-    ctx.beginPath(); ctx.arc(cx, cy, r * 1.65, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = (inUnlockedZone ? 0.2 : 0.1) + depositVisual.pulse * 0.06;
+    ctx.beginPath(); ctx.arc(cx, cy, r * (1.55 + depositVisual.pulse * 0.12), 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
     drawOreDeposit(ctx, dep.item, cx, cy, r, tile, animationTime, inUnlockedZone ? 1 : .65);
     ctx.strokeStyle = radarDetected && !inUnlockedZone ? "#67e8f9" : "rgba(248,250,252,.72)";
     ctx.lineWidth = Math.max(1,tile*.025);
-    ctx.beginPath(); ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2); ctx.stroke();
+    for (let ring = 0; ring < depositVisual.ringCount; ring++) {
+      const ringRadius = r * (1.38 + ring * 0.22);
+      ctx.globalAlpha = (inUnlockedZone ? 0.72 : 0.38) * (1 - ring * 0.12);
+      ctx.beginPath(); ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   }
 
   // Päť archeologických lokalít má vlastné siluety a čitateľný stav objavu.
