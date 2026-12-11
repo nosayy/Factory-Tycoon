@@ -1,7 +1,7 @@
 import { MAP_SIZE, getTotalCarried, getExpectedCarryMax } from "./state.js";
 
 import { BUILDINGS } from "../Data/buildings.js";
-import { isCircleOverlappingBuildingSprite } from "../Data/buildingHitboxes.js?v=fixed-facility-hitboxes-v1";
+import { isCircleOverlappingBuildingSprite } from "../Data/buildingHitboxes.js?v=fixed-facility-hitboxes-v2";
 import {
   ITEMS,
   SMELTER_RECIPES,
