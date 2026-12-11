@@ -132,13 +132,13 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 ## 2. UX, balans a hrateľnosť — po dokončení Mapy 1
 
 ### 2.1 Oddelené režimy hrania a stavania — priorita
-- [~] Pridané tlačidlo **STAVAŤ / HRANIE** aj prepínanie klávesom `1`; Build Mode zastaví pohyb, skryje joystick/akciu aj stavebnú paletu mimo režimu, povoľuje posun kamery, výber objektu a presun cez plávajúce ovládanie. Dosah stavania je kontrolovaný aj pre Co-op klienta. Automatické E2E testy čakajú na CI; dotykový presun/rotáciu treba ešte overiť v prehliadači.
+- [~] Pridané tlačidlo **STAVAŤ / HRANIE** aj prepínanie klávesom `1`; Build Mode zastaví pohyb, skryje joystick/akciu aj stavebnú paletu mimo režimu, povoľuje posun kamery, výber objektu a presun cez plávajúce ovládanie. Dosah stavania je kontrolovaný aj pre Co-op klienta. Pri vstupe do Build Mode sa teraz rušia aj už držané vstupy joysticku, akcie, klávesnice a rozpracované gestá kamery; E2E kontroluje nulové vstupy. Dotykový presun/rotáciu a dosah treba ešte overiť v prehliadači.
 - [~] Režim HRANIE ponecháva pohyb a interakcie; stavebná paleta je skrytá a stavebné ovládania majú dodatočné ochrany pred nechceným použitím.
 - [~] Režim STAVANIE zastaví pohyb, skryje joystick/akciu a umožňuje posun kamery; približovanie funguje cez existujúce ovládanie zoomu a gesto pinch.
 - [~] Kliknutie na stroj alebo pás v stavebnom režime vyberá objekt bez otvorenia prevádzkového panelu.
 - [~] Dostupné sú umiestnenie, presun, rotácia, potvrdenie a zrušenie; dotykový priebeh ešte čaká na overenie.
 - [~] Dosah stavania sa kontroluje pri umiestnení; kontrola klienta Co-op bola doplnená. Treba otestovať okraj dosahu po posune kamery.
-- [~] E2E test pokrýva prepnutie, blokovanie pohybu a posun kamery; výber objektu, dotykový presun a limit dosahu treba doplniť/overiť.
+- [~] E2E test pokrýva prepnutie, blokovanie pohybu, nulovanie vstupov a posun kamery; výber objektu, dotykový presun a limit dosahu treba doplniť/overiť.
 
 
 
