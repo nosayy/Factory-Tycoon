@@ -18,3 +18,14 @@ test("HUD has explicit phone portrait and landscape geometry", () => {
   assert.match(finalLayout, /@media\s*\(max-width:\s*699px\)\s*and\s*\(orientation:\s*landscape\)[\s\S]*?#hud-controls\s*\{[^}]*top:/);
   assert.match(finalLayout, /@media\s*\(max-height:\s*460px\)\s*and\s*\(orientation:\s*landscape\)/);
 });
+
+
+test("minimap is permanently pinned in the upper-right without a quick-access toggle", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const minimap = await readFile(new URL("../Ui/minimap.js", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /id="btn-minimap"/);
+  assert.doesNotMatch(html, /id="btn-minimap-close"/);
+  assert.match(css, /#minimap-panel\s*\{[^}]*top:\s*calc\(var\(--hud-safe-top\)\s*\+\s*8px\)/s);
+  assert.match(css, /#minimap-panel\s*\{[^}]*right:\s*calc\(10px\s*\+\s*var\(--safe-right\)\)/s);
+  assert.match(minimap, /setOpen\(true\)/);
+});
