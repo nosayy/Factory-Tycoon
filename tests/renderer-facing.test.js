@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -122,6 +122,25 @@ test("HUB atlas overlay exposes live storage activity and deterministic scan mot
   assert.equal(loaded.pulse, empty.pulse);
   assert.equal(loaded.scanAngle, empty.scanAngle);
   assert.notEqual(getHubOperationalVisualProfile({}, 3).scanAngle, empty.scanAngle);
+});
+
+test("HUB docking apron profile stays bounded and pulses deterministically", () => {
+  const first = getHubDockingVisualProfile(4.5, 2);
+  const same = getHubDockingVisualProfile(4.5, 2);
+  assert.deepEqual(first, same);
+  assert.equal(first.occupiedBays, 2);
+  assert.equal(first.availableBays, 2);
+  assert.ok(first.pulse >= 0 && first.pulse <= 1);
+  assert.ok(first.beaconPhase >= 0 && first.beaconPhase < 1);
+
+  const full = getHubDockingVisualProfile(10, 9);
+  assert.equal(full.occupiedBays, 4);
+  assert.equal(full.availableBays, 0);
+  const invalid = getHubDockingVisualProfile(NaN, -3);
+  assert.equal(invalid.pulse, 0.5);
+  assert.equal(invalid.beaconPhase, 0);
+  assert.equal(invalid.occupiedBays, 0);
+  assert.equal(invalid.availableBays, 4);
 });
 
 test("HUB operational visual profile safely handles malformed storage and time", () => {
