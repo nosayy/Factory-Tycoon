@@ -89,8 +89,7 @@ export function getBeltFlowVisualProfile(belt, placedBuildings = []) {
   const nextY = Number(belt.y) + dir.dy;
   const next = placedBuildings.find((candidate) => candidate !== belt && candidate.x === nextX && candidate.y === nextY) || null;
   const nextIsBelt = next?.type === "belt";
-  const nextDir = next?.dir || { dx: 1, dy: 0 };
-  const connectedBelt = nextIsBelt; // Receiving belts may turn 90°; physical adjacency and input validation define the connection.
+  const connectedBelt = nextIsBelt; // Receiving belts may turn 90° when their input side meets this belt's output.
   const nextBeltFull = connectedBelt && Array.isArray(next.items) && next.items.length >= (BUILDINGS.belt.maxItems || 3);
   let status = "EMPTY";
   if (validItems.length) {
