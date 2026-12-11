@@ -74,8 +74,8 @@ test("thermal protection requires three archive scans and removes volcanic slowd
   state.launchPad.completed = true;
   state.research.unlocked.exploration_radar = true;
   state.zones.find((zone) => zone.id === "deep_volcano_zone").unlocked = true;
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 30, 25), 0.72);
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 27.5, 25), 0.72);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 30, 25), 1);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 27.5, 25), 1);
   assert.equal(canUnlockResearch(state, "thermal_suit"), false);
   state.research.archaeologyData = 2;
   assert.equal(canUnlockResearch(state, "thermal_suit"), false);
@@ -139,7 +139,7 @@ test("carbon basin mire patches slow movement while firm ground stays normal", (
   const basin = state.zones.find((zone) => zone.id === "west_coal_zone");
   basin.unlocked = true;
   const mire = { x: 2.5, y: 11.5 }; // (2*7 + 11*11) % 9 === 0
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, mire.x, mire.y), 0.82);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, mire.x, mire.y), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 3.5, 10.5), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 2.5, 12.5), 1);
 });
@@ -182,11 +182,11 @@ test("each remaining surface biome has a distinct deterministic movement effect"
   copper.unlocked = true;
   silicon.unlocked = true;
 
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1.08);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 13.5, 6.5), 1);
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5), 0.9);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 23.5, 6.5), 1);
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1.12);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 7.5, 2.5), 1);
 });
 
@@ -332,7 +332,7 @@ test("volcanic terrain penalty is removed by thermal suit research", () => {
   const volcano = state.zones.find((zone) => zone.id === "deep_volcano_zone");
   volcano.unlocked = true;
 
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 0.72);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1);
   state.research.unlocked.thermal_suit = true;
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1);
 });
@@ -342,30 +342,30 @@ test("all five biome terrain modifiers match their intended movement effects", (
   const state = createInitialState();
   for (const zone of state.zones) zone.unlocked = true;
 
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1.08, "rustlands service strip");
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5), 0.9, "copper dunes sandy corridor");
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1.12, "silicon highlands crystal plate");
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 2.5, 11.5), 0.82, "carbon basin peat");
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 0.72, "volcanic rift without thermal suit");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1, "rustlands ground is not divided into arbitrary speed tiles");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5), 1, "copper sand effects will use continuous terrain features");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1, "crystal plates are authored as continuous features");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 2.5, 11.5), 1, "peat bogs will use continuous feature geometry");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1, "volcanic biome itself is not a hazard tile");
 
   state.research.unlocked.thermal_suit = true;
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1, "thermal suit protects in volcanic rift");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1, "thermal suit has no artificial tile penalty to remove");
 
   state.environment.weather = "wind";
-  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5) - 0.846) < 1e-9, "wind intensifies exposed copper dune corridors");
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1.08, "wind does not alter rustlands service strips");
+  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5) - 0.94) < 1e-9, "wind affects the copper dunes biome without tile artifacts");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1, "wind does not alter rustlands");
 
   state.environment.weather = "rain";
-  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5) - 1.0368) < 1e-9, "rain makes rustlands service strips slick");
-  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 2.5, 11.5) - 0.7544) < 1e-9, "rain softens carbon basin peat");
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1.12, "rain does not alter silicon crystal plates");
+  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5) - 0.96) < 1e-9, "rain affects rustlands as a biome-wide weather modifier");
+  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 2.5, 11.5) - 0.92) < 1e-9, "rain affects carbon basin without tile-based peat patches");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1, "rain does not alter silicon highlands");
 
   state.environment.weather = "storm";
-  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5) - 1.008) < 1e-9, "storms disrupt movement across exposed silicon crystal plates");
+  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5) - 0.9) < 1e-9, "storms affect silicon highlands without tile-based crystal plates");
   state.research.unlocked.thermal_suit = false;
-  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5) - 0.648) < 1e-9, "ash storm compounds the unprotected volcanic heat penalty");
+  assert.ok(Math.abs(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5) - 0.9) < 1e-9, "ash storm affects the volcanic biome without making every tile a lava hazard");
   state.research.unlocked.thermal_suit = true;
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 0.9, "thermal suit removes heat penalty but not ash-storm traversal drag");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 0.9, "ash-storm traversal drag remains after thermal suit research");
 });
 
 
