@@ -381,3 +381,11 @@
 - [x] Výstupný pás sa identifikuje podľa skutočného výstupného portu a smeru budovy; profil rozlišuje pripravený výstup, plný výstup a nepripojený pás.
 - [x] Pridané regresné testy pre počty vstupov/výstupov, plný buffer, správne napojenie aj odpojenie.
 - [ ] Manuálne overiť čitateľnosť štítkov a dvoch stavových pruhov na tablete pri rôznych úrovniach zoomu a hustote továrne.
+
+
+### Logistické uzly — sklad, rozdeľovač a zlučovač
+- [x] Sklad zobrazuje stav zásob, naplnenie kapacity a dostupnosť reálneho výstupného portu.
+- [x] Rozdeľovač a zlučovač zobrazujú, či držia materiál v medzipamäti a či majú platný nadväzujúci cieľ; vypnutý uzol má vlastný stav.
+- [x] Výstup sa kontroluje podľa skutočného smeru a portu; pri pásoch sa vyžaduje správna orientácia, ostatné cieľové budovy sa rozpoznávajú na susednej dlaždici.
+- [x] Pridané testy pre sklad s/bez odberu, prázdny sklad, naložený a zablokovaný rozdeľovač, zlučovač a vypnutý uzol.
+- [ ] Manuálne overiť prekrytie štítkov na tablete pri viacerých susediacich skladoch a rozbočovačoch.
