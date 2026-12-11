@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -232,4 +232,16 @@ test("drone flight profile safely handles malformed coordinates and progress", (
   const clamped = getDroneFlightProfile({ x: 0, y: 0 }, { x: 10, y: 0 }, 3);
   assert.equal(clamped.x, 10);
   assert.equal(clamped.progress, 1);
+});
+
+
+test("drone cargo is visible only while carrying an assigned item outbound", () => {
+  const loaded = getDroneCargoVisualProfile("supply", "iron_ore", "outbound", 80);
+  assert.equal(loaded.loaded, true);
+  assert.equal(loaded.itemId, "iron_ore");
+  assert.ok(loaded.label.length > 0);
+  assert.equal(getDroneCargoVisualProfile("supply", "iron_ore", "returning", 80).loaded, false);
+  assert.equal(getDroneCargoVisualProfile("repair", "iron_ore", "outbound", 80).loaded, false);
+  assert.equal(getDroneCargoVisualProfile("logistics", "unknown_item", "outbound", 80).loaded, false);
+  assert.equal(getDroneCargoVisualProfile("supply", "iron_ore", "outbound", 0).loaded, false);
 });
