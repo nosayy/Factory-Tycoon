@@ -72,8 +72,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] V dátach je päť príbehových ruín, po jednej pre každý bióm.
 - [x] Ruiny majú názvy, polohu, odmeny a príbehové záznamy.
 - [~] Mierka siluety ruín bola mierne zväčšená; v hre ešte overiť viditeľnosť a rozlíšiteľnosť každej ruiny od bežných budov.
-- [ ] Prejsť objavenie a interakciu so všetkými piatimi ruinami.
-- [ ] Overiť, že každá ruina poskytne správny záznam, odmenu a aktualizuje príslušný postup kampane.
+- [~] Automatické testy teraz prechádzajú všetkých päť ruín: jednorazovú obnovu správnej materiálovej koristi a kreditov, vedecký sken všetkých piatich biómov, archívne dáta, príbehové stopy a jednorazovú spoločnú odmenu +300 CR a energetické jadro. Reálna interakcia a vizuálne potvrdenie na tablete zostávajú otvorené.
 - [ ] Overiť, že Fog of War podporuje prirodzené objavovanie a že hráč dostáva zrozumiteľné indície bez nútenej presnej trasy.
 - [ ] Overiť kombinované odomykanie: príbeh vedie hráča, ale prieskum a nálezy mimo hlavnej cesty majú zmysel.
 
