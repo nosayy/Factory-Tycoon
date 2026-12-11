@@ -5,6 +5,7 @@ import { getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation } from "./bi
 import { drawBiomeTerrainAtlas } from "./atlas-renderer.js";
 import {
   drawBiomeTileSurface,
+  drawBiomeSurfaceDetail,
   drawBiomeTransition,
   drawBiomeVegetation,
   drawBiomePropLighting
@@ -43,6 +44,7 @@ export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy
       if (unlocked && biome) {
         drawBiomeTerrainAtlas(ctx, biome.motif, px, py, tile, tx, ty);
         drawBiomeTileSurface(ctx, biome, px, py, tile, tx, ty);
+        drawBiomeSurfaceDetail(ctx, biome.motif, px, py, tile, tx, ty);
       }
       if (unlocked && biome && region?.biome) drawBiomeTransition(ctx, region.biome, biome, px, py, tile, tx, ty, state);
       if (unlocked && biome && ((tx * 3 + ty * 5) % 4 === 0)) {
