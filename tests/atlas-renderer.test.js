@@ -9,7 +9,9 @@ import {
   drawResourceAtlasSprite,
   drawRuinAtlasSprite,
   drawBiomeDecorationAtlas,
-  drawBuildingAtlasSprite
+  drawBuildingAtlasSprite,
+  getSpecialStructureAtlasIndex,
+  drawSpecialStructureSprite
 } from "../Render/atlas-renderer.js";
 
 test("atlas index helpers resolve known entries and safe fallbacks", () => {
@@ -31,4 +33,14 @@ test("atlas draw helpers safely report unavailable image sources in non-browser 
   assert.equal(drawRuinAtlasSprite(ctx, { biome: "rustlands" }, 0, 0, 8), false);
   assert.equal(drawBiomeDecorationAtlas(ctx, "strata", 0, 0, 8), false);
   assert.equal(drawBuildingAtlasSprite(ctx, 0, 0, 0, 16, 16), false);
+});
+
+
+test("core facilities have dedicated SVG atlas cells, including all construction phases", () => {
+  assert.deepEqual(
+    ["furnace_0", "furnace_1", "furnace_2", "furnace_3", "launch_module_0", "launch_module_1", "launch_module_2", "launch_module_3", "launch_module_4", "expedition_center", "market_post", "research_station"].map(getSpecialStructureAtlasIndex),
+    Array.from({ length: 12 }, (_, index) => index)
+  );
+  assert.equal(getSpecialStructureAtlasIndex("unknown"), null);
+  assert.equal(drawSpecialStructureSprite({}, "furnace_0", 0, 0, 32, 32), false);
 });
