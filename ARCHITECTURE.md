@@ -54,6 +54,7 @@ Two duplicate imports of the same data module were found and consolidated: `Rend
 
 - `Render/atlas-renderer.js` owns atlas image loading, bitmap fallback, atlas cell selection and draw helpers. It is kept in the same directory as `renderer.js` so relative asset URLs resolve exactly as before.
 - `Render/biome-renderer.js` owns terrain, deposit, vegetation, transition, landmark and atmosphere drawing. Its profile data remains in `biome-profiles.js`; the frame renderer controls when each layer is drawn.
+- `Render/structure-renderer.js` owns world structures: furnace/launch construction stages, expedition and market buildings, ruins, hub and building ground identity. It uses atlas drawing helpers and exposes stable visual profile exports through `renderer.js`.
 - `Render/character-profiles.js` owns avatar facing/gait calculations and cached colonist visual pathfinding. It depends on state and collision/unlock queries, but not on canvas rendering.
 - `Render/machine-profiles.js` owns machine status, logistics connection/transfer, animation, extraction and storm visual profiles. It depends on simulation and logistics queries, but not on canvas drawing.
 - `Render/machine-renderer.js` owns machine sprites, operational indicators, miner/transport overlays and direction arrows. It consumes machine profiles and atlas helpers; the main renderer keeps the world-level call order.
