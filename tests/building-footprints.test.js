@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
-const { canPlaceBuilding, getBuildingAt, startMoveSelectedBuilding, cancelMoveSelectedBuilding } = await import("../Core/simulation.js");
+const { canPlaceBuilding, getBuildingAt, startMoveSelectedBuilding, cancelMoveSelectedBuilding, isPlayerPositionBlocked } = await import("../Core/simulation.js");
 const { getBuildingRenderRotation } = await import("../Render/renderer.js");
 
 function unlockedState() {
@@ -73,6 +73,26 @@ test("machine artwork rotation follows all four cardinal building directions", (
   assert.equal(getBuildingRenderRotation({ dx: -1, dy: 0 }), Math.PI);
   assert.equal(getBuildingRenderRotation({ dx: 0, dy: -1 }), -Math.PI / 2);
   assert.equal(getBuildingRenderRotation({ dx: 0, dy: 0 }), 0);
+});
+
+test("player collision silhouette rotates with asymmetric building sprites", () => {
+  const horizontal = unlockedState();
+  horizontal.placedBuildings.push({
+    id: "wide-smelter", type: "smelter", x: 10, y: 10, w: 3, h: 2,
+    dir: { dx: 1, dy: 0 }
+  });
+  assert.equal(isPlayerPositionBlocked(horizontal, 10.78, 11), true,
+    "solid side of the horizontal smelter must block the player");
+
+  const vertical = unlockedState();
+  vertical.placedBuildings.push({
+    id: "tall-smelter", type: "smelter", x: 10, y: 10, w: 2, h: 3,
+    dir: { dx: 0, dy: 1 }
+  });
+  assert.equal(isPlayerPositionBlocked(vertical, 11, 10.78), true,
+    "the same silhouette must rotate with the vertical footprint");
+  assert.equal(isPlayerPositionBlocked(vertical, 12.35, 11.5), false,
+    "the side outside the rotated silhouette must remain traversable");
 });
 
 
