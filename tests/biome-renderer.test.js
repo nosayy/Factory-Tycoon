@@ -75,3 +75,32 @@ test("biome boundary renderer does not add transition overlays inside a uniform 
   drawBiomeTransition(ctx, "rustlands", { accent: "#9b6840" }, 0, 0, 32, 12, 12, { planetId: "aethel-4" });
   assert.deepEqual(calls, []);
 });
+
+
+test("all five biome surface details are deterministic for the same world coordinates", () => {
+  const motifs = ["strata", "dune", "crystal", "mire", "lava"];
+  const signatures = [];
+  for (const motif of motifs) {
+    const record = () => {
+      const calls = [];
+      const ctx = new Proxy({}, {
+        get(target, key) {
+          if (key in target) return target[key];
+          return (...args) => calls.push([String(key), ...args]);
+        },
+        set(target, key, value) {
+          target[key] = value;
+          return true;
+        }
+      });
+      drawBiomeSurfaceDetail(ctx, motif, 100, 200, 32, 3, 3);
+      return calls;
+    };
+    const first = record();
+    const second = record();
+    assert.deepEqual(first, second, `${motif} must not shimmer or change with camera movement`);
+    assert.ok(first.length > 0, `${motif} must draw a ground signature`);
+    signatures.push(JSON.stringify(first));
+  }
+  assert.equal(new Set(signatures).size, motifs.length, "each biome must have its own visible surface pattern");
+});
