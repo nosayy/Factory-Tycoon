@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getBuildingGroundApron, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getRobotWorkAnimationProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getAvatarFacingPose, getAvatarWalkMotion, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getBuildingGroundApron, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getRobotWorkAnimationProfile, getMachineAnimationProfile, getBeltItemVisualPosition, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getAvatarFacingPose, getAvatarWalkMotion, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
 
 test("building foundations use one restrained footprint-aligned steel apron", () => {
   const apron = getBuildingGroundApron({
@@ -179,6 +179,24 @@ test("conveyor machine couplings only appear at real production ports", () => {
   assert.deepEqual(getBeltMachineConnectionProfile(unrelatedBelt, [miner, smelter, unrelatedBelt]), {
     input: false, output: false
   });
+});
+
+test("conveyor cargo stays within its tile and follows all four belt directions", () => {
+  const cases = [
+    [{ x: 2, y: 3, dir: { dx: 1, dy: 0 } }, { x: 40, y: 56 }],
+    [{ x: 2, y: 3, dir: { dx: -1, dy: 0 } }, { x: 24, y: 56 }],
+    [{ x: 2, y: 3, dir: { dx: 0, dy: 1 } }, { x: 32, y: 64 }],
+    [{ x: 2, y: 3, dir: { dx: 0, dy: -1 } }, { x: 32, y: 48 }]
+  ];
+  for (const [belt, expected] of cases) {
+    const position = getBeltItemVisualPosition({ type: "belt", ...belt }, { id: "iron_ore", progress: 1 }, 16);
+    assert.deepEqual({ x: position.x, y: position.y }, expected);
+  }
+  assert.equal(getBeltItemVisualPosition({ type: "belt", x: 1, y: 1, dir: { dx: 1, dy: 0 } }, { progress: 3 }, 16).progress, 1);
+  assert.equal(getBeltItemVisualPosition({ type: "belt", x: 1, y: 1, dir: { dx: 1, dy: 0 } }, { progress: -2 }, 16).progress, 0);
+  assert.equal(getBeltItemVisualPosition({ type: "belt", x: 1, y: 1, dir: { dx: 1, dy: 1 } }, { progress: 0.5 }, 16), null);
+  assert.equal(getBeltItemVisualPosition({ type: "belt", x: 1, y: 1 }, { progress: NaN }, 16).progress, 0.5);
+  assert.equal(getBeltItemVisualPosition(null, { progress: 0.5 }, 16), null);
 });
 
 test("conveyor visual profile separates the moving lane from its rails and rollers", () => {
