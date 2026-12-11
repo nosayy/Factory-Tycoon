@@ -11,7 +11,8 @@ import {
   drawMinerConveyorLink,
   drawMinerExtractionOverlay,
   drawMachineStatusIndicator,
-  drawSpriteMachineActivity
+  drawSpriteMachineActivity,
+  drawProductionMachineUnrotated
 } from "../Render/machine-renderer.js";
 
 function createContextSpy() {
@@ -28,6 +29,14 @@ function createContextSpy() {
   });
   return { ctx, calls };
 }
+
+test("procedural machine fallback fills the complete multi-tile footprint", () => {
+  const { ctx, calls } = createContextSpy();
+  drawProductionMachineUnrotated(ctx, "unknown_machine", 100, 50, 20, "#64748b", false, 1, { w: 2, h: 2 }, null);
+  const base = calls.find(([name, x, y]) => name === "fillRect" && x === 102.4 && y === 62.4);
+  assert.ok(base, "fallback body starts at the same inset as a single-tile machine");
+  assert.ok(calls.some(([name, x, y, width, height]) => name === "fillRect" && x === 102.4 && y === 62.4 + 30.4 && width === 35.2 && height === 13.44));
+});
 
 test("machine direction arrow uses isolated canvas state", () => {
   const { ctx, calls } = createContextSpy();
