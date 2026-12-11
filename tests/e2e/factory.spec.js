@@ -55,6 +55,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(afterKey.player.x).toBeCloseTo(before.player.x, 3);
     expect(afterKey.player.y).toBeCloseTo(before.player.y, 3);
     expect(afterKey.buildMode).toBe(true);
+    expect(afterKey.input.joyX).toBe(0);
+    expect(afterKey.input.joyY).toBe(0);
+    expect(afterKey.input.actionHeld).toBe(false);
+    expect(afterKey.input.keys).not.toContain("w");
 
     const canvas = page.locator("#gameCanvas");
     const bounds = await canvas.boundingBox();
