@@ -2456,14 +2456,6 @@ function drawBiomeVegetation(ctx, motif, px, py, tile, tx, ty, time) {
   ctx.restore();
 }
 
-) {
-  if (!currentBiome) return [];
-  return ["north", "east", "south", "west"].filter(side => {
-    const neighbor = neighbors?.[side];
-    return Boolean(neighbor && neighbor !== currentBiome);
-  });
-}
-
 function drawBiomeTransition(ctx, biomeId, biome, px, py, tile, tx, ty, state) {
   if (!biomeId || !biome || tile < 12) return;
   const neighbors = {

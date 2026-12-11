@@ -121,7 +121,13 @@ export function getBiomeVegetationProfile(motif, timeSeconds = 0, seed = 0) {
   };
 }
 
-export function getBiomeTransitionEdges(currentBiome, neighbors = {}
+export function getBiomeTransitionEdges(currentBiome, neighbors = {}) {
+  if (!currentBiome) return [];
+  return ["north", "east", "south", "west"].filter((side) => {
+    const neighbor = neighbors?.[side];
+    return Boolean(neighbor && neighbor !== currentBiome);
+  });
+}
 
 export function getBiomeSurfaceDetailProfile(motif) {
   return BIOME_SURFACE_DETAIL_PROFILES[motif] || BIOME_SURFACE_DETAIL_PROFILES.strata;
