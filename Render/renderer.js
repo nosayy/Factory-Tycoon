@@ -1244,6 +1244,28 @@ export function getHubOperationalVisualProfile(storage, timeSeconds = 0) {
   };
 }
 
+export function getHubDroneTrafficProfile(state, timeSeconds = 0) {
+  const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
+  const units = Array.isArray(state?.drones?.units) ? state.drones.units : [];
+  const hub = getDroneDockPoint(state?.hub);
+  let docked = 0;
+  let approaching = 0;
+  let active = 0;
+  for (let index = 0; index < units.length; index++) {
+    const drone = units[index];
+    const route = getDroneRoutePoints(state, drone);
+    const cycle = ((time / 5.5 + index * 0.37) % 2 + 2) % 2;
+    const returning = cycle > 1;
+    const progress = returning ? 2 - cycle : cycle;
+    const flight = getDroneFlightProfile(returning ? route.to : route.from, returning ? route.from : route.to, progress, returning ? "returning" : "outbound");
+    const distance = Math.hypot(flight.x - hub.x, flight.y - hub.y);
+    if (distance <= 0.16) docked++;
+    else if (distance <= 0.8) approaching++;
+    if (distance > 0.16) active++;
+  }
+  return { docked, approaching, active, total: units.length, status: docked > 0 ? "DOCKED" : approaching > 0 ? "APPROACHING" : active > 0 ? "IN_FLIGHT" : "IDLE" };
+}
+
 export function getHubDockingVisualProfile(timeSeconds = 0, dockedDroneCount = 0) {
   const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
   const count = Math.max(0, Math.floor(Number(dockedDroneCount) || 0));
@@ -1255,10 +1277,10 @@ export function getHubDockingVisualProfile(timeSeconds = 0, dockedDroneCount = 0
   };
 }
 
-function drawHubAtlasDockingOverlay(ctx, tile, hub, time) {
+function drawHubAtlasDockingOverlay(ctx, tile, hub, state, time) {
   const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
   const cx = x + w / 2, front = y + h + tile * 0.13;
-  const profile = getHubDockingVisualProfile(time);
+  const profile = getHubDockingVisualProfile(time, getHubDroneTrafficProfile(state, time).docked);
   ctx.save();
   // A compact four-bay landing apron remains visible with either atlas or procedural art.
   ctx.globalAlpha = 0.34 + profile.pulse * 0.22;
@@ -1273,7 +1295,7 @@ function drawHubAtlasDockingOverlay(ctx, tile, hub, time) {
   const beaconIndex = Math.floor(profile.beaconPhase * 4);
   for (let i = 0; i < 4; i++) {
     const bx = cx + (i - 1.5) * w * 0.16;
-    ctx.fillStyle = i === beaconIndex ? "#e0f2fe" : (i < 2 ? "#67e8f9" : "#0e7490");
+    ctx.fillStyle = i < profile.occupiedBays ? "#86efac" : i === beaconIndex ? "#e0f2fe" : (i < 2 ? "#67e8f9" : "#0e7490");
     ctx.shadowColor = ctx.fillStyle;
     ctx.shadowBlur = i === beaconIndex ? tile * 0.09 : 0;
     ctx.fillRect(bx - tile * 0.035, front - tile * 0.012, tile * 0.07, tile * 0.024);
@@ -1326,14 +1348,14 @@ function drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time) {
   ctx.restore();
 }
 
-function drawHubStructure(ctx, tile, hub, storage, time) {
+function drawHubStructure(ctx, tile, hub, storage, time, state = null) {
   if (!hub) return;
   const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
   const cx = x + w / 2, cy = y + h / 2;
   const pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
   const material = getHubVisualProfile();
   if (drawBuildingAtlasSprite(ctx, 0, x - tile * 0.34, y - tile * 0.34, w + tile * 0.68, h + tile * 0.68)) {
-    drawHubAtlasDockingOverlay(ctx, tile, hub, time);
+    drawHubAtlasDockingOverlay(ctx, tile, hub, state, time);
     drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time);
     const lines = formatHubStorageLines(storage);
     ctx.save();
@@ -1400,6 +1422,16 @@ function drawHubStructure(ctx, tile, hub, storage, time) {
   ctx.font = `900 ${Math.max(10,Math.floor(tile*.24))}px system-ui,sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("HUB",cx,y+h-tile*.13);
+  // Docking bay lights mirror drones physically present at the HUB.
+  const traffic = getHubDroneTrafficProfile(state, time);
+  for (let i = 0; i < 4; i++) {
+    const bx = cx + (i - 1.5) * w * 0.16;
+    ctx.fillStyle = i < traffic.docked ? "#86efac" : traffic.approaching > 0 && i === traffic.docked ? "#e0f2fe" : "#0e7490";
+    ctx.shadowColor = ctx.fillStyle;
+    ctx.shadowBlur = i < traffic.docked ? tile * 0.1 : 0;
+    ctx.fillRect(bx - tile * 0.035, y + h * 0.86, tile * 0.07, tile * 0.035);
+  }
+  ctx.shadowBlur = 0;
   // Front service ramp and raised access lights make the entrance readable at a glance.
   ctx.fillStyle = "#334155";
   ctx.beginPath(); ctx.moveTo(cx-tile*.28,y+h-tile*.02); ctx.lineTo(cx+tile*.28,y+h-tile*.02);
@@ -2480,7 +2512,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   }
 
   // HUB — centrálna základňa s dokovacím prstencom, jadrom a skladovým stavom.
-  drawHubStructure(ctx, tile, state.hub, state.hub?.storage, animationTime);
+  drawHubStructure(ctx, tile, state.hub, state.hub?.storage, animationTime, state);
 
   // Centrálna pec mení siluetu podľa skutočne dodaných materiálov.
   const f = state.furnaceSite;
