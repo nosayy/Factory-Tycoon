@@ -13,7 +13,7 @@ import {
   setPlayerMoveTarget,
   setPlayerMoveTargetNearRect
 } from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
-import { floatingActionButtons } from "../Render/renderer.js?v=organic-world-surface-v2";
+import { floatingActionButtons } from "../Render/renderer.js?v=organic-world-surface-v3";
 import { isPointInBuildingSpriteHitbox } from "../Data/buildingHitboxes.js?v=fixed-facility-hitboxes-v2";
 import { handleBack } from "./mobile.js";
 
