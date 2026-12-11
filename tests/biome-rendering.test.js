@@ -27,15 +27,16 @@ test("player, robots and drones keep consistent readable scale at mobile and des
   assert.equal(getCharacterVisualUnit(32, true), 9.5744);
   assert.ok(getCharacterVisualUnit(16, true) < getCharacterVisualUnit(16));
   assert.deepEqual(getDroneVisualDimensions(16), {
-    bodyWidth: 5.44,
-    bodyHeight: 3.68,
-    rotorRadius: 1.36
+    bodyWidth: 4.8,
+    bodyHeight: 3.2,
+    rotorRadius: 1.2
   });
   assert.deepEqual(getDroneVisualDimensions(32), {
-    bodyWidth: 10.88,
-    bodyHeight: 7.36,
-    rotorRadius: 2.72
+    bodyWidth: 9.6,
+    bodyHeight: 6.4,
+    rotorRadius: 2.4
   });
+  assert.ok(getDroneVisualDimensions(16).bodyWidth < getCharacterVisualUnit(16));
 });
 
 test("starter furnace advances through its four visible construction stages", () => {
