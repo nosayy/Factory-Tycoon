@@ -211,9 +211,9 @@ export function getCharacterVisualUnit(tile, isBot = false) {
 export function getDroneVisualDimensions(tile) {
   const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
   return {
-    bodyWidth: size * 0.34,
-    bodyHeight: size * 0.23,
-    rotorRadius: size * 0.085
+    bodyWidth: size * 0.30,
+    bodyHeight: size * 0.20,
+    rotorRadius: size * 0.075
   };
 }
 
@@ -4585,9 +4585,10 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.beginPath(); ctx.arc(rotorX,rotorY,droneSize.rotorRadius,0,Math.PI*2); ctx.fill();
       ctx.save(); ctx.translate(rotorX,rotorY); ctx.rotate(animationTime*20+phase);
       ctx.strokeStyle = droneColor; ctx.lineWidth = Math.max(1,tile*.025);
-      ctx.beginPath(); ctx.moveTo(-tile*.15,0); ctx.lineTo(tile*.15,0); ctx.moveTo(0,-tile*.15); ctx.lineTo(0,tile*.15); ctx.stroke();
+      const bladeSpan = droneSize.rotorRadius * 1.7;
+      ctx.beginPath(); ctx.moveTo(-bladeSpan,0); ctx.lineTo(bladeSpan,0); ctx.moveTo(0,-bladeSpan); ctx.lineTo(0,bladeSpan); ctx.stroke();
       ctx.globalAlpha = 0.18 + hoverPulse * 0.16;
-      ctx.beginPath(); ctx.ellipse(0,0,tile*.2,tile*.07,animationTime*8+phase,0,Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0,0,droneSize.rotorRadius*2.3,droneSize.rotorRadius*0.8,animationTime*8+phase,0,Math.PI*2); ctx.stroke();
       ctx.restore();
     }
     ctx.fillStyle = visual.shell;
