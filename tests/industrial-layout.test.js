@@ -52,3 +52,66 @@ test("legacy starter work-area and logistics metadata are no longer used as plac
   assert.equal(canPlaceBuilding(state, "generator", 9, 12), true);
   assert.equal(canPlaceBuilding(state, "belt", 11, 12), true);
 });
+
+test("every biome sector keeps walkable natural terrain and room for a 2x2 factory", async () => {
+  const { getBiomeRegionAt } = await import("../Data/planets.js");
+  const state = createInitialState();
+  state.zones.forEach((zone) => { zone.unlocked = true; });
+  state.furnaceSite.completed = true;
+  state.research.unlocked.basic_automation = true;
+
+  for (const zone of state.zones) {
+    let walkableTiles = 0;
+    let buildableSites = 0;
+
+    for (let y = zone.y1; y <= zone.y2; y++) {
+      for (let x = zone.x1; x <= zone.x2; x++) {
+        const region = getBiomeRegionAt(state.planetId, x, y);
+        if (region?.zoneId !== zone.id) continue;
+
+        if (!isPlayerPositionBlocked(state, x + 0.5, y + 0.5)) {
+          walkableTiles++;
+        }
+
+        if (x + 1 >= 80 || y + 1 >= 80) continue;
+        const footprintBelongsToSector = [
+          [x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]
+        ].every(([tileX, tileY]) =>
+          getBiomeRegionAt(state.planetId, tileX, tileY)?.zoneId === zone.id
+        );
+        if (footprintBelongsToSector && canPlaceBuilding(state, "smelter", x, y)) {
+          buildableSites++;
+        }
+      }
+    }
+
+    assert.ok(
+      walkableTiles >= 10,
+      `Sector ${zone.id} should retain walkable natural terrain (found ${walkableTiles})`
+    );
+    assert.ok(
+      buildableSites >= 10,
+      `Sector ${zone.id} should retain multiple 2x2 factory sites (found ${buildableSites})`
+    );
+  }
+});
+
+test("natural terrain and visual decoration do not become hidden movement obstacles", () => {
+  const state = createInitialState();
+  state.zones.forEach((zone) => { zone.unlocked = true; });
+  const samples = [
+    [38, 8],   // Copper Dunes
+    [10, 36],  // Silicon Highlands
+    [40, 42],  // Rustlands industrial extension
+    [35, 65],  // Carbon Basin
+    [60, 65]   // Volcanic Rift
+  ];
+
+  for (const [x, y] of samples) {
+    assert.equal(
+      isPlayerPositionBlocked(state, x + 0.5, y + 0.5),
+      false,
+      `Unoccupied terrain at ${x},${y} must remain traversable`
+    );
+  }
+});
