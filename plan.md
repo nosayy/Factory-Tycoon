@@ -372,4 +372,5 @@
 - [x] Pridané regresné testy priebehu cyklu, plného bufferu, vypnutého stroja a neplatných vstupov.
 - [ ] Overiť čitateľnosť vrtáka, kontaktnej stopy a výstupného ukazovateľa na tablete pri rôznych zoomoch.
 - [x] Vizuálne prepojenie výstupu vrtáka s dopravníkom: renderer overuje skutočný výstupný port a susedný pás so správnym smerom; spoj je zelený a animovaný pri platnom napojení, žltý pri chýbajúcom/nesprávnom páse. Logistika a ekonomika zostávajú nezmenené; regresné testy pokrývajú správny smer aj nesprávnu orientáciu/vzdialenosť.
+- [x] Dopravníky zobrazujú stav toku podľa reálneho obsahu pásu a susedného pásu: pohyb, rad materiálu, blokovanie pri plnom nadväzujúcom páse a nepripojený koniec; stav je označený farebným štítkom. Ide o čisto vizuálnu diagnostiku bez zásahu do logistiky.
 - Poznámka: ložiská sa v aktuálnej simulácii nevyčerpávajú; vizuál preto zobrazuje skutočný cyklus a buffer stroja, nie vymyslený úbytok zásoby.
