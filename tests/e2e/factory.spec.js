@@ -20,6 +20,25 @@ async function openFreshGame(page, isMobile = false) {
 }
 
 test.describe("Factory Tycoon – skutočný prehliadač", () => {
+  test("visual tour: captures all five biome regions", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Biome evidence is captured at a consistent desktop viewport.");
+    await openFreshGame(page, false);
+    const biomes = [
+      ["rustlands", "01-rustlands"],
+      ["copper_dunes", "02-copper-dunes"],
+      ["silicon_highlands", "03-silicon-highlands"],
+      ["carbon_basin", "04-carbon-basin"],
+      ["volcanic_rift", "05-volcanic-rift"]
+    ];
+    for (const [biome, filename] of biomes) {
+      const prepared = await page.evaluate(id => window.__factoryDebugVisitBiome?.(id), biome);
+      expect(prepared, `Could not frame biome ${biome}`).toBe(true);
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `test-results/biome-tour/${filename}.png`, fullPage: false });
+    }
+    expect(page.__factoryBrowserErrors).toEqual([]);
+  });
+
   test("ručné označenie problému funguje dotykom aj klávesnicou a dostane sa do reportu", async ({ page, isMobile }) => {
     await page.goto("/?debug=1");
     await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
