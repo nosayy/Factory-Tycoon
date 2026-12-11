@@ -49,7 +49,7 @@ export function getWorldDetailInstances(state, spacing = 6.4) {
         biome: field.biome,
         motif: planet.biomes?.[field.biome]?.motif || "strata",
         x, y,
-        scale: 0.72 + noise(gx, gy, seed + 3) * 0.62,
+        scale: 1.05 + noise(gx, gy, seed + 3) * 0.72,
         variant: Math.floor(noise(gx, gy, seed + 4) * 3)
       });
     }
@@ -179,7 +179,7 @@ export function drawWorldSpaceBiomeDetails({ ctx, state, tile, ox, oy, minTx, ma
     const y = oy + detail.y * tile;
     const size = tile * detail.scale;
     ctx.save();
-    ctx.globalAlpha = 0.24;
+    ctx.globalAlpha = 0.52;
     if (detail.motif === "dune") drawDuneFormation(ctx, x, y, size, detail.variant, palette);
     else if (detail.motif === "crystal") drawCrystalCluster(ctx, x, y, size, detail.variant, palette);
     else if (detail.motif === "mire") drawMirePatch(ctx, x, y, size, detail.variant, palette);
