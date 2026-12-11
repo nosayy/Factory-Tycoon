@@ -28,6 +28,7 @@ import { recordBiomeDiscoveryClue, getBiomeZoneDiscoveryStatus, createBiomeDisco
 import { updateEnvironment } from "./environment.js";
 import { advanceBiomeEvents, getBiomeEventMiningMultiplier, BIOME_FIELD_EVENTS } from "./biome-events.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
+import { getTerrainFeatureAt, getTerrainFeatureSpeedMultiplier, advanceTerrainHazardExposure } from "../Data/terrain-features.js";
 import { CHAPTER_ONE, CHAPTER_TWO, CHAPTER_THREE, CHAPTER_FOUR, CHAPTER_FIVE, CHAPTER_SIX, CHAPTER_SEVEN, FINAL_REACTOR_FUEL_RESERVE, getChapterOneObjective, getChapterThreeObjective, getChapterFourObjective, getChapterFiveObjective, getChapterSixObjective, getChapterSevenObjective } from "../Data/quests.js";
 
 export { getResearchMultiplier };
@@ -1642,29 +1643,18 @@ export function getPlayerTerrainSpeedMultiplier(state, x, y) {
   const region = getBiomeRegionAt(state?.planetId, x, y);
   const zoneAt = region && (state?.zones || []).find((item) => item.id === region.zoneId && item.unlocked);
   const biomeAt = zoneAt ? region.biome : null;
-  const tileX = Math.floor(x);
-  const tileY = Math.floor(y);
-  let terrainMultiplier = 1;
-  if (biomeAt === "volcanic_rift" && !state?.research?.unlocked?.thermal_suit) {
-    terrainMultiplier = 0.72;
-  } else if (biomeAt === "rustlands" && ((tileX * 5 + tileY * 3) % 13 === 0)) {
-    terrainMultiplier = 1.08;
-  } else if (biomeAt === "copper_dunes" && ((tileX * 3 + tileY * 5) % 8 === 0)) {
-    terrainMultiplier = 0.9;
-  } else if (biomeAt === "silicon_highlands" && ((tileX * 11 + tileY * 7) % 10 === 0)) {
-    terrainMultiplier = 1.12;
-  } else if (biomeAt === "carbon_basin" && ((tileX * 7 + tileY * 11) % 9 === 0)) {
-    terrainMultiplier = 0.82;
-  }
+  const feature = getTerrainFeatureAt(state, x, y);
+  let terrainMultiplier = getTerrainFeatureSpeedMultiplier(feature);
 
-  // Počasie má mierny, lokálny vplyv: vietor rozfúkava piesok a dážď rozmáča rašelinisko.
+  // Weather affects broad biome conditions; physical hazards are separate
+  // continuous world-space shapes and never inherit the construction grid.
   const weather = state?.environment?.weather || "clear";
   let weatherMultiplier = 1;
-  if (zoneAt?.biome === "rustlands" && weather === "rain" && ((tileX * 5 + tileY * 3) % 13 === 0)) weatherMultiplier = 0.96;
-  if (zoneAt?.biome === "copper_dunes" && weather === "wind") weatherMultiplier = 0.94;
-  if (zoneAt?.biome === "silicon_highlands" && weather === "storm") weatherMultiplier = 0.9;
-  if (zoneAt?.biome === "carbon_basin" && (weather === "rain" || weather === "storm")) weatherMultiplier = 0.92;
-  if (zoneAt?.biome === "volcanic_rift" && weather === "storm") weatherMultiplier = 0.9;
+  if (biomeAt === "rustlands" && weather === "rain") weatherMultiplier = 0.96;
+  if (biomeAt === "copper_dunes" && weather === "wind") weatherMultiplier = 0.94;
+  if (biomeAt === "silicon_highlands" && weather === "storm") weatherMultiplier = 0.9;
+  if (biomeAt === "carbon_basin" && (weather === "rain" || weather === "storm")) weatherMultiplier = 0.92;
+  if (biomeAt === "volcanic_rift" && weather === "storm") weatherMultiplier = 0.9;
   return terrainMultiplier * weatherMultiplier;
 }
 export function isPlayerPositionBlocked(state, x, y) {
@@ -2279,6 +2269,9 @@ export function updateSimulation(state, dt) {
   }
 
   const mapSize = state?.mapSize || MAP_SIZE;
+  const activeTerrainFeature = getTerrainFeatureAt(state, p.x, p.y);
+  const hazardWarning = advanceTerrainHazardExposure(state, activeTerrainFeature, dt);
+  if (hazardWarning) state.statusMessage = hazardWarning;
   const effectiveSpeed = Math.max(0.1, Number(p.speed) || 4.5) * getPlayerTerrainSpeedMultiplier(state, p.x, p.y);
   const waypoint = state.playerPath?.[0];
   const distanceToWaypoint = waypoint ? Math.hypot(waypoint.x - p.x, waypoint.y - p.y) : Infinity;
