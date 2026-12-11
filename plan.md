@@ -407,3 +407,12 @@
 - [x] Pri filtrovaní sa náklad nepokúša vizuálne poslať nesprávnou vetvou.
 - [x] Regresné testy pokrývajú plný pás, fallback vetvu, filtrovaný tok a výstup zlučovača.
 - [ ] Manuálne overiť čitateľnosť animácie pri rôznych úrovniach zoomu na tablete.
+
+
+### Výrobné stroje — viditeľné odovzdávanie hotových surovín
+- [x] Taviareň, rafinéria a montážna linka sledujú skutočný obsah výstupného bufferu.
+- [x] Výstupný vizuálny kanál používa rovnaký port z Core/logistics.js ako ekonomická simulácia, vrátane otočeného footprintu.
+- [x] Animovaný kus materiálu sa objaví iba vtedy, keď susedný pás zodpovedá orientácii a má voľnú kapacitu.
+- [x] Chýbajúci pás a plný pás majú odlišný stav; prázdny buffer nevytvára falošný tok.
+- [x] Regresné testy pokrývajú pripravený výstup, chýbajúcu trasu, plný pás a otočený stroj.
+- [ ] Manuálne overiť čitateľnosť pri rôznych zoomoch a na tablete.
