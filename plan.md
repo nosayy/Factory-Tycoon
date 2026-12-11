@@ -458,3 +458,12 @@
 - [x] Pravouhlé odbočky rešpektujú existujúcu logistickú logiku: vstupný pás musí fyzicky končiť na cieľovom políčku, jeho vlastný smer môže pokračovať iným smerom.
 - [ ] Manuálne overiť zložité siete s viacerými rozdeľovačmi, slučkami a otočenými strojmi na tablete.
 - Poznámka: ide o diagnostické trasovanie topológie; neprepisuje herný transport surovín ani nerozhoduje o ekonomickom toku.
+
+
+### Zjednodušenie herného obrazu a manažmentu
+- [x] Odstránené technické štítky a diagnostické prekrytia z pásov, výrobných strojov, ťažobných vrtákov a logistických uzlov v hlavnom svete.
+- [x] Skutočný pohyb surovín na dopravníkoch, animácie strojov a jednoduchý prevádzkový signál stroja zostávajú zachované.
+- [x] Rozšírená diagnostika výroby a logistiky je v manažmente zbalená a otvorí sa iba na požiadanie.
+- [x] Podrobné kontroly a testy zostávajú v kóde; hráč ich nemusí sledovať počas bežného hrania.
+- [ ] Manuálne overiť čitateľnosť sveta a manažmentu na tablete pri bežnom hraní.
+- **Pravidlo ďalšieho vývoja:** nepridávať ďalšie diagnostické vrstvy ani mechaniky bez jasnej potreby hrateľnosti alebo opravy chyby. Prioritou je dokončiť existujúcu Mapu 1.
