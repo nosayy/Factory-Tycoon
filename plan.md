@@ -524,3 +524,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Commit:** `e4566fd4387075286a87b2b267a30b3ad0e77361`.
 - **CI:** run `48871198205` stále prebieha v Chromium fáze; kompletná unit sada má zatiaľ neúspešný výsledok, ktorého konkrétne zlyhanie ešte čaká na dostupné logy. Syntax a build prešli. Screenshot QA čaká na artefakt.
 - **Stav:** [~] Zmena dát aplikovaná; ešte nie je potvrdená plnou sadou testov ani screenshotom.
+
+
+### QA oprava – izolácia testu navigácie okolo ruiny (11. 12. 2026)
+- Diagnostika CI runu [48871198205](https://github.com/nosayy/Factory-Tycoon/actions/runs/48871198205): jediný unit-test fail bol `tap-to-move routes around archaeological ruins`. Test ponechal štartovacie železné ložiská a tie zasahovali do vlastnej testovacej trasy.
+- Úprava `tests/movement.test.js`: v scenári obchádzania samostatnej ruiny sa nastaví `state.deposits = []`, aby sa testovala iba definovaná ruina; herné kolízie sa nemenia.
+- Commit: `f05ad843504eed1ea18be4e08c2f3b866cb0ac57`.
+- Ďalší krok: overiť celý unit suite a Chromium E2E. Zostáva samostatný E2E timeout pri zatváraní manažmentu/debug ovládania; screenshoty a kontext chyby sú v artefakte [16568008153](https://github.com/nosayy/Factory-Tycoon/actions/runs/48871081932/artifacts/16568008153). Príčina interakčného timeoutu zatiaľ nie je potvrdená.
