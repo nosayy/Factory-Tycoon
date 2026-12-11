@@ -2623,7 +2623,7 @@ function biomeTileNoise(x, y, salt = 0) {
 export function getBiomeVegetationProfile(motif, timeSeconds = 0, seed = 0) {
   const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
   const safeSeed = Number.isFinite(Number(seed)) ? Number(seed) : 0;
-  if (motif !== "strata" && motif !== "mire") return null;
+  if (!Object.prototype.hasOwnProperty.call(BIOME_DECORATION_INDEX, motif)) return null;
   const phase = time * (motif === "mire" ? 1.15 : 0.78) + safeSeed * 0.37;
   return {
     motif,
