@@ -1348,6 +1348,73 @@ function drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time) {
   ctx.restore();
 }
 
+export function getBuildingGroundIdentity(type) {
+  const groups = {
+    storage: { group: "storage", color: "#38bdf8", pattern: "slots" },
+    miner: { group: "production", color: "#fb923c", pattern: "workzone" },
+    smelter: { group: "production", color: "#fb923c", pattern: "workzone" },
+    refinery: { group: "production", color: "#fb923c", pattern: "workzone" },
+    assembler: { group: "production", color: "#fb923c", pattern: "workzone" },
+    generator: { group: "power", color: "#facc15", pattern: "warning" },
+    nuclear_reactor: { group: "power", color: "#facc15", pattern: "warning" },
+    habitat_dome: { group: "colony", color: "#86efac", pattern: "habitat" },
+    greenhouse: { group: "colony", color: "#86efac", pattern: "habitat" },
+    clinic: { group: "colony", color: "#86efac", pattern: "habitat" },
+    recreation_hub: { group: "colony", color: "#86efac", pattern: "habitat" }
+  };
+  return groups[type] || null;
+}
+
+function drawBuildingGroundIdentity(ctx, tile, building, time) {
+  const profile = getBuildingGroundIdentity(building?.type);
+  if (!profile) return;
+  const x = Number(building.x) || 0, y = Number(building.y) || 0;
+  const w = Math.max(1, Number(building.w) || 1), h = Math.max(1, Number(building.h) || 1);
+  const px = x * tile, py = y * tile, width = w * tile, height = h * tile;
+  const pulse = 0.5 + 0.5 * Math.sin((Number(time) || 0) * 1.8 + x * 0.31 + y * 0.17);
+  ctx.save();
+  ctx.globalAlpha = 0.12 + pulse * 0.08;
+  ctx.fillStyle = profile.color;
+  ctx.beginPath();
+  ctx.roundRect(px + tile * 0.04, py + tile * 0.04, width - tile * 0.08, height - tile * 0.08, tile * 0.12);
+  ctx.fill();
+  ctx.globalAlpha = 0.38 + pulse * 0.18;
+  ctx.strokeStyle = profile.color;
+  ctx.lineWidth = Math.max(1, tile * 0.018);
+  ctx.setLineDash(profile.pattern === "warning" ? [tile * 0.08, tile * 0.06] : []);
+  ctx.beginPath();
+  ctx.roundRect(px + tile * 0.08, py + tile * 0.08, width - tile * 0.16, height - tile * 0.16, tile * 0.1);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  if (profile.pattern === "slots") {
+    const slots = Math.min(4, Math.max(2, w * h));
+    for (let i = 0; i < slots; i++) {
+      const sx = px + width * ((i + 0.5) / slots);
+      ctx.beginPath();
+      ctx.moveTo(sx, py + tile * 0.16);
+      ctx.lineTo(sx, py + height - tile * 0.16);
+      ctx.stroke();
+    }
+  } else if (profile.pattern === "workzone") {
+    ctx.beginPath();
+    ctx.arc(px + width / 2, py + height / 2, Math.min(width, height) * 0.22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(px + width * 0.2, py + height * 0.5);
+    ctx.lineTo(px + width * 0.8, py + height * 0.5);
+    ctx.stroke();
+  } else if (profile.pattern === "warning") {
+    ctx.beginPath();
+    ctx.arc(px + width / 2, py + height / 2, Math.min(width, height) * 0.32, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(px + width / 2, py + height / 2, Math.min(width, height) * 0.25, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function getHubPerimeterVisualProfile(timeSeconds = 0) {
   const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
   return {
@@ -2595,6 +2662,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const cy = py + tile / 2;
     const isSelected = state.selectedBuildingId === b.id;
     const spriteIndex = getBuildingSpriteIndex(b.type);
+    // Subtle ground identity follows each player's actual footprint; it never reserves tiles.
+    drawBuildingGroundIdentity(ctx, tile, b, animationTime);
 
     if (spriteIndex !== null && spriteIndex >= 6 && drawBuildingAtlasSprite(
       ctx, spriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96
