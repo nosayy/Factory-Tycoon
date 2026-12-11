@@ -183,10 +183,10 @@ test("conveyor machine couplings only appear at real production ports", () => {
 
 test("conveyor cargo stays within its tile and follows all four belt directions", () => {
   const cases = [
-    [{ x: 2, y: 3, dir: { dx: 1, dy: 0 } }, { x: 40, y: 56 }],
-    [{ x: 2, y: 3, dir: { dx: -1, dy: 0 } }, { x: 24, y: 56 }],
-    [{ x: 2, y: 3, dir: { dx: 0, dy: 1 } }, { x: 32, y: 64 }],
-    [{ x: 2, y: 3, dir: { dx: 0, dy: -1 } }, { x: 32, y: 48 }]
+    [{ x: 2, y: 3, dir: { dx: 1, dy: 0 } }, { x: 48, y: 56 }],
+    [{ x: 2, y: 3, dir: { dx: -1, dy: 0 } }, { x: 32, y: 56 }],
+    [{ x: 2, y: 3, dir: { dx: 0, dy: 1 } }, { x: 40, y: 64 }],
+    [{ x: 2, y: 3, dir: { dx: 0, dy: -1 } }, { x: 40, y: 48 }]
   ];
   for (const [belt, expected] of cases) {
     const position = getBeltItemVisualPosition({ type: "belt", ...belt }, { id: "iron_ore", progress: 1 }, 16);
