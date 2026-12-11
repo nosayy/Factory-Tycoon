@@ -176,3 +176,52 @@ export function drawBuildingAtlasSprite(ctx, index, x, y, width, height) {
   ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, x, y, width, height);
   return true;
 }
+
+
+const SPECIAL_STRUCTURE_ATLAS_INDEX = Object.freeze({
+  furnace_0: 0, furnace_1: 1, furnace_2: 2, furnace_3: 3,
+  launch_module_0: 4, launch_module_1: 5, launch_module_2: 6,
+  launch_module_3: 7, launch_module_4: 8,
+  expedition_center: 9, market_post: 10, research_station: 11
+});
+
+export function getSpecialStructureAtlasIndex(structureId) {
+  return Object.prototype.hasOwnProperty.call(SPECIAL_STRUCTURE_ATLAS_INDEX, structureId)
+    ? SPECIAL_STRUCTURE_ATLAS_INDEX[structureId]
+    : null;
+}
+
+const specialStructureAtlasLayout = TEXTURE_ATLASES.specialStructures;
+const specialStructureAtlasImage = typeof Image !== "undefined" ? new Image() : null;
+let specialStructureAtlasBitmap = null;
+if (specialStructureAtlasImage) {
+  specialStructureAtlasImage.decoding = "async";
+  specialStructureAtlasImage.onload = () => {
+    if (typeof createImageBitmap !== "function") return;
+    createImageBitmap(specialStructureAtlasImage).then((bitmap) => {
+      specialStructureAtlasBitmap?.close?.();
+      specialStructureAtlasBitmap = bitmap;
+    }).catch(() => {
+      // Keep the decoded SVG Image as a fallback on mobile browsers.
+    });
+  };
+  specialStructureAtlasImage.src = new URL(specialStructureAtlasLayout.src, import.meta.url).href;
+}
+
+export function isSpecialStructureAtlasReady() {
+  return Boolean(specialStructureAtlasBitmap ||
+    (specialStructureAtlasImage?.complete && specialStructureAtlasImage.naturalWidth));
+}
+
+export function drawSpecialStructureSprite(ctx, structureId, x, y, width, height, alpha = 1) {
+  const index = getSpecialStructureAtlasIndex(structureId);
+  const source = specialStructureAtlasBitmap ||
+    (specialStructureAtlasImage?.complete && specialStructureAtlasImage.naturalWidth ? specialStructureAtlasImage : null);
+  const cell = getAtlasCellRect(specialStructureAtlasLayout, index);
+  if (!source || !cell || !ctx?.drawImage) return false;
+  ctx.save();
+  ctx.globalAlpha *= Math.max(0, Math.min(1, Number(alpha) || 0));
+  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, x, y, width, height);
+  ctx.restore();
+  return true;
+}
