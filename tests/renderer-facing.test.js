@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -140,6 +140,16 @@ test("HUB drone traffic profile reports docked and active drone states safely", 
   assert.equal(malformed.total, 2);
   assert.ok(Number.isFinite(malformed.docked));
   assert.ok(Number.isFinite(malformed.approaching));
+});
+
+test("biome transition edges only mark actual neighboring biome changes", () => {
+  assert.deepEqual(
+    getBiomeTransitionEdges("rustlands", { north: "rustlands", east: "copper", south: null, west: "silicon" }),
+    ["east", "west"]
+  );
+  assert.deepEqual(getBiomeTransitionEdges("lava", {}), []);
+  assert.deepEqual(getBiomeTransitionEdges(null, { east: "crystal" }), []);
+  assert.deepEqual(getBiomeTransitionEdges("mire", { north: "mire", east: "mire" }), []);
 });
 
 test("facility ground aprons follow rotated footprints without reserving construction space", () => {
