@@ -23,6 +23,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
   test("visual tour: captures all five biome regions", async ({ page, isMobile }) => {
     test.skip(isMobile, "Biome evidence is captured at a consistent desktop viewport.");
     await openFreshGame(page, false);
+    const fullMapPrepared = await page.evaluate(() => window.__factoryDebugVisitFullMap?.());
+    expect(fullMapPrepared, "Could not frame the complete 80x80 map").toBe(true);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: "test-results/biome-tour/00-full-map.png", fullPage: false });
     const biomes = [
       ["rustlands", "01-rustlands"],
       ["copper_dunes", "02-copper-dunes"],
