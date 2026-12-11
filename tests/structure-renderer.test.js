@@ -73,6 +73,6 @@ test("special facility status lights share one pulsing, material-tinted treatmen
   drawStructureStatusLight(ctx, 48, 32, 32, "#67e8f9", 2.5, 0.4);
   const arcs = ctx.calls.filter(([name]) => name === "arc");
   assert.equal(arcs.length, 2);
-  assert.equal(arcs[0][3], 32 * 0.045);
+  assert.equal(arcs[0][3], Math.max(1.8, 32 * 0.045));
   assert.equal(ctx.shadowBlur, 0);
 });
