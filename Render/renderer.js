@@ -502,6 +502,34 @@ export function getStormLightningProfile(elapsed = 0) {
   return { flash: Math.max(0, Math.min(1, flash)), strikeX, cycleIndex };
 }
 
+export function getMachineFlowVisualProfile(state, building) {
+  if (!building || !["smelter", "refinery", "assembler"].includes(building.type)) return null;
+  const sum = (record) => Object.values(record || {}).reduce((total, value) => total + Math.max(0, Number(value) || 0), 0);
+  const inputCount = sum(building.inputs);
+  const outputCount = sum(building.outputs);
+  const outputCapacity = Math.max(1, Number(BUILDINGS[building.type]?.bufferMax) || 20);
+  const port = getBuildingOutputPort(building);
+  const direction = building.dir || { dx: 1, dy: 0 };
+  const outputBelt = (state?.placedBuildings || []).find((candidate) =>
+    candidate.type === "belt" &&
+    candidate.x === port.targetX && candidate.y === port.targetY &&
+    (candidate.dir?.dx ?? 1) === direction.dx &&
+    (candidate.dir?.dy ?? 0) === direction.dy
+  ) || null;
+  const outputRatio = Math.max(0, Math.min(1, outputCount / outputCapacity));
+  return {
+    inputCount,
+    outputCount,
+    outputCapacity,
+    outputRatio,
+    outputConnected: Boolean(outputBelt),
+    outputBeltId: outputBelt?.id || null,
+    outputPort: { x: port.targetX, y: port.targetY },
+    inputState: inputCount > 0 ? "LOADED" : "EMPTY",
+    outputState: outputCount >= outputCapacity ? "FULL" : outputCount > 0 ? "READY" : "EMPTY"
+  };
+}
+
 export function getMachineOperationalStatus(state, building) {
   if (!building || !["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(building.type)) {
     return { id: "idle", label: "POHOTOVOSŤ", color: "#94a3b8", active: false };
@@ -602,6 +630,35 @@ export function getMinerExtractionVisualProfile(building, deposit, timeSeconds =
     contactPulse: active ? 0.5 + 0.5 * Math.sin(time * 9.5) : 0,
     item: typeof deposit?.item === "string" ? deposit.item : "iron_ore"
   };
+}
+
+function drawMachineFlowOverlay(ctx, tile, building, profile) {
+  if (!profile) return;
+  const x = building.x * tile;
+  const y = building.y * tile;
+  const width = Math.max(1, Number(building.w) || 2) * tile;
+  const height = Math.max(1, Number(building.h) || 2) * tile;
+  const barW = Math.min(width * 0.62, tile * 1.35);
+  const barH = Math.max(2, tile * 0.045);
+  const left = x + (width - barW) / 2;
+  const baseY = y + height - tile * 0.12;
+  const outputColor = profile.outputState === "FULL" ? "#fb7185" : profile.outputState === "READY" ? "#4ade80" : "#64748b";
+  ctx.save();
+  ctx.fillStyle = "rgba(2,8,18,.9)";
+  ctx.beginPath();
+  ctx.roundRect(left - tile * 0.045, baseY - tile * 0.18, barW + tile * 0.09, tile * 0.31, tile * 0.045);
+  ctx.fill();
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillRect(left, baseY - tile * 0.105, barW * Math.min(1, profile.inputCount / 12), barH);
+  ctx.fillStyle = outputColor;
+  ctx.fillRect(left, baseY - tile * 0.025, barW * profile.outputRatio, barH);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = `700 ${Math.max(5, Math.floor(tile * 0.07))}px ui-monospace,monospace`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const label = profile.outputState === "FULL" ? "VYSTUP PLNÝ" : profile.outputCount > 0 ? "VÝSTUP PRIPRAVENÝ" : profile.inputCount > 0 ? "VSTUP NALOŽENÝ" : "ČAKÁ NA SUROVINY";
+  ctx.fillText(label, x + width / 2, baseY + tile * 0.105, width * 0.92);
+  ctx.restore();
 }
 
 function drawMinerConveyorLink(ctx, tile, miner, placedBuildings, time) {
@@ -3338,6 +3395,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       if (productionMachine) {
         const machineStatus = getMachineOperationalStatus(state, b);
         drawProductionMachine(ctx, b.type, px, py, tile, def.color, isSelected, animationTime, b.dir, { w: b.w || 2, h: b.h || 2 }, machineStatus);
+        if (["smelter", "refinery", "assembler"].includes(b.type)) {
+          drawMachineFlowOverlay(ctx, tile, b, getMachineFlowVisualProfile(state, b));
+        }
         if (b.type === "miner") {
           const deposit = (state.deposits || []).find((item) => item.x === b.x && item.y === b.y);
           drawMinerExtractionOverlay(ctx, tile, b, deposit, animationTime, machineStatus);
