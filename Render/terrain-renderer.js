@@ -253,9 +253,13 @@ export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy
       if (unlocked && biome && shouldDrawBiomeFormation(tile, formationSeed, nearAnyDeposit, isLandmarkClearance(tx, ty))) {
         const fx = px + tile * (0.5 + (((tx * 13 + ty * 5) % 5) - 2) * 0.035);
         const fy = py + tile * (0.56 + (((tx * 3 + ty * 17) % 5) - 2) * 0.025);
-        const width = tile * (0.62 + ((tx + ty) % 3) * 0.07);
+        const width = tile * (0.74 + (Math.abs(tx + ty) % 3) * 0.07);
         ctx.save();
-        ctx.globalAlpha = 0.28;
+        // Slightly enlarge the whole silhouette so it remains legible on tablet zoom.
+        ctx.translate(fx, fy);
+        ctx.scale(1.16, 1.16);
+        ctx.translate(-fx, -fy);
+        ctx.globalAlpha = 0.32;
         ctx.fillStyle = biome.accent;
         ctx.strokeStyle = "rgba(5, 10, 17, 0.62)";
         ctx.lineWidth = Math.max(1, tile * 0.022);
