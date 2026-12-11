@@ -684,3 +684,33 @@ test("legacy rotated rectangular buildings derive their output port from the rot
     delete BUILDINGS.test_logistics_rectangle;
   }
 });
+
+test("asymmetric 3x2 building output ports follow persisted and legacy footprints in every direction", () => {
+  BUILDINGS.test_logistics_rectangle = { id: "test_logistics_rectangle", footprintW: 3, footprintH: 2 };
+  const cases = [
+    { dir: { dx: 1, dy: 0 }, footprint: { w: 3, h: 2 }, expected: { sourceX: 6, sourceY: 6, targetX: 7, targetY: 6 } },
+    { dir: { dx: 0, dy: 1 }, footprint: { w: 2, h: 3 }, expected: { sourceX: 5, sourceY: 7, targetX: 5, targetY: 8 } },
+    { dir: { dx: -1, dy: 0 }, footprint: { w: 3, h: 2 }, expected: { sourceX: 4, sourceY: 6, targetX: 3, targetY: 6 } },
+    { dir: { dx: 0, dy: -1 }, footprint: { w: 2, h: 3 }, expected: { sourceX: 5, sourceY: 5, targetX: 5, targetY: 4 } }
+  ];
+  try {
+    for (const { dir, footprint, expected } of cases) {
+      const legacy = getBuildingOutputPort({
+        type: "test_logistics_rectangle", x: 4, y: 5, dir
+      });
+      const persisted = getBuildingOutputPort({
+        type: "test_logistics_rectangle", x: 4, y: 5, dir,
+        w: footprint.w, h: footprint.h
+      });
+      assert.deepEqual(legacy, expected, "legacy footprint " + dir.dx + "," + dir.dy);
+      assert.deepEqual(persisted, expected, "persisted footprint " + dir.dx + "," + dir.dy);
+      assert.equal(
+        Math.abs(persisted.targetX - persisted.sourceX) + Math.abs(persisted.targetY - persisted.sourceY),
+        1,
+        "output must leave the footprint through exactly one edge tile"
+      );
+    }
+  } finally {
+    delete BUILDINGS.test_logistics_rectangle;
+  }
+});
