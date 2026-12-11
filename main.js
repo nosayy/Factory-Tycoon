@@ -8,8 +8,8 @@ import {
   applyClientCoopAck,
   isBuildingUnlocked
 } from "./Core/simulation.js";
-import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=robot-equipment-v2";
-import { setupControls } from "./Ui/controls.js?v=robot-equipment-v2";
+import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=biome-surface-detail-v1";
+import { setupControls } from "./Ui/controls.js?v=biome-surface-detail-v1";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
 import { setupManagementUi } from "./Ui/management.js";
