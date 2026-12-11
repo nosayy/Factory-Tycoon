@@ -8,6 +8,7 @@ import { RESEARCH_NODES } from "../Data/research.js";
 import { getResearchMultiplier, setSplitterFilter } from "../Core/logistics.js";
 import { analyzeProductionLines } from "../Core/production-planner.js";
 import { BIOME_DISCOVERY_ORDER, BIOME_DISCOVERY_STORIES } from "../Data/biome-discovery.js";
+import { getMachineOperationalStatus } from "../Render/renderer.js";
 
 const TABS = [
   { id: "overview", label: "Prehľad" },
@@ -572,6 +573,10 @@ export function setupManagementUi(state) {
       .map((b) => {
         const def = BUILDING_META[b.type] || { name: b.type, bufferMax: 12 };
         const stInfo = getMachineStatusInfo(state, b);
+        const operational = getMachineOperationalStatus(state, b);
+        stInfo.label = operational.label;
+        stInfo.color = operational.color;
+        if (!operational.active) stInfo.ratePerMin = 0;
         const isSelected = state?.selectedBuildingId === b.id;
         const isEnabled = b.enabled !== false;
 
@@ -608,6 +613,11 @@ export function setupManagementUi(state) {
           detailHtml = `
             <div style="margin-top:6px;padding:8px;border-radius:8px;background:#0f172a;border:1px solid rgba(56,189,248,0.35);font-size:11px;line-height:1.45;">
               <div><strong>Detail stroja:</strong> ${def.name} (${b.x}, ${b.y}) • Smer: <strong>${dirLabel}</strong> • Spotreba: <strong>${def.powerUse || 0} MW</strong></div>
+              <div style="display:flex;align-items:center;gap:7px;padding:6px 8px;margin:5px 0;background:#111827;border:1px solid ${operational.color}66;border-radius:6px;">
+                <i style="width:8px;height:8px;border-radius:50%;background:${operational.color};box-shadow:0 0 8px ${operational.color};flex:none;"></i>
+                <strong style="color:${operational.color};">${operational.label}</strong>
+                <span style="color:#94a3b8;margin-left:auto;">${operational.active ? "PREVÁDZKA AKTÍVNA" : "VYŽADUJE ZÁSAH / POHOTOVOSŤ"}</span>
+              </div>
               <div>${stockSummary}</div>
               ${renderBuildingWorkers(b)}
               ${biomeMiningNote}
