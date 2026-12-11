@@ -133,8 +133,8 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 
 ### 2.1 Oddelené režimy hrania a stavania — priorita
 - [~] Pridané tlačidlo **STAVAŤ / HRANIE** aj prepínanie klávesom `1`; Build Mode zastaví pohyb, skryje joystick/akciu aj stavebnú paletu mimo režimu, povoľuje posun kamery, výber objektu a presun cez plávajúce ovládanie. Dosah stavania je kontrolovaný aj pre Co-op klienta. Pri vstupe do Build Mode sa teraz rušia aj už držané vstupy joysticku, akcie, klávesnice a rozpracované gestá kamery; E2E kontroluje nulové vstupy. Opravená priorita pointer vstupu: potiahnutie existujúcej budovy už nesmie byť zachytené ako posun kamery; prázdna plocha naďalej posúva kameru. Plávajúce tlačidlá nad stavbou už neaktivujú posun kamery a kliknutie sa vykoná iba pri uvoľnení nad tým istým tlačidlom. Dotykový presun/rotáciu a dosah treba ešte overiť v prehliadači.
-- [~] Režim HRANIE ponecháva pohyb a interakcie; stavebná paleta je skrytá a stavebné ovládania majú dodatočné ochrany pred nechceným použitím.
-- [~] Režim STAVANIE zastaví pohyb, skryje joystick/akciu a umožňuje posun kamery; približovanie funguje cez existujúce ovládanie zoomu a gesto pinch.
+- [~] Režim HRANIE ponecháva pohyb a interakcie; stavebná paleta aj kontextové tlačidlá nad objektmi/náhľadom sú skryté priamo vo vykresľovaní a ich akcie sú ignorované. Overiť v prehliadači po nasadení.
+- [~] Režim STAVANIE zastaví pohyb, skryje joystick/akciu a zobrazuje kontextové tlačidlá iba v tomto režime; umožňuje posun kamery a približovanie cez zoom/pinch. Funkčnosť dotykových akcií ešte overiť.
 - [~] Kliknutie na stroj alebo pás v stavebnom režime vyberá objekt bez otvorenia prevádzkového panelu.
 - [~] Dostupné sú umiestnenie, presun, rotácia, potvrdenie a zrušenie; dotykový priebeh ešte čaká na overenie.
 - [~] Dosah stavania sa kontroluje pri umiestnení; kontrola klienta Co-op bola doplnená. Treba otestovať okraj dosahu po posune kamery.
