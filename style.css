@@ -3141,3 +3141,6 @@ body:not(.build-mode) #btn-cancel-move { display: none !important; }
 #factory-debug-list li.debug-info { border-left-color: #38bdf8; }
 #factory-debug-list li.debug-trace { border-left-color: #64748b; opacity: .88; }
 #factory-debug-list li.debug-error pre, #factory-debug-list li.debug-warning pre { color: #f8fafc; }
+
+#factory-debug-panel footer { display: flex; flex-wrap: wrap; gap: 5px; }
+#factory-debug-mark { border-color: #b7791f; color: #ffe0a3; }
