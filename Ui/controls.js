@@ -270,6 +270,10 @@ export function setupControls(canvas, state, options = {}) {
       document.body.classList.add("mouse-mode");
     }
 
+    if (buildMode && ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "e", "r", "enter", " "].includes(k)) {
+      e.preventDefault();
+      return;
+    }
     state.input.keys.add(k);
     if (k === "m") {
       document.getElementById("btn-management")?.click();
@@ -287,8 +291,9 @@ export function setupControls(canvas, state, options = {}) {
         syncActionHeld();
       }
     }
-    if (k === "r") rotateBuildDirection(state);
-    if (k === "enter") confirmPlacement();
+    if (!buildMode && k === "r") return;
+    if (buildMode && k === "r") rotateBuildDirection(state);
+    if (buildMode && k === "enter") confirmPlacement();
   });
 
   window.addEventListener("keyup", (e) => {
@@ -388,6 +393,7 @@ export function setupControls(canvas, state, options = {}) {
 
   document.querySelectorAll(".cat-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (!buildMode) return;
       const nextCat = btn.dataset.cat;
       if (nextCat === "buildings" || nextCat === "logistics") {
         const sampleTool = nextCat === "buildings" ? "miner" : "belt";
