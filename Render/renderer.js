@@ -6,7 +6,7 @@ export { getBuildingRenderRotation } from "./machine-profiles.js";
 export { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-square-elbow-v10";
 
 
-import { drawEngineerAvatarSprite } from "./character-renderer.js";
+import { drawEngineerAvatarSprite } from "./character-renderer.js?v=robot-equipment-v1";
 import { drawDroneAvatarSprite } from "./drone-renderer.js";
 import { drawColonists, drawPlayerPath, drawPlayerAvatars } from "./actor-renderer.js";
 import { drawWorldLayer } from "./world-layer-renderer.js?v=belt-square-elbow-v13";
