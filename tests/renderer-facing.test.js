@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -202,4 +202,31 @@ test("generator and nuclear reactor status follows demand and fuel availability"
   reactor.inputs.uranium_cell = 1;
   reactor.inputs.crystal_capacitor = 1;
   assert.equal(getMachineOperationalStatus(state, reactor).id, "working");
+});
+
+
+test("drone flight follows a smooth arcing route with clear outbound and return phases", () => {
+  const from = { x: 2, y: 3 };
+  const to = { x: 12, y: 9 };
+  const start = getDroneFlightProfile(from, to, 0);
+  const middle = getDroneFlightProfile(from, to, 0.5);
+  const end = getDroneFlightProfile(from, to, 1);
+  assert.deepEqual({ x: start.x, y: start.y, altitude: start.altitude }, { x: 2, y: 3, altitude: 0 });
+  assert.ok(middle.x > from.x && middle.x < to.x);
+  assert.ok(middle.y > from.y && middle.y < to.y);
+  assert.ok(middle.altitude > 0);
+  assert.equal(middle.phase, "returning");
+  assert.equal(start.docked, true);
+  assert.equal(end.docked, true);
+  assert.ok(Math.abs(end.x - to.x) < 0.000001);
+  assert.ok(Math.abs(end.y - to.y) < 0.000001);
+});
+
+test("drone flight profile safely handles malformed coordinates and progress", () => {
+  const profile = getDroneFlightProfile({ x: NaN, y: "bad" }, { x: Infinity, y: 5 }, NaN);
+  assert.deepEqual({ x: profile.x, y: profile.y, altitude: profile.altitude }, { x: 0, y: 0, altitude: 0 });
+  assert.equal(profile.docked, true);
+  const clamped = getDroneFlightProfile({ x: 0, y: 0 }, { x: 10, y: 0 }, 3);
+  assert.equal(clamped.x, 10);
+  assert.equal(clamped.progress, 1);
 });
