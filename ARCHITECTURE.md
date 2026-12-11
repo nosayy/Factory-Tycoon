@@ -1,0 +1,59 @@
+# Factory Tycoon — Architecture
+
+This document describes the current repository layout. It is an orientation guide, not a claim that every module has already been split into its final form.
+
+## Runtime entry points
+
+- `index.html` — browser entry point, canvas, HUD, menu markup and static UI elements.
+- `main.js` — composition root: creates/loads game state, wires systems and UI modules, runs the game loop.
+- `style.css` — global layout, responsive HUD, menus and overlays.
+- `server.js` — optional Node.js Co-op relay and local development server. It is not required for the static single-player game.
+- `render.yaml` — deployment configuration for the Node relay service.
+- `scripts/build.js` — static build into `dist/`; verifies required files and relative JavaScript imports.
+
+## Source directories
+
+| Directory | Responsibility | Notes |
+| --- | --- | --- |
+| `Core/` | Game state, simulation, logistics, environment, audio and graphics settings | `simulation.js` is currently a large module and should be decomposed by responsibility in later, tested steps. |
+| `Data/` | Static definitions and campaign data: buildings, items, planets, quests, research, orders and discovery | Keep data definitions free of DOM/UI behavior. |
+| `Render/` | Canvas rendering and atlas layout helpers | `renderer.js` is currently a large module; split rendering subsystems only when their boundaries and shared state are understood. |
+| `Ui/` | Input controls, menu, inventory, management, transfer, guide, minimap, mobile layout and diagnostics | UI modules may read/write game state through their explicit setup/API boundary. |
+| `Coop/` | Peer/relay multiplayer coordination | Keep network transport and message validation separate from rendering. |
+| `Assets/` | Source SVG atlases used by the renderer | Paths are relative to the importing module and must be preserved during moves. |
+| `lib/` | Vendored browser dependency (PeerJS) | Do not delete or replace without checking the license and runtime script reference. |
+| `tests/` | Node tests and Playwright browser tests | Tests are development/CI assets, not part of the browser runtime. |
+| `public/` | Files copied into the static build output | Review contents before moving anything: public files become deployable URLs. |
+
+## Current runtime wiring
+
+`main.js` imports the active menu from `Ui/menu-v2.js`, not the former `Ui/menu.js`. The legacy `Ui/menu.js` module was removed after confirming it was not imported by the runtime entry point. The active menu remains in place.
+
+The renderer imports data definitions, simulation helpers, logistics, environment/biome helpers and `Render/textureAtlases.js`. The simulation imports state, data definitions, logistics, environment, biome events and campaign definitions. This is a high-level map; it is not yet a complete symbol-by-symbol dependency graph.
+
+## Build and deployment boundaries
+
+- `npm test` runs the Node test suite.
+- `npm run lint` syntax-checks JavaScript files.
+- `npm run build` copies the static runtime directories and checks local imports.
+- `npm run test:e2e` runs Playwright/Chromium gameplay tests.
+- GitHub Pages serves the static game. The Node relay is deployed separately using `render.yaml`.
+
+Do not move `server.js`, `render.yaml`, `lib/peerjs.min.js`, `scripts/build.js`, `index.html`, `style.css` or `public/` contents as if they were unused game code: each has a hosting, build, dependency or public-asset role.
+
+## Rules for future changes
+
+1. Keep one clear owner for each responsibility; avoid duplicate implementations and parallel legacy modules.
+2. Keep data definitions in `Data/`; do not move game rules into UI or renderer code.
+3. Keep simulation rules in `Core/`; keep canvas drawing in `Render/`; keep DOM/input behavior in `Ui/`.
+4. Keep network protocol and relay concerns in `Coop/` and `server.js`.
+5. Use explicit named exports and stable relative imports. If a module is imported with a query-string cache version, all imports that must share its module-level state must use the exact same URL.
+6. Move or delete one logical group at a time, then run tests, lint, build and browser tests before continuing.
+7. Do not remove historical/reference documents from `public/` until their intended public availability and all URL references have been checked.
+
+## Audit still open
+
+- Complete file-by-file reference scan, including dynamic imports, DOM script/link references and tests.
+- Decide whether the archived AI Studio material belongs in `public/` or a non-public documentation archive.
+- Decompose oversized simulation and renderer modules into focused submodules without changing behavior.
+- Run a clean CI pass after the legacy menu removal and verify the deployed Pages build.
