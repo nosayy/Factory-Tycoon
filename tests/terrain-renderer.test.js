@@ -29,3 +29,39 @@ test("terrain renderer draws a locked tile without requiring biome assets", () =
   assert.ok(calls.includes("fillRect"));
   assert.ok(calls.includes("strokeRect"));
 });
+
+
+test("unlocked biome terrain does not draw visible tile grid outlines", () => {
+  const calls = [];
+  const ctx = new Proxy({}, {
+    get(target, key) {
+      if (key in target) return target[key];
+      if (key === "createLinearGradient") return () => ({ addColorStop() {} });
+      return (...args) => calls.push(String(key));
+    },
+    set(target, key, value) {
+      target[key] = value;
+      return true;
+    }
+  });
+  drawTerrainTiles({
+    ctx,
+    state: {
+      planetId: "aethel-4",
+      zones: [{ id: "start_zone", x1: 0, y1: 0, x2: 33, y2: 33, unlocked: true }],
+      deposits: [],
+      ruins: [],
+      biomeEvents: {}
+    },
+    tile: 32,
+    ox: 0,
+    oy: 0,
+    minTx: 8,
+    maxTx: 8,
+    minTy: 8,
+    maxTy: 8,
+    animationTime: 0
+  });
+  assert.ok(calls.includes("fillRect"), "the terrain tile should render");
+  assert.ok(!calls.includes("strokeRect"), "unlocked terrain should not show a square tile border");
+});
