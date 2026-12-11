@@ -1661,7 +1661,15 @@ function drawExpeditionCenter(ctx,tile,rect,mission,time){
   ctx.fillStyle=ready?"#86efac":"#22d3ee";
   for(let i=0;i<4;i++){ctx.globalAlpha=.45+.45*Math.sin(time*3-i*.65);ctx.fillRect(x+tile*(.62+i*.22),y+tile*1.65,tile*.1,tile*.035);}
   ctx.globalAlpha=1;
-  ctx.fillStyle="#0f172a";ctx.fillRect(x+tile*.38,y+tile*1.3,tile*.4,tile*.16);
+  // Predný panel zobrazuje živý radarový sweep; centrum je tak jasne prieskumné.
+  ctx.fillStyle="#082f49";ctx.fillRect(x+tile*.72,y+tile*1.22,tile*.72,tile*.28);
+  ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(1.5,tile*.025);ctx.strokeRect(x+tile*.72,y+tile*1.22,tile*.72,tile*.28);
+  ctx.save();ctx.beginPath();ctx.rect(x+tile*.74,y+tile*1.24,tile*.68,tile*.24);ctx.clip();
+  ctx.strokeStyle="rgba(103,232,249,.5)";ctx.lineWidth=Math.max(1,tile*.018);
+  ctx.beginPath();ctx.moveTo(x+tile*.82,y+tile*1.36);ctx.lineTo(x+tile*1.34,y+tile*1.36);ctx.moveTo(x+tile*1.08,y+tile*1.25);ctx.lineTo(x+tile*1.08,y+tile*1.46);ctx.stroke();
+  ctx.strokeStyle="#a5f3fc";ctx.beginPath();ctx.moveTo(x+tile*1.08,y+tile*1.36);ctx.lineTo(x+tile*(1.08+Math.cos(sweep)*.28),y+tile*(1.36+Math.sin(sweep)*.1));ctx.stroke();
+  ctx.fillStyle="#cffafe";ctx.beginPath();ctx.arc(x+tile*(1.08+Math.cos(sweep)*.2),y+tile*(1.36+Math.sin(sweep)*.07),Math.max(1.5,tile*.025),0,Math.PI*2);ctx.fill();
+  ctx.restore();
   ctx.restore();
 }
 
@@ -1674,8 +1682,11 @@ function drawMarketPost(ctx,tile,rect,time){
   ctx.strokeStyle="#fbbf24";ctx.lineWidth=Math.max(2,tile*.04);ctx.strokeRect(x+tile*.2,y+tile*.92,tile*1.6,tile*.62);
   ctx.fillStyle="#d97706";ctx.beginPath();ctx.moveTo(x+tile*.12,y+tile*.9);ctx.lineTo(x+tile*.42,y+tile*.62);ctx.lineTo(x+tile*1.58,y+tile*.62);ctx.lineTo(x+tile*1.88,y+tile*.9);ctx.closePath();ctx.fill();
   ctx.strokeStyle="#fde68a";ctx.lineWidth=Math.max(1.5,tile*.025);ctx.stroke();
-  ctx.fillStyle="#fef3c7";ctx.font=`900 ${Math.max(10,tile*.32)}px system-ui`;ctx.textAlign="center";ctx.fillText("CR",x+tile,y+tile*1.32);
-  ctx.fillStyle="#92400e";ctx.fillRect(x+tile*1.28,y+tile*1.12,tile*.38,tile*.32);
+  // Veľká cenová tabuľa je z diaľky čitateľným znakom miesta na predaj.
+  ctx.fillStyle="#451a03";ctx.fillRect(x+tile*.72,y+tile*1.08,tile*.58,tile*.42);
+  ctx.strokeStyle="#fcd34d";ctx.lineWidth=Math.max(1.5,tile*.025);ctx.strokeRect(x+tile*.72,y+tile*1.08,tile*.58,tile*.42);
+  ctx.fillStyle="#fef3c7";ctx.font=`900 ${Math.max(10,tile*.32)}px system-ui`;ctx.textAlign="center";ctx.fillText("CR",x+tile*1.01,y+tile*1.38);
+  ctx.fillStyle="#92400e";ctx.fillRect(x+tile*1.38,y+tile*1.12,tile*.28,tile*.32);
   ctx.strokeStyle="#fcd34d";ctx.strokeRect(x+tile*1.28,y+tile*1.12,tile*.38,tile*.32);
   ctx.fillStyle="#d6d3d1";ctx.fillRect(x+tile*.3,y+tile*1.55,tile*.42,tile*.14);
   ctx.fillStyle="#a8a29e";ctx.fillRect(x+tile*.34,y+tile*1.49,tile*.34,tile*.07);
