@@ -5,7 +5,8 @@ import {
   getLaunchModuleVisualStage,
   getRuinDiscoverySignalProfile,
   getHubVisualProfile,
-  getBuildingGroundApron
+  getBuildingGroundApron,
+  drawStructureStatusLight
 } from "../Render/structure-renderer.js";
 
 test("furnace and launch structures expose all construction stages", () => {
@@ -36,6 +37,7 @@ function createCanvasSpy() {
     calls,
     save() {}, restore() {}, beginPath() {}, closePath() {}, fill() {}, stroke() {},
     ellipse(...args) { calls.push(["ellipse", ...args]); },
+    arc(...args) { calls.push(["arc", ...args]); },
     roundRect(...args) { calls.push(["roundRect", ...args]); },
     fillRect(...args) { calls.push(["fillRect", ...args]); },
     strokeRect(...args) { calls.push(["strokeRect", ...args]); },
@@ -64,4 +66,13 @@ test("special world structures use a compact label instead of an opaque footprin
   assert.equal(ctx.calls.filter(([name]) => name === "ellipse").length, 1);
   assert.equal(ctx.calls.filter(([name]) => name === "roundRect").length, 1);
   assert.equal(ctx.calls.some(([name]) => name === "fillRect" || name === "strokeRect"), false);
+});
+
+test("special facility status lights share one pulsing, material-tinted treatment", () => {
+  const ctx = createCanvasSpy();
+  drawStructureStatusLight(ctx, 48, 32, 32, "#67e8f9", 2.5, 0.4);
+  const arcs = ctx.calls.filter(([name]) => name === "arc");
+  assert.equal(arcs.length, 2);
+  assert.equal(arcs[0][3], 32 * 0.045);
+  assert.equal(ctx.shadowBlur, 0);
 });
