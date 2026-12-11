@@ -13,6 +13,8 @@ export function createDebugStore(limit = MAX_ENTRIES) {
   const entries = [];
   const listeners = new Set();
   const keys = new Set();
+  const actions = [];
+  const sessionStartedAt = Date.now();
   let context = {};
   const notify = () => { for (const listener of listeners) listener(entries, context); };
   return {
@@ -36,9 +38,23 @@ export function createDebugStore(limit = MAX_ENTRIES) {
     },
     setContext(value) { context = value && typeof value === "object" ? value : {}; notify(); },
     getContext() { return context; },
+    recordAction(type, details = {}) {
+      actions.push({ at: new Date().toISOString(), elapsedMs: Date.now() - sessionStartedAt, type, details });
+      if (actions.length > 250) actions.shift();
+    },
+    getActions() { return actions.slice(); },
+    markIssue(description) {
+      const marker = { at: new Date().toISOString(), elapsedMs: Date.now() - sessionStartedAt, type: "USER_MARKER", description: String(description || "Používateľ označil problém.") };
+      actions.push(marker);
+      if (actions.length > 250) actions.shift();
+      this.add("warning", "HRÁČ OZNAČIL PROBLÉM: " + marker.description, "user-marker");
+      return marker;
+    },
     getReport(extra = {}) {
       return {
-        reportVersion: 1,
+        reportVersion: 2,
+        session: { startedAt: new Date(sessionStartedAt).toISOString(), durationMs: Date.now() - sessionStartedAt },
+        actionTimeline: actions.slice(),
         generatedAt: new Date().toISOString(),
         page: typeof location !== "undefined" ? location.href : "",
         userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "",
@@ -144,9 +160,36 @@ export function installDebugConsole() {
   window.addEventListener("offline", () => store.add("warning", "Prehliadač hlási stratu sieťového pripojenia.", "network"));
   window.addEventListener("pagehide", () => store.add("info", "Stránka prechádza do režimu pozadia.", "lifecycle"));
   document.addEventListener("visibilitychange", () => store.add("info", "Viditeľnosť stránky: " + (document.hidden ? "pozadie" : "aktívna"), "lifecycle"));
+  const describeControl = (target) => {
+    const control = target?.closest?.("button, a, input, select, textarea, [role=button]");
+    if (!control || rootContainsDebug(control)) return null;
+    return { target: safeTarget(control), disabled: Boolean(control.disabled), visible: Boolean(control.getClientRects().length) };
+  };
+  function rootContainsDebug(element) { return Boolean(element?.closest?.("#factory-debug")); }
   document.addEventListener("click", (event) => {
-    const target = event.target?.closest?.("button, [role=button]");
-    if (target) store.add("trace", "Kliknutie: " + safeTarget(target), "ui", null, { disabled: Boolean(target.disabled), visible: Boolean(target.getClientRects().length) });
+    const details = describeControl(event.target);
+    if (!details) return;
+    store.recordAction("CLICK", details);
+    store.add("trace", "Kliknutie: " + details.target, "ui", null, details);
+  }, true);
+  document.addEventListener("pointerdown", (event) => {
+    if (rootContainsDebug(event.target)) return;
+    const rect = document.getElementById("gameCanvas")?.getBoundingClientRect();
+    store.recordAction("POINTER_DOWN", {
+      pointerType: event.pointerType, button: event.button,
+      x: rect ? Math.round((event.clientX - rect.left) / Math.max(1, rect.width) * 1000) / 10 : null,
+      y: rect ? Math.round((event.clientY - rect.top) / Math.max(1, rect.height) * 1000) / 10 : null
+    });
+  }, { capture: true, passive: true });
+  document.addEventListener("pointerup", (event) => {
+    if (rootContainsDebug(event.target)) return;
+    store.recordAction("POINTER_UP", { pointerType: event.pointerType, pointerId: event.pointerId });
+  }, { capture: true, passive: true });
+  document.addEventListener("keydown", (event) => {
+    if (rootContainsDebug(event.target) || event.target?.matches?.("input, textarea, select, [contenteditable=true]")) return;
+    if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","w","a","s","d","e","r","Escape","Enter"].includes(event.key)) {
+      store.recordAction("KEY_DOWN", { key: event.key, repeat: event.repeat });
+    }
   }, true);
 
   // Observe fetch failures and slow requests without reading or changing request bodies.
@@ -198,6 +241,7 @@ export function installDebugConsole() {
   const summary = root.querySelector("#factory-debug-summary");
   const metrics = root.querySelector("#factory-debug-metrics");
   const copyButton = root.querySelector("#factory-debug-copy");
+  const markButton = root.querySelector("#factory-debug-mark");
   const openPanel = (open) => {
     panel.classList.toggle("hidden", !open);
     toggle.setAttribute("aria-expanded", String(open));
@@ -205,6 +249,10 @@ export function installDebugConsole() {
   toggle.addEventListener("click", () => openPanel(panel.classList.contains("hidden")));
   root.querySelector("#factory-debug-close")?.addEventListener("click", () => openPanel(false));
   root.querySelector("#factory-debug-clear")?.addEventListener("click", () => store.clear());
+  markButton?.addEventListener("click", () => {
+    const description = window.prompt("Čo sa práve pokazilo? (napr. pás sa zasekol, tlačidlo nereagovalo)") || "";
+    if (description.trim()) store.markIssue(description.trim());
+  });
 
   const render = () => {
     const errors = store.entries.filter((entry) => entry.level === "error").length;
