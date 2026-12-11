@@ -651,8 +651,10 @@ export function setupControls(canvas, state, options = {}) {
 
     if (buildMode) {
       if (hitOnDown) {
-        const hitUp = hitFloatingButton(e.clientX, e.clientY);
-        if (hitUp === hitOnDown) {
+        // Použi tlačidlo zachytené pri pointerdown. Renderer obnovuje
+        // floatingActionButtons každý frame, preto druhý hit-test pri
+        // pointerup môže minúť už zmenené/prekreslené súradnice.
+        if (movedDist <= 14) {
           if (hitOnDown === "rotate") rotateBuildDirection(state, true);
           else if (hitOnDown === "confirm") confirmPlacement();
           else if (hitOnDown === "move_b") beginSelectedBuildingMove();
