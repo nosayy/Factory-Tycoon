@@ -3080,3 +3080,30 @@ html.debug-mode #factory-debug { display: block !important; }
     bottom: auto !important;
   }
 }
+
+
+/* FINAL MINIMAP GEOMETRY — permanent, compact upper-right navigation. */
+#minimap-panel {
+  position: fixed !important; z-index: 14 !important;
+  top: calc(8px + var(--safe-top)) !important;
+  right: calc(8px + var(--safe-right)) !important;
+  left: auto !important; bottom: auto !important;
+  transform: none !important;
+  width: clamp(104px, 22vw, 150px) !important;
+  max-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right)) !important;
+  max-height: none !important; overflow: hidden !important;
+  padding: 3px !important; gap: 0 !important;
+  background: rgba(8,18,29,.78) !important;
+  border: 1px solid rgba(105,207,239,.42) !important;
+  border-radius: 7px !important; pointer-events: auto !important;
+}
+#minimap-panel.hidden { display: flex !important; }
+#minimap-panel .minimap-header,
+#minimap-panel .minimap-legend,
+#minimap-panel .minimap-footer { display: none !important; }
+#minimap-canvas { display:block !important; width:100% !important; height:auto !important; max-height:none !important; aspect-ratio:1/1 !important; border:0 !important; }
+#btn-minimap, #btn-map, #btn-map-toggle { display:none !important; }
+@media (orientation:landscape) and (max-height:520px) {
+  #minimap-panel { top:calc(6px + var(--safe-top)) !important; right:calc(6px + var(--safe-right)) !important; width:116px !important; }
+  #hud-controls { top:calc(var(--hud-safe-top) + 124px) !important; bottom:auto !important; }
+}
