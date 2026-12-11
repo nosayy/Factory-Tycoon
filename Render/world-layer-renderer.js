@@ -15,7 +15,7 @@ import {
   drawMarketPost,
   drawLaunchModuleStructure,
   drawBuildingGroundIdentity
-} from "./structure-renderer.js?v=clean-building-ground-v1";
+} from "./structure-renderer.js?v=clean-building-ground-v2";
 import {
   drawProductionMachine,
   drawMinerExtractionOverlay,
