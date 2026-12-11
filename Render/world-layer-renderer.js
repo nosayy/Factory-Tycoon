@@ -1,9 +1,10 @@
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS } from "../Data/items.js";
-import { isTileUnlocked } from "../Core/simulation.js";
+import { isTileUnlocked, getBiomeMiningMultiplier } from "../Core/simulation.js";
 import { getBiomeRegionAt } from "../Data/planets.js";
-import { getDepositVisualProfile } from "./biome-profiles.js";
-import { drawBiomeLandmark } from "./biome-renderer.js";
+import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
+import { getDepositVisualProfile, getDepositVisualRadius } from "./biome-profiles.js";
+import { drawBiomeLandmark, drawOreDeposit } from "./biome-renderer.js";
 import {
   drawRuinLandmark,
   drawRuinDiscoveryGroundSignal,
@@ -24,9 +25,11 @@ import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
 import {
   getBuildingSpriteIndex,
   getBuildingSpriteBounds,
-  getBuildingAtlasSpriteTransform
+  getBuildingAtlasSpriteTransform,
+  getBeltItemVisualPosition,
+  getBeltTurnProfile
 } from "./visual-profiles.js";
-import { getBuildingRenderRotation, getMachineOperationalStatus } from "./machine-profiles.js";
+import { getBuildingRenderRotation, getMachineOperationalStatus, getBeltMachineConnectionProfile, getConveyorVisualProfile } from "./machine-profiles.js";
 
 export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy) {
   ctx.save();
