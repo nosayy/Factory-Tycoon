@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Factory Tycoon — Aethel-4</title>
+  <meta name="description" content="Factory Tycoon — 2.5D priemyselná kolónia na planéte Aethel-4." />
+  <meta name="theme-color" content="#101923" />
   <!-- Set this to the deployed Node relay origin when hosting Co-op. -->
   <meta name="factory-coop-relay" content="" />
-  <link rel="stylesheet" href="style.css?v=debug-menu-3" />
+  <link rel="stylesheet" href="style.css?v=index-sync-1" />
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
@@ -78,10 +80,10 @@
           <button type="button" data-menu-go="multiplayer"><span class="menu-action-icon">⌘</span><span><b>MULTIPLAYER</b><small>Spoločná výprava pre dvoch</small></span><i>›</i></button>
           <button type="button" data-menu-go="settings"><span class="menu-action-icon">⚙</span><span><b>NASTAVENIA</b><small>Možnosti hry a ovládania</small></span><i>›</i></button>
           <button type="button" id="btn-menu-debug" class="debug-menu-entry"><span class="menu-action-icon">🐛</span><span><b>DEBUG KONZOLA</b><small>Diagnostika a zachytené chyby</small></span><i>›</i></button>
-          <button type="button" class="menu-exit" id="btn-menu-exit"><span class="menu-action-icon">⏻</span><span><b>UKONČIŤ HRU</b><small>Zavrieť hernú aplikáciu</small></span><i>›</i></button>
+          <button type="button" class="menu-exit" id="btn-menu-exit"><span class="menu-action-icon">⏻</span><span><b>UKONČIŤ HRU</b><small>Zavrieť kartu, ak to prehliadač dovolí</small></span><i>›</i></button>
         </nav>
         <div id="menu-diagnostic" role="status" aria-live="polite" style="margin-top:10px;padding:7px 9px;border:1px solid rgba(125,174,199,.25);border-radius:6px;color:#9bb4c5;font:10px system-ui">SYSTÉM: čakám na JavaScript…</div>
-        <footer class="menu-footer"><span>AETHEL-4 / COLONY DIVISION</span><span>BUILD 01.04</span></footer>
+        <footer class="menu-footer"><span>AETHEL-4 / COLONY DIVISION</span><span>MAPA 1 · VO VÝVOJI</span></footer>
       </section>
 
       <section class="menu-page hidden" data-menu-page="new">
@@ -208,6 +210,9 @@
         el.style.borderColor = failed ? "rgba(255,120,120,.55)" : "rgba(125,174,199,.25)";
       };
       document.addEventListener("click", (event) => {
+        // Po inicializácii menu-v2.js je navigácia výhradne v jeho réžii.
+        // Tento handler zostáva iba ako núdzová navigácia pri zlyhaní hlavného modulu.
+        if (window.__factoryMenuReady) return;
         const go = event.target.closest("[data-menu-go]");
         const back = event.target.closest("[data-menu-back]");
         if (!go && !back) return;
@@ -247,6 +252,6 @@
     })();
   </script>
   <script src="lib/peerjs.min.js"></script>
-  <script type="module" src="main.js?v=environment-state-fix-1"></script>
+  <script type="module" src="main.js?v=index-sync-1"></script>
 </body>
 </html>
