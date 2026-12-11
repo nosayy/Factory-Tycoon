@@ -930,3 +930,64 @@ test("legacy saves without explored tiles normalize to an empty discovery map", 
   assert.deepEqual(restored.exploredTiles, []);
   clearSave(4);
 });
+
+
+test("all five authored ruins grant their configured recovery rewards exactly once", () => {
+  const state = createInitialState();
+  for (const zone of state.zones) zone.unlocked = true;
+  const expected = [
+    ["ruin_rust_archive", "iron_plate", 2],
+    ["ruin_copper_relay", "wire_coil", 2],
+    ["ruin_silicon_lab", "silicon_wafer", 2],
+    ["ruin_carbon_pump", "fuel", 2],
+    ["ruin_volcanic_vault", "crystal_core", 1]
+  ];
+  for (const [ruinId, itemId, quantity] of expected) {
+    const ruin = state.ruins.find((entry) => entry.id === ruinId);
+    assert.ok(ruin, `${ruinId}: ruina musí existovať`);
+    state.player.x = ruin.x + 0.5;
+    state.player.y = ruin.y + 0.5;
+    const creditsBefore = state.credits;
+    const stockBefore = Number(state.hub.storage[itemId]) || 0;
+    assert.equal(discoverRuin(state, ruinId, "recover"), true);
+    assert.equal(state.credits, creditsBefore + ruin.rewardCredits);
+    assert.equal(state.hub.storage[itemId], stockBefore + quantity);
+    assert.equal(ruin.discovered, true);
+    assert.ok(state.research.biomeStoryClues.length > 0);
+    assert.equal(discoverRuin(state, ruinId, "recover"), false);
+    assert.equal(state.credits, creditsBefore + ruin.rewardCredits);
+    assert.equal(state.hub.storage[itemId], stockBefore + quantity);
+  }
+});
+
+test("surveying all five ruins records every biome and grants the map milestone only once", () => {
+  const state = createInitialState();
+  for (const zone of state.zones) zone.unlocked = true;
+  const expected = [
+    ["ruin_rust_archive", "rustlands"],
+    ["ruin_copper_relay", "copper_dunes"],
+    ["ruin_silicon_lab", "silicon_highlands"],
+    ["ruin_carbon_pump", "carbon_basin"],
+    ["ruin_volcanic_vault", "volcanic_rift"]
+  ];
+  const initialCredits = state.credits;
+  let expectedCredits = initialCredits;
+  for (const [ruinId, biomeId] of expected) {
+    const ruin = state.ruins.find((entry) => entry.id === ruinId);
+    state.player.x = ruin.x + 0.5;
+    state.player.y = ruin.y + 0.5;
+    assert.equal(discoverRuin(state, ruinId, "survey"), true);
+    expectedCredits += Math.round(ruin.rewardCredits * 1.5);
+    assert.ok(state.research.surveyedBiomes.includes(biomeId));
+    assert.equal(state.research.archaeologyData, state.research.surveyedBiomes.length);
+    assert.equal(ruin.choice, "survey");
+  }
+  assert.equal(state.research.surveyedBiomes.length, 5);
+  assert.equal(state.research.allBiomesSurveyRewardClaimed, true);
+  assert.equal(state.credits, expectedCredits + 300);
+  assert.equal(state.hub.storage.crystal_core, 1);
+  const creditsAfterMilestone = state.credits;
+  assert.equal(discoverRuin(state, "ruin_volcanic_vault", "survey"), false);
+  assert.equal(state.credits, creditsAfterMilestone);
+  assert.equal(state.hub.storage.crystal_core, 1);
+});
