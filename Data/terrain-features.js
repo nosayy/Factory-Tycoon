@@ -9,6 +9,7 @@ export const TERRAIN_FEATURES = Object.freeze([
     biome: "volcanic_rift",
     zoneId: "deep_volcano_zone",
     points: [[57.2, 64.1], [59.1, 61.9], [62.8, 61.3], [65.1, 63.2], [66.1, 66.1], [64.3, 69.1], [61.1, 71.2], [58.2, 69.4], [56.8, 66.8]],
+    flowPath: [[58.2, 66.4], [60.2, 64.7], [61.2, 67.7], [63.8, 65.8], [65.2, 64.9], [64.2, 68.2], [62.2, 69.3]],
     speedMultiplier: 0.9,
     exposureSecondsPerSecond: 1,
     warnings: [
