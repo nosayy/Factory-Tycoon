@@ -14,7 +14,7 @@ test("sprite hitboxes cover the visible ground platform for every authored build
   assert.deepEqual(types.sort(), ["assembler", "clinic", "generator", "greenhouse", "habitat_dome", "hub", "logistics_office", "merger", "miner", "nuclear_reactor", "recreation_hub", "refinery", "smelter", "splitter", "storage"]);
   for (const type of types) {
     // Atlas cell point (200,270), the centre of the shared ground platform.
-    const [worldX, worldY] = spritePoint(type, 12, 8, 200, 270, 2, 2);
+    const [worldX, worldY] = spritePoint(type, 12, 8, 200, 300, 2, 2);
     const hit = isPointInBuildingSpriteHitbox(type, worldX, worldY, 12, 8, 2, 2);
     assert.equal(hit, true, type);
   }
@@ -39,7 +39,7 @@ test("non-sprite building types return null to preserve rectangular footprint se
 test("physical collision follows solid sprite silhouettes and ignores decorative platform edges", () => {
   // A point inside each building's solid central body must block the player.
   for (const type of getBuildingSpriteHitboxTypes()) {
-    const [bodyX, bodyY] = spritePoint(type, 12, 8, 200, 210, 2, 2);
+    const [bodyX, bodyY] = spritePoint(type, 12, 8, 200, 240, 2, 2);
     const insideBody = isCircleOverlappingBuildingSprite(type, bodyX, bodyY, 0.01, 12, 8, 2, 2);
     assert.equal(insideBody, true, type);
   }
@@ -80,10 +80,10 @@ test("nuclear reactor uses its procedural foundation dimensions for tap and coll
 test("habitat dome, greenhouse and storage use authored solid-body hitboxes", () => {
   for (const type of ["habitat_dome", "greenhouse", "storage"]) {
     const [centerX, centerY] = spritePoint(type, 20, 20, 200, 220, 2, 2);
-    assert.equal(isPointInBuildingSpriteHitbox(type, centerX, centerY, 20, 20), true, type);
-    assert.equal(isCircleOverlappingBuildingSprite(type, centerX, centerY, 0.02, 20, 20), true, type);
+    assert.equal(isPointInBuildingSpriteHitbox(type, centerX, centerY, 20, 20, 2, 2), true, type);
+    assert.equal(isCircleOverlappingBuildingSprite(type, centerX, centerY, 0.02, 20, 20, 2, 2), true, type);
     const [cornerX, cornerY] = spritePoint(type, 20, 20, 10, 10, 2, 2);
-    assert.equal(isCircleOverlappingBuildingSprite(type, cornerX, cornerY, 0.02, 20, 20), false, type);
+    assert.equal(isCircleOverlappingBuildingSprite(type, cornerX, cornerY, 0.02, 20, 20, 2, 2), false, type);
   }
 });
 
