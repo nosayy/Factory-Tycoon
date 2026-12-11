@@ -145,10 +145,9 @@ test("HUB drone traffic profile reports docked and active drone states safely", 
 test("facility ground aprons follow rotated footprints without reserving construction space", () => {
   const horizontal = getBuildingGroundApron({ type: "storage", x: 4, y: 7, w: 2, h: 3 }, 40);
   const vertical = getBuildingGroundApron({ type: "storage", x: 4, y: 7, w: 3, h: 2 }, 40);
-  assert.deepEqual(
-    [horizontal.x, horizontal.y, horizontal.width, horizontal.height],
-    [vertical.x, vertical.y, vertical.width, vertical.height]
-  );
+  assert.deepEqual([horizontal.x, horizontal.y], [vertical.x, vertical.y]);
+  assert.equal(horizontal.width, vertical.height);
+  assert.equal(horizontal.height, vertical.width);
   assert.equal(horizontal.margin, 5.6);
   assert.equal(getBuildingGroundApron({ type: "belt", x: 0, y: 0 }, 40), null);
   assert.equal(getBuildingGroundApron({ type: "storage", x: 0, y: 0 }, NaN), null);
