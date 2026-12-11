@@ -158,7 +158,7 @@ test("facility ground aprons follow rotated footprints without reserving constru
   assert.deepEqual([horizontal.x, horizontal.y], [vertical.x, vertical.y]);
   assert.equal(horizontal.width, vertical.height);
   assert.equal(horizontal.height, vertical.width);
-  assert.equal(horizontal.margin, 5.6);
+  assert.ok(Math.abs(horizontal.margin - 5.6) < 1e-9);
   assert.equal(getBuildingGroundApron({ type: "belt", x: 0, y: 0 }, 40), null);
   assert.equal(getBuildingGroundApron({ type: "storage", x: 0, y: 0 }, NaN), null);
   const legacy = getBuildingGroundApron({ type: "storage", x: 2, y: 3 }, 32);
