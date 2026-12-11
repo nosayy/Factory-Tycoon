@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
-const { canPlaceBuilding, isPlayerPositionBlocked } = await import("../Core/simulation.js");
+const { canPlaceBuilding, isPlayerPositionBlocked, isTileUnlocked } = await import("../Core/simulation.js");
 const { getIndustrialRoadAt, getIndustrialWorkAreaAt, getIndustrialLogisticsRouteAt } = await import("../Data/planets.js");
 
 test("starter campaign facilities remain separated and their access tiles stay walkable", () => {
