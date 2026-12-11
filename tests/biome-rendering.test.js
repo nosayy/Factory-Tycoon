@@ -11,8 +11,8 @@ test("building foundations use one restrained footprint-aligned steel apron", ()
     color: "#fb923c",
     x: 61.76,
     y: 109.76,
-    width: 68.48,
-    height: 68.48,
+    width: 36.48,
+    height: 36.48,
     margin: 2.24
   });
   assert.equal(getBuildingGroundApron({ type: "belt", x: 1, y: 1, w: 1, h: 1 }, 16), null);
