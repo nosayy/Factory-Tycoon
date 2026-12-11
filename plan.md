@@ -39,8 +39,8 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Regióny majú definované hranice, priradený bióm a väzbu na odomykanie sektorov.
 - [~] Overiť v hre, že hranice regiónov na mape pôsobia súvislo a nevznikajú nechcené diery, prekrývania alebo vizuálne skoky.
 - [~] Pridaný automatický test dosiahnuteľnosti každého ložiska a ruiny cez skutočný pathfinder po odomknutí sektorov, plus štyroch rohov mapy; kompletný manuálny priechod na tablete zostáva otvorený.
-- [ ] Skontrolovať okraje mapy, kolízie, priechodnosť úzkych miest a to, že dekorácie neblokujú hráča ani stavanie.
-- [ ] Skontrolovať, či sú v každom sektore rozumné voľné plochy na vlastnú výstavbu továrne.
+- [~] Automatický test kontroluje priechodnosť prirodzeného terénu na vzorkách všetkých piatich biómov a potvrdzuje viacero voľných 2×2 miest na továrenské budovy v každom zo šiestich sektorov; kompletná vizuálna kontrola okrajov, úzkych miest a dekorácií na tablete zostáva otvorená.
+- [~] Voľné stavebné plochy sú automaticky kontrolované pre všetkých šesť sektorov; manuálne overiť ich praktickú použiteľnosť pri hraní.
 
 ### 1.2 Päť biómov
 
