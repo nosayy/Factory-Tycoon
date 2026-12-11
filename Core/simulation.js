@@ -1670,7 +1670,7 @@ export function isPlayerPositionBlocked(state, x, y) {
   for (const building of obstacles) {
     const spriteCollision = isCircleOverlappingBuildingSprite(
       building.type, x, y, PLAYER_COLLISION_RADIUS, Number(building.x) || 0, Number(building.y) || 0,
-      Number(building.w) || 1, Number(building.h) || 1
+      Number(building.w) || 1, Number(building.h) || 1, building.dir
     );
     if (spriteCollision !== null) {
       if (spriteCollision) return true;
