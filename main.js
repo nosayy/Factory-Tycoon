@@ -434,12 +434,15 @@ function updateHud() {
   }
 
   const tut = getTutorialPrompt(state);
-  if (elTutStep) elTutStep.textContent = fatalError ? "CHYBA KÓDU" : tut.step;
+  const debugErrorVisible = window.__factoryDebugMode === true && Boolean(fatalError);
+  const visibleStatusMessage = state.statusMessage &&
+    (window.__factoryDebugMode === true || !/^CHYBA/i.test(String(state.statusMessage)));
+  if (elTutStep) elTutStep.textContent = debugErrorVisible ? "CHYBA KÓDU" : tut.step;
   if (elTutText) {
-    if (fatalError) {
+    if (debugErrorVisible) {
       elTutText.textContent = fatalError;
     } else {
-      elTutText.textContent = state.statusMessage
+      elTutText.textContent = visibleStatusMessage
         ? `${tut.text} — ${state.statusMessage}`
         : tut.text;
     }
