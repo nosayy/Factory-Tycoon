@@ -67,6 +67,36 @@ if (window.__factoryDebugMode === true) {
     floatingButtons: floatingActionButtons.map(({ id, x, y, r }) => ({ id, x, y, r })),
     unlockedZones: Array.isArray(state.zones) ? state.zones.filter(zone => zone.unlocked).length : 0
   });
+  // Visual-tour seam: unlocks and frames one authored biome only for QA.
+  // It is exposed solely under ?debug and never changes ordinary player saves.
+  window.__factoryDebugVisitBiome = (biomeId) => {
+    const stops = {
+      rustlands: { x: 12, y: 12, zoneId: "start_zone" },
+      copper_dunes: { x: 45, y: 16, zoneId: "east_copper_zone" },
+      silicon_highlands: { x: 16, y: 40, zoneId: "north_silicon_zone" },
+      carbon_basin: { x: 45, y: 60, zoneId: "west_coal_zone" },
+      volcanic_rift: { x: 67, y: 62, zoneId: "deep_volcano_zone" }
+    };
+    const stop = stops[biomeId];
+    if (!stop) return false;
+    for (const zone of state.zones || []) {
+      if (zone.id === stop.zoneId) zone.unlocked = true;
+    }
+    const explored = new Set(Array.isArray(state.exploredTiles) ? state.exploredTiles : []);
+    for (let y = Math.max(0, stop.y - 16); y <= Math.min(state.mapSize - 1, stop.y + 16); y++) {
+      for (let x = Math.max(0, stop.x - 20); x <= Math.min(state.mapSize - 1, stop.x + 20); x++) {
+        explored.add(y * state.mapSize + x);
+      }
+    }
+    state.exploredTiles = [...explored];
+    state.player.x = stop.x + 0.5;
+    state.player.y = stop.y + 0.5;
+    state.playerMoveTarget = null;
+    state.playerPath = [];
+    state.camera = { x: stop.x + 0.5, y: stop.y + 0.5 };
+    state.zoom = 1;
+    return true;
+  };
   // E2E-only setup seam, available exclusively with ?debug.
   window.__factoryDebugPrepareBuildPreview = (x, y) => {
     if (!state.buildMode) return false;
