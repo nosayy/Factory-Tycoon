@@ -507,12 +507,15 @@ export function getLogisticsConnectionVisuals(state, building) {
   const placed = state?.placedBuildings || [];
   const dir = building.dir || { dx: 1, dy: 0 };
   const right = { dx: -dir.dy, dy: dir.dx };
-  const footprintW = Math.max(1, Number(building.w) || Number(BUILDINGS[building.type]?.footprintW) || 1);
-  const footprintH = Math.max(1, Number(building.h) || Number(BUILDINGS[building.type]?.footprintH) || 1);
+  const buildingDef = BUILDINGS[building.type] || {};
+  const verticalBuilding = dir.dx === 0 && dir.dy !== 0;
+  const footprintW = Math.max(1, Number(building.w) || (verticalBuilding ? Number(buildingDef.footprintH) : Number(buildingDef.footprintW)) || 1);
+  const footprintH = Math.max(1, Number(building.h) || (verticalBuilding ? Number(buildingDef.footprintW) : Number(buildingDef.footprintH)) || 1);
   const footprintContains = (candidate, x, y) => {
     const def = BUILDINGS[candidate.type] || {};
-    const w = Math.max(1, Number(candidate.w) || Number(def.footprintW) || 1);
-    const h = Math.max(1, Number(candidate.h) || Number(def.footprintH) || 1);
+    const vertical = candidate.dir?.dx === 0 && candidate.dir?.dy !== 0;
+    const w = Math.max(1, Number(candidate.w) || (vertical ? Number(def.footprintH) : Number(def.footprintW)) || 1);
+    const h = Math.max(1, Number(candidate.h) || (vertical ? Number(def.footprintW) : Number(def.footprintH)) || 1);
     return x >= candidate.x && x < candidate.x + w && y >= candidate.y && y < candidate.y + h;
   };
   const hasInputBelt = (x, y) => placed.some((candidate) => {
