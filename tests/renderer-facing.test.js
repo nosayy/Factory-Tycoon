@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile, getMachineFlowVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile, getMachineFlowVisualProfile, getLogisticsNodeVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -399,6 +399,36 @@ test("deposit visuals communicate richness tiers without trusting malformed valu
   assert.equal(getDepositVisualProfile({ item: "coal", richness: NaN }).sizeScale, 0.84);
   assert.equal(getDepositVisualProfile(null), null);
   assert.equal(getDepositVisualProfile({ item: "coal" }, NaN).pulse >= 0, true);
+});
+
+test("logistics node profile reflects storage levels and splitter/merger buffers", () => {
+  const storage = { id: "st1", type: "storage", x: 4, y: 4, w: 2, h: 2, dir: { dx: 1, dy: 0 }, storage: { iron_ore: 12 } };
+  const storagePort = { type: "belt", x: 6, y: 5, dir: { dx: 1, dy: 0 } };
+  const stored = getLogisticsNodeVisualProfile({ placedBuildings: [storage, storagePort] }, storage);
+  assert.equal(stored.status, "READY");
+  assert.equal(stored.total, 12);
+  assert.equal(stored.connected, true);
+  assert.ok(stored.fill > 0 && stored.fill < 1);
+  const noOutlet = getLogisticsNodeVisualProfile({ placedBuildings: [storage] }, storage);
+  assert.equal(noOutlet.status, "NO_ROUTE");
+  const empty = getLogisticsNodeVisualProfile({ placedBuildings: [] }, { ...storage, storage: {} });
+  assert.equal(empty.status, "EMPTY");
+
+  const splitter = { id: "sp1", type: "splitter", x: 10, y: 10, dir: { dx: 1, dy: 0 }, bufferItem: "copper_ore" };
+  const splitterOut = { type: "belt", x: 11, y: 10, dir: { dx: 1, dy: 0 } };
+  const splitProfile = getLogisticsNodeVisualProfile({ placedBuildings: [splitter, splitterOut] }, splitter);
+  assert.equal(splitProfile.status, "LOADED");
+  assert.equal(splitProfile.item, "copper_ore");
+  assert.equal(splitProfile.connectedCount, 1);
+  assert.equal(getLogisticsNodeVisualProfile({ placedBuildings: [splitter] }, splitter).status, "BLOCKED");
+
+  const merger = { id: "mg1", type: "merger", x: 20, y: 20, dir: { dx: 0, dy: 1 }, bufferItem: "iron_ore" };
+  const mergerOut = { type: "storage", x: 20, y: 21, dir: { dx: 0, dy: 1 } };
+  const mergeProfile = getLogisticsNodeVisualProfile({ placedBuildings: [merger, mergerOut] }, merger);
+  assert.equal(mergeProfile.status, "LOADED");
+  assert.equal(mergeProfile.connected, true);
+  assert.equal(getLogisticsNodeVisualProfile({ placedBuildings: [merger] }, { ...merger, enabled: false }).status, "DISABLED");
+  assert.equal(getLogisticsNodeVisualProfile({}, { type: "belt" }), null);
 });
 
 test("machine flow profile reports real buffers and correctly connected output belt", () => {
