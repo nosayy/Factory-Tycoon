@@ -134,7 +134,7 @@ export function getBeltTurnProfile(belt, placedBuildings = []) {
   });
   if (!source) return null;
   const entry = { dx: source.x - belt.x, dy: source.y - belt.y };
-  const incoming = { dx: -entry.dx, dy: -entry.dy };
+  const incoming = { dx: entry.dx === 0 ? 0 : -entry.dx, dy: entry.dy === 0 ? 0 : -entry.dy };
   const dot = incoming.dx * dx + incoming.dy * dy;
   if (dot !== 0) return null;
   return {
