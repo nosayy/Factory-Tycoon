@@ -1,9 +1,9 @@
 import { drawTerrainTiles } from "./terrain-renderer.js";
 import { drawBiomeAtmosphere, drawBiomeFieldEventAtmosphere } from "./biome-renderer.js?v=atmosphere-import-1";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
-import { getBuildingAtlasSpriteTransform } from "./visual-profiles.js";
+import { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-elbow-flow-v3";
 export { getBuildingRenderRotation } from "./machine-profiles.js";
-export { getBuildingAtlasSpriteTransform } from "./visual-profiles.js";
+export { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-elbow-flow-v3";
 
 
 import { drawEngineerAvatarSprite } from "./character-renderer.js";
@@ -40,7 +40,7 @@ import {
   getCharacterVisualUnit,
   getDroneVisualDimensions,
   getRobotVisualProfile
-} from "./visual-profiles.js";
+} from "./visual-profiles.js?v=belt-elbow-flow-v3";
 export {
   getBuildingSpriteBounds,
   getBuildingSpriteIndex,
@@ -59,7 +59,7 @@ export {
   getCharacterVisualUnit,
   getDroneVisualDimensions,
   getRobotVisualProfile
-} from "./visual-profiles.js";
+} from "./visual-profiles.js?v=belt-elbow-flow-v3";
 
 import {
   shouldDrawBiomeFormation,
