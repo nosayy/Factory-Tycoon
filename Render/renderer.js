@@ -2596,8 +2596,13 @@ export function getBiomeSurfaceDetailProfile(motif) {
   return BIOME_SURFACE_DETAIL_PROFILES[motif] || BIOME_SURFACE_DETAIL_PROFILES.strata;
 }
 
+export function shouldDrawBiomeSurfaceDetail(tileSize) {
+  const tile = Number(tileSize);
+  return Number.isFinite(tile) && tile >= 16;
+}
+
 function drawBiomeSurfaceDetail(ctx, motif, px, py, tile, tx, ty) {
-  if (tile < 26) return;
+  if (!shouldDrawBiomeSurfaceDetail(tile)) return;
   const profile = getBiomeSurfaceDetailProfile(motif);
   const seed = biomeTileNoise(tx, ty, 83);
   if (seed > profile.density) return;
