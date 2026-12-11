@@ -145,11 +145,11 @@ export function getBiomeFieldRegionAt(planetId, x, y) {
   }
   if (!winner) return null;
   if (winner.biome === "rustlands") {
-    const south = worldY >= 38;
+    // Keep the biome-field identity stable across the full continuous Rustlands
+    // landmass. Sector ownership is a separate concern handled by zone bounds.
     return {
       ...winner,
-      id: south ? "rustlands_south_field" : "rustlands_start_field",
-      zoneId: south ? "south_industrial_zone" : "start_zone"
+      zoneId: worldY >= 38 ? "south_industrial_zone" : "start_zone"
     };
   }
   return winner;
