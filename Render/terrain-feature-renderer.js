@@ -50,11 +50,21 @@ export function drawTerrainFeatureSurfaces({ ctx, state, tile, ox, oy, minTx, ma
     ctx.globalAlpha = 0.5 + pulse * 0.18;
     ctx.strokeStyle = "#ffd08a";
     ctx.lineWidth = Math.max(1.5, tile * 0.045);
-    ctx.beginPath();
-    ctx.moveTo(ox + 58.2 * tile, oy + 66.4 * tile);
-    ctx.bezierCurveTo(ox + 60.2 * tile, oy + 64.7 * tile, ox + 61.2 * tile, oy + 67.7 * tile, ox + 63.8 * tile, oy + 65.8 * tile);
-    ctx.bezierCurveTo(ox + 65.2 * tile, oy + 64.9 * tile, ox + 64.2 * tile, oy + 68.2 * tile, ox + 62.2 * tile, oy + 69.3 * tile);
-    ctx.stroke();
+    if (Array.isArray(feature.flowPath) && feature.flowPath.length >= 2) {
+      ctx.beginPath();
+      ctx.moveTo(ox + feature.flowPath[0][0] * tile, oy + feature.flowPath[0][1] * tile);
+      for (let i = 1; i < feature.flowPath.length - 1; i++) {
+        const point = feature.flowPath[i];
+        const next = feature.flowPath[i + 1];
+        const midX = (point[0] + next[0]) * 0.5;
+        const midY = (point[1] + next[1]) * 0.5;
+        ctx.quadraticCurveTo(ox + point[0] * tile, oy + point[1] * tile,
+          ox + midX * tile, oy + midY * tile);
+      }
+      const last = feature.flowPath[feature.flowPath.length - 1];
+      ctx.lineTo(ox + last[0] * tile, oy + last[1] * tile);
+      ctx.stroke();
+    }
 
     ctx.globalAlpha = 0.22 + pulse * 0.12;
     ctx.fillStyle = "#fff0b0";
