@@ -20,7 +20,7 @@ import {
   drawProductionMachine,
   drawMinerExtractionOverlay,
   drawDirArrow
-} from "./machine-renderer.js?v=machine-footprint-alignment-v1";
+} from "./machine-renderer.js?v=machine-fallback-footprint-v1";
 import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
 import {
   getBuildingSpriteIndex,
