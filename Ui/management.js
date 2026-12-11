@@ -547,6 +547,7 @@ export function setupManagementUi(state) {
     const lineCounts = lineHealth.counts;
     const logisticsCounts = lineHealth.logistics?.counts || {};
     const logisticsTotal = lineHealth.logistics?.total || 0;
+    const network = lineHealth.network?.summary || {};
     const bottleneckHtml = lineHealth.bottlenecks.length
       ? lineHealth.bottlenecks.slice(0, 6).map((machine) => `
           <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.12);">
@@ -566,11 +567,13 @@ export function setupManagementUi(state) {
           <span style="background:#7c2d12;padding:3px 6px;border-radius:5px;color:#fed7aa;">Výstupy: ${(lineCounts.output || 0) + (logisticsCounts.output || 0)}</span>
           <span style="background:#7f1d1d;padding:3px 6px;border-radius:5px;color:#fecaca;">Blokované uzly: ${logisticsCounts.blocked || 0}</span>
           <span style="background:#334155;padding:3px 6px;border-radius:5px;color:#cbd5e1;">Logistika OK: ${logisticsCounts.running || 0}</span>
+          <span style="background:#164e63;padding:3px 6px;border-radius:5px;color:#cffafe;">Sieť: ${network.connected || 0}/${network.sources || 0} prepojených · vetvy: ${network.branches || 0}</span>
+          <span style="background:#7c2d12;padding:3px 6px;border-radius:5px;color:#fed7aa;">Trasy na kontrolu: ${(network.attention || 0) + (network.isolated || 0)}</span>
           <span style="background:#7f1d1d;padding:3px 6px;border-radius:5px;color:#fecaca;">Energia/porucha: ${(lineCounts.power || 0) + (lineCounts.broken || 0)}</span>
         </div>
         <div style="color:#94a3b8;margin-bottom:4px;">PRIORITNÉ ZÁSAHY — STROJE, SKLADY A UZLY</div>
         ${bottleneckHtml}
-        <div style="color:#64748b;margin-top:6px;">Diagnostika kontroluje zásobníky, recepty, napájanie, fyzické porty, kapacitu pásov a stav skladov, rozdeľovačov a zlučovačov.</div>
+        <div style="color:#64748b;margin-top:6px;">Diagnostika kontroluje zásobníky, recepty, napájanie, fyzické porty, kapacitu pásov a priechod celej siete cez rozdeľovače, zlučovače a sklady.</div>
       </section>`;
 
     const rowsHtml = prodBuildings
