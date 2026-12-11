@@ -16,6 +16,20 @@ const BUILDING_SPRITE_INDEX = Object.freeze({
   nuclear_reactor: 12, splitter: 13, merger: 14
 });
 
+export function getBuildingSpriteBounds(tile, footprint = { w: 1, h: 1 }) {
+  const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
+  const w = Math.max(1, Number.isFinite(Number(footprint?.w)) ? Number(footprint.w) : 1);
+  const h = Math.max(1, Number.isFinite(Number(footprint?.h)) ? Number(footprint.h) : 1);
+  const width = size * w * 0.96;
+  const height = size * h * 0.96;
+  return {
+    x: (size * w - width) / 2,
+    y: (size * h - height) / 2,
+    width,
+    height
+  };
+}
+
 export function getBuildingSpriteIndex(type) {
   return Object.prototype.hasOwnProperty.call(BUILDING_SPRITE_INDEX, type)
     ? BUILDING_SPRITE_INDEX[type]
@@ -227,7 +241,7 @@ export function getBuildingRenderRotation(dir = { dx: 1, dy: 0 }) {
 function drawProductionMachine(ctx, type, px, py, tile, color, selected, time, dir, footprint, status) {
   const angle = getBuildingRenderRotation(dir);
   if (!angle) {
-    drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, status);
+    drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, footprint, status);
     return;
   }
   const width = Math.max(1, Number(footprint?.w) || 1) * tile;
@@ -236,7 +250,7 @@ function drawProductionMachine(ctx, type, px, py, tile, color, selected, time, d
   ctx.translate(px + width / 2, py + height / 2);
   ctx.rotate(angle);
   ctx.translate(-(px + width / 2), -(py + height / 2));
-  drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, status);
+  drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, footprint, status);
   ctx.restore();
 }
 
@@ -1230,10 +1244,11 @@ function drawSpriteMachineActivity(ctx, type, px, py, tile, time) {
   }
   ctx.restore();
 }
-function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, status) {
+function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, footprint, status) {
   const spriteIndex = getBuildingSpriteIndex(type);
+  const spriteBounds = getBuildingSpriteBounds(tile, footprint);
   if (spriteIndex !== null && spriteIndex > 0 && drawBuildingAtlasSprite(
-    ctx, spriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96
+    ctx, spriteIndex, px + spriteBounds.x, py + spriteBounds.y, spriteBounds.width, spriteBounds.height
   )) {
     const pulse = 0.55 + 0.45 * Math.sin(time * 3.4 + px * 0.02 + py * 0.01);
     if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time);
@@ -1248,7 +1263,7 @@ function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected
     if (selected) {
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = Math.max(2, tile * 0.035);
-      ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+      ctx.strokeRect(px + 2, py + 2, Math.max(1, (Number(footprint?.w) || 1) * tile - 4), Math.max(1, (Number(footprint?.h) || 1) * tile - 4));
     }
     ctx.restore();
     return;
@@ -3548,8 +3563,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     // Subtle ground identity follows each player's actual footprint; it never reserves tiles.
     drawBuildingGroundIdentity(ctx, tile, b, animationTime);
 
+    const spriteBounds = getBuildingSpriteBounds(tile, { w: b.w || def.footprintW || 1, h: b.h || def.footprintH || 1 });
     if (spriteIndex !== null && spriteIndex >= 6 && drawBuildingAtlasSprite(
-      ctx, spriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96
+      ctx, spriteIndex, px + spriteBounds.x, py + spriteBounds.y, spriteBounds.width, spriteBounds.height
     )) {
       // Preserve live information on top of the authored sprite art.
       const pulse = 0.55 + 0.45 * Math.sin(animationTime * 3.2 + px * 0.02);
