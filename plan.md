@@ -31,7 +31,7 @@
 
 ### 1. Dokončiť Mapu 1
 - [~] Doplniť a vizuálne odlíšiť veľké terénne prvky piatich biómov bez preplnenia mapy: pridané sú riedke, deterministické nízke formácie (vrstvené skaly, dunové hrebene, kryštálové zhluky, mokraďové vyvýšeniny a lávové platne). Sú iba dekoráciou pod objektmi, neblokujú pohyb/stavanie a nevznikajú pri ložiskách. Čaká sa na CI a neskoršie tabletové vizuálne overenie.
-- [ ] Dokončiť chýbajúce animácie postavy, strojov, pásov a prostredia; zachovať čitateľnosť a výkon.
+- [~] Animácie postavy, robotov, strojov, pásov a prostredia sa postupne dokončujú. Opravené odovzdanie pracovného profilu robotovi: pri pracovnej animácii už renderer nesiahne na nedefinovanú premennú. Zostáva vizuálne overenie na tablete.
 - [ ] Skontrolovať vizuálnu mierku budov, ložísk, ruín, robotov a dronov.
 - [ ] Dokončiť obsah rozšírených častí 80 × 80 mapy a skontrolovať, že každý bióm má zmysluplné zdroje a orientačné body.
 - [ ] Zachovať príbehové odomykanie cez ruiny/expedície a slobodné objavovanie s Fog of War.
