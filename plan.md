@@ -9,7 +9,7 @@
 
 ## Aktuálny stav v skratke
 
-- [~] Oprava HUB skladu: `SHORT_LABELS` sa exportuje/importuje správne; po mobilnom reporte sa ukázalo, že prehliadač mohol držať staré ES moduly v cache. Pridané nové verziované URL pre `main.js`, `renderer.js`, `structure-renderer.js` a `machine-renderer.js`, aby sa opravený modulový reťazec načítal nanovo. Čaká na úspešné Pages nasadenie, Chromium test a potvrdenie na mobile.
+- [~] Oprava HUB skladu: mobilný report potvrdil, že samotný cache-busting problém nevyriešil. Odstránená priama závislosť `structure-renderer.js` od `SHORT_LABELS` z `machine-renderer.js`; sklad používa vlastnú lokálnu mapu krátkych názvov. Čaká na CI, nové Pages nasadenie a opakovaný mobilný report.
 
 | Oblasť | Stav | Čo to znamená |
 |---|---|---|
