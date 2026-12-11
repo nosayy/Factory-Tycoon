@@ -2263,6 +2263,14 @@ function drawHubStructure(ctx, tile, hub, storage, time, state = null) {
   ctx.restore();
 }
 
+export function shouldDrawBiomeFormation(tileSize, seed, nearDeposit = false, nearLandmark = false) {
+  const tile = Number(tileSize);
+  const normalizedSeed = Number(seed);
+  return Number.isFinite(tile) && tile >= 16 &&
+    Number.isFinite(normalizedSeed) && normalizedSeed === 0 &&
+    !nearDeposit && !nearLandmark;
+}
+
 export function getBiomeDecorationClearanceTiles(deposits = [], ruins = []) {
   const tiles = new Set();
   const addRadius = (x, y, radius) => {
@@ -3249,7 +3257,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       // resource changes, or extra simulation objects.
       const formationSeed = (tx * 37 + ty * 61 + tx * ty * 7) % 67;
       const nearAnyDeposit = trackedDepositItems.some((item) => hasDepositInfluence(item, tx, ty));
-      if (unlocked && biome && tile >= 20 && formationSeed === 0 && !nearAnyDeposit && !isLandmarkClearance(tx, ty)) {
+      if (unlocked && biome && shouldDrawBiomeFormation(tile, formationSeed, nearAnyDeposit, isLandmarkClearance(tx, ty))) {
         const fx = px + tile * (0.5 + (((tx * 13 + ty * 5) % 5) - 2) * 0.035);
         const fy = py + tile * (0.56 + (((tx * 3 + ty * 17) % 5) - 2) * 0.025);
         const width = tile * (0.62 + ((tx + ty) % 3) * 0.07);
