@@ -76,5 +76,4 @@ export function drawBuildPreview(ctx, state, tile) {
     ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
   }
 
-  const nowSec = animationTime;
 }
