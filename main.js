@@ -8,8 +8,8 @@ import {
   applyClientCoopAck,
   isBuildingUnlocked
 } from "./Core/simulation.js?v=market-ore-clearance-v1";
-import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=hub-atlas-ramp-v1";
-import { setupControls } from "./Ui/controls.js?v=hub-atlas-ramp-v1";
+import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=facility-shadow-alignment-v1";
+import { setupControls } from "./Ui/controls.js?v=facility-shadow-alignment-v1";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
 import { setupManagementUi } from "./Ui/management.js?v=research-svg-v1";
