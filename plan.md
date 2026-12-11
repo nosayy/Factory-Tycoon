@@ -114,6 +114,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 
 - [~] Základné animácie strojov, pásov, postavy, robotov, dronov a prostredia sú implementované. Chôdza hráča a robotov synchronizuje ruky a nohy vo všetkých ôsmich smeroch. Pracovné roboty používajú nástroj podľa pridelenej úlohy; vrták a zváračka teraz pri pracovnom kontakte kreslia krátke časovo animované iskry bez samostatných particle objektov. Testy pokrývajú odlišné nástroje, iskry a stav nečinnosti. Poradie vykreslenia upravené tak, aby sa drony kreslili nad postavami. Vizuálna kontrola na tablete je otvorená.
 - [x] Opravené odovzdanie pracovného profilu robotovi, ktoré spôsobovalo chybu pri pracovnej animácii.
+- [~] Päť biomových povrchových detailov (vrstvy, dunové vlny, kryštálové fazety, močiarne trstiny a lávové pukliny) je teraz zapojených priamo do aktívneho vykresľovania terénu; vzory sú deterministické a pri malom zoome sa vypínajú. Opravené aj chybné samovolanie detail rendereru; čaká na CI a neskoršiu vizuálnu kontrolu na tablete.
 - [ ] Vizuálne overiť pohyb postavy vo všetkých smeroch a pri zastavení.
 - [ ] Vizuálne overiť pracovný cyklus robotov a to, že ich animácia zodpovedá činnosti.
 - [x] Pôvodný zaoblený štvrťkruhový profil bol na požiadanie vrátený na ostré L 90°. Používateľ potvrdil správne vykreslenie bez kríženia vodiacich čiar; automatický test teraz kontroluje ostrý roh a pohyb nákladu po dvoch rovných vetvách.
