@@ -28,7 +28,7 @@ import {
   getBuildingAtlasSpriteTransform,
   getBeltItemVisualPosition,
   getBeltTurnProfile
-} from "./visual-profiles.js?v=belt-smooth-arc-v6";
+} from "./visual-profiles.js?v=belt-quarter-circle-v7";
 import { getBuildingRenderRotation, getMachineOperationalStatus, getBeltMachineConnectionProfile, getConveyorVisualProfile } from "./machine-profiles.js";
 
 export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy) {
@@ -267,7 +267,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       } : null;
       const turnControls = turnPath ? (() => {
         const p = turnPath;
-        const handle = 0.34;
+        const handle = 0.2761423749; // kappa * radius for a true quarter-circle arc
         return {
           p0: p.p0,
           p1: { x: p.p0.x - p.entry.dx * handle, y: p.p0.y - p.entry.dy * handle },
