@@ -59,14 +59,13 @@ export function isMinimapTileVisible(state, x, y) {
 }
 
 export function setupMinimap(getState) {
-  const toggle = document.getElementById("btn-minimap");
   const panel = document.getElementById("minimap-panel");
   const canvas = document.getElementById("minimap-canvas");
   const close = document.getElementById("btn-minimap-close");
   const clear = document.getElementById("btn-minimap-clear");
   const status = document.getElementById("minimap-status");
   const ctx = canvas?.getContext("2d");
-  if (!toggle || !panel || !canvas || !ctx) throw new Error("Minimapa nemá pripravený canvas alebo ovládacie prvky.");
+  if (!panel || !canvas || !ctx) throw new Error("Minimapa nemá pripravený canvas.");
 
   let open = false;
   let waypoint = null;
@@ -82,23 +81,20 @@ export function setupMinimap(getState) {
   const setOpen = (value) => {
     open = Boolean(value);
     panel.classList.toggle("hidden", !open);
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.classList.toggle("active", open);
     if (open) {
       lastDrawAt = 0;
       setStatus("MAPA KOLÓNIE • klikni na preskúmané miesto pre orientačný cieľ");
       update(true);
     }
   };
-  toggle.addEventListener("click", () => setOpen(!open));
-  close?.addEventListener("click", () => setOpen(false));
   clear?.addEventListener("click", () => {
     waypoint = null;
     setStatus("Orientačný cieľ bol odstránený.");
     update(true);
   });
 
-  // The minimap is part of the default gameplay HUD; users can close it at any time.
+  // The minimap is a permanent compact navigation widget in the upper-right HUD.
+  close?.remove();
   setOpen(true);
 
   function draw(state) {
@@ -275,7 +271,7 @@ export function setupMinimap(getState) {
 
   return {
     update,
-    close: () => setOpen(false),
+    close: () => setOpen(true),
     isOpen: () => open,
     getWaypoint: () => waypoint ? { ...waypoint } : null
   };
