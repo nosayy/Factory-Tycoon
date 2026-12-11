@@ -43,6 +43,26 @@ export function getBeltTurnProfile(belt, placedBuildings = []) {
   return { entrySide: Math.sign(across), outgoing: { dx, dy } };
 }
 
+export function getDroneFlightProfile(from, to, progress) {
+  const safeFrom = { x: Number.isFinite(Number(from?.x)) ? Number(from.x) : 0, y: Number.isFinite(Number(from?.y)) ? Number(from.y) : 0 };
+  const safeTo = { x: Number.isFinite(Number(to?.x)) ? Number(to.x) : safeFrom.x, y: Number.isFinite(Number(to?.y)) ? Number(to.y) : safeFrom.y };
+  const raw = Number.isFinite(Number(progress)) ? Math.max(0, Math.min(1, Number(progress))) : 0;
+  const eased = raw * raw * (3 - 2 * raw);
+  const dx = safeTo.x - safeFrom.x;
+  const dy = safeTo.y - safeFrom.y;
+  const distance = Math.hypot(dx, dy);
+  const altitude = Math.sin(raw * Math.PI) * Math.min(0.42, 0.12 + distance * 0.035);
+  return {
+    x: safeFrom.x + dx * eased,
+    y: safeFrom.y + dy * eased,
+    altitude,
+    heading: Math.atan2(dy, dx),
+    progress: raw,
+    docked: raw <= 0.025 || raw >= 0.975,
+    phase: raw < 0.5 ? "outbound" : "returning"
+  };
+}
+
 export function getDroneVisualProfile(mode) {
   if (mode === "repair") return { color: "#67e8f9", shell: "#075985", task: "repair", cargo: false };
   if (mode === "supply" || mode === "colony_supply") return { color: "#86efac", shell: "#166534", task: "supply", cargo: true };
@@ -3085,7 +3105,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     x: (state.hub?.x || 10) + (state.hub?.w || 2) / 2,
     y: (state.hub?.y || 8) + (state.hub?.h || 2) / 2
   };
-  const drawDroneAvatar = (x, y, name, mode, phase) => {
+  const drawDroneAvatar = (x, y, name, mode, phase, statusLabel = "") => {
     const cx = x * tile;
     const cy = y * tile + Math.sin(animationTime * 5 + phase) * tile * 0.055;
     const bodyW = tile * 0.34;
@@ -3177,6 +3197,15 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, cx, tagY + boxH / 2);
+    if (statusLabel) {
+      const statusFont = Math.max(7, Math.floor(tile * 0.115));
+      ctx.font = `800 ${statusFont}px system-ui, sans-serif`;
+      const statusWidth = ctx.measureText(statusLabel).width + 8;
+      ctx.fillStyle = "rgba(5, 20, 32, 0.84)";
+      ctx.fillRect(cx - statusWidth / 2, tagY + boxH + 2, statusWidth, statusFont + 4);
+      ctx.fillStyle = droneColor;
+      ctx.fillText(statusLabel, cx, tagY + boxH + statusFont / 2 + 3);
+    }
     ctx.textBaseline = "alphabetic";
     ctx.restore();
   };
@@ -3199,12 +3228,15 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         if (target) to = { x: target.x + (target.w || 1) / 2, y: target.y + (target.h || 1) / 2 };
       }
     }
-    const phase = ((animationTime / 5.5 + index * 0.37) % 2);
-    const progress = phase <= 1 ? phase : 2 - phase;
-    const x = from.x + (to.x - from.x) * progress;
-    const y = from.y + (to.y - from.y) * progress;
+    const cycle = ((animationTime / 5.5 + index * 0.37) % 2);
+    const progress = cycle <= 1 ? cycle : 2 - cycle;
+    const flight = getDroneFlightProfile(from, to, progress);
+    const x = flight.x;
+    const y = flight.y - flight.altitude;
     if (x < minTx - 2 || x > maxTx + 2 || y < minTy - 2 || y > maxTy + 2) continue;
-    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7);
+    const battery = Math.max(0, Math.min(100, Number(drone.battery) || 0));
+    const statusLabel = battery < 5 ? "NABÍJA SA" : drone.mode === "repair" ? (flight.docked ? "SERVIS" : "LETÍ K STROJU") : (flight.docked ? "NAKLADÁ / VYKLADÁ" : flight.phase === "outbound" ? "DORUČUJE" : "VRACIA SA");
+    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel);
   }
 
   // Kolonisti sú viditeľní priamo pri svojom pracovisku; nevyžadujú samostatné entity ani časovače.
