@@ -201,6 +201,20 @@ export function getBotWorkVisualProfile(profession, buildingType) {
   return { task: "service", color: "#67e8f9", tool: "scanner" };
 }
 
+export function getCharacterVisualUnit(tile) {
+  const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
+  return size * 0.34;
+}
+
+export function getDroneVisualDimensions(tile) {
+  const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
+  return {
+    bodyWidth: size * 0.34,
+    bodyHeight: size * 0.23,
+    rotorRadius: size * 0.085
+  };
+}
+
 export function getRobotVisualProfile(profession) {
   const profiles = {
     botanist: { accent: "#86efac", panel: "#14532d", tool: "scanner" },
@@ -4092,7 +4106,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const workPulse = isWorking ? Math.sin(nowSec * 18) : 0;
     const cx = x * tile;
     const cy = y * tile + walkBob;
-    const unit = tile * 0.34;
+    const unit = getCharacterVisualUnit(tile);
     const smoothedDirection = getSmoothedAvatarDirection(facingKey, dirX, dirY, nowSec);
     const facing = getAvatarFacingPose(smoothedDirection.x, smoothedDirection.y);
     const faceX = facing.faceX * unit;
@@ -4364,8 +4378,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   const drawDroneAvatar = (x, y, name, mode, phase, statusLabel = "", cargo = null) => {
     const cx = x * tile;
     const cy = y * tile + Math.sin(animationTime * 5 + phase) * tile * 0.055;
-    const bodyW = tile * 0.34;
-    const bodyH = tile * 0.23;
+    const droneSize = getDroneVisualDimensions(tile);
+    const bodyW = droneSize.bodyWidth;
+    const bodyH = droneSize.bodyHeight;
     const rotor = Math.sin(animationTime * 18 + phase) * tile * 0.12;
     const visual = getDroneVisualProfile(mode);
     const droneColor = visual.color;
@@ -4391,7 +4406,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const rotorX = cx + side * bodyW * 1.25;
       const rotorY = cy - bodyH * .95 + side * rotor;
       ctx.fillStyle = "#0f172a";
-      ctx.beginPath(); ctx.arc(rotorX,rotorY,tile*.085,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(rotorX,rotorY,droneSize.rotorRadius,0,Math.PI*2); ctx.fill();
       ctx.save(); ctx.translate(rotorX,rotorY); ctx.rotate(animationTime*20+phase);
       ctx.strokeStyle = droneColor; ctx.lineWidth = Math.max(1,tile*.025);
       ctx.beginPath(); ctx.moveTo(-tile*.15,0); ctx.lineTo(tile*.15,0); ctx.moveTo(0,-tile*.15); ctx.lineTo(0,tile*.15); ctx.stroke();
