@@ -572,38 +572,51 @@ export function getLogisticsConnectionVisuals(state, building) {
 export function getLogisticsTransferVisualProfile(state, building, timeSeconds = 0) {
   if (!building || !["splitter", "merger"].includes(building.type) || typeof building.bufferItem !== "string") return null;
   const ports = getLogisticsConnectionVisuals(state, building);
-  let selected = null;
-  if (building.type === "merger") {
-    selected = ports.find((port) => port.role === "OUT");
-  } else {
-    const preferred = building.splitFilter
-      ? (building.bufferItem === building.splitFilter ? "SIDE" : "OUT")
-      : (building.splitToggle ? "SIDE" : "OUT");
-    selected = ports.find((port) => port.role === preferred);
-    if (!building.splitFilter && !selected?.connected) {
-      selected = ports.find((port) => port.role === (preferred === "OUT" ? "SIDE" : "OUT"));
-    }
-  }
-  if (!selected?.connected) return { itemId: building.bufferItem, ready: false, blocked: true, targetX: selected?.x ?? null, targetY: selected?.y ?? null, progress: 0 };
-  const target = (state?.placedBuildings || []).find((candidate) => {
+  const buildings = state?.placedBuildings || [];
+  const getTarget = (port) => buildings.find((candidate) => {
     const def = BUILDINGS[candidate.type] || {};
     const vertical = candidate.dir?.dx === 0 && candidate.dir?.dy !== 0;
     const w = Math.max(1, Number(candidate.w) || (vertical ? Number(def.footprintH) : Number(def.footprintW)) || 1);
     const h = Math.max(1, Number(candidate.h) || (vertical ? Number(def.footprintW) : Number(def.footprintH)) || 1);
-    return candidate !== building && selected.x >= candidate.x && selected.x < candidate.x + w && selected.y >= candidate.y && selected.y < candidate.y + h;
+    return candidate !== building && port.x >= candidate.x && port.x < candidate.x + w && port.y >= candidate.y && port.y < candidate.y + h;
   });
-  let ready = Boolean(target);
-  if (target?.type === "belt") {
-    const items = target.items || [];
-    const last = items[items.length - 1];
-    ready = items.length < (BUILDINGS.belt?.maxItems || 3) && (!last || Number(last.progress) > 0.34);
-  } else if (target?.type === "storage") {
-    const total = Object.values(target.storage || {}).reduce((sum, qty) => sum + Math.max(0, Number(qty) || 0), 0);
-    ready = total < (BUILDINGS.storage?.bufferMax || 100);
-  } else if (target && ["splitter", "merger"].includes(target.type)) {
-    ready = target.enabled !== false && !target.bufferItem;
+  const canAccept = (target) => {
+    if (!target || target.enabled === false) return false;
+    if (target.type === "belt") {
+      const items = target.items || [];
+      const last = items[items.length - 1];
+      return items.length < (BUILDINGS.belt?.maxItems || 3) && (!last || Number(last.progress) > 0.34);
+    }
+    if (target.type === "storage") {
+      const total = Object.values(target.storage || {}).reduce((sum, qty) => sum + Math.max(0, Number(qty) || 0), 0);
+      return total < (BUILDINGS.storage?.bufferMax || 100);
+    }
+    if (target.type === "splitter" || target.type === "merger") return !target.bufferItem;
+    return Boolean(target);
+  };
+  let candidates = [];
+  if (building.type === "merger") {
+    candidates = [ports.find((port) => port.role === "OUT")].filter(Boolean);
+  } else {
+    const preferred = building.splitFilter
+      ? (building.bufferItem === building.splitFilter ? "SIDE" : "OUT")
+      : (building.splitToggle ? "SIDE" : "OUT");
+    const first = ports.find((port) => port.role === preferred);
+    const second = ports.find((port) => port.role === (preferred === "OUT" ? "SIDE" : "OUT"));
+    candidates = building.splitFilter ? [first].filter(Boolean) : [first, second].filter(Boolean);
   }
-  if (!ready) return { itemId: building.bufferItem, ready: false, blocked: true, targetX: selected.x, targetY: selected.y, progress: 0 };
+  let selected = null;
+  for (const port of candidates) {
+    if (!port.connected) continue;
+    if (canAccept(getTarget(port))) {
+      selected = port;
+      break;
+    }
+  }
+  if (!selected) {
+    const preferred = candidates[0];
+    return { itemId: building.bufferItem, ready: false, blocked: true, targetX: preferred?.x ?? null, targetY: preferred?.y ?? null, progress: 0 };
+  }
   const phase = Number.isFinite(timeSeconds) ? ((timeSeconds % 0.72) + 0.72) % 0.72 / 0.72 : 0;
   return { itemId: building.bufferItem, ready: true, blocked: false, targetX: selected.x, targetY: selected.y, progress: phase };
 }
