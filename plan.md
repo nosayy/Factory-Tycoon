@@ -103,7 +103,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 
 ### 1.6 Animácie a živý svet
 
-- [~] Základné animácie strojov, pásov, postavy, robotov, dronov a prostredia sú implementované. Chôdza hráča a robotov teraz synchronizuje pohyb rúk a nôh so všetkými ôsmimi smermi; doplnené regresné testy smerovej animácie. Skutočná vizuálna kontrola pohybu na tablete zostáva otvorená.
+- [~] Základné animácie strojov, pásov, postavy, robotov, dronov a prostredia sú implementované. Chôdza hráča a robotov synchronizuje ruky a nohy vo všetkých ôsmich smeroch. Pracovné roboty teraz používajú nástroj podľa pridelenej úlohy (vrták, kľúč, skener a pod.) s odlišným pohybom; odstránená duplicitná pracovná kresba a text nad robotom. Regresné testy pokrývajú pracovné profily; vizuálna kontrola na tablete zostáva otvorená.
 - [x] Opravené odovzdanie pracovného profilu robotovi, ktoré spôsobovalo chybu pri pracovnej animácii.
 - [ ] Vizuálne overiť pohyb postavy vo všetkých smeroch a pri zastavení.
 - [ ] Vizuálne overiť pracovný cyklus robotov a to, že ich animácia zodpovedá činnosti.
