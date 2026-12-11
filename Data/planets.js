@@ -35,9 +35,9 @@ export const PLANETS = {
         ruins: [
       { id: "ruin_rust_archive", name: "Archív prvej kolónie", biome: "rustlands", x: 16, y: 16, rewardCredits: 60, salvageItem: "iron_plate", salvageQuantity: 2, lore: "Záznamy dokazujú, že prvá posádka skúšala stabilizovať energetickú sieť." },
       { id: "ruin_copper_relay", name: "Medený komunikačný uzol", biome: "copper_dunes", x: 60, y: 20, rewardCredits: 80, salvageItem: "wire_coil", salvageQuantity: 2, lore: "Starý vysielač obsahuje mapu podzemných medených žíl." },
-      { id: "ruin_silicon_lab", name: "Kryštálové laboratórium", biome: "silicon_highlands", x: 30, y: 8, rewardCredits: 100, salvageItem: "silicon_wafer", salvageQuantity: 2, lore: "Laboratórium skúmalo svetelné vlastnosti miestnych kremíkových kryštálov." },
-      { id: "ruin_carbon_pump", name: "Opustená čerpacia stanica", biome: "carbon_basin", x: 14, y: 64, rewardCredits: 100, salvageItem: "fuel", salvageQuantity: 2, lore: "Záznamy odhaľujú starú ropnú trasu cez západnú panvu." },
-      { id: "ruin_volcanic_vault", name: "Vulkanický dátový trezor", biome: "volcanic_rift", x: 66, y: 65, rewardCredits: 160, salvageItem: "crystal_core", salvageQuantity: 1, lore: "Trezor obsahuje posledné súradnice výskumu energetického kryštálu." }
+      { id: "ruin_silicon_lab", name: "Kryštálové laboratórium", biome: "silicon_highlands", x: 40, y: 7, rewardCredits: 100, salvageItem: "silicon_wafer", salvageQuantity: 2, lore: "Laboratórium skúmalo svetelné vlastnosti miestnych kremíkových kryštálov." },
+      { id: "ruin_carbon_pump", name: "Opustená čerpacia stanica", biome: "carbon_basin", x: 8, y: 71, rewardCredits: 100, salvageItem: "fuel", salvageQuantity: 2, lore: "Záznamy odhaľujú starú ropnú trasu cez západnú panvu." },
+      { id: "ruin_volcanic_vault", name: "Vulkanický dátový trezor", biome: "volcanic_rift", x: 73, y: 68, rewardCredits: 160, salvageItem: "crystal_core", salvageQuantity: 1, lore: "Trezor obsahuje posledné súradnice výskumu energetického kryštálu." }
     ],
     // Pevný štartovací areál: voľné servisné koridory oddeľujú výrobu, expedície a obchod.
     industrialLayout: {
