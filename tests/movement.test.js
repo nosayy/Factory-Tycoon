@@ -309,3 +309,50 @@ test("manual mining accumulates across eight short action taps", () => {
   assert.equal(state.player.inventory.iron_ore, 1);
   assert.equal(state.player.mineProgress, 0);
 });
+
+test("all important Map 1 deposits and ruins have a reachable interaction tile", async () => {
+  const { setPlayerMoveTarget } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.zones.forEach((zone) => { zone.unlocked = true; });
+
+  const targets = [
+    ...(state.deposits || []).map((item) => ({ ...item, kind: "ložisko" })),
+    ...(state.ruins || []).map((item) => ({ ...item, kind: "ruina" }))
+  ];
+  const unreachable = [];
+
+  for (const target of targets) {
+    let reachable = false;
+    for (let radius = 1; radius <= 3 && !reachable; radius++) {
+      const candidates = [];
+      for (let dx = -radius; dx <= radius; dx++) {
+        for (let dy = -radius; dy <= radius; dy++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
+          candidates.push({ x: target.x + dx, y: target.y + dy });
+        }
+      }
+      candidates.sort((a, b) =>
+        Math.hypot(a.x + 0.5 - state.player.x, a.y + 0.5 - state.player.y) -
+        Math.hypot(b.x + 0.5 - state.player.x, b.y + 0.5 - state.player.y)
+      );
+      for (const candidate of candidates) {
+        if (setPlayerMoveTarget(state, candidate.x, candidate.y)) {
+          reachable = true;
+          break;
+        }
+      }
+    }
+    if (!reachable) unreachable.push(`${target.kind} ${target.id || target.name || "?"} @ ${target.x},${target.y}`);
+  }
+
+  assert.deepEqual(unreachable, [], "Nedostupné miesta na mape: " + unreachable.join("; "));
+});
+
+test("all four outer map corners are reachable after their sectors are unlocked", async () => {
+  const { setPlayerMoveTarget } = await import("../Core/simulation.js");
+  const state = createInitialState();
+  state.zones.forEach((zone) => { zone.unlocked = true; });
+  const corners = [[0, 0], [79, 0], [0, 79], [79, 79]];
+  const unreachable = corners.filter(([x, y]) => !setPlayerMoveTarget(state, x, y));
+  assert.deepEqual(unreachable, []);
+});
