@@ -278,14 +278,10 @@ export function analyzeProductionNetwork(state) {
       const pathTiles = new Set(current.pathTiles);
       pathTiles.add(tileKey);
       const target = findNetworkBuildingAt(buildings, current.x, current.y);
+      if (target === source) { loops += 1; continue; }
       if (!target || target === current.previous) { gaps += 1; continue; }
       if (target.type === "belt") {
         const beltDir = target.dir || { dx: 1, dy: 0 };
-        if (beltDir.dx !== current.expectedDx || beltDir.dy !== current.expectedDy) {
-          directionMismatches += 1;
-          gaps += 1;
-          continue;
-        }
         reached.set(target.id, target);
         queue.push({
           x: Number(target.x) + beltDir.dx,
