@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getBuildingGroundApron, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getAvatarFacingPose, getAvatarWalkMotion, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getBuildingGroundApron, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getRobotWorkAnimationProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getAvatarFacingPose, getAvatarWalkMotion, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
 
 test("building foundations use one restrained footprint-aligned steel apron", () => {
   const apron = getBuildingGroundApron({
@@ -224,6 +224,30 @@ test("robot worker professions have distinct readable armor and tool profiles", 
   assert.deepEqual(getRobotVisualProfile("unknown"), { accent: "#cbd5e1", panel: "#334155", tool: "utility" });
 });
 
+
+
+test("robot work tools animate only while working and match the assigned task", () => {
+  const cases = [
+    [{ task: "extract", tool: "drill" }, "drill"],
+    [{ task: "process", tool: "wrench" }, "wrench"],
+    [{ task: "tend", tool: "scanner" }, "scanner"],
+    [{ task: "medical", tool: "scanner" }, "scanner"]
+  ];
+  for (const [profile, expectedTool] of cases) {
+    const motion = getRobotWorkAnimationProfile(profile, 0.25);
+    assert.equal(motion.active, true);
+    assert.equal(motion.tool, expectedTool);
+    assert.ok(Number.isFinite(motion.rotation));
+    assert.ok(motion.reach > 0);
+    assert.ok(motion.pulse >= 0 && motion.pulse <= 1);
+  }
+  assert.deepEqual(getRobotWorkAnimationProfile(null, 1), {
+    active: false, tool: null, rotation: 0, reach: 0, pulse: 0
+  });
+  assert.deepEqual(getRobotWorkAnimationProfile({}, 1), {
+    active: false, tool: null, rotation: 0, reach: 0, pulse: 0
+  });
+});
 
 test("robot workers receive distinct visual task profiles for their workplace", () => {
   assert.deepEqual(getBotWorkVisualProfile("miner", "miner"), { task: "extract", color: "#fbbf24", tool: "drill" });
