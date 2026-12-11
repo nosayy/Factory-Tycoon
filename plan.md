@@ -1,77 +1,164 @@
 # FACTORY TYCOON — PLÁN DOKONČENIA
 
-**Cieľ:** dokončiť hrateľnú, prehľadnú 2.5D sci-fi továrenskú tycoon hru pre Android/tablet aj PC. Jedna súvislá mapa AETHEL-4 má 80 × 80 polí a päť biómov.
+**Hlavný cieľ:** dokončiť jednu súvislú, zábavnú 2.5D továrenskú mapu AETHEL-4 (80 × 80) s piatimi biómami. Hra je primárne pre Android/tablet, podporuje aj PC.
 
 - Repo: `nosayy/Factory-Tycoon` · Branch: `main`
 - Hra: https://nosayy.github.io/Factory-Tycoon/
-- Pravidlo: dokončujeme existujúcu hru. Nepridávame nové systémy len preto, aby ich bolo viac.
+- **Rozsah:** dokončiť existujúcu hru. Nepridávať nové mechaniky ani diagnostiku bez konkrétneho dôvodu.
+- **Pravidlo odškrtávania:** [x] = implementované a overené; [~] = implementované čiastočne alebo čaká na manuálne overenie; [ ] = ešte treba urobiť.
 
-## Hotové základy
+## Aktuálny stav v skratke
 
-- [x] Ťažba, výroba, energia, dopravníky, sklady, obchod, výskum, zákazky a kampaň.
+| Oblasť | Stav | Čo to znamená |
+|---|---|---|
+| Herné základy | [~] | Hlavné systémy existujú; ovládanie a výkon treba potvrdiť na tablete. |
+| Mapa 1 | [~] | Päť biómov, regióny, zdroje a ruiny sú v dátach; chýba vizuálna a herná kontrola celej mapy. |
+| UX a balans | [~] | Základné rozhranie funguje; treba overiť zrozumiteľnosť a úvodnú progresiu hraním. |
+| Co-op | [~] | P2P/relay základ a oprava race condition sú implementované; relay nie je nasadený a chýba test dvoch zariadení. |
+| Vydanie | [ ] | Záverečný priechod a manuálne testy sa robia až po dokončení Mapy 1. |
+
+## Základ hry — už implementované
+
+- [x] Ťažba, výroba, energia, dopravníky, sklady, predaj, výskum, zákazky a kampaň.
 - [x] Voľné stavanie na odomknutom teréne; hráč si určuje vlastné rozloženie továrne.
-- [x] Otočenie stavieb, kontrola celého pôdorysu, presun a zrušenie presunu.
-- [x] Päť slotov, automatické ukladanie, zálohy a migrácia starších save.
-- [x] Základ pohybu, kolízie s budovami/rudami/ruinami, minimapa a Fog of War.
+- [x] Rotácia stavieb, kontrola celého pôdorysu, presun a zrušenie presunu.
+- [x] Päť save slotov, autosave, zálohy a migrácia starších uložených hier.
+- [x] Pohyb hráča, základné kolízie, minimapa a Fog of War.
 - [x] Základ Co-op s hostiteľskou autoritou, P2P a relay klientom.
-- [x] HUB, robotickí pracovníci, drony, kolonisti, expedície a výskumné systémy.
-- [x] Päť biómov má herné dáta, vlastné povrchové motívy a základné atmosférické efekty.
-- [x] Samostatná výkupňa a expedičné centrum; etapová výstavba štartovacích príbehových objektov.
-- [x] Mobilné ovládanie, menu, nastavenia grafiky a debug režim skrytý v bežnej hre.
+- [x] HUB, robotickí pracovníci, drony, kolonisti a expedície — základné systémy.
+- [x] Menu, mobilné ovládanie, nastavenia grafiky a debug režim oddelený od bežnej hry.
+- [x] Samostatná výkupňa a expedičné centrum; etapová výstavba vybraných štartovacích objektov.
 
-## Aktuálny stav
+## 1. MAPA 1 — hlavný kontrolný zoznam
 
-- [~] **Fáza A — hrateľný základ:** pohyb, kolízie, odkrývanie mapy a ukladanie sú implementované. Zostáva finálne overenie ovládania a výkonu na tablete; rozsiahly manuálny test odložený do dokončenia Mapy 1.
-- [~] **Fáza B — dokončenie Mapy 1 a vizuálov:** všetkých päť biómov, ich zdroje, ruiny, základné terénne motívy a budovy existujú. Vizuál a animácie sú stále prvá implementačná verzia, nie finálne schválené spracovanie.
-- [~] **Fáza C — UX a balans:** hlavné panely, onboarding a príbehové odomykanie sú implementované. Skutočný čas úvodnej progresie a zrozumiteľnosť sa ešte musia potvrdiť hraním.
-- [~] **Fáza D — Co-op:** základ je pripravený. Relay ešte nie je nasadený; miestnosti relay servera sú zatiaľ iba v pamäti procesu.
-- [ ] **Fáza E — vydanie:** kompletné hranie kampane, tabletový test a dvojzariadeniový Co-op test sa vykonajú až po dokončení obsahu Mapy 1.
+Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné body v tejto časti. Automatické testy samy osebe nestačia na potvrdenie vizuálnej kvality.
 
-## Záväzné poradie ďalšej práce
+### 1.1 Rozloženie a priechodnosť sveta
 
-### 1. Dokončiť Mapu 1
-- [~] Doplniť a vizuálne odlíšiť veľké terénne prvky piatich biómov bez preplnenia mapy: pridané sú riedke, deterministické nízke formácie (vrstvené skaly, dunové hrebene, kryštálové zhluky, mokraďové vyvýšeniny a lávové platne). Sú iba dekoráciou pod objektmi, neblokujú pohyb/stavanie a nevznikajú pri ložiskách. Čaká sa na CI a neskoršie tabletové vizuálne overenie.
-- [~] Animácie postavy, robotov, strojov, pásov a prostredia sa postupne dokončujú. Opravené odovzdanie pracovného profilu robotovi: pri pracovnej animácii už renderer nesiahne na nedefinovanú premennú. Zostáva vizuálne overenie na tablete.
-- [ ] Skontrolovať vizuálnu mierku budov, ložísk, ruín, robotov a dronov.
-- [~] Rozšírený obsah 80 × 80 mapy sa kontroluje po regiónoch. Všetky konkrétne herné regióny okrem zámerného štartovacieho výplňového regiónu majú ložiská; každé ložisko aj všetkých päť príbehových ruín musí patriť do správneho biómu. Doplnená je aj železná žila v priemyselnom prepojení. Regresné testy kontrolujú pokrytie, ložiská a ruiny; zostáva vizuálna kontrola orientačných bodov a tabletové overenie.
-- [ ] Zachovať príbehové odomykanie cez ruiny/expedície a slobodné objavovanie s Fog of War.
+- [x] Mapa má rozmery 80 × 80 a je rozdelená do piatich biómov.
+- [x] Regióny majú definované hranice, priradený bióm a väzbu na odomykanie sektorov.
+- [~] Overiť v hre, že hranice regiónov na mape pôsobia súvislo a nevznikajú nechcené diery, prekrývania alebo vizuálne skoky.
+- [ ] Prejsť všetky prístupné časti mapy a overiť, že sa hráč vie dostať k dôležitým ložiskám, ruinám a expanzným oblastiam.
+- [ ] Skontrolovať okraje mapy, kolízie, priechodnosť úzkych miest a to, že dekorácie neblokujú hráča ani stavanie.
+- [ ] Skontrolovať, či sú v každom sektore rozumné voľné plochy na vlastnú výstavbu továrne.
 
-### 2. Dokončiť UX a progresiu
-- [ ] Uistiť sa, že stavanie, výber budov, presun, rotácia a predaj sú zrozumiteľné na dotykovej obrazovke.
-- [ ] Skontrolovať, že výskum, recepty, odmeny a zákazky nevedú k soft-locku.
-- [ ] Po dokončení mapy odohrať nový save a zmerať reálny čas po prvú automatizovanú továreň; balans upravovať podľa hrania, nie odhadu.
-- [ ] Doladiť HUD, minimapu, onboarding a panely na mobile/tablete.
+### 1.2 Päť biómov
 
-### 3. Co-op a vydanie
+- [x] Rustlands — Planina železnej hrdze.
+- [x] Copper Dunes — Medené duny.
+- [x] Silicon Highlands — Kremíkové výšiny.
+- [x] Carbon Basin — Uhoľná panva.
+- [x] Volcanic Rift — Vulkanická roklina.
+- [x] Každý bióm má vlastnú farebnosť, povrchový motív a základné atmosférické dáta.
+- [~] Doplniť a vizuálne skontrolovať veľké terénne prvky: vrstvené skaly, duny, kryštály, mokrade a lávové platne.
+- [ ] Skontrolovať, či sa biómy dajú rozoznať aj pri bežnom priblížení kamery na mobile.
+- [ ] Skontrolovať prechody medzi biómami — bez ostrých náhodných švov, opakovania rovnakých dekorácií a vizuálneho preplnenia.
+- [ ] Overiť, že dekorácie zodpovedajú prostrediu a nezakrývajú ložiská, budovy ani dôležité objekty.
+
+### 1.3 Zdroje a ložiská
+
+- [x] V dátach sú ložiská pre všetkých päť biómov a rozšírené časti mapy.
+- [x] Regresné testy kontrolujú priradenie ložísk k regiónom a biómom.
+- [x] Zámerný výplňový región `legacy_start_fill` je správne vyňatý z požiadavky na vlastné ložisko.
+- [x] V priemyselnom prepojení je doplnená železná žila.
+- [~] Vizuálne skontrolovať veľkosť, čitateľnosť a rozmiestnenie všetkých druhov ložísk.
+- [ ] Overiť v reálnej hre, že každý dôležitý zdroj je dosiahnuteľný a jeho využitie dáva zmysel v poradí progresie.
+- [ ] Skontrolovať, či žiadne ložisko nie je zakryté ruinou, budovou, dekoráciou alebo mimo dosahu ťažby.
+- [ ] Overiť, že hráč má pred odomknutím ďalšieho sektora dostatok dostupných možností na pokračovanie — bez soft-locku.
+
+### 1.4 Ruiny a objavovanie
+
+- [x] V dátach je päť príbehových ruín, po jednej pre každý bióm.
+- [x] Ruiny majú názvy, polohu, odmeny a príbehové záznamy.
+- [~] Overiť v hre viditeľnosť, mierku a rozlíšiteľnosť každej ruiny od bežných budov.
+- [ ] Prejsť objavenie a interakciu so všetkými piatimi ruinami.
+- [ ] Overiť, že každá ruina poskytne správny záznam, odmenu a aktualizuje príslušný postup kampane.
+- [ ] Overiť, že Fog of War podporuje prirodzené objavovanie a že hráč dostáva zrozumiteľné indície bez nútenej presnej trasy.
+- [ ] Overiť kombinované odomykanie: príbeh vedie hráča, ale prieskum a nálezy mimo hlavnej cesty majú zmysel.
+
+### 1.5 Budovy, objekty a mierka
+
+- [ ] Skontrolovať mierku a čitateľnosť všetkých hlavných budov voči postave a dlaždiciam.
+- [ ] Skontrolovať mierku ložísk, ruín, stromov/skál, robotov a dronov.
+- [ ] Overiť, že sprite budovy zodpovedá jej skutočnému pôdorysu a kolízii.
+- [ ] Overiť rotáciu asymetrických budov a správne umiestnenie výstupných portov.
+- [ ] Skontrolovať, že HUB, výkupňa a expedičné centrum sú na prvý pohľad odlíšiteľné.
+- [ ] Skontrolovať vizuálne fázy stavby štartovacích príbehových objektov a finálny vzhľad po dokončení.
+- [ ] Skontrolovať, či žiadny dôležitý objekt nezaniká pod dekoráciami alebo inými spritmi.
+
+### 1.6 Animácie a živý svet
+
+- [~] Základné animácie strojov, pásov, postavy, robotov, dronov a prostredia sú implementované v rôznych častiach hry.
+- [x] Opravené odovzdanie pracovného profilu robotovi, ktoré spôsobovalo chybu pri pracovnej animácii.
+- [ ] Vizuálne overiť pohyb postavy vo všetkých smeroch a pri zastavení.
+- [ ] Vizuálne overiť pracovný cyklus robotov a to, že ich animácia zodpovedá činnosti.
+- [ ] Overiť pohyb surovín na pásoch a animácie strojov pri vstupe/výstupe materiálu.
+- [ ] Overiť štart, let, pristátie a návrat dronov k HUB-u.
+- [ ] Skontrolovať denné/nočné a poveternostné efekty, ak sú aktívne v hre; nesmú znižovať čitateľnosť.
+- [ ] Skontrolovať výkon animácií na mobilnom/tabletovom rozlíšení.
+
+### 1.7 Odomykanie a obsahová nadväznosť
+
+- [ ] Prejsť od štartovacej oblasti po odomknutie všetkých piatich biómov.
+- [ ] Overiť, že podmienky odomykania sú jasné a hráč vie, čo má urobiť ďalej.
+- [ ] Overiť, že expedície, ruiny, výskum a zdroje na seba nadväzujú bez chýbajúcich požiadaviek.
+- [ ] Overiť, že žiadny príbehový krok nevyžaduje surovinu alebo budovu, ku ktorej sa hráč ešte nemôže dostať.
+- [ ] Overiť, že slobodné objavovanie zostáva možné a mapa hráča zbytočne nenúti do jedného pevného rozloženia továrne.
+
+### Kritérium dokončenia Mapy 1
+
+Mapa 1 môže dostať stav **HOTOVÁ** až keď:
+1. všetkých päť biómov je vizuálne rozlíšiteľných a priechodných;
+2. zdroje, ruiny a dôležité objekty sú správne umiestnené a dosiahnuteľné;
+3. hlavné budovy, postava, roboty a drony majú čitateľnú mierku a funkčné animácie;
+4. odomykanie a objavovanie sa dajú dokončiť bez soft-locku;
+5. automatické testy a reálna kontrola celej mapy neodhalia blokujúce chyby.
+
+## 2. UX, balans a hrateľnosť — po dokončení Mapy 1
+
+- [ ] Na dotykovej obrazovke zrozumiteľne funguje výber budovy, stavanie, rotácia, presun, zrušenie a predaj.
+- [ ] HUD, minimapa, akčné tlačidlo a spodná lišta si navzájom neprekážajú v landscape aj portrait režime.
+- [ ] Onboarding vysvetlí pohyb, ťažbu, stavanie, pásy, výrobu, výskum a predaj v správnom čase.
+- [ ] Výskum, recepty, odmeny a zákazky nevedú k soft-locku.
+- [ ] Na novom save odohrať úvod a zmerať čas po prvú automatizovanú továreň; balans upraviť podľa reálneho hrania.
+- [ ] Overiť, že hráč rozumie ďalšiemu cieľu bez zahltenia HUD-u a diagnostickými ukazovateľmi.
+- [ ] Manuálne overiť ovládanie, čitateľnosť a výkon v Chrome na tablete.
+
+## 3. Co-op a vydanie — až po Map 1
+
+- [x] Opravená race condition pri pripájaní: zrušené pripájanie už nesmie byť obnovené oneskorenou relay/P2P udalosťou; regresný test je v sade.
 - [ ] Nasadiť relay server a nastaviť jeho origin.
 - [ ] Vyriešiť obnovu miestností po reštarte relay procesu.
-- [ ] Otestovať dve zariadenia: pripojenie, pohyb, stavanie, výrobu, výskum, expedície, save a reconnect.
-- [ ] Až po dokončení piatich biómov urobiť kompletný priechod kampane 1–7 a záverečný QA audit.
-- [ ] Overiť GitHub Pages, save sloty, výkon a ovládanie v Chrome na tablete.
+- [ ] Otestovať dve zariadenia: pripojenie, pohyb, stavanie, výrobu, výskum, expedície, ukladanie a reconnect.
+- [ ] Urobiť kompletný priechod kampane 1–7.
+- [ ] Overiť GitHub Pages, všetkých päť save slotov, migráciu uložených hier a výkon na tablete.
+- [ ] Záverečný QA audit bez kritických a major chýb.
 
-## Zjednodušenie hry
+## Zjednodušenie hry — zachovať
 
 - [x] Z hlavného sveta odstránené technické diagnostické štítky a prekrytia na pásoch, strojoch a logistických uzloch.
 - [x] Rozšírená diagnostika v manažmente je zbalená a dostupná iba na požiadanie.
-- [x] Skutočný pohyb surovín, animácie strojov a jednoduché prevádzkové signalizovanie zostali zachované.
+- [x] Skutočný pohyb surovín a jednoduché prevádzkové animácie zostali zachované.
 - [ ] Manuálne overiť čitateľnosť zjednodušeného sveta na tablete.
 - **Zásada:** žiadne ďalšie diagnostické vrstvy ani nové mechaniky bez jasného prínosu pre hrateľnosť alebo opravu chyby.
 
-## Automatické overenie a známe obmedzenia
+## Automatické overenie a obmedzenia
 
-- [x] CI na commite `e542dd73dfae92d6f3369e698418065dc3faab6f` úspešne dokončilo kompletnú testovaciu sadu, kontrolu syntaxe, statický build aj reálne Chromium gameplay testy.
-- [x] Opravená Co-op race condition: zrušené pripájanie už nesmie byť obnovené oneskorenou relay/P2P udalosťou; regresný test je súčasťou sady.
-- [ ] Automatické testy nenahrádzajú manuálne hranie na tablete ani dvojzariadeniový Co-op test.
+- [x] Existuje automatická testovacia sada pre mapu, biómy, zdroje, ruiny, pohyb, stavanie, výrobu, ukladanie a Co-op.
+- [x] CI na predchádzajúcich overených commitoch úspešne spustilo testy, kontrolu syntaxe, statický build a Chromium gameplay testy.
+- [ ] Po tejto úprave plánu potvrdiť nový CI beh na aktuálnom commite.
+- [ ] Automatické testy nenahrádzajú vizuálnu kontrolu na tablete ani dvojzariadeniový Co-op test.
 - [ ] Relay miestnosti sa pri reštarte procesu stratia, kým sa nedokončí obnova relácie.
 
 ## Pravidlá práce
 
-1. Pokračovať v poradí: Mapa 1 → UX/balans → Co-op → záverečné testovanie.
-2. Jeden ucelený blok práce naraz; žiadne vedľajšie projekty ani feature creep.
-3. Po každom bloku spustiť dostupné automatické testy a aktualizovať tento plán.
-4. Označiť ako hotové iba to, čo je skutočne implementované a overené.
-5. „Pokračuj“ znamená ďalšiu najvyššiu nedokončenú úlohu podľa tohto plánu.
-6. Hru neoznačiť za dokončenú bez reálneho testu na tablete a v Co-op na dvoch zariadeniach.
+1. Najprv dokončiť Mapu 1 podľa kontrolného zoznamu vyššie.
+2. Potom UX a balans; následne Co-op a vydanie.
+3. Jeden ucelený blok práce naraz. Žiadny feature creep.
+4. Po každom bloku spustiť dostupné testy a aktualizovať tento plán.
+5. [x] označiť iba po implementácii a overení; [~] použiť, ak zostáva manuálna kontrola.
+6. „Pokračuj“ znamená ďalšiu najvyššiu nedokončenú úlohu.
+7. Hru neoznačiť za dokončenú bez reálneho testu na tablete a Co-op testu na dvoch zariadeniach.
 
 ## Až po vydaní — teraz nerobiť
 
