@@ -3613,10 +3613,33 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     // Subtle ground identity follows each player's actual footprint; it never reserves tiles.
     drawBuildingGroundIdentity(ctx, tile, b, animationTime);
 
-    const spriteBounds = getBuildingSpriteBounds(tile, { w: b.w || def.footprintW || 1, h: b.h || def.footprintH || 1 });
-    if (spriteIndex !== null && spriteIndex >= 6 && drawBuildingAtlasSprite(
-      ctx, spriteIndex, px + spriteBounds.x, py + spriteBounds.y, spriteBounds.width, spriteBounds.height
-    )) {
+    const footprintW = Math.max(1, Number(b.w) || Number(def.footprintW) || 1);
+    const footprintH = Math.max(1, Number(b.h) || Number(def.footprintH) || 1);
+    const spriteBounds = getBuildingSpriteBounds(tile, { w: footprintW, h: footprintH });
+    const spriteAngle = getBuildingRenderRotation(b.dir);
+    const spriteDrawn = (() => {
+      if (spriteIndex === null || spriteIndex < 6) return false;
+      if (!spriteAngle) {
+        return drawBuildingAtlasSprite(
+          ctx, spriteIndex, px + spriteBounds.x, py + spriteBounds.y, spriteBounds.width, spriteBounds.height
+        );
+      }
+      // Draw the authored, unrotated footprint around the centre of the actual
+      // (already rotated) footprint. This preserves proportions for rectangular buildings.
+      const baseWidth = Math.max(1, Number(def.footprintW) || footprintH) * tile * 0.96;
+      const baseHeight = Math.max(1, Number(def.footprintH) || footprintW) * tile * 0.96;
+      const centerX = px + footprintW * tile / 2;
+      const centerY = py + footprintH * tile / 2;
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(spriteAngle);
+      const drawn = drawBuildingAtlasSprite(
+        ctx, spriteIndex, -baseWidth / 2, -baseHeight / 2, baseWidth, baseHeight
+      );
+      ctx.restore();
+      return drawn;
+    })();
+    if (spriteDrawn) {
       // Preserve live information on top of the authored sprite art.
       const pulse = 0.55 + 0.45 * Math.sin(animationTime * 3.2 + px * 0.02);
       ctx.save();
