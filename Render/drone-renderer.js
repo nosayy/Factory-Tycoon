@@ -59,6 +59,29 @@ export function drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode
     ctx.beginPath();
     ctx.arc(cx + bodyW * 0.32, cy + bodyH * 0.25, Math.max(1, tile * 0.025), 0, Math.PI * 2);
     ctx.fill();
+    // The top shell carries a simple task mark so drone roles remain readable
+    // even when the cargo/tool is hidden by the camera angle.
+    ctx.save();
+    ctx.strokeStyle = droneColor;
+    ctx.fillStyle = droneColor;
+    ctx.lineWidth = Math.max(1, tile * 0.022);
+    if (visual.task === "repair") {
+      ctx.beginPath();
+      ctx.moveTo(cx - bodyW * 0.35, cy - bodyH * 0.05);
+      ctx.lineTo(cx + bodyW * 0.18, cy + bodyH * 0.42);
+      ctx.arc(cx + bodyW * 0.27, cy + bodyH * 0.48, bodyW * 0.16, Math.PI * 1.05, Math.PI * 1.85);
+      ctx.stroke();
+    } else if (visual.task === "supply") {
+      ctx.fillRect(cx - bodyW * 0.08, cy - bodyH * 0.55, bodyW * 0.16, bodyH * 0.75);
+      ctx.fillRect(cx - bodyW * 0.32, cy - bodyH * 0.22, bodyW * 0.64, bodyH * 0.16);
+    } else {
+      ctx.strokeRect(cx - bodyW * 0.28, cy - bodyH * 0.42, bodyW * 0.56, bodyH * 0.68);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - bodyH * 0.42);
+      ctx.lineTo(cx, cy + bodyH * 0.26);
+      ctx.stroke();
+    }
+    ctx.restore();
     if (visual.cargo) {
       const cargoY = cy + bodyH * 0.78 + cargoSwing;
       ctx.strokeStyle = "#dbeafe"; ctx.lineWidth = Math.max(1,tile*.025);
