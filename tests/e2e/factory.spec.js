@@ -33,6 +33,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("#joystick-zone")).toBeVisible();
     await expect(page.locator("#btn-action")).toBeVisible();
+    await expect(page.locator("#btn-rotate")).toBeHidden();
+    await expect(page.locator("#btn-place")).toBeHidden();
+    await expect(page.locator("#hud-bottom")).toBeHidden();
+    await expect(page.locator("#build-submenu")).toBeHidden();
 
     const before = await page.evaluate(() => window.__factoryDebugSnapshot());
     await toggle.click();
@@ -42,6 +46,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator("#btn-action")).toBeHidden();
     await expect(page.locator("#btn-rotate")).toBeVisible();
     await expect(page.locator("#btn-place")).toBeVisible();
+    await expect(page.locator("#hud-bottom")).toBeVisible();
 
     await page.keyboard.down("w");
     await page.waitForTimeout(250);
