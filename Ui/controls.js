@@ -12,8 +12,8 @@ import {
   getPlayerInteractionTarget,
   setPlayerMoveTarget,
   setPlayerMoveTargetNearRect
-} from "../Core/simulation.js?v=market-ore-clearance-v1";
-import { floatingActionButtons } from "../Render/renderer.js?v=facility-sprite-bounds-v1";
+} from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
+import { floatingActionButtons } from "../Render/renderer.js?v=world-surface-layers-v1";
 import { isPointInBuildingSpriteHitbox } from "../Data/buildingHitboxes.js?v=fixed-facility-hitboxes-v2";
 import { handleBack } from "./mobile.js";
 
