@@ -3,6 +3,7 @@
  * Cell coordinates are expressed in source pixels, never screen pixels.
  */
 export const TEXTURE_ATLASES = Object.freeze({
+  terrain: Object.freeze({ src: "../Assets/biome-terrain-atlas.svg", columns: 5, rows: 1, cellWidth: 256, cellHeight: 256, count: 5 }),
   buildings: Object.freeze({
     src: "../Assets/building-atlas.svg",
     columns: 3,
