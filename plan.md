@@ -368,6 +368,7 @@
 - [x] Vrták má samostatný rotujúci kontaktný mechanizmus a pulzujúcu stopu pri mieste ťažby.
 - [x] Ukazovateľ cyklu vychádza zo skutočného `building.timer` a kapacity `bufferOut`; plný výstup alebo vypnutý stroj vizuálne zastaví aktívny efekt.
 - [x] Profil rešpektuje skutočné ložisko a jeho bohatstvo, bezpečne ošetruje poškodené hodnoty.
+- [x] Opravené zarovnanie kontaktnej hlavy vrtáka: jej stred sa počíta z celého uloženého pôdorysu (vrátane otočených a starších stavieb bez explicitných rozmerov), nie z ľavého horného dlaždicového bodu.
 - [x] Pridané regresné testy priebehu cyklu, plného bufferu, vypnutého stroja a neplatných vstupov.
 - [ ] Overiť čitateľnosť vrtáka, kontaktnej stopy a výstupného ukazovateľa na tablete pri rôznych zoomoch.
 - Poznámka: ložiská sa v aktuálnej simulácii nevyčerpávajú; vizuál preto zobrazuje skutočný cyklus a buffer stroja, nie vymyslený úbytok zásoby.
