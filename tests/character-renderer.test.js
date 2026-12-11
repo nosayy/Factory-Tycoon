@@ -31,3 +31,34 @@ test("worker avatar renderer draws a complete canvas silhouette", () => {
   assert.ok(calls.includes("roundRect"));
   assert.ok(calls.includes("arc"));
 });
+
+test("working robot uses distinct animated tools and contact effects", () => {
+  for (const [tool, color] of [["drill", "#fbbf24"], ["welder", "#c4b5fd"], ["wrench", "#fb923c"], ["scanner", "#86efac"]]) {
+    const { ctx, calls } = createCanvasSpy();
+    assert.doesNotThrow(() => drawEngineerAvatarSprite(ctx, 2, 3, 24, 2.4, {
+      fillColor: color,
+      strokeColor: "#e2e8f0",
+      dirX: 1,
+      dirY: 0,
+      animState: "work",
+      isBot: true,
+      robotProfile: { accent: color, panel: "#1e293b", tool },
+      workProfile: { task: "service", color, tool }
+    }));
+    assert.ok(calls.includes("rotate"), `${tool} should animate its tool`);
+    assert.ok(calls.includes("arc"), `${tool} should draw a recognizable tool`);
+    if (tool === "drill" || tool === "welder") assert.ok(calls.filter(call => call === "lineTo").length >= 5, `${tool} should draw contact sparks`);
+  }
+});
+
+test("idle robots do not draw work tools or contact sparks", () => {
+  const { ctx, calls } = createCanvasSpy();
+  drawEngineerAvatarSprite(ctx, 2, 3, 24, 2.4, {
+    fillColor: "#fbbf24",
+    strokeColor: "#e2e8f0",
+    isBot: true,
+    robotProfile: { accent: "#fbbf24", panel: "#78350f", tool: "drill" },
+    animState: "idle"
+  });
+  assert.equal(calls.filter(call => call === "rotate").length, 0);
+});

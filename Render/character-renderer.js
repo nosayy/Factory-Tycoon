@@ -235,6 +235,24 @@ export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
         } else {
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.32, -unit * 0.08); ctx.lineTo(unit * 0.32, unit * 0.08); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
+        if (activeTool === "drill" || activeTool === "welder") {
+          // Krátke iskry pri kontakte nástroja so strojom/ložiskom, bez samostatných particle objektov.
+          const sparkPulse = 0.35 + workToolMotion.pulse * 0.65;
+          const sparkX = unit * (activeTool === "drill" ? workToolMotion.reach : 0.42);
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = Math.max(1, tile * 0.018);
+          ctx.globalAlpha = sparkPulse;
+          for (let spark = 0; spark < 3; spark++) {
+            const angle = nowSec * 13 + spark * (Math.PI * 2 / 3);
+            const inner = unit * 0.035;
+            const outer = unit * (0.12 + workToolMotion.pulse * 0.06);
+            ctx.beginPath();
+            ctx.moveTo(sparkX + Math.cos(angle) * inner, Math.sin(angle) * inner);
+            ctx.lineTo(sparkX + Math.cos(angle) * outer, Math.sin(angle) * outer);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
         ctx.restore();
       }
       const botPulse = 0.5 + 0.5 * Math.sin(nowSec * (animState === "mine" ? 16 : 5) + (facingKey ? 1 : 0));
