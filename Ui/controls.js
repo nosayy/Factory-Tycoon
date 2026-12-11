@@ -56,6 +56,17 @@ export function setupControls(canvas, state, options = {}) {
       if (state.input.keys) state.input.keys.clear();
       state.input.actionHeld = false;
       state.playerPath = []; state.playerMoveTarget = null; state.hoverTile = null;
+      // Cancel any input that began before the mode switch (touch/keyboard/mouse).
+      joyActive = false;
+      joyId = null;
+      if (joyStick) joyStick.style.transform = "translate(0px, 0px)";
+      pointerActionHeld = false;
+      keyActionHeld = false;
+      syncActionHeld();
+      activeCanvasPointers.clear();
+      resetPointerState();
+      hadMultiTouch = false;
+      lastPinchDist = null;
     } else {
       state.movingBuildingId = null; state.selectedTool = "move";
       state.selectedBuildingId = null; state._explicitBuildingSelect = false;
@@ -366,7 +377,7 @@ export function setupControls(canvas, state, options = {}) {
   });
 
   joyZone.addEventListener("pointermove", (e) => {
-    if (joyActive && e.pointerId === joyId) moveJoy(e);
+    if (!buildMode && joyActive && e.pointerId === joyId) moveJoy(e);
   });
 
   function stopJoy(e) {
