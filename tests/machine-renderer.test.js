@@ -10,7 +10,8 @@ import {
   drawLogisticsNodeOverlay,
   drawMinerConveyorLink,
   drawMinerExtractionOverlay,
-  drawMachineStatusIndicator
+  drawMachineStatusIndicator,
+  drawSpriteMachineActivity
 } from "../Render/machine-renderer.js";
 
 function createContextSpy() {
@@ -46,4 +47,22 @@ test("machine overlay helpers safely ignore inactive or empty visual states", ()
   drawMinerExtractionOverlay(ctx, 16, { type: "smelter" }, null, 0, {});
   drawMachineStatusIndicator(ctx, { id: "idle" }, 0, 0, 16);
   assert.equal(calls.length, 0);
+});
+
+test("machine status marker follows the far edge of a multi-tile footprint", () => {
+  const { ctx, calls } = createContextSpy();
+  drawMachineStatusIndicator(ctx, { id: "working", active: true, color: "#4ade80" }, 100, 50, 20, { w: 2, h: 2 });
+  const arc = calls.find(([name]) => name === "arc");
+  assert.ok(arc);
+  assert.equal(arc[1], 100 + 2 * 20 - 20 * 0.22);
+  assert.equal(arc[2], 50 + 20 * 0.16);
+});
+
+test("multi-tile machine activity is centered on the whole machine, not its first tile", () => {
+  const { ctx, calls } = createContextSpy();
+  drawSpriteMachineActivity(ctx, "generator", 100, 50, 20, 1, { w: 2, h: 2 });
+  const translate = calls.find(([name]) => name === "translate");
+  assert.ok(translate);
+  assert.ok(Math.abs(translate[1] - (100 + 20 * 1 + 20 * 0.19)) < 1e-9);
+  assert.ok(Math.abs(translate[2] - (50 + 40 * 0.48 + 20 * 0.11)) < 1e-9);
 });
