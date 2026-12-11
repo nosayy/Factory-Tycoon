@@ -8,7 +8,7 @@ import {
   applyClientCoopAck,
   isBuildingUnlocked
 } from "./Core/simulation.js";
-import { renderGame } from "./Render/renderer.js?v=world-layout-grid-3";
+import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=world-layout-grid-3";
 import { setupControls } from "./Ui/controls.js?v=building-hitboxes-1";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
@@ -64,8 +64,20 @@ if (window.__factoryDebugMode === true) {
     furnaceCompleted: Boolean(state.furnaceSite?.completed),
     colonistCount: Array.isArray(state.colony?.colonists) ? state.colony.colonists.length : 0,
     placedBuildings: Array.isArray(state.placedBuildings) ? state.placedBuildings.length : 0,
+    floatingButtons: floatingActionButtons.map(({ id, x, y, r }) => ({ id, x, y, r })),
     unlockedZones: Array.isArray(state.zones) ? state.zones.filter(zone => zone.unlocked).length : 0
   });
+  // E2E-only setup seam, available exclusively with ?debug.
+  window.__factoryDebugPrepareBuildPreview = (x, y) => {
+    if (!state.buildMode) return false;
+    state.selectedBuildingId = null;
+    state.movingBuildingId = null;
+    state._explicitBuildingSelect = false;
+    state.selectedTool = "belt";
+    state.hoverTile = { x: Number(x), y: Number(y) };
+    state.credits = Math.max(Number(state.credits) || 0, 9999);
+    return true;
+  };
 }
 let fatalError = "";
 try {
