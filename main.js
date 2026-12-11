@@ -506,7 +506,8 @@ function loop(now) {
     requestAnimationFrame(loop);
     return;
   }
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  const rawFrameDelta = Math.max(0.001, (now - lastTime) / 1000);
+  const dt = Math.min(0.05, rawFrameDelta);
   lastTime = now;
 
   // Keep pause state in the animation-loop scope so every loop section can read it.
@@ -548,7 +549,7 @@ function loop(now) {
         layout: document.body.dataset.layout || "unknown",
         canvas: canvas ? canvas.width + "×" + canvas.height : "missing",
         dpr: window.devicePixelRatio || 1,
-        fps: Math.round(1 / Math.max(dt, 0.001)),
+        fps: Math.round(1 / rawFrameDelta),
         memory,
         player: state.player ? { x: Number(state.player.x.toFixed?.(2) ?? state.player.x), y: Number(state.player.y.toFixed?.(2) ?? state.player.y) } : null,
         buildings: state.placedBuildings?.length || 0,
