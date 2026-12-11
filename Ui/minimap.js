@@ -125,8 +125,8 @@ export function setupMinimap(getState) {
     const zones = Array.isArray(state?.zones) ? state.zones : [];
     for (let y = g.startY; y < g.startY + g.visibleSize; y++) {
       for (let x = g.startX; x < g.startX + g.visibleSize; x++) {
-        const px = g.x + x * g.cell;
-        const py = g.y + y * g.cell;
+        const px = g.x + (x - g.startX) * g.cell;
+        const py = g.y + (y - g.startY) * g.cell;
         if (!isMinimapTileVisible(state, x, y)) {
           ctx.fillStyle = "#080f19";
           ctx.fillRect(px, py, g.cell + 0.35, g.cell + 0.35);
@@ -240,7 +240,7 @@ export function setupMinimap(getState) {
 
     ctx.strokeStyle = "rgba(124,211,252,.6)";
     ctx.lineWidth = 1;
-    ctx.strokeRect(g.x - 1, g.y - 1, g.cell * mapSize + 2, g.cell * mapSize + 2);
+    ctx.strokeRect(g.x - 1, g.y - 1, g.cell * g.visibleSize + 2, g.cell * g.visibleSize + 2);
     return g;
   }
 
