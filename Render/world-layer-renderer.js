@@ -311,21 +311,25 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.fillStyle = "rgba(129, 153, 171, 0.14)";
         ctx.fillRect(-tile * 0.5, -tile * 0.225, tile, Math.max(1, tile * 0.018));
       }
-      // Short mechanical sleeves visually join a belt to an actual machine port.
-      const machineConnection = getBeltMachineConnectionProfile(b, state.placedBuildings || []);
-      for (const end of [
-        { x: -0.455, connected: machineConnection.input },
-        { x: 0.455, connected: machineConnection.output }
-      ]) {
-        if (!end.connected) continue;
-        ctx.fillStyle = "#101923";
-        ctx.fillRect(tile * (end.x - 0.045), -tile * 0.19, tile * 0.09, tile * 0.38);
-        ctx.fillStyle = "#64798a";
-        ctx.globalAlpha = 0.82;
-        ctx.fillRect(tile * (end.x - 0.026), -tile * 0.16, tile * 0.052, tile * 0.32);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = "#a9bacb";
-        ctx.fillRect(tile * (end.x - 0.012), -tile * 0.145, tile * 0.024, tile * 0.29);
+      // Straight machine couplers are only drawn on straight segments.
+      // An elbow already reaches both tile edges along its curved centerline;
+      // drawing horizontal couplers on it creates a false crossbar.
+      if (!turnProfile) {
+        const machineConnection = getBeltMachineConnectionProfile(b, state.placedBuildings || []);
+        for (const end of [
+          { x: -0.455, connected: machineConnection.input },
+          { x: 0.455, connected: machineConnection.output }
+        ]) {
+          if (!end.connected) continue;
+          ctx.fillStyle = "#101923";
+          ctx.fillRect(tile * (end.x - 0.045), -tile * 0.19, tile * 0.09, tile * 0.38);
+          ctx.fillStyle = "#64798a";
+          ctx.globalAlpha = 0.82;
+          ctx.fillRect(tile * (end.x - 0.026), -tile * 0.16, tile * 0.052, tile * 0.32);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#a9bacb";
+          ctx.fillRect(tile * (end.x - 0.012), -tile * 0.145, tile * 0.024, tile * 0.29);
+        }
       }
       // Rollers follow the same centerline as the moving material, including elbows.
       if (turnProfile) {
@@ -384,13 +388,15 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         }
       }
       ctx.globalAlpha = 1;
-      // End rollers and fasteners anchor the moving assembly to its frame.
-      ctx.fillStyle = "#a9bacb";
-      for (const endX of [-0.47, 0.47]) {
-        for (const sideY of [-0.27, 0.27]) {
-          ctx.beginPath();
-          ctx.arc(tile * endX, tile * sideY, Math.max(1, tile * 0.025), 0, Math.PI * 2);
-          ctx.fill();
+      // End fasteners belong to the rectangular straight frame, not the elbow.
+      if (!turnProfile) {
+        ctx.fillStyle = "#a9bacb";
+        for (const endX of [-0.47, 0.47]) {
+          for (const sideY of [-0.27, 0.27]) {
+            ctx.beginPath();
+            ctx.arc(tile * endX, tile * sideY, Math.max(1, tile * 0.025), 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
       ctx.restore();
@@ -398,21 +404,6 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 2.5;
         ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
-      }
-      const beltItems = b.items || (b.itemOnBelt ? [{ id: b.itemOnBelt, progress: b.beltProgress || 0 }] : []);
-      for (const it of beltItems) {
-        const meta = ITEMS[it.id] || { color: "#facc15" };
-        const itemPosition = getBeltItemVisualPosition(b, it, tile, state.placedBuildings || []);
-        if (!itemPosition) continue;
-        const ix = itemPosition.x;
-        const iy = itemPosition.y;
-        ctx.fillStyle = "rgba(0,0,0,0.35)";
-        ctx.beginPath(); ctx.ellipse(ix + tile * 0.025, iy + tile * 0.045, tile * 0.16, tile * 0.12, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = meta.color;
-        ctx.beginPath(); ctx.roundRect(ix - tile * 0.105, iy - tile * 0.105, tile * 0.21, tile * 0.21, tile * 0.045); ctx.fill();
-        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = Math.max(1, tile * 0.018); ctx.stroke();
-        ctx.fillStyle = "rgba(255,255,255,0.5)";
-        ctx.fillRect(ix - tile * 0.065, iy - tile * 0.075, tile * 0.13, tile * 0.025);
       }
     } else if (b.type === "splitter") {
       const dir = b.dir || { dx: 1, dy: 0 };
@@ -603,6 +594,34 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.2))}px system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.fillText(tag, cx, py + tile * 0.24);
+    }
+  }
+
+  // Draw all transported items after every belt frame has been painted.
+  // Otherwise a later belt tile can cover an item sitting at the shared edge,
+  // making it blink while it transfers from one segment to the next.
+  for (const belt of state.placedBuildings || []) {
+    if (belt.type !== "belt") continue;
+    const beltItems = belt.items || (belt.itemOnBelt ? [{ id: belt.itemOnBelt, progress: belt.beltProgress || 0 }] : []);
+    for (const it of beltItems) {
+      const meta = ITEMS[it.id] || { color: "#facc15" };
+      const itemPosition = getBeltItemVisualPosition(belt, it, tile, state.placedBuildings || []);
+      if (!itemPosition) continue;
+      const ix = itemPosition.x;
+      const iy = itemPosition.y;
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(ix + tile * 0.025, iy + tile * 0.045, tile * 0.16, tile * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = meta.color;
+      ctx.beginPath();
+      ctx.roundRect(ix - tile * 0.105, iy - tile * 0.105, tile * 0.21, tile * 0.21, tile * 0.045);
+      ctx.fill();
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = Math.max(1, tile * 0.018);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.fillRect(ix - tile * 0.065, iy - tile * 0.075, tile * 0.13, tile * 0.025);
     }
   }
 }
