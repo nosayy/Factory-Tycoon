@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -399,6 +399,19 @@ test("deposit visuals communicate richness tiers without trusting malformed valu
   assert.equal(getDepositVisualProfile({ item: "coal", richness: NaN }).sizeScale, 0.84);
   assert.equal(getDepositVisualProfile(null), null);
   assert.equal(getDepositVisualProfile({ item: "coal" }, NaN).pulse >= 0, true);
+});
+
+test("conveyor flow profile distinguishes empty, moving, queued, blocked and disconnected belts", () => {
+  const belt = { type: "belt", x: 4, y: 4, dir: { dx: 1, dy: 0 }, items: [] };
+  assert.equal(getBeltFlowVisualProfile(belt, [belt]).status, "NO_ROUTE");
+  const next = { type: "belt", x: 5, y: 4, dir: { dx: 1, dy: 0 }, items: [] };
+  assert.equal(getBeltFlowVisualProfile(belt, [belt, next]).status, "CONNECTED");
+  assert.equal(getBeltFlowVisualProfile(belt, [belt, { ...next, dir: { dx: 0, dy: 1 } }]).status, "NO_ROUTE");
+  assert.equal(getBeltFlowVisualProfile({ ...belt, items: [{ id: "iron_ore", progress: 0.4 }] }, [belt, next]).status, "MOVING");
+  assert.equal(getBeltFlowVisualProfile({ ...belt, items: [{ id: "iron_ore", progress: 0.2 }, { id: "copper_ore", progress: 0.1 }] }, [belt, next]).status, "QUEUE");
+  const fullNext = { ...next, items: [{ id: "iron_ore" }, { id: "iron_ore" }, { id: "iron_ore" }] };
+  assert.equal(getBeltFlowVisualProfile({ ...belt, items: [{ id: "iron_ore", progress: 0.9 }] }, [belt, fullNext]).status, "BLOCKED");
+  assert.equal(getBeltFlowVisualProfile(null, []).status, undefined);
 });
 
 test("miner conveyor link only reports a correctly oriented adjacent output belt", () => {
