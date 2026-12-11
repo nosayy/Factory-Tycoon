@@ -7,7 +7,7 @@
 - **Rozsah:** dokončiť existujúcu hru. Nepridávať nové mechaniky ani diagnostiku bez konkrétneho dôvodu.
 - **Pravidlo odškrtávania:** [x] = implementované a overené; [~] = implementované čiastočne alebo čaká na manuálne overenie; [ ] = ešte treba urobiť.
 
-## Aktuálny stav v skratke\n\n- [~] Vizuálny QA priechod všetkých piatich biómov: doplnený Playwright scenár, ktorý samostatne odhalí a nasníma rustlands, copper dunes, silicon highlands, carbon basin a volcanic rift v konzistentnom desktope. Je to kontrolovaný vizuálny priechod, nie náhrada herného odomykania ani finálneho tabletového auditu; čaká na CI a kontrolu snímok.
+## Aktuálny stav v skratke\n\n- [~] Vizuálny QA priechod celej mapy: Playwright teraz sníma celú odomknutú mapu 80×80 aj samostatné zábery piatich biómov v konzistentnom desktope. Predbežná kontrola dát odhalila nelogické prekrývanie obdĺžnikových zón a malé izolované vrecká cudzích biómov v štartovacej oblasti; treba vyhodnotiť snímku a následne prepracovať geografické rozloženie a organické SVG hranice. QA nemení bežné uložené hry.
 
 - [x] Mobilný runtime renderer: používateľ potvrdil, že hra beží bez chybových hlásení. Opravené boli chýbajúce závislosti a premenné vrátane `SHORT_LABELS`, `LAUNCH_PHASES`, `getBuildingSpriteBounds`, `p/rp`, atmosférických funkcií a `state.environment`.
 - [x] Záverečné automatické overenie rendereru: po zjednotení URL modulu zdieľajú `main.js` a `Ui/controls.js` rovnakú inštanciu rendereru. CI na commite `c64226b`: 489/489 unit testov, 21/21 Chromium testov, JavaScript syntax a statický build prešli; jeden E2E scenár bol zámerne preskočený. Používateľ zároveň potvrdil bezchybný runtime a funkčné ovládanie na svojom zariadení.
