@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -399,4 +399,25 @@ test("deposit visuals communicate richness tiers without trusting malformed valu
   assert.equal(getDepositVisualProfile({ item: "coal", richness: NaN }).sizeScale, 0.84);
   assert.equal(getDepositVisualProfile(null), null);
   assert.equal(getDepositVisualProfile({ item: "coal" }, NaN).pulse >= 0, true);
+});
+
+test("miner extraction visual follows real cycle progress and output buffer", () => {
+  const deposit = { item: "copper_ore", richness: 3, x: 8, y: 10 };
+  const working = getMinerExtractionVisualProfile({ type: "miner", timer: 1.5, bufferOut: 6, enabled: true }, deposit, 2);
+  assert.equal(working.active, true);
+  assert.ok(working.progress > 0 && working.progress <= 1);
+  assert.equal(working.bufferRatio, 0.5);
+  assert.equal(working.richness, 3);
+  assert.equal(working.item, "copper_ore");
+  assert.ok(working.rotation > 0);
+  const full = getMinerExtractionVisualProfile({ type: "miner", timer: 0.2, bufferOut: 999 }, deposit, 3);
+  assert.equal(full.active, false);
+  assert.equal(full.bufferRatio, 1);
+  const disabled = getMinerExtractionVisualProfile({ type: "miner", timer: 0.2, bufferOut: 0, enabled: false }, deposit, 3);
+  assert.equal(disabled.active, false);
+  assert.equal(getMinerExtractionVisualProfile({ type: "smelter" }, deposit), null);
+  const malformed = getMinerExtractionVisualProfile({ type: "miner", timer: NaN, bufferOut: NaN }, null, NaN);
+  assert.equal(malformed.progress, 0);
+  assert.equal(malformed.bufferRatio, 0);
+  assert.equal(malformed.item, "iron_ore");
 });
