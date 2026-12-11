@@ -111,6 +111,7 @@ function getSpriteTransform(type, buildingX, buildingY, buildingW = 1, buildingH
     height: specialBounds.h,
     centerX: buildingX + width / 2,
     centerY: buildingY + 1.23,
+    cellSize: 320,
     angle: 0
   };
   if (type === "hub") {
@@ -168,8 +169,9 @@ export function isPointInBuildingSpriteHitbox(type, worldX, worldY, buildingX, b
   if (!shapes) return null;
   const transform = getSpriteTransform(type, buildingX, buildingY, buildingW, buildingH, dir);
   const local = toUnrotatedWorldPoint(worldX, worldY, transform);
-  const spriteX = ((local.x - transform.x) / transform.width) * 400;
-  const spriteY = ((local.y - transform.y) / transform.height) * 400;
+  const cellSize = transform.cellSize || 400;
+  const spriteX = ((local.x - transform.x) / transform.width) * cellSize;
+  const spriteY = ((local.y - transform.y) / transform.height) * cellSize;
   return shapes.some((polygon) => pointInPolygon(spriteX, spriteY, polygon));
 }
 
@@ -199,8 +201,9 @@ export function isCircleOverlappingBuildingSprite(type, worldX, worldY, radius, 
   if (!shapes) return null;
   const transform = getSpriteTransform(type, buildingX, buildingY, buildingW, buildingH, dir);
   const local = toUnrotatedWorldPoint(worldX, worldY, transform);
-  const scaleX = 400 / transform.width;
-  const scaleY = 400 / transform.height;
+  const cellSize = transform.cellSize || 400;
+  const scaleX = cellSize / transform.width;
+  const scaleY = cellSize / transform.height;
   const spriteX = (local.x - transform.x) * scaleX;
   const spriteY = (local.y - transform.y) * scaleY;
   const spriteRadius = Math.max(0, Number(radius) || 0) * Math.max(scaleX, scaleY);
