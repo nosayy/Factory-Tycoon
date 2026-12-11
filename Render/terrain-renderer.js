@@ -24,7 +24,7 @@ export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy
   const decorationClearance = getBiomeDecorationClearanceTiles(state.deposits, state.ruins);
   const isLandmarkClearance = (x, y) => decorationClearance.has(`${x},${y}`);
 
-  drawContinuousBiomeBackground({ ctx, state, tile, ox, oy });
+  drawContinuousBiomeBackground({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy });
 
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
