@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -244,4 +244,14 @@ test("biome transitions are drawn only on real neighboring biome boundaries", ()
   );
   assert.deepEqual(getBiomeTransitionEdges("carbon_basin", {}), []);
   assert.deepEqual(getBiomeTransitionEdges("", { east: "rustlands" }), []);
+});
+
+
+test("distinct biome ground signatures remain visible at normal mobile zoom", () => {
+  assert.equal(shouldDrawBiomeSurfaceDetail(16), true);
+  assert.equal(shouldDrawBiomeSurfaceDetail(20), true);
+  assert.equal(shouldDrawBiomeSurfaceDetail(25.99), true);
+  assert.equal(shouldDrawBiomeSurfaceDetail(15.99), false);
+  assert.equal(shouldDrawBiomeSurfaceDetail(Number.NaN), false);
+  assert.equal(shouldDrawBiomeSurfaceDetail(Number.POSITIVE_INFINITY), false);
 });
