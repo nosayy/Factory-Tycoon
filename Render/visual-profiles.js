@@ -69,7 +69,7 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
   let localY;
   let angle = Math.atan2(dy, dx);
   if (turn) {
-    // Cargo follows the same shallow cubic arc as the conveyor surface.
+    // Cargo follows the same rounded quarter-circle as the conveyor surface.
     // Endpoints stay exactly on the tile edges; tangents align with both runs.
     const p0 = { x: turn.entry.dx * 0.5, y: turn.entry.dy * 0.5 };
     const p3 = { x: dx * 0.5, y: dy * 0.5 };
