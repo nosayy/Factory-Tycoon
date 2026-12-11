@@ -548,13 +548,19 @@ export function setupManagementUi(state) {
     const logisticsCounts = lineHealth.logistics?.counts || {};
     const logisticsTotal = lineHealth.logistics?.total || 0;
     const network = lineHealth.network?.summary || {};
-    const bottleneckHtml = lineHealth.bottlenecks.length
-      ? lineHealth.bottlenecks.slice(0, 6).map((machine) => `
-          <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.12);">
-            <span><strong>${machine.name}</strong> <span style="color:#94a3b8;">(${machine.id})</span> <span style="color:#7dd3fc;">[${machine.x ?? "?"}, ${machine.y ?? "?"}]</span><br><span style="color:#cbd5e1;">${machine.action}</span></span>
-            <strong style="color:${["broken", "power", "blocked"].includes(machine.status) ? "#f87171" : "#fbbf24"};white-space:nowrap;">${machine.label}</strong>
-          </div>`).join("")
-      : '<div style="color:#4ade80;">Žiadne zjavné úzke miesto. Stroje aj logistické uzly majú priechodný tok.</div>';
+    const machineIssuesHtml = lineHealth.bottlenecks.slice(0, 6).map((machine) => `
+        <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.12);">
+          <span><strong>${machine.name}</strong> <span style="color:#94a3b8;">(${machine.id})</span> <span style="color:#7dd3fc;">[${machine.x ?? "?"}, ${machine.y ?? "?"}]</span><br><span style="color:#cbd5e1;">${machine.action}</span></span>
+          <strong style="color:${["broken", "power", "blocked"].includes(machine.status) ? "#f87171" : "#fbbf24"};white-space:nowrap;">${machine.label}</strong>
+        </div>`).join("");
+    const networkIssues = (lineHealth.network?.routes || []).filter((route) => route.status !== "connected");
+    const networkIssuesHtml = networkIssues.slice(0, 4).map((route) => `
+        <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.12);">
+          <span><strong>Trasa ${route.sourceType}</strong> <span style="color:#94a3b8;">(${route.sourceId})</span> <span style="color:#7dd3fc;">[${route.x}, ${route.y}]</span><br><span style="color:#cbd5e1;">${route.loops ? "Slučka sa vracia do zdroja alebo vlastnej trasy." : route.truncated ? "Trasovanie dosiahlo bezpečnostný limit." : "Chýbajúci úsek dopravníka: " + route.gaps + "."}</span></span>
+          <strong style="color:#f87171;white-space:nowrap;">${route.status === "isolated" ? "ODPOJENÁ" : "SKONTROLOVAŤ"}</strong>
+        </div>`).join("");
+    const bottleneckHtml = machineIssuesHtml + networkIssuesHtml ||
+      '<div style="color:#4ade80;">Žiadne zjavné úzke miesto. Stroje, logistické uzly aj výrobné trasy sú priechodné.</div>';
     const lineHealthHtml = `
       <section style="background:#0f172a;padding:9px;border-radius:9px;border:1px solid rgba(56,189,248,.3);font-size:10.5px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
@@ -571,7 +577,7 @@ export function setupManagementUi(state) {
           <span style="background:#7c2d12;padding:3px 6px;border-radius:5px;color:#fed7aa;">Trasy na kontrolu: ${(network.attention || 0) + (network.isolated || 0)}</span>
           <span style="background:#7f1d1d;padding:3px 6px;border-radius:5px;color:#fecaca;">Energia/porucha: ${(lineCounts.power || 0) + (lineCounts.broken || 0)}</span>
         </div>
-        <div style="color:#94a3b8;margin-bottom:4px;">PRIORITNÉ ZÁSAHY — STROJE, SKLADY A UZLY</div>
+        <div style="color:#94a3b8;margin-bottom:4px;">PRIORITNÉ ZÁSAHY — STROJE, UZLY A PRERUŠENÉ TRASY</div>
         ${bottleneckHtml}
         <div style="color:#64748b;margin-top:6px;">Diagnostika kontroluje zásobníky, recepty, napájanie, fyzické porty, kapacitu pásov a priechod celej siete cez rozdeľovače, zlučovače a sklady.</div>
       </section>`;
