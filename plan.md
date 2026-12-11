@@ -48,7 +48,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [~] Pridaný automatický test dosiahnuteľnosti každého ložiska a ruiny cez skutočný pathfinder po odomknutí sektorov, plus štyroch rohov mapy; kompletný manuálny priechod na tablete zostáva otvorený.
 - [~] Automatický test kontroluje priechodnosť prirodzeného terénu na vzorkách všetkých piatich biómov a potvrdzuje viacero voľných 2×2 miest na továrenské budovy v každom zo šiestich sektorov; kompletná vizuálna kontrola okrajov, úzkych miest a dekorácií na tablete zostáva otvorená.
 - [~] Voľné stavebné plochy sú automaticky kontrolované pre všetkých šesť sektorov; manuálne overiť ich praktickú použiteľnosť pri hraní.
-- [~] Regresný test teraz hľadá skutočnú cestu pathfinderom zo štartu k susednému interakčnému políčku HUB-u, pece, výkupne, expedičného centra aj štartovacej rampy; ďalší test potvrdzuje, že ložiská a ruiny blokujú chôdzu, ale zostávajú prístupné z okolia. Pohodlnosť prístupu a obchádzanie budov treba ešte manuálne overiť na tablete.
+- [~] Regresný test teraz hľadá skutočnú cestu pathfinderom zo štartu k susednému interakčnému políčku HUB-u, pece, výkupne, expedičného centra aj štartovacej rampy; ďalší test potvrdzuje, že ložiská a ruiny blokujú chôdzu, ale zostávajú prístupné z okolia. Štartovacie medené ložisko pri výkupni má užšiu kolíznu siluetu (0,24 namiesto 0,38), aby sa zachoval priechod medzi objektmi bez vypnutia kolízie samotnej rudy. Pridaný test priechodnosti; pohodlnosť na tablete sa overí pri spoločnom audite.
 
 ### 1.2 Päť biómov
 
