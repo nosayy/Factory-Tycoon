@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getBiomeTerrainAtlasIndex} from "../Render/renderer.js";
 
 test("player, robots and drones keep consistent readable scale at mobile and desktop tile sizes", () => {
   assert.equal(getCharacterVisualUnit(16), 5.44);
@@ -301,4 +301,13 @@ test("distinct biome ground signatures remain visible at normal mobile zoom", ()
   assert.equal(shouldDrawBiomeSurfaceDetail(15.99), false);
   assert.equal(shouldDrawBiomeSurfaceDetail(Number.NaN), false);
   assert.equal(shouldDrawBiomeSurfaceDetail(Number.POSITIVE_INFINITY), false);
+});
+
+
+test("five biome motifs map to distinct authored terrain atlas cells", () => {
+  assert.deepEqual(
+    ["strata", "dune", "crystal", "mire", "lava"].map(getBiomeTerrainAtlasIndex),
+    [0, 1, 2, 3, 4]
+  );
+  assert.equal(getBiomeTerrainAtlasIndex("unknown"), 0);
 });
