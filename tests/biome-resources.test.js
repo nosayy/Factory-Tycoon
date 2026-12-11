@@ -120,7 +120,7 @@ test("scattered deposits fill open map areas without forming dense clusters", ()
   for (let i = 0; i < scattered.length; i++) {
     for (let j = i + 1; j < scattered.length; j++) {
       const distance = Math.hypot(scattered[i].x - scattered[j].x, scattered[i].y - scattered[j].y);
-      assert.ok(distance >= 6.2, scattered[i].id + " and " + scattered[j].id + " are too close");
+      assert.ok(distance >= 10.5, scattered[i].id + " and " + scattered[j].id + " are too close");
     }
   }
   assert.deepEqual(getPlanetDeposits("aethel-4"), getPlanetDeposits("aethel-4"), "scatter must be deterministic");
