@@ -261,12 +261,11 @@ export function analyzeProductionNetwork(state) {
   const routes = sources.map((source) => {
     const port = getBuildingOutputPort(source);
     const dir = source.dir || { dx: 1, dy: 0 };
-    const queue = [{ x: port.targetX, y: port.targetY, expectedDx: dir.dx, expectedDy: dir.dy, previous: source, pathTiles: new Set() }];
+    const queue = [{ x: port.targetX, y: port.targetY, previous: source, pathTiles: new Set() }];
     const reached = new Map();
     let gaps = 0;
     let loops = 0;
     let branchCount = 0;
-    let directionMismatches = 0;
     let truncated = false;
     let visitedStates = 0;
     while (queue.length) {
@@ -286,8 +285,6 @@ export function analyzeProductionNetwork(state) {
         queue.push({
           x: Number(target.x) + beltDir.dx,
           y: Number(target.y) + beltDir.dy,
-          expectedDx: beltDir.dx,
-          expectedDy: beltDir.dy,
           previous: target,
           pathTiles
         });
@@ -295,7 +292,7 @@ export function analyzeProductionNetwork(state) {
         reached.set(target.id, target);
         const next = getNetworkNextTiles(target);
         if (target.type === "splitter") branchCount += Math.max(0, next.length - 1);
-        for (const tile of next) queue.push({ ...tile, expectedDx: tile.dx, expectedDy: tile.dy, previous: target, pathTiles: new Set(pathTiles) });
+        for (const tile of next) queue.push({ ...tile, previous: target, pathTiles: new Set(pathTiles) });
       } else {
         reached.set(target.id, target);
       }
@@ -306,7 +303,7 @@ export function analyzeProductionNetwork(state) {
       x: Number(source.x) || 0, y: Number(source.y) || 0,
       reachedCount: reached.size, terminalCount: terminals.length,
       terminalIds: terminals.map((building) => building.id),
-      branchCount, gaps, loops, directionMismatches, truncated,
+      branchCount, gaps, loops, truncated,
       status: truncated || gaps || loops ? "attention" : reached.size ? "connected" : "isolated"
     };
   });
@@ -317,7 +314,6 @@ export function analyzeProductionNetwork(state) {
     isolated: routes.filter((route) => route.status === "isolated").length,
     branches: routes.reduce((sum, route) => sum + route.branchCount, 0),
     reachableNodes: routes.reduce((sum, route) => sum + route.reachedCount, 0),
-    directionMismatches: routes.reduce((sum, route) => sum + route.directionMismatches, 0),
     loops: routes.reduce((sum, route) => sum + route.loops, 0)
   };
   return { summary, routes };
