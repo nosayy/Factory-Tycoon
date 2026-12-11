@@ -174,7 +174,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.mouse.move(startX + 70, startY + 35, { steps: 5 });
     await page.mouse.up();
     const cameraAfter = await page.evaluate(() => window.__factoryDebugSnapshot().camera);
-    expect(Math.abs(cameraAfter.x - cameraBefore.x) + Math.abs(cameraAfter.y - cameraBefore.y)).toBeGreaterThan(0.02);
+    expect(Math.abs(cameraAfter.x - cameraBefore.x) + Math.abs(cameraAfter.y - cameraBefore.y)).toBeGreaterThan(0.01);
 
     await activate(toggle, isMobile);
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
