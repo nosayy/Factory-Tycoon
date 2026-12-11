@@ -89,6 +89,24 @@ export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, titl
   ctx.restore();
 }
 
+export function getSpecialStructureRenderBounds(type, tile, rect) {
+  const size = Math.max(1, Number(tile) || 1);
+  const x = Number(rect?.x) || 0;
+  const y = Number(rect?.y) || 0;
+  const w = Math.max(1, Number(rect?.w) || 1);
+  const profiles = {
+    furnaceSite: { x: -0.04, width: 0.08 },
+    launchPad: { x: -0.02, width: 0.04 },
+    expeditionPad: { x: 0, width: 0 },
+    marketPost: { x: 0, width: 0 }
+  };
+  const profile = profiles[type];
+  if (!profile) return null;
+  return { x: (x + profile.x) * size, y: (y + 0.44) * size,
+    width: (w + profile.width) * size, height: 1.58 * size,
+    baselineY: (y + 2.02) * size };
+}
+
 export function drawStructureStatusLight(ctx, x, y, tile, color, timeSeconds = 0, phase = 0) {
   const tileSize = Math.max(1, Number(tile) || 1);
   const time = Number.isFinite(Number(timeSeconds)) ? Number(timeSeconds) : 0;
@@ -182,7 +200,8 @@ export function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
       ctx.strokeStyle="#fbbf24";ctx.lineWidth=Math.max(2,tile*.04);ctx.setLineDash([tile*.07,tile*.05]);ctx.strokeRect(x+tile*.15,y+tile*.62,w-tile*.3,tile*.94);ctx.setLineDash([]);
     }
   }
-  drawSpecialStructureSprite(ctx, `furnace_${stage}`, x - tile * .04, y + tile * .44, w + tile * .08, tile * 1.58);
+  const spriteBounds = getSpecialStructureRenderBounds("furnaceSite", tile, furnace);
+  drawSpecialStructureSprite(ctx, `furnace_${stage}`, spriteBounds.x, spriteBounds.y, spriteBounds.width, spriteBounds.height);
   drawStructureStatusLight(ctx, x + tile * 2.52, y + tile * .92, tile, stage === 3 ? "#fb923c" : stage === 2 ? "#fdba74" : "#cbd5e1", time, 0.2);
   ctx.restore();
 }
@@ -238,7 +257,8 @@ export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, complet
       ctx.beginPath();ctx.ellipse(x+tile*1.5,y+tile*.98,tile*.88,tile*.62,0,Math.PI,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
     }
   }
-  drawSpecialStructureSprite(ctx, `launch_module_${stage}`, x - tile * .02, y + tile * .44, w + tile * .04, tile * 1.58);
+  const spriteBounds = getSpecialStructureRenderBounds("launchPad", tile, module);
+  drawSpecialStructureSprite(ctx, `launch_module_${stage}`, spriteBounds.x, spriteBounds.y, spriteBounds.width, spriteBounds.height);
   drawStructureStatusLight(ctx, x + tile * 2.66, y + tile * .86, tile, completed ? "#86efac" : stage >= 2 ? "#67e8f9" : "#c4b5fd", time, 1.1);
   ctx.restore();
 }
@@ -288,7 +308,8 @@ export function drawExpeditionCenter(ctx,tile,rect,mission,time){
   ctx.strokeStyle="#a5f3fc";ctx.beginPath();ctx.moveTo(x+tile*1.08,y+tile*1.36);ctx.lineTo(x+tile*(1.08+Math.cos(sweep)*.28),y+tile*(1.36+Math.sin(sweep)*.1));ctx.stroke();
   ctx.fillStyle="#cffafe";ctx.beginPath();ctx.arc(x+tile*(1.08+Math.cos(sweep)*.2),y+tile*(1.36+Math.sin(sweep)*.07),Math.max(1.5,tile*.025),0,Math.PI*2);ctx.fill();
   ctx.restore();
-  drawSpecialStructureSprite(ctx, "expedition_center", x, y + tile * .44, tile * 2, tile * 1.58);
+  const spriteBounds = getSpecialStructureRenderBounds("expeditionPad", tile, rect);
+  drawSpecialStructureSprite(ctx, "expedition_center", spriteBounds.x, spriteBounds.y, spriteBounds.width, spriteBounds.height);
   drawStructureStatusLight(ctx, x + tile * 1.72, y + tile * .88, tile, ready ? "#86efac" : active ? "#fbbf24" : "#67e8f9", time, 2.1);
   ctx.restore();
 }
@@ -320,7 +341,8 @@ export function drawMarketPost(ctx,tile,rect,time){
   ctx.strokeStyle="#fef3c7";ctx.lineWidth=Math.max(1,tile*.02);
   ctx.beginPath();ctx.moveTo(x+tile*.52,y+tile*1.48);ctx.lineTo(x+tile*.52,y+tile*1.58);ctx.stroke();
   const blink=.5+.5*Math.sin(time*3);ctx.fillStyle="#fde68a";ctx.globalAlpha=blink;ctx.beginPath();ctx.arc(x+tile*1.62,y+tile*.76,tile*.045,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  drawSpecialStructureSprite(ctx, "market_post", x, y + tile * .44, tile * 2, tile * 1.58);
+  const spriteBounds = getSpecialStructureRenderBounds("marketPost", tile, rect);
+  drawSpecialStructureSprite(ctx, "market_post", spriteBounds.x, spriteBounds.y, spriteBounds.width, spriteBounds.height);
   drawStructureStatusLight(ctx, x + tile * 1.72, y + tile * .84, tile, "#fbbf24", time, 3.1);
   ctx.restore();
 }
