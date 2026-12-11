@@ -70,3 +70,17 @@ test("game diagnostics flag stale selection, missing moving building and invalid
   assert.ok(findings.some((item) => item.source === "build-mode" && item.level === "error"));
   assert.ok(findings.some((item) => item.source === "buildings" && item.message.includes("neplatný smer")));
 });
+
+
+test("debug session records a bounded real-player action timeline and issue markers", () => {
+  const store = createDebugStore(10);
+  store.recordAction("CLICK", { target: "button#build" });
+  store.markIssue("Pás sa zasekol v zákrute");
+  const report = store.getReport();
+  assert.equal(report.reportVersion, 2);
+  assert.equal(report.actionTimeline.length, 2);
+  assert.equal(report.actionTimeline[0].type, "CLICK");
+  assert.equal(report.actionTimeline[1].type, "USER_MARKER");
+  assert.equal(report.actionTimeline[1].description, "Pás sa zasekol v zákrute");
+  assert.ok(report.session.durationMs >= 0);
+});
