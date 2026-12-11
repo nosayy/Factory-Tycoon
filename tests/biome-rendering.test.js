@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -168,4 +168,19 @@ test("building atlas sprites fill their complete rotated footprint bounds", asyn
   const rotated = getBuildingSpriteBounds(32, { w: 2, h: 1 });
   assert.equal(rotated.width, 61.44);
   assert.equal(rotated.height, 30.72);
+});
+
+
+test("ore deposits remain readable without overpowering a tile", () => {
+  assert.equal(getDepositVisualRadius(32, 1), 32 * 0.34 * 0.84);
+  assert.equal(getDepositVisualRadius(32, 2), 32 * 0.34);
+  assert.equal(getDepositVisualRadius(32, 3), 32 * 0.34 * 1.16);
+  assert.ok(getDepositVisualRadius(32, 3) < 32 * 0.42);
+  assert.equal(getDepositVisualRadius(0, 0), 0.34 * 0.84);
+});
+
+test("ruin landmark silhouette is slightly larger than its ground tile", () => {
+  assert.equal(getRuinLandmarkScale(32), 34.56);
+  assert.equal(getRuinLandmarkScale(16), 17.28);
+  assert.equal(getRuinLandmarkScale(0), 1.08);
 });
