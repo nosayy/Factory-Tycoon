@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   getBiomeTerrainAtlasIndex,
   getResourceAtlasIndex,
@@ -43,4 +44,11 @@ test("core facilities have dedicated SVG atlas cells, including all construction
   );
   assert.equal(getSpecialStructureAtlasIndex("unknown"), null);
   assert.equal(drawSpecialStructureSprite({}, "furnace_0", 0, 0, 32, 32), false);
+});
+
+test("special facility platforms match the shared industrial building footprint", async () => {
+  const svg = await readFile(new URL("../Assets/special-structure-atlas.svg", import.meta.url), "utf8");
+  assert.match(svg, /ellipse cx="160" cy="268" rx="126" ry="24"/);
+  assert.match(svg, /stroke-dasharray="11 8"/);
+  assert.match(svg, /M27 216 160 283v19L27 235z/);
 });
