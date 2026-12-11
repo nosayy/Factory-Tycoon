@@ -78,8 +78,8 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 
 ### 1.5 Budovy, objekty a mierka
 
-- [ ] Skontrolovať mierku a čitateľnosť všetkých hlavných budov voči postave a dlaždiciam.
-- [ ] Skontrolovať mierku ložísk, ruín, stromov/skál, robotov a dronov.
+- [~] Atlasové sprity budov sa teraz vykresľujú podľa celého uloženého pôdorysu (vrátane otočených rozmerov); pridaný regresný test hraníc sprite. Manuálne vizuálne porovnanie s postavou na tablete zostáva otvorené.
+- [ ] Skontrolovať mierku ložísk, ruín, stromov/skál, robotov a dronov vo všetkých úrovniach priblíženia.
 - [ ] Overiť, že sprite budovy zodpovedá jej skutočnému pôdorysu a kolízii.
 - [ ] Overiť rotáciu asymetrických budov a správne umiestnenie výstupných portov.
 - [ ] Skontrolovať, že HUB, výkupňa a expedičné centrum sú na prvý pohľad odlíšiteľné.
@@ -146,7 +146,7 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 
 - [x] Existuje automatická testovacia sada pre mapu, biómy, zdroje, ruiny, pohyb, stavanie, výrobu, ukladanie a Co-op.
 - [x] CI na predchádzajúcich overených commitoch úspešne spustilo testy, kontrolu syntaxe, statický build a Chromium gameplay testy.
-- [ ] Po tejto úprave plánu potvrdiť nový CI beh na aktuálnom commite.
+- [ ] Po posledných zmenách rendereru potvrdiť nový CI beh na aktuálnom commite.
 - [ ] Automatické testy nenahrádzajú vizuálnu kontrolu na tablete ani dvojzariadeniový Co-op test.
 - [ ] Relay miestnosti sa pri reštarte procesu stratia, kým sa nedokončí obnova relácie.
 
