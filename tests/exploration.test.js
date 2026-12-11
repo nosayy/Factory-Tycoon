@@ -544,14 +544,14 @@ test("factory blueprints preserve layout and deploy atomically at a valid locati
   assert.equal(blueprint.buildings.length, 2);
   assert.equal(blueprint.width, 3);
   state.zones.find((zone) => zone.id === "south_industrial_zone").unlocked = true;
-  assert.equal(deployFactoryBlueprint(state, blueprint.id, 40, 40), true);
+  assert.equal(deployFactoryBlueprint(state, blueprint.id, 20, 41), true);
   assert.equal(state.placedBuildings.length, 4);
   assert.equal(state.credits, 335);
-  assert.equal(state.placedBuildings[2].x, 40);
-  assert.equal(state.placedBuildings[2].y, 40);
-  assert.equal(state.placedBuildings[3].x, 42);
+  assert.equal(state.placedBuildings[2].x, 20);
+  assert.equal(state.placedBuildings[2].y, 41);
+  assert.equal(state.placedBuildings[3].x, 22);
   const countBefore = state.placedBuildings.length;
-  assert.equal(deployFactoryBlueprint(state, blueprint.id, 40, 40), false);
+  assert.equal(deployFactoryBlueprint(state, blueprint.id, 20, 41), false);
   assert.equal(state.placedBuildings.length, countBefore);
 });
 
@@ -902,8 +902,10 @@ test("exploration reveals only unlocked tiles and persists across save/load", ()
   const startingZone = state.zones[0];
   startingZone.unlocked = true;
   const lockedZone = state.zones.find((zone) => zone.id !== startingZone.id);
-  const revealX = (startingZone.x1 + startingZone.x2) / 2;
-  const revealY = (startingZone.y1 + startingZone.y2) / 2;
+  // Reveal from the actual Rustlands starter plateau, not the geometric
+  // center of the minimap rectangle (which can belong to another biome).
+  const revealX = 12.5;
+  const revealY = 12.5;
 
   const added = revealExploredTiles(state, revealX, revealY, 2.5);
   assert.ok(added > 0);
