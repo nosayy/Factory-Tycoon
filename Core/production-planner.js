@@ -229,6 +229,87 @@ export function analyzeLogisticsNodes(state) {
   return { total: nodes.length, counts, nodes, bottlenecks };
 }
 
+
+
+function findNetworkBuildingAt(buildings, x, y) {
+  return buildings.find((candidate) => {
+    const fp = getFootprint(candidate);
+    return x >= fp.x && x < fp.x + fp.w && y >= fp.y && y < fp.y + fp.h;
+  }) || null;
+}
+
+function getNetworkNextTiles(building) {
+  const fp = getFootprint(building);
+  const dir = building.dir || { dx: 1, dy: 0 };
+  if (building.type === "belt") return [{ x: Number(building.x) + dir.dx, y: Number(building.y) + dir.dy }];
+  if (building.type === "splitter") {
+    const right = { dx: -dir.dy, dy: dir.dx };
+    return [
+      { x: fp.x + (dir.dx > 0 ? fp.w : dir.dx < 0 ? -1 : 0), y: fp.y + (dir.dy > 0 ? fp.h : dir.dy < 0 ? -1 : 0) },
+      { x: fp.x + right.dx, y: fp.y + right.dy }
+    ];
+  }
+  if (building.type === "merger") {
+    return [{ x: fp.x + (dir.dx > 0 ? fp.w : dir.dx < 0 ? -1 : 0), y: fp.y + (dir.dy > 0 ? fp.h : dir.dy < 0 ? -1 : 0) }];
+  }
+  return [];
+}
+
+export function analyzeProductionNetwork(state) {
+  const buildings = Array.isArray(state?.placedBuildings) ? state.placedBuildings : [];
+  const sources = buildings.filter((building) => ["miner", "smelter", "refinery", "assembler"].includes(building?.type));
+  const routes = sources.map((source) => {
+    const port = getBuildingOutputPort(source);
+    const queue = [{ x: port.targetX, y: port.targetY, previous: source }];
+    const visited = new Set();
+    const reached = new Map();
+    let gaps = 0;
+    let loops = 0;
+    let branchCount = 0;
+    while (queue.length && visited.size < 512) {
+      const current = queue.shift();
+      const key = String(current.x) + ":" + String(current.y) + ":" + String(current.previous?.id || current.previous?.type || "start");
+      if (visited.has(key)) { loops += 1; continue; }
+      visited.add(key);
+      const target = findNetworkBuildingAt(buildings, current.x, current.y);
+      if (!target || target === current.previous) { gaps += 1; continue; }
+      if (target.type === "belt") {
+        reached.set(target.id, target);
+        const dir = target.dir || { dx: 1, dy: 0 };
+        queue.push({ x: Number(target.x) + dir.dx, y: Number(target.y) + dir.dy, previous: target });
+      } else if (target.type === "splitter") {
+        reached.set(target.id, target);
+        const next = getNetworkNextTiles(target);
+        branchCount += Math.max(0, next.length - 1);
+        for (const tile of next) queue.push({ ...tile, previous: target });
+      } else if (target.type === "merger") {
+        reached.set(target.id, target);
+        for (const tile of getNetworkNextTiles(target)) queue.push({ ...tile, previous: target });
+      } else {
+        reached.set(target.id, target);
+      }
+    }
+    const terminals = [...reached.values()].filter((building) => building.type !== "belt" && building.type !== "splitter" && building.type !== "merger");
+    return {
+      sourceId: source.id, sourceType: source.type,
+      x: Number(source.x) || 0, y: Number(source.y) || 0,
+      reachedCount: reached.size, terminalCount: terminals.length,
+      terminalIds: terminals.map((building) => building.id),
+      branchCount, gaps, loops,
+      status: gaps || loops ? "attention" : reached.size ? "connected" : "isolated"
+    };
+  });
+  const summary = {
+    sources: routes.length,
+    connected: routes.filter((route) => route.status === "connected").length,
+    attention: routes.filter((route) => route.status === "attention").length,
+    isolated: routes.filter((route) => route.status === "isolated").length,
+    branches: routes.reduce((sum, route) => sum + route.branchCount, 0),
+    reachableNodes: routes.reduce((sum, route) => sum + route.reachedCount, 0)
+  };
+  return { summary, routes };
+}
+
 export function analyzeProductionLines(state) {
   const machines = (Array.isArray(state?.placedBuildings) ? state.placedBuildings : [])
     .filter((building) => MACHINE_TYPES.has(building?.type))
@@ -242,5 +323,6 @@ export function analyzeProductionLines(state) {
   const priority = ["broken", "power", "blocked", "output", "input", "disabled"];
   const combined = [...bottlenecks, ...logistics.bottlenecks]
     .sort((a, b) => priority.indexOf(a.status) - priority.indexOf(b.status));
-  return { total: machines.length, counts, bottlenecks: combined, logistics };
+  const network = analyzeProductionNetwork(state);
+  return { total: machines.length, counts, bottlenecks: combined, logistics, network };
 }
