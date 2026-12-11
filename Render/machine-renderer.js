@@ -14,7 +14,7 @@ import {
   getMinerExtractionVisualProfile
 } from "./machine-profiles.js";
 
-const SHORT_LABELS = {
+export const SHORT_LABELS = {
   iron_ore: "FeRuda",
   copper_ore: "CuRuda",
   coal: "Uhlie",
