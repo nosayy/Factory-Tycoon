@@ -1,0 +1,292 @@
+import { getCharacterVisualUnit, getRobotWorkAnimationProfile } from "./visual-profiles.js";
+import { getSmoothedAvatarDirection, getAvatarFacingPose, getAvatarWalkMotion } from "./character-profiles.js";
+
+export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
+    const {
+      fillColor,
+      strokeColor,
+      dirX = 1,
+      dirY = 0,
+      facingKey = null,
+      animState = "idle",
+      mineProgress = 0,
+      label = "",
+      statusLabel = "",
+      isBot = false,
+      robotProfile = null,
+      workProfile = null
+    } = opts;
+    const phase = nowSec * 14;
+    const isWalking = animState === "walk";
+    const isWorking = animState === "mine" || animState === "work";
+    const workPulse = isWorking ? Math.sin(nowSec * 18) : 0;
+    const cx = x * tile;
+    const unit = getCharacterVisualUnit(tile, isBot);
+    const smoothedDirection = getSmoothedAvatarDirection(facingKey, dirX, dirY, nowSec);
+    const facing = getAvatarFacingPose(smoothedDirection.x, smoothedDirection.y);
+    const walkMotion = getAvatarWalkMotion(phase, facing, unit, isBot);
+    const walkBob = isWalking ? Math.sin(phase * 2) * unit * 0.045 : 0;
+    const cy = y * tile + walkBob;
+    const faceX = facing.faceX * unit;
+    const faceY = facing.faceY * unit;
+
+    // Tieň zostáva ukotvený na teréne, zatiaľ čo končatiny sa animujú nad ním.
+    ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+    ctx.beginPath();
+    ctx.ellipse(cx, y * tile + unit * 1.12, unit * 0.95, unit * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (facing.mirrorX) ctx.scale(-1, 1);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // Batoh a nohy sú vykreslené za trupom.
+    ctx.fillStyle = "#334155";
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = Math.max(1, tile * 0.035);
+    ctx.beginPath();
+    ctx.roundRect(-unit * 0.72, -unit * 0.28, unit * 0.42, unit * 0.9, unit * 0.12);
+    ctx.fill();
+    ctx.stroke();
+
+    const strideX = isWalking ? walkMotion.strideX : 0;
+    const strideY = isWalking ? walkMotion.strideY : 0;
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = unit * 0.29;
+    ctx.beginPath();
+    ctx.moveTo(-unit * 0.2, unit * 0.43);
+    ctx.lineTo(-unit * 0.22 + strideX, unit * 1.02 + strideY);
+    ctx.moveTo(unit * 0.2, unit * 0.43);
+    ctx.lineTo(unit * 0.22 - strideX, unit * 1.02 - strideY);
+    ctx.stroke();
+    if (isBot) {
+      // Kĺbové kryty a členkové servá robia robotické nohy čitateľné aj pri malom zoome.
+      ctx.fillStyle = "#94a3b8"; ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = Math.max(1, tile * 0.018);
+      ctx.beginPath();
+      ctx.arc(-unit * 0.22 + strideX, unit * 0.73 + strideY * 0.55, unit * 0.105, 0, Math.PI * 2);
+      ctx.arc(unit * 0.22 - strideX, unit * 0.73 - strideY * 0.55, unit * 0.105, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = unit * 0.11;
+    ctx.beginPath();
+    ctx.moveTo(-unit * 0.22 + strideX, unit * 1.02 + strideY);
+    ctx.lineTo(-unit * 0.42 + strideX, unit * 1.04 + strideY);
+    ctx.moveTo(unit * 0.22 - strideX, unit * 1.02 - strideY);
+    ctx.lineTo(unit * 0.02 - strideX, unit * 1.04 - strideY);
+    ctx.stroke();
+    if (isBot) {
+      ctx.fillStyle = "#64748b";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = Math.max(1, tile * 0.022);
+      for (const kneeX of [-unit * 0.22 + strideX * 0.5, unit * 0.22 - strideX * 0.5]) {
+        ctx.beginPath(); ctx.arc(kneeX, unit * 0.72, unit * 0.105, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(-unit * 0.49 + strideX, unit * 0.98 + strideY, unit * 0.24, unit * 0.13);
+      ctx.fillRect(unit * 0.02 - strideX, unit * 0.98 - strideY, unit * 0.24, unit * 0.13);
+    }
+
+    // Hrudný pancier a farebný identifikačný panel.
+    ctx.fillStyle = fillColor;
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = Math.max(1.2, tile * 0.045);
+    ctx.beginPath();
+    ctx.roundRect(-unit * 0.48, -unit * 0.48, unit * 0.96, unit * 1.02, unit * 0.2);
+    ctx.fill();
+    ctx.stroke();
+    if (isBot && robotProfile) {
+      // Robotický pracovník má vrstvený hrudný pancier a čitateľný profesijný panel.
+      ctx.fillStyle = robotProfile.panel;
+      ctx.strokeStyle = robotProfile.accent;
+      ctx.lineWidth = Math.max(1, tile * 0.026);
+      ctx.beginPath();
+      ctx.roundRect(-unit * 0.34, -unit * 0.25, unit * 0.68, unit * 0.48, unit * 0.08);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = robotProfile.accent;
+      ctx.fillRect(-unit * 0.23, -unit * 0.16, unit * 0.46, unit * 0.055);
+      ctx.globalAlpha = 0.45 + 0.35 * Math.sin(nowSec * 4 + x * 0.7 + y * 0.4);
+      ctx.fillRect(-unit * 0.2, unit * 0.08, unit * 0.4, unit * 0.045);
+      ctx.globalAlpha = 1;
+    }
+    if (facing.backFacing) {
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(-unit * 0.25, -unit * 0.2, unit * 0.5, unit * 0.42);
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = Math.max(1, tile * 0.025);
+      ctx.beginPath();
+      ctx.moveTo(-unit * 0.16, -unit * 0.12);
+      ctx.lineTo(unit * 0.16, -unit * 0.12);
+      ctx.moveTo(-unit * 0.16, unit * 0.02);
+      ctx.lineTo(unit * 0.16, unit * 0.02);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+      ctx.fillRect(-unit * 0.23, -unit * 0.12, unit * 0.46, unit * 0.28);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(-unit * 0.1, unit * 0.28, unit * 0.2, unit * 0.07);
+    }
+
+    // Ramená: pri práci sa predná ruka zdvihne ako pri obsluhe nástroja.
+    const armSwingX = isWalking ? walkMotion.armSwingX : 0;
+    const armSwingY = isWalking ? walkMotion.armSwingY : 0;
+    const botArmSwingX = isWalking ? walkMotion.botArmSwingX : 0;
+    const botArmSwingY = isWalking ? walkMotion.botArmSwingY : 0;
+    const toolLift = isWorking ? unit * (0.25 + workPulse * 0.13) : 0;
+    const leftHandX = -unit * 0.62 - armSwingX - botArmSwingX;
+    const leftHandY = unit * 0.22 + armSwingY - botArmSwingY;
+    const rightHandX = unit * 0.62 + armSwingX + botArmSwingX;
+    const rightHandY = unit * 0.18 - armSwingY + botArmSwingY - toolLift;
+    ctx.strokeStyle = fillColor;
+    ctx.lineWidth = unit * 0.25;
+    ctx.beginPath();
+    ctx.moveTo(-unit * 0.4, -unit * 0.28);
+    ctx.lineTo(leftHandX, leftHandY);
+    ctx.moveTo(unit * 0.4, -unit * 0.28);
+    ctx.lineTo(rightHandX, rightHandY);
+    ctx.stroke();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = Math.max(1, tile * 0.035);
+    ctx.beginPath();
+    ctx.arc(leftHandX, leftHandY, unit * 0.11, 0, Math.PI * 2);
+    ctx.arc(rightHandX, rightHandY, unit * 0.11, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Helma s priezorom orientovaným podľa smeru pohybu.
+    ctx.fillStyle = "#dbeafe";
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = Math.max(1.2, tile * 0.045);
+    ctx.beginPath();
+    ctx.arc(0, -unit * 0.62, unit * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.save();
+    ctx.globalAlpha *= facing.visorAlpha;
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.ellipse(unit * 0.08 + faceX, -unit * 0.62 + faceY, unit * (facing.horizontalWeight > 0.72 ? 0.19 : 0.24), unit * 0.2, 0, -Math.PI * 0.85, Math.PI * 0.85);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.7)";
+    ctx.lineWidth = Math.max(1, tile * 0.025);
+    ctx.beginPath();
+    ctx.moveTo(unit * 0.02 + faceX * 0.45, -unit * 0.76 + faceY);
+    ctx.lineTo(unit * 0.2 + faceX, -unit * 0.69 + faceY);
+    ctx.stroke();
+    ctx.restore();
+    if (isBot) {
+      ctx.strokeStyle="#cbd5e1";ctx.lineWidth=Math.max(1,tile*.028);
+      ctx.beginPath();ctx.moveTo(-unit*.08,-unit*.92);ctx.lineTo(-unit*.16,-unit*1.18);ctx.stroke();
+      ctx.fillStyle=fillColor;ctx.beginPath();ctx.arc(-unit*.16,-unit*1.2,unit*.09,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#38bdf8";ctx.beginPath();ctx.arc(-unit*.16,-unit*.62,unit*.055,0,Math.PI*2);ctx.arc(unit*.24,-unit*.62,unit*.055,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#0f172a";ctx.fillRect(-unit*.12,unit*.02,unit*.24,unit*.09);
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = Math.max(1, tile * 0.02);
+      ctx.beginPath(); ctx.moveTo(unit * 0.34, -unit * 0.72); ctx.lineTo(unit * 0.55, -unit * 0.98); ctx.stroke();
+      ctx.fillStyle = robotProfile?.accent || fillColor;
+      ctx.globalAlpha = 0.55 + 0.4 * Math.sin(nowSec * 5 + x);
+      ctx.beginPath(); ctx.arc(unit * 0.57, -unit * 1.0, unit * 0.075, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+      // Servopohon na ramenách a pulzujúci hrudný indikátor podľa pracovného cyklu.
+      ctx.fillStyle="#94a3b8";ctx.strokeStyle="#e2e8f0";ctx.lineWidth=Math.max(1,tile*.018);
+      ctx.beginPath();ctx.arc(leftHandX,leftHandY,unit*.14,0,Math.PI*2);ctx.arc(rightHandX,rightHandY,unit*.14,0,Math.PI*2);ctx.fill();ctx.stroke();
+      const workToolMotion = isBot && isWorking
+        ? getRobotWorkAnimationProfile(workProfile || robotProfile, nowSec)
+        : null;
+      if (workToolMotion?.active && robotProfile) {
+        // Nástroj sa animuje iba počas skutočnej pracovnej činnosti.
+        const activeTool = workToolMotion.tool;
+        const toolX = rightHandX;
+        const toolY = rightHandY;
+        ctx.save();
+        ctx.translate(toolX, toolY);
+        ctx.rotate(workToolMotion.rotation);
+        ctx.strokeStyle = workProfile?.color || robotProfile.accent;
+        ctx.fillStyle = robotProfile.panel;
+        ctx.lineWidth = Math.max(1, tile * 0.035);
+        if (activeTool === "drill") {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * workToolMotion.reach, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(unit * (workToolMotion.reach - 0.12), -unit * 0.12); ctx.lineTo(unit * workToolMotion.reach, 0); ctx.lineTo(unit * (workToolMotion.reach - 0.12), unit * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (activeTool === "wrench") {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * workToolMotion.reach * 0.72, 0); ctx.stroke();
+          ctx.beginPath(); ctx.arc(unit * workToolMotion.reach * 0.82, 0, unit * 0.13, -Math.PI * 0.78, Math.PI * 0.78); ctx.stroke();
+        } else if (activeTool === "welder") {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.3, unit * 0.08); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(unit * 0.34, -unit * 0.12); ctx.lineTo(unit * 0.34, unit * 0.12); ctx.moveTo(unit * 0.24, 0); ctx.lineTo(unit * 0.44, 0); ctx.stroke();
+        } else if (activeTool === "scanner" || activeTool === "survey_scanner") {
+          ctx.beginPath(); ctx.arc(unit * 0.18, 0, unit * (activeTool === "survey_scanner" ? 0.22 : 0.16), -1.1, 1.1); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.32, 0); ctx.stroke();
+          if (activeTool === "survey_scanner") {
+            ctx.globalAlpha = 0.45;
+            ctx.beginPath(); ctx.arc(unit * 0.18, 0, unit * 0.3, -0.75, 0.75); ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        } else if (activeTool === "medical") {
+          ctx.fillRect(unit * 0.08, -unit * 0.14, unit * 0.28, unit * 0.28);
+          ctx.strokeRect(unit * 0.08, -unit * 0.14, unit * 0.28, unit * 0.28);
+          ctx.strokeStyle = "#fff1f2"; ctx.lineWidth = Math.max(1.5, tile * 0.045);
+          ctx.beginPath(); ctx.moveTo(unit * 0.22, -unit * 0.08); ctx.lineTo(unit * 0.22, unit * 0.08); ctx.moveTo(unit * 0.14, 0); ctx.lineTo(unit * 0.3, 0); ctx.stroke();
+        } else if (activeTool === "cargo") {
+          ctx.fillRect(unit * 0.08, -unit * 0.1, unit * 0.28, unit * 0.2);
+          ctx.strokeRect(unit * 0.08, -unit * 0.1, unit * 0.28, unit * 0.2);
+          ctx.beginPath(); ctx.moveTo(unit * 0.22, -unit * 0.1); ctx.lineTo(unit * 0.22, unit * 0.1); ctx.stroke();
+        } else if (activeTool === "signal") {
+          ctx.beginPath(); ctx.arc(unit * 0.08, 0, unit * 0.12, -1.2, 1.2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(unit * 0.08, 0, unit * 0.24, -1.2, 1.2); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.32, -unit * 0.08); ctx.lineTo(unit * 0.32, unit * 0.08); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      const botPulse = 0.5 + 0.5 * Math.sin(nowSec * (animState === "mine" ? 16 : 5) + (facingKey ? 1 : 0));
+      ctx.fillStyle = animState === "mine" ? "#fbbf24" : fillColor;
+      ctx.globalAlpha = 0.55 + botPulse * 0.45;
+      ctx.beginPath();ctx.arc(0,unit*.16,unit*(.075+botPulse*.025),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      ctx.strokeStyle="#64748b";ctx.lineWidth=Math.max(1,tile*.02);
+      ctx.beginPath();ctx.moveTo(-unit*.34,-unit*.08);ctx.lineTo(-unit*.2,-unit*.08);ctx.moveTo(unit*.2,-unit*.08);ctx.lineTo(unit*.34,-unit*.08);ctx.stroke();
+
+    }
+
+    if (mineProgress > 0) {
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = Math.max(2, tile * 0.07);
+      ctx.beginPath();
+      ctx.arc(0, -unit * 0.08, unit * 1.22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * mineProgress);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (label) {
+      const fontSize = Math.max(9, Math.floor(tile * 0.22));
+      ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
+      const textW = ctx.measureText(label).width + 10;
+      const boxH = fontSize + 6;
+      const tagX = cx - textW / 2;
+      const tagY = cy - unit * 1.15 - boxH - 5;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+      ctx.fillRect(tagX, tagY, textW, boxH);
+      ctx.strokeStyle = fillColor;
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(tagX, tagY, textW, boxH);
+      ctx.fillStyle = "#f8fafc";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, cx, tagY + boxH / 2 + 0.5);
+      if (statusLabel) {
+        const statusFont = Math.max(8, Math.floor(tile * 0.16));
+        ctx.font = `800 ${statusFont}px system-ui, sans-serif`;
+        const statusW = ctx.measureText(statusLabel).width + 10;
+        const statusH = statusFont + 5;
+        const statusX = cx - statusW / 2;
+        const statusY = tagY + boxH + 2;
+        ctx.fillStyle = statusLabel === "PRACUJE" ? "rgba(20,83,45,.94)" : "rgba(30,41,59,.94)";
+        ctx.fillRect(statusX, statusY, statusW, statusH);
+        ctx.strokeStyle = statusLabel === "PRACUJE" ? "#4ade80" : "#64748b";
+        ctx.strokeRect(statusX, statusY, statusW, statusH);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = `700 ${statusFont}px system-ui, sans-serif`;
+        ctx.fillText(statusLabel, cx, statusY + statusH / 2 + 0.5);
+      }
+      ctx.textBaseline = "alphabetic";
+    }
+  
+}
