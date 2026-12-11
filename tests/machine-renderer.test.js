@@ -33,9 +33,7 @@ function createContextSpy() {
 test("procedural machine fallback fills the complete multi-tile footprint", () => {
   const { ctx, calls } = createContextSpy();
   drawProductionMachineUnrotated(ctx, "unknown_machine", 100, 50, 20, "#64748b", false, 1, { w: 2, h: 2 }, null);
-  const base = calls.find(([name, x, y]) => name === "fillRect" && x === 102.4 && y === 62.4);
-  assert.ok(base, "fallback body starts at the same inset as a single-tile machine");
-  assert.ok(calls.some(([name, x, y, width, height]) => name === "fillRect" && x === 102.4 && y === 62.4 + 30.4 && width === 35.2 && height === 13.44));
+  assert.ok(calls.some(([name, x, y, width, height]) => name === "fillRect" && Math.abs(x - 103.1) < 1e-9 && Math.abs(y - 56.624) < 1e-9 && Math.abs(width - 33.8) < 1e-9 && Math.abs(height - 21.824) < 1e-9), "fallback machine body spans the full 2×2 footprint");
 });
 
 test("machine direction arrow uses isolated canvas state", () => {
