@@ -209,13 +209,16 @@ test("drone flight follows a smooth arcing route with clear outbound and return 
   const from = { x: 2, y: 3 };
   const to = { x: 12, y: 9 };
   const start = getDroneFlightProfile(from, to, 0);
-  const middle = getDroneFlightProfile(from, to, 0.5);
+  const middle = getDroneFlightProfile(from, to, 0.5, "outbound");
+  const returning = getDroneFlightProfile(to, from, 0.5, "returning");
   const end = getDroneFlightProfile(from, to, 1);
   assert.deepEqual({ x: start.x, y: start.y, altitude: start.altitude }, { x: 2, y: 3, altitude: 0 });
   assert.ok(middle.x > from.x && middle.x < to.x);
   assert.ok(middle.y > from.y && middle.y < to.y);
   assert.ok(middle.altitude > 0);
-  assert.equal(middle.phase, "returning");
+  assert.equal(middle.phase, "outbound");
+  assert.equal(returning.phase, "returning");
+  assert.ok(returning.x < to.x && returning.x > from.x);
   assert.equal(start.docked, true);
   assert.equal(end.docked, true);
   assert.ok(Math.abs(end.x - to.x) < 0.000001);
