@@ -316,3 +316,13 @@
 - [x] Efekt sa kreslí pod HUB-om, takže zostáva správne prekrytý budovou a funguje s atlasovým aj procedurálnym vzhľadom.
 - [x] Pridaný test deterministického pulzu, obiehania majáka a neplatného času.
 - [ ] Overiť vizuálnu čitateľnosť na tablete pri rôznych úrovniach zoomu a počas počasia.
+
+### Vizuálne rozlíšenie hráčových výrobných a servisných budov
+- [x] Sklad dostal modrý obrys a vnútorné deliace značky, ktoré vizuálne evokujú skladové sloty.
+- [x] Výrobné stroje dostali tlmenú pracovnú zónu s centrálnym pracovným označením.
+- [x] Energetické budovy majú žlté výstražné značenie a bezpečnostný prstenec.
+- [x] Kolonistické budovy majú zelené servisné/ekologické označenie.
+- [x] Značenie sa viaže na skutočný pôdorys vrátane otočených budov; pásy a neznáme typy nemení.
+- [x] Ide výhradne o dekoráciu pod budovou. Nepridáva kolízie, rezervované miesta, povinné rozmiestnenie ani logistické cesty.
+- [x] Pridané regresné testy kategórií a výnimiek.
+- [ ] Overiť kontrast a čitateľnosť na tablete pri malom zoome a pri prekrývaní viacerých budov.
