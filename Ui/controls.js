@@ -45,6 +45,34 @@ const SUBMENU_ITEMS = {
 export function setupControls(canvas, state, options = {}) {
   const submenuEl = document.getElementById("build-submenu");
   let activeCategory = "move";
+  let buildMode = false;
+  const btnBuildMode = document.getElementById("btn-build-mode");
+  function setBuildMode(enabled) {
+    buildMode = Boolean(enabled);
+    state.buildMode = buildMode;
+    if (buildMode) {
+      state.input.joyX = 0; state.input.joyY = 0;
+      if (state.input.keys) state.input.keys.clear();
+      state.input.actionHeld = false;
+      state.playerPath = []; state.playerMoveTarget = null; state.hoverTile = null;
+    } else {
+      state.movingBuildingId = null; state.selectedTool = "move";
+      state.selectedBuildingId = null; state._explicitBuildingSelect = false;
+      document.querySelectorAll(".cat-btn").forEach((el) => el.classList.remove("active"));
+      document.querySelector('.cat-btn[data-cat="move"]')?.classList.add("active");
+      activeCategory = "move"; renderSubmenu("move"); syncMoveControls();
+    }
+    document.body.classList.toggle("build-mode", buildMode);
+    if (btnBuildMode) {
+      btnBuildMode.classList.toggle("active", buildMode);
+      btnBuildMode.setAttribute("aria-pressed", String(buildMode));
+      btnBuildMode.textContent = buildMode ? "HRANIE" : "STAVAŤ";
+      btnBuildMode.title = buildMode ? "Prepnúť do režimu hrania" : "Prepnúť do režimu stavania";
+    }
+    options.onBuildModeChange?.(buildMode);
+  }
+  btnBuildMode?.addEventListener("click", () => setBuildMode(!buildMode));
+
 
   function toCanvasCoords(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
@@ -473,6 +501,18 @@ export function setupControls(canvas, state, options = {}) {
       activeCanvasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
 
+    if (buildMode && activeCanvasPointers.size === 1 && isCanvasDragging && e.pointerId === primaryDragPointerId) {
+      const dx = e.clientX - downClientX, dy = e.clientY - downClientY;
+      if (Math.hypot(dx, dy) > 3) hadMoved = true;
+      if (hadMoved) {
+        const pt = toCanvasCoords(e.clientX, e.clientY);
+        const tile = getTileSize(state, pt.vw, pt.vh);
+        state.camera.x -= dx / tile; state.camera.y -= dy / tile;
+        downClientX = e.clientX; downClientY = e.clientY;
+      }
+      state.hoverTile = screenToTile(e.clientX, e.clientY);
+      return;
+    }
     if (activeCanvasPointers.size === 2) {
       hadMultiTouch = true;
       const pts = Array.from(activeCanvasPointers.values());
@@ -561,6 +601,26 @@ export function setupControls(canvas, state, options = {}) {
 
     if (wasMultiTouch) return;
 
+    if (buildMode) {
+      if (wasMoved) return;
+      const tilePos = savedDownTile || screenToTile(e.clientX, e.clientY);
+      state.hoverTile = tilePos;
+      if (state.movingBuildingId) {
+        if (placeBuildingAt(state, "move", tilePos.x, tilePos.y)) syncMoveControls();
+        return;
+      }
+      const clicked = findPlacedBuildingAt(e.clientX, e.clientY, tilePos);
+      if (clicked) {
+        state.selectedBuildingId = clicked.id;
+        state._explicitBuildingSelect = true;
+        state.statusMessage = "Vybrané: " + (BUILDINGS[clicked.type]?.name || clicked.type) + ". Použi ovládanie presunu alebo otočenia.";
+      } else if (state.selectedTool === "demolish") {
+        placeBuildingAt(state, "demolish", tilePos.x, tilePos.y);
+      } else if (state.selectedTool !== "move") {
+        placeBuildingAt(state, state.selectedTool, tilePos.x, tilePos.y);
+      }
+      return;
+    }
     if (hitOnDown) {
       const hitUp = hitFloatingButton(e.clientX, e.clientY);
       if (hitUp === hitOnDown || movedDist < 22) {
