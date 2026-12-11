@@ -28,7 +28,7 @@ import {
   getBuildingAtlasSpriteTransform,
   getBeltItemVisualPosition,
   getBeltTurnProfile
-} from "./visual-profiles.js?v=belt-elbow-flow-v4";
+} from "./visual-profiles.js?v=belt-smooth-arc-v5";
 import { getBuildingRenderRotation, getMachineOperationalStatus, getBeltMachineConnectionProfile, getConveyorVisualProfile } from "./machine-profiles.js";
 
 export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy) {
