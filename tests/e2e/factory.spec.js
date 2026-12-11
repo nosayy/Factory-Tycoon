@@ -30,6 +30,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const starterBasePrepared = await page.evaluate(() => window.__factoryDebugVisitStarterBase?.());
     expect(starterBasePrepared).toBe(true);
     await page.screenshot({ path: "test-results/biome-tour/00b-starter-base-detail.png", fullPage: false });
+    const buildingShowcasePrepared = await page.evaluate(() => window.__factoryDebugVisitBuildingShowcase?.());
+    expect(buildingShowcasePrepared).toBe(true);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: "test-results/biome-tour/00c-all-buildings-showcase.png", fullPage: false });
     const fullMapPrepared = await page.evaluate(() => window.__factoryDebugVisitFullMap?.());
     expect(fullMapPrepared, "Could not frame the complete 80x80 map").toBe(true);
     await page.waitForTimeout(700);
