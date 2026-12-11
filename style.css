@@ -3146,3 +3146,8 @@ body:not(.build-mode) #btn-cancel-move { display: none !important; }
 
 #factory-debug-panel footer { display: flex; flex-wrap: wrap; gap: 5px; }
 #factory-debug-mark { border-color: #b7791f; color: #ffe0a3; }
+
+
+/* DEBUG MENU FIX: keep the console above the full-screen main menu overlay. */
+#factory-debug { z-index: 10020 !important; }
+#factory-debug-panel { z-index: 10021 !important; pointer-events: auto; }
