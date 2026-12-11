@@ -2,7 +2,7 @@ import { isTileUnlocked } from "../Core/simulation.js?v=continuous-terrain-hazar
 import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { getBiomeDecorationClearanceTiles } from "./biome-profiles.js";
 import { drawTerrainFeatureSurfaces } from "./terrain-feature-renderer.js?v=world-surface-layers-v1";
-import { drawContinuousBiomeBackground } from "./world-surface-renderer.js?v=organic-world-surface-v1";
+import { drawContinuousBiomeBackground } from "./world-surface-renderer.js?v=organic-world-surface-v2";
 
 export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy, animationTime = 0 }) {
   // Predpočítané polia ložísk: bez opakovaného prechádzania všetkých ložísk pre každú dlaždicu.
