@@ -544,7 +544,7 @@ test("factory blueprints preserve layout and deploy atomically at a valid locati
   assert.equal(blueprint.buildings.length, 2);
   assert.equal(blueprint.width, 3);
   state.zones.find((zone) => zone.id === "south_industrial_zone").unlocked = true;
-  assert.equal(deployFactoryBlueprint(state, blueprint.id, 20, 41), true);
+  assert.equal(deployFactoryBlueprint(state, blueprint.id, 20, 41), true, `Blueprint deploy rejected: ${state.statusMessage}; unlocked=${state.zones.filter((zone) => zone.unlocked).map((zone) => zone.id).join(",")}`);
   assert.equal(state.placedBuildings.length, 4);
   assert.equal(state.credits, 335);
   assert.equal(state.placedBuildings[2].x, 20);
@@ -909,7 +909,7 @@ test("exploration reveals only unlocked tiles and persists across save/load", ()
 
   const added = revealExploredTiles(state, revealX, revealY, 2.5);
   assert.ok(added > 0);
-  assert.ok(isTileExplored(state, Math.floor(revealX), Math.floor(revealY)));
+  assert.ok(isTileExplored(state, Math.floor(revealX), Math.floor(revealY)), `Reveal missed starter tile; added=${added}; explored=${JSON.stringify(state.exploredTiles)}; unlocked=${isTileUnlocked(state, Math.floor(revealX), Math.floor(revealY))}`);
   assert.equal(isTileUnlocked(state, Math.floor(revealX), Math.floor(revealY)), true);
 
   if (lockedZone) {
