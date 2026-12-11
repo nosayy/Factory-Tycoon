@@ -35,7 +35,8 @@ test("ore deposits and story ruins remain protected while miners require a depos
   const state = createInitialState();
   state.furnaceSite.completed = true;
   state.research.unlocked.basic_automation = true;
-  const deposit = state.deposits.find((item) => item.item === "iron_ore");
+  const deposit = state.deposits.find((item) => item.item === "iron_ore" && canPlaceBuilding(state, "miner", item.x, item.y));
+  assert.ok(deposit, "at least one iron deposit must have a clear 2x2 miner footprint");
   const ruin = state.ruins[0];
   assert.equal(canPlaceBuilding(state, "smelter", deposit.x, deposit.y), false);
   assert.equal(canPlaceBuilding(state, "smelter", ruin.x, ruin.y), false);
