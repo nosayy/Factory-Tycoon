@@ -52,6 +52,8 @@ Two duplicate imports of the same data module were found and consolidated: `Rend
 - `Render/biome-profiles.js` owns pure biome, deposit, ruin, fog and atmosphere profiles. Both profile modules are side-effect-free and can be tested without a canvas.
 - `Render/renderer.js` re-exports their public helpers for compatibility and retains the drawing orchestration. The next extraction stage will move canvas drawing subsystems behind narrow renderer helper APIs.
 
+- `Render/atlas-renderer.js` owns atlas image loading, bitmap fallback, atlas cell selection and draw helpers. It is kept in the same directory as `renderer.js` so relative asset URLs resolve exactly as before.
+
 ### File groups
 
 | Group | Current files | Treatment |
