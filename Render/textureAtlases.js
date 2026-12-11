@@ -16,7 +16,7 @@ export const TEXTURE_ATLASES = Object.freeze({
     count: 15
   }),
   specialStructures: Object.freeze({
-    src: "../Assets/special-structure-atlas.svg",
+    src: "../Assets/special-structure-atlas.svg?v=facility-base-v1",
     columns: 4,
     rows: 3,
     cellWidth: 320,
