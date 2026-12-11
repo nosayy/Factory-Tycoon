@@ -340,6 +340,37 @@ function drawRuinAtlasSprite(ctx, ruin, cx, cy, size) {
   return true;
 }
 
+const BIOME_DECORATION_INDEX = Object.freeze({ strata: 0, dune: 1, crystal: 2, mire: 3, lava: 4 });
+export function getBiomeDecorationAtlasIndex(motif) {
+  return Object.prototype.hasOwnProperty.call(BIOME_DECORATION_INDEX, motif) ? BIOME_DECORATION_INDEX[motif] : 0;
+}
+const decorationAtlasLayout = TEXTURE_ATLASES.decorations;
+const decorationAtlasImage = typeof Image !== "undefined" ? new Image() : null;
+let decorationAtlasBitmap = null;
+if (decorationAtlasImage) {
+  decorationAtlasImage.decoding = "async";
+  decorationAtlasImage.onload = () => {
+    if (typeof createImageBitmap !== "function") return;
+    createImageBitmap(decorationAtlasImage).then((bitmap) => {
+      decorationAtlasBitmap?.close?.();
+      decorationAtlasBitmap = bitmap;
+    }).catch(() => {});
+  };
+  decorationAtlasImage.src = new URL(decorationAtlasLayout.src, import.meta.url).href;
+}
+function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alpha = 1) {
+  const source = decorationAtlasBitmap || (decorationAtlasImage?.complete && decorationAtlasImage.naturalWidth ? decorationAtlasImage : null);
+  const cell = getAtlasCellRect(decorationAtlasLayout, getBiomeDecorationAtlasIndex(motif));
+  if (!source || !cell) return false;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(sway);
+  ctx.globalAlpha *= alpha;
+  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, -size / 2, -size, size, size);
+  ctx.restore();
+  return true;
+}
+
 const buildingAtlasLayout = TEXTURE_ATLASES.buildings;
 const buildingAtlasImage = typeof Image !== "undefined" ? new Image() : null;
 let buildingAtlasBitmap = null;
@@ -2607,6 +2638,8 @@ function drawBiomeVegetation(ctx, motif, px, py, tile, tx, ty, time) {
   const cx = px + tile * (0.28 + ((tx + ty) % 3) * 0.2);
   const baseY = py + tile * (0.72 - ((tx * 3 + ty) % 2) * 0.08);
   const scale = 0.72 + ((tx * 5 + ty * 7) % 4) * 0.1;
+  if (drawBiomeDecorationAtlas(ctx, motif, cx, baseY, tile * 0.9, profile.sway,
+    motif === "mire" ? 0.62 + profile.pulse * 0.2 : 0.52 + profile.pulse * 0.16)) return;
   ctx.save();
   ctx.translate(cx, baseY);
   ctx.rotate(profile.sway);
