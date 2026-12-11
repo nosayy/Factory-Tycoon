@@ -1,6 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions} from "../Render/renderer.js";
+
+test("player, robots and drones keep consistent readable scale at mobile and desktop tile sizes", () => {
+  assert.equal(getCharacterVisualUnit(16), 5.44);
+  assert.equal(getCharacterVisualUnit(32), 10.88);
+  assert.equal(getCharacterVisualUnit(0), 0.34);
+  assert.deepEqual(getDroneVisualDimensions(16), {
+    bodyWidth: 5.44,
+    bodyHeight: 3.68,
+    rotorRadius: 1.36
+  });
+  assert.deepEqual(getDroneVisualDimensions(32), {
+    bodyWidth: 10.88,
+    bodyHeight: 7.36,
+    rotorRadius: 2.72
+  });
+});
 
 test("starter furnace advances through its four visible construction stages", () => {
   assert.equal(getFurnaceConstructionStage({ deliveredIron: 0, deliveredCoal: 0, requiredIron: 4, requiredCoal: 2, completed: false }), 0);
