@@ -440,3 +440,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Testy a CI:** východiskový CI run `48865316884` úspešný. Nová showcase scéna a cielené vizuálne testy ešte nie sú vytvorené.
 - **Opravy po kontrole:** zatiaľ žiadne — toto je iba východiskový audit, nie hotový resprite.
 - **Výsledok:** [~] Potvrdené vizuálne nedostatky a určený rozsah. Implementácia a následné screenshotové QA sú otvorené.
+
+
+### Showcase všetkých budov — implementácia testovacej pomôcky
+
+- **Commity:** `b2b53653999edaf10b2163af0d4b7aeafa022ba0` (`main.js` — debug-only showcase) a `39e2cd779430b12eed1e6de2fd664e3b0bce2885` (`tests/e2e/factory.spec.js` — screenshot).
+- **Zmena:** testovacia scéna rozloží všetky definované typy budov a päť hlavných štruktúr do jedného odhaleného výrezu. Pomôcka je dostupná len v `?debug=1` a pracuje s jednorazovým E2E stavom; nemení normálne uložené hry.
+- **Testy a CI:** spustenie po commite čaká.
+- **Presná adresa screenshotov:** čaká na artefakt z nového CI behu; cieľový súbor `test-results/biome-tour/00c-all-buildings-showcase.png`.
+- **Vizuálna kontrola a opravy:** čaká na screenshot. Až po jeho otvorení sa vyberie prvý skutočný resprite blok.
+- **Výsledok:** [~] Showcase implementovaný, vizuálne neoverený.
