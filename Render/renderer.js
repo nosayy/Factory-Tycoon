@@ -570,6 +570,33 @@ export function getMinerExtractionVisualProfile(building, deposit, timeSeconds =
   };
 }
 
+function drawMinerConveyorLink(ctx, tile, miner, placedBuildings, time) {
+  const profile = getMinerConveyorLinkProfile(miner, placedBuildings);
+  if (!profile) return;
+  const color = profile.connected ? "#4ade80" : "#fbbf24";
+  const sx = (profile.sourceX + 0.5) * tile;
+  const sy = (profile.sourceY + 0.5) * tile;
+  const tx = (profile.targetX + 0.5) * tile;
+  const ty = (profile.targetY + 0.5) * tile;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(2,8,18,.9)";
+  ctx.lineWidth = Math.max(3, tile * 0.105);
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(1.5, tile * 0.045);
+  ctx.setLineDash(profile.connected ? [tile * 0.09, tile * 0.055] : [tile * 0.035, tile * 0.09]);
+  ctx.lineDashOffset = profile.connected ? -((time * tile * 0.3) % (tile * 0.145)) : 0;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(tx, ty, Math.max(2, tile * 0.055), 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = Math.max(1, tile * 0.018);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawMinerExtractionOverlay(ctx, tile, building, deposit, time, status) {
   const profile = getMinerExtractionVisualProfile(building, deposit, time);
   if (!profile) return;
@@ -3265,6 +3292,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         if (b.type === "miner") {
           const deposit = (state.deposits || []).find((item) => item.x === b.x && item.y === b.y);
           drawMinerExtractionOverlay(ctx, tile, b, deposit, animationTime, machineStatus);
+          drawMinerConveyorLink(ctx, tile, b, state.placedBuildings || [], animationTime);
         }
       } else {
         ctx.fillStyle = def.color;
