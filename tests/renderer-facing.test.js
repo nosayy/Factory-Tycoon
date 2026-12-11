@@ -459,10 +459,12 @@ test("logistics connection overlay exposes real splitter, merger and storage por
 
   const storage = { type: "storage", x: 30, y: 30, w: 2, h: 2, dir: { dx: 1, dy: 0 }, storage: {} };
   const storageIn = { type: "belt", x: 29, y: 30, dir: { dx: 1, dy: 0 } };
+  const storageNorthIn = { type: "belt", x: 30, y: 29, dir: { dx: 0, dy: 1 } };
+  const storageEastIn = { type: "belt", x: 32, y: 31, dir: { dx: -1, dy: 0 } };
   const storageOut = { type: "belt", x: 32, y: 31, dir: { dx: 1, dy: 0 } };
-  const storagePorts = getLogisticsConnectionVisuals({ placedBuildings: [storage, storageIn, storageOut] }, storage);
+  const storagePorts = getLogisticsConnectionVisuals({ placedBuildings: [storage, storageIn, storageNorthIn, storageEastIn, storageOut] }, storage);
   assert.equal(storagePorts.find((port) => port.role === "OUT").connected, true);
-  assert.equal(storagePorts.filter((port) => port.role === "INPUT" && port.connected).length, 1);
+  assert.equal(storagePorts.filter((port) => port.role === "INPUT" && port.connected).length, 3);
 
   const rotated = { type: "splitter", x: 40, y: 40, dir: { dx: 0, dy: -1 }, bufferItem: null };
   const rotatedInput = { type: "belt", x: 40, y: 41, dir: { dx: 0, dy: -1 } };
