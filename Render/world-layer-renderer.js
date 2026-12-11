@@ -255,8 +255,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.fillStyle = beltVisual.frame;
         ctx.fillRect(-tile * 0.5, -tile * 0.33, tile, tile * 0.66);
       }
-      // A true square elbow: two straight half-tile legs meeting at one exact
-      // 90-degree corner. This deliberately matches the rectangular straight belts.
+      // A rounded quarter-circle elbow joins the incoming and outgoing straight runs.
+      // Its centerline and offset rails share one continuous arc.
       const turnPath = turnProfile ? {
         p0: { x: turnProfile.entry.dx * 0.5, y: turnProfile.entry.dy * 0.5 },
         corner: { x: 0, y: 0 },
