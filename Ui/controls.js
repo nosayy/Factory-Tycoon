@@ -543,7 +543,7 @@ export function setupControls(canvas, state, options = {}) {
       activeCanvasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
 
-    if (buildMode && activeCanvasPointers.size === 1 && isCanvasDragging && e.pointerId === primaryDragPointerId) {
+    if (buildMode && activeCanvasPointers.size === 1 && isCanvasDragging && e.pointerId === primaryDragPointerId && !(dragMoveCandidate && state.selectedTool === "move")) {
       if (state.movingBuildingId && dragMoveOffset) {
         const tilePos = screenToTile(e.clientX, e.clientY);
         if (Math.hypot(e.clientX - downClientX, e.clientY - downClientY) > 3) hadMoved = true;
