@@ -69,19 +69,19 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
   let localY;
   let angle = Math.atan2(dy, dx);
   if (turn) {
-    // Cargo follows the same rounded quarter-circle as the conveyor surface.
-    // Endpoints stay exactly on the tile edges; tangents align with both runs.
-    const p0 = { x: turn.entry.dx * 0.5, y: turn.entry.dy * 0.5 };
-    const p3 = { x: dx * 0.5, y: dy * 0.5 };
-    const handle = 0.2761423749; // kappa * radius for a true quarter-circle arc
-    const p1 = { x: p0.x - turn.entry.dx * handle, y: p0.y - turn.entry.dy * handle };
-    const p2 = { x: p3.x - dx * handle, y: p3.y - dy * handle };
-    const u = 1 - progress;
-    localX = u*u*u*p0.x + 3*u*u*progress*p1.x + 3*u*progress*progress*p2.x + progress*progress*progress*p3.x;
-    localY = u*u*u*p0.y + 3*u*u*progress*p1.y + 3*u*progress*progress*p2.y + progress*progress*progress*p3.y;
-    const tangentX = 3*u*u*(p1.x-p0.x) + 6*u*progress*(p2.x-p1.x) + 3*progress*progress*(p3.x-p2.x);
-    const tangentY = 3*u*u*(p1.y-p0.y) + 6*u*progress*(p2.y-p1.y) + 3*progress*progress*(p3.y-p2.y);
-    angle = Math.atan2(tangentY, tangentX);
+    // Cargo follows the same deliberate square 90-degree elbow as the belt.
+    // The first half crosses the incoming leg; the second half follows the outgoing leg.
+    if (progress < 0.5) {
+      const along = progress * 2;
+      localX = turn.entry.dx * (0.5 - along * 0.5);
+      localY = turn.entry.dy * (0.5 - along * 0.5);
+      angle = Math.atan2(-turn.entry.dy, -turn.entry.dx);
+    } else {
+      const along = (progress - 0.5) * 2;
+      localX = dx * (along * 0.5);
+      localY = dy * (along * 0.5);
+      angle = Math.atan2(dy, dx);
+    }
   } else {
     localX = (progress - 0.5) * dx;
     localY = (progress - 0.5) * dy;
