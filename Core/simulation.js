@@ -704,7 +704,16 @@ export function canPlaceBuilding(state, type, tx, ty, ignoreId = null, dir = sta
 
 export function placeBuildingAt(state, type, tx, ty, actor = state?.player) {
   if (window.coopManager?.role === "client") {
+    if (!actor || !isPlayerWithinBuildRange(state, tx, ty, actor)) {
+      state.statusMessage = "Cieľ stavby je mimo dosahu hráča";
+      return false;
+    }
     if (state.movingBuildingId) {
+      const movingRangeTarget = state.placedBuildings.find((item) => item.id === state.movingBuildingId);
+      if (!movingRangeTarget || distToRect(actor.x, actor.y, movingRangeTarget.x, movingRangeTarget.y, movingRangeTarget.w || 1, movingRangeTarget.h || 1) > BUILD_ACTION_RANGE) {
+        state.statusMessage = "Príď bližšie k budove, ktorú chceš presunúť";
+        return false;
+      }
       const movingB = state.placedBuildings.find((item) => item.id === state.movingBuildingId);
       if (!movingB || !canPlaceBuilding(state, movingB.type, tx, ty, movingB.id, movingB.dir)) {
         state.statusMessage =
