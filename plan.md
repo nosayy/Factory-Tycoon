@@ -531,3 +531,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - Úprava `tests/movement.test.js`: v scenári obchádzania samostatnej ruiny sa nastaví `state.deposits = []`, aby sa testovala iba definovaná ruina; herné kolízie sa nemenia.
 - Commit: `f05ad843504eed1ea18be4e08c2f3b866cb0ac57`.
 - Ďalší krok: overiť celý unit suite a Chromium E2E. Zostáva samostatný E2E timeout pri zatváraní manažmentu/debug ovládania; screenshoty a kontext chyby sú v artefakte [16568008153](https://github.com/nosayy/Factory-Tycoon/actions/runs/48871081932/artifacts/16568008153). Príčina interakčného timeoutu zatiaľ nie je potvrdená.
+
+
+### Výsledok Chromium QA – navigácia, manažment a mapa (11. 12. 2026)
+- CI run [48875766778](https://github.com/nosayy/Factory-Tycoon/actions/runs/48875766778) na commite `f05ad843504eed1ea18be4e08c2f3b866cb0ac57`: kompletná unit sada, JS syntax, statický build a reálne Chromium gameplay/E2E testy **úspešné**.
+- Screenshot artefakt: [16569013514 – factory-tycoon-browser-evidence](https://github.com/nosayy/Factory-Tycoon/actions/runs/48875766778/artifacts/16569013514).
+- Vizuálne skontrolované `00-full-map.png`, `00b-starter-base-detail.png`, `00c-all-buildings-showcase.png` a `03-silicon-highlands.png`. Roztrúsené ložiská sú naprieč mapou a nevzniká jedna dominantná hromada; niekoľko malých blízkych skupín je stále viditeľných (najmä authored štartovacie žily), čo je zámerné. Generovaný rozostup už ďalej nezväčšovať bez herného testu dostupnosti zdrojov.
+- Silikónové kryštálové formácie sú teraz jasne čitateľné. V štartovacom detaile ostávajú lokálne dvojice ložísk blízko seba; zatiaľ ich nemeníme, aby sa nerozbila dostupnosť štartovacích surovín.
+- Showcase budov ukazuje hub, pracovisko, výkupňu, expedíciu a energetické jadro v jednej prehľadnej línii. Screenshot má stále aktívny tutoriálový panel a niektoré malé popisy sa pri širokom zábere ťažšie čítajú; samostatný čistý showcase bez tutoriálu je vizuálny dlh.
+- Oprava E2E zatvárania manažmentu sa potvrdila cez úspešný Chromium beh. Tento blok možno považovať za zelený; pokračovať v ďalšom resprite/visual QA budov, nie v ďalšom zvyšovaní rozostupu ložísk.
