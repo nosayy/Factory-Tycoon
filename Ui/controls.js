@@ -543,7 +543,7 @@ export function setupControls(canvas, state, options = {}) {
       activeCanvasPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     }
 
-    if (buildMode && activeCanvasPointers.size === 1 && isCanvasDragging && e.pointerId === primaryDragPointerId && !(dragMoveCandidate && state.selectedTool === "move")) {
+    if (buildMode && activeCanvasPointers.size === 1 && isCanvasDragging && e.pointerId === primaryDragPointerId && !downHitButtonId && !(dragMoveCandidate && state.selectedTool === "move")) {
       if (state.movingBuildingId && dragMoveOffset) {
         const tilePos = screenToTile(e.clientX, e.clientY);
         if (Math.hypot(e.clientX - downClientX, e.clientY - downClientY) > 3) hadMoved = true;
@@ -652,7 +652,7 @@ export function setupControls(canvas, state, options = {}) {
     if (buildMode) {
       if (hitOnDown) {
         const hitUp = hitFloatingButton(e.clientX, e.clientY);
-        if (hitUp === hitOnDown || movedDist < 22) {
+        if (hitUp === hitOnDown) {
           if (hitOnDown === "rotate") rotateBuildDirection(state, true);
           else if (hitOnDown === "confirm") confirmPlacement();
           else if (hitOnDown === "move_b") beginSelectedBuildingMove();
@@ -686,7 +686,7 @@ export function setupControls(canvas, state, options = {}) {
     }
     if (hitOnDown) {
       const hitUp = hitFloatingButton(e.clientX, e.clientY);
-      if (hitUp === hitOnDown || movedDist < 22) {
+      if (hitUp === hitOnDown) {
         if (hitOnDown === "rotate") rotateBuildDirection(state, true);
         else if (hitOnDown === "confirm") confirmPlacement();
         else if (hitOnDown === "move_b") beginSelectedBuildingMove();
