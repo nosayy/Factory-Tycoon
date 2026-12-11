@@ -131,6 +131,17 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 
 ## 2. UX, balans a hrateľnosť — po dokončení Mapy 1
 
+### 2.1 Oddelené režimy hrania a stavania — priorita
+- [ ] Pridať jedno viditeľné tlačidlo na prepínanie **HRANIE / STAVANIE** (kláves 1).
+- [ ] V režime HRANIE ponechať pohyb hráča a interakcie; stavebné nástroje nesmú zachytávať kliknutia na stroje a pásy.
+- [ ] V režime STAVANIE zastaviť pohyb hráča a skryť/zakázať joystick aj akčné tlačidlo; povoliť posúvanie a približovanie kamery.
+- [ ] V režime STAVANIE kliknutie na existujúci stroj alebo pás vyberie objekt na úpravu, nie jeho prevádzkový panel.
+- [ ] V režime STAVANIE sprístupniť iba umiestnenie, presun, rotáciu, potvrdenie a zrušenie stavby.
+- [ ] Zachovať dosah stavania odvodený od pozície hráča aj pri posúvaní kamery; nedovoliť stavať mimo dosahu.
+- [ ] Doplniť automatické testy prepínania režimov, blokovania pohybu, výberu objektov, kamery a limitu dosahu.
+
+
+
 - [ ] Na dotykovej obrazovke zrozumiteľne funguje výber budovy, stavanie, rotácia, presun, zrušenie a predaj.
 - [ ] HUD, minimapa, akčné tlačidlo a spodná lišta si navzájom neprekážajú v landscape aj portrait režime.
 - [ ] Onboarding vysvetlí pohyb, ťažbu, stavanie, pásy, výrobu, výskum a predaj v správnom čase.
