@@ -141,7 +141,7 @@ test("manual joystick input cancels tap-to-move and moves on the requested axis"
 test("tap-to-move rejects locked or blocked destinations", async () => {
   const { setPlayerMoveTarget } = await import("../Core/simulation.js");
   const state = createInitialState();
-  assert.equal(setPlayerMoveTarget(state, 20, 10), false);
+  assert.equal(setPlayerMoveTarget(state, 70, 10), false);
   state.placedBuildings = [{ id: "wall", type: "storage", x: 12, y: 12 }];
   assert.equal(setPlayerMoveTarget(state, 12, 12), false);
 });
