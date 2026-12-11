@@ -311,10 +311,11 @@ export function drawMinerExtractionOverlay(ctx, tile, building, deposit, time, s
   ctx.restore();
 }
 
-export function drawMachineStatusIndicator(ctx, status, px, py, tile) {
+export function drawMachineStatusIndicator(ctx, status, px, py, tile, footprint = { w: 1, h: 1 }) {
   if (!status || status.id === "idle") return;
   const radius = Math.max(3, tile * 0.055);
-  const x = px + tile * 0.78;
+  const footprintWidth = Math.max(1, Number(footprint?.w) || 1) * tile;
+  const x = px + footprintWidth - tile * 0.22;
   const y = py + tile * 0.16;
   ctx.save();
   ctx.globalAlpha = 0.96;
@@ -328,10 +329,12 @@ export function drawMachineStatusIndicator(ctx, status, px, py, tile) {
   ctx.restore();
 }
 
-export function drawSpriteMachineActivity(ctx, type, px, py, tile, time) {
+export function drawSpriteMachineActivity(ctx, type, px, py, tile, time, footprint = { w: 1, h: 1 }) {
   const profile = getMachineAnimationProfile(type);
-  const cx = px + tile * 0.5;
-  const cy = py + tile * 0.48;
+  const footprintWidth = Math.max(1, Number(footprint?.w) || 1) * tile;
+  const footprintHeight = Math.max(1, Number(footprint?.h) || 1) * tile;
+  const cx = px + footprintWidth * 0.5;
+  const cy = py + footprintHeight * 0.48;
   const phase = time * profile.speed + px * 0.013 + py * 0.009;
   const pulse = 0.5 + 0.5 * Math.sin(phase);
   ctx.save();
@@ -429,8 +432,8 @@ export function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, s
   )) {
     // Atlas sprites already contain their own lamps and material highlights.
     // Keep only one operational marker so the machines do not look over-decorated.
-    if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time);
-    drawMachineStatusIndicator(ctx, status, px, py, tile);
+    if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time, footprint);
+    drawMachineStatusIndicator(ctx, status, px, py, tile, footprint);
     ctx.save();
     if (selected) {
       ctx.strokeStyle = "#ffffff";
