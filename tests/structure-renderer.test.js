@@ -27,3 +27,40 @@ test("ruin and hub profiles are deterministic and building ground aprons remain 
   assert.equal(apron.width, 36.48);
   assert.equal(apron.height, 36.48);
 });
+
+
+function createCanvasSpy() {
+  const calls = [];
+  const gradient = { addColorStop() {} };
+  const ctx = new Proxy({
+    calls,
+    save() {}, restore() {}, beginPath() {}, closePath() {}, fill() {}, stroke() {},
+    ellipse(...args) { calls.push(["ellipse", ...args]); },
+    roundRect(...args) { calls.push(["roundRect", ...args]); },
+    fillRect(...args) { calls.push(["fillRect", ...args]); },
+    strokeRect(...args) { calls.push(["strokeRect", ...args]); },
+    fillText(...args) { calls.push(["fillText", ...args]); },
+    measureText(value) { return { width: String(value).length * 5 }; },
+    createLinearGradient() { return gradient; },
+    setLineDash() {}
+  }, { set(target, key, value) { target[key] = value; return true; } });
+  return ctx;
+}
+
+test("facility ground identity uses only a soft contact shadow, never a square grey apron", async () => {
+  const { drawBuildingGroundIdentity } = await import("../Render/structure-renderer.js");
+  const ctx = createCanvasSpy();
+  drawBuildingGroundIdentity(ctx, 32, { type: "smelter", x: 4, y: 5, w: 2, h: 2 });
+  assert.equal(ctx.calls.filter(([name]) => name === "ellipse").length, 1);
+  assert.equal(ctx.calls.some(([name]) => name === "roundRect" || name === "strokeRect"), false);
+  assert.equal(ctx.calls.some(([name]) => name === "fillRect"), false);
+});
+
+test("special world structures use a compact label instead of an opaque footprint panel", async () => {
+  const { drawWorldStructure } = await import("../Render/structure-renderer.js");
+  const ctx = createCanvasSpy();
+  drawWorldStructure(ctx, 32, { x: 4, y: 5, w: 3, h: 2 }, "rgba(120,72,35,.28)", "#fb923c", "CENTRÁLNA PEC", ["Fe 0/4"]);
+  assert.equal(ctx.calls.filter(([name]) => name === "ellipse").length, 1);
+  assert.equal(ctx.calls.filter(([name]) => name === "roundRect").length, 1);
+  assert.equal(ctx.calls.some(([name]) => name === "fillRect" || name === "strokeRect"), false);
+});
