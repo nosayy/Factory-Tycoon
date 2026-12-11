@@ -15,6 +15,30 @@ async function openFreshGame(page) {
 }
 
 test.describe("Factory Tycoon – skutočný prehliadač", () => {
+  test("debug konzola je skrytá mimo debug režimu a núdzovo sa otvorí pri chybe", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#factory-debug")).toBeHidden();
+
+    await page.goto("/?debug=1");
+    await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
+    const toggle = page.locator("#factory-debug-toggle");
+    const panel = page.locator("#factory-debug-panel");
+
+    await toggle.click();
+    await expect(panel).toBeVisible();
+    await page.locator("#factory-debug-close").click();
+    await expect(panel).toBeHidden();
+
+    await page.evaluate(() => window.dispatchEvent(new ErrorEvent("error", {
+      message: "E2E simulated runtime failure",
+      filename: "e2e-debug-test.js",
+      lineno: 12,
+      colno: 4
+    })));
+    await expect(panel).toBeVisible();
+    await expect(page.locator("#factory-debug-list")).toContainText("E2E simulated runtime failure");
+  });
+
   test.afterEach(async ({ page }, testInfo) => {
     const errors = page.__factoryBrowserErrors || [];
     if (errors.length) {
