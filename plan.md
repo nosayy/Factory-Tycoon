@@ -312,3 +312,50 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 - Nový GitHub Actions beh `48856117718` pre HEAD `10bad11f` je spustený. Checkout a inštalácia Node závislostí prešli; práve prebieha inštalácia Chromium. Unit testy, syntax, build a Chromium E2E ešte nezačali, preto výsledok zatiaľ nie je známy.
 - Predošlý beh `48853389766` stále dokladá 11 unit zlyhaní a 2 desktopové E2E zlyhania; nejde o stav aktuálneho HEAD a nesmie sa zamieňať s novým výsledkom.
 - Ďalší krok: počkať na dokončenie behu `48856117718`, skontrolovať všetky zlyhania a browser-evidence artefakt; až potom meniť herný kód podľa aktuálnych dôkazov. Štartovacia obrazovka a skutočný prvý vstup do hry zostávajú prioritnou bránou.
+
+
+## Povinný pracovný a vizuálny QA protokol — platí pre KAŽDÚ zmenu
+
+Toto pravidlo má prednosť pred zrýchľovaním práce. Žiadna zmena hry sa nepovažuje za hotovú len preto, že sa kód upravil alebo prešli unit testy.
+
+### Evidencia zmien — bez výnimky
+
+- Každá zmena, pridanie, odstránenie alebo úprava herného správania, UI, ovládania, mapy, grafiky, animácie, dát, výkonu alebo konfigurácie sa musí zapísať do tohto plánu.
+- Záznam musí uviesť dátum, commit, dotknuté súbory/oblasť, čo sa zmenilo, dôvod zmeny, očakávaný výsledok a stav overenia.
+- Ak sa počas kontroly zistí ďalšia chyba alebo sa zmení pôvodný návrh, zapísať aj opravu a jej dôvod. História sa nesmie spätne zjednodušiť tak, aby sa stratilo, čo sa menilo.
+- Pri každom bloku aktualizovať aj stav úlohy v príslušnej časti plánu. [x] znamená úplne overené; [~] znamená čaká na niektorú QA bránu; [ ] znamená nedokončené.
+
+### Povinný cyklus: úprava → test → screenshot → kontrola → oprava
+
+1. **Zachytiť východiskový stav:** určiť konkrétny problém a podľa potreby uložiť screenshot pred zmenou.
+2. **Upraviť jeden ucelený blok:** neprepájať nesúvisiace zmeny, aby sa dala určiť príčina prípadnej regresie.
+3. **Automatické testy:** spustiť relevantné unit/regresné testy, kontrolu syntaxe a build; následne celý CI/E2E balík, keď je dostupný.
+4. **Skutočný browser test:** spustiť hru v Chromium v zodpovedajúcich desktopových aj mobilných rozmeroch a prejsť dotknutú cestu v hre. Nestačí kontrola DOM ani samotný úspešný build.
+5. **Screenshot dôkaz:** vytvoriť nové screenshoty po zmene — vždy dotknutú obrazovku/oblasť a podľa rozsahu aj celú mapu, štartovaciu oblasť a jednotlivé biómy. Screenshoty musia pochádzať z aktuálneho commitu/artefaktu.
+6. **Vizuálna kontrola:** screenshoty skutočne otvoriť a skontrolovať. Porovnať s cieľom a predchádzajúcim stavom; skontrolovať zarovnanie, mierku, kontrast, prekrytia, kontinuitu, čitateľnosť, kolízie a prípadné poškodenie iných vrstiev.
+7. **Oprava nálezov:** ak čokoľvek nevyzerá alebo nefunguje správne, opraviť to a zopakovať kroky 2–6. Opakovať cyklus, kým výsledok nebude v poriadku; nie je dovolené označiť úlohu za hotovú len po prvom pokuse.
+8. **Regresná kontrola:** po oprave zopakovať relevantné testy aj screenshoty, aby sa potvrdilo, že oprava nevytvorila nový problém.
+9. **Zápis výsledku:** do plánu uviesť výsledok testov, CI run/commit, názvy alebo ID screenshot artefaktu, čo bolo vizuálne skontrolované, nájdené chyby a ich opravy. Ak screenshot alebo reálny browser test chýba, úloha zostáva [~], nie [x].
+
+### Pravidlá pre screenshoty a tvrdenia
+
+- Screenshot z iného commitu, starého artefaktu alebo predchádzajúceho nasadenia sa nesmie vydávať za dôkaz aktuálnej zmeny.
+- Screenshot vytvorený automaticky sa musí aj vizuálne prezrieť; samotná existencia PNG nie je QA.
+- Ak CI ešte beží, výsledok je „čaká“. Ak screenshot nie je dostupný, vizuálna brána je „neoverená“. Ak sa našla chyba, úloha zostáva otvorená.
+- Nikdy nepísať „všetko funguje“ alebo [x], ak to nepotvrdzujú testy aj príslušná vizuálna kontrola.
+- Pri zásahoch do mapy kontrolovať aj okolie zmeny, prechody biómov, zdroje, ruiny, budovy, kolízie a priechodnosť. Pri UI kontrolovať aj mobilný landscape a desktop; pri animáciách viac než jeden časový okamih.
+- Po každom bloku oznámiť, čo sa zmenilo, čo bolo otestované, čo ukázali screenshoty a čo ešte zostáva otvorené.
+
+### Záznam každej ďalšej zmeny
+
+Používať tento formát a pridávať nový záznam chronologicky; staršie záznamy nemaž:
+
+- **Dátum / commit:**
+- **Oblasť a súbory:**
+- **Zmena a dôvod:**
+- **Testy a CI:**
+- **Screenshoty / artefakt:**
+- **Vizuálna kontrola a nálezy:**
+- **Opravy po kontrole:**
+- **Výsledok:** [x] overené / [~] čaká / [ ] otvorené.
+
