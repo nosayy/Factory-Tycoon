@@ -20,7 +20,7 @@ import {
   drawProductionMachine,
   drawMinerExtractionOverlay,
   drawDirArrow
-} from "./machine-renderer.js";
+} from "./machine-renderer.js?v=building-bounds-fix-1";
 import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
 import {
   getBuildingSpriteIndex,
