@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
 import { ITEMS } from "../Data/items.js";
 import { getBiomeMiningMultiplier } from "../Core/simulation.js";
-import { getBiomeRegionAt } from "../Data/planets.js";
+import { getBiomeRegionAt, PLANETS } from "../Data/planets.js";
 
 const rareVeins = [
   ["rustlands", "nickel_ore", 13, 15, 48],
@@ -78,5 +78,25 @@ test("industrial connection between the northern and southern plateaus contains 
     const region = getBiomeRegionAt("aethel-4", x, y);
     assert.equal(region?.id, "rustlands_industrial_extension");
     assert.equal(region?.biome, "rustlands");
+  }
+});
+
+
+test("every map region has at least one resource deposit and all story ruins match their native biome", () => {
+  const state = createInitialState();
+  const planet = PLANETS["aethel-4"];
+  assert.equal(planet.worldRegions.length, 13);
+  for (const region of planet.worldRegions) {
+    const deposits = state.deposits.filter((deposit) => {
+      const owner = getBiomeRegionAt("aethel-4", deposit.x, deposit.y);
+      return owner?.id === region.id;
+    });
+    assert.ok(deposits.length > 0, region.id + " must contain at least one resource deposit");
+  }
+  assert.equal(planet.ruins.length, 5);
+  for (const ruin of state.ruins) {
+    const region = getBiomeRegionAt("aethel-4", ruin.x, ruin.y);
+    assert.ok(region, ruin.id + " must be inside a defined map region");
+    assert.equal(region.biome, ruin.biome, ruin.id + " must match its native biome");
   }
 });
