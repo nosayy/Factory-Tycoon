@@ -751,21 +751,29 @@ export function setupControls(canvas, state, options = {}) {
       state.selectedBuildingId = null;
       state._explicitBuildingSelect = false;
 
-      const hitRect = (r) => r && tilePos.x >= r.x && tilePos.x < r.x + r.w && tilePos.y >= r.y && tilePos.y < r.y + r.h;
+      const hitRect = (r, type) => {
+        if (!r) return false;
+        const spriteHit = isPointInBuildingSpriteHitbox(
+          type, worldPoint.x, worldPoint.y, Number(r.x), Number(r.y),
+          Number(r.w) || 1, Number(r.h) || 1
+        );
+        if (spriteHit !== null) return spriteHit;
+        return tilePos.x >= r.x && tilePos.x < r.x + r.w && tilePos.y >= r.y && tilePos.y < r.y + r.h;
+      };
       let clickedWorld = null;
-      if (hitRect(state.hub)) {
+      if (hitRect(state.hub, "hub")) {
         clickedWorld = { rect: state.hub, label: "HUB-u", target: { kind: "hub", hub: state.hub } };
-      } else if (hitRect(state.furnaceSite)) {
+      } else if (hitRect(state.furnaceSite, "furnaceSite")) {
         clickedWorld = {
           rect: state.furnaceSite,
           label: "Peci",
           target: { kind: state.furnaceSite.completed ? "furnace" : "furnaceSite", furnace: state.furnaceSite }
         };
-      } else if (hitRect(state.marketPost)) {
+      } else if (hitRect(state.marketPost, "marketPost")) {
         clickedWorld = { rect: state.marketPost, label: "Výkupni surovín", target: { kind: "market", market: state.marketPost } };
-      } else if (hitRect(state.expeditionPad)) {
+      } else if (hitRect(state.expeditionPad, "expeditionPad")) {
         clickedWorld = { rect: state.expeditionPad, label: "Expedičnému centru", target: { kind: "expedition", expedition: state.expeditionPad } };
-      } else if (state.launchPad && !state.launchPad.completed && hitRect(state.launchPad)) {
+      } else if (state.launchPad && !state.launchPad.completed && hitRect(state.launchPad, "launchPad")) {
         clickedWorld = { rect: state.launchPad, label: "Štartovaciemu modulu", target: { kind: "launchPad", launchPad: state.launchPad } };
       }
 
