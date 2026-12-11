@@ -343,23 +343,63 @@ export function drawSpriteMachineActivity(ctx, type, px, py, tile, time, footpri
   ctx.fillStyle = profile.color;
   ctx.lineWidth = Math.max(1.2, tile * 0.018);
   if (profile.motion === "drill") {
-    // Vrták: otáčajúca sa hlava, pulzujúci kontakt s ložiskom a vibrácie.
+    // Heavy sci-fi mining head: animated hydraulic feed, rotating cutter and impact sparks.
+    const headX = cx + tile * 0.34;
+    const headY = cy + tile * 0.13;
+    const feed = 0.5 + 0.5 * Math.sin(phase * 1.35);
+    const vibration = Math.sin(phase * 5.2) * tile * 0.012;
     ctx.save();
-    ctx.translate(cx + tile * 0.19, cy + tile * 0.11);
-    ctx.rotate(phase * 1.25);
-    const radius = tile * 0.075;
-    for (let blade = 0; blade < 4; blade++) {
-      ctx.rotate(Math.PI / 2);
+    ctx.strokeStyle = "#d7f5ff";
+    ctx.lineCap = "round";
+    ctx.lineWidth = Math.max(2.5, tile * 0.055);
+    ctx.beginPath();
+    ctx.moveTo(cx - tile * 0.06, cy - tile * 0.02);
+    ctx.lineTo(headX - tile * 0.05, headY + vibration);
+    ctx.stroke();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = Math.max(3, tile * 0.075);
+    ctx.beginPath();
+    ctx.moveTo(headX - tile * 0.08, headY - tile * 0.08);
+    ctx.lineTo(headX - tile * 0.08, headY + tile * (0.18 + feed * 0.035) + vibration);
+    ctx.stroke();
+    ctx.translate(headX, headY + vibration);
+    ctx.rotate(phase * 2.4);
+    const radius = tile * 0.155;
+    ctx.fillStyle = "#c8e7f2";
+    ctx.strokeStyle = "#173247";
+    ctx.lineWidth = Math.max(1.5, tile * 0.025);
+    for (let blade = 0; blade < 6; blade++) {
+      ctx.rotate(Math.PI / 3);
       ctx.beginPath();
-      ctx.ellipse(0, -radius * 0.62, radius * 0.22, radius * 0.62, 0, 0, Math.PI * 2);
+      ctx.moveTo(-radius * 0.22, -radius * 0.18);
+      ctx.lineTo(radius * 0.2, -radius * 1.12);
+      ctx.lineTo(radius * 0.52, -radius * 1.02);
+      ctx.lineTo(radius * 0.22, radius * 0.12);
+      ctx.closePath();
       ctx.fill();
+      ctx.stroke();
     }
-    ctx.beginPath(); ctx.arc(0, 0, tile * 0.025, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath(); ctx.arc(0, 0, tile * 0.065, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#102536";
+    ctx.beginPath(); ctx.arc(0, 0, tile * 0.027, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    for (let ring = 0; ring < 2; ring++) {
-      const radius = tile * (0.11 + ((time * 0.7 + ring * 0.5) % 1) * 0.1);
-      ctx.globalAlpha = (1 - ((time * 0.7 + ring * 0.5) % 1)) * 0.35;
-      ctx.beginPath(); ctx.arc(cx + tile * 0.19, cy + tile * 0.2, radius, 0, Math.PI * 2); ctx.stroke();
+    for (let ring = 0; ring < 3; ring++) {
+      const progress = (time * 0.9 + ring / 3) % 1;
+      const radius = tile * (0.12 + progress * 0.24);
+      ctx.globalAlpha = (1 - progress) * 0.5;
+      ctx.strokeStyle = "#67e8f9";
+      ctx.lineWidth = Math.max(1.2, tile * 0.018);
+      ctx.beginPath(); ctx.ellipse(headX, headY + tile * 0.22, radius * 1.15, radius * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    for (let spark = 0; spark < 5; spark++) {
+      const angle = time * 5.5 + spark * Math.PI * 2 / 5;
+      const distance = tile * (0.18 + (0.5 + 0.5 * Math.sin(phase * 3 + spark)) * 0.13);
+      ctx.globalAlpha = 0.35 + pulse * 0.6;
+      ctx.fillStyle = spark % 2 ? "#fbbf24" : "#a5f3fc";
+      ctx.beginPath();
+      ctx.arc(headX + Math.cos(angle) * distance, headY + tile * 0.22 + Math.sin(angle) * distance * 0.42, Math.max(1.8, tile * 0.026), 0, Math.PI * 2);
+      ctx.fill();
     }
   } else if (profile.motion === "rotor") {
     // Generátor: rotor a pulzujúce elektrické kontakty.
