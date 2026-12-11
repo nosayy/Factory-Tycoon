@@ -618,6 +618,38 @@ export function drawHubAtlasDockingOverlay(ctx, tile, hub, state, time) {
   ctx.restore();
 }
 
+export function drawHubAtlasAccessRamp(ctx, tile, hub, material = getHubVisualProfile()) {
+  if (!hub || !Number.isFinite(Number(tile)) || Number(tile) <= 0) return;
+  const x = hub.x * tile, y = hub.y * tile;
+  const w = hub.w * tile, h = hub.h * tile;
+  const cx = x + w / 2;
+  const front = y + h;
+  ctx.save();
+  // Keep the atlas HUB entrance consistent with the procedural version:
+  // a compact, tapered service ramp extending from the front edge.
+  ctx.fillStyle = "#334155";
+  ctx.beginPath();
+  ctx.moveTo(cx - tile * 0.28, front - tile * 0.02);
+  ctx.lineTo(cx + tile * 0.28, front - tile * 0.02);
+  ctx.lineTo(cx + tile * 0.42, front + tile * 0.22);
+  ctx.lineTo(cx - tile * 0.42, front + tile * 0.22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = material.glass;
+  ctx.lineWidth = Math.max(1.2, tile * 0.025);
+  ctx.beginPath();
+  ctx.moveTo(cx - tile * 0.3, front + tile * 0.02);
+  ctx.lineTo(cx + tile * 0.3, front + tile * 0.02);
+  ctx.stroke();
+  ctx.fillStyle = "#67e8f9";
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(cx + side * tile * 0.33, front + tile * 0.1, tile * 0.025, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time) {
   const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
   const cx = x + w / 2, cy = y + h * 0.43;
@@ -776,6 +808,7 @@ export function drawHubStructure(ctx, tile, hub, storage, time, state = null) {
   const material = getHubVisualProfile();
   if (drawBuildingAtlasSprite(ctx, 0, x - tile * 0.34, y - tile * 0.34, w + tile * 0.68, h + tile * 0.68)) {
     drawHubAtlasDockingOverlay(ctx, tile, hub, state, time);
+    drawHubAtlasAccessRamp(ctx, tile, hub, material);
     drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time);
     const lines = formatHubStorageLines(storage);
     ctx.save();
