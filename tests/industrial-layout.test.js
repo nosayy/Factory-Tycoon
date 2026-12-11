@@ -115,3 +115,56 @@ test("natural terrain and visual decoration do not become hidden movement obstac
     );
   }
 });
+
+test("every fixed starter facility has a reachable interaction side", async () => {
+  const { setPlayerMoveTarget } = await import("../Core/simulation.js");
+  const base = createInitialState();
+  const structures = [
+    ["HUB", base.hub],
+    ["furnace", base.furnaceSite],
+    ["market", base.marketPost],
+    ["expedition center", base.expeditionPad],
+    ["launch pad", base.launchPad]
+  ];
+  const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+  for (const [name, structure] of structures) {
+    const reachableSides = [];
+    for (const [dx, dy] of directions) {
+      const x = dx < 0 ? structure.x - 1 : dx > 0 ? structure.x + structure.w : structure.x;
+      const y = dy < 0 ? structure.y - 1 : dy > 0 ? structure.y + structure.h : structure.y;
+      if (x < 0 || y < 0 || x >= base.mapSize || y >= base.mapSize) continue;
+      const state = createInitialState();
+      if (isPlayerPositionBlocked(state, x + 0.5, y + 0.5)) continue;
+      if (setPlayerMoveTarget(state, x, y)) reachableSides.push([x, y]);
+    }
+
+    assert.ok(
+      reachableSides.length >= 1,
+      `${name} must have at least one reachable side for player interaction`
+    );
+  }
+});
+
+test("starter facilities stay inside the initial unlocked sector", () => {
+  const state = createInitialState();
+  const structures = [
+    state.hub,
+    state.furnaceSite,
+    state.marketPost,
+    state.expeditionPad,
+    state.launchPad
+  ];
+
+  for (const structure of structures) {
+    for (let y = structure.y; y < structure.y + structure.h; y++) {
+      for (let x = structure.x; x < structure.x + structure.w; x++) {
+        assert.equal(
+          isTileUnlocked(state, x, y),
+          true,
+          `Fixed starter structure at ${x},${y} must not cross into a locked sector`
+        );
+      }
+    }
+  }
+});
