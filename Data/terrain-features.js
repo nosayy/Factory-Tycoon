@@ -55,7 +55,7 @@ export function getTerrainFeatureSpeedMultiplier(feature) {
 export function advanceTerrainHazardExposure(state, feature, dt) {
   const player = state?.player;
   if (!player) return null;
-  const delta = Number.isFinite(Number(dt)) ? Math.max(0, Math.min(1, Number(dt))) : 0;
+  const delta = Number.isFinite(Number(dt)) ? Math.max(0, Math.min(5, Number(dt))) : 0;
   if (!feature || state.research?.unlocked?.thermal_suit) {
     player.terrainExposure = { featureId: null, seconds: 0, warningLevel: 0 };
     return null;
