@@ -235,6 +235,8 @@ export function installDebugConsole() {
 
   const root = document.getElementById("factory-debug");
   if (!root) return store;
+  // Signal that the module has installed the real handlers; index.html keeps only a fallback.
+  window.__factoryDebugConsoleInstalled = true;
   const panel = root.querySelector("#factory-debug-panel");
   const toggle = root.querySelector("#factory-debug-toggle");
   const list = root.querySelector("#factory-debug-list");
