@@ -38,7 +38,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Mapa má rozmery 80 × 80 a je rozdelená do piatich biómov.
 - [x] Regióny majú definované hranice, priradený bióm a väzbu na odomykanie sektorov.
 - [~] Overiť v hre, že hranice regiónov na mape pôsobia súvislo a nevznikajú nechcené diery, prekrývania alebo vizuálne skoky.
-- [ ] Prejsť všetky prístupné časti mapy a overiť, že sa hráč vie dostať k dôležitým ložiskám, ruinám a expanzným oblastiam.
+- [~] Pridaný automatický test dosiahnuteľnosti každého ložiska a ruiny cez skutočný pathfinder po odomknutí sektorov, plus štyroch rohov mapy; kompletný manuálny priechod na tablete zostáva otvorený.
 - [ ] Skontrolovať okraje mapy, kolízie, priechodnosť úzkych miest a to, že dekorácie neblokujú hráča ani stavanie.
 - [ ] Skontrolovať, či sú v každom sektore rozumné voľné plochy na vlastnú výstavbu továrne.
 
