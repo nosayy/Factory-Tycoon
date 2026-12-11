@@ -91,27 +91,27 @@ test("conveyor visual profile detects only a real perpendicular upstream turn", 
 
 
 
-test("conveyor cargo follows two straight legs through an exact 90-degree elbow", () => {
+test("conveyor cargo follows a smooth rounded quarter-circle between straight belt runs", () => {
   const incoming = { type: "belt", x: 4, y: 4, dir: { dx: 1, dy: 0 }, items: [] };
   const turning = { type: "belt", x: 5, y: 4, dir: { dx: 0, dy: 1 }, items: [] };
   const line = [incoming, turning];
-  const start = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 0 }, 32, line);
-  const quarter = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 0.25 }, 32, line);
-  const middle = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 0.5 }, 32, line);
-  const threeQuarter = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 0.75 }, 32, line);
-  const end = getBeltItemVisualPosition(turning, { id: "iron_ore", progress: 1 }, 32, line);
-  assert.ok(Math.abs(start.x - 5 * 32) < 0.001, "cargo enters from the west edge");
-  assert.ok(Math.abs(start.y - 4.5 * 32) < 0.001);
-  assert.ok(Math.abs(quarter.x - 5.25 * 32) < 0.001 && Math.abs(quarter.y - 4.5 * 32) < 0.001, "first leg stays perfectly straight");
-  assert.ok(Math.abs(middle.x - 5.5 * 32) < 0.001 && Math.abs(middle.y - 4.5 * 32) < 0.001, "cargo reaches the exact square corner");
-  assert.ok(Math.abs(threeQuarter.x - 5.5 * 32) < 0.001 && Math.abs(threeQuarter.y - 4.25 * 32) < 0.001, "second leg stays perfectly straight");
-  assert.ok(Math.abs(end.x - 5.5 * 32) < 0.001);
-  assert.ok(Math.abs(end.y - 5 * 32) < 0.001, "cargo reaches the exact south edge of this southbound elbow");
-  assert.ok([start, middle, end].every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
-  assert.ok(Math.abs(start.angle) < 0.001, "cargo enters the elbow facing east");
-  assert.ok(Math.abs(quarter.angle) < 0.001, "cargo stays aligned with the first straight leg");
-  assert.ok(Math.abs(threeQuarter.angle - Math.PI / 2) < 0.001, "cargo aligns with the second straight leg");
-  assert.ok(Math.abs(end.angle - Math.PI / 2) < 0.001, "cargo leaves this elbow facing south");
+  const points = [0, 0.25, 0.5, 0.75, 1].map((progress) =>
+    getBeltItemVisualPosition(turning, { id: "iron_ore", progress }, 32, line));
+  const [start, quarter, middle, threeQuarter, end] = points;
+  assert.ok(Math.abs(start.x - 5 * 32) < 0.001 && Math.abs(start.y - 4.5 * 32) < 0.001);
+  assert.ok(Math.abs(end.x - 5.5 * 32) < 0.001 && Math.abs(end.y - 5 * 32) < 0.001);
+  const center = { x: (5 + 0.5 - 0.5) * 32, y: (4 + 0.5 + 0.5) * 32 };
+  for (const point of [start, quarter, middle, threeQuarter, end]) {
+    assert.ok(Math.abs(Math.hypot(point.x - center.x, point.y - center.y) - 16) < 0.04,
+      "cargo stays on the rounded half-tile-radius arc");
+  }
+  assert.ok(quarter.x > start.x && quarter.y < start.y, "cargo has already begun curving before the midpoint");
+  assert.ok(threeQuarter.y > quarter.y, "cargo continues smoothly around the bend");
+  assert.ok([start, quarter, middle, threeQuarter, end].every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
+  assert.ok(Math.abs(start.angle) < 0.001, "cargo enters facing east");
+  assert.ok(Math.abs(end.angle - Math.PI / 2) < 0.001, "cargo leaves facing south");
+  assert.ok(quarter.angle > 0 && quarter.angle < Math.PI / 2, "cargo rotates continuously inside the curve");
+  assert.ok(threeQuarter.angle > quarter.angle && threeQuarter.angle < Math.PI / 2);
 });
 
 test("conveyor cargo crosses both elbow seams without a positional jump", () => {
