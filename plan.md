@@ -494,3 +494,14 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Commit dokumentu:** `a641217be4213cfa8956d9cc39de3a673af73140`.
 - **Stav:** [x] Návrhový plán vytvorený. [ ] Obsah a všetkých sedem kapitol dokončiť. [ ] Následne odmerať reálny priechod a upraviť ekonomiku/progresiu.
 - **Poznámka:** časové rozpočty sú zatiaľ návrhové odhady, nie výsledky merania ani záväzné herné časy.
+
+
+### Vizuálna kontrola ložísk a budov — výsledky screenshotov, 11. 12. 2026
+
+- **Ložiská / mapa:** CI run `48867705693`, artefakt `16567250149`. Screenshoty: [celá mapa](https://github.com/nosayy/Factory-Tycoon/actions/runs/48867705693/artifacts/16567250149), súbor `test-results/biome-tour/00-full-map.png`; ďalšie zábery piatich biómov sú v tom istom artefakte.
+- **Vizuálny nález:** automaticky generované ložiská sú po zmene rozmiestnené citeľne rovnomernejšie; na mape už nie je jeden dominantný zhluk desiatok ložísk. Menšie skupiny zostávajú v štartovacej oblasti a pri ručne definovaných žilách — to je zámerné. Mapa má stále rozsiahle voľné plochy, preto zatiaľ nezvyšovať rozostup ďalej; najprv overiť hrateľnosť prieskumu a dostupnosť konkrétnych surovín.
+- **Budovy:** rovnaký artefakt obsahuje `test-results/biome-tour/00c-all-buildings-showcase.png`. Základné siluety a oddelenie hubu, pece, výkupne, expedície a energetického jadra sú v showcase čitateľné. Vrták 2×2 a jeho nová animácia ešte potrebujú detailnejší záber pri skutočnom ložisku a páse; preto resprite nie je uzavretý.
+- **CI stav:** v run `48867705693` prešli syntax check, statický build a reálne Chromium gameplay testy; kompletná unit sada zlyhala na 6 regresných testoch: napojenie vstupu pásu (`tests/biome-rendering.test.js:159`), ochrana ložísk/ruín (`tests/biome-resources.test.js`), a štyri výrobné reťazce/soak testy (`tests/production-simulation.test.js`). Tieto chyby treba opraviť, nie obísť úpravou očakávaní bez overenia príčiny.
+- **Ďalší E2E nález:** run `48867475902`, artefakt `16566356591`: test nová hra/HUD/inventár/minimapa/sprievodca/uloženie načítanie zlyhal pri navigácii do sekcie expedícií v manažmente. Na mobile je cieľová karta mimo viditeľnej oblasti alebo ju prekryje menu; na desktope test očakáva `aria-pressed=true`, no tlačidlo tento atribút nemá. Treba skontrolovať navigáciu manažmentu a opraviť prístupnosť/test selektor.
+- **Presné adresy:** [artefakt mapy a showcase](https://github.com/nosayy/Factory-Tycoon/actions/runs/48867705693/artifacts/16567250149); [artefakt E2E zlyhania](https://github.com/nosayy/Factory-Tycoon/actions/runs/48867475902/artifacts/16566356591).
+- **Stav:** [~] Rozmiestnenie ložísk vizuálne predbežne potvrdené, ďalšie riedenie pozastavené. [~] Budovy vizuálne predbežne skontrolované, detailný QA vrtáka otvorený. [ ] Opraviť 6 unit regresií a navigáciu sekcií manažmentu; potom zopakovať plnú sadu testov a screenshoty.
