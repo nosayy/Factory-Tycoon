@@ -7,10 +7,10 @@ import { getBiomeRegionAt, PLANETS } from "../Data/planets.js";
 
 const rareVeins = [
   ["rustlands", "nickel_ore", 13, 15, 48],
-  ["copper_dunes", "malachite", 24, 15, 52],
-  ["silicon_highlands", "prism_shard", 17, 4, 68],
-  ["carbon_basin", "sulfur_crystal", 4, 19, 58],
-  ["volcanic_rift", "geothermal_core", 30, 29, 95]
+  ["copper_dunes", "malachite", 60, 25, 52],
+  ["silicon_highlands", "prism_shard", 33, 9, 68],
+  ["carbon_basin", "sulfur_crystal", 15, 64, 58],
+  ["volcanic_rift", "geothermal_core", 69, 64, 95]
 ];
 
 test("each biome contains a distinct high-grade rare vein with a matching resource definition", () => {
@@ -76,7 +76,7 @@ test("industrial connection between the northern and southern plateaus contains 
     assert.equal(deposit.item, "iron_ore");
     assert.equal(deposit.richness, 2);
     const region = getBiomeRegionAt("aethel-4", x, y);
-    assert.equal(region?.id, "rustlands_industrial_extension");
+    assert.equal(region?.zoneId, "south_industrial_zone");
     assert.equal(region?.biome, "rustlands");
   }
 });
@@ -85,8 +85,8 @@ test("industrial connection between the northern and southern plateaus contains 
 test("every map region has at least one resource deposit and all story ruins match their native biome", () => {
   const state = createInitialState();
   const planet = PLANETS["aethel-4"];
-  assert.equal(planet.worldRegions.length, 13);
-  for (const region of planet.worldRegions.filter((entry) => entry.id !== "legacy_start_fill")) {
+  assert.equal(planet.worldRegions.length, 5);
+  for (const region of planet.worldRegions) {
     const deposits = state.deposits.filter((deposit) => {
       const owner = getBiomeRegionAt("aethel-4", deposit.x, deposit.y);
       return owner?.id === region.id;
