@@ -121,3 +121,71 @@ test("assembler diagnostics respect its selected recipe and required quantities"
   assert.equal(result.bottlenecks[0].status, "input");
   assert.match(result.bottlenecks[0].action, /polymer|titanium_frame/);
 });
+
+
+test("logistics node diagnostics cover splitter input, both outputs and blocked cargo", async () => {
+  const { analyzeLogisticsNodes } = await import("../Core/production-planner.js");
+  const splitter = { id: "split-a", type: "splitter", x: 10, y: 10, w: 1, h: 1, dir: { dx: 1, dy: 0 }, bufferItem: "iron_ore" };
+  const incoming = { id: "split-in", type: "belt", x: 9, y: 10, dir: { dx: 1, dy: 0 }, items: [] };
+  const direct = { id: "split-out", type: "belt", x: 11, y: 10, dir: { dx: 1, dy: 0 }, items: [] };
+  const side = { id: "split-side", type: "belt", x: 10, y: 11, dir: { dx: 0, dy: 1 }, items: [] };
+  const healthy = analyzeLogisticsNodes({ placedBuildings: [splitter, incoming, direct, side] });
+  assert.equal(healthy.nodes[0].status, "running");
+  assert.equal(healthy.nodes[0].incoming, 1);
+  assert.equal(healthy.nodes[0].outputs, 2);
+
+  const missing = analyzeLogisticsNodes({ placedBuildings: [splitter, incoming] });
+  assert.equal(missing.bottlenecks[0].status, "output");
+  assert.match(missing.bottlenecks[0].action, /bočný výstup/i);
+
+  const blocked = analyzeLogisticsNodes({ placedBuildings: [
+    splitter, incoming,
+    { ...direct, items: [{ id: "iron_ore" }, { id: "iron_ore" }, { id: "iron_ore" }] }
+  ] });
+  assert.equal(blocked.bottlenecks[0].status, "blocked");
+});
+
+test("merger diagnostics require a physical input and an output in its facing direction", async () => {
+  const { analyzeLogisticsNodes } = await import("../Core/production-planner.js");
+  const merger = { id: "merge-a", type: "merger", x: 20, y: 20, w: 1, h: 1, dir: { dx: 1, dy: 0 }, bufferItem: null };
+  const left = { id: "merge-left", type: "belt", x: 19, y: 20, dir: { dx: 1, dy: 0 }, items: [] };
+  const upper = { id: "merge-upper", type: "belt", x: 20, y: 19, dir: { dx: 0, dy: 1 }, items: [] };
+  const lower = { id: "merge-lower", type: "belt", x: 20, y: 21, dir: { dx: 0, dy: -1 }, items: [] };
+  const output = { id: "merge-out", type: "belt", x: 21, y: 20, dir: { dx: 1, dy: 0 }, items: [] };
+  const result = analyzeLogisticsNodes({ placedBuildings: [merger, left, upper, lower, output] });
+  assert.equal(result.nodes[0].status, "running");
+  assert.equal(result.nodes[0].incoming, 3);
+  assert.equal(result.nodes[0].outputs, 1);
+  const noInput = analyzeLogisticsNodes({ placedBuildings: [merger, output] });
+  assert.equal(noInput.bottlenecks[0].status, "input");
+});
+
+test("storage diagnostics locate missing feed, missing outlet and full capacity", async () => {
+  const { analyzeLogisticsNodes } = await import("../Core/production-planner.js");
+  const storage = { id: "storage-a", type: "storage", x: 30, y: 30, w: 2, h: 2, dir: { dx: 1, dy: 0 }, storage: { iron_ore: 12 } };
+  const input = { id: "storage-in", type: "belt", x: 29, y: 30, dir: { dx: 1, dy: 0 }, items: [] };
+  const output = { id: "storage-out", type: "belt", x: 32, y: 31, dir: { dx: 1, dy: 0 }, items: [] };
+  const healthy = analyzeLogisticsNodes({ placedBuildings: [storage, input, output] });
+  assert.equal(healthy.nodes[0].status, "running");
+  assert.equal(healthy.nodes[0].incoming, 1);
+  const noOutlet = analyzeLogisticsNodes({ placedBuildings: [storage, input] });
+  assert.equal(noOutlet.bottlenecks[0].status, "output");
+  const noFeed = analyzeLogisticsNodes({ placedBuildings: [{ ...storage, storage: {} }] });
+  assert.equal(noFeed.bottlenecks[0].status, "input");
+  const full = analyzeLogisticsNodes({ placedBuildings: [{ ...storage, storage: { iron_ore: BUILDINGS.storage.bufferMax } }, input, output] });
+  assert.equal(full.bottlenecks[0].status, "blocked");
+});
+
+test("combined production report includes logistics bottlenecks without changing machine totals", () => {
+  const result = analyzeProductionLines({
+    powerEfficiency: 1, powerUsed: 0,
+    placedBuildings: [
+      { id: "smelter-a", type: "smelter", enabled: true, inputs: {}, outputs: {} },
+      { id: "split-a", type: "splitter", x: 10, y: 10, dir: { dx: 1, dy: 0 }, bufferItem: null }
+    ]
+  });
+  assert.equal(result.total, 1);
+  assert.equal(result.logistics.total, 1);
+  assert.equal(result.bottlenecks.length, 2);
+  assert.ok(result.bottlenecks.some((entry) => entry.type === "splitter"));
+});
