@@ -1926,13 +1926,13 @@ function drawRuinLandmark(ctx, ruin, tile, cx, cy, time) {
   const pulse = (Math.sin(time * 2.2 + ruin.x * 0.7 + ruin.y * 0.4) + 1) * 0.5;
   const s = getRuinLandmarkScale(tile);
 
-  // The atlas supplies the authored ruin silhouette; the ground signal below
-  // continues to communicate discovery and survey state.
-  if (drawRuinAtlasSprite(ctx, ruin, cx, cy, s * 1.42)) return;
-
+  // The atlas supplies the authored silhouette; discovery state and label
+  // are rendered separately so atlas loading never hides gameplay information.
+  const hasAtlasSprite = drawRuinAtlasSprite(ctx, ruin, cx, cy, s * 1.42);
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.globalAlpha = surveyed ? 0.94 : restored ? 0.82 : 0.9;
+  if (!hasAtlasSprite) {
+    ctx.globalAlpha = surveyed ? 0.94 : restored ? 0.82 : 0.9;
 
   // Spoločná kamenná základňa a tieň.
   ctx.fillStyle = "rgba(2, 6, 12, 0.42)";
@@ -2022,6 +2022,8 @@ function drawRuinLandmark(ctx, ruin, tile, cx, cy, time) {
     ctx.moveTo(-s * 0.4, s * 0.14); ctx.lineTo(-s * 0.2, s * 0.04); ctx.lineTo(-s * 0.08, s * 0.17);
     ctx.moveTo(s * 0.18, s * 0.16); ctx.lineTo(s * 0.3, s * 0.03); ctx.lineTo(s * 0.42, s * 0.12);
     ctx.stroke();
+  }
+
   }
 
   // Amber značí neobjavenú lokalitu, S vedecký sken a R obnovenú ruinu.
