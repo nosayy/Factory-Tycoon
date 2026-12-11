@@ -43,6 +43,38 @@ export function getBeltTurnProfile(belt, placedBuildings = []) {
   return { entrySide: Math.sign(across), outgoing: { dx, dy } };
 }
 
+export function getDroneDockPoint(building, fallback = { x: 10, y: 8, w: 2, h: 2 }) {
+  const target = building && typeof building === "object" ? building : fallback;
+  const x = Number.isFinite(Number(target?.x)) ? Number(target.x) : Number(fallback?.x) || 0;
+  const y = Number.isFinite(Number(target?.y)) ? Number(target.y) : Number(fallback?.y) || 0;
+  const w = Math.max(1, Number.isFinite(Number(target?.w)) ? Number(target.w) : Number(fallback?.w) || 1);
+  const h = Math.max(1, Number.isFinite(Number(target?.h)) ? Number(target.h) : Number(fallback?.h) || 1);
+  return { x: x + w / 2, y: y + h / 2 };
+}
+
+export function getDroneRoutePoints(state, drone) {
+  const hub = getDroneDockPoint(state?.hub);
+  const buildings = Array.isArray(state?.placedBuildings) ? state.placedBuildings : [];
+  const findBuilding = (id, type = null) => buildings.find((building) => building.id === id && (!type || building.type === type)) || null;
+  if (drone?.mode === "repair") {
+    const target = findBuilding(drone.targetBuildingId);
+    return { from: hub, to: getDroneDockPoint(target, hub), source: null, target };
+  }
+  if (drone?.mode === "logistics") {
+    const source = findBuilding(drone.targetBuildingId, "storage");
+    return { from: getDroneDockPoint(source, hub), to: hub, source, target: null };
+  }
+  const source = findBuilding(drone?.sourceStorageId, "storage");
+  if (drone?.mode === "supply") {
+    const target = findBuilding(drone.targetBuildingId);
+    return { from: getDroneDockPoint(source, hub), to: getDroneDockPoint(target, hub), source, target };
+  }
+  if (drone?.mode === "colony_supply") {
+    return { from: getDroneDockPoint(source, hub), to: hub, source, target: null };
+  }
+  return { from: hub, to: hub, source: null, target: null };
+}
+
 export function getDroneFlightProfile(from, to, progress, direction = "outbound") {
   const safeFrom = { x: Number.isFinite(Number(from?.x)) ? Number(from.x) : 0, y: Number.isFinite(Number(from?.y)) ? Number(from.y) : 0 };
   const safeTo = { x: Number.isFinite(Number(to?.x)) ? Number(to.x) : safeFrom.x, y: Number.isFinite(Number(to?.y)) ? Number(to.y) : safeFrom.y };
@@ -3226,22 +3258,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
   for (let index = 0; index < (state.drones?.units || []).length; index++) {
     const drone = state.drones.units[index];
-    let from = hubPoint;
-    let to = hubPoint;
-    if (drone.mode === "repair") {
-      const target = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId);
-      if (target) to = { x: target.x + (target.w || 1) / 2, y: target.y + (target.h || 1) / 2 };
-    } else if (drone.mode === "logistics") {
-      const source = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId && b.type === "storage");
-      if (source) from = { x: source.x + 0.5, y: source.y + 0.5 };
-    } else {
-      const source = (state.placedBuildings || []).find((b) => b.id === drone.sourceStorageId && b.type === "storage");
-      if (source) from = { x: source.x + 0.5, y: source.y + 0.5 };
-      if (drone.mode === "supply") {
-        const target = (state.placedBuildings || []).find((b) => b.id === drone.targetBuildingId);
-        if (target) to = { x: target.x + (target.w || 1) / 2, y: target.y + (target.h || 1) / 2 };
-      }
-    }
+    const route = getDroneRoutePoints(state, drone);
+    const from = route.from;
+    const to = route.to;
     const cycle = ((animationTime / 5.5 + index * 0.37) % 2);
     const returning = cycle > 1;
     const progress = returning ? 2 - cycle : cycle;
