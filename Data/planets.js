@@ -28,7 +28,7 @@ export const PLANETS = {
     worldRegions: [
       { id: "rustlands_field", zoneId: "start_zone", biome: "rustlands", anchorX: 15, anchorY: 24, fieldSeed: 0, x1: 0, y1: 0, x2: 43, y2: 53 },
       { id: "copper_dunes_field", zoneId: "east_copper_zone", biome: "copper_dunes", anchorX: 62, anchorY: 20, fieldSeed: 1, x1: 41, y1: 0, x2: 79, y2: 49 },
-      { id: "silicon_highlands_field", zoneId: "north_silicon_zone", biome: "silicon_highlands", anchorX: 30, anchorY: 12, fieldSeed: 2, x1: 5, y1: 0, x2: 55, y2: 44 },
+      { id: "silicon_highlands_field", zoneId: "north_silicon_zone", biome: "silicon_highlands", anchorX: 30, anchorY: 12, fieldSeed: 2, fieldBias: 1, x1: 5, y1: 0, x2: 55, y2: 44 },
       { id: "carbon_basin_field", zoneId: "west_coal_zone", biome: "carbon_basin", anchorX: 15, anchorY: 64, fieldSeed: 3, x1: 0, y1: 43, x2: 43, y2: 79 },
       { id: "volcanic_rift_field", zoneId: "deep_volcano_zone", biome: "volcanic_rift", anchorX: 65, anchorY: 64, fieldSeed: 4, x1: 38, y1: 39, x2: 79, y2: 79 }
     ],
@@ -137,12 +137,23 @@ export function getBiomeFieldRegionAt(planetId, x, y) {
   let bestScore = Infinity;
   for (const region of regions) {
     const score = Math.hypot(worldX - region.anchorX, worldY - region.anchorY) +
-      biomeFieldNoise(worldX, worldY, region.fieldSeed);
+      biomeFieldNoise(worldX, worldY, region.fieldSeed) -
+      (Number(region.fieldBias) || 0);
     if (score < bestScore) {
       bestScore = score;
       winner = region;
     }
   }
+
+  // The starter facilities and first resource loop sit on a compact, organic
+  // Rustlands plateau. Keep their full footprints on the same safe landmass
+  // instead of allowing a neighboring biome field to split the tutorial area.
+  const starterCore = ((worldX - 13.5) / 9) ** 2 + ((worldY - 12) / 8) ** 2;
+  const starterEdge = 1 + biomeFieldNoise(worldX, worldY, 11) * 0.02;
+  if (starterCore <= starterEdge) {
+    winner = regions.find((region) => region.biome === "rustlands") || winner;
+  }
+
   if (!winner) return null;
   if (winner.biome === "rustlands") {
     // Keep the biome-field identity stable across the full continuous Rustlands
