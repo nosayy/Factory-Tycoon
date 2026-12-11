@@ -23,7 +23,8 @@ import {
   drawMinerExtractionOverlay,
   drawMachineStatusIndicator,
   drawSpriteMachineActivity,
-  drawProductionMachineUnrotated
+  drawProductionMachineUnrotated,
+  SHORT_LABELS
 } from "./machine-renderer.js";
 
 export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subtitleLines = []) {
