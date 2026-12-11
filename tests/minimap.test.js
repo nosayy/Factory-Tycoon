@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createInitialState } from "../Core/state.js";
-import { revealExploredTiles } from "../Core/simulation.js";
+import { revealExploredTiles, isTileUnlocked } from "../Core/simulation.js";
 import { isMinimapTileVisible, mapGeometry } from "../Ui/minimap.js";
 
 test("minimap reveals only explored tiles inside unlocked sectors", () => {
@@ -16,7 +16,7 @@ test("minimap reveals only explored tiles inside unlocked sectors", () => {
 
   assert.equal(isMinimapTileVisible(state, x, y), false);
   assert.ok(revealExploredTiles(state, x + 0.5, y + 0.5, 2) > 0);
-  assert.equal(isMinimapTileVisible(state, x, y), true);
+  assert.equal(isMinimapTileVisible(state, x, y), true, `Minimap tile hidden after reveal; explored=${state.exploredTiles?.includes(y * state.mapSize + x)}; unlocked=${isTileUnlocked(state, x, y)}; exploredTiles=${JSON.stringify(state.exploredTiles)}`);
 
   const locked = state.zones.find((zone) => !zone.unlocked);
   if (locked) {
