@@ -411,7 +411,7 @@ test("conveyor flow profile distinguishes empty, moving, queued, blocked and dis
   assert.equal(getBeltFlowVisualProfile({ ...belt, items: [{ id: "iron_ore", progress: 0.2 }, { id: "copper_ore", progress: 0.1 }] }, [belt, next]).status, "QUEUE");
   const fullNext = { ...next, items: [{ id: "iron_ore" }, { id: "iron_ore" }, { id: "iron_ore" }] };
   assert.equal(getBeltFlowVisualProfile({ ...belt, items: [{ id: "iron_ore", progress: 0.9 }] }, [belt, fullNext]).status, "BLOCKED");
-  assert.equal(getBeltFlowVisualProfile(null, []).status, undefined);
+  assert.equal(getBeltFlowVisualProfile(null, []), null);
 });
 
 test("miner conveyor link only reports a correctly oriented adjacent output belt", () => {
