@@ -1,3 +1,4 @@
+import { BUILDINGS } from "../Data/buildings.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile, getBeltTurnProfile, getBeltItemVisualPosition, getMachineFlowVisualProfile, getMachineInputTransferVisualProfiles, getMachineOutputTransferVisualProfile, getLogisticsNodeVisualProfile, getLogisticsConnectionVisuals, getLogisticsTransferVisualProfile } from "../Render/renderer.js";
@@ -681,4 +682,10 @@ test("miner extraction visual follows real cycle progress and output buffer", ()
   assert.equal(malformed.progress, 0);
   assert.equal(malformed.bufferRatio, 0);
   assert.equal(malformed.item, "iron_ore");
+});
+
+test("mining rig occupies a full 2x2 industrial footprint like other heavy machines", () => {
+  assert.equal(BUILDINGS.miner.footprintW, 2);
+  assert.equal(BUILDINGS.miner.footprintH, 2);
+  assert.equal(BUILDINGS.miner.powerUse, 4);
 });
