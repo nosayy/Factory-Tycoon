@@ -374,3 +374,10 @@
 - [x] Vizuálne prepojenie výstupu vrtáka s dopravníkom: renderer overuje skutočný výstupný port a susedný pás so správnym smerom; spoj je zelený a animovaný pri platnom napojení, žltý pri chýbajúcom/nesprávnom páse. Logistika a ekonomika zostávajú nezmenené; regresné testy pokrývajú správny smer aj nesprávnu orientáciu/vzdialenosť.
 - [x] Dopravníky zobrazujú stav toku podľa reálneho obsahu pásu a susedného pásu: pohyb, rad materiálu, blokovanie pri plnom nadväzujúcom páse a nepripojený koniec; stav je označený farebným štítkom. Ide o čisto vizuálnu diagnostiku bez zásahu do logistiky.
 - Poznámka: ložiská sa v aktuálnej simulácii nevyčerpávajú; vizuál preto zobrazuje skutočný cyklus a buffer stroja, nie vymyslený úbytok zásoby.
+
+
+### Výrobné linky — stav vstupu a výstupu strojov
+- [x] Taviareň, rafinéria a montážna linka zobrazujú stav vstupného a výstupného bufferu podľa skutočných počtov v simulácii.
+- [x] Výstupný pás sa identifikuje podľa skutočného výstupného portu a smeru budovy; profil rozlišuje pripravený výstup, plný výstup a nepripojený pás.
+- [x] Pridané regresné testy pre počty vstupov/výstupov, plný buffer, správne napojenie aj odpojenie.
+- [ ] Manuálne overiť čitateľnosť štítkov a dvoch stavových pruhov na tablete pri rôznych úrovniach zoomu a hustote továrne.
