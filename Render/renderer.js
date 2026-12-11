@@ -2267,7 +2267,7 @@ export function getBuildingGroundApron(building, tileSize) {
   };
 }
 
-function drawBuildingGroundIdentity(ctx, tile, building, time) {
+function drawBuildingGroundIdentity(ctx, tile, building) {
   const profile = getBuildingGroundIdentity(building?.type);
   const apronProfile = getBuildingGroundApron(building, tile);
   if (!profile || !apronProfile) return;
@@ -2275,63 +2275,35 @@ function drawBuildingGroundIdentity(ctx, tile, building, time) {
   const px = x * tile, py = y * tile;
   const width = Math.max(1, Number(building.w) || 1) * tile;
   const height = Math.max(1, Number(building.h) || 1) * tile;
-  const pulse = 0.5 + 0.5 * Math.sin((Number(time) || 0) * 1.8 + x * 0.31 + y * 0.17);
-  ctx.save();
   const apron = apronProfile.margin;
-  // A low-contrast modular apron visually seats the building into the terrain.
-  // It is only painted ground decoration; construction and collision grids stay unchanged.
-  ctx.globalAlpha = 0.22;
-  ctx.fillStyle = "#07111d";
+
+  ctx.save();
+  // One restrained modular foundation language for every facility:
+  // dark steel apron, a quiet metal rim and a short type-colour edge.
+  // Avoid animated halos and interior markings that compete with the sprite.
+  ctx.fillStyle = "rgba(5, 12, 19, 0.42)";
   ctx.beginPath();
-  ctx.roundRect(px - apron, py - apron, width + apron * 2, height + apron * 2, tile * 0.16);
+  ctx.roundRect(px - apron, py - apron, width + apron * 2, height + apron * 2, tile * 0.12);
   ctx.fill();
-  ctx.globalAlpha = 0.12 + pulse * 0.08;
-  ctx.fillStyle = profile.color;
+
+  ctx.strokeStyle = "rgba(137, 157, 172, 0.34)";
+  ctx.lineWidth = Math.max(1, tile * 0.022);
   ctx.beginPath();
-  ctx.roundRect(px + tile * 0.04, py + tile * 0.04, width - tile * 0.08, height - tile * 0.08, tile * 0.12);
-  ctx.fill();
-  ctx.globalAlpha = 0.48 + pulse * 0.16;
-  ctx.strokeStyle = profile.color;
-  ctx.lineWidth = Math.max(1, tile * 0.018);
-  ctx.setLineDash(profile.pattern === "warning" ? [tile * 0.08, tile * 0.06] : []);
-  ctx.beginPath();
-  ctx.roundRect(px - apron * 0.72, py - apron * 0.72, width + apron * 1.44, height + apron * 1.44, tile * 0.13);
+  ctx.roundRect(px - apron * 0.68, py - apron * 0.68, width + apron * 1.36, height + apron * 1.36, tile * 0.09);
   ctx.stroke();
-  ctx.setLineDash([]);
-  // Four small corner clamps make the apron read as a manufactured foundation.
-  const clamp = Math.max(1.2, tile * 0.035);
-  ctx.globalAlpha = 0.7;
+
+  ctx.globalAlpha = 0.62;
   ctx.fillStyle = profile.color;
-  for (const [sx, sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]) {
-    const cx = sx < 0 ? px - apron * 0.72 : px + width + apron * 0.72;
-    const cy = sy < 0 ? py - apron * 0.72 : py + height + apron * 0.72;
-    ctx.fillRect(cx - clamp / 2, cy - clamp / 2, clamp, clamp);
-  }
-  if (profile.pattern === "slots") {
-    const slots = Math.min(4, Math.max(2, w * h));
-    for (let i = 0; i < slots; i++) {
-      const sx = px + width * ((i + 0.5) / slots);
-      ctx.beginPath();
-      ctx.moveTo(sx, py + tile * 0.16);
-      ctx.lineTo(sx, py + height - tile * 0.16);
-      ctx.stroke();
-    }
-  } else if (profile.pattern === "workzone") {
-    ctx.beginPath();
-    ctx.arc(px + width / 2, py + height / 2, Math.min(width, height) * 0.22, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(px + width * 0.2, py + height * 0.5);
-    ctx.lineTo(px + width * 0.8, py + height * 0.5);
-    ctx.stroke();
-  } else if (profile.pattern === "warning") {
-    ctx.beginPath();
-    ctx.arc(px + width / 2, py + height / 2, Math.min(width, height) * 0.32, 0, Math.PI * 2);
-    ctx.stroke();
-  } else {
-    ctx.beginPath();
-    ctx.arc(px + width / 2, py + height / 2, Math.min(width, height) * 0.25, 0, Math.PI * 2);
-    ctx.stroke();
+  const edge = Math.max(1, tile * 0.028);
+  ctx.fillRect(px + tile * 0.14, py + height + apron * 0.34, Math.max(tile * 0.28, width * 0.22), edge);
+
+  ctx.globalAlpha = 0.52;
+  ctx.fillStyle = "#9aabb7";
+  const bolt = Math.max(1, tile * 0.035);
+  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const bx = sx < 0 ? px - apron * 0.68 : px + width + apron * 0.68;
+    const by = sy < 0 ? py - apron * 0.68 : py + height + apron * 0.68;
+    ctx.fillRect(bx - bolt / 2, by - bolt / 2, bolt, bolt);
   }
   ctx.restore();
 }
