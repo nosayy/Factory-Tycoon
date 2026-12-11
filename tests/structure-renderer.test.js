@@ -6,7 +6,8 @@ import {
   getRuinDiscoverySignalProfile,
   getHubVisualProfile,
   getBuildingGroundApron,
-  drawStructureStatusLight
+  drawStructureStatusLight,
+  drawHubAtlasAccessRamp
 } from "../Render/structure-renderer.js";
 
 test("furnace and launch structures expose all construction stages", () => {
@@ -35,7 +36,9 @@ function createCanvasSpy() {
   const gradient = { addColorStop() {} };
   const ctx = new Proxy({
     calls,
-    save() {}, restore() {}, beginPath() {}, closePath() {}, fill() {}, stroke() {},
+    save() {}, restore() {}, beginPath() {}, closePath() { calls.push(["closePath"]); }, fill() { calls.push(["fill"]); }, stroke() { calls.push(["stroke"]); },
+    moveTo(...args) { calls.push(["moveTo", ...args]); },
+    lineTo(...args) { calls.push(["lineTo", ...args]); },
     ellipse(...args) { calls.push(["ellipse", ...args]); },
     arc(...args) { calls.push(["arc", ...args]); },
     roundRect(...args) { calls.push(["roundRect", ...args]); },
@@ -75,4 +78,16 @@ test("special facility status lights share one pulsing, material-tinted treatmen
   assert.equal(arcs.length, 2);
   assert.equal(arcs[0][3], Math.max(1.8, 32 * 0.045));
   assert.equal(ctx.shadowBlur, 0);
+});
+
+test("atlas HUB entrance gets the same tapered access ramp as the procedural structure", () => {
+  const ctx = createCanvasSpy();
+  drawHubAtlasAccessRamp(ctx, 32, { x: 4, y: 5, w: 3, h: 2 }, getHubVisualProfile());
+  const moves = ctx.calls.filter(([name]) => name === "moveTo");
+  const lines = ctx.calls.filter(([name]) => name === "lineTo");
+  assert.equal(moves.length, 2);
+  assert.equal(lines.length, 4);
+  assert.equal(ctx.calls.filter(([name]) => name === "fill").length, 3);
+  assert.equal(ctx.calls.filter(([name]) => name === "stroke").length, 1);
+  assert.equal(moves[0][2], 32 * 7 - 32 * 0.02);
 });
