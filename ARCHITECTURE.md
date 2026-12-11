@@ -40,6 +40,12 @@ This document describes the current repository layout. It is an orientation guid
 
 Two duplicate imports of the same data module were found and consolidated: `Render/renderer.js` now has one `Data/items.js` import, and `Core/simulation.js` now has one `Data/planets.js` import. This is a readability-only change; exported APIs and runtime behavior are unchanged.
 
+### Renderer decomposition
+
+- `Render/visual-profiles.js` owns the pure visual-profile helpers for building sprites, conveyor routing, drones, colonists, bots and robot animation. It depends only on building/item data and the logistics output-port helper.
+- `Render/renderer.js` imports those helpers for its drawing pipeline and re-exports the same public helper names for compatibility with existing tests and callers.
+- The extraction intentionally leaves the canvas drawing pipeline, atlas drawing and world composition in `renderer.js`; later renderer splits must follow the same compatibility-first pattern.
+
 ### File groups
 
 | Group | Current files | Treatment |
