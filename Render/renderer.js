@@ -1431,16 +1431,11 @@ function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected
   if (spriteIndex !== null && spriteIndex > 0 && drawBuildingAtlasSprite(
     ctx, spriteIndex, px + spriteBounds.x, py + spriteBounds.y, spriteBounds.width, spriteBounds.height
   )) {
-    const pulse = 0.55 + 0.45 * Math.sin(time * 3.4 + px * 0.02 + py * 0.01);
+    // Atlas sprites already contain their own lamps and material highlights.
+    // Keep only one operational marker so the machines do not look over-decorated.
     if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time);
     drawMachineStatusIndicator(ctx, status, px, py, tile);
     ctx.save();
-    ctx.globalAlpha = 0.35 + pulse * 0.65;
-    ctx.fillStyle = type === "smelter" ? "#ffb15e" : type === "generator" || type === "nuclear_reactor" ? "#7df9d0" : "#7deaff";
-    ctx.beginPath();
-    ctx.arc(px + tile * 0.78, py + tile * 0.72, Math.max(1.5, tile * 0.035), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
     if (selected) {
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = Math.max(2, tile * 0.035);
