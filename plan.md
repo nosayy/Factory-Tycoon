@@ -301,3 +301,10 @@
 - [x] Pridaný deterministický profil dokovacej plochy s ošetrením neplatného času a počtu obsadených stanovíšť.
 - [x] Regresný test pokrýva pulz, fázu navádzacieho majáka, kapacitu štyroch stanovíšť a chybné vstupy.
 - [ ] Overiť čitateľnosť plochy na tablete pri minimálnom a maximálnom zoome a pri zapnutej hmle vojny.
+
+### HUB — živý stav dokovania dronov
+- [x] Dokovacie svetlá odrážajú počet dronov, ktoré sa podľa aktuálnej letovej fázy skutočne nachádzajú pri HUB-e; priblíženie k HUB-u dostáva samostatný svetelný signál.
+- [x] Profil rozlišuje stav DOCKED / APPROACHING / IN_FLIGHT / IDLE a bezpečne spracúva chýbajúce dronové dáta aj neplatný čas.
+- [x] Rovnaký stav sa vykresľuje v atlasovej aj procedurálnej verzii HUB-u.
+- [x] Pridaný regresný test pre prázdnu flotilu, dokovaný dron a poškodené vstupy.
+- [ ] Overiť synchronizáciu svetiel s vizuálnym pristátím na tablete a v Co-op; súčasné dronové letové cykly sú renderované vizuálne, nejde o nový ekonomický stav nakladania.
