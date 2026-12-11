@@ -540,3 +540,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - Silikónové kryštálové formácie sú teraz jasne čitateľné. V štartovacom detaile ostávajú lokálne dvojice ložísk blízko seba; zatiaľ ich nemeníme, aby sa nerozbila dostupnosť štartovacích surovín.
 - Showcase budov ukazuje hub, pracovisko, výkupňu, expedíciu a energetické jadro v jednej prehľadnej línii. Screenshot má stále aktívny tutoriálový panel a niektoré malé popisy sa pri širokom zábere ťažšie čítajú; samostatný čistý showcase bez tutoriálu je vizuálny dlh.
 - Oprava E2E zatvárania manažmentu sa potvrdila cez úspešný Chromium beh. Tento blok možno považovať za zelený; pokračovať v ďalšom resprite/visual QA budov, nie v ďalšom zvyšovaní rozostupu ložísk.
+
+
+### Čistejší záber kompletného showcase budov
+- **Nález zo screenshotu:** prvý showcase mal otvorený tutoriálový panel a horné rady mriežky budov boli čiastočne mimo záberu/prekryté HUD-om, takže neumožňoval spoľahlivú kontrolu všetkých typov naraz.
+- **Zmena:** debug-only `__factoryDebugVisitBuildingShowcase` teraz zavrie tutoriál a nastaví kameru/zoom na širší záber (`zoom = 0.56`, kamera `40,37`). Bežná hra ani uloženia sa nemenia.
+- **Commit:** `135ea14d7cddc48fb926a73332b602469f6f27ba`.
+- **Overenie:** čaká sa na nový Chromium screenshot `00c-all-buildings-showcase.png`; následne vizuálne skontrolovať, či sa zmestili všetky riadky a či nie sú popisy nečitateľne malé.
