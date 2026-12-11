@@ -1270,11 +1270,15 @@ function drawHubAtlasDockingOverlay(ctx, tile, hub, time) {
   ctx.fill();
   ctx.stroke();
   ctx.globalAlpha = 0.72;
+  const beaconIndex = Math.floor(profile.beaconPhase * 4);
   for (let i = 0; i < 4; i++) {
     const bx = cx + (i - 1.5) * w * 0.16;
-    ctx.fillStyle = i < 2 ? "#67e8f9" : "#0e7490";
+    ctx.fillStyle = i === beaconIndex ? "#e0f2fe" : (i < 2 ? "#67e8f9" : "#0e7490");
+    ctx.shadowColor = ctx.fillStyle;
+    ctx.shadowBlur = i === beaconIndex ? tile * 0.09 : 0;
     ctx.fillRect(bx - tile * 0.035, front - tile * 0.012, tile * 0.07, tile * 0.024);
   }
+  ctx.shadowBlur = 0;
   ctx.globalAlpha = 0.5 + profile.pulse * 0.4;
   ctx.strokeStyle = "#bae6fd";
   ctx.beginPath();
