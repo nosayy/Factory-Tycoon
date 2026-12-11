@@ -1,6 +1,7 @@
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS } from "../Data/items.js";
 import { getBuildingOutputPort } from "../Core/logistics.js";
+import { getBuildingRenderRotation } from "./machine-profiles.js";
 
 const BUILDING_SPRITE_INDEX = Object.freeze({
   hub: 0, miner: 1, smelter: 2, generator: 3, refinery: 4, assembler: 5,
@@ -285,4 +286,18 @@ export function getRobotVisualProfile(profession) {
     entertainer: { accent: "#a78bfa", panel: "#5b21b6", tool: "signal" }
   };
   return profiles[profession] || { accent: "#cbd5e1", panel: "#334155", tool: "utility" };
+}
+
+
+export function getBuildingAtlasSpriteTransform(tile, footprint, baseFootprint, dir) {
+  const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
+  const width = Math.max(1, Number(footprint?.w) || 1);
+  const height = Math.max(1, Number(footprint?.h) || 1);
+  return {
+    angle: getBuildingRenderRotation(dir),
+    centerX: width * size / 2,
+    centerY: height * size / 2,
+    width: Math.max(1, Number(baseFootprint?.w) || width) * size * 0.96,
+    height: Math.max(1, Number(baseFootprint?.h) || height) * size * 0.96
+  };
 }

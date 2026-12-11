@@ -48,7 +48,8 @@ Two duplicate imports of the same data module were found and consolidated: `Rend
 
 ### Renderer decomposition
 
-- `Render/visual-profiles.js` owns the pure visual-profile helpers for building sprites, conveyor routing, drones, colonists and robots.
+- `Render/visual-profiles.js` owns the pure visual-profile helpers for building sprites, conveyor routing, drones, colonists and robots, including the atlas footprint transform.
+- `Render/machine-profiles.js` also owns the canonical building facing-to-angle conversion used by sprites and placement previews.
 - `Render/biome-profiles.js` owns pure biome, deposit, ruin, fog and atmosphere profiles. Both profile modules are side-effect-free and can be tested without a canvas.
 - `Render/renderer.js` re-exports their public helpers for compatibility and retains the drawing orchestration. The next extraction stage will move canvas drawing subsystems behind narrow renderer helper APIs.
 

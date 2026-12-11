@@ -437,3 +437,12 @@ export function getMinerExtractionVisualProfile(building, deposit, timeSeconds =
     item: typeof deposit?.item === "string" ? deposit.item : "iron_ore"
   };
 }
+
+
+export function getBuildingRenderRotation(dir = { dx: 1, dy: 0 }) {
+  const dx = Number(dir?.dx) || 0;
+  const dy = Number(dir?.dy) || 0;
+  if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? Math.PI : 0;
+  if (Math.abs(dy) > 0) return dy > 0 ? Math.PI / 2 : -Math.PI / 2;
+  return 0;
+}

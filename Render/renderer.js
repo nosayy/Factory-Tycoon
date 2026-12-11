@@ -1,4 +1,10 @@
 import { drawTerrainTiles } from "./terrain-renderer.js";
+import { getBuildingRenderRotation } from "./machine-profiles.js";
+import { getBuildingAtlasSpriteTransform } from "./visual-profiles.js";
+export { getBuildingRenderRotation } from "./machine-profiles.js";
+export { getBuildingAtlasSpriteTransform } from "./visual-profiles.js";
+
+
 import { drawEngineerAvatarSprite } from "./character-renderer.js";
 import { drawDroneAvatarSprite } from "./drone-renderer.js";
 import { drawColonists, drawPlayerPath, drawPlayerAvatars } from "./actor-renderer.js";
@@ -101,27 +107,6 @@ export {
   getRuinAtlasIndex,
   getBiomeDecorationAtlasIndex
 } from "./atlas-renderer.js";
-
-export function getBuildingRenderRotation(dir = { dx: 1, dy: 0 }) {
-  const dx = Number(dir?.dx) || 0;
-  const dy = Number(dir?.dy) || 0;
-  if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? Math.PI : 0;
-  if (Math.abs(dy) > 0) return dy > 0 ? Math.PI / 2 : -Math.PI / 2;
-  return 0;
-}
-
-export function getBuildingAtlasSpriteTransform(tile, footprint, baseFootprint, dir) {
-  const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
-  const width = Math.max(1, Number(footprint?.w) || 1);
-  const height = Math.max(1, Number(footprint?.h) || 1);
-  return {
-    angle: getBuildingRenderRotation(dir),
-    centerX: width * size / 2,
-    centerY: height * size / 2,
-    width: Math.max(1, Number(baseFootprint?.w) || width) * size * 0.96,
-    height: Math.max(1, Number(baseFootprint?.h) || height) * size * 0.96
-  };
-}
 
 function drawProductionMachine(ctx, type, px, py, tile, color, selected, time, dir, footprint, status) {
   const angle = getBuildingRenderRotation(dir);
