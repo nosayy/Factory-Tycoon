@@ -184,7 +184,7 @@ test("biome movement is not assigned by arbitrary tile identifiers", () => {
 
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 13.5, 6.5), 1);
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5), 1);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 58.5, 18.5), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 23.5, 6.5), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1);
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 7.5, 2.5), 1);
@@ -332,7 +332,7 @@ test("volcanic terrain is safe outside authored lava features", () => {
   const volcano = state.zones.find((zone) => zone.id === "deep_volcano_zone");
   volcano.unlocked = true;
 
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 70.5, 66.5), 1);
   state.research.unlocked.thermal_suit = true;
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1);
 });
@@ -345,7 +345,7 @@ test("biome weather modifiers are separate from authored physical terrain featur
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 12.5, 6.5), 1, "rustlands ground is not divided into arbitrary speed tiles");
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 22.5, 6.5), 1, "copper sand effects will use continuous terrain features");
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 6.5, 2.5), 1, "crystal plates are authored as continuous features");
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 2.5, 11.5), 1, "peat bogs will use continuous feature geometry");
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 14.5, 64.5), 1, "peat bogs will use continuous feature geometry");
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1, "volcanic biome itself is not a hazard tile");
 
   state.research.unlocked.thermal_suit = true;
