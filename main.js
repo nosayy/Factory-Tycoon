@@ -51,6 +51,12 @@ if (window.__factoryDebugMode === true) {
     buildDir: { ...(state.buildDir || state.beltDir || { dx: 1, dy: 0 }) },
     selectedTool: state.selectedTool,
     buildMode: Boolean(state.buildMode),
+    input: {
+      joyX: Number(state.input?.joyX) || 0,
+      joyY: Number(state.input?.joyY) || 0,
+      actionHeld: Boolean(state.input?.actionHeld),
+      keys: Array.from(state.input?.keys || [])
+    },
     statusMessage: state.statusMessage,
     interactionTarget: getPlayerInteractionTarget(state)?.kind || null,
     isMoving: Boolean(state.playerMoveTarget || state.playerPath?.length),
