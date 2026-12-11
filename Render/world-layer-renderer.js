@@ -260,46 +260,19 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       const turnPath = turnProfile ? {
         p0: { x: turnProfile.entry.dx * 0.5, y: turnProfile.entry.dy * 0.5 },
         corner: { x: 0, y: 0 },
-        p3: { x: turnProfile.outgoing.dx * 0.5, y: turnProfile.outgoing.dy * 0.5 },
-        entry: turnProfile.entry,
-        incoming: turnProfile.incoming,
-        outgoing: turnProfile.outgoing
+        p3: { x: turnProfile.outgoing.dx * 0.5, y: turnProfile.outgoing.dy * 0.5 }
       } : null;
-      const turnControls = turnPath ? (() => {
-        const p = turnPath;
-        const handle = 0.2761423749; // kappa * radius for a true quarter-circle arc
-        return {
-          p0: p.p0,
-          p1: { x: p.p0.x - p.entry.dx * handle, y: p.p0.y - p.entry.dy * handle },
-          p2: { x: p.p3.x - p.outgoing.dx * handle, y: p.p3.y - p.outgoing.dy * handle },
-          p3: p.p3
-        };
-      })() : null;
-      const turnPoint = (t) => {
-        const p = turnControls;
-        const u = 1 - t;
-        return {
-          x: u*u*u*p.p0.x + 3*u*u*t*p.p1.x + 3*u*t*t*p.p2.x + t*t*t*p.p3.x,
-          y: u*u*u*p.p0.y + 3*u*u*t*p.p1.y + 3*u*t*t*p.p2.y + t*t*t*p.p3.y
-        };
-      };
-      const turnTangent = (t) => {
-        const p = turnControls;
-        const u = 1 - t;
-        return {
-          x: 3*u*u*(p.p1.x-p.p0.x) + 6*u*t*(p.p2.x-p.p1.x) + 3*t*t*(p.p3.x-p.p2.x),
-          y: 3*u*u*(p.p1.y-p.p0.y) + 6*u*t*(p.p2.y-p.p1.y) + 3*t*t*(p.p3.y-p.p2.y)
-        };
-      };
+      // Deliberate square 90-degree elbow: two straight legs meeting at the tile corner.
       const drawTurnTrack = (stroke, width) => {
-        const p = turnControls;
+        if (!turnPath) return;
         ctx.beginPath();
-        ctx.moveTo(p.p0.x * tile, p.p0.y * tile);
-        ctx.bezierCurveTo(p.p1.x * tile, p.p1.y * tile, p.p2.x * tile, p.p2.y * tile, p.p3.x * tile, p.p3.y * tile);
+        ctx.moveTo(turnPath.p0.x * tile, turnPath.p0.y * tile);
+        ctx.lineTo(0, 0);
+        ctx.lineTo(turnPath.p3.x * tile, turnPath.p3.y * tile);
         ctx.strokeStyle = stroke;
         ctx.lineWidth = width;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
+        ctx.lineCap = "butt";
+        ctx.lineJoin = "miter";
         ctx.stroke();
       };
       if (turnProfile) {
@@ -308,26 +281,20 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         drawTurnTrack(beltVisual.lane, tile * 0.45);
         drawTurnTrack("rgba(10,18,27,.42)", tile * 0.34);
         drawTurnTrack("rgba(178,205,220,.16)", Math.max(1, tile * 0.012));
-        // Offset rails are sampled along the same curve, keeping their spacing
-        // even through the bend instead of pinching into a sharp miter.
+        // Rails follow the two perpendicular legs and meet at a square mitred corner.
         for (const offset of [-0.285, 0.285]) {
-          const points = [];
-          for (let i = 0; i <= 18; i++) {
-            const t = i / 18;
-            const point = turnPoint(t);
-            const tangent = turnTangent(t);
-            const length = Math.hypot(tangent.x, tangent.y) || 1;
-            const nx = -tangent.y / length;
-            const ny = tangent.x / length;
-            points.push({ x: point.x + nx * offset, y: point.y + ny * offset });
-          }
+          const points = [
+            { x: turnPath.p0.x - turnProfile.entry.dy * offset, y: turnPath.p0.y + turnProfile.entry.dx * offset },
+            { x: -turnProfile.incoming.dy * offset, y: turnProfile.incoming.dx * offset },
+            { x: turnPath.p3.x - turnProfile.outgoing.dy * offset, y: turnPath.p3.y + turnProfile.outgoing.dx * offset }
+          ];
           ctx.beginPath();
           ctx.moveTo(points[0].x * tile, points[0].y * tile);
-          for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x * tile, points[i].y * tile);
+          ctx.lineTo(points[1].x * tile, points[1].y * tile);
+          ctx.lineTo(points[2].x * tile, points[2].y * tile);
           ctx.strokeStyle = "#172633";
           ctx.lineWidth = tile * 0.09;
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
+          ctx.lineJoin = "miter";
           ctx.stroke();
           ctx.strokeStyle = beltVisual.rail;
           ctx.lineWidth = Math.max(1, tile * 0.035);
