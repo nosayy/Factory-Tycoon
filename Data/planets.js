@@ -166,6 +166,61 @@ export function getBiomeFieldRegionAt(planetId, x, y) {
   return winner;
 }
 
+
+const SCATTERED_BIOME_RESOURCES = Object.freeze({
+  rustlands: ["iron_ore", "copper_ore", "coal", "nickel_ore"],
+  copper_dunes: ["copper_ore", "malachite"],
+  silicon_highlands: ["silicon_ore", "prism_shard"],
+  carbon_basin: ["coal", "oil", "sulfur_crystal"],
+  volcanic_rift: ["titanium", "crystal", "geothermal_core"]
+});
+
+function resourceScatterHash(x, y, seed) {
+  const value = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+// Adds deterministic, individually mineable deposits across open biome ground.
+// Existing authored veins and the tutorial loop remain untouched.
+export function getPlanetDeposits(planetId = "aethel-4") {
+  const planet = PLANETS[planetId] || PLANETS["aethel-4"];
+  const deposits = (planet.deposits || []).map((deposit) => ({ ...deposit }));
+  const ruins = planet.ruins || [];
+  const generated = [];
+  const spacing = 6.2;
+
+  for (let gy = 5; gy < planet.mapSize - 4; gy += 7) {
+    for (let gx = 5; gx < planet.mapSize - 4; gx += 7) {
+      const jitterX = (resourceScatterHash(gx, gy, 1) - 0.5) * 2.4;
+      const jitterY = (resourceScatterHash(gx, gy, 2) - 0.5) * 2.4;
+      const x = Math.round((gx + jitterX) * 10) / 10;
+      const y = Math.round((gy + jitterY) * 10) / 10;
+      const region = getBiomeRegionAt(planet.id, x, y);
+      if (!region || !SCATTERED_BIOME_RESOURCES[region.biome]) continue;
+      if (x < 22 && y < 25) continue;
+
+      const near = (point, radius) => Math.hypot(x - point.x, y - point.y) < radius;
+      if (deposits.some((deposit) => near(deposit, 4.8))) continue;
+      if (ruins.some((ruin) => near(ruin, 5.2))) continue;
+      if (generated.some((deposit) => near(deposit, spacing))) continue;
+
+      const pool = SCATTERED_BIOME_RESOURCES[region.biome];
+      const hash = resourceScatterHash(gx, gy, 3);
+      const item = pool[Math.floor(hash * pool.length) % pool.length];
+      const deposit = {
+        id: "dep_scatter_" + region.biome + "_" + gx + "_" + gy,
+        item,
+        x,
+        y,
+        richness: hash > 0.78 ? 2 : 1
+      };
+      generated.push(deposit);
+    }
+  }
+
+  return deposits.concat(generated);
+}
+
 export function getBiomeRegionAt(planetId, x, y) {
   const tx = Math.floor(Number(x));
   const ty = Math.floor(Number(y));
