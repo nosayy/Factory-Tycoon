@@ -97,6 +97,23 @@ if (window.__factoryDebugMode === true) {
     state.zoom = 1;
     return true;
   };
+  // Full-map visual QA seam: reveals the authored 80x80 layout without touching saved games.
+  window.__factoryDebugVisitFullMap = () => {
+    const mapSize = Math.max(1, Number(state.mapSize) || 80);
+    for (const zone of state.zones || []) zone.unlocked = true;
+    const explored = new Set(Array.isArray(state.exploredTiles) ? state.exploredTiles : []);
+    for (let y = 0; y < mapSize; y++) {
+      for (let x = 0; x < mapSize; x++) explored.add(y * mapSize + x);
+    }
+    state.exploredTiles = [...explored];
+    state.player.x = mapSize / 2;
+    state.player.y = mapSize / 2;
+    state.playerMoveTarget = null;
+    state.playerPath = [];
+    state.camera = { x: mapSize / 2, y: mapSize / 2 };
+    state.zoom = 0.22;
+    return true;
+  };
   // E2E-only setup seam, available exclusively with ?debug.
   window.__factoryDebugPrepareBuildPreview = (x, y) => {
     if (!state.buildMode) return false;
