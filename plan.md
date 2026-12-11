@@ -58,7 +58,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Carbon Basin — Uhoľná panva.
 - [x] Volcanic Rift — Vulkanická roklina.
 - [x] Každý bióm má vlastnú farebnosť, povrchový motív a základné atmosférické dáta.
-- [~] Veľké terénne útvary sa teraz zobrazujú už od veľkosti dlaždice 16 px (predtým 20 px), aby zostali viditeľné pri bežnom mobilnom priblížení; pridaný test prahu aj ochrany ložísk/ruín. Vizuálne doladenie piatich biómov na tablete zostáva otvorené.
+- [~] Veľké terénne útvary majú päť samostatných siluet; zvýšil som ich výskyt (deterministický výber každých 37 seed krokov) a mierku pre čitateľnosť na tablete. Zachovaná ochrana ložísk a ruín, rozšírené testy záporných/necelých seedov. Vizuálne doladenie na tablete zostáva otvorené.
 - [~] Charakteristické povrchové vzory biómov sa vykresľujú už od 16 px na dlaždicu (predtým 26 px); pridaný test hranice aj neplatných hodnôt. Skutočná rozlíšiteľnosť pri bežnom priblížení ešte čaká na vizuálnu kontrolu na tablete.
 - [~] Prechody medzi biómami používajú farebný gradient iba na skutočných susedných hraniciach; pridané testy pre všetky štyri smery, rovnaký bióm a chýbajúce susedstvo. Vizuálne overenie švov a opakovania dekorácií na tablete zostáva otvorené.
 - [~] Výrazné terénne dekorácie a vegetácia teraz vynechávajú ochranný priestor okolo ložísk a ruín; pridané testy pre ložiská, širší priestor pri rope a okolie ruín. Vizuálna kontrola na tablete zostáva otvorená.
