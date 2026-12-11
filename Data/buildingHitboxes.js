@@ -1,3 +1,4 @@
+import { getSpecialStructureTileBounds } from "./specialStructureGeometry.js?v=special-geometry-v1";
 // Normalized silhouettes for the first authored isometric building sprites.
 // Coordinates are in the 400x400 atlas cell; the platform diamond is shared.
 const PLATFORM = [[200,188],[366,270],[200,378],[34,270]];
@@ -98,19 +99,16 @@ const SILHOUETTES = Object.freeze({
 function getSpriteTransform(type, buildingX, buildingY, buildingW = 1, buildingH = 1, dir = { dx: 1, dy: 0 }) {
   const width = Math.max(1, Number(buildingW) || 1);
   const height = Math.max(1, Number(buildingH) || 1);
-  const specialBounds = {
-    furnaceSite: { x: -0.04, y: 0.44, w: 0.08, h: 1.58 },
-    launchPad: { x: -0.02, y: 0.44, w: 0.04, h: 1.58 },
-    expeditionPad: { x: 0, y: 0.44, w: 0, h: 1.58 },
-    marketPost: { x: 0, y: 0.44, w: 0, h: 1.58 }
-  }[type];
+  const specialBounds = getSpecialStructureTileBounds(type, {
+    x: buildingX, y: buildingY, w: width, h: height
+  });
   if (specialBounds) return {
-    x: buildingX + specialBounds.x,
-    y: buildingY + specialBounds.y,
-    width: width + specialBounds.w,
-    height: specialBounds.h,
-    centerX: buildingX + width / 2,
-    centerY: buildingY + 1.23,
+    x: specialBounds.x,
+    y: specialBounds.y,
+    width: specialBounds.width,
+    height: specialBounds.height,
+    centerX: specialBounds.x + specialBounds.width / 2,
+    centerY: specialBounds.y + specialBounds.height / 2,
     cellSize: 320,
     angle: 0
   };
