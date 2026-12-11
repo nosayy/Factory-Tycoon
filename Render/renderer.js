@@ -3,7 +3,7 @@ import { BUILDINGS } from "../Data/buildings.js";
 import { SMELTER_RECIPES as SMELTER_RECIPES_FOR_RENDER, REFINERY_RECIPES as REFINERY_RECIPES_FOR_RENDER, ASSEMBLER_RECIPES as ASSEMBLER_RECIPES_FOR_RENDER } from "../Data/items.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, isTileExplored, isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBuildingFootprint, getBiomeMiningMultiplier, isBuildingUnderLoad, getBuildingDurabilityMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
-import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
+import { getActiveLaunchRequirement, getResearchMultiplier, getBuildingOutputPort } from "../Core/logistics.js";
 import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS, getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
@@ -20,6 +20,26 @@ export function getBuildingSpriteIndex(type) {
   return Object.prototype.hasOwnProperty.call(BUILDING_SPRITE_INDEX, type)
     ? BUILDING_SPRITE_INDEX[type]
     : null;
+}
+
+export function getMinerConveyorLinkProfile(miner, placedBuildings = []) {
+  if (!miner || miner.type !== "miner") return null;
+  const port = getBuildingOutputPort(miner);
+  const dir = miner.dir || { dx: 1, dy: 0 };
+  const belt = placedBuildings.find((candidate) =>
+    candidate.type === "belt" &&
+    candidate.x === port.targetX && candidate.y === port.targetY &&
+    (candidate.dir?.dx ?? 1) === dir.dx && (candidate.dir?.dy ?? 0) === dir.dy
+  ) || null;
+  return {
+    connected: Boolean(belt),
+    sourceX: port.sourceX,
+    sourceY: port.sourceY,
+    targetX: port.targetX,
+    targetY: port.targetY,
+    beltId: belt?.id || null,
+    direction: { dx: dir.dx, dy: dir.dy }
+  };
 }
 
 export function getBeltTurnProfile(belt, placedBuildings = []) {
