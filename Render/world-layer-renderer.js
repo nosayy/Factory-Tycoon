@@ -15,7 +15,7 @@ import {
   drawMarketPost,
   drawLaunchModuleStructure,
   drawBuildingGroundIdentity
-} from "./structure-renderer.js?v=facility-finish-v1";
+} from "./structure-renderer.js?v=hub-atlas-ramp-v1";
 import {
   drawProductionMachine,
   drawMinerExtractionOverlay,
