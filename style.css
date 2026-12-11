@@ -3252,3 +3252,12 @@ body:not(.build-mode) #btn-cancel-move { display: none !important; }
 #factory-debug-mark-form { flex:0 0 auto; }
 #factory-debug-panel { overflow:hidden; }
 #factory-debug-list { flex:1 1 auto; min-height:42px; }
+
+
+/* Keep the complete management navigation reachable on phone screens. */
+@media (max-width: 700px) {
+  .mgmt-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .mgmt-nav__tab { min-height: 34px; padding: 4px 3px; gap: 3px; }
+  .mgmt-nav__glyph { width: 20px; height: 20px; flex-basis: 20px; font-size: 11px; }
+  .mgmt-nav__label { font-size: 7px; letter-spacing: .015em; }
+}
