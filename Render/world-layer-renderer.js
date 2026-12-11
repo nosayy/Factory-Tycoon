@@ -296,7 +296,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         for (const offset of [-0.285, 0.285]) {
           const points = [
             { x: turnPath.p0.x - turnProfile.incoming.dy * offset, y: turnPath.p0.y + turnProfile.incoming.dx * offset },
-            { x: -turnProfile.incoming.dy * offset, y: turnProfile.incoming.dx * offset },
+            { x: -(turnProfile.incoming.dy + turnProfile.outgoing.dy) * offset, y: (turnProfile.incoming.dx + turnProfile.outgoing.dx) * offset },
             { x: turnPath.p3.x - turnProfile.outgoing.dy * offset, y: turnPath.p3.y + turnProfile.outgoing.dx * offset }
           ];
           ctx.beginPath();
