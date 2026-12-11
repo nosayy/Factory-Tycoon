@@ -502,6 +502,70 @@ export function getStormLightningProfile(elapsed = 0) {
   return { flash: Math.max(0, Math.min(1, flash)), strikeX, cycleIndex };
 }
 
+export function getLogisticsConnectionVisuals(state, building) {
+  if (!building || !["storage", "splitter", "merger"].includes(building.type)) return [];
+  const placed = state?.placedBuildings || [];
+  const dir = building.dir || { dx: 1, dy: 0 };
+  const right = { dx: -dir.dy, dy: dir.dx };
+  const footprintW = Math.max(1, Number(building.w) || Number(BUILDINGS[building.type]?.footprintW) || 1);
+  const footprintH = Math.max(1, Number(building.h) || Number(BUILDINGS[building.type]?.footprintH) || 1);
+  const footprintContains = (candidate, x, y) => {
+    const def = BUILDINGS[candidate.type] || {};
+    const w = Math.max(1, Number(candidate.w) || Number(def.footprintW) || 1);
+    const h = Math.max(1, Number(candidate.h) || Number(def.footprintH) || 1);
+    return x >= candidate.x && x < candidate.x + w && y >= candidate.y && y < candidate.y + h;
+  };
+  const hasInputBelt = (x, y) => placed.some((candidate) => {
+    if (candidate.type !== "belt") return false;
+    const beltDir = candidate.dir || { dx: 1, dy: 0 };
+    return candidate.x + beltDir.dx === x && candidate.y + beltDir.dy === y;
+  });
+  const hasOutputTarget = (x, y, outputDir) => placed.some((candidate) => {
+    if (candidate === building || !footprintContains(candidate, x, y)) return false;
+    if (candidate.type !== "belt") return true;
+    const beltDir = candidate.dir || { dx: 1, dy: 0 };
+    return beltDir.dx === outputDir.dx && beltDir.dy === outputDir.dy;
+  });
+  const ports = [];
+  if (building.type === "splitter") {
+    const input = { x: building.x - dir.dx, y: building.y - dir.dy };
+    ports.push({ role: "INPUT", x: input.x, y: input.y, connected: hasInputBelt(input.x, input.y), direction: { dx: dir.dx, dy: dir.dy } });
+    for (const [label, offset] of [["OUT", dir], ["SIDE", right]]) {
+      const x = building.x + offset.dx;
+      const y = building.y + offset.dy;
+      ports.push({ role: label, x, y, connected: hasOutputTarget(x, y, offset), direction: offset });
+    }
+  } else if (building.type === "merger") {
+    const inputOffsets = [
+      { dx: -dir.dx, dy: -dir.dy },
+      { dx: dir.dy, dy: -dir.dx },
+      { dx: -dir.dy, dy: dir.dx }
+    ];
+    for (const offset of inputOffsets) {
+      const x = building.x + offset.dx;
+      const y = building.y + offset.dy;
+      ports.push({ role: "INPUT", x, y, connected: hasInputBelt(x, y), direction: { dx: -offset.dx, dy: -offset.dy } });
+    }
+    const x = building.x + dir.dx;
+    const y = building.y + dir.dy;
+    ports.push({ role: "OUT", x, y, connected: hasOutputTarget(x, y, dir), direction: { dx: dir.dx, dy: dir.dy } });
+  } else {
+    const port = getBuildingOutputPort(building);
+    ports.push({ role: "OUT", x: port.targetX, y: port.targetY, connected: hasOutputTarget(port.targetX, port.targetY, dir), direction: { dx: dir.dx, dy: dir.dy } });
+    for (let x = building.x; x < building.x + footprintW; x++) {
+      for (const y of [building.y - 1, building.y + footprintH]) {
+        if (hasInputBelt(x, y)) ports.push({ role: "INPUT", x, y, connected: true, direction: { dx: 0, dy: y < building.y ? 1 : -1 } });
+      }
+    }
+    for (let y = building.y; y < building.y + footprintH; y++) {
+      for (const x of [building.x - 1, building.x + footprintW]) {
+        if (hasInputBelt(x, y)) ports.push({ role: "INPUT", x, y, connected: true, direction: { dx: x < building.x ? 1 : -1, dy: 0 } });
+      }
+    }
+  }
+  return ports.map((port) => ({ ...port, color: port.connected ? "#4ade80" : port.role === "INPUT" ? "#64748b" : "#fbbf24" }));
+}
+
 export function getLogisticsNodeVisualProfile(state, building) {
   if (!building || !["storage", "splitter", "merger"].includes(building.type)) return null;
   const buildings = state?.placedBuildings || [];
@@ -697,6 +761,38 @@ function drawMachineFlowOverlay(ctx, tile, building, profile) {
   ctx.textBaseline = "middle";
   const label = profile.outputState === "FULL" ? "VYSTUP PLNÝ" : profile.outputCount > 0 ? "VÝSTUP PRIPRAVENÝ" : profile.inputCount > 0 ? "VSTUP NALOŽENÝ" : "ČAKÁ NA SUROVINY";
   ctx.fillText(label, x + width / 2, baseY + tile * 0.105, width * 0.92);
+  ctx.restore();
+}
+
+function drawLogisticsPortOverlay(ctx, tile, building, state) {
+  const ports = getLogisticsConnectionVisuals(state, building);
+  if (!ports.length) return;
+  const centerX = (building.x + Math.max(1, Number(building.w) || Number(BUILDINGS[building.type]?.footprintW) || 1) / 2) * tile;
+  const centerY = (building.y + Math.max(1, Number(building.h) || Number(BUILDINGS[building.type]?.footprintH) || 1) / 2) * tile;
+  ctx.save();
+  for (const port of ports) {
+    const targetX = (port.x + 0.5) * tile;
+    const targetY = (port.y + 0.5) * tile;
+    const dx = targetX - centerX;
+    const dy = targetY - centerY;
+    const length = Math.hypot(dx, dy) || 1;
+    const startX = centerX + dx / length * tile * 0.27;
+    const startY = centerY + dy / length * tile * 0.27;
+    ctx.strokeStyle = port.color;
+    ctx.globalAlpha = port.connected ? 0.9 : 0.45;
+    ctx.lineWidth = Math.max(1.5, tile * 0.035);
+    ctx.setLineDash(port.connected ? [] : [tile * 0.045, tile * 0.04]);
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+    ctx.lineTo(targetX, targetY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = port.color;
+    ctx.beginPath();
+    ctx.arc(targetX, targetY, Math.max(2, tile * 0.055), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
   ctx.restore();
 }
 
@@ -3160,6 +3256,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.globalAlpha = 1;
       if (["storage", "splitter", "merger"].includes(b.type)) {
         drawLogisticsNodeOverlay(ctx, tile, b, getLogisticsNodeVisualProfile(state, b), cx, cy);
+      }
+      if (["storage", "splitter", "merger"].includes(b.type)) {
+        drawLogisticsPortOverlay(ctx, tile, b, state);
       }
       if (b.type === "storage") {
         const total = Object.values(b.storage || {}).reduce((sum, value) => sum + (Number(value) || 0), 0);
