@@ -31,6 +31,8 @@ test("conveyor elbow enters from the actual upstream side in all four output dir
     const placed = [{ ...source, type: "belt" }, { ...belt, type: "belt" }];
     const turn = getBeltTurnProfile(placed[1], placed);
     assert.ok(turn, "perpendicular upstream belt should form an elbow");
+    assert.deepEqual(turn.entry, { dx: source.x - belt.x, dy: source.y - belt.y });
+    assert.deepEqual(turn.outgoing, belt.dir);
     const atEntry = getBeltItemVisualPosition(placed[1], { id: "iron_ore", progress: 0 }, 100, placed);
     const atExit = getBeltItemVisualPosition(placed[1], { id: "iron_ore", progress: 1 }, 100, placed);
     const center = { x: (belt.x + 0.5) * 100, y: (belt.y + 0.5) * 100 };

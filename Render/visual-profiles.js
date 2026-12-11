@@ -71,21 +71,19 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
     // Match the drawn elbow and enter from the side occupied by the source belt.
     const t = progress;
     const u = 1 - t;
-    const side = turn.entrySide;
-    localX = 3 * u * u * t * 0.02 + 3 * u * t * t * 0.20 + t * t * t * 0.47;
-    localY = side * (u * u * u * 0.5 + 3 * u * u * t * 0.20 + 3 * u * t * t * 0.02);
+    const p0 = { x: turn.entry.dx * 0.5, y: turn.entry.dy * 0.5 };
+    const p3 = { x: dx * 0.47, y: dy * 0.47 };
+    const p1 = { x: p0.x - turn.entry.dx * 0.30, y: p0.y - turn.entry.dy * 0.30 };
+    const p2 = { x: p3.x - dx * 0.30, y: p3.y - dy * 0.30 };
+    localX = u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x;
+    localY = u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y;
   } else {
-    // The direction vector is already applied by the rotation below.
-    // Applying dx/dy here as well reverses left- and vertical-facing belts twice.
-    localX = progress - 0.5;
-    localY = 0;
+    localX = (progress - 0.5) * dx;
+    localY = (progress - 0.5) * dy;
   }
-  const angle = Math.atan2(dy, dx);
-  const cos = Math.cos(angle);
-  const sin = Math.sin(angle);
   return {
-    x: (x + 0.5) * tile + (localX * cos - localY * sin) * tile,
-    y: (y + 0.5) * tile + (localX * sin + localY * cos) * tile,
+    x: (x + 0.5 + localX) * tile,
+    y: (y + 0.5 + localY) * tile,
     progress
   };
 }
@@ -135,13 +133,15 @@ export function getBeltTurnProfile(belt, placedBuildings = []) {
     return candidate.x + sourceDir.dx === belt.x && candidate.y + sourceDir.dy === belt.y;
   });
   if (!source) return null;
-  const side = { dx: -dy, dy: dx };
-  const incomingX = belt.x - source.x;
-  const incomingY = belt.y - source.y;
-  const along = incomingX * dx + incomingY * dy;
-  const across = incomingX * side.dx + incomingY * side.dy;
-  if (along !== 0 || Math.abs(across) !== 1) return null;
-  return { entrySide: -Math.sign(across), outgoing: { dx, dy } };
+  const entry = { dx: source.x - belt.x, dy: source.y - belt.y };
+  const incoming = { dx: -entry.dx, dy: -entry.dy };
+  const dot = incoming.dx * dx + incoming.dy * dy;
+  if (dot !== 0) return null;
+  return {
+    entry,
+    incoming,
+    outgoing: { dx, dy }
+  };
 }
 
 export function getDroneDockPoint(building, fallback = { x: 10, y: 8, w: 2, h: 2 }) {

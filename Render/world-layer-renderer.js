@@ -245,25 +245,45 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       // correctly aligned for every supported belt direction.
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(Math.atan2(dir.dy, dir.dx));
-      // A low shadow and inset metal frame seat the belt into the ground instead
-      // of making it look like a bright rectangle floating over the terrain.
-      ctx.fillStyle = "rgba(4, 10, 16, 0.34)";
-      ctx.fillRect(-tile * 0.5, -tile * 0.355, tile, tile * 0.71);
-      ctx.fillStyle = beltVisual.frame;
-      ctx.fillRect(-tile * 0.5, -tile * 0.33, tile, tile * 0.66);
-      // Each tile is a segment of one continuous conveyor. Straight joins run
-      // edge-to-edge; a turning segment replaces the straight lane with one
-      // curved track so it cannot look like two unrelated strips crossing.
-      const turnSide = turnProfile?.entrySide || 0;
+      if (!turnProfile) ctx.rotate(Math.atan2(dir.dy, dir.dx));
+      // Straight segments use a rectangular frame. Elbows are drawn directly
+      // between their detected entry and exit edges, without rotating a straight
+      // tile underneath the curve (which made the elbow look like a crossed T).
+      if (!turnProfile) {
+        ctx.fillStyle = "rgba(4, 10, 16, 0.34)";
+        ctx.fillRect(-tile * 0.5, -tile * 0.355, tile, tile * 0.71);
+        ctx.fillStyle = beltVisual.frame;
+        ctx.fillRect(-tile * 0.5, -tile * 0.33, tile, tile * 0.66);
+      }
+      const turnPath = turnProfile ? (() => {
+        const p0 = { x: turnProfile.entry.dx * 0.5, y: turnProfile.entry.dy * 0.5 };
+        const p3 = { x: turnProfile.outgoing.dx * 0.5, y: turnProfile.outgoing.dy * 0.5 };
+        return {
+          p0,
+          p1: { x: p0.x - turnProfile.entry.dx * 0.30, y: p0.y - turnProfile.entry.dy * 0.30 },
+          p2: { x: p3.x - turnProfile.outgoing.dx * 0.30, y: p3.y - turnProfile.outgoing.dy * 0.30 },
+          p3
+        };
+      })() : null;
+      const turnPoint = (t) => {
+        const u = 1 - t, p = turnPath;
+        return {
+          x: u*u*u*p.p0.x + 3*u*u*t*p.p1.x + 3*u*t*t*p.p2.x + t*t*t*p.p3.x,
+          y: u*u*u*p.p0.y + 3*u*u*t*p.p1.y + 3*u*t*t*p.p2.y + t*t*t*p.p3.y
+        };
+      };
+      const turnTangent = (t) => {
+        const u = 1 - t, p = turnPath;
+        return {
+          x: 3*u*u*(p.p1.x-p.p0.x) + 6*u*t*(p.p2.x-p.p1.x) + 3*t*t*(p.p3.x-p.p2.x),
+          y: 3*u*u*(p.p1.y-p.p0.y) + 6*u*t*(p.p2.y-p.p1.y) + 3*t*t*(p.p3.y-p.p2.y)
+        };
+      };
       const drawTurnTrack = (stroke, width) => {
+        const p = turnPath;
         ctx.beginPath();
-        ctx.moveTo(0, tile * turnSide * 0.5);
-        ctx.bezierCurveTo(
-          tile * 0.02, tile * turnSide * 0.20,
-          tile * 0.20, tile * turnSide * 0.02,
-          tile * 0.5, 0
-        );
+        ctx.moveTo(p.p0.x * tile, p.p0.y * tile);
+        ctx.bezierCurveTo(p.p1.x * tile, p.p1.y * tile, p.p2.x * tile, p.p2.y * tile, p.p3.x * tile, p.p3.y * tile);
         ctx.strokeStyle = stroke;
         ctx.lineWidth = width;
         ctx.lineCap = "round";
@@ -311,12 +331,10 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       if (turnProfile) {
         for (let i = 0; i < 5; i++) {
           const t = (i + 1) / 6;
-          const u = 1 - t;
-          const x = 3 * u * u * t * 0.02 + 3 * u * t * t * 0.20 + t * t * t * 0.5;
-          const y = turnSide * (u * u * u * 0.5 + 3 * u * u * t * 0.20 + 3 * u * t * t * 0.02);
-          const dx = 3 * u * u * 0.02 + 6 * u * t * (0.20 - 0.02) + 3 * t * t * (0.5 - 0.20);
-          const dy = turnSide * (-1.5 * u * u + 6 * u * t * (0.02 - 0.20) + 3 * t * t * (0 - 0.02));
-          const angle = Math.atan2(dy, dx);
+          const point = turnPoint(t);
+          const tangent = turnTangent(t);
+          const x = point.x, y = point.y;
+          const angle = Math.atan2(tangent.y, tangent.x);
           ctx.save();
           ctx.translate(x * tile, y * tile);
           ctx.rotate(angle);
@@ -346,9 +364,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       const flow = (animationTime * 1.1) % 1;
       if (turnProfile) {
         for (const t of [0.34 + flow * 0.12, 0.68 + flow * 0.12]) {
-          const u = 1 - t;
-          const x = 3 * u * u * t * 0.02 + 3 * u * t * t * 0.20 + t * t * t * 0.5;
-          const y = turnSide * (u * u * u * 0.5 + 3 * u * u * t * 0.20 + 3 * u * t * t * 0.02);
+          const point = turnPoint(t);
+          const x = point.x, y = point.y;
           ctx.fillStyle = beltVisual.motion;
           ctx.globalAlpha = 0.58;
           ctx.beginPath(); ctx.arc(x * tile, y * tile, Math.max(1, tile * 0.025), 0, Math.PI * 2); ctx.fill();
