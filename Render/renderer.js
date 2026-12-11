@@ -42,6 +42,40 @@ export function getMinerConveyorLinkProfile(miner, placedBuildings = []) {
   };
 }
 
+export function getBeltFlowVisualProfile(belt, placedBuildings = []) {
+  if (!belt || belt.type !== "belt") return null;
+  const dir = belt.dir || { dx: 1, dy: 0 };
+  const items = Array.isArray(belt.items) ? belt.items : (belt.itemOnBelt ? [{ id: belt.itemOnBelt, progress: belt.beltProgress || 0 }] : []);
+  const validItems = items.filter((item) => item && typeof item.id === "string");
+  const leadProgress = validItems.reduce((max, item) => Math.max(max, Math.max(0, Math.min(1, Number(item.progress) || 0))), 0);
+  const nextX = Number(belt.x) + dir.dx;
+  const nextY = Number(belt.y) + dir.dy;
+  const next = placedBuildings.find((candidate) => candidate !== belt && candidate.x === nextX && candidate.y === nextY) || null;
+  const nextIsBelt = next?.type === "belt";
+  const nextDir = next?.dir || { dx: 1, dy: 0 };
+  const connectedBelt = nextIsBelt && nextDir.dx === dir.dx && nextDir.dy === dir.dy;
+  const nextBeltFull = connectedBelt && Array.isArray(next.items) && next.items.length >= (BUILDINGS.belt.maxItems || 3);
+  let status = "EMPTY";
+  if (validItems.length) {
+    if (nextBeltFull && leadProgress >= 0.82) status = "BLOCKED";
+    else if (validItems.length >= 2) status = "QUEUE";
+    else status = "MOVING";
+  } else if (!next) {
+    status = "NO_ROUTE";
+  } else {
+    status = "CONNECTED";
+  }
+  return {
+    status,
+    itemCount: validItems.length,
+    leadProgress,
+    nextType: next?.type || null,
+    connected: Boolean(next) && (!nextIsBelt || connectedBelt),
+    nextBeltFull: Boolean(nextBeltFull),
+    color: status === "BLOCKED" ? "#fb7185" : status === "QUEUE" ? "#fbbf24" : status === "NO_ROUTE" ? "#f59e0b" : status === "MOVING" ? "#4ade80" : "#64748b"
+  };
+}
+
 export function getBeltTurnProfile(belt, placedBuildings = []) {
   if (!belt || belt.type !== "belt") return null;
   const dir = belt.dir || { dx: 1, dy: 0 };
@@ -3121,6 +3155,21 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.strokeStyle = isSelected ? "#ffffff" : beltVisual.accent;
       ctx.lineWidth = isSelected ? 2.5 : 1.3;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+      const beltFlow = getBeltFlowVisualProfile(b, state.placedBuildings || []);
+      const flowLabel = beltFlow.status === "BLOCKED" ? "BLOK" : beltFlow.status === "QUEUE" ? "RAD" : beltFlow.status === "NO_ROUTE" ? "KONIEC" : beltFlow.status === "MOVING" ? "TOK" : beltFlow.status === "CONNECTED" ? "NAPOJ" : "";
+      if (flowLabel) {
+        ctx.save();
+        ctx.fillStyle = "rgba(2,8,18,.88)";
+        ctx.beginPath();
+        ctx.roundRect(cx - tile * 0.24, cy - tile * 0.48, tile * 0.48, tile * 0.13, tile * 0.035);
+        ctx.fill();
+        ctx.fillStyle = beltFlow.color;
+        ctx.font = `800 ${Math.max(5, Math.floor(tile * 0.075))}px system-ui,sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(flowLabel, cx, cy - tile * 0.415);
+        ctx.restore();
+      }
       const beltItems = b.items || (b.itemOnBelt ? [{ id: b.itemOnBelt, progress: b.beltProgress || 0 }] : []);
       for (const it of beltItems) {
         const meta = ITEMS[it.id] || { color: "#facc15" };
