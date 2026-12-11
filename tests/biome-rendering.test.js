@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
 
 test("player, robots and drones keep consistent readable scale at mobile and desktop tile sizes", () => {
   assert.equal(getCharacterVisualUnit(16), 5.44);
@@ -113,6 +113,31 @@ test("production machines have distinct readable casing detail profiles", () => 
     assert.ok(profile.panel && profile.trim && profile.warning);
   }
   assert.notEqual(getMachineDetailProfile("unknown").panel, "");
+});
+
+test("conveyor machine couplings only appear at real production ports", () => {
+  const miner = { id: "miner", type: "miner", x: 2, y: 2, dir: { dx: 1, dy: 0 } };
+  const beltFromMiner = { id: "belt-from-miner", type: "belt", x: 3, y: 2, dir: { dx: 1, dy: 0 } };
+  assert.deepEqual(getBeltMachineConnectionProfile(beltFromMiner, [miner, beltFromMiner]), {
+    input: true, output: false
+  });
+
+  const smelter = { id: "smelter", type: "smelter", x: 6, y: 2, w: 2, h: 2, dir: { dx: 1, dy: 0 } };
+  const beltToSmelter = { id: "belt-to-smelter", type: "belt", x: 5, y: 2, dir: { dx: 1, dy: 0 } };
+  assert.deepEqual(getBeltMachineConnectionProfile(beltToSmelter, [smelter, beltToSmelter]), {
+    input: false, output: true
+  });
+
+  const rotatedSmelter = { id: "rotated-smelter", type: "smelter", x: 10, y: 4, w: 2, h: 2, dir: { dx: 0, dy: 1 } };
+  const verticalBelt = { id: "vertical-belt", type: "belt", x: 10, y: 3, dir: { dx: 0, dy: 1 } };
+  assert.deepEqual(getBeltMachineConnectionProfile(verticalBelt, [rotatedSmelter, verticalBelt]), {
+    input: false, output: true
+  });
+
+  const unrelatedBelt = { id: "unrelated", type: "belt", x: 0, y: 0, dir: { dx: 1, dy: 0 } };
+  assert.deepEqual(getBeltMachineConnectionProfile(unrelatedBelt, [miner, smelter, unrelatedBelt]), {
+    input: false, output: false
+  });
 });
 
 test("conveyor visual profile separates the moving lane from its rails and rollers", () => {
