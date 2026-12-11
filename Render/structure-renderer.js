@@ -39,23 +39,27 @@ import {
   drawProductionMachineUnrotated
 } from "./machine-renderer.js?v=hub-storage-fix-2";
 
-export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subtitleLines = []) {
+export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subtitleLines = [], options = {}) {
   const px = rect.x * tile;
   const py = rect.y * tile;
   const pw = rect.w * tile;
   const ph = rect.h * tile;
   const cx = px + pw / 2;
-  const cy = py + ph * 0.78;
   const safeTile = Math.max(1, Number(tile) || 1);
   const labelWidth = Math.min(pw * 0.86, Math.max(safeTile * 1.15, String(title || "").length * safeTile * 0.105));
   const labelHeight = Math.max(8, safeTile * 0.27);
 
   ctx.save();
-  // Ground contact only: a soft elliptical shadow follows the footprint instead
-  // of painting a solid rectangular slab over the biome.
+  // Ground contact only: special atlas sprites extend below their logical
+  // footprint, so their shadow anchor follows the visible sprite baseline.
+  const shadow = options.shadowProfile || {};
+  const shadowX = px + pw * (Number.isFinite(shadow.x) ? shadow.x : 0.5);
+  const shadowY = py + safeTile * (Number.isFinite(shadow.y) ? shadow.y : rect.h * 0.78);
+  const shadowWidth = pw * (Number.isFinite(shadow.rx) ? shadow.rx : 0.39);
+  const shadowHeight = Math.max(2, safeTile * (Number.isFinite(shadow.ry) ? shadow.ry : rect.h * 0.105));
   ctx.fillStyle = "rgba(3, 8, 14, .30)";
   ctx.beginPath();
-  ctx.ellipse(cx, cy, pw * 0.39, Math.max(2, ph * 0.105), 0, 0, Math.PI * 2);
+  ctx.ellipse(shadowX, shadowY, shadowWidth, shadowHeight, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // A compact floating nameplate identifies the facility without hiding its art.
@@ -129,7 +133,7 @@ export function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
   const edge = ["#d6a36a","#cbd5e1","#fdba74","#fb923c"][stage];
   drawWorldStructure(ctx,tile,furnace,fill,edge,labels[stage],[
     `Fe ${furnace.deliveredIron||0}/${furnace.requiredIron||4} • C ${furnace.deliveredCoal||0}/${furnace.requiredCoal||2}`
-  ]);
+  ], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
   const x=furnace.x*tile,y=furnace.y*tile,w=furnace.w*tile,h=furnace.h*tile;
   ctx.save();
   ctx.lineCap="round";ctx.lineJoin="round";
@@ -186,7 +190,7 @@ export function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
 export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, phaseText, detailText, time) {
   const stage = getLaunchModuleVisualStage({ completed, phaseIndex });
   const titles=["ZÁKLADNÝ TRUP","KONŠTRUKCIA MODULU","ENERGETICKÉ JADRO","ŠTARTOVACIE ZOSTAVY","MODUL PRIPRAVENÝ"];
-  drawWorldStructure(ctx,tile,module,completed?"rgba(22,163,74,.4)":"rgba(91,33,182,.34)",completed?"#86efac":"#c4b5fd",titles[stage],[phaseText]);
+  drawWorldStructure(ctx,tile,module,completed?"rgba(22,163,74,.4)":"rgba(91,33,182,.34)",completed?"#86efac":"#c4b5fd",titles[stage],[phaseText], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
   const x=module.x*tile,y=module.y*tile,w=module.w*tile;
   ctx.save();
   ctx.lineJoin="round";
@@ -241,7 +245,7 @@ export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, complet
 
 export function drawExpeditionCenter(ctx,tile,rect,mission,time){
   const active=mission.status==="active",ready=mission.status==="ready";
-  drawWorldStructure(ctx,tile,rect,active?"rgba(120,53,15,.38)":ready?"rgba(21,128,61,.38)":"rgba(8,91,105,.34)",active?"#fbbf24":ready?"#86efac":"#67e8f9",ready?"NÁVRAT TÍMU":active?"V TERÉNE":"EXPEDÍCIE",[active?`NÁVRAT ${Math.ceil(mission.remaining||0)} s`:ready?"VYZDVIHNI ZÁSIELKU":"VÝPRAVY A PRIESKUM"]);
+  drawWorldStructure(ctx,tile,rect,active?"rgba(120,53,15,.38)":ready?"rgba(21,128,61,.38)":"rgba(8,91,105,.34)",active?"#fbbf24":ready?"#86efac":"#67e8f9",ready?"NÁVRAT TÍMU":active?"V TERÉNE":"EXPEDÍCIE",[active?`NÁVRAT ${Math.ceil(mission.remaining||0)} s`:ready?"VYZDVIHNI ZÁSIELKU":"VÝPRAVY A PRIESKUM"], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
   const x=rect.x*tile,y=rect.y*tile;
   ctx.save();
   // Expedition building: a raised command cabin with roof shell and side service pods.
@@ -290,7 +294,7 @@ export function drawExpeditionCenter(ctx,tile,rect,mission,time){
 }
 
 export function drawMarketPost(ctx,tile,rect,time){
-  drawWorldStructure(ctx,tile,rect,"rgba(120,53,15,.34)","#fbbf24","VÝKUPŇA",["SUROVINY • CR","PREDAJ MATERIÁLU"]);
+  drawWorldStructure(ctx,tile,rect,"rgba(120,53,15,.34)","#fbbf24","VÝKUPŇA",["SUROVINY • CR","PREDAJ MATERIÁLU"], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
   const x=rect.x*tile,y=rect.y*tile;
   ctx.save();
   // Samostatný obchodný pavilón: markíza, váha a prepravné debny.
