@@ -3,6 +3,7 @@ import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { getBiomeDecorationClearanceTiles } from "./biome-profiles.js";
 import { drawTerrainFeatureSurfaces } from "./terrain-feature-renderer.js?v=world-surface-layers-v1";
 import { drawContinuousBiomeBackground } from "./world-surface-renderer.js?v=organic-world-surface-v5";
+import { drawWorldSpaceBiomeDetails } from "./world-detail-renderer.js?v=organic-biome-details-v1";
 
 export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy, animationTime = 0 }) {
   // Predpočítané polia ložísk: bez opakovaného prechádzania všetkých ložísk pre každú dlaždicu.
@@ -25,6 +26,7 @@ export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy
   const isLandmarkClearance = (x, y) => decorationClearance.has(`${x},${y}`);
 
   drawContinuousBiomeBackground({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy });
+  drawWorldSpaceBiomeDetails({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy });
 
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
