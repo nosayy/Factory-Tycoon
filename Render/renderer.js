@@ -1365,15 +1365,37 @@ export function getBuildingGroundIdentity(type) {
   return groups[type] || null;
 }
 
+export function getBuildingGroundApron(building, tileSize) {
+  const identity = getBuildingGroundIdentity(building?.type);
+  const tile = Number.isFinite(Number(tileSize)) ? Math.max(0, Number(tileSize)) : 0;
+  if (!identity || tile <= 0) return null;
+  const x = Number.isFinite(Number(building?.x)) ? Number(building.x) : 0;
+  const y = Number.isFinite(Number(building?.y)) ? Number(building.y) : 0;
+  const w = Math.max(1, Number.isFinite(Number(building?.w)) ? Number(building.w) : 1);
+  const h = Math.max(1, Number.isFinite(Number(building?.h)) ? Number(building.h) : 1);
+  const margin = tile * 0.14;
+  return {
+    group: identity.group,
+    color: identity.color,
+    x: x * tile - margin,
+    y: y * tile - margin,
+    width: w * tile + margin * 2,
+    height: h * tile + margin * 2,
+    margin
+  };
+}
+
 function drawBuildingGroundIdentity(ctx, tile, building, time) {
   const profile = getBuildingGroundIdentity(building?.type);
-  if (!profile) return;
+  const apronProfile = getBuildingGroundApron(building, tile);
+  if (!profile || !apronProfile) return;
   const x = Number(building.x) || 0, y = Number(building.y) || 0;
-  const w = Math.max(1, Number(building.w) || 1), h = Math.max(1, Number(building.h) || 1);
-  const px = x * tile, py = y * tile, width = w * tile, height = h * tile;
+  const px = x * tile, py = y * tile;
+  const width = Math.max(1, Number(building.w) || 1) * tile;
+  const height = Math.max(1, Number(building.h) || 1) * tile;
   const pulse = 0.5 + 0.5 * Math.sin((Number(time) || 0) * 1.8 + x * 0.31 + y * 0.17);
   ctx.save();
-  const apron = tile * 0.14;
+  const apron = apronProfile.margin;
   // A low-contrast modular apron visually seats the building into the terrain.
   // It is only painted ground decoration; construction and collision grids stay unchanged.
   ctx.globalAlpha = 0.22;
