@@ -256,7 +256,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.fillRect(-tile * 0.5, -tile * 0.33, tile, tile * 0.66);
       }
       // The elbow is a sharp 90-degree L made from two straight runs.
-      // Its centerline and offset rails share one continuous arc.
+      // Its centerline and offset rails share one continuous square path.
       const turnPath = turnProfile ? {
         p0: { x: turnProfile.entry.dx * 0.5, y: turnProfile.entry.dy * 0.5 },
         corner: { x: 0, y: 0 },
@@ -295,7 +295,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         // Rails follow the two perpendicular legs and meet at a square mitred corner.
         for (const offset of [-0.285, 0.285]) {
           const points = [
-            { x: turnPath.p0.x - turnProfile.entry.dy * offset, y: turnPath.p0.y + turnProfile.entry.dx * offset },
+            { x: turnPath.p0.x - turnProfile.incoming.dy * offset, y: turnPath.p0.y + turnProfile.incoming.dx * offset },
             { x: -turnProfile.incoming.dy * offset, y: turnProfile.incoming.dx * offset },
             { x: turnPath.p3.x - turnProfile.outgoing.dy * offset, y: turnPath.p3.y + turnProfile.outgoing.dx * offset }
           ];
@@ -329,7 +329,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.fillRect(-tile * 0.5, -tile * 0.225, tile, Math.max(1, tile * 0.018));
       }
       // Straight machine couplers are only drawn on straight segments.
-      // An elbow already reaches both tile edges along its curved centerline;
+      // An elbow already reaches both tile edges along its square centerline;
       // drawing horizontal couplers on it creates a false crossbar.
       if (!turnProfile) {
         const machineConnection = getBeltMachineConnectionProfile(b, state.placedBuildings || []);
