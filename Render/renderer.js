@@ -198,7 +198,7 @@ export {
   getBuildingGroundIdentity,
   getBuildingGroundApron,
   getHubPerimeterVisualProfile
-} from "./structure-renderer.js";
+} from "./structure-renderer.js?v=clean-building-ground-v1";
 
 export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   const animationTime = performance.now() * 0.001;
