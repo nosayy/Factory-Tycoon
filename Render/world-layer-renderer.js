@@ -28,7 +28,7 @@ import {
   getBuildingAtlasSpriteTransform,
   getBeltItemVisualPosition,
   getBeltTurnProfile
-} from "./visual-profiles.js?v=belt-quarter-circle-v7";
+} from "./visual-profiles.js?v=belt-quarter-circle-v8";
 import { getBuildingRenderRotation, getMachineOperationalStatus, getBeltMachineConnectionProfile, getConveyorVisualProfile } from "./machine-profiles.js";
 
 export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy) {
