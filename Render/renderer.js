@@ -519,9 +519,9 @@ export function getLogisticsConnectionVisuals(state, building) {
     return x >= candidate.x && x < candidate.x + w && y >= candidate.y && y < candidate.y + h;
   };
   const hasInputBelt = (x, y) => placed.some((candidate) => {
-    if (candidate.type !== "belt") return false;
+    if (candidate.type !== "belt" || candidate.x !== x || candidate.y !== y) return false;
     const beltDir = candidate.dir || { dx: 1, dy: 0 };
-    return candidate.x + beltDir.dx === x && candidate.y + beltDir.dy === y;
+    return candidate.x + beltDir.dx === building.x && candidate.y + beltDir.dy === building.y;
   });
   const hasOutputTarget = (x, y, outputDir) => placed.some((candidate) => {
     if (candidate === building || !footprintContains(candidate, x, y)) return false;
