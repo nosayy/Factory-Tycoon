@@ -2,6 +2,7 @@ import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS } from "../Data/items.js";
 import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
 import { getBuildingSpriteIndex, getMinerConveyorLinkProfile } from "./visual-profiles.js";
+import { getBuildingRenderRotation } from "./machine-profiles.js";
 import {
   getProductionMachineAccent,
   getMachineDetailProfile,
@@ -608,3 +609,21 @@ export function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, s
   ctx.fillRect(x + w * 0.34, y + h * 0.9, w * 0.58, Math.max(1.5, tile * 0.025));
   ctx.restore();
 }
+
+
+export function drawProductionMachine(ctx, type, px, py, tile, color, selected, time, dir, footprint, status) {
+  const angle = getBuildingRenderRotation(dir);
+  if (!angle) {
+    drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, footprint, status);
+    return;
+  }
+  const width = Math.max(1, Number(footprint?.w) || 1) * tile;
+  const height = Math.max(1, Number(footprint?.h) || 1) * tile;
+  ctx.save();
+  ctx.translate(px + width / 2, py + height / 2);
+  ctx.rotate(angle);
+  ctx.translate(-(px + width / 2), -(py + height / 2));
+  drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected, time, footprint, status);
+  ctx.restore();
+}
+

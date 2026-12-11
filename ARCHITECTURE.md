@@ -61,6 +61,7 @@ Two duplicate imports of the same data module were found and consolidated: `Rend
 - `Render/character-renderer.js` draws the human and robot worker avatar from those profiles. The main render loop retains the entity ordering and passes its canvas/timing context through a thin adapter.
 - `Render/drone-renderer.js` draws the drone body, rotors, cargo and status labels. Drone routes and cargo state remain computed by the visual-profile module; only the sprite drawing is extracted.
 - `Render/actor-renderer.js` draws colonists, the player's destination path and local/remote player avatars. It composes character profiles and the shared avatar sprite renderer.
+- `Render/world-layer-renderer.js` draws the world-space landmarks, ruins, HUB/furnace/expedition/market/launch structures, placed buildings and conveyor tiles. It receives the world transform and visible bounds from the frame orchestrator.
 - `Render/machine-profiles.js` owns machine status, logistics connection/transfer, animation, extraction and storm visual profiles. It depends on simulation and logistics queries, but not on canvas drawing.
 - `Render/machine-renderer.js` owns machine sprites, operational indicators, miner/transport overlays and direction arrows. It consumes machine profiles and atlas helpers; the main renderer keeps the world-level call order.
 
