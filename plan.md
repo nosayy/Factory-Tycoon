@@ -389,3 +389,12 @@
 - [x] Výstup sa kontroluje podľa skutočného smeru a portu; pri pásoch sa vyžaduje správna orientácia, ostatné cieľové budovy sa rozpoznávajú na susednej dlaždici.
 - [x] Pridané testy pre sklad s/bez odberu, prázdny sklad, naložený a zablokovaný rozdeľovač, zlučovač a vypnutý uzol.
 - [ ] Manuálne overiť prekrytie štítkov na tablete pri viacerých susediacich skladoch a rozbočovačoch.
+
+
+### Logistické porty — vstupy, výstupy a odbočky
+- [x] Rozdeľovač kreslí samostatný vstup, priamy výstup a bočný výstup podľa jeho aktuálnej orientácie.
+- [x] Zlučovač kreslí tri fyzické vstupy a jeden výstup; pripojenie vstupu sa overuje podľa smeru prichádzajúceho pásu.
+- [x] Sklad zobrazuje výstupný port a reálne prichádzajúce pásy po obvode celej plochy skladu.
+- [x] Porty majú zelené potvrdenie platného napojenia a tlmený/žltý signál chýbajúceho napojenia; legacy otočené footprinty sú rešpektované.
+- [x] Regresné testy pokrývajú splitter, merger, sklad, nesprávne/chýbajúce odbočky a otočený uzol.
+- [ ] Manuálne overiť čitateľnosť spojovacích čiar pri zoomovaní a hustých výrobných zhlukoch na tablete.
