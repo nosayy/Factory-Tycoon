@@ -1,6 +1,6 @@
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
-import { isTileUnlocked, getBiomeMiningMultiplier } from "../Core/simulation.js";
+import { isTileUnlocked, getBiomeMiningMultiplier } from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
 import { getBiomeRegionAt } from "../Data/planets.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
 import { getDepositVisualProfile, getDepositVisualRadius } from "./biome-profiles.js";
