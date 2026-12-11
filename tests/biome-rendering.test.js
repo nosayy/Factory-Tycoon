@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getBuildingGroundApron, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getBuildingGroundApron, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getAvatarFacingPose, getAvatarWalkMotion, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
 
 test("building foundations use one restrained footprint-aligned steel apron", () => {
   const apron = getBuildingGroundApron({
@@ -17,6 +17,26 @@ test("building foundations use one restrained footprint-aligned steel apron", ()
   });
   assert.equal(getBuildingGroundApron({ type: "belt", x: 1, y: 1, w: 1, h: 1 }, 16), null);
   assert.equal(getBuildingGroundApron({ type: "smelter", x: 1, y: 1 }, 0), null);
+});
+
+test("avatar gait drives arms and legs along all eight facing directions", () => {
+  const phase = Math.PI / 2;
+  const directions = [
+    [1, 0], [1, 1], [0, 1], [-1, 1],
+    [-1, 0], [-1, -1], [0, -1], [1, -1]
+  ];
+  for (const [x, y] of directions) {
+    const pose = getAvatarFacingPose(x, y);
+    const motion = getAvatarWalkMotion(phase, pose, 10, true);
+    assert.ok(Math.abs(motion.strideX) + Math.abs(motion.strideY) > 0);
+    assert.ok(Math.abs(motion.armSwingX) + Math.abs(motion.armSwingY) > 0);
+    assert.ok(Math.abs(motion.botArmSwingX) + Math.abs(motion.botArmSwingY) > 0);
+    assert.ok(Math.abs(motion.strideX) <= 4.2 + 1e-9);
+    assert.ok(Math.abs(motion.strideY) <= 2 + 1e-9);
+  }
+  const idle = getAvatarWalkMotion(phase, getAvatarFacingPose(0, -1), 10, true);
+  assert.equal(getAvatarWalkMotion(0, getAvatarFacingPose(1, 0), 10).strideX, 0);
+  assert.equal(idle.strideX, 0);
 });
 
 test("player, robots and drones keep consistent readable scale at mobile and desktop tile sizes", () => {
