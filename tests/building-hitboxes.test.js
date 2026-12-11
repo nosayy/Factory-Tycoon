@@ -4,6 +4,17 @@ import { getBuildingSpriteHitboxTypes, isPointInBuildingSpriteHitbox, isCircleOv
 
 function spritePoint(type, x, y, cellX, cellY, w = 1, h = 1) {
   if (type === "hub") return [x - 0.34 + cellX / 400 * (w + 0.68), y - 0.34 + cellY / 400 * (h + 0.68)];
+  if (["furnaceSite", "launchPad", "expeditionPad", "marketPost"].includes(type)) {
+    const bounds = {
+      furnaceSite: { x: x - .04, y: y + .44, w: w + .08, h: 1.58 },
+      launchPad: { x: x - .02, y: y + .44, w: w + .04, h: 1.58 },
+      expeditionPad: { x, y: y + .44, w, h: 1.58 },
+      marketPost: { x, y: y + .44, w, h: 1.58 }
+    }[type];
+    const px = cellX === 200 && cellY === 300 ? 160 : cellX;
+    const py = cellX === 200 && cellY === 300 ? 226 : cellY;
+    return [bounds.x + px / 320 * bounds.w, bounds.y + py / 320 * bounds.h];
+  }
   const width = w * 0.96;
   const height = h * 0.96;
   return [x + (w - width) / 2 + cellX / 400 * width, y + (h - height) / 2 + cellY / 400 * height];
@@ -11,7 +22,7 @@ function spritePoint(type, x, y, cellX, cellY, w = 1, h = 1) {
 
 test("sprite hitboxes cover the visible ground platform for every authored building", () => {
   const types = getBuildingSpriteHitboxTypes();
-  assert.deepEqual(types.sort(), ["assembler", "clinic", "generator", "greenhouse", "habitat_dome", "hub", "logistics_office", "merger", "miner", "nuclear_reactor", "recreation_hub", "refinery", "smelter", "splitter", "storage"]);
+  assert.deepEqual(types.sort(), ["assembler", "clinic", "expeditionPad", "furnaceSite", "generator", "greenhouse", "habitat_dome", "hub", "launchPad", "logistics_office", "marketPost", "merger", "miner", "nuclear_reactor", "recreation_hub", "refinery", "smelter", "splitter", "storage"]);
   for (const type of types) {
     // Atlas cell point (200,270), the centre of the shared ground platform.
     const [worldX, worldY] = spritePoint(type, 12, 8, 200, 300, 2, 2);
