@@ -10,6 +10,7 @@ import {
   drawBiomeVegetation,
   drawBiomePropLighting
 } from "./biome-renderer.js";
+import { drawTerrainFeatureSurfaces } from "./terrain-feature-renderer.js?v=world-surface-layers-v1";
 
 export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy, animationTime = 0 }) {
   // Predpočítané polia ložísk: bez opakovaného prechádzania všetkých ložísk pre každú dlaždicu.
@@ -459,4 +460,7 @@ export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy
       }
     }
   }
+  // Continuous environmental surfaces are rendered once in world space after
+  // the base terrain pass; their silhouettes are not constrained to tile edges.
+  drawTerrainFeatureSurfaces({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy, animationTime });
 }
