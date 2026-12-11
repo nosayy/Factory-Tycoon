@@ -3838,14 +3838,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     })();
     if (spriteDrawn) {
       // Preserve live information on top of the authored sprite art.
-      const pulse = 0.55 + 0.45 * Math.sin(animationTime * 3.2 + px * 0.02);
-      ctx.save();
-      ctx.globalAlpha = 0.45 + pulse * 0.45;
-      ctx.fillStyle = b.type === "habitat_dome" ? "#a5f3fc" : b.type === "greenhouse" ? "#bef264" : b.type === "recreation_hub" ? "#c4b5fd" : b.type === "clinic" ? "#fda4af" : b.type === "logistics_office" ? "#fbbf24" : b.type === "nuclear_reactor" ? "#5eead4" : b.type === "splitter" ? "#7dd3fc" : b.type === "merger" ? "#d8b4fe" : "#5eead4";
-      ctx.beginPath();
-      ctx.arc(cx + tile * 0.29, cy + tile * 0.2, Math.max(1.5, tile * 0.035), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
+      // The authored atlas sprite owns its lamps and emissive details.
+      // Avoid adding a generic marker at the same position on every building.
       if (["storage", "splitter", "merger"].includes(b.type)) {
         // Keep logistics buildings free of technical status labels.
       }
