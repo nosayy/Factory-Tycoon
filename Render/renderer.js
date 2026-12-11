@@ -185,7 +185,7 @@ import {
   getHubPerimeterVisualProfile,
   drawHubPerimeter,
   drawHubStructure
-} from "./structure-renderer.js";
+} from "./structure-renderer.js?v=hub-storage-fix-2";
 export {
   getFurnaceConstructionStage,
   getLaunchModuleVisualStage,
