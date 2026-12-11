@@ -1,5 +1,5 @@
 import { BUILDINGS } from "../Data/buildings.js";
-import { ITEMS } from "../Data/items.js";
+import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, getBiomeMiningMultiplier } from "../Core/simulation.js";
 import { getBiomeRegionAt } from "../Data/planets.js";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
