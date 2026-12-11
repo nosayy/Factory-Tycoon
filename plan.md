@@ -326,3 +326,11 @@
 - [x] Ide výhradne o dekoráciu pod budovou. Nepridáva kolízie, rezervované miesta, povinné rozmiestnenie ani logistické cesty.
 - [x] Pridané regresné testy kategórií a výnimiek.
 - [ ] Overiť kontrast a čitateľnosť na tablete pri malom zoome a pri prekrývaní viacerých budov.
+
+### Priemyselné podlahové základy pod hráčovými budovami
+- [x] Rozšírené farebné identifikačné značky o nízky tmavý montážny podklad, aby budovy vizuálne sedeli do terénu.
+- [x] Pridaný jemný obrys a štyri rohové montážne body podľa kategórie budovy.
+- [x] Podklad používa skutočný uložený pôdorys budovy; otočené a staršie budovy bez rozmerov dostanú správne bezpečné rozmery.
+- [x] Značenie sa kreslí pod sprite a nezasahuje do stavebnej mriežky, kolízií, pohybu, pásov ani logistiky.
+- [x] Pridaný test geometrie pri otočení, starých uložených rozmeroch a nepodporovaných typoch.
+- [ ] Overiť, či sa podklady pri hustom zoskupení budov vizuálne nezlievajú a či sú čitateľné na tablete.
