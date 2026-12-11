@@ -245,6 +245,9 @@ export function installDebugConsole() {
   const metrics = root.querySelector("#factory-debug-metrics");
   const copyButton = root.querySelector("#factory-debug-copy");
   const markButton = root.querySelector("#factory-debug-mark");
+  const markForm = root.querySelector("#factory-debug-mark-form");
+  const markInput = root.querySelector("#factory-debug-mark-input");
+  const markCancel = root.querySelector("#factory-debug-mark-cancel");
   const openPanel = (open) => {
     panel.classList.toggle("hidden", !open);
     toggle.setAttribute("aria-expanded", String(open));
@@ -254,9 +257,37 @@ export function installDebugConsole() {
   toggle.addEventListener("click", () => openPanel(panel.classList.contains("hidden")));
   root.querySelector("#factory-debug-close")?.addEventListener("click", () => openPanel(false));
   root.querySelector("#factory-debug-clear")?.addEventListener("click", () => store.clear());
+  const closeMarkForm = () => {
+    markForm?.classList.add("hidden");
+    if (markInput) markInput.value = "";
+  };
   markButton?.addEventListener("click", () => {
-    const description = window.prompt("Čo sa práve pokazilo? (napr. pás sa zasekol, tlačidlo nereagovalo)") || "";
-    if (description.trim()) store.markIssue(description.trim());
+    if (!markForm || !markInput) return;
+    markForm.classList.toggle("hidden");
+    if (!markForm.classList.contains("hidden")) {
+      markInput.focus();
+    } else {
+      markInput.value = "";
+    }
+  });
+  markForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const description = markInput?.value?.trim().slice(0, 240) || "";
+    if (!description) {
+      markInput?.focus();
+      return;
+    }
+    store.markIssue(description);
+    closeMarkForm();
+    summary.textContent = "Problém označený a pridaný do časovej osi reportu.";
+  });
+  markCancel?.addEventListener("click", closeMarkForm);
+  markInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeMarkForm();
+      markButton?.focus();
+    }
   });
 
   const render = () => {
