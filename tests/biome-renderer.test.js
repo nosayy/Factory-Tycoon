@@ -31,3 +31,47 @@ test("all five biome surface detail patterns draw safely at normal zoom", () => 
   const skipped = { save() { throw new Error("must skip small zoom"); } };
   assert.doesNotThrow(() => drawBiomeSurfaceDetail(skipped, "strata", 0, 0, 12, 1, 1));
 });
+
+
+test("biome boundary renderer blends only at actual neighboring biome edges in all directions", () => {
+  const cases = [
+    { x: 33, y: 10, expected: "east" },
+    { x: 34, y: 10, expected: "west" },
+    { x: 10, y: 33, expected: "south" },
+    { x: 10, y: 34, expected: "north" }
+  ];
+  for (const sample of cases) {
+    const gradients = [];
+    const fills = [];
+    const ctx = {
+      save() {}, restore() {},
+      createLinearGradient(...args) {
+        const gradient = { args, stops: [], addColorStop(...stop) { this.stops.push(stop); } };
+        gradients.push(gradient);
+        return gradient;
+      },
+      fillRect(...args) { fills.push(args); }
+    };
+    const region = sample.x === 34 || sample.y === 34
+      ? (sample.x === 34 ? "copper_dunes" : "silicon_highlands")
+      : "rustlands";
+    const biome = {
+      accent: region === "rustlands" ? "#9b6840" : region === "copper_dunes" ? "#e28a45" : "#78d8ef"
+    };
+    drawBiomeTransition(ctx, region, biome, 0, 0, 32, sample.x, sample.y, { planetId: "aethel-4" });
+    assert.ok(gradients.length > 0, `${sample.expected} edge should create a transition gradient`);
+    assert.equal(gradients.length, fills.length, "each transition gradient must be applied to a surface strip");
+    assert.ok(gradients.every((gradient) => gradient.stops.length === 2));
+  }
+});
+
+test("biome boundary renderer does not add transition overlays inside a uniform biome", () => {
+  const calls = [];
+  const ctx = {
+    save() {}, restore() {},
+    createLinearGradient() { calls.push("gradient"); return { addColorStop() {} }; },
+    fillRect() { calls.push("fill"); }
+  };
+  drawBiomeTransition(ctx, "rustlands", { accent: "#9b6840" }, 0, 0, 32, 12, 12, { planetId: "aethel-4" });
+  assert.deepEqual(calls, []);
+});
