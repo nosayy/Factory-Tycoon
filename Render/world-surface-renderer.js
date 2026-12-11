@@ -99,6 +99,111 @@ function traceSmoothBiomeLoops(ctx, loops, tile, ox, oy) {
   }
 }
 
+
+// Fine-grain ground materials are sampled in continuous world coordinates.
+// This keeps the surface organic (never tile-stamped) and stable while the camera moves.
+function groundHash(x, y, seed = 0) {
+  let value = (Math.imul(Math.floor(x * 1000) + 1, 374761393) ^
+    Math.imul(Math.floor(y * 1000) + 1, 668265263) ^
+    Math.imul(seed + 1, 1442695041)) | 0;
+  value = Math.imul(value ^ (value >>> 13), 1274126177);
+  return (value ^ (value >>> 16)) >>> 0;
+}
+
+const GROUND_MATERIALS = {
+  strata: { density: 0.78, colors: ["#a97850", "#76513a", "#c08b60"], shape: "gravel" },
+  dune: { density: 0.68, colors: ["#e2ad70", "#b87943", "#f0c58e"], shape: "sand" },
+  crystal: { density: 0.62, colors: ["#8bc9d9", "#4e879d", "#d2f3f8"], shape: "mineral" },
+  mire: { density: 0.58, colors: ["#73836b", "#1c2825", "#a0a98a"], shape: "carbon" },
+  lava: { density: 0.72, colors: ["#251f22", "#554044", "#8c4c42"], shape: "basalt" }
+};
+
+export function getGroundTextureSamples(motif, minX, maxX, minY, maxY, spacing = 0.82) {
+  const material = GROUND_MATERIALS[motif];
+  if (!material || ![minX, maxX, minY, maxY, spacing].every(Number.isFinite) || spacing <= 0) return [];
+  const samples = [];
+  const startX = Math.floor(minX / spacing);
+  const endX = Math.ceil(maxX / spacing);
+  const startY = Math.floor(minY / spacing);
+  const endY = Math.ceil(maxY / spacing);
+  for (let gy = startY; gy <= endY; gy++) {
+    for (let gx = startX; gx <= endX; gx++) {
+      const seed = gy * 193 + gx * 389 + motif.length * 977;
+      const chance = groundHash(gx, gy, seed) / 4294967295;
+      if (chance > material.density) continue;
+      const jitterX = groundHash(gx, gy, seed + 1) / 4294967295;
+      const jitterY = groundHash(gx, gy, seed + 2) / 4294967295;
+      samples.push({
+        x: (gx + 0.18 + jitterX * 0.64) * spacing,
+        y: (gy + 0.18 + jitterY * 0.64) * spacing,
+        size: 0.035 + (groundHash(gx, gy, seed + 3) / 4294967295) * 0.075,
+        variant: Math.floor((groundHash(gx, gy, seed + 4) / 4294967295) * 3)
+      });
+    }
+  }
+  return samples;
+}
+
+function drawGroundMaterial(ctx, region, motif, tile, ox, oy, minTx, maxTx, minTy, maxTy) {
+  const material = GROUND_MATERIALS[motif];
+  if (!material || tile < 8) return;
+  const left = Math.max(region.x1, minTx - 1);
+  const right = Math.min(region.x2 + 1, maxTx + 1);
+  const top = Math.max(region.y1, minTy - 1);
+  const bottom = Math.min(region.y2 + 1, maxTy + 1);
+  if (right <= left || bottom <= top) return;
+  const samples = getGroundTextureSamples(motif, left, right, top, bottom);
+  ctx.save();
+  ctx.globalAlpha = motif === "strata" ? 0.48 : 0.38;
+  for (const sample of samples) {
+    const x = ox + sample.x * tile;
+    const y = oy + sample.y * tile;
+    const radius = Math.max(0.65, tile * sample.size);
+    ctx.fillStyle = material.colors[sample.variant];
+    ctx.strokeStyle = material.colors[(sample.variant + 1) % material.colors.length];
+    if (material.shape === "gravel" || material.shape === "basalt") {
+      ctx.beginPath();
+      ctx.moveTo(x - radius * 1.4, y + radius * 0.25);
+      ctx.lineTo(x - radius * 0.35, y - radius * (sample.variant === 1 ? 1.1 : 0.65));
+      ctx.lineTo(x + radius * 1.2, y - radius * 0.2);
+      ctx.lineTo(x + radius * 0.55, y + radius * 0.8);
+      ctx.closePath();
+      ctx.fill();
+      if (material.shape === "basalt" && sample.variant === 2) {
+        ctx.globalAlpha = 0.22;
+        ctx.strokeStyle = "#e06b4d";
+        ctx.lineWidth = Math.max(0.5, tile * 0.009);
+        ctx.stroke();
+        ctx.globalAlpha = 0.38;
+      }
+    } else if (material.shape === "sand") {
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius * 1.8, radius * 0.62, -0.18 + sample.variant * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (material.shape === "mineral") {
+      ctx.beginPath();
+      ctx.moveTo(x, y - radius * 1.2);
+      ctx.lineTo(x + radius * 0.75, y + radius * 0.65);
+      ctx.lineTo(x - radius * 0.7, y + radius * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius * 1.45, radius * 0.7, sample.variant * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      if (sample.variant === 2) {
+        ctx.strokeStyle = "#9aa58a";
+        ctx.lineWidth = Math.max(0.45, tile * 0.008);
+        ctx.beginPath();
+        ctx.moveTo(x - radius, y);
+        ctx.lineTo(x + radius * 1.3, y - radius * 0.25);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
 function drawBiomeContours(ctx, region, biome, tile, ox, oy) {
   const left = ox + region.x1 * tile;
   const top = oy + region.y1 * tile;
@@ -200,6 +305,7 @@ export function drawContinuousBiomeBackground({ ctx, state, tile, ox, oy, minTx 
     ctx.beginPath();
     traceSmoothBiomeLoops(ctx, loops, tile, ox, oy);
     ctx.clip();
+    drawGroundMaterial(ctx, region, biome.motif, tile, ox, oy, minTx, maxTx, minTy, maxTy);
     drawBiomeContours(ctx, region, biome, tile, ox, oy);
     const centerX = ox + (region.x1 + region.x2 + 1) * tile * 0.5;
     const centerY = oy + (region.y1 + region.y2 + 1) * tile * 0.5;
