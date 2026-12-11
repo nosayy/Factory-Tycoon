@@ -19,8 +19,11 @@ import {
 
 test("biome formation and decoration clearance use safe deterministic bounds", () => {
   assert.equal(shouldDrawBiomeFormation(32, 0), true);
-  assert.equal(shouldDrawBiomeFormation(8, 0), false);
+  assert.equal(shouldDrawBiomeFormation(32, 37), true);
+  assert.equal(shouldDrawBiomeFormation(32, -37), true);
   assert.equal(shouldDrawBiomeFormation(32, 4), false);
+  assert.equal(shouldDrawBiomeFormation(32, 37.5), false);
+  assert.equal(shouldDrawBiomeFormation(8, 0), false);
   assert.equal(shouldDrawBiomeFormation(32, 0, true), false);
   const clearance = getBiomeDecorationClearanceTiles([{ x: 2, y: 3, item: "iron_ore" }], [{ x: 8, y: 9 }]);
   assert.ok(clearance.has("2,3"));
