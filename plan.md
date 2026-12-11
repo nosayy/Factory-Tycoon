@@ -63,7 +63,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Zámerný výplňový región `legacy_start_fill` je správne vyňatý z požiadavky na vlastné ložisko.
 - [x] V priemyselnom prepojení je doplnená železná žila.
 - [~] Ložiská majú mierne zväčšenú, podľa bohatosti škálovanú siluetu; ruiny majú o 8 % väčšiu čitateľnú siluetu. Pridané regresné testy mierky; vizuálna kontrola na tablete zostáva otvorená.
-- [ ] Overiť v reálnej hre, že každý dôležitý zdroj je dosiahnuteľný a jeho využitie dáva zmysel v poradí progresie.
+- [~] Pridané automatické kontroly: všetky ložiská sú v hraniciach mapy, používajú známe predmety a patria do existujúceho regiónu/sektora; každý z piatich biómov má ložisko; štartovacia pec má železo a uhlie v odomknutom sektore; ciele ťažobných stanovíšť v kapitole 6 odkazujú na správne ložiská; výrobné recepty a fázy modulu používajú definované predmety. Reálny herný priechod a kontrola dosahu ťažby zostávajú otvorené.
 - [ ] Skontrolovať, či žiadne ložisko nie je zakryté ruinou, budovou, dekoráciou alebo mimo dosahu ťažby.
 - [ ] Overiť, že hráč má pred odomknutím ďalšieho sektora dostatok dostupných možností na pokračovanie — bez soft-locku.
 
