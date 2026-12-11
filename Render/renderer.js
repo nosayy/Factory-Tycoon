@@ -5162,7 +5162,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   const safeTop = Math.max(58, Number(state._hudSafeTop) || 76);
   const safeBottom = Math.max(76, Number(state._hudSafeBottom) || 96);
   const activeId = state.movingBuildingId || state.selectedBuildingId;
-  if (activeId) {
+  // Contextové tlačidlá patria výhradne do Build Mode. V režime hrania
+  // nesmú byť ani vykreslené, ani vložené do hit-test zoznamu.
+  if (state.buildMode && activeId) {
     const b = state.placedBuildings.find((item) => item.id === activeId);
     if (b) {
       const rawBx = ox + (b.x + 0.5) * tile;
@@ -5197,7 +5199,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       }
       ctx.textBaseline = "alphabetic";
     }
-  } else if (previewTile && previewType) {
+  } else if (state.buildMode && previewTile && previewType) {
     const rawBx = ox + (previewTile.x + 0.5) * tile;
     const rawBy = oy + previewTile.y * tile - 24;
     const bx = Math.max(54, Math.min(vw - 54, rawBx));
