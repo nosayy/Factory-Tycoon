@@ -54,7 +54,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [~] Doplniť a vizuálne skontrolovať veľké terénne prvky: vrstvené skaly, duny, kryštály, mokrade a lávové platne.
 - [ ] Skontrolovať, či sa biómy dajú rozoznať aj pri bežnom priblížení kamery na mobile.
 - [ ] Skontrolovať prechody medzi biómami — bez ostrých náhodných švov, opakovania rovnakých dekorácií a vizuálneho preplnenia.
-- [ ] Overiť, že dekorácie zodpovedajú prostrediu a nezakrývajú ložiská, budovy ani dôležité objekty.
+- [~] Výrazné terénne dekorácie a vegetácia teraz vynechávajú ochranný priestor okolo ložísk a ruín; pridané testy pre ložiská, širší priestor pri rope a okolie ruín. Vizuálna kontrola na tablete zostáva otvorená.
 
 ### 1.3 Zdroje a ložiská
 
