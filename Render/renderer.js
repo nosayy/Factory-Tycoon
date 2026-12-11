@@ -691,6 +691,39 @@ export function getMachineFlowVisualProfile(state, building) {
   };
 }
 
+export function getMachineInputTransferVisualProfiles(state, building) {
+  if (!building || !["smelter", "refinery", "assembler"].includes(building.type)) return [];
+  let accepted = [];
+  if (building.type === "smelter") accepted = Object.keys(SMELTER_RECIPES_FOR_RENDER);
+  else if (building.type === "refinery") accepted = Object.keys(REFINERY_RECIPES_FOR_RENDER);
+  else {
+    const recipe = ASSEMBLER_RECIPES_FOR_RENDER[building.recipeId || "wire_coil"];
+    accepted = Object.keys(recipe?.inputs || {});
+  }
+  if (!accepted.length) return [];
+  const def = BUILDINGS[building.type] || {};
+  const vertical = building.dir?.dx === 0 && building.dir?.dy !== 0;
+  const w = Math.max(1, Number(building.w) || (vertical ? Number(def.footprintH) : Number(def.footprintW)) || 1);
+  const h = Math.max(1, Number(building.h) || (vertical ? Number(def.footprintW) : Number(def.footprintH)) || 1);
+  const x = Number(building.x) || 0;
+  const y = Number(building.y) || 0;
+  return (state?.placedBuildings || []).filter((belt) => belt.type === "belt").flatMap((belt) => {
+    const dir = belt.dir || { dx: 1, dy: 0 };
+    const targetX = belt.x + dir.dx;
+    const targetY = belt.y + dir.dy;
+    if (targetX < x || targetX >= x + w || targetY < y || targetY >= y + h) return [];
+    const items = Array.isArray(belt.items) ? belt.items : (belt.itemOnBelt ? [{ id: belt.itemOnBelt, progress: belt.beltProgress || 0 }] : []);
+    const item = items.filter((entry) => accepted.includes(entry.id)).sort((a, b) => (Number(b.progress) || 0) - (Number(a.progress) || 0))[0];
+    if (!item) return [];
+    return [{
+      beltId: belt.id || null, itemId: item.id, targetX, targetY,
+      beltX: belt.x, beltY: belt.y,
+      progress: Math.max(0, Math.min(1, Number(item.progress) || 0)),
+      color: ITEMS[item.id]?.color || "#facc15"
+    }];
+  });
+}
+
 export function getMachineOutputTransferVisualProfile(state, building, timeSeconds = 0) {
   if (!building || !["smelter", "refinery", "assembler"].includes(building.type)) return null;
   const outputEntry = Object.entries(building.outputs || {})
@@ -817,6 +850,47 @@ export function getMinerExtractionVisualProfile(building, deposit, timeSeconds =
     contactPulse: active ? 0.5 + 0.5 * Math.sin(time * 9.5) : 0,
     item: typeof deposit?.item === "string" ? deposit.item : "iron_ore"
   };
+}
+
+function drawMachineInputTransferOverlay(ctx, tile, building, state) {
+  const profiles = getMachineInputTransferVisualProfiles(state, building);
+  if (!profiles.length) return;
+  const def = BUILDINGS[building.type] || {};
+  const vertical = building.dir?.dx === 0 && building.dir?.dy !== 0;
+  const w = Math.max(1, Number(building.w) || (vertical ? Number(def.footprintH) : Number(def.footprintW)) || 1);
+  const h = Math.max(1, Number(building.h) || (vertical ? Number(def.footprintW) : Number(def.footprintH)) || 1);
+  const x = Number(building.x) || 0;
+  const y = Number(building.y) || 0;
+  ctx.save();
+  for (const profile of profiles) {
+    const sx = (profile.beltX + 0.5) * tile;
+    const sy = (profile.beltY + 0.5) * tile;
+    const tx = (profile.targetX + 0.5) * tile;
+    const ty = (profile.targetY + 0.5) * tile;
+    const edgeX = Math.max(x + 0.08, Math.min(x + w - 0.08, profile.targetX + 0.5));
+    const edgeY = Math.max(y + 0.08, Math.min(y + h - 0.08, profile.targetY + 0.5));
+    const ex = edgeX * tile;
+    const ey = edgeY * tile;
+    ctx.strokeStyle = profile.color;
+    ctx.globalAlpha = 0.58;
+    ctx.lineWidth = Math.max(2, tile * 0.05);
+    ctx.setLineDash([tile * 0.07, tile * 0.05]);
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.setLineDash([]);
+    const t = Math.max(0.04, Math.min(0.96, profile.progress));
+    const px = sx + (tx - sx) * t;
+    const py = sy + (ty - sy) * t;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = profile.color;
+    ctx.shadowColor = profile.color;
+    ctx.shadowBlur = tile * 0.13;
+    ctx.beginPath(); ctx.arc(px, py, Math.max(2.5, tile * 0.065), 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = Math.max(1, tile * 0.016);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawMachineOutputTransferOverlay(ctx, tile, building, state, time) {
@@ -3702,6 +3776,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         if (["smelter", "refinery", "assembler"].includes(b.type)) {
           drawMachineFlowOverlay(ctx, tile, b, getMachineFlowVisualProfile(state, b));
           drawMachineOutputTransferOverlay(ctx, tile, b, state, animationTime);
+          drawMachineInputTransferOverlay(ctx, tile, b, state);
         }
         if (b.type === "miner") {
           const deposit = (state.deposits || []).find((item) => item.x === b.x && item.y === b.y);
