@@ -115,7 +115,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Opravené odovzdanie pracovného profilu robotovi, ktoré spôsobovalo chybu pri pracovnej animácii.
 - [ ] Vizuálne overiť pohyb postavy vo všetkých smeroch a pri zastavení.
 - [ ] Vizuálne overiť pracovný cyklus robotov a to, že ich animácia zodpovedá činnosti.
-- [~] Náklad zostáva viditeľný aj pri prechode medzi segmentmi; pri prázdnom `items` renderer obnoví legacy `itemOnBelt`. Diel sa teraz natáča podľa dotyčnice pásu. Zákruta používa animované priečne lamely, kovové bočnice a drážku v rovnakej Bézierovej dráhe ako pohyb nákladu. Zostáva overiť vzhľad a plynulosť v hre na tablete.
+- [~] Náklad zostáva viditeľný aj pri prechode medzi segmentmi; pri prázdnom `items` renderer obnoví legacy `itemOnBelt`. Diel sa teraz natáča podľa dotyčnice pásu. Opravená chyba, ktorá úplne rušila kreslenie oblúka: konštrukcia Bézierovej krivky používala neexistujúce `turnPath.entry`; teraz odovzdáva skutočný vstupný vektor `turnProfile.entry`. Cache rendereru zvýšená na v6. Zákruta používa animované priečne lamely, kovové bočnice a drážku v rovnakej Bézierovej dráhe ako pohyb nákladu. Zostáva overiť vzhľad a plynulosť v hre na tablete.
 - [~] Letová animácia dronov rozlišuje vzlet, cestovný let a pristátie; výška sa premieta do tieňa, rotor a kývanie tela sa prispôsobujú fáze letu a návrat zachováva smerovú fázu. Pridané regresné testy hraníc a vizuálnych parametrov; skutočné správanie a čitateľnosť treba ešte potvrdiť na tablete.
 - [ ] Skontrolovať denné/nočné a poveternostné efekty, ak sú aktívne v hre; nesmú znižovať čitateľnosť.
 - [ ] Skontrolovať výkon animácií na mobilnom/tabletovom rozlíšení.
