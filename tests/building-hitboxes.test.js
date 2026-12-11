@@ -108,3 +108,31 @@ test("splitter and merger use their own solid isometric junction hitboxes", () =
     assert.equal(isCircleOverlappingBuildingSprite(type, cornerX, cornerY, 0.02, 20, 20, 2, 2), false, type);
   }
 });
+
+
+test("fixed world facilities use tight SVG hitboxes and solid-only player collision", () => {
+  const fixtures = [
+    ["furnaceSite", 14, 8, 2, 2, 160, 150],
+    ["launchPad", 9, 16, 3, 2, 160, 150],
+    ["expeditionPad", 16, 6, 2, 2, 160, 150],
+    ["marketPost", 14, 11, 2, 2, 160, 180]
+  ];
+  for (const [type, x, y, w, h, bodyX, bodyY] of fixtures) {
+    const bounds = {
+      furnaceSite: { x: x - .04, y: y + .44, w: w + .08, h: 1.58 },
+      launchPad: { x: x - .02, y: y + .44, w: w + .04, h: 1.58 },
+      expeditionPad: { x, y: y + .44, w, h: 1.58 },
+      marketPost: { x, y: y + .44, w, h: 1.58 }
+    }[type];
+    const px = bounds.x + bodyX / 320 * bounds.w;
+    const py = bounds.y + bodyY / 320 * bounds.h;
+    assert.equal(isPointInBuildingSpriteHitbox(type, px, py, x, y, w, h), true, type);
+    assert.equal(isCircleOverlappingBuildingSprite(type, px, py, .01, x, y, w, h), true, type);
+
+    // Empty corners of the logical footprint stay selectable/walkable as terrain.
+    const cornerX = x + .08;
+    const cornerY = y + .08;
+    assert.equal(isPointInBuildingSpriteHitbox(type, cornerX, cornerY, x, y, w, h), false, type);
+    assert.equal(isCircleOverlappingBuildingSprite(type, cornerX, cornerY, .01, x, y, w, h), false, type);
+  }
+});
