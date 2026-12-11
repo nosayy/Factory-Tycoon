@@ -19,18 +19,18 @@ export const PLANETS = {
     zones: [
       { id: "start_zone", name: "Centrálna plošina", biome: "rustlands", x1: 0, y1: 0, x2: 42, y2: 37, unlocked: true, cost: 0, padX: null, padY: null },
       { id: "east_copper_zone", name: "Východné medené duny", biome: "copper_dunes", x1: 42, y1: 0, x2: 79, y2: 48, unlocked: false, cost: 220, padX: 60, padY: 20 },
-      { id: "north_silicon_zone", name: "Kremíkový hrebeň", biome: "silicon_highlands", x1: 6, y1: 0, x2: 55, y2: 34, unlocked: false, cost: 360, padX: 30, padY: 6 },
+      { id: "north_silicon_zone", name: "Kremíkový hrebeň", biome: "silicon_highlands", x1: 6, y1: 0, x2: 55, y2: 44, unlocked: false, cost: 360, padX: 30, padY: 6 },
       { id: "south_industrial_zone", name: "Južný priemyselný sektor", biome: "rustlands", x1: 0, y1: 38, x2: 42, y2: 79, unlocked: false, cost: 520, padX: 29, padY: 42 },
       { id: "west_coal_zone", name: "Uhoľná panva", biome: "carbon_basin", x1: 0, y1: 43, x2: 43, y2: 79, unlocked: false, cost: 450, padX: 14, padY: 64 },
-      { id: "deep_volcano_zone", name: "Juhovýchodná vulkanická roklina", biome: "volcanic_rift", x1: 40, y1: 39, x2: 79, y2: 79, unlocked: false, cost: 900, padX: 66, padY: 64 }
+      { id: "deep_volcano_zone", name: "Juhovýchodná vulkanická roklina", biome: "volcanic_rift", x1: 38, y1: 39, x2: 79, y2: 79, unlocked: false, cost: 900, padX: 66, padY: 64 }
     ],
     // Päť nízkofrekvenčných polí vytvára súvislé, organické hranice biomov bez izolovaných kapsí.
     worldRegions: [
       { id: "rustlands_field", zoneId: "start_zone", biome: "rustlands", anchorX: 15, anchorY: 24, fieldSeed: 0, x1: 0, y1: 0, x2: 43, y2: 53 },
       { id: "copper_dunes_field", zoneId: "east_copper_zone", biome: "copper_dunes", anchorX: 62, anchorY: 20, fieldSeed: 1, x1: 41, y1: 0, x2: 79, y2: 49 },
-      { id: "silicon_highlands_field", zoneId: "north_silicon_zone", biome: "silicon_highlands", anchorX: 30, anchorY: 12, fieldSeed: 2, x1: 5, y1: 0, x2: 55, y2: 34 },
+      { id: "silicon_highlands_field", zoneId: "north_silicon_zone", biome: "silicon_highlands", anchorX: 30, anchorY: 12, fieldSeed: 2, x1: 5, y1: 0, x2: 55, y2: 44 },
       { id: "carbon_basin_field", zoneId: "west_coal_zone", biome: "carbon_basin", anchorX: 15, anchorY: 64, fieldSeed: 3, x1: 0, y1: 43, x2: 43, y2: 79 },
-      { id: "volcanic_rift_field", zoneId: "deep_volcano_zone", biome: "volcanic_rift", anchorX: 65, anchorY: 64, fieldSeed: 4, x1: 40, y1: 39, x2: 79, y2: 79 }
+      { id: "volcanic_rift_field", zoneId: "deep_volcano_zone", biome: "volcanic_rift", anchorX: 65, anchorY: 64, fieldSeed: 4, x1: 38, y1: 39, x2: 79, y2: 79 }
     ],
         ruins: [
       { id: "ruin_rust_archive", name: "Archív prvej kolónie", biome: "rustlands", x: 16, y: 16, rewardCredits: 60, salvageItem: "iron_plate", salvageQuantity: 2, lore: "Záznamy dokazujú, že prvá posádka skúšala stabilizovať energetickú sieť." },
