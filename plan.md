@@ -132,7 +132,7 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 ## 2. UX, balans a hrateľnosť — po dokončení Mapy 1
 
 ### 2.1 Oddelené režimy hrania a stavania — priorita
-- [~] Pridané tlačidlo **STAVAŤ / HRANIE**; Build Mode zastaví pohyb, skryje joystick/akciu, povoľuje posun kamery, výber objektu a jeho ťahanie na nové miesto bez otvorenia prevádzkového panelu. Automatický E2E test čaká na CI; presun/rotáciu a dosah treba ešte overiť v prehliadači.
+- [~] Pridané tlačidlo **STAVAŤ / HRANIE** aj prepínanie klávesom `1`; Build Mode zastaví pohyb, skryje joystick/akciu aj stavebnú paletu mimo režimu, povoľuje posun kamery, výber objektu a presun cez plávajúce ovládanie. Dosah stavania je kontrolovaný aj pre Co-op klienta. Automatické E2E testy čakajú na CI; dotykový presun/rotáciu treba ešte overiť v prehliadači.
 - [ ] V režime HRANIE ponechať pohyb hráča a interakcie; stavebné nástroje nesmú zachytávať kliknutia na stroje a pásy.
 - [ ] V režime STAVANIE zastaviť pohyb hráča a skryť/zakázať joystick aj akčné tlačidlo; povoliť posúvanie a približovanie kamery.
 - [ ] V režime STAVANIE kliknutie na existujúci stroj alebo pás vyberie objekt na úpravu, nie jeho prevádzkový panel.
