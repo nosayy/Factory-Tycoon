@@ -23,6 +23,9 @@ test("player, robots and drones keep consistent readable scale at mobile and des
   assert.equal(getCharacterVisualUnit(16), 5.44);
   assert.equal(getCharacterVisualUnit(32), 10.88);
   assert.equal(getCharacterVisualUnit(0), 0.34);
+  assert.equal(getCharacterVisualUnit(16, true), 4.7872);
+  assert.equal(getCharacterVisualUnit(32, true), 9.5744);
+  assert.ok(getCharacterVisualUnit(16, true) < getCharacterVisualUnit(16));
   assert.deepEqual(getDroneVisualDimensions(16), {
     bodyWidth: 5.44,
     bodyHeight: 3.68,
