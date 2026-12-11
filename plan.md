@@ -445,3 +445,13 @@
 - [x] Manažment zobrazuje spoločný zoznam priorít pre stroje, sklady, rozdeľovače a zlučovače.
 - [x] Regresné testy pokrývajú správne porty, chýbajúce vetvy, plný downstream pás, kapacitu skladu a zachovanie pôvodného počtu strojov.
 - [ ] Manuálne overiť diagnostiku v hustej továrni na tablete; najmä otočené uzly a viacnásobné vetvy.
+
+
+### Celá výrobná sieť — trasovanie vetiev
+- [x] Diagnostika sleduje výstupné trasy výrobných strojov cez pásy, rozdeľovače a zlučovače až po koncové budovy.
+- [x] Rozdeľovač rozvetví trasovanie na priamu a bočnú vetvu; sklad a ďalší stroj sa evidujú ako koncové uzly.
+- [x] Report počíta pripojené/izolované/neúplné trasy, počet dosiahnutých uzlov a počet vetiev.
+- [x] Manažment zobrazuje súhrn siete vedľa diagnostiky strojov a logistických uzlov.
+- [x] Regresné testy overujú dve vetvy končiace v skladoch a chýbajúci úsek dopravníka.
+- [ ] Manuálne overiť zložité siete s viacerými rozdeľovačmi, slučkami a otočenými strojmi na tablete.
+- Poznámka: ide o diagnostické trasovanie topológie; neprepisuje herný transport surovín ani nerozhoduje o ekonomickom toku.
