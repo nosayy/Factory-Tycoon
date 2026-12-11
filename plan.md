@@ -228,6 +228,7 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 - [~] Šestnásty krok: Fog of War, biomové hranice, signály uzamknutých sektorov a animácia objavenia presunuté do `Render/fog-renderer.js`; hlavný renderer zachováva rovnaké poradie vrstiev a verejné exporty. Pridaný samostatný modul; čaká na kompletný CI/E2E beh.
 - [~] Sedemnásty krok: denný/nočný cyklus, dážď, búrka, blesky a vietor presunuté do `Render/weather-renderer.js`; hlavný renderer odovzdáva rovnaký environment a viewport. Zachované sú pôvodné animácie; pridané canvas-spy testy pre clear/rain/storm/wind; čaká na kompletný CI/E2E beh.
 - [~] CI odhalilo skutočnú chybu v pozícii nákladu na páse smerujúcom doľava: smer sa násobil dvakrát (lokálna súradnica aj rotácia). Oprava odstraňuje druhé násobenie; regresný test už pokrýva všetky štyri smery. Čaká na nový kompletný CI beh.
+- [~] Opravené dvojité spracovanie kliknutia na debug konzolu: núdzový handler v `index.html` preberá ovládanie iba vtedy, keď sa modul diagnostiky nenačítal. Pri chybe sa konzola v `?debug` režime otvorí automaticky; mimo debug režimu zostáva celý debug widget aj chybové hlásenia skryté. Tutorial už nezobrazuje technické chyby bežnému hráčovi. Pridaný Chromium E2E test viditeľnosti a núdzového otvorenia; čaká na CI.
 - [ ] Spustiť kompletné testy, lint, build a Chromium E2E; porovnať výsledný obsah a správanie GitHub Pages.
 - [ ] Po úspešnom CI označiť audit ako dokončený. Ručné testovanie na tablete zostáva samostatným krokom.
 
