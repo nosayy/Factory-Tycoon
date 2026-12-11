@@ -15,12 +15,12 @@ import {
   drawMarketPost,
   drawLaunchModuleStructure,
   drawBuildingGroundIdentity
-} from "./structure-renderer.js?v=hub-atlas-ramp-v1";
+} from "./structure-renderer.js?v=facility-shadow-alignment-v1";
 import {
   drawProductionMachine,
   drawMinerExtractionOverlay,
   drawDirArrow
-} from "./machine-renderer.js?v=hub-atlas-ramp-v1";
+} from "./machine-renderer.js?v=facility-shadow-alignment-v1";
 import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
 import {
   getBuildingSpriteIndex,
