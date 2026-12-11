@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -140,6 +140,22 @@ test("HUB drone traffic profile reports docked and active drone states safely", 
   assert.equal(malformed.total, 2);
   assert.ok(Number.isFinite(malformed.docked));
   assert.ok(Number.isFinite(malformed.approaching));
+});
+
+test("ruin discovery ground signal changes from scanning to discovered state", () => {
+  const unknown = getRuinDiscoverySignalProfile({ x: 16, y: 16, discovered: false }, 4);
+  const surveyed = getRuinDiscoverySignalProfile({ x: 16, y: 16, discovered: true }, 4);
+  assert.equal(unknown.discovered, false);
+  assert.equal(unknown.color, "#fbbf24");
+  assert.ok(unknown.pulse >= 0 && unknown.pulse <= 1);
+  assert.ok(unknown.sweep >= 0 && unknown.sweep < 1);
+  assert.equal(surveyed.discovered, true);
+  assert.equal(surveyed.color, "#67e8f9");
+  assert.ok(surveyed.sweep >= 0 && surveyed.sweep < 1);
+  assert.equal(getRuinDiscoverySignalProfile(null, 4), null);
+  const invalid = getRuinDiscoverySignalProfile({ x: NaN, y: Infinity }, NaN);
+  assert.equal(invalid.discovered, false);
+  assert.ok(invalid.pulse >= 0 && invalid.pulse <= 1);
 });
 
 test("biome vegetation animation is deterministic, wind-driven and limited to natural biomes", () => {
