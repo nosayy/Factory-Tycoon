@@ -435,3 +435,13 @@
 - [x] Prioritné zásahy v manažmente zobrazujú presné súradnice stroja na mape.
 - [x] Regresné testy pokrývajú chýbajúci vstup, prívodný pás, medzeru vo výstupe, funkčné napojenie na sklad a plný pás.
 - [ ] Manuálne overiť diagnostiku na tablete v reálnej továrni s viacerými vetvami a rozdeľovačmi.
+
+
+### Diagnostika skladov, rozdeľovačov a zlučovačov
+- [x] Výrobný report teraz zahŕňa aj logistické uzly; samostatný súhrn zachováva pôvodný počet výrobných strojov.
+- [x] Sklad kontroluje skutočné prichádzajúce pásy po obvode celého footprintu, zásobu, kapacitu a výstupný port.
+- [x] Rozdeľovač kontroluje zadný vstup, priamu aj bočnú výstupnú vetvu; zlučovač kontroluje tri vstupné smery a jeden výstup.
+- [x] Rozlišuje chýbajúci vstup, chýbajúci výstup, plný sklad a zablokovaný výstupný uzol; uvádza konkrétny zásah a súradnice.
+- [x] Manažment zobrazuje spoločný zoznam priorít pre stroje, sklady, rozdeľovače a zlučovače.
+- [x] Regresné testy pokrývajú správne porty, chýbajúce vetvy, plný downstream pás, kapacitu skladu a zachovanie pôvodného počtu strojov.
+- [ ] Manuálne overiť diagnostiku v hustej továrni na tablete; najmä otočené uzly a viacnásobné vetvy.
