@@ -271,7 +271,7 @@ test("straight belt production line delivers miner output through smelter and as
   const state = createInitialState();
   state.placedBuildings = [
     { id: "generator", type: "generator", x: 20, y: 20, enabled: true },
-    { id: "miner", type: "miner", x: 0, y: 5, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    { id: "miner", type: "miner", x: 0, y: 5, w: 1, h: 1, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
     ...[1, 2, 5, 6, 7, 10, 11].map((x) => ({
       id: `belt-${x}`, type: "belt", x, y: 5,
       dir: { dx: 1, dy: 0 }, items: []
@@ -388,7 +388,7 @@ test("splitter feeds two smelters through a merger into an assembler and storage
   state.placedBuildings = [
     { id: "generator-a", type: "generator", x: 20, y: 20, enabled: true },
     { id: "generator-b", type: "generator", x: 23, y: 20, enabled: true },
-    { id: "miner", type: "miner", x: 3, y: 5, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    { id: "miner", type: "miner", x: 3, y: 5, w: 1, h: 1, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
     { id: "miner-belt", type: "belt", x: 4, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
     { id: "splitter", type: "splitter", x: 5, y: 5, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, splitToggle: 0 },
     { id: "feed-a", type: "belt", x: 6, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
@@ -447,7 +447,7 @@ test("branched production line survives a 30-minute soak with repeated storage b
   state.placedBuildings = [
     { id: "generator-a", type: "generator", x: 20, y: 20, enabled: true },
     { id: "generator-b", type: "generator", x: 23, y: 20, enabled: true },
-    { id: "miner", type: "miner", x: 3, y: 5, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    { id: "miner", type: "miner", x: 3, y: 5, w: 1, h: 1, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
     { id: "miner-belt", type: "belt", x: 4, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
     { id: "splitter", type: "splitter", x: 5, y: 5, dir: { dx: 1, dy: 0 }, enabled: true, bufferItem: null, splitToggle: 0 },
     { id: "feed-a", type: "belt", x: 6, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
@@ -531,11 +531,11 @@ test("two independent mining lines preserve inventory through a 30-minute shared
   ];
   state.placedBuildings = [
     { id: "generator", type: "generator", x: 10, y: 10, enabled: true },
-    { id: "miner-a", type: "miner", x: 0, y: 0, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    { id: "miner-a", type: "miner", x: 0, y: 0, w: 1, h: 1, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
     { id: "belt-a1", type: "belt", x: 1, y: 0, dir: { dx: 1, dy: 0 }, items: [] },
     { id: "belt-a2", type: "belt", x: 2, y: 0, dir: { dx: 1, dy: 0 }, items: [] },
     { id: "storage-a", type: "storage", x: 3, y: 0, dir: { dx: 1, dy: 0 }, storage: {} },
-    { id: "miner-b", type: "miner", x: 0, y: 5, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
+    { id: "miner-b", type: "miner", x: 0, y: 5, w: 1, h: 1, enabled: true, dir: { dx: 1, dy: 0 }, timer: 0, bufferOut: 0 },
     { id: "belt-b1", type: "belt", x: 1, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
     { id: "belt-b2", type: "belt", x: 2, y: 5, dir: { dx: 1, dy: 0 }, items: [] },
     { id: "storage-b", type: "storage", x: 3, y: 5, dir: { dx: 1, dy: 0 }, storage: {} }
