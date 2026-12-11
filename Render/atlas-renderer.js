@@ -29,7 +29,7 @@ if (terrainAtlasImage) {
   terrainAtlasImage.src = new URL(terrainAtlasLayout.src, import.meta.url).href;
 }
 
-function drawBiomeTerrainAtlas(ctx, motif, px, py, tile, tx, ty) {
+export function drawBiomeTerrainAtlas(ctx, motif, px, py, tile, tx, ty) {
   const source = terrainAtlasBitmap || (terrainAtlasImage?.complete && terrainAtlasImage.naturalWidth ? terrainAtlasImage : null);
   const cell = getAtlasCellRect(terrainAtlasLayout, getBiomeTerrainAtlasIndex(motif));
   if (!source || !cell) return false;
@@ -73,7 +73,7 @@ if (resourceAtlasImage) {
   resourceAtlasImage.src = new URL(resourceAtlasLayout.src, import.meta.url).href;
 }
 
-function drawResourceAtlasSprite(ctx, itemId, cx, cy, radius, alpha = 1) {
+export function drawResourceAtlasSprite(ctx, itemId, cx, cy, radius, alpha = 1) {
   const source = resourceAtlasBitmap || (resourceAtlasImage?.complete && resourceAtlasImage.naturalWidth ? resourceAtlasImage : null);
   const cell = getAtlasCellRect(resourceAtlasLayout, getResourceAtlasIndex(itemId));
   if (!source || !cell) return false;
@@ -108,7 +108,7 @@ if (ruinAtlasImage) {
   ruinAtlasImage.src = new URL(ruinAtlasLayout.src, import.meta.url).href;
 }
 
-function drawRuinAtlasSprite(ctx, ruin, cx, cy, size) {
+export function drawRuinAtlasSprite(ctx, ruin, cx, cy, size) {
   const source = ruinAtlasBitmap || (ruinAtlasImage?.complete && ruinAtlasImage.naturalWidth ? ruinAtlasImage : null);
   const cell = getAtlasCellRect(ruinAtlasLayout, getRuinAtlasIndex(ruin?.biome));
   if (!source || !cell) return false;
@@ -134,7 +134,7 @@ if (decorationAtlasImage) {
   };
   decorationAtlasImage.src = new URL(decorationAtlasLayout.src, import.meta.url).href;
 }
-function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alpha = 1) {
+export function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alpha = 1) {
   const source = decorationAtlasBitmap || (decorationAtlasImage?.complete && decorationAtlasImage.naturalWidth ? decorationAtlasImage : null);
   const cell = getAtlasCellRect(decorationAtlasLayout, getBiomeDecorationAtlasIndex(motif));
   if (!source || !cell) return false;
@@ -164,7 +164,7 @@ if (buildingAtlasImage) {
   buildingAtlasImage.src = new URL(buildingAtlasLayout.src, import.meta.url).href;
 }
 
-function drawBuildingAtlasSprite(ctx, index, x, y, width, height) {
+export function drawBuildingAtlasSprite(ctx, index, x, y, width, height) {
   const source = buildingAtlasBitmap ||
     (buildingAtlasImage?.complete && buildingAtlasImage.naturalWidth ? buildingAtlasImage : null);
   const cell = getAtlasCellRect(buildingAtlasLayout, index);
