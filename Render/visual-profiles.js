@@ -69,19 +69,19 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
   let localY;
   let angle = Math.atan2(dy, dx);
   if (turn) {
-    // Cargo follows two straight half-tile legs with a crisp 90-degree turn.
-    // The corner is at progress 0.5, so the visual path joins both belt edges exactly.
-    if (progress <= 0.5) {
-      const k = progress * 2;
-      localX = turn.entry.dx * (0.5 - 0.5 * k);
-      localY = turn.entry.dy * (0.5 - 0.5 * k);
-      angle = Math.atan2(-turn.entry.dy, -turn.entry.dx);
-    } else {
-      const k = (progress - 0.5) * 2;
-      localX = dx * 0.5 * k;
-      localY = dy * 0.5 * k;
-      angle = Math.atan2(dy, dx);
-    }
+    // Cargo follows the same shallow cubic arc as the conveyor surface.
+    // Endpoints stay exactly on the tile edges; tangents align with both runs.
+    const p0 = { x: turn.entry.dx * 0.5, y: turn.entry.dy * 0.5 };
+    const p3 = { x: dx * 0.5, y: dy * 0.5 };
+    const handle = 0.34;
+    const p1 = { x: p0.x - turn.entry.dx * handle, y: p0.y - turn.entry.dy * handle };
+    const p2 = { x: p3.x - dx * handle, y: p3.y - dy * handle };
+    const u = 1 - progress;
+    localX = u*u*u*p0.x + 3*u*u*progress*p1.x + 3*u*progress*progress*p2.x + progress*progress*progress*p3.x;
+    localY = u*u*u*p0.y + 3*u*u*progress*p1.y + 3*u*progress*progress*p2.y + progress*progress*progress*p3.y;
+    const tangentX = 3*u*u*(p1.x-p0.x) + 6*u*progress*(p2.x-p1.x) + 3*progress*progress*(p3.x-p2.x);
+    const tangentY = 3*u*u*(p1.y-p0.y) + 6*u*progress*(p2.y-p1.y) + 3*progress*progress*(p3.y-p2.y);
+    angle = Math.atan2(tangentY, tangentX);
   } else {
     localX = (progress - 0.5) * dx;
     localY = (progress - 0.5) * dy;
