@@ -21,8 +21,15 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
 
     await page.goto("/?debug=1");
     await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
+    const menuDebug = page.locator("#btn-menu-debug");
+    await expect(menuDebug).toBeVisible();
     const toggle = page.locator("#factory-debug-toggle");
     const panel = page.locator("#factory-debug-panel");
+
+    await menuDebug.click();
+    await expect(panel).toBeVisible();
+    await page.locator("#factory-debug-close").click();
+    await expect(panel).toBeHidden();
 
     await toggle.click();
     await expect(panel).toBeVisible();
