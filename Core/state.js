@@ -1,5 +1,5 @@
 import { ITEMS, LAUNCH_PHASES, STARTER_CONFIG } from "../Data/items.js";
-import { PLANETS } from "../Data/planets.js";
+import { PLANETS, getPlanetDeposits } from "../Data/planets.js";
 import { RESEARCH_NODES } from "../Data/research.js";
 import { createEnvironmentState } from "./environment.js";
 import { createBiomeEventState } from "./biome-events.js";
@@ -170,7 +170,7 @@ export function createInitialState() {
     },
 
     zones: planetDef.zones.map((z) => ({ ...z })),
-    deposits: planetDef.deposits.map((d) => ({ ...d })),
+    deposits: getPlanetDeposits(planetDef.id),
     ruins: (planetDef.ruins || []).map((r) => ({ ...r, discovered: false })),
 
     hub: {
