@@ -3178,7 +3178,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.fillStyle = cargo.color; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = Math.max(1,tile*.025);
       ctx.beginPath(); ctx.roundRect(cx-bodyW*.48,cargoY,bodyW*.96,bodyH*.48,tile*.025); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(cx-bodyW*.34,cargoY+bodyH*.08,bodyW*.68,Math.max(1,bodyH*.07));
-      ctx.strokeStyle = "#78350f"; ctx.beginPath(); ctx.moveTo(cx,cargoY+bodyH*.08); ctx.lineTo(cx,cargoY+bodyH*.4); ctx.stroke();\n      ctx.fillStyle = "#fff7ed"; ctx.font = `800 ${Math.max(6, Math.floor(tile * 0.085))}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(cargo.itemId || "").slice(0, 5).toUpperCase(), cx, cargoY + bodyH * 0.24);
+      ctx.strokeStyle = "#78350f"; ctx.beginPath(); ctx.moveTo(cx,cargoY+bodyH*.08); ctx.lineTo(cx,cargoY+bodyH*.4); ctx.stroke();
+      ctx.fillStyle = "#fff7ed"; ctx.font = `800 ${Math.max(6, Math.floor(tile * 0.085))}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(cargo.itemId || "").slice(0, 5).toUpperCase(), cx, cargoY + bodyH * 0.24);
     } else {
       const toolY = cy + bodyH * 1.18;
       ctx.strokeStyle = "#f0f9ff"; ctx.lineWidth = Math.max(1,tile*.025);
