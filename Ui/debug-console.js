@@ -246,6 +246,8 @@ export function installDebugConsole() {
   const summary = root.querySelector("#factory-debug-summary");
   const metrics = root.querySelector("#factory-debug-metrics");
   const copyButton = root.querySelector("#factory-debug-copy");
+  const copyFallback = root.querySelector("#factory-debug-copy-fallback");
+  const copyFallbackText = root.querySelector("#factory-debug-copy-text");
   const markButton = root.querySelector("#factory-debug-mark");
   const markForm = root.querySelector("#factory-debug-mark-form");
   const markInput = root.querySelector("#factory-debug-mark-input");
@@ -263,25 +265,38 @@ export function installDebugConsole() {
     markForm?.classList.add("hidden");
     if (markInput) markInput.value = "";
   };
+  const saveIssueMarker = () => {
+    const description = markInput?.value?.trim().slice(0, 240) || "";
+    if (!description) {
+      if (summary) summary.textContent = "Najprv napíš, čo sa pokazilo.";
+      markInput?.focus();
+      return false;
+    }
+    store.markIssue(description);
+    closeMarkForm();
+    summary.textContent = "Označenie uložené v reporte: " + description;
+    return true;
+  };
   markButton?.addEventListener("click", () => {
     if (!markForm || !markInput) return;
-    markForm.classList.toggle("hidden");
-    if (!markForm.classList.contains("hidden")) {
+    const opening = markForm.classList.contains("hidden");
+    markForm.classList.toggle("hidden", !opening);
+    if (opening) {
       markInput.focus();
+      markForm.scrollIntoView?.({ block: "nearest" });
     } else {
       markInput.value = "";
     }
   });
+  // Handle a physical touch/click on SAVE directly; form submit remains for Enter on keyboards.
+  const markSaveButton = root.querySelector("#factory-debug-mark-save");
+  markSaveButton?.addEventListener("click", (event) => {
+    event.preventDefault();
+    saveIssueMarker();
+  });
   markForm?.addEventListener("submit", (event) => {
     event.preventDefault();
-    const description = markInput?.value?.trim().slice(0, 240) || "";
-    if (!description) {
-      markInput?.focus();
-      return;
-    }
-    store.markIssue(description);
-    closeMarkForm();
-    summary.textContent = "Problém označený a pridaný do časovej osi reportu.";
+    saveIssueMarker();
   });
   markCancel?.addEventListener("click", closeMarkForm);
   markInput?.addEventListener("keydown", (event) => {
@@ -324,27 +339,60 @@ export function installDebugConsole() {
     store.add(level, message, meta.split(" · ")[1] || "early-runtime");
   }
 
-  copyButton.addEventListener("click", async () => {
+  const showCopyFallback = (output) => {
+    if (!copyFallback || !copyFallbackText) {
+      summary.textContent = "Schránka nie je dostupná. Skús znova cez zabezpečenú stránku.";
+      return;
+    }
+    copyFallbackText.value = output;
+    copyFallback.classList.remove("hidden");
+    copyFallbackText.focus();
+    copyFallbackText.select();
+    copyFallbackText.setSelectionRange(0, copyFallbackText.value.length);
+    summary.textContent = "Automatické kopírovanie je blokované. Podrž text reportu a vyber Kopírovať.";
+  };
+  copyButton?.addEventListener("click", async () => {
     const output = JSON.stringify(store.getReport(), null, 2);
     try {
-      if (navigator.clipboard?.writeText) {
+      if (navigator.clipboard?.writeText && window.isSecureContext) {
         await navigator.clipboard.writeText(output);
-        summary.textContent = "Kompletný JSON report skopírovaný.";
+        copyFallback?.classList.add("hidden");
+        summary.textContent = "Kompletný JSON report skopírovaný do schránky.";
         return;
       }
-    } catch (_) {}
-    const fallback = document.createElement("textarea");
-    fallback.value = output;
-    fallback.setAttribute("readonly", "");
-    fallback.setAttribute("aria-label", "Diagnostický report na ručné skopírovanie");
-    fallback.style.cssText = "position:fixed;left:8px;right:8px;top:8px;width:calc(100% - 16px);height:55vh;z-index:2147483647;background:#fff;color:#111;padding:8px;font:11px monospace;user-select:text;-webkit-user-select:text;";
-    document.body.appendChild(fallback);
-    fallback.focus(); fallback.select(); fallback.setSelectionRange(0, fallback.value.length);
+    } catch (_) {
+      // Continue with the legacy copy command, then expose a selectable field.
+    }
     let copied = false;
-    try { copied = Boolean(document.execCommand && document.execCommand("copy")); } catch (_) {}
-    if (copied) { fallback.remove(); summary.textContent = "Kompletný report skopírovaný."; }
-    else { summary.textContent = "Report je označený. Podrž ho a zvoľ Kopírovať."; copyButton.textContent = "SKOPÍROVAŤ ZNOVA"; }
+    const temporary = document.createElement("textarea");
+    temporary.value = output;
+    temporary.setAttribute("readonly", "");
+    temporary.setAttribute("aria-label", "Diagnostický report na skopírovanie");
+    temporary.style.cssText = "position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;";
+    document.body.appendChild(temporary);
+    temporary.focus();
+    temporary.select();
+    temporary.setSelectionRange(0, temporary.value.length);
+    try { copied = Boolean(document.execCommand?.("copy")); } catch (_) {}
+    temporary.remove();
+    if (copied) {
+      copyFallback?.classList.add("hidden");
+      summary.textContent = "Kompletný JSON report skopírovaný do schránky.";
+    } else {
+      showCopyFallback(output);
+    }
   });
+  root.querySelector("#factory-debug-copy-select")?.addEventListener("click", () => {
+    if (!copyFallbackText) return;
+    copyFallbackText.focus();
+    copyFallbackText.select();
+    copyFallbackText.setSelectionRange(0, copyFallbackText.value.length);
+    summary.textContent = "Text reportu je označený. Podrž ho a zvoľ Kopírovať.";
+  });
+  root.querySelector("#factory-debug-copy-close")?.addEventListener("click", () => {
+    copyFallback?.classList.add("hidden");
+  });
+
   render();
   return store;
 }
