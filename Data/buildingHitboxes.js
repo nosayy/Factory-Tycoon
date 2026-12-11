@@ -129,12 +129,13 @@ function pointInPolygon(x, y, polygon) {
  * Test a tap against the visible sprite silhouette in world-tile coordinates.
  * The renderer places each 400px atlas cell at x-0.48, y-0.86 with a 1.96x scale.
  */
-export function isPointInBuildingSpriteHitbox(type, worldX, worldY, buildingX, buildingY, buildingW = 1, buildingH = 1) {
+export function isPointInBuildingSpriteHitbox(type, worldX, worldY, buildingX, buildingY, buildingW = 1, buildingH = 1, dir = { dx: 1, dy: 0 }) {
   const shapes = SILHOUETTES[type];
   if (!shapes) return null;
-  const transform = getSpriteTransform(type, buildingX, buildingY, buildingW, buildingH);
-  const spriteX = ((worldX - transform.x) / transform.width) * 400;
-  const spriteY = ((worldY - transform.y) / transform.height) * 400;
+  const transform = getSpriteTransform(type, buildingX, buildingY, buildingW, buildingH, dir);
+  const local = toUnrotatedWorldPoint(worldX, worldY, transform);
+  const spriteX = ((local.x - transform.x) / transform.width) * 400;
+  const spriteY = ((local.y - transform.y) / transform.height) * 400;
   return shapes.some((polygon) => pointInPolygon(spriteX, spriteY, polygon));
 }
 
@@ -159,14 +160,15 @@ function distanceToSegmentSquared(px, py, ax, ay, bx, by) {
  * ground platform. The radius is expressed in world tiles.
  * Returns null for buildings without an authored sprite collision profile.
  */
-export function isCircleOverlappingBuildingSprite(type, worldX, worldY, radius, buildingX, buildingY, buildingW = 1, buildingH = 1) {
+export function isCircleOverlappingBuildingSprite(type, worldX, worldY, radius, buildingX, buildingY, buildingW = 1, buildingH = 1, dir = { dx: 1, dy: 0 }) {
   const shapes = SILHOUETTES[type];
   if (!shapes) return null;
-  const transform = getSpriteTransform(type, buildingX, buildingY, buildingW, buildingH);
+  const transform = getSpriteTransform(type, buildingX, buildingY, buildingW, buildingH, dir);
+  const local = toUnrotatedWorldPoint(worldX, worldY, transform);
   const scaleX = 400 / transform.width;
   const scaleY = 400 / transform.height;
-  const spriteX = (worldX - transform.x) * scaleX;
-  const spriteY = (worldY - transform.y) * scaleY;
+  const spriteX = (local.x - transform.x) * scaleX;
+  const spriteY = (local.y - transform.y) * scaleY;
   const spriteRadius = Math.max(0, Number(radius) || 0) * Math.max(scaleX, scaleY);
 
   // The final polygon is the decorative platform used for selection only.
