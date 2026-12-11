@@ -266,7 +266,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     }
   }
 
-  drawWeatherOverlay(ctx, environment, vw, vh);
+  drawWeatherOverlay(ctx, state.environment, vw, vh);
 
   // Ukazovateľ smeru a vzdialenosti na okraji obrazovky, ak je spoluhráč mimo záber
   if (rp && rp.active) {
