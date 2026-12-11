@@ -9,8 +9,10 @@ test("minimap reveals only explored tiles inside unlocked sectors", () => {
   for (const zone of state.zones) zone.unlocked = false;
   const start = state.zones[0];
   start.unlocked = true;
-  const x = Math.floor((start.x1 + start.x2) / 2);
-  const y = Math.floor((start.y1 + start.y2) / 2);
+  // The field-based starter landmass is the source of truth, not the
+  // rectangular minimap bounds that overlap neighboring biome fields.
+  const x = 12;
+  const y = 12;
 
   assert.equal(isMinimapTileVisible(state, x, y), false);
   assert.ok(revealExploredTiles(state, x + 0.5, y + 0.5, 2) > 0);
