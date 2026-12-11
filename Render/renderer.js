@@ -309,6 +309,37 @@ function drawResourceAtlasSprite(ctx, itemId, cx, cy, radius, alpha = 1) {
   return true;
 }
 
+const RUIN_ATLAS_INDEX = Object.freeze({
+  rustlands: 0, copper_dunes: 1, silicon_highlands: 2, carbon_basin: 3, volcanic_rift: 4
+});
+
+export function getRuinAtlasIndex(biomeId) {
+  return Object.prototype.hasOwnProperty.call(RUIN_ATLAS_INDEX, biomeId) ? RUIN_ATLAS_INDEX[biomeId] : 0;
+}
+
+const ruinAtlasLayout = TEXTURE_ATLASES.ruins;
+const ruinAtlasImage = typeof Image !== "undefined" ? new Image() : null;
+let ruinAtlasBitmap = null;
+if (ruinAtlasImage) {
+  ruinAtlasImage.decoding = "async";
+  ruinAtlasImage.onload = () => {
+    if (typeof createImageBitmap !== "function") return;
+    createImageBitmap(ruinAtlasImage).then((bitmap) => {
+      ruinAtlasBitmap?.close?.();
+      ruinAtlasBitmap = bitmap;
+    }).catch(() => {});
+  };
+  ruinAtlasImage.src = new URL(ruinAtlasLayout.src, import.meta.url).href;
+}
+
+function drawRuinAtlasSprite(ctx, ruin, cx, cy, size) {
+  const source = ruinAtlasBitmap || (ruinAtlasImage?.complete && ruinAtlasImage.naturalWidth ? ruinAtlasImage : null);
+  const cell = getAtlasCellRect(ruinAtlasLayout, getRuinAtlasIndex(ruin?.biome));
+  if (!source || !cell) return false;
+  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, cx - size / 2, cy - size / 2, size, size);
+  return true;
+}
+
 const buildingAtlasLayout = TEXTURE_ATLASES.buildings;
 const buildingAtlasImage = typeof Image !== "undefined" ? new Image() : null;
 let buildingAtlasBitmap = null;
@@ -1863,6 +1894,10 @@ function drawRuinLandmark(ctx, ruin, tile, cx, cy, time) {
   const stone = ruin.biome === "volcanic_rift" ? "#29232a" : ruin.biome === "silicon_highlands" ? "#263746" : "#3b332d";
   const pulse = (Math.sin(time * 2.2 + ruin.x * 0.7 + ruin.y * 0.4) + 1) * 0.5;
   const s = getRuinLandmarkScale(tile);
+
+  // The atlas supplies the authored ruin silhouette; the ground signal below
+  // continues to communicate discovery and survey state.
+  if (drawRuinAtlasSprite(ctx, ruin, cx, cy, s * 1.42)) return;
 
   ctx.save();
   ctx.translate(cx, cy);
