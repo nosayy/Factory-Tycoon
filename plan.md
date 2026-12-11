@@ -139,6 +139,8 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 - [ ] Overiť GitHub Pages, všetkých päť save slotov, migráciu uložených hier a výkon na tablete.
 - [ ] Záverečný QA audit bez kritických a major chýb.
 
+- [~] Tlačidlo MAPA odstránené z rýchleho prístupu; minimapa je trvalo zobrazená ako kompaktný widget v pravom hornom rohu, bez zatvárania. Manuálna kontrola prekrytia na mobile/tablete zostáva otvorená.
+
 ## Zjednodušenie hry — zachovať
 
 - [x] Z hlavného sveta odstránené technické diagnostické štítky a prekrytia na pásoch, strojoch a logistických uzloch.
