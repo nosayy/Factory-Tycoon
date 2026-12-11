@@ -28,7 +28,7 @@ import {
   getBuildingAtlasSpriteTransform,
   getBeltItemVisualPosition,
   getBeltTurnProfile
-} from "./visual-profiles.js?v=belt-smooth-arc-v5";
+} from "./visual-profiles.js?v=belt-smooth-arc-v6";
 import { getBuildingRenderRotation, getMachineOperationalStatus, getBeltMachineConnectionProfile, getConveyorVisualProfile } from "./machine-profiles.js";
 
 export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy) {
@@ -261,6 +261,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         p0: { x: turnProfile.entry.dx * 0.5, y: turnProfile.entry.dy * 0.5 },
         corner: { x: 0, y: 0 },
         p3: { x: turnProfile.outgoing.dx * 0.5, y: turnProfile.outgoing.dy * 0.5 },
+        entry: turnProfile.entry,
         incoming: turnProfile.incoming,
         outgoing: turnProfile.outgoing
       } : null;
