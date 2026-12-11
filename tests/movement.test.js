@@ -73,6 +73,8 @@ test("tap-to-move routes around archaeological ruins", async () => {
   const state = createInitialState();
   state.player.x = 7.5;
   state.player.y = 10.5;
+  // Isolate this pathfinding case: starter ore deposits are separate obstacles.
+  state.deposits = [];
   state.ruins = [{ id: "ruin-wall", x: 8, y: 10, discovered: false }];
 
   assert.equal(setPlayerMoveTarget(state, 10, 10), true);
