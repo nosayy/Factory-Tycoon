@@ -14,6 +14,7 @@ export function createDebugStore(limit = MAX_ENTRIES) {
   const listeners = new Set();
   const keys = new Set();
   const actions = [];
+  const issueMarkers = [];
   const sessionStartedAt = Date.now();
   let context = {};
   const notify = () => { for (const listener of listeners) listener(entries, context); };
@@ -42,11 +43,11 @@ export function createDebugStore(limit = MAX_ENTRIES) {
       actions.push({ at: new Date().toISOString(), elapsedMs: Date.now() - sessionStartedAt, type, details });
       if (actions.length > 250) actions.shift();
     },
-    getActions() { return actions.slice(); },
+    getActions() { return [...actions, ...issueMarkers].sort((a, b) => a.elapsedMs - b.elapsedMs); },
     markIssue(description) {
       const marker = { at: new Date().toISOString(), elapsedMs: Date.now() - sessionStartedAt, type: "USER_MARKER", description: String(description || "Používateľ označil problém.") };
-      actions.push(marker);
-      if (actions.length > 250) actions.shift();
+      issueMarkers.push(marker);
+      if (issueMarkers.length > 100) issueMarkers.shift();
       this.add("warning", "HRÁČ OZNAČIL PROBLÉM: " + marker.description, "user-marker");
       return marker;
     },
@@ -54,7 +55,7 @@ export function createDebugStore(limit = MAX_ENTRIES) {
       return {
         reportVersion: 2,
         session: { startedAt: new Date(sessionStartedAt).toISOString(), durationMs: Date.now() - sessionStartedAt },
-        actionTimeline: actions.slice(),
+        actionTimeline: this.getActions(),
         generatedAt: new Date().toISOString(),
         page: typeof location !== "undefined" ? location.href : "",
         userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "",
@@ -71,6 +72,7 @@ export function createDebugStore(limit = MAX_ENTRIES) {
     clear() {
       entries.length = 0;
       actions.length = 0;
+      issueMarkers.length = 0;
       keys.clear();
       notify();
     }
