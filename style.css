@@ -3126,8 +3126,7 @@ body.build-mode #btn-action {
 }
 body:not(.build-mode) #hud-bottom,
 body:not(.build-mode) #build-submenu {
-  opacity: .48;
-  pointer-events: none;
+  display: none !important;
 }
 body.build-mode #gameCanvas { cursor: grab; }
 body.build-mode #gameCanvas:active { cursor: grabbing; }
