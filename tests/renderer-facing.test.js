@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -140,6 +140,19 @@ test("HUB drone traffic profile reports docked and active drone states safely", 
   assert.equal(malformed.total, 2);
   assert.ok(Number.isFinite(malformed.docked));
   assert.ok(Number.isFinite(malformed.approaching));
+});
+
+test("biome vegetation animation is deterministic, wind-driven and limited to natural biomes", () => {
+  const mire = getBiomeVegetationProfile("mire", 5, 12);
+  assert.deepEqual(mire, getBiomeVegetationProfile("mire", 5, 12));
+  assert.ok(Math.abs(mire.sway) <= 0.12);
+  assert.ok(mire.pulse >= 0 && mire.pulse <= 1);
+  assert.ok(Math.abs(getBiomeVegetationProfile("strata", 5, 12).sway) <= 0.075);
+  assert.equal(getBiomeVegetationProfile("crystal", 5, 12), null);
+  assert.equal(getBiomeVegetationProfile("lava", 5, 12), null);
+  const invalid = getBiomeVegetationProfile("mire", NaN, NaN);
+  assert.equal(invalid.sway, 0);
+  assert.equal(invalid.pulse, 0.5);
 });
 
 test("biome transition edges only mark actual neighboring biome changes", () => {
