@@ -1,6 +1,7 @@
 // Normalized silhouettes for the first authored isometric building sprites.
 // Coordinates are in the 400x400 atlas cell; the platform diamond is shared.
 const PLATFORM = [[200,188],[366,270],[200,378],[34,270]];
+const SPECIAL_PLATFORM = [[160,170],[278,226],[160,284],[42,226]];
 const SILHOUETTES = Object.freeze({
   hub: [
     [[73,185],[200,116],[313,174],[327,185],[327,253],[200,317],[73,253]],
@@ -73,12 +74,45 @@ const SILHOUETTES = Object.freeze({
     [[84,248],[84,207],[200,148],[316,207],[316,248],[200,307]],
     [[123,208],[200,169],[277,208],[200,247]],
     PLATFORM
+  ],
+  // Fixed starter facilities use the exact SVG draw rectangle from structure-renderer.
+  // Their hitboxes cover the visible solid shell, not the full 2x2/3x2 logical footprint.
+  furnaceSite: [
+    [[68,82],[160,34],[252,82],[252,224],[160,270],[68,224]],
+    SPECIAL_PLATFORM
+  ],
+  launchPad: [
+    [[60,48],[260,48],[260,232],[60,232]],
+    SPECIAL_PLATFORM
+  ],
+  expeditionPad: [
+    [[62,92],[160,38],[258,92],[258,226],[160,270],[62,226]],
+    SPECIAL_PLATFORM
+  ],
+  marketPost: [
+    [[60,112],[95,66],[225,66],[260,112],[260,230],[160,280],[60,230]],
+    SPECIAL_PLATFORM
   ]
 });
 
 function getSpriteTransform(type, buildingX, buildingY, buildingW = 1, buildingH = 1, dir = { dx: 1, dy: 0 }) {
   const width = Math.max(1, Number(buildingW) || 1);
   const height = Math.max(1, Number(buildingH) || 1);
+  const specialBounds = {
+    furnaceSite: { x: -0.04, y: 0.44, w: 0.08, h: 1.58 },
+    launchPad: { x: -0.02, y: 0.44, w: 0.04, h: 1.58 },
+    expeditionPad: { x: 0, y: 0.44, w: 0, h: 1.58 },
+    marketPost: { x: 0, y: 0.44, w: 0, h: 1.58 }
+  }[type];
+  if (specialBounds) return {
+    x: buildingX + specialBounds.x,
+    y: buildingY + specialBounds.y,
+    width: width + specialBounds.w,
+    height: specialBounds.h,
+    centerX: buildingX + width / 2,
+    centerY: buildingY + 1.23,
+    angle: 0
+  };
   if (type === "hub") {
     return { x: buildingX - 0.34, y: buildingY - 0.34, width: width + 0.68, height: height + 0.68, centerX: buildingX + width / 2, centerY: buildingY + height / 2, angle: 0 };
   }
