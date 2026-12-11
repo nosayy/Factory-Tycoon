@@ -1,5 +1,12 @@
 # FACTORY TYCOON — PLÁN DOKONČENIA
 
+## Posledné overenie — 11. 12. 2026
+
+- CI na HEAD `10bad11fa66d95907c00edba7ebc9574293a8e3d`, run `48856117718`: syntax a statický build prešli; Playwright Chromium **26/26 spustených testov prešlo** (2 scenáre preskočené); unit testy **534/537**, tri zlyhania.
+- Zlyhané unit testy: `factory blueprints preserve layout and deploy atomically at a valid location` (`tests/exploration.test.js:536`), `exploration reveals only unlocked tiles and persists across save/load` (`tests/exploration.test.js:899`), `minimap reveals only explored tiles inside unlocked sectors` (`tests/minimap.test.js:7`). Presné výpisy: blueprint deployment vrátil `false`; pri oboch Fog of War testoch sa očakávané políčko neoznačilo ako preskúmané. Opraviť implementáciu, nie iba oslabiť testy.
+- Screenshoty z reálneho Chromium sú uložené v artefakte `factory-tycoon-browser-evidence` (ID `16560761567`). Vizuálna kontrola všetkých piatich záberov potvrdila organické farebné hranice biómov, ale odhalila veľmi prázdne plochy, nízku hustotu terénnych dekorácií a opakované izolované ložiská; lávové pole je vizuálne dominantné. Toto zostáva otvorený vizuálny blok Mapy 1. Celá mapa je zatiaľ z veľkého zoomu slabo čitateľná.
+- Úvodná cesta prešla v Chromium scenári: menu, päť slotov, vytvorenie novej hry, HUD, inventár, minimapa, sprievodca a save/load. To potvrdzuje automatický desktop/mobile scenár, nie ešte vizuálnu kvalitu na používateľovom tablete.
+
 **Hlavný cieľ:** dokončiť jednu súvislú, zábavnú 2.5D továrenskú mapu AETHEL-4 (80 × 80) s piatimi biómami. Hra je primárne pre Android/tablet, podporuje aj PC.
 
 - Repo: `nosayy/Factory-Tycoon` · Branch: `main`
