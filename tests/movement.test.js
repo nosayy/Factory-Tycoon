@@ -156,7 +156,8 @@ test("tap-to-move reaches the requested tile and stops without circling", async 
 test("player collision includes the HUB and fixed campaign structures", () => {
   const state = createInitialState();
   assert.equal(isPlayerPositionBlocked(state, 10.5, 8.5), true);
-  assert.equal(isPlayerPositionBlocked(state, 14.5, 8.5), true);
+  // Furnace shell starts above the ground anchor; test its visible solid center, not the empty top margin.
+  assert.equal(isPlayerPositionBlocked(state, 15, 9.18), true);
   assert.equal(isPlayerPositionBlocked(state, 14.5, 11.5), true);
   assert.equal(isPlayerPositionBlocked(state, 11.5, 12.5), false);
 });
