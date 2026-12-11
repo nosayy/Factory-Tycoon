@@ -1,5 +1,7 @@
 export const BUILDINGS = {
   miner: {
+    footprintW: 2,
+    footprintH: 2,
     id: "miner",
     name: "Vrták",
     cost: 100,
