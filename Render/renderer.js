@@ -174,14 +174,21 @@ export function getDroneFlightProfile(from, to, progress, direction = "outbound"
   const dx = safeTo.x - safeFrom.x;
   const dy = safeTo.y - safeFrom.y;
   const distance = Math.hypot(dx, dy);
-  const altitude = Math.sin(raw * Math.PI) * Math.min(0.42, 0.12 + distance * 0.035);
+  const lift = Math.sin(raw * Math.PI);
+  const altitude = lift * Math.min(0.42, 0.12 + distance * 0.035);
+  const stage = raw <= 0.16 ? "takeoff" : raw >= 0.84 ? "landing" : "cruise";
   return {
     x: safeFrom.x + dx * eased,
     y: safeFrom.y + dy * eased,
     altitude,
+    shadowOpacity: 0.28 - lift * 0.17,
+    shadowScale: 1 + lift * 0.7,
+    rotorSpeed: stage === "cruise" ? 22 : 17,
+    bobScale: stage === "cruise" ? 1 : 0.45,
     heading: Math.atan2(dy, dx),
     progress: raw,
     docked: raw <= 0.025 || raw >= 0.975,
+    stage,
     phase: direction === "returning" ? "returning" : "outbound"
   };
 }
@@ -4611,22 +4618,26 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     x: (state.hub?.x || 10) + (state.hub?.w || 2) / 2,
     y: (state.hub?.y || 8) + (state.hub?.h || 2) / 2
   };
-  const drawDroneAvatar = (x, y, name, mode, phase, statusLabel = "", cargo = null) => {
+  const drawDroneAvatar = (x, y, name, mode, phase, statusLabel = "", cargo = null, flight = null) => {
     const cx = x * tile;
-    const cy = y * tile + Math.sin(animationTime * 5 + phase) * tile * 0.055;
+    const bobScale = Number.isFinite(Number(flight?.bobScale)) ? Number(flight.bobScale) : 1;
+    const cy = y * tile + Math.sin(animationTime * 5 + phase) * tile * 0.055 * bobScale;
     const droneSize = getDroneVisualDimensions(tile);
     const bodyW = droneSize.bodyWidth;
     const bodyH = droneSize.bodyHeight;
-    const rotor = Math.sin(animationTime * 18 + phase) * tile * 0.12;
+    const rotor = Math.sin(animationTime * 18 + phase) * tile * 0.12 * bobScale;
+    const rotorSpeed = Number.isFinite(Number(flight?.rotorSpeed)) ? Number(flight.rotorSpeed) : 20;
     const visual = getDroneVisualProfile(mode);
     const droneColor = visual.color;
     const hoverPulse = 0.5 + 0.5 * Math.sin(animationTime * 6 + phase);
     const cargoSwing = Math.sin(animationTime * 7 + phase) * tile * 0.035;
     ctx.save();
-    ctx.globalAlpha = 0.28;
+    ctx.globalAlpha = Number.isFinite(Number(flight?.shadowOpacity)) ? Number(flight.shadowOpacity) : 0.28;
     ctx.fillStyle = "#020617";
     ctx.beginPath();
-    ctx.ellipse(cx, y * tile + tile * 0.2, bodyW * 1.1, tile * 0.09, 0, 0, Math.PI * 2);
+    const groundY = (y + (Number(flight?.altitude) || 0)) * tile + tile * 0.2;
+    const shadowScale = Number.isFinite(Number(flight?.shadowScale)) ? Number(flight.shadowScale) : 1;
+    ctx.ellipse(cx, groundY, bodyW * 1.1 * shadowScale, tile * 0.09 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.strokeStyle = droneColor;
@@ -4643,7 +4654,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const rotorY = cy - bodyH * .95 + side * rotor;
       ctx.fillStyle = "#0f172a";
       ctx.beginPath(); ctx.arc(rotorX,rotorY,droneSize.rotorRadius,0,Math.PI*2); ctx.fill();
-      ctx.save(); ctx.translate(rotorX,rotorY); ctx.rotate(animationTime*20+phase);
+      ctx.save(); ctx.translate(rotorX,rotorY); ctx.rotate(animationTime*rotorSpeed+phase);
       ctx.strokeStyle = droneColor; ctx.lineWidth = Math.max(1,tile*.025);
       const bladeSpan = droneSize.rotorRadius * 1.7;
       ctx.beginPath(); ctx.moveTo(-bladeSpan,0); ctx.lineTo(bladeSpan,0); ctx.moveTo(0,-bladeSpan); ctx.lineTo(0,bladeSpan); ctx.stroke();
@@ -4734,7 +4745,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const battery = Math.max(0, Math.min(100, Number(drone.battery) || 0));
     const cargo = getDroneCargoVisualProfile(drone.mode, drone.itemId, flight.phase, battery);
     const statusLabel = battery < 5 ? "NABÍJA SA" : drone.mode === "repair" ? (flight.docked ? "SERVIS" : "LETÍ K STROJU") : (flight.docked ? "NAKLADÁ / VYKLADÁ" : cargo.loaded ? "PREVÁŽA NÁKLAD" : "VRACIA SA PRÁZDNY");
-    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo);
+    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo, flight);
   }
 
   // Kolonisti sú viditeľní priamo pri svojom pracovisku; nevyžadujú samostatné entity ani časovače.
