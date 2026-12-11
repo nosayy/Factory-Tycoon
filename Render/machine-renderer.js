@@ -1,7 +1,7 @@
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS } from "../Data/items.js";
 import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
-import { getBuildingSpriteIndex, getMinerConveyorLinkProfile } from "./visual-profiles.js";
+import { getBuildingSpriteIndex, getBuildingSpriteBounds, getMinerConveyorLinkProfile } from "./visual-profiles.js";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
 import {
   getProductionMachineAccent,
