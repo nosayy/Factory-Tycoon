@@ -443,10 +443,12 @@ export function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, s
     ctx.restore();
     return;
   }
+  const footprintWidth = Math.max(1, Number(footprint?.w) || 1) * tile;
+  const footprintHeight = Math.max(1, Number(footprint?.h) || 1) * tile;
   const x = px + tile * 0.12;
   const y = py + tile * 0.12;
-  const w = tile * 0.76;
-  const h = tile * 0.76;
+  const w = Math.max(tile * 0.76, footprintWidth - tile * 0.24);
+  const h = Math.max(tile * 0.76, footprintHeight - tile * 0.24);
   const pulse = 0.5 + 0.5 * Math.sin(time * 4 + px * 0.03 + py * 0.02);
   const accent = getProductionMachineAccent(type);
   if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time, footprint);
