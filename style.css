@@ -2356,23 +2356,27 @@ html.debug-mode #factory-debug { display: block !important; }
 }
 #minimap-panel {
   position: fixed;
-  z-index: 24;
-  right: calc(12px + var(--safe-right));
-  bottom: calc(104px + var(--safe-bottom));
-  width: min(270px, calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
+  z-index: 14;
+  top: calc(8px + var(--safe-top));
+  right: calc(8px + var(--safe-right));
+  width: clamp(112px, 23vw, 154px);
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 10px;
+  gap: 0;
+  padding: 4px;
   color: #e8f7ff;
-  background: linear-gradient(155deg, rgba(13, 31, 47, .97), rgba(5, 14, 25, .97));
-  border: 1px solid rgba(105, 207, 239, .48);
-  border-radius: 5px 13px;
-  box-shadow: 0 14px 36px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.07), 0 0 22px rgba(20, 157, 206, .1);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(8, 18, 29, .78);
+  border: 1px solid rgba(105, 207, 239, .42);
+  border-radius: 7px;
+  box-shadow: 0 5px 16px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   pointer-events: auto;
 }
+#minimap-panel .minimap-header,
+#minimap-panel .minimap-legend,
+#minimap-panel .minimap-footer { display: none; }
+
 #minimap-panel.hidden { display: none !important; }
 .minimap-header,
 .minimap-footer {
@@ -2426,12 +2430,12 @@ html.debug-mode #factory-debug { display: block !important; }
 #minimap-status { min-width: 0; color: #8edfff; font-size: 8px; font-weight: 800; letter-spacing: .035em; }
 .minimap-footer button { flex: 0 0 auto; min-height: 27px; color: #f7d58b; font-size: 8px; }
 @media (max-width: 700px) {
-  #minimap-panel { width: min(224px, calc(100vw - 20px - var(--safe-left) - var(--safe-right))); padding: 8px; gap: 6px; }
+  #minimap-panel { width: clamp(104px, 22vw, 142px); padding: 3px; gap: 0; }
   .minimap-legend { gap: 4px 7px; font-size: 7px; }
   #minimap-status { font-size: 7px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  #minimap-panel { width: 174px; right: calc(8px + var(--safe-right)); bottom: calc(88px + var(--safe-bottom)); padding: 6px; gap: 4px; }
+  #minimap-panel { width: 118px; right: calc(6px + var(--safe-right)); top: calc(6px + var(--safe-top)); padding: 3px; gap: 0; }
   .minimap-header strong { font-size: 10px; }
   .minimap-legend { gap: 3px 6px; font-size: 6.5px; }
   #minimap-status { font-size: 6.5px; }
