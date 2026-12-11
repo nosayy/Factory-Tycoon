@@ -1,4 +1,5 @@
 import { drawTerrainTiles } from "./terrain-renderer.js";
+import { drawBiomeAtmosphere, drawBiomeFieldEventAtmosphere } from "./biome-renderer.js?v=atmosphere-import-1";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
 import { getBuildingAtlasSpriteTransform } from "./visual-profiles.js";
 export { getBuildingRenderRotation } from "./machine-profiles.js";
