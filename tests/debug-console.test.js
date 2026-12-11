@@ -45,3 +45,28 @@ test("debug store deduplicates recurring diagnostic findings until cleared", () 
   store.clear();
   assert.equal(store.add("warning", "Blocked output", "production", "production:1:output"), true);
 });
+
+
+test("debug report includes runtime context and structured event details", () => {
+  const store = createDebugStore(10);
+  store.setContext({ fps: 60, layout: "tablet-landscape", coop: { role: "host" } });
+  store.add("error", "Canvas failed", "renderer", null, { stack: "sample stack" });
+  const report = store.getReport({ testRun: "map-1" });
+  assert.equal(report.context.fps, 60);
+  assert.equal(report.context.coop.role, "host");
+  assert.equal(report.testRun, "map-1");
+  assert.equal(report.events[0].details, "{\"stack\":\"sample stack\"}");
+  assert.equal(report.counts.error, 1);
+});
+
+test("game diagnostics flag stale selection, missing moving building and invalid building direction", async () => {
+  const { collectGameDiagnostics } = await import("../Ui/debug-console.js");
+  const findings = collectGameDiagnostics({
+    credits: 10, player: { x: 2, y: 2, inventory: {} },
+    selectedBuildingId: "gone", movingBuildingId: "missing",
+    placedBuildings: [{ id: "bad-dir", type: "belt", x: 1, y: 1, dir: { dx: 0, dy: 0 } }]
+  });
+  assert.ok(findings.some((item) => item.source === "selection"));
+  assert.ok(findings.some((item) => item.source === "build-mode" && item.level === "error"));
+  assert.ok(findings.some((item) => item.source === "buildings" && item.message.includes("neplatný smer")));
+});
