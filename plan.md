@@ -26,7 +26,7 @@
 - [x] Pohyb hráča, základné kolízie, minimapa a Fog of War.
 - [x] Základ Co-op s hostiteľskou autoritou, P2P a relay klientom.
 - [x] HUB, robotickí pracovníci, drony, kolonisti a expedície — základné systémy.
-- [~] Menu, mobilné ovládanie, nastavenia grafiky a rozšírená debug diagnostika (JS chyby, Promise, sieť, zdroje, výkon, UI kliknutia, stav hry a runtime telemetria); kompletný report sa kopíruje ako JSON. Automatické testy a nasadenie ešte čakajú na CI.
+- [~] Rozšírená debug diagnostika: JS/Promise/sieť/zdroje/výkon, herný stav a telemetria; navyše časová os reálnych vstupov (dotyk/myš/klávesnica), čas behu relácie a ručné označenie chyby hráčom. JSON report obsahuje časovú os na koreláciu s chybami. Čaká na CI a nasadenie.
 - [x] Samostatná výkupňa a expedičné centrum; etapová výstavba vybraných štartovacích objektov.
 
 ## 1. MAPA 1 — hlavný kontrolný zoznam
