@@ -174,7 +174,7 @@ function getLogisticsNodeConnections(state, building) {
     addOutput(port.targetX, port.targetY, dir.dx, dir.dy);
   } else if (building.type === "splitter") {
     addIncoming(fp.x - dir.dx, fp.y - dir.dy, dir.dx, dir.dy);
-    addOutput(fp.x + fp.w * dir.dx, fp.y + fp.h * dir.dy, dir.dx, dir.dy);
+    addOutput(fp.x + (dir.dx > 0 ? fp.w : dir.dx < 0 ? -1 : 0), fp.y + (dir.dy > 0 ? fp.h : dir.dy < 0 ? -1 : 0), dir.dx, dir.dy);
     addOutput(fp.x + right.dx, fp.y + right.dy, right.dx, right.dy);
   } else if (building.type === "merger") {
     addIncoming(fp.x - dir.dx, fp.y - dir.dy, dir.dx, dir.dy);
