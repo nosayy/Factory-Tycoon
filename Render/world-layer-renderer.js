@@ -1,4 +1,5 @@
-import { BUILDINGS, ITEMS } from "../Data/items.js";
+import { BUILDINGS } from "../Data/buildings.js";
+import { ITEMS } from "../Data/items.js";
 import { isTileUnlocked } from "../Core/simulation.js";
 import { getBiomeRegionAt } from "../Data/planets.js";
 import { getDepositVisualProfile } from "./biome-profiles.js";
