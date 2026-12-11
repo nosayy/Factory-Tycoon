@@ -24,10 +24,13 @@ jobs:
       - name: Run complete game test suite
         run: npm test
       - name: Check JavaScript syntax
+        if: always()
         run: npm run lint
       - name: Build static game
+        if: always()
         run: npm run build
       - name: Run real Chromium gameplay tests
+        if: always()
         run: npm run test:e2e
       - name: Upload browser evidence
         if: always()
