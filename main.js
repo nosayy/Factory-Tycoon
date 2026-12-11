@@ -8,7 +8,7 @@ import {
   applyClientCoopAck,
   isBuildingUnlocked
 } from "./Core/simulation.js?v=continuous-terrain-hazards-v1";
-import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=world-surface-layers-v1";
+import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=organic-world-surface-v1";
 import { setupControls } from "./Ui/controls.js?v=continuous-terrain-hazards-v1";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
