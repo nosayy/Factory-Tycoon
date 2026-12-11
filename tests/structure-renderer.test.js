@@ -8,7 +8,8 @@ import {
   getBuildingGroundApron,
   drawStructureStatusLight,
   drawHubAtlasAccessRamp,
-  drawWorldStructure
+  drawWorldStructure,
+  getSpecialStructureRenderBounds
 } from "../Render/structure-renderer.js";
 
 test("furnace and launch structures expose all construction stages", () => {
@@ -103,4 +104,19 @@ test("special facility contact shadows align with the visible SVG sprite baselin
   assert.equal(shadow[2], (5 + 1.96) * 32);
   assert.equal(shadow[3], 64 * 0.40);
   assert.equal(shadow[4], 32 * 0.12);
+});
+
+test("special facility sprite bounds use one shared tile-space transform", () => {
+  const fixtures = [
+    ["furnaceSite", { x: 14, y: 8, w: 2, h: 2 }, { x: 14 * 32 - 1.28, y: 8 * 32 + 14.08, width: 2.08 * 32, height: 1.58 * 32 }],
+    ["launchPad", { x: 9, y: 16, w: 3, h: 2 }, { x: 9 * 32 - .64, y: 16 * 32 + 14.08, width: 3.04 * 32, height: 1.58 * 32 }],
+    ["expeditionPad", { x: 16, y: 6, w: 2, h: 2 }, { x: 16 * 32, y: 6 * 32 + 14.08, width: 2 * 32, height: 1.58 * 32 }],
+    ["marketPost", { x: 14, y: 11, w: 2, h: 2 }, { x: 14 * 32, y: 11 * 32 + 14.08, width: 2 * 32, height: 1.58 * 32 }]
+  ];
+  for (const [type, rect, expected] of fixtures) {
+    const bounds = getSpecialStructureRenderBounds(type, 32, rect);
+    assert.deepEqual({ x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, expected, type);
+    assert.equal(bounds.baselineY, (rect.y + 2.02) * 32, type);
+  }
+  assert.equal(getSpecialStructureRenderBounds("unknown", 32, { x: 0, y: 0, w: 1, h: 1 }), null);
 });
