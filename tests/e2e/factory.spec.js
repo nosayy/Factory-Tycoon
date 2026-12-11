@@ -71,7 +71,6 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator("#minimap-canvas")).toBeVisible();
     await expect(page.locator("#btn-minimap")).toBeHidden();
     await expect(page.locator("#minimap-panel")).toHaveCSS("position", "fixed");
-    await page.locator("#btn-minimap-clear").click();
 
     await page.locator("#btn-guide").click();
     await expect(page.locator("#colony-guide")).toBeVisible();
@@ -217,13 +216,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
 
   test("skutočný pohyb k ložisku, ručná ťažba a výber suroviny v batohu", async ({ page }) => {
     await openFreshGame(page);
-    // The minimap is open by default and can cover the action button on
-    // compact viewports. Close it before testing the mining interaction.
+    // The minimap is a permanent top-right widget; it must not block gameplay.
     const minimap = page.locator("#minimap-panel");
-    if (await minimap.isVisible()) {
-      await page.locator("#btn-minimap").click();
-      await expect(minimap).toBeHidden();
-    }
+    await expect(minimap).toBeVisible();
+    await expect(minimap).toHaveCSS("position", "fixed");
     const canvas = page.locator("#gameCanvas");
     const box = await canvas.boundingBox();
     const before = await page.evaluate(() => window.__factoryDebugSnapshot?.());
@@ -316,10 +312,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#btn-backpack").tap();
     await expect(page.locator("#satisfactory-drawer")).toBeVisible();
     await page.locator("#btn-close-inv").tap();
-    await page.locator("#btn-minimap").tap();
-    await expect(page.locator("#minimap-panel")).toBeHidden();
-    await page.locator("#btn-minimap").tap();
     await expect(page.locator("#minimap-panel")).toBeVisible();
+    await expect(page.locator("#btn-minimap")).toBeHidden();
 
     const dimensions = await page.evaluate(() => ({
       viewport: window.innerWidth,
@@ -358,10 +352,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
 
     const minimap = page.locator("#minimap-panel");
     await expect(minimap).toBeVisible();
-    await page.locator("#btn-minimap").click();
-    await expect(minimap).toBeHidden();
-    await page.locator("#btn-minimap").click();
-    await expect(minimap).toBeVisible();
+    await expect(minimap).toHaveCSS("position", "fixed");
+    await expect(page.locator("#btn-minimap")).toBeHidden();
 
     await page.locator("#btn-menu-toggle").click();
     await expect(page.locator("#main-menu")).toBeVisible();
