@@ -3149,7 +3149,7 @@ body:not(.build-mode) #btn-cancel-move { display: none !important; }
 
 
 /* DEBUG MENU FIX: keep the console above the full-screen main menu overlay. */
-#factory-debug { z-index: 10020 !important; }
+#factory-debug { z-index: 12020 !important; }
 #factory-debug-panel { z-index: 10021 !important; pointer-events: auto; }
 
 
