@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="256" viewBox="0 0 1280 256">
+  <defs>
+    <linearGradient id="rust" x2="1" y2="1"><stop stop-color="#d49a62" stop-opacity=".22"/><stop offset="1" stop-color="#4a2d20" stop-opacity=".03"/></linearGradient>
+    <linearGradient id="dune" x2="0" y2="1"><stop stop-color="#ffd18a" stop-opacity=".2"/><stop offset="1" stop-color="#9b5b2e" stop-opacity=".02"/></linearGradient>
+    <linearGradient id="crystal" x2="1" y2="1"><stop stop-color="#b9f4ff" stop-opacity=".2"/><stop offset="1" stop-color="#3b819b" stop-opacity=".02"/></linearGradient>
+    <linearGradient id="mire" x2="0" y2="1"><stop stop-color="#b7d3a2" stop-opacity=".16"/><stop offset="1" stop-color="#1b332d" stop-opacity=".04"/></linearGradient>
+    <linearGradient id="lava" x2="1" y2="1"><stop stop-color="#ff9b69" stop-opacity=".2"/><stop offset="1" stop-color="#3b171c" stop-opacity=".03"/></linearGradient>
+  </defs>
+  <!-- Rustlands: broad eroded sediment bands and scattered iron flecks -->
+  <g transform="translate(0)">
+    <path d="M-8 54 Q48 20 112 49 T264 45 M-8 178 Q56 145 128 171 T264 165" fill="none" stroke="#d7a06a" stroke-opacity=".16" stroke-width="15"/>
+    <path d="M-8 67 Q50 36 118 63 T264 58 M-8 190 Q60 158 130 184 T264 178" fill="none" stroke="#39261f" stroke-opacity=".2" stroke-width="4"/>
+    <path d="M36 116l18-7 11 8-20 8z M173 91l15-6 10 8-17 7z M204 211l22-8 8 7-24 9z" fill="#d58c50" opacity=".22"/>
+    <path d="M82 220l10-4 8 5-11 5z M225 28l9-4 8 5-10 5z" fill="#1e1715" opacity=".18"/>
+    <rect width="256" height="256" fill="url(#rust)"/>
+  </g>
+  <!-- Copper Dunes: flowing dune ridges -->
+  <g transform="translate(256)">
+    <path d="M-12 88 Q56 6 132 72 T270 54 M-12 126 Q60 45 140 109 T270 92 M-12 202 Q62 126 145 187 T270 168" fill="none" stroke="#f4b56b" stroke-opacity=".2" stroke-width="18"/>
+    <path d="M-12 101 Q56 20 132 85 T270 67 M-12 139 Q60 59 140 122 T270 105 M-12 215 Q62 139 145 200 T270 181" fill="none" stroke="#6b4028" stroke-opacity=".17" stroke-width="3"/>
+    <path d="M32 40l20-8 10 7-18 9z M196 145l18-7 11 8-19 8z" fill="#e69a54" opacity=".24"/>
+    <rect width="256" height="256" fill="url(#dune)"/>
+  </g>
+  <!-- Silicon Highlands: fractured mineral facets, no hard tile border -->
+  <g transform="translate(512)">
+    <path d="M18 185l35-75 24 22 17-64 35 82-25 43z M145 92l25-57 28 24 16 77-37 18z" fill="#7ad8ed" opacity=".12" stroke="#c7f5ff" stroke-opacity=".25" stroke-width="3"/>
+    <path d="M30 205l39-73 19 23 14-50 M156 108l16-45 24 20" fill="none" stroke="#d8fbff" stroke-opacity=".28" stroke-width="5"/>
+    <path d="M110 32l10-6 9 8-12 7z M220 208l13-8 9 8-14 8z" fill="#82dff0" opacity=".25"/>
+    <rect width="256" height="256" fill="url(#crystal)"/>
+  </g>
+  <!-- Carbon Basin: dark peat pools and organic sediment rings -->
+  <g transform="translate(768)">
+    <path d="M-10 72 Q42 28 100 66 T270 57 M-10 190 Q45 150 110 181 T270 170" fill="none" stroke="#a8bd91" stroke-opacity=".12" stroke-width="22"/>
+    <ellipse cx="70" cy="142" rx="43" ry="17" fill="#101f1c" opacity=".2"/>
+    <ellipse cx="70" cy="142" rx="27" ry="8" fill="#9bb58d" opacity=".12"/>
+    <ellipse cx="198" cy="78" rx="29" ry="12" fill="#12221f" opacity=".2"/>
+    <path d="M30 224q12-22 23-3m-7 4q16-26 27-4m99-112q13-20 23-2" fill="none" stroke="#9db28e" stroke-opacity=".2" stroke-width="4"/>
+    <rect width="256" height="256" fill="url(#mire)"/>
+  </g>
+  <!-- Volcanic Rift: cooled basalt plates and subtle glowing fissures -->
+  <g transform="translate(1024)">
+    <path d="M-5 50l57-27 44 31-13 48-61 13-38-31z M130 142l48-32 58 24 17 51-60 31-54-29z" fill="#171c22" opacity=".18" stroke="#7d4540" stroke-opacity=".24" stroke-width="4"/>
+    <path d="M24 28l18 42-19 34m38-50l39 20m34 70l27 21-12 42m36-87l-7 24 34 19" fill="none" stroke="#fb784a" stroke-opacity=".25" stroke-width="4"/>
+    <path d="M24 28l18 42-19 34m134 20l-12 42" fill="none" stroke="#ffc08d" stroke-opacity=".16" stroke-width="1.5"/>
+    <rect width="256" height="256" fill="url(#lava)"/>
+  </g>
+</svg>
