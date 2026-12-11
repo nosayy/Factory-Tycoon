@@ -8,8 +8,8 @@ import {
   applyClientCoopAck,
   isBuildingUnlocked
 } from "./Core/simulation.js";
-import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=clean-building-ground-v2";
-import { setupControls } from "./Ui/controls.js?v=clean-building-ground-v2";
+import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=special-structures-svg-v1";
+import { setupControls } from "./Ui/controls.js?v=special-structures-svg-v1";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
 import { setupManagementUi } from "./Ui/management.js";
