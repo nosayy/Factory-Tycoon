@@ -81,6 +81,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [~] Pri atlasových strojoch odstránená druhá pulzujúca kontrolka, ktorá sa prekrývala s prevádzkovým indikátorom a vlastnými svetlami sprite; zostáva jedna čitateľná prevádzková značka a samotná animácia stroja. Zjednotenie perspektívy, mierky, tieňovania a farebných akcentov celej štartovacej základne je stále otvorené.
 - [~] Pri atlasových budovách odstránená aj univerzálna pulzujúca kontrolka kreslená na rovnakom mieste bez ohľadu na typ stavby; vlastné lampy a emissive detaily teraz patria samotnému sprite. Hustota dekorácií a výsledná čitateľnosť celej základne čakajú na vizuálnu kontrolu.
 - [~] Dopravníky majú zapustený tmavší jazdný pás, nízky tieň a tlmené kovové bočnice namiesto výrazného svetlého obdĺžnika; paleta rámu, valčekov a pohybu je zjednotená so strojmi. Zachované sú smerovanie, oblúky aj animácia prepravy. Napojenie na atlasové stroje a čitateľnosť pri mobilnom zoome čakajú na kontrolu na tablete.
+- [~] Na skutočných výrobných portoch sa teraz kreslia nízke kovové spojky na začiatku/konci pásu; helper rozlišuje výstup vrtáka do pásu a vstup pásu do pece/rafinérie/lisu, vrátane otočeného pôdorysu. Pridané regresné testy pre obe strany spojenia a nepripojený pás. Vizuálne doladenie zarovnania na tablete zostáva otvorené.
 - [ ] Upraviť hustotu a umiestnenie popisov, aby neprekrývali stroje, ložiská a interakčné body.
 - [ ] Vykonať vizuálnu kontrolu celej štartovacej základne pri bežnom mobilnom priblížení.
 
