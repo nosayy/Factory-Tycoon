@@ -1,7 +1,86 @@
 import { BUILDINGS } from "../Data/buildings.js";
+import { getBuildingOutputPort } from "./logistics.js";
 import { SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES } from "../Data/items.js";
 
 const MACHINE_TYPES = new Set(["miner", "smelter", "refinery", "assembler"]);
+
+function getFootprint(building) {
+  const def = BUILDINGS[building?.type] || {};
+  const vertical = building?.dir?.dx === 0 && building?.dir?.dy !== 0;
+  return {
+    x: Number(building?.x) || 0,
+    y: Number(building?.y) || 0,
+    w: Math.max(1, Number(building?.w) || (vertical ? Number(def.footprintH) : Number(def.footprintW)) || 1),
+    h: Math.max(1, Number(building?.h) || (vertical ? Number(def.footprintW) : Number(def.footprintH)) || 1)
+  };
+}
+
+function getIncomingFeed(state, building) {
+  const footprint = getFootprint(building);
+  const belts = (state?.placedBuildings || []).filter((candidate) => {
+    if (candidate.type !== "belt") return false;
+    const dir = candidate.dir || { dx: 1, dy: 0 };
+    const tx = Number(candidate.x) + dir.dx;
+    const ty = Number(candidate.y) + dir.dy;
+    return tx >= footprint.x && tx < footprint.x + footprint.w &&
+      ty >= footprint.y && ty < footprint.y + footprint.h;
+  });
+  const items = belts.flatMap((belt) => {
+    const entries = Array.isArray(belt.items) ? belt.items :
+      (belt.itemOnBelt ? [{ id: belt.itemOnBelt, progress: belt.beltProgress || 0 }] : []);
+    return entries.map((entry) => ({ id: entry.id, beltId: belt.id, progress: Number(entry.progress) || 0 }));
+  });
+  return { beltCount: belts.length, items };
+}
+
+function traceMachineOutput(state, building) {
+  const outputCount = Object.values(building.outputs || {}).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0);
+  if (!outputCount) return { status: "idle", steps: 0, action: "" };
+  const port = getBuildingOutputPort(building);
+  const buildings = Array.isArray(state?.placedBuildings) ? state.placedBuildings : [];
+  const findAt = (x, y, exclude) => buildings.find((candidate) => {
+    if (candidate === exclude) return false;
+    const fp = getFootprint(candidate);
+    return x >= fp.x && x < fp.x + fp.w && y >= fp.y && y < fp.y + fp.h;
+  });
+  let x = port.targetX;
+  let y = port.targetY;
+  let previous = building;
+  const visited = new Set();
+  for (let step = 0; step < 32; step += 1) {
+    const key = x + ":" + y;
+    if (visited.has(key)) return { status: "loop", steps: step, action: "Odstráň slučku dopravníkového pásu." };
+    visited.add(key);
+    const target = findAt(x, y, previous);
+    if (!target) return { status: "gap", steps: step, action: step === 0
+      ? "Pripoj výstupný pás k portu stroja."
+      : "Doplň chýbajúci pás v označenom úseku linky." };
+    if (target.type === "belt") {
+      const items = Array.isArray(target.items) ? target.items : [];
+      const capacity = Math.max(1, Number(BUILDINGS.belt?.maxItems) || 3);
+      if (items.length >= capacity) return { status: "blocked", steps: step + 1, action: "Uvoľni plný pás alebo nadväzujúci uzol." };
+      const dir = target.dir || { dx: 1, dy: 0 };
+      previous = target;
+      x = Number(target.x) + dir.dx;
+      y = Number(target.y) + dir.dy;
+      continue;
+    }
+    if (target.type === "storage" || MACHINE_TYPES.has(target.type) || target.type === "splitter" || target.type === "merger") {
+      return { status: "connected", steps: step + 1, targetId: target.id, targetType: target.type, action: "" };
+    }
+    return { status: "blocked", steps: step + 1, targetId: target.id, action: "Skontroluj cieľový uzol výrobnej linky." };
+  }
+  return { status: "limit", steps: 32, action: "Linka je príliš dlhá alebo obsahuje opakujúcu sa trasu; skontroluj jej pokračovanie." };
+}
+
+function getInputAction(state, building, missingItems) {
+  const feed = getIncomingFeed(state, building);
+  const missing = missingItems[0];
+  if (!feed.beltCount) return "Pripoj vstupný dopravník; stroj nemá fyzicky napojený prívod.";
+  if (missing && feed.items.some((entry) => entry.id === missing)) return "Surovina je na prívodnom páse; skontroluj jeho smer a odovzdanie do stroja.";
+  if (feed.items.length) return "Prívodný pás nesie inú surovinu; skontroluj recept a smer napojenia.";
+  return "Vstupný pás je prázdny; doplň surovinu alebo skontroluj predchádzajúci stroj.";
+}
 
 function classifyMachine(state, building) {
   const name = BUILDINGS[building.type]?.name || building.type;
@@ -25,10 +104,14 @@ function classifyMachine(state, building) {
   const recipes = building.type === "smelter" ? SMELTER_RECIPES : building.type === "refinery" ? REFINERY_RECIPES : null;
   if (recipes) {
     const available = Object.entries(recipes).filter(([input]) => (Number(building.inputs?.[input]) || 0) > 0);
-    if (!available.length) return { status: "input", label: "CHÝBA VSTUP", action: "Doplň vstupnú surovinu alebo skontroluj predchádzajúci stroj." };
+    if (!available.length) return { status: "input", label: "CHÝBA VSTUP", action: getInputAction(state, building, Object.keys(recipes)) };
     const canProcess = available.some(([, recipe]) => (Number(building.outputs?.[recipe.output]) || 0) < (BUILDINGS[building.type].bufferMax || 20));
-    if (!canProcess) return { status: "output", label: "PLNÝ VÝSTUP", action: "Odober výstup alebo uvoľni nadväzujúci pás/sklad." };
+    if (!canProcess) return { status: "output", label: "PLNÝ VÝSTUP", action: "Odober výstupný buffer stroja." };
     if (powerStarved()) return powerBottleneck();
+    const route = traceMachineOutput(state, building);
+    if (Object.values(building.outputs || {}).some((qty) => Number(qty) > 0) && route.status !== "connected") {
+      return { status: "output", label: route.status === "blocked" ? "ZABLOKOVANÝ TOK" : "CHÝBA ODVOD", action: route.action };
+    }
     return { status: "running", label: "PRIECHODNÝ TOK", action: "Vstup aj výstup majú voľnú kapacitu." };
   }
   const recipe = ASSEMBLER_RECIPES[building.recipeId || "wire_coil"];
@@ -42,6 +125,10 @@ function classifyMachine(state, building) {
     return { status: "input", label: "CHÝBA VSTUP", action: "Doplň " + item + " (" + missing[0][1] + " ks na cyklus)." };
   }
   if (powerStarved()) return powerBottleneck();
+  const route = traceMachineOutput(state, building);
+  if (Object.values(building.outputs || {}).some((qty) => Number(qty) > 0) && route.status !== "connected") {
+    return { status: "output", label: route.status === "blocked" ? "ZABLOKOVANÝ TOK" : "CHÝBA ODVOD", action: route.action };
+  }
   return { status: "running", label: "PRIECHODNÝ TOK", action: "Recept má potrebné vstupy aj voľný výstup." };
 }
 
