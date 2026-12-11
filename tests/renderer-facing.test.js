@@ -410,6 +410,16 @@ test("miner extraction visual follows real cycle progress and output buffer", ()
   assert.equal(working.richness, 3);
   assert.equal(working.item, "copper_ore");
   assert.ok(working.rotation > 0);
+  assert.deepEqual(
+    [working.footprintW, working.footprintH, working.centerX, working.centerY],
+    [2, 2, 9, 11]
+  );
+  const rotated = getMinerExtractionVisualProfile({
+    type: "miner", x: 8, y: 10, w: 3, h: 2, timer: 0.5, bufferOut: 0
+  }, deposit, 1);
+  assert.deepEqual([rotated.footprintW, rotated.footprintH, rotated.centerX, rotated.centerY], [3, 2, 9.5, 11]);
+  const legacy = getMinerExtractionVisualProfile({ type: "miner", x: 4, y: 5 }, deposit, 1);
+  assert.deepEqual([legacy.centerX, legacy.centerY], [5, 6]);
   const full = getMinerExtractionVisualProfile({ type: "miner", timer: 0.2, bufferOut: 999 }, deposit, 3);
   assert.equal(full.active, false);
   assert.equal(full.bufferRatio, 1);
