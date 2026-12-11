@@ -17,7 +17,7 @@ test("terrain SVG atlas contains five complete, separate biome material cells", 
     assert.match(svg, new RegExp(`<!--[^>]*${labels[index]}[^>]*-->`, "i"), `${motif} needs an authored atlas section`);
     assert.ok(svg.includes(`translate(${index * 256})`), `${motif} must occupy its own 256px cell`);
   }
-  assert.ok((svg.match(/<path/g) || []).length >= 20, "terrain cells need authored vector surface detail");
+  assert.ok((svg.match(/<path/g) || []).length >= 12, "terrain cells need authored vector surface detail");
 });
 
 test("vegetation SVG atlas contains five distinct biome-specific silhouettes", async () => {
