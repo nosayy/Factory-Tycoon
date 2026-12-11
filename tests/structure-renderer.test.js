@@ -1,4 +1,5 @@
 import test from "node:test";
+import { getSpecialStructureTileBounds } from "../Data/specialStructureGeometry.js";
 import assert from "node:assert/strict";
 import {
   getFurnaceConstructionStage,
@@ -119,4 +120,24 @@ test("special facility sprite bounds use one shared tile-space transform", () =>
     assert.equal(bounds.baselineY, (rect.y + 2.02) * 32, type);
   }
   assert.equal(getSpecialStructureRenderBounds("unknown", 32, { x: 0, y: 0, w: 1, h: 1 }), null);
+});
+
+test("facility sprite rendering and hitbox geometry share the same source bounds", () => {
+  const fixtures = [
+    ["furnaceSite", { x: 14, y: 8, w: 2, h: 2 }],
+    ["launchPad", { x: 9, y: 16, w: 3, h: 2 }],
+    ["expeditionPad", { x: 16, y: 6, w: 2, h: 2 }],
+    ["marketPost", { x: 14, y: 11, w: 2, h: 2 }]
+  ];
+  for (const [type, rect] of fixtures) {
+    const tileBounds = getSpecialStructureTileBounds(type, rect);
+    const pixelBounds = getSpecialStructureRenderBounds(type, 32, rect);
+    assert.deepEqual(pixelBounds, {
+      x: tileBounds.x * 32,
+      y: tileBounds.y * 32,
+      width: tileBounds.width * 32,
+      height: tileBounds.height * 32,
+      baselineY: tileBounds.baselineY * 32
+    }, type);
+  }
 });
