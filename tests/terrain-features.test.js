@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { getPlayerTerrainSpeedMultiplier } from "../Core/simulation.js";
 import {
   TERRAIN_FEATURES,
   isPointInTerrainFeature,
@@ -53,4 +54,13 @@ test("thermal suit prevents lava exposure warnings", () => {
   const lava = getTerrainFeatureAt(protectedState, 62, 66);
   assert.equal(advanceTerrainHazardExposure(protectedState, lava, 0.5), null);
   assert.equal(protectedState.player.terrainExposure.seconds, 0);
+});
+
+
+test("simulation movement speed uses the continuous lava feature at the player's exact position", () => {
+  const current = state(true);
+  assert.equal(getPlayerTerrainSpeedMultiplier(current, 62, 66), 0.9);
+  assert.equal(getPlayerTerrainSpeedMultiplier(current, 55, 66), 1);
+  current.research.unlocked.thermal_suit = true;
+  assert.equal(getPlayerTerrainSpeedMultiplier(current, 62, 66), 0.9, "protective equipment prevents heat exposure, not the physical lava detour");
 });
