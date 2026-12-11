@@ -1732,7 +1732,7 @@ function drawRuinLandmark(ctx, ruin, tile, cx, cy, time) {
   const metal = surveyed ? "#164e63" : restored ? "#475569" : "#334155";
   const stone = ruin.biome === "volcanic_rift" ? "#29232a" : ruin.biome === "silicon_highlands" ? "#263746" : "#3b332d";
   const pulse = (Math.sin(time * 2.2 + ruin.x * 0.7 + ruin.y * 0.4) + 1) * 0.5;
-  const s = tile;
+  const s = getRuinLandmarkScale(tile);
 
   ctx.save();
   ctx.translate(cx, cy);
@@ -2261,6 +2261,18 @@ function drawHubStructure(ctx, tile, hub, storage, time, state = null) {
   ctx.fillStyle = "#bae6fd";
   lines.slice(0,3).forEach((line,index)=>ctx.fillText(line,cx,y+h+tile*(.12+index*.13),w*1.35));
   ctx.restore();
+}
+
+export function getDepositVisualRadius(tile, richness = 1) {
+  const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
+  const level = Number.isFinite(Number(richness)) ? Math.max(1, Math.min(3, Math.round(Number(richness)))) : 1;
+  const scale = level === 1 ? 0.84 : level === 2 ? 1 : 1.16;
+  return size * 0.34 * scale;
+}
+
+export function getRuinLandmarkScale(tile) {
+  const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
+  return size * 1.08;
 }
 
 export function getDepositVisualProfile(deposit, timeSeconds = 0) {
@@ -3464,7 +3476,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const cx = (dep.x + 0.5) * tile;
     const cy = (dep.y + 0.5) * tile;
     const depositVisual = getDepositVisualProfile(dep, animationTime);
-    const r = tile * 0.3 * depositVisual.sizeScale;
+    const r = getDepositVisualRadius(tile, depositVisual.richness);
     const biomeMiningBonus = getBiomeMiningMultiplier(state, dep);
     if (biomeMiningBonus > 1 && inUnlockedZone) {
       const region = getBiomeRegionAt(state.planetId, dep.x, dep.y);
