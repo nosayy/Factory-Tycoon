@@ -70,12 +70,14 @@ if (window.__factoryDebugMode === true) {
   // Visual-tour seam: unlocks and frames one authored biome only for QA.
   // It is exposed solely under ?debug and never changes ordinary player saves.
   window.__factoryDebugVisitBiome = (biomeId) => {
+    // Frame each biome at its actual continuous-field anchor, not the old
+    // rectangular sector centers (which could land in a neighboring biome).
     const stops = {
-      rustlands: { x: 12, y: 12, zoneId: "start_zone" },
-      copper_dunes: { x: 45, y: 16, zoneId: "east_copper_zone" },
-      silicon_highlands: { x: 16, y: 40, zoneId: "north_silicon_zone" },
-      carbon_basin: { x: 45, y: 60, zoneId: "west_coal_zone" },
-      volcanic_rift: { x: 67, y: 62, zoneId: "deep_volcano_zone" }
+      rustlands: { x: 15, y: 24, zoneId: "start_zone" },
+      copper_dunes: { x: 62, y: 20, zoneId: "east_copper_zone" },
+      silicon_highlands: { x: 30, y: 12, zoneId: "north_silicon_zone" },
+      carbon_basin: { x: 15, y: 64, zoneId: "west_coal_zone" },
+      volcanic_rift: { x: 65, y: 64, zoneId: "deep_volcano_zone" }
     };
     const stop = stops[biomeId];
     if (!stop) return false;
