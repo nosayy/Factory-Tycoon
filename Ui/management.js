@@ -562,7 +562,9 @@ export function setupManagementUi(state) {
     const bottleneckHtml = machineIssuesHtml + networkIssuesHtml ||
       '<div style="color:#4ade80;">Žiadne zjavné úzke miesto. Stroje, logistické uzly aj výrobné trasy sú priechodné.</div>';
     const lineHealthHtml = `
-      <section style="background:#0f172a;padding:9px;border-radius:9px;border:1px solid rgba(56,189,248,.3);font-size:10.5px;">
+      <details style="background:#0f172a;border-radius:9px;border:1px solid rgba(56,189,248,.3);font-size:10.5px;padding:8px;">
+        <summary style="cursor:pointer;color:#bae6fd;font-weight:800;font-size:11px;">Rozšírená diagnostika výroby a logistiky</summary>
+        <div style="padding-top:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
           <strong style="font-size:11.5px;color:#e0f2fe;">DIAGNOSTIKA VÝROBY A LOGISTIKY</strong>
           <span style="color:#94a3b8;">${lineCounts.running || 0}/${lineHealth.total} strojov · ${logisticsCounts.running || 0}/${logisticsTotal} uzlov OK</span>
@@ -580,7 +582,8 @@ export function setupManagementUi(state) {
         <div style="color:#94a3b8;margin-bottom:4px;">PRIORITNÉ ZÁSAHY — STROJE, UZLY A PRERUŠENÉ TRASY</div>
         ${bottleneckHtml}
         <div style="color:#64748b;margin-top:6px;">Diagnostika kontroluje zásobníky, recepty, napájanie, fyzické porty, kapacitu pásov a priechod celej siete cez rozdeľovače, zlučovače a sklady.</div>
-      </section>`;
+        </div>
+      </details>`;
 
     const rowsHtml = prodBuildings
       .map((b) => {
