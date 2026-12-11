@@ -1,6 +1,7 @@
 import { analyzeProductionLines } from "../Core/production-planner.js";
 
-const MAX_ENTRIES = 120;
+const MAX_ENTRIES = 500;
+let nextEntryId = 1;
 
 function formatValue(value) {
   if (value instanceof Error) return value.stack || value.message;
@@ -12,24 +13,49 @@ export function createDebugStore(limit = MAX_ENTRIES) {
   const entries = [];
   const listeners = new Set();
   const keys = new Set();
+  let context = {};
+  const notify = () => { for (const listener of listeners) listener(entries, context); };
   return {
     entries,
-    add(level, message, source = "runtime", key = null) {
+    add(level, message, source = "runtime", key = null, details = null) {
       if (key && keys.has(key)) return false;
       if (key) keys.add(key);
-      entries.push({ id: Date.now() + Math.random(), time: new Date().toLocaleTimeString(), level, source, message: String(message), key });
+      entries.push({
+        id: nextEntryId++,
+        timestamp: new Date().toISOString(),
+        time: new Date().toLocaleTimeString(),
+        level, source, message: String(message), key,
+        details: details == null ? null : formatValue(details)
+      });
       if (entries.length > limit) {
         const removed = entries.splice(0, entries.length - limit);
         for (const entry of removed) if (entry.key) keys.delete(entry.key);
       }
-      for (const listener of listeners) listener(entries);
+      notify();
       return true;
+    },
+    setContext(value) { context = value && typeof value === "object" ? value : {}; notify(); },
+    getContext() { return context; },
+    getReport(extra = {}) {
+      return {
+        reportVersion: 1,
+        generatedAt: new Date().toISOString(),
+        page: typeof location !== "undefined" ? location.href : "",
+        userAgent: typeof navigator !== "undefined" ? navigator.userAgent : "",
+        context,
+        ...extra,
+        counts: entries.reduce((result, entry) => {
+          result[entry.level] = (result[entry.level] || 0) + 1;
+          return result;
+        }, {}),
+        events: entries.map(({ id, timestamp, level, source, message, details }) => ({ id, timestamp, level, source, message, details }))
+      };
     },
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     clear() {
       entries.length = 0;
       keys.clear();
-      for (const listener of listeners) listener(entries);
+      notify();
     }
   };
 }
@@ -47,6 +73,8 @@ export function collectGameDiagnostics(state) {
   const player = state.player;
   if (!player || !Number.isFinite(Number(player.x)) || !Number.isFinite(Number(player.y))) {
     add("error", "player", "Pozícia hráča obsahuje neplatné súradnice.", "player:position");
+  } else if (player.x < 0 || player.y < 0 || player.x >= 80 || player.y >= 80) {
+    add("warning", "player", "Hráč je mimo hraníc mapy: " + player.x + ", " + player.y, "player:outside-map");
   }
   for (const [item, amount] of Object.entries(player?.inventory || {})) {
     if (!Number.isFinite(Number(amount)) || Number(amount) < 0) add("error", "inventory", "Neplatné množstvo položky " + item + ": " + String(amount), "inventory:" + item);
@@ -61,7 +89,21 @@ export function collectGameDiagnostics(state) {
     if (building.id != null && ids.has(building.id)) add("error", "buildings", "Duplicitné ID budovy: " + building.id, "building:duplicate:" + building.id);
     ids.add(building.id);
     if (!Number.isFinite(Number(building.x)) || !Number.isFinite(Number(building.y))) add("error", "buildings", "Budova " + (building.id ?? building.type ?? "?") + " má neplatnú pozíciu.", "building:position:" + (building.id ?? "unknown"));
+    if (!building.type || typeof building.type !== "string") add("error", "buildings", "Budova " + (building.id ?? "?") + " nemá platný typ.", "building:type:" + (building.id ?? "unknown"));
+    if (building.dir && (!Number.isFinite(Number(building.dir.dx)) || !Number.isFinite(Number(building.dir.dy)) || (!building.dir.dx && !building.dir.dy))) {
+      add("warning", "buildings", "Budova " + (building.id ?? "?") + " má neplatný smer.", "building:direction:" + (building.id ?? "unknown"));
+    }
+    if (building.durability !== undefined && (!Number.isFinite(Number(building.durability)) || Number(building.durability) < 0)) {
+      add("warning", "buildings", "Budova " + (building.id ?? "?") + " má neplatnú odolnosť.", "building:durability:" + (building.id ?? "unknown"));
+    }
   }
+  if (state.selectedBuildingId && !buildings.some((building) => building?.id === state.selectedBuildingId)) {
+    add("warning", "selection", "Vybraná budova už v zozname neexistuje: " + state.selectedBuildingId, "selection:missing-building");
+  }
+  if (state.movingBuildingId && !buildings.some((building) => building?.id === state.movingBuildingId)) {
+    add("error", "build-mode", "Presúvaná budova už v zozname neexistuje.", "build:missing-moving-building");
+  }
+  if (state.buildMode && !state.input) add("warning", "input", "Build Mode je aktívny, ale chýba objekt vstupov.", "input:missing");
   const production = analyzeProductionLines(state);
   for (const machine of production.bottlenecks) {
     if (machine.status === "disabled" || machine.status === "input") continue;
@@ -71,21 +113,60 @@ export function collectGameDiagnostics(state) {
   return findings;
 }
 
+function safeTarget(target) {
+  if (!target) return "neznámy cieľ";
+  const element = target.closest?.("button, a, input, select, textarea, [role=button]") || target;
+  return [element.tagName?.toLowerCase(), element.id ? "#" + element.id : "", element.getAttribute?.("aria-label") || element.textContent?.trim().slice(0, 48) || ""].filter(Boolean).join(" ");
+}
+
 export function installDebugConsole() {
   const store = createDebugStore();
   if (typeof window === "undefined" || typeof document === "undefined") return store;
+
   const originalError = console.error.bind(console);
   const originalWarn = console.warn.bind(console);
+  const originalInfo = console.info.bind(console);
   console.error = (...args) => { store.add("error", args.map(formatValue).join(" "), "console"); originalError(...args); };
   console.warn = (...args) => { store.add("warning", args.map(formatValue).join(" "), "console"); originalWarn(...args); };
+  console.info = (...args) => { store.add("info", args.map(formatValue).join(" "), "console"); originalInfo(...args); };
+
   window.addEventListener("error", (event) => {
     if (event.target && event.target !== window) {
-      store.add("error", "Nepodarilo sa načítať zdroj: " + (event.target.src || event.target.href || event.target.tagName || "neznámy zdroj"), "resource");
+      const url = event.target.src || event.target.href || event.target.currentSrc || event.target.tagName || "neznámy zdroj";
+      store.add("error", "Nepodarilo sa načítať zdroj: " + url, "resource", "resource:" + url);
       return;
     }
-    store.add("error", event.message || "Nezachytená chyba JavaScriptu", event.filename ? event.filename.split("/").pop() + ":" + (event.lineno || "?") + ":" + (event.colno || "?") : "runtime");
-  });
-  window.addEventListener("unhandledrejection", (event) => store.add("error", formatValue(event.reason || "Neošetrené zamietnutie Promise"), "promise"));
+    const source = event.filename ? event.filename.split("/").pop() + ":" + (event.lineno || "?") + ":" + (event.colno || "?") : "runtime";
+    store.add("error", event.message || "Nezachytená chyba JavaScriptu", source, null, event.error?.stack || null);
+  }, true);
+  window.addEventListener("unhandledrejection", (event) => store.add("error", formatValue(event.reason || "Neošetrené zamietnutie Promise"), "promise", null, event.reason?.stack || null));
+  window.addEventListener("online", () => store.add("info", "Sieťové pripojenie obnovené.", "network"));
+  window.addEventListener("offline", () => store.add("warning", "Prehliadač hlási stratu sieťového pripojenia.", "network"));
+  window.addEventListener("pagehide", () => store.add("info", "Stránka prechádza do režimu pozadia.", "lifecycle"));
+  document.addEventListener("visibilitychange", () => store.add("info", "Viditeľnosť stránky: " + (document.hidden ? "pozadie" : "aktívna"), "lifecycle"));
+  document.addEventListener("click", (event) => {
+    const target = event.target?.closest?.("button, [role=button]");
+    if (target) store.add("trace", "Kliknutie: " + safeTarget(target), "ui", null, { disabled: Boolean(target.disabled), visible: Boolean(target.getClientRects().length) });
+  }, true);
+
+  // Observe fetch failures and slow requests without reading or changing request bodies.
+  if (typeof window.fetch === "function") {
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const started = performance.now();
+      const requestUrl = typeof args[0] === "string" ? args[0] : args[0]?.url || "fetch";
+      try {
+        const response = await originalFetch(...args);
+        const duration = Math.round(performance.now() - started);
+        if (!response.ok) store.add("error", "HTTP " + response.status + " " + response.statusText + " · " + requestUrl, "network", null, { durationMs: duration });
+        else if (duration > 2500) store.add("warning", "Pomalá požiadavka " + duration + " ms · " + requestUrl, "network", null);
+        return response;
+      } catch (error) {
+        store.add("error", "Požiadavka zlyhala · " + requestUrl + " · " + (error?.message || error), "network", null, error?.stack);
+        throw error;
+      }
+    };
+  }
 
   if (typeof PerformanceObserver !== "undefined") {
     try {
@@ -96,6 +177,16 @@ export function installDebugConsole() {
       });
       observer.observe({ type: "longtask", buffered: true });
     } catch (_) {}
+    try {
+      const resources = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.duration > 3000 && !/analytics|fonts\.googleapis/i.test(entry.name)) {
+            store.add("warning", "Pomalé načítanie zdroja " + Math.round(entry.duration) + " ms · " + entry.name.split("/").pop(), "performance", "resource-slow:" + entry.name);
+          }
+        }
+      });
+      resources.observe({ type: "resource", buffered: true });
+    } catch (_) {}
   }
 
   const root = document.getElementById("factory-debug");
@@ -105,17 +196,26 @@ export function installDebugConsole() {
   const list = root.querySelector("#factory-debug-list");
   const count = root.querySelector("#factory-debug-count");
   const summary = root.querySelector("#factory-debug-summary");
-  for (const item of [...list.children].reverse()) {
-    const level = item.classList.contains("debug-error") ? "error" : "warning";
-    const meta = item.querySelector("small")?.textContent || "early-runtime";
-    const message = item.querySelector("pre")?.textContent || item.textContent;
-    store.add(level, message, meta.split(" · ")[1] || "early-runtime");
-  }
+  const metrics = root.querySelector("#factory-debug-metrics");
+  const copyButton = root.querySelector("#factory-debug-copy");
+  const openPanel = (open) => {
+    panel.classList.toggle("hidden", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  toggle.addEventListener("click", () => openPanel(panel.classList.contains("hidden")));
+  root.querySelector("#factory-debug-close")?.addEventListener("click", () => openPanel(false));
+  root.querySelector("#factory-debug-clear")?.addEventListener("click", () => store.clear());
+
   const render = () => {
     const errors = store.entries.filter((entry) => entry.level === "error").length;
     const warnings = store.entries.filter((entry) => entry.level === "warning").length;
-    count.textContent = errors + " chýb · " + warnings + " upozornení";
-    summary.textContent = store.entries.length ? "Zachytené udalosti: " + store.entries.length + (store.entries.length === MAX_ENTRIES ? " (limit histórie)" : "") : "Zatiaľ bez zachytených problémov.";
+    const traces = store.entries.filter((entry) => entry.level === "trace").length;
+    count.textContent = errors + " chýb · " + warnings + " upozornení · " + traces + " UI";
+    summary.textContent = store.entries.length ? "Záznamov: " + store.entries.length + " / " + MAX_ENTRIES : "Zatiaľ bez zachytených problémov.";
+    if (metrics) {
+      const context = store.getContext();
+      metrics.textContent = Object.entries(context).map(([key, value]) => key + ": " + (typeof value === "object" ? JSON.stringify(value) : String(value))).join("  |  ");
+    }
     list.replaceChildren();
     for (const entry of [...store.entries].reverse()) {
       const item = document.createElement("li");
@@ -123,7 +223,7 @@ export function installDebugConsole() {
       const meta = document.createElement("small");
       meta.textContent = entry.time + " · " + entry.source + " · " + entry.level.toUpperCase();
       const message = document.createElement("pre");
-      message.textContent = entry.message;
+      message.textContent = entry.message + (entry.details ? "\n" + entry.details : "");
       item.append(meta, message);
       list.appendChild(item);
     }
@@ -131,37 +231,33 @@ export function installDebugConsole() {
     toggle.classList.toggle("has-warnings", errors === 0 && warnings > 0);
   };
   store.subscribe(render);
-  document.addEventListener("click", (event) => {
-    if (event.target.closest("#factory-debug-clear")) store.clear();
-  });
-  root.querySelector("#factory-debug-copy").addEventListener("click", async () => {
-    const output = store.entries.map((entry) => "[" + entry.time + "] " + entry.level.toUpperCase() + " (" + entry.source + ") " + entry.message).join("\n") || "Bez zachytených problémov.";
+  for (const item of [...list.children].reverse()) {
+    const level = item.classList.contains("debug-error") ? "error" : "warning";
+    const meta = item.querySelector("small")?.textContent || "early-runtime";
+    const message = item.querySelector("pre")?.textContent || item.textContent;
+    store.add(level, message, meta.split(" · ")[1] || "early-runtime");
+  }
+
+  copyButton.addEventListener("click", async () => {
+    const output = JSON.stringify(store.getReport(), null, 2);
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(output);
-        summary.textContent = "Diagnostika skopírovaná do schránky.";
+        summary.textContent = "Kompletný JSON report skopírovaný.";
         return;
       }
     } catch (_) {}
-    // Clipboard API býva na mobile nedostupné mimo bezpečného kontextu.
     const fallback = document.createElement("textarea");
     fallback.value = output;
     fallback.setAttribute("readonly", "");
-    fallback.setAttribute("aria-label", "Text diagnostiky na ručné skopírovanie");
-    fallback.style.cssText = "position:fixed;left:8px;right:8px;top:8px;width:calc(100% - 16px);height:42vh;z-index:2147483647;background:#fff;color:#111;padding:8px;font:12px monospace;user-select:text;-webkit-user-select:text;";
+    fallback.setAttribute("aria-label", "Diagnostický report na ručné skopírovanie");
+    fallback.style.cssText = "position:fixed;left:8px;right:8px;top:8px;width:calc(100% - 16px);height:55vh;z-index:2147483647;background:#fff;color:#111;padding:8px;font:11px monospace;user-select:text;-webkit-user-select:text;";
     document.body.appendChild(fallback);
-    fallback.focus();
-    fallback.select();
-    fallback.setSelectionRange(0, fallback.value.length);
+    fallback.focus(); fallback.select(); fallback.setSelectionRange(0, fallback.value.length);
     let copied = false;
     try { copied = Boolean(document.execCommand && document.execCommand("copy")); } catch (_) {}
-    if (copied) {
-      fallback.remove();
-      summary.textContent = "Diagnostika skopírovaná do schránky.";
-    } else {
-      summary.textContent = "Text je označený. Podrž ho a zvoľ Kopírovať.";
-      root.querySelector("#factory-debug-copy").textContent = "SKOPÍROVAŤ ZNOVA";
-    }
+    if (copied) { fallback.remove(); summary.textContent = "Kompletný report skopírovaný."; }
+    else { summary.textContent = "Report je označený. Podrž ho a zvoľ Kopírovať."; copyButton.textContent = "SKOPÍROVAŤ ZNOVA"; }
   });
   render();
   return store;
