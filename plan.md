@@ -230,6 +230,8 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 - [~] CI odhalilo skutočnú chybu v pozícii nákladu na páse smerujúcom doľava: smer sa násobil dvakrát (lokálna súradnica aj rotácia). Oprava odstraňuje druhé násobenie; regresný test už pokrýva všetky štyri smery. Čaká na nový kompletný CI beh.
 - [~] Opravené dvojité spracovanie kliknutia na debug konzolu: núdzový handler v `index.html` preberá ovládanie iba vtedy, keď sa modul diagnostiky nenačítal. Pri chybe sa konzola v `?debug` režime otvorí automaticky; mimo debug režimu zostáva celý debug widget aj chybové hlásenia skryté. Tutorial už nezobrazuje technické chyby bežnému hráčovi. Pridaný Chromium E2E test viditeľnosti a núdzového otvorenia; čaká na CI.
 - [~] Doplnená položka **DEBUG KONZOLA** priamo do hlavného menu. Zobrazuje sa výhradne pri `?debug`, otvorí ten istý diagnostický panel; pridaný E2E test, ktorý overuje otvorenie z menu aj cez plávajúcu ikonku. Čaká na CI a reálne overenie v mobile.
+
+- [~] Opravená chyba `SHORT_LABELS is not defined`: skratky názvov surovín sú exportované z `machine-renderer.js` a explicitne importované v `structure-renderer.js`, kde ich používa HUB sklad. Čaká na kompletný CI/Chromium test a následné overenie na mobile.
 - [ ] Spustiť kompletné testy, lint, build a Chromium E2E; porovnať výsledný obsah a správanie GitHub Pages.
 - [ ] Po úspešnom CI označiť audit ako dokončený. Ručné testovanie na tablete zostáva samostatným krokom.
 
