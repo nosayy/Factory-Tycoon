@@ -67,8 +67,8 @@ export const PLANETS = {
     deposits: [
       // Pôvodné štartovacie žily ostávajú pri základni, aby sa nemenil úvod kampane.
       { id: "dep_fe_1", item: "iron_ore", x: 8, y: 10, richness: 1 },
-      { id: "dep_fe_2", item: "iron_ore", x: 9, y: 10, richness: 1 },
-      { id: "dep_fe_3", item: "iron_ore", x: 8, y: 11, richness: 1 },
+      { id: "dep_fe_2", item: "iron_ore", x: 10, y: 10, richness: 1 },
+      { id: "dep_fe_3", item: "iron_ore", x: 8, y: 12, richness: 1 },
       { id: "dep_rust_nickel_1", item: "nickel_ore", x: 13, y: 15, richness: 3 },
       { id: "dep_rust_nickel_2", item: "nickel_ore", x: 14, y: 15, richness: 3 },
       { id: "dep_cu_early", item: "copper_ore", x: 15, y: 13, richness: 1, collisionRadius: 0.24 },
