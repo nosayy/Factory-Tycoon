@@ -15,12 +15,12 @@ import {
   drawMarketPost,
   drawLaunchModuleStructure,
   drawBuildingGroundIdentity
-} from "./structure-renderer.js?v=facility-sprite-bounds-v1";
+} from "./structure-renderer.js?v=special-geometry-v2";
 import {
   drawProductionMachine,
   drawMinerExtractionOverlay,
   drawDirArrow
-} from "./machine-renderer.js?v=facility-sprite-bounds-v1";
+} from "./machine-renderer.js?v=special-geometry-v2";
 import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
 import {
   getBuildingSpriteIndex,
