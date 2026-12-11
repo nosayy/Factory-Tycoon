@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
+import { PLANETS, getBiomeRegionAt, getBiomeFieldRegionAt } from "../Data/planets.js";
 
 const planet = PLANETS["aethel-4"];
 const biomeIds = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"];
@@ -68,11 +68,13 @@ test("biome lookup is deterministic, integer-cell based and safe at map edges", 
   assert.equal(getBiomeRegionAt(planet.id, planet.mapSize, 2), null);
 });
 
-test("all biome region rectangles stay inside the world and reference valid zones", () => {
+test("all biome field bounds stay inside the world and reference valid unlock zones", () => {
   const zoneIds = new Set(planet.zones.map((zone) => zone.id));
   for (const region of planet.worldRegions) {
     assert.ok(biomeIds.includes(region.biome), `${region.id} uses an unknown biome`);
     assert.ok(zoneIds.has(region.zoneId), `${region.id} references a missing unlock zone`);
+    assert.ok(Number.isFinite(region.anchorX) && Number.isFinite(region.anchorY), `${region.id} needs a continuous field anchor`);
+    assert.ok(Number.isInteger(region.fieldSeed), `${region.id} needs a deterministic field seed`);
     assert.ok(region.x1 >= 0 && region.y1 >= 0, `${region.id} starts outside the map`);
     assert.ok(region.x2 < planet.mapSize && region.y2 < planet.mapSize, `${region.id} ends outside the map`);
     assert.ok(region.x1 <= region.x2 && region.y1 <= region.y2, `${region.id} has inverted bounds`);
@@ -90,16 +92,30 @@ test("each authored ruin is located in the biome named by its story data", () =>
   assert.deepEqual([...seenBiomes].sort(), [...biomeIds].sort());
 });
 
-test("biome map fragmentation is measured so isolated pockets cannot silently return", () => {
+test("each of the five biome fields forms one connected landmass", () => {
   const { grid } = auditBiomeGrid();
   const components = Object.fromEntries(biomeIds.map((id) => [id, countComponents(grid, id)]));
   for (const biomeId of biomeIds) {
-    assert.ok(components[biomeId] >= 1, `${biomeId} must form at least one region`);
-    assert.ok(components[biomeId] <= 4, `${biomeId} has too many disconnected pockets: ${components[biomeId]}`);
+    assert.equal(components[biomeId], 1, `${biomeId} must be one contiguous landmass`);
   }
 });
 
 
-test.todo("each biome should form one contiguous landmass without isolated pockets");
-test.todo("each biome should occupy a balanced 15–25% share of the 80×80 world");
-test.todo("biome borders should use authored organic SVG masks instead of straight edge gradients");
+test("five biome fields have balanced world shares and no rectangular region pockets", () => {
+  const { counts } = auditBiomeGrid();
+  for (const biomeId of biomeIds) {
+    const share = counts[biomeId] / (planet.mapSize ** 2);
+    assert.ok(share >= 0.15 && share <= 0.25, `${biomeId} occupies ${(share * 100).toFixed(1)}%, outside the 15–25% target`);
+  }
+  assert.equal(planet.worldRegions.length, 5, "one continuous field is authored for each biome");
+});
+
+test("continuous field lookup responds to fractional world coordinates and preserves the starter HUB region", () => {
+  assert.equal(getBiomeFieldRegionAt(planet.id, 12.5, 12.5)?.biome, "rustlands");
+  assert.equal(getBiomeFieldRegionAt(planet.id, 58.5, 18.5)?.biome, "copper_dunes");
+  assert.equal(getBiomeFieldRegionAt(planet.id, 30.5, 8.5)?.biome, "silicon_highlands");
+  assert.equal(getBiomeFieldRegionAt(planet.id, 14.5, 64.5)?.biome, "carbon_basin");
+  assert.equal(getBiomeFieldRegionAt(planet.id, 70.5, 66.5)?.biome, "volcanic_rift");
+  assert.equal(getBiomeFieldRegionAt(planet.id, -0.1, 2), null);
+  assert.equal(getBiomeFieldRegionAt(planet.id, planet.mapSize, 2), null);
+});
