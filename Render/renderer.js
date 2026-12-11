@@ -571,7 +571,8 @@ function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, selected
     ctx, spriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96
   )) {
     const pulse = 0.55 + 0.45 * Math.sin(time * 3.4 + px * 0.02 + py * 0.01);
-    if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time);\n    drawMachineStatusIndicator(ctx, status, px, py, tile);
+    if (!status || status.active) drawSpriteMachineActivity(ctx, type, px, py, tile, time);
+    drawMachineStatusIndicator(ctx, status, px, py, tile);
     ctx.save();
     ctx.globalAlpha = 0.35 + pulse * 0.65;
     ctx.fillStyle = type === "smelter" ? "#ffb15e" : type === "generator" || type === "nuclear_reactor" ? "#7df9d0" : "#7deaff";
