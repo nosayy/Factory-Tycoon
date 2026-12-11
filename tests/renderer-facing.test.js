@@ -431,7 +431,7 @@ test("production machine input transfer follows real incoming belts and recipe i
   assert.deepEqual(getMachineInputTransferVisualProfiles({ placedBuildings: [assembler, wrongRecipeItem] }, assembler), []);
 
   const rotated = { type: "refinery", x: 30, y: 30, w: 2, h: 3, dir: { dx: 0, dy: 1 } };
-  const rotatedBelt = { type: "belt", x: 30, y: 29, dir: { dx: 0, dy: 1 }, items: [{ id: "crude_oil", progress: 0.4 }] };
+  const rotatedBelt = { type: "belt", x: 30, y: 29, dir: { dx: 0, dy: 1 }, items: [{ id: "oil", progress: 0.4 }] };
   const rotatedProfiles = getMachineInputTransferVisualProfiles({ placedBuildings: [rotated, rotatedBelt] }, rotated);
   assert.equal(rotatedProfiles.length, 1);
   assert.deepEqual([rotatedProfiles[0].targetX, rotatedProfiles[0].targetY], [30, 30]);
