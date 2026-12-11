@@ -15,37 +15,29 @@ export const PLANETS = {
     },
     groundSecondary: "#2d201a",
     lockedGround: "#161b23",
-    // Starý štartovací sektor zostáva v pôvodnej polohe; nové územia sa rozvíjajú na východ a juh.
+    // Každý sektor odomyká súvislú oblasť biomového poľa; obdĺžniky slúžia len minimape a signálom.
     zones: [
-      { id: "start_zone", name: "Centrálna plošina", biome: "rustlands", x1: 0, y1: 0, x2: 33, y2: 33, unlocked: true, cost: 0, padX: null, padY: null },
-      { id: "east_copper_zone", name: "Východné medené duny", biome: "copper_dunes", x1: 18, y1: 0, x2: 79, y2: 33, unlocked: false, cost: 220, padX: 17, padY: 11 },
-      { id: "north_silicon_zone", name: "Kremíkový hrebeň", biome: "silicon_highlands", x1: 0, y1: 2, x2: 33, y2: 45, unlocked: false, cost: 360, padX: 12, padY: 6 },
-      { id: "south_industrial_zone", name: "Južný priemyselný sektor", biome: "rustlands", x1: 6, y1: 19, x2: 79, y2: 79, unlocked: false, cost: 520, padX: 12, padY: 18 },
-      { id: "west_coal_zone", name: "Uhoľná panva", biome: "carbon_basin", x1: 0, y1: 10, x2: 55, y2: 79, unlocked: false, cost: 450, padX: 6, padY: 14 },
-      { id: "deep_volcano_zone", name: "Juhovýchodná vulkanická roklina", biome: "volcanic_rift", x1: 27, y1: 19, x2: 79, y2: 79, unlocked: false, cost: 900, padX: 26, padY: 22 }
+      { id: "start_zone", name: "Centrálna plošina", biome: "rustlands", x1: 0, y1: 0, x2: 42, y2: 37, unlocked: true, cost: 0, padX: null, padY: null },
+      { id: "east_copper_zone", name: "Východné medené duny", biome: "copper_dunes", x1: 42, y1: 0, x2: 79, y2: 48, unlocked: false, cost: 220, padX: 60, padY: 20 },
+      { id: "north_silicon_zone", name: "Kremíkový hrebeň", biome: "silicon_highlands", x1: 6, y1: 0, x2: 55, y2: 34, unlocked: false, cost: 360, padX: 30, padY: 6 },
+      { id: "south_industrial_zone", name: "Južný priemyselný sektor", biome: "rustlands", x1: 0, y1: 38, x2: 42, y2: 79, unlocked: false, cost: 520, padX: 29, padY: 42 },
+      { id: "west_coal_zone", name: "Uhoľná panva", biome: "carbon_basin", x1: 0, y1: 43, x2: 43, y2: 79, unlocked: false, cost: 450, padX: 14, padY: 64 },
+      { id: "deep_volcano_zone", name: "Juhovýchodná vulkanická roklina", biome: "volcanic_rift", x1: 40, y1: 39, x2: 79, y2: 79, unlocked: false, cost: 900, padX: 66, padY: 64 }
     ],
-    // Legacy lokality sú zachované ako menšie výskumné kapsy; zvyšok sveta tvorí súvislé rozšírenie.
+    // Päť nízkofrekvenčných polí vytvára súvislé, organické hranice biomov bez izolovaných kapsí.
     worldRegions: [
-      { id: "legacy_silicon", zoneId: "north_silicon_zone", biome: "silicon_highlands", x1: 6, y1: 2, x2: 26, y2: 5 },
-      { id: "legacy_copper", zoneId: "east_copper_zone", biome: "copper_dunes", x1: 18, y1: 6, x2: 26, y2: 18 },
-      { id: "legacy_carbon", zoneId: "west_coal_zone", biome: "carbon_basin", x1: 0, y1: 10, x2: 5, y2: 20 },
-      { id: "legacy_volcanic", zoneId: "deep_volcano_zone", biome: "volcanic_rift", x1: 27, y1: 19, x2: 32, y2: 30 },
-      { id: "legacy_south_rust", zoneId: "south_industrial_zone", biome: "rustlands", x1: 6, y1: 19, x2: 28, y2: 29 },
-      { id: "legacy_start", zoneId: "start_zone", biome: "rustlands", x1: 6, y1: 6, x2: 17, y2: 18 },
-      { id: "legacy_start_fill", zoneId: "start_zone", biome: "rustlands", x1: 0, y1: 0, x2: 33, y2: 33 },
-      { id: "copper_east_extension", zoneId: "east_copper_zone", biome: "copper_dunes", x1: 34, y1: 0, x2: 79, y2: 33 },
-      { id: "silicon_south_extension", zoneId: "north_silicon_zone", biome: "silicon_highlands", x1: 0, y1: 34, x2: 33, y2: 45 },
-      { id: "rustlands_industrial_extension", zoneId: "south_industrial_zone", biome: "rustlands", x1: 34, y1: 34, x2: 79, y2: 45 },
-      { id: "rustlands_south_extension", zoneId: "south_industrial_zone", biome: "rustlands", x1: 0, y1: 46, x2: 33, y2: 79 },
-      { id: "carbon_south_extension", zoneId: "west_coal_zone", biome: "carbon_basin", x1: 34, y1: 46, x2: 55, y2: 79 },
-      { id: "volcanic_southeast_extension", zoneId: "deep_volcano_zone", biome: "volcanic_rift", x1: 56, y1: 46, x2: 79, y2: 79 }
+      { id: "rustlands_field", zoneId: "start_zone", biome: "rustlands", anchorX: 15, anchorY: 24, fieldSeed: 0, x1: 0, y1: 0, x2: 43, y2: 53 },
+      { id: "copper_dunes_field", zoneId: "east_copper_zone", biome: "copper_dunes", anchorX: 62, anchorY: 20, fieldSeed: 1, x1: 41, y1: 0, x2: 79, y2: 49 },
+      { id: "silicon_highlands_field", zoneId: "north_silicon_zone", biome: "silicon_highlands", anchorX: 30, anchorY: 12, fieldSeed: 2, x1: 5, y1: 0, x2: 55, y2: 34 },
+      { id: "carbon_basin_field", zoneId: "west_coal_zone", biome: "carbon_basin", anchorX: 15, anchorY: 64, fieldSeed: 3, x1: 0, y1: 43, x2: 43, y2: 79 },
+      { id: "volcanic_rift_field", zoneId: "deep_volcano_zone", biome: "volcanic_rift", anchorX: 65, anchorY: 64, fieldSeed: 4, x1: 40, y1: 39, x2: 79, y2: 79 }
     ],
-    ruins: [
+        ruins: [
       { id: "ruin_rust_archive", name: "Archív prvej kolónie", biome: "rustlands", x: 16, y: 16, rewardCredits: 60, salvageItem: "iron_plate", salvageQuantity: 2, lore: "Záznamy dokazujú, že prvá posádka skúšala stabilizovať energetickú sieť." },
-      { id: "ruin_copper_relay", name: "Medený komunikačný uzol", biome: "copper_dunes", x: 24, y: 12, rewardCredits: 80, salvageItem: "wire_coil", salvageQuantity: 2, lore: "Starý vysielač obsahuje mapu podzemných medených žíl." },
-      { id: "ruin_silicon_lab", name: "Kryštálové laboratórium", biome: "silicon_highlands", x: 20, y: 3, rewardCredits: 100, salvageItem: "silicon_wafer", salvageQuantity: 2, lore: "Laboratórium skúmalo svetelné vlastnosti miestnych kremíkových kryštálov." },
-      { id: "ruin_carbon_pump", name: "Opustená čerpacia stanica", biome: "carbon_basin", x: 3, y: 18, rewardCredits: 100, salvageItem: "fuel", salvageQuantity: 2, lore: "Záznamy odhaľujú starú ropnú trasu cez západnú panvu." },
-      { id: "ruin_volcanic_vault", name: "Vulkanický dátový trezor", biome: "volcanic_rift", x: 31, y: 27, rewardCredits: 160, salvageItem: "crystal_core", salvageQuantity: 1, lore: "Trezor obsahuje posledné súradnice výskumu energetického kryštálu." }
+      { id: "ruin_copper_relay", name: "Medený komunikačný uzol", biome: "copper_dunes", x: 60, y: 20, rewardCredits: 80, salvageItem: "wire_coil", salvageQuantity: 2, lore: "Starý vysielač obsahuje mapu podzemných medených žíl." },
+      { id: "ruin_silicon_lab", name: "Kryštálové laboratórium", biome: "silicon_highlands", x: 30, y: 8, rewardCredits: 100, salvageItem: "silicon_wafer", salvageQuantity: 2, lore: "Laboratórium skúmalo svetelné vlastnosti miestnych kremíkových kryštálov." },
+      { id: "ruin_carbon_pump", name: "Opustená čerpacia stanica", biome: "carbon_basin", x: 14, y: 64, rewardCredits: 100, salvageItem: "fuel", salvageQuantity: 2, lore: "Záznamy odhaľujú starú ropnú trasu cez západnú panvu." },
+      { id: "ruin_volcanic_vault", name: "Vulkanický dátový trezor", biome: "volcanic_rift", x: 66, y: 65, rewardCredits: 160, salvageItem: "crystal_core", salvageQuantity: 1, lore: "Trezor obsahuje posledné súradnice výskumu energetického kryštálu." }
     ],
     // Pevný štartovací areál: voľné servisné koridory oddeľujú výrobu, expedície a obchod.
     industrialLayout: {
@@ -81,57 +73,93 @@ export const PLANETS = {
       { id: "dep_rust_nickel_2", item: "nickel_ore", x: 14, y: 15, richness: 3 },
       { id: "dep_cu_early", item: "copper_ore", x: 15, y: 13, richness: 1, collisionRadius: 0.24 },
       { id: "dep_coal_early", item: "coal", x: 7, y: 15, richness: 1 },
-      { id: "dep_cu_1", item: "copper_ore", x: 20, y: 9, richness: 2 },
-      { id: "dep_cu_2", item: "copper_ore", x: 21, y: 9, richness: 2 },
-      { id: "dep_cu_3", item: "copper_ore", x: 20, y: 10, richness: 2 },
-      { id: "dep_copper_malachite_1", item: "malachite", x: 24, y: 15, richness: 3 },
-      { id: "dep_copper_malachite_2", item: "malachite", x: 25, y: 15, richness: 3 },
-      { id: "dep_fe_4", item: "iron_ore", x: 23, y: 14, richness: 2 },
-      { id: "dep_si_1", item: "silicon_ore", x: 10, y: 3, richness: 2 },
-      { id: "dep_si_2", item: "silicon_ore", x: 11, y: 3, richness: 2 },
-      { id: "dep_si_3", item: "silicon_ore", x: 14, y: 4, richness: 2 },
-      { id: "dep_si_rare_1", item: "prism_shard", x: 17, y: 4, richness: 3 },
-      { id: "dep_si_rare_2", item: "prism_shard", x: 18, y: 4, richness: 3 },
+      { id: "dep_cu_1", item: "copper_ore", x: 57, y: 17, richness: 2 },
+      { id: "dep_cu_2", item: "copper_ore", x: 58, y: 17, richness: 2 },
+      { id: "dep_cu_3", item: "copper_ore", x: 57, y: 18, richness: 2 },
+      { id: "dep_copper_malachite_1", item: "malachite", x: 60, y: 25, richness: 3 },
+      { id: "dep_copper_malachite_2", item: "malachite", x: 61, y: 25, richness: 3 },
+      { id: "dep_fe_4", item: "iron_ore", x: 22, y: 30, richness: 2 },
+      { id: "dep_si_1", item: "silicon_ore", x: 28, y: 8, richness: 2 },
+      { id: "dep_si_2", item: "silicon_ore", x: 29, y: 8, richness: 2 },
+      { id: "dep_si_3", item: "silicon_ore", x: 30, y: 8, richness: 2 },
+      { id: "dep_si_rare_1", item: "prism_shard", x: 33, y: 9, richness: 3 },
+      { id: "dep_si_rare_2", item: "prism_shard", x: 34, y: 9, richness: 3 },
       { id: "dep_fe_5", item: "iron_ore", x: 9, y: 22, richness: 2 },
       { id: "dep_cu_4", item: "copper_ore", x: 16, y: 22, richness: 2 },
-      { id: "dep_si_4", item: "silicon_ore", x: 22, y: 23, richness: 2 },
-      { id: "dep_coal_1", item: "coal", x: 3, y: 12, richness: 2 },
-      { id: "dep_coal_2", item: "coal", x: 3, y: 14, richness: 2 },
-      { id: "dep_oil_1", item: "oil", x: 4, y: 17, richness: 2 },
-      { id: "dep_carbon_sulfur_1", item: "sulfur_crystal", x: 4, y: 19, richness: 3 },
-      { id: "dep_carbon_sulfur_2", item: "sulfur_crystal", x: 3, y: 19, richness: 3 },
-      { id: "dep_ti_1", item: "titanium", x: 29, y: 22, richness: 3 },
-      { id: "dep_cr_1", item: "crystal", x: 30, y: 25, richness: 3 },
-      { id: "dep_ur_1", item: "uranium", x: 28, y: 28, richness: 3 },
-      { id: "dep_volcanic_core_1", item: "geothermal_core", x: 30, y: 29, richness: 3 },
-      { id: "dep_volcanic_core_2", item: "geothermal_core", x: 31, y: 29, richness: 3 },
+      { id: "dep_si_4", item: "silicon_ore", x: 35, y: 15, richness: 2 },
+      { id: "dep_coal_1", item: "coal", x: 11, y: 61, richness: 2 },
+      { id: "dep_coal_2", item: "coal", x: 12, y: 61, richness: 2 },
+      { id: "dep_oil_1", item: "oil", x: 14, y: 62, richness: 2 },
+      { id: "dep_carbon_sulfur_1", item: "sulfur_crystal", x: 15, y: 64, richness: 3 },
+      { id: "dep_carbon_sulfur_2", item: "sulfur_crystal", x: 16, y: 64, richness: 3 },
+      { id: "dep_ti_1", item: "titanium", x: 65, y: 58, richness: 3 },
+      { id: "dep_cr_1", item: "crystal", x: 67, y: 60, richness: 3 },
+      { id: "dep_ur_1", item: "uranium", x: 68, y: 62, richness: 3 },
+      { id: "dep_volcanic_core_1", item: "geothermal_core", x: 69, y: 64, richness: 3 },
+      { id: "dep_volcanic_core_2", item: "geothermal_core", x: 70, y: 64, richness: 3 },
       // Nové polia v rozšírenom svete: hlbšie ložiská a prirodzené pokračovanie žíl.
-      { id: "dep_cu_east_1", item: "copper_ore", x: 45, y: 14, richness: 3 },
+      { id: "dep_cu_east_1", item: "copper_ore", x: 54, y: 20, richness: 3 },
       { id: "dep_cu_east_2", item: "malachite", x: 63, y: 23, richness: 3 },
-      { id: "dep_si_south_1", item: "silicon_ore", x: 12, y: 40, richness: 3 },
-      { id: "dep_si_south_2", item: "prism_shard", x: 25, y: 42, richness: 3 },
-      { id: "dep_rust_south_1", item: "iron_ore", x: 18, y: 62, richness: 3 },
-      { id: "dep_rust_south_2", item: "copper_ore", x: 28, y: 70, richness: 3 },
+      { id: "dep_si_south_1", item: "silicon_ore", x: 38, y: 12, richness: 3 },
+      { id: "dep_si_south_2", item: "prism_shard", x: 39, y: 14, richness: 3 },
+      { id: "dep_rust_south_1", item: "iron_ore", x: 24, y: 40, richness: 3 },
+      { id: "dep_rust_south_2", item: "copper_ore", x: 27, y: 42, richness: 3 },
       // Doplnková železná žila v priemyselnom prepojení severnej a južnej plošiny.
-      { id: "dep_rust_industrial_1", item: "iron_ore", x: 52, y: 40, richness: 2 },
-      { id: "dep_rust_industrial_2", item: "iron_ore", x: 53, y: 40, richness: 2 },
-      { id: "dep_rust_industrial_3", item: "iron_ore", x: 52, y: 41, richness: 2 },
-      { id: "dep_carbon_south_1", item: "coal", x: 43, y: 59, richness: 3 },
-      { id: "dep_carbon_south_2", item: "sulfur_crystal", x: 50, y: 71, richness: 3 },
-      { id: "dep_volcanic_south_1", item: "titanium", x: 65, y: 58, richness: 3 },
+      { id: "dep_rust_industrial_1", item: "iron_ore", x: 29, y: 43, richness: 2 },
+      { id: "dep_rust_industrial_2", item: "iron_ore", x: 30, y: 43, richness: 2 },
+      { id: "dep_rust_industrial_3", item: "iron_ore", x: 29, y: 44, richness: 2 },
+      { id: "dep_carbon_south_1", item: "coal", x: 18, y: 69, richness: 3 },
+      { id: "dep_carbon_south_2", item: "sulfur_crystal", x: 19, y: 71, richness: 3 },
+      { id: "dep_volcanic_south_1", item: "titanium", x: 72, y: 59, richness: 3 },
       { id: "dep_volcanic_south_2", item: "geothermal_core", x: 72, y: 74, richness: 3 }
     ]
   }
 };
 
+function biomeFieldNoise(x, y, seed) {
+  const phase = seed * 1.713;
+  return (
+    Math.sin(x * 0.115 + phase) * Math.cos(y * 0.105 - phase * 0.7) +
+    0.48 * Math.sin((x + y) * 0.067 + phase * 1.9) +
+    0.25 * Math.cos((x - y) * 0.052 - phase)
+  ) * 3;
+}
+
+export function getBiomeFieldRegionAt(planetId, x, y) {
+  const planet = PLANETS[planetId || "aethel-4"];
+  const regions = planet?.worldRegions || [];
+  const worldX = Number(x);
+  const worldY = Number(y);
+  const mapSize = Number(planet?.mapSize) || 80;
+  if (!Number.isFinite(worldX) || !Number.isFinite(worldY) ||
+      worldX < 0 || worldY < 0 || worldX >= mapSize || worldY >= mapSize) return null;
+  let winner = null;
+  let bestScore = Infinity;
+  for (const region of regions) {
+    const score = Math.hypot(worldX - region.anchorX, worldY - region.anchorY) +
+      biomeFieldNoise(worldX, worldY, region.fieldSeed);
+    if (score < bestScore) {
+      bestScore = score;
+      winner = region;
+    }
+  }
+  if (!winner) return null;
+  if (winner.biome === "rustlands") {
+    const south = worldY >= 38;
+    return {
+      ...winner,
+      id: south ? "rustlands_south_field" : "rustlands_start_field",
+      zoneId: south ? "south_industrial_zone" : "start_zone"
+    };
+  }
+  return winner;
+}
+
 export function getBiomeRegionAt(planetId, x, y) {
-  const regions = PLANETS[planetId || "aethel-4"]?.worldRegions || [];
   const tx = Math.floor(Number(x));
   const ty = Math.floor(Number(y));
   if (!Number.isFinite(tx) || !Number.isFinite(ty)) return null;
-  return regions.find((region) =>
-    tx >= region.x1 && tx <= region.x2 && ty >= region.y1 && ty <= region.y2
-  ) || null;
+  return getBiomeFieldRegionAt(planetId, tx + 0.5, ty + 0.5);
 }
 
 
