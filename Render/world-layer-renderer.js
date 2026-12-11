@@ -292,8 +292,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       };
       if (turnProfile) {
         drawTurnTrack("#101923", tile * 0.68);
-        drawTurnTrack(beltVisual.frame, tile * 0.60);
-        drawTurnTrack(beltVisual.lane, tile * 0.43);
+        drawTurnTrack(beltVisual.frame, tile * 0.66);
+        drawTurnTrack(beltVisual.lane, tile * 0.45);
         // Curved side rails use the same offset as straight belt rails, so
         // both edges meet cleanly at the two tile borders.
         for (const offset of [-0.285, 0.285]) {
@@ -368,7 +368,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
           ctx.rotate(angle);
           ctx.strokeStyle = beltVisual.roller;
           ctx.lineWidth = Math.max(1, tile * 0.035);
-          ctx.beginPath(); ctx.moveTo(0, -tile * 0.19); ctx.lineTo(0, tile * 0.19); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -tile * 0.205); ctx.lineTo(0, tile * 0.205); ctx.stroke();
           ctx.strokeStyle = "rgba(226,232,240,.48)";
           ctx.lineWidth = Math.max(1, tile * 0.012);
           ctx.beginPath(); ctx.moveTo(tile * 0.008, -tile * 0.18); ctx.lineTo(tile * 0.008, tile * 0.18); ctx.stroke();
@@ -626,7 +626,9 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
   // making it blink while it transfers from one segment to the next.
   for (const belt of state.placedBuildings || []) {
     if (belt.type !== "belt") continue;
-    const beltItems = belt.items || (belt.itemOnBelt ? [{ id: belt.itemOnBelt, progress: belt.beltProgress || 0 }] : []);
+    const beltItems = Array.isArray(belt.items) && belt.items.length
+      ? belt.items
+      : (belt.itemOnBelt ? [{ id: belt.itemOnBelt, progress: belt.beltProgress || 0 }] : []);
     for (const it of beltItems) {
       const meta = ITEMS[it.id] || { color: "#facc15" };
       const itemPosition = getBeltItemVisualPosition(belt, it, tile, state.placedBuildings || []);

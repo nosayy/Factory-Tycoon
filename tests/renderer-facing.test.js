@@ -102,7 +102,7 @@ test("conveyor cargo follows the curved path through a 90-degree turn", () => {
   assert.ok(Math.abs(start.y - 4.5 * 32) < 0.001);
   assert.ok(middle.x < 5.5 * 32 && middle.y > 4.5 * 32, "cargo visibly follows the elbow");
   assert.ok(Math.abs(end.x - 5.5 * 32) < 0.001);
-  assert.ok(Math.abs(end.y - 4 * 32) < 0.001, "cargo reaches the exact north edge of the elbow tile");
+  assert.ok(Math.abs(end.y - 5 * 32) < 0.001, "cargo reaches the exact south edge of this southbound elbow");
   assert.ok([start, middle, end].every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
 });
 

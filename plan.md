@@ -113,7 +113,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Opravené odovzdanie pracovného profilu robotovi, ktoré spôsobovalo chybu pri pracovnej animácii.
 - [ ] Vizuálne overiť pohyb postavy vo všetkých smeroch a pri zastavení.
 - [ ] Vizuálne overiť pracovný cyklus robotov a to, že ich animácia zodpovedá činnosti.
-- [~] Surovina na páse sa kreslí v samostatnej vrstve nad všetkými segmentmi, aby ju susedný pás neprekrýval. Testy teraz kontrolujú presnú zhodu pozície dielu na oboch stranách vstupu aj výstupu zo zákruty. Ostáva potvrdiť vizuálnu plynulosť v reálnej hre na tablete.
+- [~] Surovina na páse sa kreslí v samostatnej vrstve nad všetkými segmentmi; renderer pri prázdnom zozname `items` obnoví aj legacy `itemOnBelt`, aby staršie/prechodové stavy nespôsobili zmiznutie dielu. Zákruta má rovnakú šírku rámu a dráhy ako rovný pás a valčeky siahajú cez celú šírku dráhy. Test kontinuity vstupu/výstupu je doplnený; zostáva overiť skutočný pohyb a vzhľad v hre na tablete.
 - [~] Letová animácia dronov rozlišuje vzlet, cestovný let a pristátie; výška sa premieta do tieňa, rotor a kývanie tela sa prispôsobujú fáze letu a návrat zachováva smerovú fázu. Pridané regresné testy hraníc a vizuálnych parametrov; skutočné správanie a čitateľnosť treba ešte potvrdiť na tablete.
 - [ ] Skontrolovať denné/nočné a poveternostné efekty, ak sú aktívne v hre; nesmú znižovať čitateľnosť.
 - [ ] Skontrolovať výkon animácií na mobilnom/tabletovom rozlíšení.
@@ -180,7 +180,7 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 
 - [x] Existuje automatická testovacia sada pre mapu, biómy, zdroje, ruiny, pohyb, stavanie, výrobu, ukladanie a Co-op.
 - [x] CI na predchádzajúcich overených commitoch úspešne spustilo testy, kontrolu syntaxe, statický build a Chromium gameplay testy.
-- [~] Opravené dve numerické nepresnosti renderer testov. Následný Chromium beh odhalil zastarané E2E kroky, ktoré stále očakávali staré tlačidlo na skrývanie minimapy; testy sa aktualizujú na trvalo zobrazený widget vpravo hore a čakajú na nový CI beh.
+- [~] Opravené numerické nepresnosti renderer testov. CI na commite `5d690b5` odhalilo nesprávny očakávaný výstup v staršom teste zákruty (test kontroloval severný okraj pri južnom smere); očakávanie bolo zosúladené so smerom pásu. Nový CI beh čaká na potvrdenie.
 - [ ] Automatické testy nenahrádzajú vizuálnu kontrolu na tablete ani dvojzariadeniový Co-op test.
 - [ ] Relay miestnosti sa pri reštarte procesu stratia, kým sa nedokončí obnova relácie.
 

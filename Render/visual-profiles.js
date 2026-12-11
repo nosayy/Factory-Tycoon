@@ -91,7 +91,9 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
 export function getBeltFlowVisualProfile(belt, placedBuildings = []) {
   if (!belt || belt.type !== "belt") return null;
   const dir = belt.dir || { dx: 1, dy: 0 };
-  const items = Array.isArray(belt.items) ? belt.items : (belt.itemOnBelt ? [{ id: belt.itemOnBelt, progress: belt.beltProgress || 0 }] : []);
+  const items = Array.isArray(belt.items) && belt.items.length
+    ? belt.items
+    : (belt.itemOnBelt ? [{ id: belt.itemOnBelt, progress: belt.beltProgress || 0 }] : []);
   const validItems = items.filter((item) => item && typeof item.id === "string");
   const leadProgress = validItems.reduce((max, item) => Math.max(max, Math.max(0, Math.min(1, Number(item.progress) || 0))), 0);
   const nextX = Number(belt.x) + dir.dx;
