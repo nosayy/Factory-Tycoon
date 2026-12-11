@@ -212,3 +212,22 @@ test("whole-factory network tracing reports a missing belt segment", () => {
   assert.equal(report.routes[0].status, "attention");
   assert.equal(report.routes[0].gaps, 1);
 });
+
+
+test("network tracing accepts a right-angle belt turn when the belt occupies the real output tile", () => {
+  const source = { id: "smelter-turn", type: "smelter", x: 0, y: 0, w: 2, h: 2, dir: { dx: 1, dy: 0 }, outputs: { iron_ingot: 2 } };
+  const turn = { id: "turn-belt", type: "belt", x: 2, y: 1, dir: { dx: 0, dy: 1 }, items: [] };
+  const storage = { id: "turn-storage", type: "storage", x: 2, y: 2, w: 2, h: 2, storage: {} };
+  const report = analyzeProductionNetwork({ placedBuildings: [source, turn, storage] });
+  assert.equal(report.routes[0].status, "connected");
+  assert.deepEqual(report.routes[0].terminalIds, ["turn-storage"]);
+});
+
+test("network tracing detects a route that feeds back into its source", () => {
+  const source = { id: "smelter-loop", type: "smelter", x: 0, y: 0, w: 2, h: 2, dir: { dx: 1, dy: 0 }, outputs: { iron_ingot: 1 } };
+  const returnBelt = { id: "return-belt", type: "belt", x: 2, y: 1, dir: { dx: -1, dy: 0 }, items: [] };
+  const report = analyzeProductionNetwork({ placedBuildings: [source, returnBelt] });
+  assert.equal(report.summary.loops, 1);
+  assert.equal(report.routes[0].status, "attention");
+  assert.equal(report.routes[0].loops, 1);
+});
