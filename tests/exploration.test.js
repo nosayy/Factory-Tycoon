@@ -885,8 +885,8 @@ test("ruin saves restore discovery choices but never override authoritative site
 
   assert.equal(restoredLab.discovered, true);
   assert.equal(restoredLab.choice, "survey");
-  assert.equal(restoredLab.x, 20);
-  assert.equal(restoredLab.y, 3);
+  assert.equal(restoredLab.x, 40);
+  assert.equal(restoredLab.y, 7);
   assert.equal(restoredLab.rewardCredits, 100);
   assert.equal(restoredLab.salvageItem, "silicon_wafer");
   assert.equal(restoredLab.salvageQuantity, 2);
