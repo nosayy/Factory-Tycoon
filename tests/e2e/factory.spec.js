@@ -36,7 +36,12 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(form).toBeHidden();
     await expect(page.locator("#factory-debug-list")).toContainText("HRÁČ OZNAČIL PROBLÉM: Označenie z E2E testu");
     await expect(page.locator("#factory-debug-summary")).toContainText("pridaný do časovej osi reportu");
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.locator("#factory-debug-copy").click();
+    const copiedReport = await page.evaluate(() => navigator.clipboard.readText());
+    const parsedReport = JSON.parse(copiedReport);
+    expect(parsedReport.actionTimeline.some((entry) => entry.type === "USER_MARKER" && entry.description === "Označenie z E2E testu")).toBe(true);
+    expect(parsedReport.events.some((entry) => entry.source === "user-marker" && entry.message.includes("Označenie z E2E testu"))).toBe(true);
   });
 
   test("debug konzola je skrytá mimo debug režimu a núdzovo sa otvorí pri chybe", async ({ page, isMobile }) => {
