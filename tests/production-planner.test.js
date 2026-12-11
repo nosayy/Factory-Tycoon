@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyzeProductionLines } from "../Core/production-planner.js";
+import { analyzeProductionLines, analyzeLogisticsNodes } from "../Core/production-planner.js";
 import { BUILDINGS } from "../Data/buildings.js";
 
 test("production diagnostics identify input and output bottlenecks with practical actions", () => {
