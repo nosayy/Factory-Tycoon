@@ -151,8 +151,10 @@ if (window.__factoryDebugMode === true) {
     state.launchPad.phaseIndex = 2; state.launchPad.completed = false;
     state.player.x = 40; state.player.y = 36;
     state.playerMoveTarget = null; state.playerPath = [];
-    state.camera = { x: 40, y: 36 };
-    state.zoom = 0.76;
+    guideApi?.close?.();
+    state.camera = { x: 40, y: 37 };
+    // Fit the complete building grid in the capture instead of clipping its top rows.
+    state.zoom = 0.56;
     return true;
   };
 
