@@ -249,6 +249,8 @@ export function installDebugConsole() {
     panel.classList.toggle("hidden", !open);
     toggle.setAttribute("aria-expanded", String(open));
   };
+  // Debug menu entry is available only when the page was explicitly opened with ?debug.
+  document.getElementById("btn-menu-debug")?.addEventListener("click", () => openPanel(true));
   toggle.addEventListener("click", () => openPanel(panel.classList.contains("hidden")));
   root.querySelector("#factory-debug-close")?.addEventListener("click", () => openPanel(false));
   root.querySelector("#factory-debug-clear")?.addEventListener("click", () => store.clear());
