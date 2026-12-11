@@ -117,10 +117,14 @@ test("production machines have distinct readable casing detail profiles", () => 
 
 test("conveyor visual profile separates the moving lane from its rails and rollers", () => {
   const profile = getConveyorVisualProfile();
-  assert.ok(profile.bed && profile.rail && profile.roller && profile.motion && profile.accent);
-  assert.notEqual(profile.bed, profile.rail);
+  assert.ok(profile.bed && profile.frame && profile.lane && profile.rail && profile.roller && profile.motion && profile.accent);
+  assert.notEqual(profile.bed, profile.frame);
+  assert.notEqual(profile.frame, profile.lane);
+  assert.notEqual(profile.rail, profile.lane);
   assert.notEqual(profile.roller, profile.motion);
   assert.notEqual(profile.accent, profile.bed);
+  assert.equal(profile.rail, "#718596");
+  assert.equal(profile.accent, "#d6a64b");
 });
 
 test("authored isometric sprite atlas maps the first building family to stable cells", () => {
