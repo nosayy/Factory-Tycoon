@@ -20,6 +20,25 @@ async function openFreshGame(page, isMobile = false) {
 }
 
 test.describe("Factory Tycoon – skutočný prehliadač", () => {
+  test("ručné označenie problému funguje dotykom aj klávesnicou a dostane sa do reportu", async ({ page, isMobile }) => {
+    await page.goto("/?debug=1");
+    await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
+    await page.locator("#btn-menu-debug").click();
+    const panel = page.locator("#factory-debug-panel");
+    await expect(panel).toBeVisible();
+    await page.locator("#factory-debug-mark").click();
+    const form = page.locator("#factory-debug-mark-form");
+    await expect(form).toBeVisible();
+    const input = page.locator("#factory-debug-mark-input");
+    await input.fill("Označenie z E2E testu");
+    if (isMobile) await page.locator("#factory-debug-mark-save").tap();
+    else await input.press("Enter");
+    await expect(form).toBeHidden();
+    await expect(page.locator("#factory-debug-list")).toContainText("HRÁČ OZNAČIL PROBLÉM: Označenie z E2E testu");
+    await expect(page.locator("#factory-debug-summary")).toContainText("pridaný do časovej osi reportu");
+    await page.locator("#factory-debug-copy").click();
+  });
+
   test("debug konzola je skrytá mimo debug režimu a núdzovo sa otvorí pri chybe", async ({ page, isMobile }) => {
     await page.goto("/");
     await expect(page.locator("#factory-debug")).toBeHidden();
