@@ -547,3 +547,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Zmena:** debug-only `__factoryDebugVisitBuildingShowcase` teraz zavrie tutoriál a nastaví kameru/zoom na širší záber (`zoom = 0.56`, kamera `40,37`). Bežná hra ani uloženia sa nemenia.
 - **Commit:** `135ea14d7cddc48fb926a73332b602469f6f27ba`.
 - **Overenie:** čaká sa na nový Chromium screenshot `00c-all-buildings-showcase.png`; následne vizuálne skontrolovať, či sa zmestili všetky riadky a či nie sú popisy nečitateľne malé.
+
+
+### Procedurálne povrchové materiály piatich biómov
+- **Zmena:** `Render/world-surface-renderer.js` doplnený o jemnú procedurálnu textúru v súradniciach sveta, orezanú podľa organických hraníc každého biómu. Rustlands dostáva štrk a drobné hranaté kamienky; Copper Dunes pieskové zrnká; Silicon Highlands svetlé minerálne úlomky; Carbon Basin tmavé uhlíkové zrná a vláknité ryhy; Volcanic Rift čadičové úlomky s občasným tlmeným červeným okrajom.
+- **Vlastnosti:** vzorky sú deterministické pri pohybe kamery, nie sú zarovnané na štvorcovú mriežku, nezasahujú do kolízií ani navigácie; hustota a mierka sú odlíšené podľa materiálu. Textúra sa vykresľuje pod výraznými dekoráciami a hernými objektmi.
+- **Testy:** `tests/world-detail-renderer.test.js` overuje stabilitu vzoriek, dostatočnú hustotu, nezarovnanie na mriežku a rozdielnosť vzoriek medzi biómami.
+- **Commity:** `b76f56b6878254feb16d8c27b36ce8181bb72b93` (renderer), `dccc328b4be708cd31ed6ec56770199f084cd1e4` (regresné testy).
+- **QA:** čaká sa na CI a nový screenshotový artefakt. Vizuálne potvrdiť najmä Rustlands štrk pri bežnom priblížení a na mobile; ak textúra pôsobí príliš bodkovane alebo zaťažuje render, upraviť hustotu/veľkosť podľa screenshotov.
