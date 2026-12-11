@@ -24,8 +24,8 @@ test("minimap is permanently pinned in the upper-right without a quick-access to
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const minimap = await readFile(new URL("../Ui/minimap.js", import.meta.url), "utf8");
   assert.doesNotMatch(html, /id="btn-minimap"/);
-  assert.doesNotMatch(html, /id="btn-minimap-close"/);
+  assert.match(html, /id="btn-minimap-close"/);
   assert.match(css, /#minimap-panel\s*\{[^}]*top:\s*calc\(var\(--hud-safe-top\)\s*\+\s*8px\)/s);
   assert.match(css, /#minimap-panel\s*\{[^}]*right:\s*calc\(10px\s*\+\s*var\(--safe-right\)\)/s);
-  assert.match(minimap, /setOpen\(true\)/);
+  assert.match(minimap, /if \(!open\) \{\s*setOpen\(true\);/);\n  assert.match(minimap, /visibleTiles = open \? mapSize : Math\.min\(mapSize, 18\)/);\n  assert.match(minimap, /setOpen\(false\)/);
 });
