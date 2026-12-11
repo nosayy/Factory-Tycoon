@@ -95,6 +95,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [ ] Vykonať vizuálnu kontrolu celej štartovacej základne pri bežnom mobilnom priblížení.
 
 ### 1.5 Budovy, objekty a mierka
+- [x] Zjednotený predný vstup HUB-u: SVG atlas aj procedurálny fallback majú zúženú prístupovú rampu s bočnými svetlami; pridaný samostatný regresný test geometrie rampy.
 
 - [~] Prepracované základy vizuálu budov: odstránené nepriehľadné obdĺžnikové sivé/čierne podstavce okolo bežných stavieb aj plné panelové plochy pod centrálnou pecou, modulom, expedíciou a výkupňou. Nahradené jemným eliptickým kontaktným tieňom, malým farebným servisným markerom a kompaktným identifikačným štítkom; terén biómu zostáva viditeľný okolo objektov. Pridané regresné testy bez obdĺžnikových podstavcov. Expedičné centrum má novú kabínu s lomenou strechou, bočnými servisnými oknami a svetelným vstupom; pec a štartovací modul už používajú samostatné kotevné pätky namiesto súvislej základovej dosky. Výkupňa zostáva samostatným pavilónom s cenovou tabuľou a váhou. Vizuálna kontrola na tablete zostáva otvorená.
 
