@@ -26,6 +26,50 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(errors, "V konzole alebo JavaScripte sa objavila chyba prehliadača").toEqual([]);
   });
 
+  test("build mode separates construction from player gameplay", async ({ page }) => {
+    await openFreshGame(page);
+    const toggle = page.locator("#btn-build-mode");
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#joystick-zone")).toBeVisible();
+    await expect(page.locator("#btn-action")).toBeVisible();
+
+    const before = await page.evaluate(() => window.__factoryDebugSnapshot());
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("body")).toHaveClass(/build-mode/);
+    await expect(page.locator("#joystick-zone")).toBeHidden();
+    await expect(page.locator("#btn-action")).toBeHidden();
+    await expect(page.locator("#btn-rotate")).toBeVisible();
+    await expect(page.locator("#btn-place")).toBeVisible();
+
+    await page.keyboard.down("w");
+    await page.waitForTimeout(250);
+    await page.keyboard.up("w");
+    const afterKey = await page.evaluate(() => window.__factoryDebugSnapshot());
+    expect(afterKey.player.x).toBeCloseTo(before.player.x, 3);
+    expect(afterKey.player.y).toBeCloseTo(before.player.y, 3);
+    expect(afterKey.buildMode).toBe(true);
+
+    const canvas = page.locator("#gameCanvas");
+    const bounds = await canvas.boundingBox();
+    const startX = bounds.x + bounds.width * 0.52;
+    const startY = bounds.y + bounds.height * 0.52;
+    const cameraBefore = await page.evaluate(() => window.__factoryDebugSnapshot().camera);
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(startX + 70, startY + 35, { steps: 5 });
+    await page.mouse.up();
+    const cameraAfter = await page.evaluate(() => window.__factoryDebugSnapshot().camera);
+    expect(Math.abs(cameraAfter.x - cameraBefore.x) + Math.abs(cameraAfter.y - cameraBefore.y)).toBeGreaterThan(0.1);
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("body")).not.toHaveClass(/build-mode/);
+    await expect(page.locator("#joystick-zone")).toBeVisible();
+    await expect(page.locator("#btn-action")).toBeVisible();
+  });
+
   test("menu, päť slotov, nastavenia a multiplayer formulár reagujú", async ({ page }) => {
     await page.goto("/?debug=1");
     await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
