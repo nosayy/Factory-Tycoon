@@ -172,8 +172,15 @@
         if (count) count.textContent = list.querySelectorAll(".debug-error").length + " chýb · " + list.querySelectorAll(".debug-warning").length + " upozornení";
         document.getElementById("factory-debug-summary").textContent = "Zachytené udalosti pred spustením diagnostiky alebo počas hry.";
         document.getElementById("factory-debug-toggle")?.classList.add(level === "error" ? "has-errors" : "has-warnings");
+        // Keep the emergency console usable even when the game module failed to load.
+        if (debugMode && level === "error") {
+          document.getElementById("factory-debug-panel")?.classList.remove("hidden");
+          document.getElementById("factory-debug-toggle")?.setAttribute("aria-expanded", "true");
+        }
       };
       document.addEventListener("click", (event) => {
+        // The module owns these controls once initialized; this capture handler is fallback-only.
+        if (window.__factoryDebugConsoleInstalled) return;
         if (event.target.closest("#factory-debug-toggle")) {
           const panel = document.getElementById("factory-debug-panel");
           const opening = panel?.classList.contains("hidden");
@@ -192,6 +199,7 @@
         }
       }, true);
       const show = (message, failed = false) => {
+        if (failed && !debugMode) return;
         const el = status();
         if (!el) return;
         el.textContent = message;
