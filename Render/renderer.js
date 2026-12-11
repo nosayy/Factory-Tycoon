@@ -3650,7 +3650,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.beginPath(); ctx.roundRect(cx - tile * 0.11, cy - tile * 0.11 + bob, tile * 0.22, tile * 0.22, tile * 0.04); ctx.fill();
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
       }
-      drawLogisticsTransferPulse(ctx, tile, b, state, animationTime, cx, cy);
+      // Keep splitter/merger sprites clean; belt cargo shows the real material flow.
     } else if (b.type === "logistics_office") {
       ctx.fillStyle = "rgba(120, 53, 15, 0.9)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
