@@ -85,6 +85,28 @@ export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, titl
   ctx.restore();
 }
 
+export function drawStructureStatusLight(ctx, x, y, tile, color, timeSeconds = 0, phase = 0) {
+  const tileSize = Math.max(1, Number(tile) || 1);
+  const time = Number.isFinite(Number(timeSeconds)) ? Number(timeSeconds) : 0;
+  const pulse = 0.62 + 0.38 * Math.sin(time * 2.7 + phase);
+  const radius = Math.max(1.8, tileSize * 0.045);
+  ctx.save();
+  ctx.globalAlpha = 0.48 + pulse * 0.42;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = tileSize * 0.13;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 0.82;
+  ctx.fillStyle = "#f8fafc";
+  ctx.beginPath();
+  ctx.arc(x, y, radius * 0.34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function getFurnaceConstructionStage(furnace) {
   const total = Math.max(1, (Number(furnace?.requiredIron) || 4) + (Number(furnace?.requiredCoal) || 2));
   const delivered = Math.max(0, Number(furnace?.deliveredIron) || 0) + Math.max(0, Number(furnace?.deliveredCoal) || 0);
@@ -157,6 +179,7 @@ export function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
     }
   }
   drawSpecialStructureSprite(ctx, `furnace_${stage}`, x - tile * .04, y + tile * .44, w + tile * .08, tile * 1.58);
+  drawStructureStatusLight(ctx, x + tile * 2.52, y + tile * .92, tile, stage === 3 ? "#fb923c" : stage === 2 ? "#fdba74" : "#cbd5e1", time, 0.2);
   ctx.restore();
 }
 
@@ -212,6 +235,7 @@ export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, complet
     }
   }
   drawSpecialStructureSprite(ctx, `launch_module_${stage}`, x - tile * .02, y + tile * .44, w + tile * .04, tile * 1.58);
+  drawStructureStatusLight(ctx, x + tile * 2.66, y + tile * .86, tile, completed ? "#86efac" : stage >= 2 ? "#67e8f9" : "#c4b5fd", time, 1.1);
   ctx.restore();
 }
 
@@ -261,6 +285,7 @@ export function drawExpeditionCenter(ctx,tile,rect,mission,time){
   ctx.fillStyle="#cffafe";ctx.beginPath();ctx.arc(x+tile*(1.08+Math.cos(sweep)*.2),y+tile*(1.36+Math.sin(sweep)*.07),Math.max(1.5,tile*.025),0,Math.PI*2);ctx.fill();
   ctx.restore();
   drawSpecialStructureSprite(ctx, "expedition_center", x, y + tile * .44, tile * 2, tile * 1.58);
+  drawStructureStatusLight(ctx, x + tile * 1.72, y + tile * .88, tile, ready ? "#86efac" : active ? "#fbbf24" : "#67e8f9", time, 2.1);
   ctx.restore();
 }
 
@@ -292,6 +317,7 @@ export function drawMarketPost(ctx,tile,rect,time){
   ctx.beginPath();ctx.moveTo(x+tile*.52,y+tile*1.48);ctx.lineTo(x+tile*.52,y+tile*1.58);ctx.stroke();
   const blink=.5+.5*Math.sin(time*3);ctx.fillStyle="#fde68a";ctx.globalAlpha=blink;ctx.beginPath();ctx.arc(x+tile*1.62,y+tile*.76,tile*.045,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
   drawSpecialStructureSprite(ctx, "market_post", x, y + tile * .44, tile * 2, tile * 1.58);
+  drawStructureStatusLight(ctx, x + tile * 1.72, y + tile * .84, tile, "#fbbf24", time, 3.1);
   ctx.restore();
 }
 
