@@ -111,9 +111,16 @@ export function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
   const x=furnace.x*tile,y=furnace.y*tile,w=furnace.w*tile,h=furnace.h*tile;
   ctx.save();
   ctx.lineCap="round";ctx.lineJoin="round";
-  // Ťažká základová platňa a servisné koľajnice.
-  ctx.fillStyle="#1e293b";ctx.fillRect(x+tile*.18,y+tile*1.52,w-tile*.36,tile*.25);
-  ctx.fillStyle="#64748b";ctx.fillRect(x+tile*.22,y+tile*1.72,w-tile*.44,tile*.045);
+  // Four visible support shoes replace the old full-width grey foundation slab.
+  ctx.fillStyle="#172536";
+  for (const xx of [.22,.68]) {
+    ctx.beginPath();
+    ctx.roundRect(x+tile*xx,y+tile*1.52,tile*.1,tile*.19,tile*.025);
+    ctx.fill();
+  }
+  ctx.fillStyle="#64748b";
+  ctx.fillRect(x+tile*.24,y+tile*1.55,tile*.06,tile*.035);
+  ctx.fillRect(x+tile*.7,y+tile*1.55,tile*.06,tile*.035);
   if(stage===0){
     // Počiatočné stavenisko: výkopy, drevené podpery a žeriavové lešenie.
     ctx.strokeStyle="#c08457";ctx.lineWidth=Math.max(2,tile*.055);
@@ -159,8 +166,16 @@ export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, complet
   const x=module.x*tile,y=module.y*tile,w=module.w*tile;
   ctx.save();
   ctx.lineJoin="round";
-  ctx.fillStyle="#1e293b";ctx.fillRect(x+tile*.18,y+tile*1.48,w-tile*.36,tile*.3);
-  ctx.fillStyle="#64748b";ctx.fillRect(x+tile*.22,y+tile*1.72,w-tile*.44,tile*.05);
+  // Separate launch-frame anchor feet keep the module grounded without a broad slab.
+  ctx.fillStyle="#172536";
+  for (const xx of [.38,1.08,1.82,2.42]) {
+    ctx.beginPath();
+    ctx.roundRect(x+tile*xx,y+tile*1.48,tile*.12,tile*.28,tile*.025);
+    ctx.fill();
+  }
+  ctx.fillStyle="#94a3b8";
+  ctx.fillRect(x+tile*.4,y+tile*1.52,tile*.08,tile*.035);
+  ctx.fillRect(x+tile*2.44,y+tile*1.52,tile*.08,tile*.035);
   // Základný trup je prítomný od začiatku.
   ctx.fillStyle="#475569";ctx.fillRect(x+tile*.92,y+tile*.88,tile*1.16,tile*.64);
   ctx.strokeStyle="#c4b5fd";ctx.lineWidth=Math.max(2,tile*.045);ctx.strokeRect(x+tile*.92,y+tile*.88,tile*1.16,tile*.64);
@@ -203,8 +218,22 @@ export function drawExpeditionCenter(ctx,tile,rect,mission,time){
   drawWorldStructure(ctx,tile,rect,active?"rgba(120,53,15,.38)":ready?"rgba(21,128,61,.38)":"rgba(8,91,105,.34)",active?"#fbbf24":ready?"#86efac":"#67e8f9",ready?"NÁVRAT TÍMU":active?"V TERÉNE":"EXPEDÍCIE",[active?`NÁVRAT ${Math.ceil(mission.remaining||0)} s`:ready?"VYZDVIHNI ZÁSIELKU":"VÝPRAVY A PRIESKUM"]);
   const x=rect.x*tile,y=rect.y*tile;
   ctx.save();
-  ctx.fillStyle="#164e63";ctx.fillRect(x+tile*.2,y+tile*.86,tile*1.6,tile*.7);
-  ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(2,tile*.04);ctx.strokeRect(x+tile*.2,y+tile*.86,tile*1.6,tile*.7);
+  // Expedition building: a raised command cabin with roof shell and side service pods.
+  ctx.fillStyle="rgba(2,8,16,.34)";
+  ctx.beginPath();ctx.ellipse(x+tile,y+tile*1.58,tile*.86,tile*.13,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#0e3b50";
+  ctx.beginPath();ctx.roundRect(x+tile*.28,y+tile*.91,tile*1.44,tile*.58,tile*.09);ctx.fill();
+  ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(2,tile*.04);ctx.stroke();
+  ctx.fillStyle="#155e75";
+  ctx.beginPath();ctx.moveTo(x+tile*.22,y+tile*.93);ctx.lineTo(x+tile*.5,y+tile*.69);ctx.lineTo(x+tile*1.5,y+tile*.69);ctx.lineTo(x+tile*1.78,y+tile*.93);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#a5f3fc";ctx.lineWidth=Math.max(1.2,tile*.025);ctx.stroke();
+  for (const xx of [.42,1.42]) {
+    ctx.fillStyle="#082f49";ctx.beginPath();ctx.roundRect(x+tile*xx,y+tile*1.04,tile*.16,tile*.26,tile*.025);ctx.fill();
+    ctx.strokeStyle="#67e8f9";ctx.stroke();
+  }
+  ctx.fillStyle="#164e63";ctx.fillRect(x+tile*.88,y+tile*1.32,tile*.24,tile*.18);
+  ctx.fillStyle="#22d3ee";ctx.globalAlpha=.55+.35*Math.sin(time*2.5);
+  ctx.fillRect(x+tile*.94,y+tile*1.35,tile*.12,tile*.1);ctx.globalAlpha=1;
   // Otočná radarová anténa odlišuje centrum od obchodnej budovy.
   ctx.strokeStyle="#cbd5e1";ctx.lineWidth=Math.max(2,tile*.05);ctx.beginPath();ctx.moveTo(x+tile*1.08,y+tile*.9);ctx.lineTo(x+tile*1.08,y+tile*.35);ctx.stroke();
   ctx.save();ctx.translate(x+tile*1.08,y+tile*.38);ctx.rotate(time*.65);ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(2,tile*.055);ctx.beginPath();ctx.ellipse(0,0,tile*.42,tile*.18,-.25,Math.PI,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-tile*.42,0);ctx.lineTo(tile*.42,0);ctx.stroke();ctx.restore();
