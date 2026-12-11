@@ -25,7 +25,7 @@ import {
   drawSpriteMachineActivity,
   drawProductionMachineUnrotated,
   SHORT_LABELS
-} from "./machine-renderer.js";
+} from "./machine-renderer.js?v=hub-storage-fix-2";
 
 export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subtitleLines = []) {
   const px = rect.x * tile;
