@@ -30,6 +30,18 @@ test("conveyor elbow enters from the actual upstream side in all four output dir
   for (const { source, belt } of cases) {
     const placed = [{ ...source, type: "belt" }, { ...belt, type: "belt" }];
     const turn = getBeltTurnProfile(placed[1], placed);
+    for (const progress of [0.25, 0.5, 0.75]) {
+      const point = getBeltItemVisualPosition(placed[1], { id: "iron_ore", progress }, 100, placed);
+      const centerX = (turn.entry.dx + turn.outgoing.dx) * 50;
+      const centerY = (turn.entry.dy + turn.outgoing.dy) * 50;
+      assert.ok(Math.abs(Math.hypot(point.x - (belt.x + 0.5) * 100 - centerX,
+        point.y - (belt.y + 0.5) * 100 - centerY) - 50) < 0.08,
+        "cargo must follow a quarter-circle with a constant half-tile radius");
+    }
+  }
+  for (const { source, belt } of cases) {
+    const placed = [{ ...source, type: "belt" }, { ...belt, type: "belt" }];
+    const turn = getBeltTurnProfile(placed[1], placed);
     assert.ok(turn, "perpendicular upstream belt should form an elbow");
     assert.deepEqual(turn.entry, { dx: source.x - belt.x, dy: source.y - belt.y });
     assert.deepEqual(turn.outgoing, belt.dir);
