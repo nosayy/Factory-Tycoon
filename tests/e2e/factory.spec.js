@@ -84,6 +84,24 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
   });
 
+  test("plávajúce tlačidlo otočenia reaguje na skutočný canvas pointerup", async ({ page }) => {
+    await openFreshGame(page);
+    const toggle = page.locator("#btn-build-mode");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    const prepared = await page.evaluate(() => window.__factoryDebugPrepareBuildPreview(12, 12));
+    expect(prepared).toBe(true);
+    await expect.poll(async () => (await page.evaluate(() => window.__factoryDebugSnapshot())).floatingButtons.length).toBeGreaterThanOrEqual(2);
+
+    const before = await page.evaluate(() => window.__factoryDebugSnapshot());
+    const rotate = before.floatingButtons.find(button => button.id === "rotate");
+    expect(rotate).toBeTruthy();
+    const canvas = page.locator("#gameCanvas");
+    const bounds = await canvas.boundingBox();
+    await page.mouse.click(bounds.x + rotate.x, bounds.y + rotate.y);
+    await expect.poll(async () => (await page.evaluate(() => window.__factoryDebugSnapshot())).buildDir).not.toEqual(before.buildDir);
+  });
+
   test("menu, päť slotov, nastavenia a multiplayer formulár reagujú", async ({ page }) => {
     await page.goto("/?debug=1");
     await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
