@@ -1671,10 +1671,10 @@ export function isPlayerPositionBlocked(state, x, y) {
   const obstacles = [
     ...(state?.placedBuildings || []),
     state?.hub ? { ...state.hub, type: "hub" } : null,
-    state?.furnaceSite,
-    state?.expeditionPad,
-    state?.marketPost,
-    state?.launchPad
+    state?.furnaceSite ? { ...state.furnaceSite, type: "furnaceSite" } : null,
+    state?.expeditionPad ? { ...state.expeditionPad, type: "expeditionPad" } : null,
+    state?.marketPost ? { ...state.marketPost, type: "marketPost" } : null,
+    state?.launchPad ? { ...state.launchPad, type: "launchPad" } : null
   ].filter((building) => building && Number.isFinite(Number(building.x)) && Number.isFinite(Number(building.y)));
   for (const building of obstacles) {
     const spriteCollision = isCircleOverlappingBuildingSprite(
