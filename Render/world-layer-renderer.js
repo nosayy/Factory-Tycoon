@@ -15,7 +15,7 @@ import {
   drawMarketPost,
   drawLaunchModuleStructure,
   drawBuildingGroundIdentity
-} from "./structure-renderer.js?v=special-structures-svg-v1";
+} from "./structure-renderer.js?v=facility-finish-v1";
 import {
   drawProductionMachine,
   drawMinerExtractionOverlay,
