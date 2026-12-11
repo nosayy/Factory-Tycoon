@@ -334,3 +334,10 @@
 - [x] Značenie sa kreslí pod sprite a nezasahuje do stavebnej mriežky, kolízií, pohybu, pásov ani logistiky.
 - [x] Pridaný test geometrie pri otočení, starých uložených rozmeroch a nepodporovaných typoch.
 - [ ] Overiť, či sa podklady pri hustom zoskupení budov vizuálne nezlievajú a či sú čitateľné na tablete.
+
+### Jemnejšie prechody medzi biómami
+- [x] Vykresľovacia vrstva zisťuje susedné biómy na severnej, východnej, južnej a západnej hrane dlaždice.
+- [x] Pri skutočnej zmene biómu pridáva krátky farebný prechod z akcentovej farby terénu; rovnaké biómy zostávajú bez dodatočného prekrytia.
+- [x] Prechod je deterministický a nemení vlastníctvo dlaždíc, Fog of War, odomykanie sektorov, pohyb, kolízie ani stavanie.
+- [x] Pridané testy výberu hraničných strán vrátane rovnakých biómov a chýbajúcich susedov.
+- [ ] Vizuálne overiť všetkých päť biómov na skutočných hraniciach mapy v Chrome/tablete a pri odomykaní nového územia.
