@@ -38,7 +38,7 @@ export function getWorldDetailInstances(state, spacing = 6.4) {
   for (let gy = 0; gy < Math.ceil(size / step); gy++) {
     for (let gx = 0; gx < Math.ceil(size / step); gx++) {
       const seed = gy * 131 + gx * 197 + 41;
-      if (noise(gx, gy, seed) < 0.43) continue;
+      if (noise(gx, gy, seed) < 0.29) continue;
       const x = Math.min(size - 0.6, Math.max(0.6, gx * step + step * (0.28 + noise(gx, gy, seed + 1) * 0.44)));
       const y = Math.min(size - 0.6, Math.max(0.6, gy * step + step * (0.28 + noise(gx, gy, seed + 2) * 0.44)));
       const field = getBiomeFieldRegionAt(planet.id, x, y);
