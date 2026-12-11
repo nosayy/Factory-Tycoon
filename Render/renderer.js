@@ -60,7 +60,7 @@ export function getBeltFlowVisualProfile(belt, placedBuildings = []) {
     if (nextBeltFull && leadProgress >= 0.82) status = "BLOCKED";
     else if (validItems.length >= 2) status = "QUEUE";
     else status = "MOVING";
-  } else if (!next) {
+  } else if (!next || (nextIsBelt && !connectedBelt)) {
     status = "NO_ROUTE";
   } else {
     status = "CONNECTED";
