@@ -33,7 +33,7 @@
 - [x] Základ Co-op s hostiteľskou autoritou, P2P a relay klientom.
 - [x] HUB, robotickí pracovníci, drony, kolonisti a expedície — základné systémy.
 - [~] Opravený `ReferenceError: isBuildingUnderLoad is not defined` v energetickom prehľade: manažment teraz importuje helper priamo zo simulácie; čaká na CI a kontrolu v hre.
-- [~] Rozšírená debug diagnostika: JS/Promise/sieť/zdroje/výkon, herný stav a telemetria; časová os reálnych vstupov (dotyk/myš/klávesnica), čas behu relácie a ručné označenie chyby. Ručné označenie bolo prerobené z `prompt()` na dotykový formulár; čaká na CI a Chromium E2E potvrdenie.
+- [~] Rozšírená debug diagnostika: JS/Promise/sieť/zdroje/výkon, herný stav a telemetria; časová os vstupov, čas behu a ručné označenie chyby. Opravené priame dotykové uloženie označenia; kopírovanie reportu má Clipboard API, legacy fallback a viditeľné textové pole na ručné kopírovanie pri blokovanej schránke. Pridaný Chromium E2E test núdzového kopírovania; čaká na CI a overenie na tablete.
 - [x] Samostatná výkupňa a expedičné centrum; etapová výstavba vybraných štartovacích objektov.
 
 ## 1. MAPA 1 — hlavný kontrolný zoznam
@@ -184,7 +184,7 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 - [ ] Manuálne overiť čitateľnosť zjednodušeného sveta na tablete.
 - **Zásada:** žiadne ďalšie diagnostické vrstvy ani nové mechaniky bez jasného prínosu pre hrateľnosť alebo opravu chyby.
 
-- [~] Ručné označenie problému v debug menu používa dotykový formulár namiesto `prompt()`; označenia sa ukladajú samostatne od obmedzenej časovej osi vstupov, aby ich intenzívne hranie nevymazalo. Jednotkový test pokrýva 320 následných udalostí a Chromium test kontroluje aj obsah skopírovaného JSON reportu.
+- [~] Ručné označenie problému v debug menu má samostatný click/touch handler aj odoslanie klávesnicou; označenia sa ukladajú nezávisle od limitovanej časovej osi. Report sa pri zablokovanej schránke zobrazí v označiteľnom textovom poli. Jednotkové testy a Chromium E2E pokrývajú uloženie, obsah reportu aj núdzové kopírovanie.
 
 ## Automatické overenie a obmedzenia
 
