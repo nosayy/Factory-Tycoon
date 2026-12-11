@@ -1,6 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage} from "../Render/renderer.js";
+
+test("starter furnace advances through its four visible construction stages", () => {
+  assert.equal(getFurnaceConstructionStage({ deliveredIron: 0, deliveredCoal: 0, requiredIron: 4, requiredCoal: 2, completed: false }), 0);
+  assert.equal(getFurnaceConstructionStage({ deliveredIron: 1, deliveredCoal: 0, requiredIron: 4, requiredCoal: 2, completed: false }), 1);
+  assert.equal(getFurnaceConstructionStage({ deliveredIron: 2, deliveredCoal: 1, requiredIron: 4, requiredCoal: 2, completed: false }), 2);
+  assert.equal(getFurnaceConstructionStage({ deliveredIron: 4, deliveredCoal: 2, requiredIron: 4, requiredCoal: 2, completed: true }), 3);
+  assert.equal(getFurnaceConstructionStage({ deliveredIron: 99, deliveredCoal: 99, requiredIron: 4, requiredCoal: 2, completed: false }), 3 - 1,
+    "full material delivery alone must not show the completed furnace before completion is confirmed");
+});
+
+test("starter launch module visual stage follows all four campaign phases", () => {
+  assert.deepEqual([0, 1, 2, 3].map((phaseIndex) => getLaunchModuleVisualStage({ phaseIndex, completed: false })), [0, 1, 2, 3]);
+  assert.equal(getLaunchModuleVisualStage({ phaseIndex: 3, completed: true }), 4);
+  assert.equal(getLaunchModuleVisualStage({ phaseIndex: 99, completed: false }), 3);
+  assert.equal(getLaunchModuleVisualStage({ phaseIndex: -5, completed: false }), 0);
+});
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
