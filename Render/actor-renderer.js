@@ -2,6 +2,15 @@ import { getColonistActivityProfile, getBotWorkVisualProfile, getRobotVisualProf
 import { getColonistVisualRoute, sampleVisualRoute } from "./character-profiles.js";
 import { drawEngineerAvatarSprite } from "./character-renderer.js";
 
+// Keep names readable at normal zoom and hide secondary labels when the world is dense.
+export function getActorLabelVisibility(tile) {
+  const size = Number(tile);
+  return {
+    name: Number.isFinite(size) && size >= 22,
+    status: Number.isFinite(size) && size >= 30
+  };
+}
+
 export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy) {
   const colonists = state.colony?.colonists || [];
   const colonistLayoutSignature = [
@@ -50,6 +59,7 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
     const workProfile = atWork ? getBotWorkVisualProfile(profession, workplace.type) : null;
     const dx = routeSample.dx * activity.direction;
     const dy = routeSample.dy * activity.direction;
+    const labelVisibility = getActorLabelVisibility(tile);
     drawEngineerAvatarSprite(ctx, workerX, workerY, tile, animationTime, {
       fillColor: professionColors[profession] || "#cbd5e1",
       strokeColor: "#0f172a",
@@ -57,8 +67,8 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
       dirY: dy,
       facingKey: colonist,
       animState: workAnimation,
-      label: `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}`,
-      statusLabel: workplace ? (atWork ? "PRACUJE" : "PRESUN") : "VOĽNÝ",
+      label: labelVisibility.name ? `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}` : null,
+      statusLabel: labelVisibility.status ? (workplace ? (atWork ? "PRACUJE" : "PRESUN") : "VOĽNÝ") : null,
       robotProfile: getRobotVisualProfile(profession),
       isBot: true,
       workProfile
@@ -89,6 +99,7 @@ export function drawPlayerPath(ctx, state, tile) {
 export function drawPlayerAvatars(ctx, state, tile, animationTime) {
   const rp = state.remotePlayer;
   if (rp && rp.active) {
+    const labelVisibility = getActorLabelVisibility(tile);
     drawEngineerAvatarSprite(ctx, rp.x, rp.y, tile, animationTime, {
       fillColor: "#f472b6",
       strokeColor: "#ffffff",
@@ -97,7 +108,7 @@ export function drawPlayerAvatars(ctx, state, tile, animationTime) {
       facingKey: rp,
       animState: rp.animState || "idle",
       mineProgress: rp.mineProgress || 0,
-      label: "SPOLUHRÁČ"
+      label: labelVisibility.name ? "SPOLUHRÁČ" : null
     });
   }
 

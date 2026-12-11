@@ -10,12 +10,12 @@
 ## Aktuálny stav v skratke
 
 - [x] Mobilný runtime renderer: používateľ potvrdil, že hra beží bez chybových hlásení. Opravené boli chýbajúce závislosti a premenné vrátane `SHORT_LABELS`, `LAUNCH_PHASES`, `getBuildingSpriteBounds`, `p/rp`, atmosférických funkcií a `state.environment`.
-- [~] Záverečné automatické overenie rendereru: kompletné testy hry, JavaScript syntax a statický build prešli. Chromium gameplay testy: 19 prešlo, 2 zlyhali pri otočení plávajúceho tlačidla. Príčina: `main.js` a `Ui/controls.js` načítavali `renderer.js` pod rozdielnymi query URL, čím vznikli dve samostatné inštancie modulu a nezdieľané pole `floatingActionButtons`. Zjednocuje sa URL modulu a obnovuje cache vstupného `index.html`; čaká na nový CI a mobilné potvrdenie.
+- [x] Záverečné automatické overenie rendereru: po zjednotení URL modulu zdieľajú `main.js` a `Ui/controls.js` rovnakú inštanciu rendereru. CI na commite `c64226b`: 489/489 unit testov, 21/21 Chromium testov, JavaScript syntax a statický build prešli; jeden E2E scenár bol zámerne preskočený. Používateľ zároveň potvrdil bezchybný runtime a funkčné ovládanie na svojom zariadení.
 - [x] Synchronizácia vstupnej stránky: `index.html` odkazuje na existujúci `style.css` a `main.js`; hlavné HUD, menu, minimapa, sprievodca a debug prvky sú prítomné. Nové používateľské prvky treba pri každej ďalšej funkcii zapojiť aj do indexu a štýlov.
 
 | Oblasť | Stav | Čo to znamená |
 |---|---|---|
-| Herné základy | [~] | Hlavné systémy existujú; ovládanie a výkon treba potvrdiť na tablete. |
+| Herné základy | [x] | Základné ovládanie a herné interakcie potvrdil používateľ; 489 unit a 21 Chromium testov prešlo. Dlhší výkonový test celej Mapy 1 zostáva otvorený. |
 | Mapa 1 | [~] | Päť biómov, regióny, zdroje a ruiny sú v dátach; chýba vizuálna a herná kontrola celej mapy. |
 | UX a balans | [~] | Základné rozhranie funguje; treba overiť zrozumiteľnosť a úvodnú progresiu hraním. |
 | Co-op | [~] | P2P/relay základ a oprava race condition sú implementované; relay nie je nasadený a chýba test dvoch zariadení. |
@@ -31,7 +31,7 @@
 - [x] Základ Co-op s hostiteľskou autoritou, P2P a relay klientom.
 - [x] HUB, robotickí pracovníci, drony, kolonisti a expedície — základné systémy.
 - [~] Opravený `ReferenceError: isBuildingUnderLoad is not defined` v energetickom prehľade: manažment teraz importuje helper priamo zo simulácie; čaká na CI a kontrolu v hre.
-- [~] Rozšírená debug diagnostika: JS/Promise/sieť/zdroje/výkon, herný stav a telemetria; navyše časová os reálnych vstupov (dotyk/myš/klávesnica), čas behu relácie a ručné označenie chyby hráčom. JSON report obsahuje časovú os na koreláciu s chybami. Čaká na CI a nasadenie.
+- [x] Rozšírená debug diagnostika: JS/Promise/sieť/zdroje/výkon, herný stav a telemetria; časová os reálnych vstupov (dotyk/myš/klávesnica), čas behu relácie a ručné označenie chyby. Report a skrytie konzoly mimo debug režimu pokrýva Chromium E2E.
 - [x] Samostatná výkupňa a expedičné centrum; etapová výstavba vybraných štartovacích objektov.
 
 ## 1. MAPA 1 — hlavný kontrolný zoznam
@@ -88,7 +88,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [~] Základy budov zjednotené do jedného tlmeného kovového štýlu podľa skutočného pôdorysu: tmavý podklad, jemný oceľový okraj, krátky farebný identifikačný pásik a malé rohové skrutky. Odstránené pulzujúce farebné obrysy a vnútorné kruhy/čiary, ktoré súperili so sprite. Pridaný test rozmerov základne; finálne vizuálne porovnanie celej základne na tablete zostáva otvorené.
 - [~] Dopravníky majú zapustený tmavší jazdný pás, nízky tieň a tlmené kovové bočnice namiesto výrazného svetlého obdĺžnika; paleta rámu, valčekov a pohybu je zjednotená so strojmi. Zachované sú smerovanie, oblúky aj animácia prepravy. Vizuálny stav už nepovažuje nadväzujúci pás s otočeným smerom za odpojený; skutočné napojenie a vzhľad zákruty ešte treba overiť na tablete. Napojenie na atlasové stroje a čitateľnosť pri mobilnom zoome čakajú na kontrolu na tablete.
 - [~] Na skutočných výrobných portoch sa teraz kreslia nízke kovové spojky na začiatku/konci pásu; helper rozlišuje výstup vrtáka do pásu a vstup pásu do pece/rafinérie/lisu, vrátane otočeného pôdorysu. Pridané regresné testy pre obe strany spojenia a nepripojený pás. Vizuálne doladenie zarovnania na tablete zostáva otvorené.
-- [ ] Upraviť hustotu a umiestnenie popisov, aby neprekrývali stroje, ložiská a interakčné body.
+- [~] Popisy robotov/kolonistov a spoluhráča sa zobrazujú podľa priblíženia: mená od 22 px na dlaždicu, pracovný stav od 30 px; pri oddialení sa štítky skryjú a nezahlcujú svet. Pridaný regresný test prahov; vizuálna kontrola na tablete zostáva otvorená.
 - [ ] Vykonať vizuálnu kontrolu celej štartovacej základne pri bežnom mobilnom priblížení.
 
 ### 1.5 Budovy, objekty a mierka
@@ -139,7 +139,7 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 ### 2.1 Oddelené režimy hrania a stavania — priorita
 - [~] Pridané tlačidlo **STAVAŤ / HRANIE** aj prepínanie klávesom `1`; Build Mode zastaví pohyb, skryje joystick/akciu aj stavebnú paletu mimo režimu, povoľuje posun kamery, výber objektu a presun cez plávajúce ovládanie. Dosah stavania je kontrolovaný aj pre Co-op klienta. Pri vstupe do Build Mode sa teraz rušia aj už držané vstupy joysticku, akcie, klávesnice a rozpracované gestá kamery; E2E kontroluje nulové vstupy. Opravená priorita pointer vstupu: potiahnutie existujúcej budovy už nesmie byť zachytené ako posun kamery; prázdna plocha naďalej posúva kameru. Plávajúce tlačidlá nad stavbou už neaktivujú posun kamery a kliknutie sa vykoná iba pri uvoľnení nad tým istým tlačidlom. Dotykový presun/rotáciu a dosah treba ešte overiť v prehliadači.
 - [~] Režim HRANIE ponecháva pohyb a interakcie; stavebná paleta aj kontextové tlačidlá nad objektmi/náhľadom sú skryté priamo vo vykresľovaní a ich akcie sú ignorované. Overiť v prehliadači po nasadení. Dotyková akcia používa zachytené tlačidlo z pointerdown, nie druhý hit-test po prekreslení.
-- [~] Režim STAVANIE zastaví pohyb, skryje joystick/akciu a zobrazuje kontextové tlačidlá iba v tomto režime; umožňuje posun kamery a približovanie cez zoom/pinch. **Nájdená konkrétna príčina nefunkčných plávajúcich tlačidiel:** `main.js` načítaval renderer s query verziou, ale `controls.js` bez nej, takže prehliadač vytvoril dve samostatné ES moduly a ovládanie čítalo inú (prázdnu) `floatingActionButtons` než renderer vypĺňal. Importy sú teraz zjednotené; doplnený E2E test skutočného pointer kliknutia. Čaká na CI a následné potvrdenie na tablete.
+- [x] Režim STAVANIE zastaví pohyb, skryje joystick/akciu a zobrazuje kontextové tlačidlá iba v tomto režime; umožňuje posun kamery a približovanie cez zoom/pinch. Príčina nefunkčných plávajúcich tlačidiel bola dvojitá inštancia rendereru z rozdielnych query URL; importy sú zjednotené. E2E overuje skutočný pointer klik v desktopovom aj mobilnom Chromium a používateľ potvrdil funkčnosť ovládania.
 - [~] Kliknutie na stroj alebo pás v stavebnom režime vyberá objekt bez otvorenia prevádzkového panelu.
 - [~] Dostupné sú umiestnenie, presun, rotácia, potvrdenie a zrušenie; dotykový priebeh ešte čaká na overenie.
 - [~] Dosah stavania sa kontroluje pri umiestnení; kontrola klienta Co-op bola doplnená. Treba otestovať okraj dosahu po posune kamery.

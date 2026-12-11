@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { drawColonists, drawPlayerPath, drawPlayerAvatars } from "../Render/actor-renderer.js";
+import { drawColonists, drawPlayerPath, drawPlayerAvatars, getActorLabelVisibility } from "../Render/actor-renderer.js";
 
 function createCanvasSpy() {
   const calls = [];
@@ -32,4 +32,11 @@ test("actor renderer draws the local player through the shared avatar sprite", (
   }, 16, 1.5);
   assert.ok(calls.includes("roundRect"));
   assert.ok(calls.includes("arc"));
+});
+
+test("actor labels scale with zoom to avoid crowding at overview distance", () => {
+  assert.deepEqual(getActorLabelVisibility(16), { name: false, status: false });
+  assert.deepEqual(getActorLabelVisibility(24), { name: true, status: false });
+  assert.deepEqual(getActorLabelVisibility(32), { name: true, status: true });
+  assert.deepEqual(getActorLabelVisibility(Number.NaN), { name: false, status: false });
 });
