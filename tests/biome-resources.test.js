@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createInitialState, saveGame, loadGame, clearSave } from "../Core/state.js";
 import { ITEMS } from "../Data/items.js";
 import { getBiomeMiningMultiplier } from "../Core/simulation.js";
-import { getBiomeRegionAt, PLANETS } from "../Data/planets.js";
+import { getBiomeRegionAt, getPlanetDeposits, PLANETS } from "../Data/planets.js";
 
 const rareVeins = [
   ["rustlands", "nickel_ore", 13, 15, 48],
@@ -106,4 +106,22 @@ test("every map region has at least one resource deposit and all story ruins mat
     assert.ok(region, ruin.id + " must be inside a defined map region");
     assert.equal(region.biome, ruin.biome, ruin.id + " must match its native biome");
   }
+});
+
+
+test("scattered deposits fill open map areas without forming dense clusters", () => {
+  const deposits = getPlanetDeposits("aethel-4");
+  const scattered = deposits.filter((deposit) => deposit.id.startsWith("dep_scatter_"));
+  assert.ok(scattered.length >= 18, "the world should have a useful spread of additional deposits");
+  for (const biome of Object.keys(PLANETS["aethel-4"].biomes)) {
+    const count = scattered.filter((deposit) => getBiomeRegionAt("aethel-4", deposit.x, deposit.y)?.biome === biome).length;
+    assert.ok(count >= 2, biome + " should receive scattered deposits");
+  }
+  for (let i = 0; i < scattered.length; i++) {
+    for (let j = i + 1; j < scattered.length; j++) {
+      const distance = Math.hypot(scattered[i].x - scattered[j].x, scattered[i].y - scattered[j].y);
+      assert.ok(distance >= 6.2, scattered[i].id + " and " + scattered[j].id + " are too close");
+    }
+  }
+  assert.deepEqual(getPlanetDeposits("aethel-4"), getPlanetDeposits("aethel-4"), "scatter must be deterministic");
 });
