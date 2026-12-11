@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -140,6 +140,20 @@ test("HUB drone traffic profile reports docked and active drone states safely", 
   assert.equal(malformed.total, 2);
   assert.ok(Number.isFinite(malformed.docked));
   assert.ok(Number.isFinite(malformed.approaching));
+});
+
+test("facility ground aprons follow rotated footprints without reserving construction space", () => {
+  const horizontal = getBuildingGroundApron({ type: "storage", x: 4, y: 7, w: 2, h: 3 }, 40);
+  const vertical = getBuildingGroundApron({ type: "storage", x: 4, y: 7, w: 3, h: 2 }, 40);
+  assert.deepEqual(
+    [horizontal.x, horizontal.y, horizontal.width, horizontal.height],
+    [vertical.x, vertical.y, vertical.width, vertical.height]
+  );
+  assert.equal(horizontal.margin, 5.6);
+  assert.equal(getBuildingGroundApron({ type: "belt", x: 0, y: 0 }, 40), null);
+  assert.equal(getBuildingGroundApron({ type: "storage", x: 0, y: 0 }, NaN), null);
+  const legacy = getBuildingGroundApron({ type: "storage", x: 2, y: 3 }, 32);
+  assert.equal(legacy.width, 32 + legacy.margin * 2);
 });
 
 test("player-built facilities receive distinct non-restrictive ground identities", () => {
