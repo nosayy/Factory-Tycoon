@@ -135,7 +135,7 @@ function classifyMachine(state, building) {
 export function analyzeProductionLines(state) {
   const machines = (Array.isArray(state?.placedBuildings) ? state.placedBuildings : [])
     .filter((building) => MACHINE_TYPES.has(building?.type))
-    .map((building) => ({ id: building.id, type: building.type, name: BUILDINGS[building.type]?.name || building.type, ...classifyMachine(state, building) }));
+    .map((building) => ({ id: building.id, type: building.type, name: BUILDINGS[building.type]?.name || building.type, x: Number.isFinite(Number(building.x)) ? Number(building.x) : null, y: Number.isFinite(Number(building.y)) ? Number(building.y) : null, ...classifyMachine(state, building) }));
   const counts = { running: 0, input: 0, output: 0, power: 0, broken: 0, disabled: 0 };
   for (const machine of machines) counts[machine.status] = (counts[machine.status] || 0) + 1;
   const priority = ["broken", "power", "output", "input", "disabled"];
