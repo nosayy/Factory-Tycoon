@@ -57,6 +57,28 @@ export function getMinerConveyorLinkProfile(miner, placedBuildings = []) {
   };
 }
 
+export function getBeltItemVisualPosition(belt, item, tileSize) {
+  if (!belt || belt.type !== "belt" || !item || typeof item !== "object") return null;
+  const tile = Number(tileSize);
+  if (!Number.isFinite(tile) || tile <= 0) return null;
+  const x = Number(belt.x);
+  const y = Number(belt.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  const rawDx = Number(belt.dir?.dx);
+  const rawDy = Number(belt.dir?.dy);
+  const dx = Number.isFinite(rawDx) ? rawDx : 1;
+  const dy = Number.isFinite(rawDy) ? rawDy : 0;
+  if (Math.abs(dx) + Math.abs(dy) !== 1) return null;
+  const rawProgress = Number(item.progress);
+  const progress = Number.isFinite(rawProgress) ? Math.max(0, Math.min(1, rawProgress)) : 0.5;
+  const offset = (progress - 0.5) * tile;
+  return {
+    x: (x + 0.5) * tile + dx * offset,
+    y: (y + 0.5) * tile + dy * offset,
+    progress
+  };
+}
+
 export function getBeltFlowVisualProfile(belt, placedBuildings = []) {
   if (!belt || belt.type !== "belt") return null;
   const dir = belt.dir || { dx: 1, dy: 0 };
@@ -4019,9 +4041,10 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const beltItems = b.items || (b.itemOnBelt ? [{ id: b.itemOnBelt, progress: b.beltProgress || 0 }] : []);
       for (const it of beltItems) {
         const meta = ITEMS[it.id] || { color: "#facc15" };
-        const offset = (it.progress - 0.5) * tile;
-        const ix = cx + dir.dx * offset;
-        const iy = cy + dir.dy * offset;
+        const itemPosition = getBeltItemVisualPosition(b, it, tile);
+        if (!itemPosition) continue;
+        const ix = itemPosition.x;
+        const iy = itemPosition.y;
         ctx.fillStyle = "rgba(0,0,0,0.35)";
         ctx.beginPath(); ctx.ellipse(ix + tile * 0.025, iy + tile * 0.045, tile * 0.16, tile * 0.12, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = meta.color;
