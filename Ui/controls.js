@@ -535,6 +535,16 @@ export function setupControls(canvas, state, options = {}) {
     }
   });
 
+  // A cancelled gesture must never activate a floating build action.
+  window.addEventListener("pointercancel", (e) => {
+    activeCanvasPointers.delete(e.pointerId);
+    if (e.pointerId === primaryDragPointerId) resetPointerState();
+    if (activeCanvasPointers.size === 0) {
+      hadMultiTouch = false;
+      lastPinchDist = null;
+    }
+  });
+
   canvas.addEventListener("pointermove", (e) => {
     if (e.pointerType === "mouse") {
       document.body.classList.add("mouse-mode");
@@ -626,7 +636,7 @@ export function setupControls(canvas, state, options = {}) {
     state.zoom = Math.max(0.6, Math.min(1.8, +(state.zoom + step).toFixed(2)));
   }, { passive: false });
 
-  canvas.addEventListener("pointerup", (e) => {
+  window.addEventListener("pointerup", (e) => {
     activeCanvasPointers.delete(e.pointerId);
     if (activeCanvasPointers.size < 2) {
       lastPinchDist = null;
