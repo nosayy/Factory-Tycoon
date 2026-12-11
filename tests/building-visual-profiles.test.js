@@ -40,8 +40,8 @@ test("conveyor elbow enters from the actual upstream side in all four output dir
     const sourceVector = { x: source.x - belt.x, y: source.y - belt.y };
     assert.ok(entryVector.x * sourceVector.x + entryVector.y * sourceVector.y > 0,
       "item must enter from the same side as the upstream belt");
-    assert.ok(Math.hypot(atExit.x - (belt.x + 0.5 + belt.dir.dx * 0.47) * 100,
-      atExit.y - (belt.y + 0.5 + belt.dir.dy * 0.47) * 100) < 1e-6,
+    assert.ok(Math.hypot(atExit.x - (belt.x + 0.5 + belt.dir.dx * 0.5) * 100,
+      atExit.y - (belt.y + 0.5 + belt.dir.dy * 0.5) * 100) < 1e-6,
       "item must leave along the belt's output direction");
   }
 });

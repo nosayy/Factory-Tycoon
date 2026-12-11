@@ -294,6 +294,30 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         drawTurnTrack("#101923", tile * 0.68);
         drawTurnTrack(beltVisual.frame, tile * 0.60);
         drawTurnTrack(beltVisual.lane, tile * 0.43);
+        // Curved side rails use the same offset as straight belt rails, so
+        // both edges meet cleanly at the two tile borders.
+        for (const offset of [-0.285, 0.285]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 20; i++) {
+            const t = i / 20;
+            const point = turnPoint(t);
+            const tangent = turnTangent(t);
+            const length = Math.hypot(tangent.x, tangent.y) || 1;
+            const nx = -tangent.y / length;
+            const ny = tangent.x / length;
+            const x = (point.x + nx * offset) * tile;
+            const y = (point.y + ny * offset) * tile;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "#172633";
+          ctx.lineWidth = tile * 0.09;
+          ctx.lineCap = "round";
+          ctx.stroke();
+          ctx.strokeStyle = beltVisual.rail;
+          ctx.lineWidth = Math.max(1, tile * 0.035);
+          ctx.stroke();
+        }
         drawTurnTrack("rgba(159,180,196,.48)", Math.max(1, tile * 0.018));
       } else {
         // Rails and belt surface reach the tile edges so adjacent segments

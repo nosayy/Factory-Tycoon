@@ -72,7 +72,7 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
     const t = progress;
     const u = 1 - t;
     const p0 = { x: turn.entry.dx * 0.5, y: turn.entry.dy * 0.5 };
-    const p3 = { x: dx * 0.47, y: dy * 0.47 };
+    const p3 = { x: dx * 0.5, y: dy * 0.5 };
     const p1 = { x: p0.x - turn.entry.dx * 0.30, y: p0.y - turn.entry.dy * 0.30 };
     const p2 = { x: p3.x - dx * 0.30, y: p3.y - dy * 0.30 };
     localX = u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x;
