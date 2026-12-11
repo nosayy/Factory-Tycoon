@@ -1117,10 +1117,9 @@ export function setupManagementUi(state) {
       upgrades: ["⌬", "MODULY"], research: ["⌖", "VÝSKUM"]
     };
     const tabsHtml = TABS.map((t) => {
-      const isAct = t.id === activeTab;
       const [glyph, shortLabel] = tabMeta[t.id] || ["◇", t.label.toUpperCase()];
       return `
-        <button type="button" class="mgmt-nav__tab mgmt-nav__tab--${t.id}${isAct ? " is-active" : ""}" data-mgmt-tab="${t.id}" aria-pressed="${isAct ? "true" : "false"}">
+        <button type="button" class="mgmt-nav__tab mgmt-nav__tab--${t.id}" data-mgmt-tab="${t.id}" aria-pressed="false">
           <span class="mgmt-nav__glyph" aria-hidden="true">${glyph}</span>
           <span class="mgmt-nav__label">${shortLabel}</span>
         </button>
@@ -1182,6 +1181,14 @@ export function setupManagementUi(state) {
         });
       });
     }
+
+    // Keep the navigation DOM stable while changing tabs. Replacing the whole
+    // header on every selection caused pointer targets to detach mid-click.
+    headerEl.querySelectorAll("[data-mgmt-tab]").forEach((btn) => {
+      const isActive = btn.getAttribute("data-mgmt-tab") === activeTab;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
 
     const tabChanged = lastRenderedTab !== activeTab;
     if (bodyHtml !== lastBodyHtml || tabChanged) {
