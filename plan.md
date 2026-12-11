@@ -450,3 +450,16 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Presná adresa screenshotov:** čaká na artefakt z nového CI behu; cieľový súbor `test-results/biome-tour/00c-all-buildings-showcase.png`.
 - **Vizuálna kontrola a opravy:** čaká na screenshot. Až po jeho otvorení sa vyberie prvý skutočný resprite blok.
 - **Výsledok:** [~] Showcase implementovaný, vizuálne neoverený.
+
+
+### Vrták — prvá oprava mierky a animácie — 11. 12. 2026
+
+- **Zistená príčina:** `BUILDINGS.miner` nemal definovaný footprint, takže renderer aj herná logika ho považovali za stroj 1×1. Ostatné ťažké výrobné stroje používajú 2×2. Atlasový sprite vrtáka sa preto zobrazoval približne polovičnou šírkou aj výškou (štvrtinová plocha) oproti zamýšľanej mierke.
+- **Zmena 1:** `Data/buildings.js` — vrták má explicitný footprint 2×2. Zároveň sa zosúladí jeho obsadená plocha, kolízie a umiestnenie výstupu s mierkou ostatných ťažkých strojov.
+- **Zmena 2:** `Render/machine-renderer.js` — animácia vrtáka rozšírená z drobného štvorlistového rotora na väčšiu šesťsegmentovú rotačnú hlavu, hydraulický posuv, vibrácie, pulzujúci kontakt a iskry.
+- **Zmena 3:** `tests/renderer-facing.test.js` — regresný test overuje footprint 2×2.
+- **Commity:** `bd72f033d812216e26f015436ddf8d5b4a136a12`, `1173a3be5f8ae607d522d096f7c71df6313efe7f`, `2586032421c10ac38af89bd092a16357de71d3b4`.
+- **Testy a CI:** čaká sa na nový browser test a screenshot. Predchádzajúci showcase CI run `48866967429` prešiel kompletnou sadou unit testov, syntax checkom a buildom; Chromium E2E ešte prebiehal a screenshot artefakt zatiaľ nebol dostupný.
+- **Presná adresa screenshotov:** čaká sa na artefakt nového CI behu; cieľový záber `00c-all-buildings-showcase.png`.
+- **Vizuálna kontrola:** zmena zatiaľ nie je potvrdená screenshotom; po CI treba skontrolovať vrták v showcase aj reálnu mierku pri páse/ložisku.
+- **Výsledok:** [~] Opravená technická príčina miniatúrnej mierky a zväčšená animácia; vizuálna QA otvorená.
