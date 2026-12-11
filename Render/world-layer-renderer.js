@@ -252,20 +252,45 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       ctx.fillRect(-tile * 0.5, -tile * 0.355, tile, tile * 0.71);
       ctx.fillStyle = beltVisual.frame;
       ctx.fillRect(-tile * 0.5, -tile * 0.33, tile, tile * 0.66);
-      // Muted side plates; their narrow top edge catches light without a neon outline.
-      for (const railY of [-0.285, 0.285]) {
-        ctx.fillStyle = "#172633";
-        ctx.fillRect(-tile * 0.5, tile * (railY - 0.045), tile, tile * 0.09);
-        ctx.fillStyle = beltVisual.rail;
-        ctx.globalAlpha = 0.72;
-        ctx.fillRect(-tile * 0.47, tile * (railY - 0.026), tile * 0.94, Math.max(1, tile * 0.014));
-        ctx.globalAlpha = 1;
+      // Each tile is a segment of one continuous conveyor. Straight joins run
+      // edge-to-edge; a turning segment replaces the straight lane with one
+      // curved track so it cannot look like two unrelated strips crossing.
+      const turnSide = turnProfile?.entrySide || 0;
+      const drawTurnTrack = (stroke, width) => {
+        ctx.beginPath();
+        ctx.moveTo(0, tile * turnSide * 0.5);
+        ctx.bezierCurveTo(
+          tile * 0.02, tile * turnSide * 0.20,
+          tile * 0.20, tile * turnSide * 0.02,
+          tile * 0.5, 0
+        );
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.stroke();
+      };
+      if (turnProfile) {
+        drawTurnTrack("#101923", tile * 0.68);
+        drawTurnTrack(beltVisual.frame, tile * 0.60);
+        drawTurnTrack(beltVisual.lane, tile * 0.43);
+        drawTurnTrack("rgba(159,180,196,.48)", Math.max(1, tile * 0.018));
+      } else {
+        // Rails and belt surface reach the tile edges so adjacent segments
+        // meet without a bright outline or a visible gap between rectangles.
+        for (const railY of [-0.285, 0.285]) {
+          ctx.fillStyle = "#172633";
+          ctx.fillRect(-tile * 0.5, tile * (railY - 0.045), tile, tile * 0.09);
+          ctx.fillStyle = beltVisual.rail;
+          ctx.globalAlpha = 0.72;
+          ctx.fillRect(-tile * 0.5, tile * (railY - 0.026), tile, Math.max(1, tile * 0.014));
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = beltVisual.lane;
+        ctx.fillRect(-tile * 0.5, -tile * 0.225, tile, tile * 0.45);
+        ctx.fillStyle = "rgba(129, 153, 171, 0.14)";
+        ctx.fillRect(-tile * 0.5, -tile * 0.225, tile, Math.max(1, tile * 0.018));
       }
-      // The moving lane is recessed and deliberately darker than the machine frames.
-      ctx.fillStyle = beltVisual.lane;
-      ctx.fillRect(-tile * 0.43, -tile * 0.225, tile * 0.86, tile * 0.45);
-      ctx.fillStyle = "rgba(129, 153, 171, 0.14)";
-      ctx.fillRect(-tile * 0.42, -tile * 0.225, tile * 0.84, Math.max(1, tile * 0.018));
       // Short mechanical sleeves visually join a belt to an actual machine port.
       const machineConnection = getBeltMachineConnectionProfile(b, state.placedBuildings || []);
       for (const end of [
@@ -282,62 +307,64 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.fillStyle = "#a9bacb";
         ctx.fillRect(tile * (end.x - 0.012), -tile * 0.145, tile * 0.024, tile * 0.29);
       }
-      // Rounded transfer elbow for a perpendicular upstream conveyor.
-      // Visual only: item routing remains simulation-owned.
+      // Rollers follow the same centerline as the moving material, including elbows.
       if (turnProfile) {
-        const sideSign = -turnProfile.entrySide;
+        for (let i = 0; i < 5; i++) {
+          const t = (i + 1) / 6;
+          const u = 1 - t;
+          const x = 3 * u * u * t * 0.02 + 3 * u * t * t * 0.20 + t * t * t * 0.5;
+          const y = turnSide * (u * u * u * 0.5 + 3 * u * u * t * 0.20 + 3 * u * t * t * 0.02);
+          const dx = 3 * u * u * 0.02 + 6 * u * t * (0.20 - 0.02) + 3 * t * t * (0.5 - 0.20);
+          const dy = turnSide * (-1.5 * u * u + 6 * u * t * (0.02 - 0.20) + 3 * t * t * (0 - 0.02));
+          const angle = Math.atan2(dy, dx);
+          ctx.save();
+          ctx.translate(x * tile, y * tile);
+          ctx.rotate(angle);
+          ctx.strokeStyle = beltVisual.roller;
+          ctx.lineWidth = Math.max(1, tile * 0.035);
+          ctx.beginPath(); ctx.moveTo(0, -tile * 0.19); ctx.lineTo(0, tile * 0.19); ctx.stroke();
+          ctx.strokeStyle = "rgba(226,232,240,.48)";
+          ctx.lineWidth = Math.max(1, tile * 0.012);
+          ctx.beginPath(); ctx.moveTo(tile * 0.008, -tile * 0.18); ctx.lineTo(tile * 0.008, tile * 0.18); ctx.stroke();
+          ctx.restore();
+        }
+      } else {
         ctx.save();
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
         ctx.beginPath();
-        ctx.moveTo(0, tile * sideSign * 0.47);
-        ctx.bezierCurveTo(tile * 0.02, tile * sideSign * 0.20, tile * 0.20, tile * sideSign * 0.02, tile * 0.47, 0);
-        ctx.strokeStyle = "#07111b";
-        ctx.lineWidth = tile * 0.54;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(0, tile * sideSign * 0.47);
-        ctx.bezierCurveTo(tile * 0.02, tile * sideSign * 0.20, tile * 0.20, tile * sideSign * 0.02, tile * 0.47, 0);
-        ctx.strokeStyle = beltVisual.bed;
-        ctx.lineWidth = tile * 0.43;
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(tile * 0.01, tile * sideSign * 0.44);
-        ctx.bezierCurveTo(tile * 0.04, tile * sideSign * 0.22, tile * 0.22, tile * sideSign * 0.04, tile * 0.44, tile * 0.01);
-        ctx.strokeStyle = beltVisual.motion;
-        ctx.globalAlpha = 0.55;
-        ctx.lineWidth = Math.max(1, tile * 0.018);
-        ctx.setLineDash([tile * 0.07, tile * 0.07]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.globalAlpha = 1;
+        ctx.rect(-tile * 0.5, -tile * 0.235, tile, tile * 0.47);
+        ctx.clip();
+        for (let i = 0; i < 5; i++) {
+          const along = ((((animationTime * 1.35 + i * 0.2) % 1) - 0.5) * tile * 1.08);
+          ctx.fillStyle = beltVisual.roller;
+          ctx.fillRect(along - tile * 0.018, -tile * 0.22, tile * 0.036, tile * 0.44);
+          ctx.fillStyle = "rgba(226,232,240,.48)";
+          ctx.fillRect(along - tile * 0.006, -tile * 0.21, tile * 0.012, tile * 0.42);
+        }
         ctx.restore();
       }
-      // Moving transverse rollers create visible motion even while the belt is empty.
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(-tile * 0.42, -tile * 0.235, tile * 0.84, tile * 0.47);
-      ctx.clip();
-      for (let i = 0; i < 5; i++) {
-        const along = ((((animationTime * 1.35 + i * 0.2) % 1) - 0.5) * tile * 1.08);
-        ctx.fillStyle = beltVisual.roller;
-        ctx.fillRect(along - tile * 0.018, -tile * 0.22, tile * 0.036, tile * 0.44);
-        ctx.fillStyle = "rgba(226,232,240,.48)";
-        ctx.fillRect(along - tile * 0.006, -tile * 0.21, tile * 0.012, tile * 0.42);
-      }
-      ctx.restore();
-      // Direction chevrons travel with the belt and remain visible at small zoom.
+      // Small moving chevrons indicate flow along the belt centerline.
       const flow = (animationTime * 1.1) % 1;
-      for (let i = 0; i < 2; i++) {
-        const along = (i - 0.5) * tile * 0.38 + (flow - 0.5) * tile * 0.18;
-        ctx.strokeStyle = beltVisual.motion;
-        ctx.globalAlpha = 0.5;
-        ctx.lineWidth = Math.max(1, tile * 0.025);
-        ctx.beginPath();
-        ctx.moveTo(along - tile * 0.045, -tile * 0.075);
-        ctx.lineTo(along + tile * 0.005, 0);
-        ctx.lineTo(along - tile * 0.045, tile * 0.075);
-        ctx.stroke();
+      if (turnProfile) {
+        for (const t of [0.34 + flow * 0.12, 0.68 + flow * 0.12]) {
+          const u = 1 - t;
+          const x = 3 * u * u * t * 0.02 + 3 * u * t * t * 0.20 + t * t * t * 0.5;
+          const y = turnSide * (u * u * u * 0.5 + 3 * u * u * t * 0.20 + 3 * u * t * t * 0.02);
+          ctx.fillStyle = beltVisual.motion;
+          ctx.globalAlpha = 0.58;
+          ctx.beginPath(); ctx.arc(x * tile, y * tile, Math.max(1, tile * 0.025), 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        for (let i = 0; i < 2; i++) {
+          const along = (i - 0.5) * tile * 0.38 + (flow - 0.5) * tile * 0.18;
+          ctx.strokeStyle = beltVisual.motion;
+          ctx.globalAlpha = 0.5;
+          ctx.lineWidth = Math.max(1, tile * 0.025);
+          ctx.beginPath();
+          ctx.moveTo(along - tile * 0.045, -tile * 0.075);
+          ctx.lineTo(along + tile * 0.005, 0);
+          ctx.lineTo(along - tile * 0.045, tile * 0.075);
+          ctx.stroke();
+        }
       }
       ctx.globalAlpha = 1;
       // End rollers and fasteners anchor the moving assembly to its frame.
@@ -350,9 +377,11 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         }
       }
       ctx.restore();
-      ctx.strokeStyle = isSelected ? "#ffffff" : beltVisual.accent;
-      ctx.lineWidth = isSelected ? 2.5 : 1.3;
-      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+      if (isSelected) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+      }
       const beltItems = b.items || (b.itemOnBelt ? [{ id: b.itemOnBelt, progress: b.beltProgress || 0 }] : []);
       for (const it of beltItems) {
         const meta = ITEMS[it.id] || { color: "#facc15" };

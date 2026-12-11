@@ -71,7 +71,7 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
     // Match the drawn elbow and enter from the side occupied by the source belt.
     const t = progress;
     const u = 1 - t;
-    const side = -turn.entrySide;
+    const side = turn.entrySide;
     localX = 3 * u * u * t * 0.02 + 3 * u * t * t * 0.20 + t * t * t * 0.47;
     localY = side * (u * u * u * 0.5 + 3 * u * u * t * 0.20 + 3 * u * t * t * 0.02);
   } else {

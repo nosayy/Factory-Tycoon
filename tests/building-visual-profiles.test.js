@@ -18,3 +18,28 @@ test("building atlas transform keeps footprint centered and scaled", () => {
   assert.ok(Math.abs(transform.width - 30.72) < 1e-9);
   assert.ok(Math.abs(transform.height - 46.08) < 1e-9);
 });
+
+test("conveyor elbow enters from the actual upstream side in all four output directions", async () => {
+  const { getBeltTurnProfile, getBeltItemVisualPosition } = await import("../Render/visual-profiles.js");
+  const cases = [
+    { source: { x: 0, y: 1, dir: { dx: 1, dy: 0 } }, belt: { x: 1, y: 1, dir: { dx: 0, dy: -1 } }, expected: { x: 1, y: 0 } },
+    { source: { x: 0, y: 0, dir: { dx: 1, dy: 0 } }, belt: { x: 1, y: 0, dir: { dx: 0, dy: 1 } }, expected: { x: 1, y: 0 } },
+    { source: { x: 1, y: 0, dir: { dx: 0, dy: 1 } }, belt: { x: 1, y: 1, dir: { dx: -1, dy: 0 } }, expected: { x: 0, y: 1 } },
+    { source: { x: 0, y: 0, dir: { dx: 0, dy: 1 } }, belt: { x: 0, y: 1, dir: { dx: 1, dy: 0 } }, expected: { x: 0, y: 1 } }
+  ];
+  for (const { source, belt } of cases) {
+    const placed = [{ ...source, type: "belt" }, { ...belt, type: "belt" }];
+    const turn = getBeltTurnProfile(placed[1], placed);
+    assert.ok(turn, "perpendicular upstream belt should form an elbow");
+    const atEntry = getBeltItemVisualPosition(placed[1], { id: "iron_ore", progress: 0 }, 100, placed);
+    const atExit = getBeltItemVisualPosition(placed[1], { id: "iron_ore", progress: 1 }, 100, placed);
+    const center = { x: (belt.x + 0.5) * 100, y: (belt.y + 0.5) * 100 };
+    const entryVector = { x: atEntry.x - center.x, y: atEntry.y - center.y };
+    const sourceVector = { x: source.x - belt.x, y: source.y - belt.y };
+    assert.ok(entryVector.x * sourceVector.x + entryVector.y * sourceVector.y > 0,
+      "item must enter from the same side as the upstream belt");
+    assert.ok(Math.hypot(atExit.x - (belt.x + 0.5 + belt.dir.dx * 0.47) * 100,
+      atExit.y - (belt.y + 0.5 + belt.dir.dy * 0.47) * 100) < 1e-6,
+      "item must leave along the belt's output direction");
+  }
+});
