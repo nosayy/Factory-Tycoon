@@ -67,10 +67,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#btn-close-inv").click();
     await expect(page.locator("#satisfactory-drawer")).toBeHidden();
 
-    await page.locator("#btn-minimap").click();
-    await expect(page.locator("#minimap-panel")).toBeHidden();
-    await page.locator("#btn-minimap").click();
     await expect(page.locator("#minimap-panel")).toBeVisible();
+    await expect(page.locator("#minimap-canvas")).toBeVisible();
+    await expect(page.locator("#btn-minimap")).toBeHidden();
+    await expect(page.locator("#minimap-panel")).toHaveCSS("position", "fixed");
     await page.locator("#btn-minimap-clear").click();
 
     await page.locator("#btn-guide").click();
