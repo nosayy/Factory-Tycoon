@@ -8,6 +8,7 @@ import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { getDaylight } from "../Core/environment.js";
 import { BIOME_FIELD_EVENTS, getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
 import { getBiomeZoneSignalProfile } from "../Data/biome-discovery.js";
+import { TEXTURE_ATLASES, getAtlasCellRect } from "./textureAtlases.js";
 
 const BUILDING_SPRITE_INDEX = Object.freeze({
   hub: 0, miner: 1, smelter: 2, generator: 3, refinery: 4, assembler: 5,
@@ -229,17 +230,29 @@ export function getRobotVisualProfile(profession) {
   return profiles[profession] || { accent: "#cbd5e1", panel: "#334155", tool: "utility" };
 }
 
+const buildingAtlasLayout = TEXTURE_ATLASES.buildings;
 const buildingAtlasImage = typeof Image !== "undefined" ? new Image() : null;
+let buildingAtlasBitmap = null;
 if (buildingAtlasImage) {
   buildingAtlasImage.decoding = "async";
-  buildingAtlasImage.src = new URL("../Assets/building-atlas.svg", import.meta.url).href;
+  buildingAtlasImage.onload = () => {
+    if (typeof createImageBitmap !== "function") return;
+    createImageBitmap(buildingAtlasImage).then((bitmap) => {
+      buildingAtlasBitmap?.close?.();
+      buildingAtlasBitmap = bitmap;
+    }).catch(() => {
+      // Keep the decoded HTMLImageElement as a safe fallback on older devices.
+    });
+  };
+  buildingAtlasImage.src = new URL(buildingAtlasLayout.src, import.meta.url).href;
 }
 
 function drawBuildingAtlasSprite(ctx, index, x, y, width, height) {
-  if (!buildingAtlasImage?.complete || !buildingAtlasImage.naturalWidth) return false;
-  const sourceX = (index % 3) * 400;
-  const sourceY = Math.floor(index / 3) * 400;
-  ctx.drawImage(buildingAtlasImage, sourceX, sourceY, 400, 400, x, y, width, height);
+  const source = buildingAtlasBitmap ||
+    (buildingAtlasImage?.complete && buildingAtlasImage.naturalWidth ? buildingAtlasImage : null);
+  const cell = getAtlasCellRect(buildingAtlasLayout, index);
+  if (!source || !cell) return false;
+  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, x, y, width, height);
   return true;
 }
 
