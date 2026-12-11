@@ -132,6 +132,103 @@ function classifyMachine(state, building) {
   return { status: "running", label: "PRIECHODNÝ TOK", action: "Recept má potrebné vstupy aj voľný výstup." };
 }
 
+
+
+function findFootprintTarget(buildings, x, y, exclude) {
+  return buildings.find((candidate) => {
+    if (candidate === exclude) return false;
+    const fp = getFootprint(candidate);
+    return x >= fp.x && x < fp.x + fp.w && y >= fp.y && y < fp.y + fp.h;
+  }) || null;
+}
+
+function getLogisticsNodeConnections(state, building) {
+  const buildings = Array.isArray(state?.placedBuildings) ? state.placedBuildings : [];
+  const fp = getFootprint(building);
+  const dir = building.dir || { dx: 1, dy: 0 };
+  const right = { dx: -dir.dy, dy: dir.dx };
+  const incoming = [];
+  const outputs = [];
+  const addIncoming = (x, y, dx, dy) => {
+    const belt = buildings.find((candidate) => candidate.type === "belt" &&
+      Number(candidate.x) === x && Number(candidate.y) === y &&
+      (candidate.dir?.dx ?? 1) === dx && (candidate.dir?.dy ?? 0) === dy);
+    if (belt && !incoming.some((entry) => entry === belt)) incoming.push(belt);
+  };
+  const addOutput = (x, y, dx, dy) => {
+    const target = findFootprintTarget(buildings, x, y, building);
+    if (!target) { outputs.push({ target: null, x, y }); return; }
+    const valid = target.type !== "belt" ||
+      ((target.dir?.dx ?? 1) === dx && (target.dir?.dy ?? 0) === dy);
+    outputs.push({ target: valid ? target : null, x, y });
+  };
+  if (building.type === "storage") {
+    for (const belt of buildings) {
+      if (belt.type !== "belt") continue;
+      const beltDir = belt.dir || { dx: 1, dy: 0 };
+      const tx = Number(belt.x) + beltDir.dx;
+      const ty = Number(belt.y) + beltDir.dy;
+      if (tx >= fp.x && tx < fp.x + fp.w && ty >= fp.y && ty < fp.y + fp.h) incoming.push(belt);
+    }
+    const port = getBuildingOutputPort(building);
+    addOutput(port.targetX, port.targetY, dir.dx, dir.dy);
+  } else if (building.type === "splitter") {
+    addIncoming(fp.x - dir.dx, fp.y - dir.dy, dir.dx, dir.dy);
+    addOutput(fp.x + fp.w * dir.dx, fp.y + fp.h * dir.dy, dir.dx, dir.dy);
+    addOutput(fp.x + right.dx, fp.y + right.dy, right.dx, right.dy);
+  } else if (building.type === "merger") {
+    addIncoming(fp.x - dir.dx, fp.y - dir.dy, dir.dx, dir.dy);
+    addIncoming(fp.x - right.dx, fp.y - right.dy, right.dx, right.dy);
+    addIncoming(fp.x + right.dx, fp.y + right.dy, -right.dx, -right.dy);
+    addOutput(fp.x + fp.w * dir.dx, fp.y + fp.h * dir.dy, dir.dx, dir.dy);
+  }
+  return { incoming, outputs };
+}
+
+function classifyLogisticsNode(state, building) {
+  const name = BUILDINGS[building.type]?.name || building.type;
+  const { incoming, outputs } = getLogisticsNodeConnections(state, building);
+  const coords = { id: building.id, type: building.type, name, x: Number.isFinite(Number(building.x)) ? Number(building.x) : null, y: Number.isFinite(Number(building.y)) ? Number(building.y) : null };
+  if (building.enabled === false) return { ...coords, status: "disabled", label: "VYPNUTÉ", action: "Zapni logistický uzol, ak ho linka potrebuje." };
+  const item = typeof building.bufferItem === "string" ? building.bufferItem : null;
+  if (building.type === "storage") {
+    const total = Object.values(building.storage || {}).reduce((sum, qty) => sum + Math.max(0, Number(qty) || 0), 0);
+    const capacity = Math.max(1, Number(BUILDINGS.storage?.bufferMax) || 100);
+    if (total >= capacity) return { ...coords, status: "blocked", label: "SKLAD PLNÝ", action: "Uvoľni miesto v sklade alebo presmeruj prichádzajúce suroviny.", incoming: incoming.length };
+    if (total > 0 && !outputs.some((entry) => entry.target)) return { ...coords, status: "output", label: "SKLAD BEZ ODVODU", action: "Pripoj výstupný pás na výstupný port skladu.", incoming: incoming.length };
+    if (!total && !incoming.length) return { ...coords, status: "input", label: "SKLAD BEZ PRÍVODU", action: "Pripoj dopravník smerujúci do niektorej hrany skladu.", incoming: 0 };
+    return { ...coords, status: "running", label: "SKLAD PRIECHODNÝ", action: "Sklad má pripojený prívod alebo dostupný odvod.", incoming: incoming.length };
+  }
+  const connectedOutputs = outputs.filter((entry) => entry.target);
+  const fullOutput = connectedOutputs.find((entry) => {
+    if (entry.target.type === "belt") {
+      const capacity = Math.max(1, Number(BUILDINGS.belt?.maxItems) || 3);
+      return (entry.target.items || []).length >= capacity;
+    }
+    if (entry.target.type === "storage") {
+      const total = Object.values(entry.target.storage || {}).reduce((sum, qty) => sum + Math.max(0, Number(qty) || 0), 0);
+      return total >= (BUILDINGS.storage?.bufferMax || 100);
+    }
+    return Boolean(entry.target.bufferItem);
+  });
+  if (!incoming.length) return { ...coords, status: "input", label: "CHÝBA VSTUP", action: building.type === "splitter" ? "Pripoj vstupný pás zozadu rozdeľovača." : "Pripoj aspoň jeden pás do vstupného portu zlučovača.", incoming: 0, outputs: connectedOutputs.length };
+  if (!connectedOutputs.length) return { ...coords, status: "output", label: "CHÝBA VÝSTUP", action: building.type === "splitter" ? "Pripoj priamy alebo bočný výstup rozdeľovača." : "Pripoj výstupný pás pred zlučovačom.", incoming: incoming.length, outputs: 0 };
+  if (item && fullOutput) return { ...coords, status: "blocked", label: "UZOL ZABLOKOVANÝ", action: "Uvoľni nadväzujúci pás alebo sklad; uzol drží surovinu vo svojom bufferi.", incoming: incoming.length, outputs: connectedOutputs.length, item };
+  return { ...coords, status: "running", label: item ? "NÁKLAD PRIECHODNÝ" : "UZOL PRIPOJENÝ", action: item ? "Uzol drží náklad a má dostupný výstup." : "Vstupy a výstupy uzla sú fyzicky pripojené.", incoming: incoming.length, outputs: connectedOutputs.length, item };
+}
+
+export function analyzeLogisticsNodes(state) {
+  const nodes = (Array.isArray(state?.placedBuildings) ? state.placedBuildings : [])
+    .filter((building) => ["storage", "splitter", "merger"].includes(building?.type))
+    .map((building) => classifyLogisticsNode(state, building));
+  const counts = { running: 0, input: 0, output: 0, blocked: 0, disabled: 0 };
+  for (const node of nodes) counts[node.status] = (counts[node.status] || 0) + 1;
+  const priority = ["blocked", "output", "input", "disabled"];
+  const bottlenecks = nodes.filter((node) => node.status !== "running")
+    .sort((a, b) => priority.indexOf(a.status) - priority.indexOf(b.status));
+  return { total: nodes.length, counts, nodes, bottlenecks };
+}
+
 export function analyzeProductionLines(state) {
   const machines = (Array.isArray(state?.placedBuildings) ? state.placedBuildings : [])
     .filter((building) => MACHINE_TYPES.has(building?.type))
@@ -141,5 +238,9 @@ export function analyzeProductionLines(state) {
   const priority = ["broken", "power", "output", "input", "disabled"];
   const bottlenecks = machines.filter((machine) => machine.status !== "running")
     .sort((a, b) => priority.indexOf(a.status) - priority.indexOf(b.status));
-  return { total: machines.length, counts, bottlenecks };
+  const logistics = analyzeLogisticsNodes(state);
+  const priority = ["broken", "power", "blocked", "output", "input", "disabled"];
+  const combined = [...bottlenecks, ...logistics.bottlenecks]
+    .sort((a, b) => priority.indexOf(a.status) - priority.indexOf(b.status));
+  return { total: machines.length, counts, bottlenecks: combined, logistics };
 }
