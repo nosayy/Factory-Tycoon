@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation} from "../Render/renderer.js";
 
 test("each AETHEL-4 biome motif has a distinct terrain material palette", () => {
   const motifs = ["strata", "dune", "crystal", "mire", "lava"];
@@ -209,4 +209,15 @@ test("biome decoration clearance ignores malformed landmark coordinates", () => 
     [{ x: "invalid", y: 3 }]
   );
   assert.equal(clearance.size, 0);
+});
+
+
+test("large biome formations remain visible at normal mobile zoom without cluttering landmarks", () => {
+  assert.equal(shouldDrawBiomeFormation(16, 0), true);
+  assert.equal(shouldDrawBiomeFormation(20, 0), true);
+  assert.equal(shouldDrawBiomeFormation(15.99, 0), false);
+  assert.equal(shouldDrawBiomeFormation(32, 1), false);
+  assert.equal(shouldDrawBiomeFormation(32, 0, true), false);
+  assert.equal(shouldDrawBiomeFormation(32, 0, false, true), false);
+  assert.equal(shouldDrawBiomeFormation(Number.NaN, 0), false);
 });
