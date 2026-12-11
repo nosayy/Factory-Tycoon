@@ -68,6 +68,11 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator("body")).not.toHaveClass(/build-mode/);
     await expect(page.locator("#joystick-zone")).toBeVisible();
     await expect(page.locator("#btn-action")).toBeVisible();
+
+    await page.keyboard.press("1");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("1");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
   });
 
   test("menu, päť slotov, nastavenia a multiplayer formulár reagujú", async ({ page }) => {
