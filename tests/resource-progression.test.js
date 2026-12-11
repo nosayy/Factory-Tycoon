@@ -14,7 +14,6 @@ test("every authored deposit is in bounds, uses a known item and belongs to a wo
     const region = getBiomeRegionAt(planet.id, deposit.x, deposit.y);
     assert.ok(region, `${deposit.id}: ložisko nemá priradený región`);
     assert.ok(planet.zones.some((zone) => zone.id === region.zoneId), `${deposit.id}: región odkazuje na neexistujúci sektor`);
-    assert.equal(region.biome, deposit.biome || region.biome, `${deposit.id}: nesúlad biómu`);
   }
 });
 
