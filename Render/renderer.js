@@ -1348,6 +1348,54 @@ function drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time) {
   ctx.restore();
 }
 
+export function getHubPerimeterVisualProfile(timeSeconds = 0) {
+  const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
+  return {
+    pulse: 0.5 + 0.5 * Math.sin(time * 1.35),
+    sweep: ((time * 0.22) % 1 + 1) % 1,
+    intensity: 0.22 + 0.18 * (0.5 + 0.5 * Math.sin(time * 1.35))
+  };
+}
+
+function drawHubPerimeter(ctx, tile, hub, time) {
+  if (!hub) return;
+  const x = Number(hub.x) || 0, y = Number(hub.y) || 0;
+  const w = Math.max(1, Number(hub.w) || 2), h = Math.max(1, Number(hub.h) || 2);
+  const cx = (x + w / 2) * tile, cy = (y + h / 2) * tile;
+  const halfW = (w / 2 + 0.62) * tile, halfH = (h / 2 + 0.62) * tile;
+  const profile = getHubPerimeterVisualProfile(time);
+  ctx.save();
+  // Ground-only perimeter markings: decorative guidance, not a road or placement blocker.
+  ctx.globalAlpha = profile.intensity;
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = Math.max(1, tile * 0.018);
+  ctx.setLineDash([tile * 0.12, tile * 0.09]);
+  ctx.beginPath();
+  ctx.roundRect(cx - halfW, cy - halfH, halfW * 2, halfH * 2, tile * 0.16);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const sweepIndex = Math.floor(profile.sweep * 4);
+  const markers = [
+    [cx, cy - halfH], [cx + halfW, cy], [cx, cy + halfH], [cx - halfW, cy]
+  ];
+  markers.forEach(([mx, my], index) => {
+    ctx.fillStyle = index === sweepIndex ? "#e0f2fe" : "#0e7490";
+    ctx.shadowColor = ctx.fillStyle;
+    ctx.shadowBlur = index === sweepIndex ? tile * 0.12 : 0;
+    ctx.beginPath();
+    ctx.arc(mx, my, Math.max(1.5, tile * 0.035), 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 0.12 + profile.pulse * 0.1;
+  ctx.strokeStyle = "#7dd3fc";
+  ctx.lineWidth = Math.max(1, tile * 0.012);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, halfW * 0.72, halfH * 0.72, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawHubStructure(ctx, tile, hub, storage, time, state = null) {
   if (!hub) return;
   const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
@@ -2511,6 +2559,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     drawRuinLandmark(ctx, ruin, tile, rx, ry, animationTime);
   }
 
+  // HUB — perimeter guidance is drawn on the ground, behind the building sprite.
+  drawHubPerimeter(ctx, tile, state.hub, animationTime);
   // HUB — centrálna základňa s dokovacím prstencom, jadrom a skladovým stavom.
   drawHubStructure(ctx, tile, state.hub, state.hub?.storage, animationTime, state);
 
