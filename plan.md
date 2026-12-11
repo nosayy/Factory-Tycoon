@@ -398,3 +398,12 @@
 - [x] Porty majú zelené potvrdenie platného napojenia a tlmený/žltý signál chýbajúceho napojenia; legacy otočené footprinty sú rešpektované.
 - [x] Regresné testy pokrývajú splitter, merger, sklad, nesprávne/chýbajúce odbočky a otočený uzol.
 - [ ] Manuálne overiť čitateľnosť spojovacích čiar pri zoomovaní a hustých výrobných zhlukoch na tablete.
+
+
+### Odovzdávanie nákladu v rozdeľovačoch a zlučovačoch
+- [x] Vstupný port kontroluje pás na susednom políčku, ktorý je orientovaný priamo do uzla (opravená chyba detekcie napojenia).
+- [x] Pri skutočne uloženom bufferItem sa zobrazuje farebný pulz konkrétnej suroviny smerom k výstupu, len keď cieľ dokáže prijať ďalší kus.
+- [x] Rozdeľovač vyberá výstup podľa splitFilter/splitToggle a rešpektuje fallback na druhú vetvu, ak prvá vetva nemá kapacitu.
+- [x] Pri filtrovaní sa náklad nepokúša vizuálne poslať nesprávnou vetvou.
+- [x] Regresné testy pokrývajú plný pás, fallback vetvu, filtrovaný tok a výstup zlučovača.
+- [ ] Manuálne overiť čitateľnosť animácie pri rôznych úrovniach zoomu na tablete.
