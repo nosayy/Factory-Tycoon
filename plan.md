@@ -23,6 +23,8 @@
 
 ## Základ hry — už implementované
 
+- [x] Dopravníková zákruta: plynulý kubický oblúk s nadväzujúcimi koľajnicami, valčekmi a pohybom materiálu po rovnakej krivke; automatický test zachováva presné napojenie vstupu a výstupu.
+
 - [x] Ťažba, výroba, energia, dopravníky, sklady, predaj, výskum, zákazky a kampaň.
 - [x] Voľné stavanie na odomknutom teréne; hráč si určuje vlastné rozloženie továrne.
 - [x] Rotácia stavieb, kontrola celého pôdorysu, presun a zrušenie presunu.
