@@ -349,3 +349,10 @@
 - [x] Kryštálové a vulkanické oblasti zostávajú bez nevhodnej vegetácie.
 - [x] Pridané testy deterministického kývania, limitov animácie a bezpečného spracovania neplatného času.
 - [ ] Skontrolovať hustotu vegetácie a čitateľnosť pri zoomovaní na tablete; vizuálne porovnať všetkých päť biómov.
+
+### Ruiny — terénny signál objavovania
+- [x] Okolo neobjavených ruín sa kreslí jemný pulzujúci archeologický signál s obiehajúcim skenovacím oblúkom a tromi orientačnými bodmi.
+- [x] Po objavení sa signál prepne na tlmený azúrový obvod; rešpektuje stav ruiny.
+- [x] Signál sa vykresľuje na zemi pod siluetou ruiny, nezasahuje do kolízií, pohybu, interakcie ani odomykania.
+- [x] Pridané testy oboch stavov, deterministického profilu a neplatných vstupov.
+- [ ] Overiť čitateľnosť signálu pri rôznych úrovniach zoomu a počas odhaľovania Fog of War na tablete.
