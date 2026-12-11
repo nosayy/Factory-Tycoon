@@ -81,26 +81,29 @@ function drawBiomeContours(ctx, region, biome, tile, ox, oy, mapSize, seed) {
   ctx.restore();
 }
 
-export function drawContinuousBiomeBackground({ ctx, state, tile, ox, oy }) {
+export function drawContinuousBiomeBackground({ ctx, state, tile, ox, oy, minTx = 0, maxTx = 79, minTy = 0, maxTy = 79 }) {
   const planet = PLANETS[state?.planetId || "aethel-4"];
   if (!planet || !Array.isArray(planet.worldRegions)) {
     ctx.save();
     ctx.fillStyle = "#172030";
-    ctx.fillRect(ox, oy, 80 * tile, 80 * tile);
+    ctx.fillRect(ox + minTx * tile, oy + minTy * tile, (maxTx - minTx + 1) * tile, (maxTy - minTy + 1) * tile);
     ctx.restore();
     return;
   }
   const mapSize = Math.max(1, Number(planet.mapSize) || 80);
-  const left = ox;
-  const top = oy;
-  const size = mapSize * tile;
+  const left = ox + Math.max(0, minTx) * tile;
+  const top = oy + Math.max(0, minTy) * tile;
+  const right = ox + Math.min(mapSize, maxTx + 1) * tile;
+  const bottom = oy + Math.min(mapSize, maxTy + 1) * tile;
+  const width = Math.max(0, right - left);
+  const height = Math.max(0, bottom - top);
 
   ctx.save();
   ctx.beginPath();
-  ctx.rect(left, top, size, size);
+  ctx.rect(left, top, width, height);
   ctx.clip();
   ctx.fillStyle = planet.groundPrimary || "#24272b";
-  ctx.fillRect(left, top, size, size);
+  ctx.fillRect(left, top, width, height);
 
   // The world surface is drawn as a handful of continuous organic landmasses.
   // Reverse order preserves the first-match ownership used by gameplay lookup.
