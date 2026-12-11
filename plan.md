@@ -11,6 +11,7 @@
 
 - [~] Oprava HUB skladu: mobilný report potvrdil, že samotný cache-busting problém nevyriešil. Odstránená priama závislosť `structure-renderer.js` od `SHORT_LABELS` z `machine-renderer.js`; sklad používa vlastnú lokálnu mapu krátkych názvov. Čaká na CI, nové Pages nasadenie a opakovaný mobilný report.
 - [~] Renderer: opravený chýbajúci import `LAUNCH_PHASES` v `world-layer-renderer.js`; táto konštanta sa používa pri kreslení stavu štartovacieho modulu. Čaká na CI, nasadenie a nový mobilný report.
+- [~] Renderer: opravené odovzdanie `state.environment` do `drawWeatherOverlay` (predtým nedefinovaná premenná `environment`); čaká na CI, Pages a nový mobilný report.
 
 | Oblasť | Stav | Čo to znamená |
 |---|---|---|
