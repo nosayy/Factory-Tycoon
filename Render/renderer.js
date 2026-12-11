@@ -202,6 +202,24 @@ export function getBotWorkVisualProfile(profession, buildingType) {
   return { task: "service", color: "#67e8f9", tool: "scanner" };
 }
 
+export function getRobotWorkAnimationProfile(workProfile, timeSeconds = 0) {
+  if (!workProfile || typeof workProfile !== "object" || !workProfile.tool) {
+    return { active: false, tool: null, rotation: 0, reach: 0, pulse: 0 };
+  }
+  const time = Number.isFinite(Number(timeSeconds)) ? Number(timeSeconds) : 0;
+  const pulse = 0.5 + 0.5 * Math.sin(time * 18);
+  const tool = workProfile.tool;
+  const rotation = tool === "drill" ? Math.sin(time * 24) * 0.22
+    : tool === "wrench" ? Math.sin(time * 8) * 0.34
+    : tool === "scanner" ? Math.sin(time * 3.2) * 0.48
+    : Math.sin(time * 5) * 0.12;
+  const reach = tool === "drill" ? 0.48 + pulse * 0.08
+    : tool === "wrench" ? 0.34 + pulse * 0.035
+    : tool === "scanner" ? 0.32 + pulse * 0.025
+    : 0.3;
+  return { active: true, tool, rotation, reach, pulse };
+}
+
 export function getCharacterVisualUnit(tile, isBot = false) {
   const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
   // Hráč zostáva o trochu vyšší; servisní roboti sú kompaktnejší.
@@ -4464,40 +4482,47 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       // Servopohon na ramenách a pulzujúci hrudný indikátor podľa pracovného cyklu.
       ctx.fillStyle="#94a3b8";ctx.strokeStyle="#e2e8f0";ctx.lineWidth=Math.max(1,tile*.018);
       ctx.beginPath();ctx.arc(leftHandX,leftHandY,unit*.14,0,Math.PI*2);ctx.arc(rightHandX,rightHandY,unit*.14,0,Math.PI*2);ctx.fill();ctx.stroke();
-      if (animState === "mine" && robotProfile) {
-        // Každá profesia používa vlastný pracovný nástroj; animácia zostáva čisto vizuálna.
+      const workToolMotion = isBot && isWorking
+        ? getRobotWorkAnimationProfile(workProfile || robotProfile, nowSec)
+        : null;
+      if (workToolMotion?.active && robotProfile) {
+        // Nástroj sa animuje iba počas skutočnej pracovnej činnosti.
+        const activeTool = workToolMotion.tool;
         const toolX = rightHandX;
         const toolY = rightHandY;
         ctx.save();
         ctx.translate(toolX, toolY);
-        ctx.rotate(Math.sin(nowSec * 9) * 0.12);
-        ctx.strokeStyle = robotProfile.accent;
+        ctx.rotate(workToolMotion.rotation);
+        ctx.strokeStyle = workProfile?.color || robotProfile.accent;
         ctx.fillStyle = robotProfile.panel;
         ctx.lineWidth = Math.max(1, tile * 0.035);
-        if (robotProfile.tool === "drill") {
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.38, 0); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(unit * 0.32, -unit * 0.12); ctx.lineTo(unit * 0.48, 0); ctx.lineTo(unit * 0.32, unit * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
-        } else if (robotProfile.tool === "welder") {
+        if (activeTool === "drill") {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * workToolMotion.reach, 0); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(unit * (workToolMotion.reach - 0.12), -unit * 0.12); ctx.lineTo(unit * workToolMotion.reach, 0); ctx.lineTo(unit * (workToolMotion.reach - 0.12), unit * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (activeTool === "wrench") {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * workToolMotion.reach * 0.72, 0); ctx.stroke();
+          ctx.beginPath(); ctx.arc(unit * workToolMotion.reach * 0.82, 0, unit * 0.13, -Math.PI * 0.78, Math.PI * 0.78); ctx.stroke();
+        } else if (activeTool === "welder") {
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.3, unit * 0.08); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(unit * 0.34, -unit * 0.12); ctx.lineTo(unit * 0.34, unit * 0.12); ctx.moveTo(unit * 0.24, 0); ctx.lineTo(unit * 0.44, 0); ctx.stroke();
-        } else if (robotProfile.tool === "scanner" || robotProfile.tool === "survey_scanner") {
-          ctx.beginPath(); ctx.arc(unit * 0.18, 0, unit * (robotProfile.tool === "survey_scanner" ? 0.22 : 0.16), -1.1, 1.1); ctx.stroke();
+        } else if (activeTool === "scanner" || activeTool === "survey_scanner") {
+          ctx.beginPath(); ctx.arc(unit * 0.18, 0, unit * (activeTool === "survey_scanner" ? 0.22 : 0.16), -1.1, 1.1); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * 0.32, 0); ctx.stroke();
-          if (robotProfile.tool === "survey_scanner") {
+          if (activeTool === "survey_scanner") {
             ctx.globalAlpha = 0.45;
             ctx.beginPath(); ctx.arc(unit * 0.18, 0, unit * 0.3, -0.75, 0.75); ctx.stroke();
             ctx.globalAlpha = 1;
           }
-        } else if (robotProfile.tool === "medical") {
+        } else if (activeTool === "medical") {
           ctx.fillRect(unit * 0.08, -unit * 0.14, unit * 0.28, unit * 0.28);
           ctx.strokeRect(unit * 0.08, -unit * 0.14, unit * 0.28, unit * 0.28);
           ctx.strokeStyle = "#fff1f2"; ctx.lineWidth = Math.max(1.5, tile * 0.045);
           ctx.beginPath(); ctx.moveTo(unit * 0.22, -unit * 0.08); ctx.lineTo(unit * 0.22, unit * 0.08); ctx.moveTo(unit * 0.14, 0); ctx.lineTo(unit * 0.3, 0); ctx.stroke();
-        } else if (robotProfile.tool === "cargo") {
+        } else if (activeTool === "cargo") {
           ctx.fillRect(unit * 0.08, -unit * 0.1, unit * 0.28, unit * 0.2);
           ctx.strokeRect(unit * 0.08, -unit * 0.1, unit * 0.28, unit * 0.2);
           ctx.beginPath(); ctx.moveTo(unit * 0.22, -unit * 0.1); ctx.lineTo(unit * 0.22, unit * 0.1); ctx.stroke();
-        } else if (robotProfile.tool === "signal") {
+        } else if (activeTool === "signal") {
           ctx.beginPath(); ctx.arc(unit * 0.08, 0, unit * 0.12, -1.2, 1.2); ctx.stroke();
           ctx.beginPath(); ctx.arc(unit * 0.08, 0, unit * 0.24, -1.2, 1.2); ctx.stroke();
         } else {
@@ -4511,17 +4536,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.beginPath();ctx.arc(0,unit*.16,unit*(.075+botPulse*.025),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
       ctx.strokeStyle="#64748b";ctx.lineWidth=Math.max(1,tile*.02);
       ctx.beginPath();ctx.moveTo(-unit*.34,-unit*.08);ctx.lineTo(-unit*.2,-unit*.08);ctx.moveTo(unit*.2,-unit*.08);ctx.lineTo(unit*.34,-unit*.08);ctx.stroke();
-      if (isWorking && workProfile) {
-        const taskColor = workProfile.color;
-        const handX = unit * (0.62 + (workProfile.tool === "drill" ? workPulse * 0.08 : 0));
-        const handY = unit * (0.18 - toolLift);
-        ctx.strokeStyle = taskColor; ctx.lineWidth = Math.max(1.5, tile * 0.04); ctx.beginPath();
-        if (workProfile.tool === "drill") { ctx.moveTo(handX, handY); ctx.lineTo(handX + unit * 0.34, handY - unit * 0.08); ctx.lineTo(handX + unit * 0.48, handY - unit * 0.08); }
-        else { ctx.moveTo(handX, handY); ctx.lineTo(handX + unit * 0.22, handY - unit * 0.18); ctx.moveTo(handX + unit * 0.13, handY - unit * 0.27); ctx.lineTo(handX + unit * 0.31, handY - unit * 0.09); }
-        ctx.stroke(); ctx.fillStyle = taskColor; ctx.globalAlpha = 0.35 + botPulse * 0.55;
-        ctx.beginPath(); ctx.arc(handX + unit * 0.34, handY - unit * 0.08, unit * (0.055 + botPulse * 0.025), 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
-        ctx.fillStyle = taskColor; ctx.font = "700 " + Math.max(6, Math.floor(tile * 0.09)) + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(workProfile.task.toUpperCase(), 0, unit * 0.78);
-      }
+
     }
 
     if (mineProgress > 0) {
