@@ -70,6 +70,7 @@ export function createDebugStore(limit = MAX_ENTRIES) {
     subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     clear() {
       entries.length = 0;
+      actions.length = 0;
       keys.clear();
       notify();
     }
