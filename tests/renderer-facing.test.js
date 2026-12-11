@@ -105,7 +105,7 @@ test("conveyor cargo follows a smooth rounded quarter-circle between straight be
     assert.ok(Math.abs(Math.hypot(point.x - center.x, point.y - center.y) - 16) < 0.04,
       "cargo stays on the rounded half-tile-radius arc");
   }
-  assert.ok(quarter.x > start.x && quarter.y < start.y, "cargo has already begun curving before the midpoint");
+  assert.ok(quarter.x > start.x && quarter.y > start.y, "cargo has already begun curving before the midpoint");
   assert.ok(threeQuarter.y > quarter.y, "cargo continues smoothly around the bend");
   assert.ok([start, quarter, middle, threeQuarter, end].every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
   assert.ok(Math.abs(start.angle) < 0.001, "cargo enters facing east");
