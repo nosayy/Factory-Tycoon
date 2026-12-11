@@ -96,7 +96,9 @@ test("every map region has at least one resource deposit and all story ruins mat
   for (const deposit of state.deposits) {
     const region = getBiomeRegionAt("aethel-4", deposit.x, deposit.y);
     assert.ok(region, deposit.id + " must be inside a defined map region");
-    assert.equal(region.biome, planet.biomes[region.biome]?.id || region.biome);
+    const zone = state.zones.find((entry) => entry.id === region.zoneId);
+    assert.ok(zone, deposit.id + " must reference an existing unlock zone");
+    assert.equal(zone.biome, region.biome, deposit.id + " must match its zone biome");
   }
   assert.equal(planet.ruins.length, 5);
   for (const ruin of state.ruins) {
