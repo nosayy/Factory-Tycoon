@@ -97,3 +97,15 @@ test("manual issue markers are included in copied reports and preserve the playe
   assert.equal(report.actionTimeline.at(-1).description, "Tlačidlo stavania nereaguje");
   assert.ok(report.events.some((event) => event.source === "user-marker" && event.message.includes("Tlačidlo stavania nereaguje")));
 });
+
+
+test("manual issue markers survive a busy action timeline and are cleared explicitly", () => {
+  const store = createDebugStore(10);
+  const marker = store.markIssue("Pás sa zasekol");
+  for (let index = 0; index < 320; index += 1) store.recordAction("POINTER_DOWN", { index });
+  const report = store.getReport();
+  assert.ok(report.actionTimeline.some((entry) => entry.type === "USER_MARKER" && entry.description === marker.description));
+  assert.ok(report.actionTimeline.length <= 351);
+  store.clear();
+  assert.equal(store.getReport().actionTimeline.length, 0);
+});
