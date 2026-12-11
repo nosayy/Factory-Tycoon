@@ -52,7 +52,8 @@ test("facility ground identity uses only a soft contact shadow, never a square g
   const ctx = createCanvasSpy();
   drawBuildingGroundIdentity(ctx, 32, { type: "smelter", x: 4, y: 5, w: 2, h: 2 });
   assert.equal(ctx.calls.filter(([name]) => name === "ellipse").length, 1);
-  assert.equal(ctx.calls.some(([name]) => name === "roundRect" || name === "strokeRect"), false);
+  assert.equal(ctx.calls.filter(([name]) => name === "roundRect").length, 1);
+  assert.equal(ctx.calls.some(([name]) => name === "strokeRect"), false);
   assert.equal(ctx.calls.some(([name]) => name === "fillRect"), false);
 });
 
