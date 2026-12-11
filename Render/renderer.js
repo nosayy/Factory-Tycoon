@@ -569,6 +569,45 @@ export function getLogisticsConnectionVisuals(state, building) {
   return ports.map((port) => ({ ...port, color: port.connected ? "#4ade80" : port.role === "INPUT" ? "#64748b" : "#fbbf24" }));
 }
 
+export function getLogisticsTransferVisualProfile(state, building, timeSeconds = 0) {
+  if (!building || !["splitter", "merger"].includes(building.type) || typeof building.bufferItem !== "string") return null;
+  const ports = getLogisticsConnectionVisuals(state, building);
+  let selected = null;
+  if (building.type === "merger") {
+    selected = ports.find((port) => port.role === "OUT");
+  } else {
+    const preferred = building.splitFilter
+      ? (building.bufferItem === building.splitFilter ? "SIDE" : "OUT")
+      : (building.splitToggle ? "SIDE" : "OUT");
+    selected = ports.find((port) => port.role === preferred);
+    if (!building.splitFilter && !selected?.connected) {
+      selected = ports.find((port) => port.role === (preferred === "OUT" ? "SIDE" : "OUT"));
+    }
+  }
+  if (!selected?.connected) return { itemId: building.bufferItem, ready: false, blocked: true, targetX: selected?.x ?? null, targetY: selected?.y ?? null, progress: 0 };
+  const target = (state?.placedBuildings || []).find((candidate) => {
+    const def = BUILDINGS[candidate.type] || {};
+    const vertical = candidate.dir?.dx === 0 && candidate.dir?.dy !== 0;
+    const w = Math.max(1, Number(candidate.w) || (vertical ? Number(def.footprintH) : Number(def.footprintW)) || 1);
+    const h = Math.max(1, Number(candidate.h) || (vertical ? Number(def.footprintW) : Number(def.footprintH)) || 1);
+    return candidate !== building && selected.x >= candidate.x && selected.x < candidate.x + w && selected.y >= candidate.y && selected.y < candidate.y + h;
+  });
+  let ready = Boolean(target);
+  if (target?.type === "belt") {
+    const items = target.items || [];
+    const last = items[items.length - 1];
+    ready = items.length < (BUILDINGS.belt?.maxItems || 3) && (!last || Number(last.progress) > 0.34);
+  } else if (target?.type === "storage") {
+    const total = Object.values(target.storage || {}).reduce((sum, qty) => sum + Math.max(0, Number(qty) || 0), 0);
+    ready = total < (BUILDINGS.storage?.bufferMax || 100);
+  } else if (target && ["splitter", "merger"].includes(target.type)) {
+    ready = target.enabled !== false && !target.bufferItem;
+  }
+  if (!ready) return { itemId: building.bufferItem, ready: false, blocked: true, targetX: selected.x, targetY: selected.y, progress: 0 };
+  const phase = Number.isFinite(timeSeconds) ? ((timeSeconds % 0.72) + 0.72) % 0.72 / 0.72 : 0;
+  return { itemId: building.bufferItem, ready: true, blocked: false, targetX: selected.x, targetY: selected.y, progress: phase };
+}
+
 export function getLogisticsNodeVisualProfile(state, building) {
   if (!building || !["storage", "splitter", "merger"].includes(building.type)) return null;
   const buildings = state?.placedBuildings || [];
@@ -796,6 +835,27 @@ function drawLogisticsPortOverlay(ctx, tile, building, state) {
     ctx.fill();
     ctx.globalAlpha = 1;
   }
+  ctx.restore();
+}
+
+function drawLogisticsTransferPulse(ctx, tile, building, state, time, cx, cy) {
+  const profile = getLogisticsTransferVisualProfile(state, building, time);
+  if (!profile || !profile.ready) return;
+  const endX = (profile.targetX + 0.5) * tile;
+  const endY = (profile.targetY + 0.5) * tile;
+  const t = 0.2 + profile.progress * 0.58;
+  const x = cx + (endX - cx) * t;
+  const y = cy + (endY - cy) * t;
+  const color = ITEMS[profile.itemId]?.color || "#facc15";
+  ctx.save();
+  ctx.globalAlpha = 0.28;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(2, tile * 0.07);
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(endX, endY); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = tile * 0.16;
+  ctx.beginPath(); ctx.arc(x, y, Math.max(2.5, tile * 0.075), 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(1, tile * 0.018); ctx.stroke();
   ctx.restore();
 }
 
@@ -3427,6 +3487,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.beginPath(); ctx.roundRect(cx - tile * 0.11, cy - tile * 0.11 + bob, tile * 0.22, tile * 0.22, tile * 0.04); ctx.fill();
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
       }
+      drawLogisticsTransferPulse(ctx, tile, b, state, animationTime, cx, cy);
       if (b.splitFilter) {
         ctx.fillStyle = "#fde68a";
         ctx.font = `800 ${Math.max(7, Math.floor(tile * 0.13))}px system-ui, sans-serif`;
@@ -3452,6 +3513,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.beginPath(); ctx.roundRect(cx - tile * 0.11, cy - tile * 0.11 + bob, tile * 0.22, tile * 0.22, tile * 0.04); ctx.fill();
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
       }
+      drawLogisticsTransferPulse(ctx, tile, b, state, animationTime, cx, cy);
     } else if (b.type === "logistics_office") {
       ctx.fillStyle = "rgba(120, 53, 15, 0.9)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
