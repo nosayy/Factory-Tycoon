@@ -241,17 +241,17 @@ function findNetworkBuildingAt(buildings, x, y) {
 function getNetworkNextTiles(building) {
   const fp = getFootprint(building);
   const dir = building.dir || { dx: 1, dy: 0 };
-  if (building.type === "belt") return [{ x: Number(building.x) + dir.dx, y: Number(building.y) + dir.dy }];
+  const edge = (dx, dy) => ({
+    x: fp.x + (dx > 0 ? fp.w : dx < 0 ? -1 : 0),
+    y: fp.y + (dy > 0 ? fp.h : dy < 0 ? -1 : 0),
+    dx, dy
+  });
+  if (building.type === "belt") return [edge(dir.dx, dir.dy)];
   if (building.type === "splitter") {
     const right = { dx: -dir.dy, dy: dir.dx };
-    return [
-      { x: fp.x + (dir.dx > 0 ? fp.w : dir.dx < 0 ? -1 : 0), y: fp.y + (dir.dy > 0 ? fp.h : dir.dy < 0 ? -1 : 0) },
-      { x: fp.x + right.dx, y: fp.y + right.dy }
-    ];
+    return [edge(dir.dx, dir.dy), edge(right.dx, right.dy)];
   }
-  if (building.type === "merger") {
-    return [{ x: fp.x + (dir.dx > 0 ? fp.w : dir.dx < 0 ? -1 : 0), y: fp.y + (dir.dy > 0 ? fp.h : dir.dy < 0 ? -1 : 0) }];
-  }
+  if (building.type === "merger") return [edge(dir.dx, dir.dy)];
   return [];
 }
 
@@ -260,31 +260,46 @@ export function analyzeProductionNetwork(state) {
   const sources = buildings.filter((building) => ["miner", "smelter", "refinery", "assembler"].includes(building?.type));
   const routes = sources.map((source) => {
     const port = getBuildingOutputPort(source);
-    const queue = [{ x: port.targetX, y: port.targetY, previous: source }];
-    const visited = new Set();
+    const dir = source.dir || { dx: 1, dy: 0 };
+    const queue = [{ x: port.targetX, y: port.targetY, expectedDx: dir.dx, expectedDy: dir.dy, previous: source, pathTiles: new Set() }];
     const reached = new Map();
     let gaps = 0;
     let loops = 0;
     let branchCount = 0;
-    while (queue.length && visited.size < 512) {
+    let directionMismatches = 0;
+    let truncated = false;
+    let visitedStates = 0;
+    while (queue.length) {
+      if (visitedStates >= 512) { truncated = true; break; }
       const current = queue.shift();
-      const key = String(current.x) + ":" + String(current.y) + ":" + String(current.previous?.id || current.previous?.type || "start");
-      if (visited.has(key)) { loops += 1; continue; }
-      visited.add(key);
+      visitedStates += 1;
+      const tileKey = String(current.x) + ":" + String(current.y);
+      if (current.pathTiles.has(tileKey)) { loops += 1; continue; }
+      const pathTiles = new Set(current.pathTiles);
+      pathTiles.add(tileKey);
       const target = findNetworkBuildingAt(buildings, current.x, current.y);
       if (!target || target === current.previous) { gaps += 1; continue; }
       if (target.type === "belt") {
+        const beltDir = target.dir || { dx: 1, dy: 0 };
+        if (beltDir.dx !== current.expectedDx || beltDir.dy !== current.expectedDy) {
+          directionMismatches += 1;
+          gaps += 1;
+          continue;
+        }
         reached.set(target.id, target);
-        const dir = target.dir || { dx: 1, dy: 0 };
-        queue.push({ x: Number(target.x) + dir.dx, y: Number(target.y) + dir.dy, previous: target });
-      } else if (target.type === "splitter") {
+        queue.push({
+          x: Number(target.x) + beltDir.dx,
+          y: Number(target.y) + beltDir.dy,
+          expectedDx: beltDir.dx,
+          expectedDy: beltDir.dy,
+          previous: target,
+          pathTiles
+        });
+      } else if (target.type === "splitter" || target.type === "merger") {
         reached.set(target.id, target);
         const next = getNetworkNextTiles(target);
-        branchCount += Math.max(0, next.length - 1);
-        for (const tile of next) queue.push({ ...tile, previous: target });
-      } else if (target.type === "merger") {
-        reached.set(target.id, target);
-        for (const tile of getNetworkNextTiles(target)) queue.push({ ...tile, previous: target });
+        if (target.type === "splitter") branchCount += Math.max(0, next.length - 1);
+        for (const tile of next) queue.push({ ...tile, expectedDx: tile.dx, expectedDy: tile.dy, previous: target, pathTiles: new Set(pathTiles) });
       } else {
         reached.set(target.id, target);
       }
@@ -295,8 +310,8 @@ export function analyzeProductionNetwork(state) {
       x: Number(source.x) || 0, y: Number(source.y) || 0,
       reachedCount: reached.size, terminalCount: terminals.length,
       terminalIds: terminals.map((building) => building.id),
-      branchCount, gaps, loops,
-      status: gaps || loops ? "attention" : reached.size ? "connected" : "isolated"
+      branchCount, gaps, loops, directionMismatches, truncated,
+      status: truncated || gaps || loops ? "attention" : reached.size ? "connected" : "isolated"
     };
   });
   const summary = {
@@ -305,7 +320,9 @@ export function analyzeProductionNetwork(state) {
     attention: routes.filter((route) => route.status === "attention").length,
     isolated: routes.filter((route) => route.status === "isolated").length,
     branches: routes.reduce((sum, route) => sum + route.branchCount, 0),
-    reachableNodes: routes.reduce((sum, route) => sum + route.reachedCount, 0)
+    reachableNodes: routes.reduce((sum, route) => sum + route.reachedCount, 0),
+    directionMismatches: routes.reduce((sum, route) => sum + route.directionMismatches, 0),
+    loops: routes.reduce((sum, route) => sum + route.loops, 0)
   };
   return { summary, routes };
 }
