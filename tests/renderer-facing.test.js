@@ -414,9 +414,16 @@ test("buffered logistics cargo highlights only an available real output", () => 
   assert.ok(transfer.progress > 0 && transfer.progress < 1);
 
   direct.items = [{ id: "iron_ore", progress: 0.2 }, { id: "iron_ore", progress: 0.1 }, { id: "iron_ore", progress: 0 }];
+  const fallback = getLogisticsTransferVisualProfile(state, splitter, 0.2);
+  assert.equal(fallback.ready, true);
+  assert.deepEqual([fallback.targetX, fallback.targetY], [10, 11]);
+  side.items = [{ id: "iron_ore", progress: 0.2 }, { id: "iron_ore", progress: 0.1 }, { id: "iron_ore", progress: 0 }];
   const blocked = getLogisticsTransferVisualProfile(state, splitter, 0.2);
   assert.equal(blocked.ready, false);
   assert.equal(blocked.blocked, true);
+  splitter.splitFilter = "iron_ore";
+  const filteredBlocked = getLogisticsTransferVisualProfile(state, splitter, 0.2);
+  assert.equal(filteredBlocked.ready, false, "filtered item must wait for its side output rather than using the direct output");
 
   const merger = { type: "merger", x: 20, y: 20, dir: { dx: 1, dy: 0 }, bufferItem: "copper_ore" };
   const mergerOut = { type: "belt", x: 21, y: 20, dir: { dx: 1, dy: 0 }, items: [] };
