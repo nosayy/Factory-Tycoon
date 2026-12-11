@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -149,4 +149,57 @@ test("production machines use distinct motion signatures", () => {
     assert.match(profile.color, /^#[0-9a-f]{6}$/i, type);
   }
   assert.equal(new Set(Object.values(expected)).size, 6);
+});
+
+
+test("machine status reflects disabled, damaged, waiting, working and power-starved states", () => {
+  const smelter = { id: "smelter-1", type: "smelter", enabled: true, durability: 100, inputs: {}, outputs: {}, timer: 0 };
+  const state = { placedBuildings: [smelter], powerEfficiency: 1, deposits: [] };
+  assert.equal(getMachineOperationalStatus(state, smelter).id, "waiting_input");
+
+  smelter.inputs.iron_ore = 1;
+  assert.equal(getMachineOperationalStatus(state, smelter).id, "working");
+
+  state.powerEfficiency = 0.4;
+  assert.equal(getMachineOperationalStatus(state, smelter).id, "low_power");
+
+  state.powerEfficiency = 1;
+  smelter.enabled = false;
+  assert.equal(getMachineOperationalStatus(state, smelter).id, "disabled");
+
+  smelter.enabled = true;
+  smelter.durability = 0;
+  assert.equal(getMachineOperationalStatus(state, smelter).id, "damaged");
+});
+
+test("machine status detects full output buffers and miners without deposits", () => {
+  const smelter = {
+    id: "smelter-full", type: "smelter", enabled: true, durability: 100,
+    inputs: { iron_ore: 1 }, outputs: { iron_ingot: 20 }
+  };
+  const state = { placedBuildings: [smelter], powerEfficiency: 1, deposits: [] };
+  assert.equal(getMachineOperationalStatus(state, smelter).id, "blocked");
+
+  const miner = { id: "miner-1", type: "miner", x: 4, y: 4, enabled: true, durability: 100, bufferOut: 0 };
+  state.placedBuildings = [miner];
+  assert.equal(getMachineOperationalStatus(state, miner).id, "waiting_input");
+  state.deposits = [{ x: 4, y: 4, item: "iron_ore" }];
+  assert.equal(getMachineOperationalStatus(state, miner).id, "working");
+  miner.bufferOut = 12;
+  assert.equal(getMachineOperationalStatus(state, miner).id, "blocked");
+});
+
+test("generator and nuclear reactor status follows demand and fuel availability", () => {
+  const generator = { id: "gen", type: "generator", enabled: true, durability: 100 };
+  const smelter = { id: "sm", type: "smelter", enabled: true, durability: 100, inputs: { iron_ore: 1 }, outputs: {} };
+  const state = { placedBuildings: [generator, smelter], powerEfficiency: 1, deposits: [] };
+  assert.equal(getMachineOperationalStatus(state, generator).id, "working");
+  smelter.inputs.iron_ore = 0;
+  assert.equal(getMachineOperationalStatus(state, generator).id, "standby");
+
+  const reactor = { id: "reactor", type: "nuclear_reactor", enabled: true, durability: 100, inputs: {} };
+  assert.equal(getMachineOperationalStatus(state, reactor).id, "waiting_input");
+  reactor.inputs.uranium_cell = 1;
+  reactor.inputs.crystal_capacitor = 1;
+  assert.equal(getMachineOperationalStatus(state, reactor).id, "working");
 });
