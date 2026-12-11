@@ -1064,6 +1064,51 @@ function drawMarketPost(ctx,tile,rect,time){
   ctx.restore();
 }
 
+export function getRuinDiscoverySignalProfile(ruin, timeSeconds = 0) {
+  const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
+  if (!ruin || typeof ruin !== "object") return null;
+  const discovered = Boolean(ruin.discovered);
+  const x = Number.isFinite(Number(ruin.x)) ? Number(ruin.x) : 0;
+  const y = Number.isFinite(Number(ruin.y)) ? Number(ruin.y) : 0;
+  const phase = time * (discovered ? 0.55 : 1.35) + x * 0.7 + y * 0.4;
+  return {
+    discovered,
+    pulse: 0.5 + 0.5 * Math.sin(phase),
+    sweep: ((time * (discovered ? 0.08 : 0.22) + x * 0.13 + y * 0.07) % 1 + 1) % 1,
+    color: discovered ? "#67e8f9" : "#fbbf24"
+  };
+}
+
+function drawRuinDiscoveryGroundSignal(ctx, ruin, tile, cx, cy, time) {
+  const profile = getRuinDiscoverySignalProfile(ruin, time);
+  if (!profile || tile < 14) return;
+  const radius = tile * (profile.discovered ? 0.54 : 0.68);
+  ctx.save();
+  ctx.globalAlpha = profile.discovered ? 0.2 + profile.pulse * 0.12 : 0.28 + profile.pulse * 0.2;
+  ctx.strokeStyle = profile.color;
+  ctx.lineWidth = Math.max(1, tile * 0.025);
+  ctx.setLineDash([tile * 0.09, tile * 0.055]);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + tile * 0.17, radius, radius * 0.43, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  if (!profile.discovered) {
+    ctx.globalAlpha = 0.32 + profile.pulse * 0.2;
+    ctx.lineWidth = Math.max(1.2, tile * 0.03);
+    ctx.beginPath();
+    ctx.arc(cx, cy + tile * 0.17, radius * 0.82, profile.sweep * Math.PI * 2, profile.sweep * Math.PI * 2 + Math.PI * 0.42);
+    ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const angle = profile.sweep * Math.PI * 2 + i * Math.PI * 2 / 3;
+      ctx.fillStyle = profile.color;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(angle) * radius * 0.82, cy + tile * 0.17 + Math.sin(angle) * radius * 0.34, Math.max(1.2, tile * 0.025), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 function drawRuinLandmark(ctx, ruin, tile, cx, cy, time) {
   const palette = RUIN_BIOME_COLORS[ruin.biome] || ["rgba(45, 212, 191, 0.12)", "#99f6e4"];
   const surveyed = ruin.discovered && ruin.choice === "survey";
@@ -2746,6 +2791,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     if (!isTileUnlocked(state, ruin.x, ruin.y)) continue;
     const rx = (ruin.x + 0.5) * tile;
     const ry = (ruin.y + 0.5) * tile;
+    drawRuinDiscoveryGroundSignal(ctx, ruin, tile, rx, ry, animationTime);
     drawRuinLandmark(ctx, ruin, tile, rx, ry, animationTime);
   }
 
