@@ -515,3 +515,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Commity:** `e2a1a4d2fdca13061d2ccff509aa67ecc6c4bc9f`, `964902f24ae4aefb037ab0f7c85c9d26f41b33d3`, `d5685d075dc8b696fde9b5b04c082e092dee6c7b`, `005801ff349725ced815900fae4bacdecdd31485`.
 - **Testy a screenshoty:** čaká sa na CI z posledného commitu; nič zatiaľ neoznačovať za opravené, kým neprejde celá sada a nové desktop/mobile E2E.
 - **Stav:** [~] Opravy pripravené, čaká sa na automatické overenie.
+
+
+### Štartovacia železná žila — voľný priestor pre 2×2 vrták
+
+- **Zmena:** v `Data/planets.js` boli dve susedné štartovacie železné ložiská posunuté na `(10,10)` a `(8,12)`. Prvé ložisko na `(8,10)` tak má voľný priestor pre celý 2×2 footprint vrtáka bez prekrytia ďalších surovín.
+- **Dôvod:** 2×2 vrták nesmie pri stavbe zakryť ďalšie ložisko; všetky štyri obsadené políčka musia byť voľné okrem cieľového ložiska.
+- **Commit:** `e4566fd4387075286a87b2b267a30b3ad0e77361`.
+- **CI:** run `48871198205` stále prebieha v Chromium fáze; kompletná unit sada má zatiaľ neúspešný výsledok, ktorého konkrétne zlyhanie ešte čaká na dostupné logy. Syntax a build prešli. Screenshot QA čaká na artefakt.
+- **Stav:** [~] Zmena dát aplikovaná; ešte nie je potvrdená plnou sadou testov ani screenshotom.
