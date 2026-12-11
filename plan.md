@@ -107,7 +107,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Opravené odovzdanie pracovného profilu robotovi, ktoré spôsobovalo chybu pri pracovnej animácii.
 - [ ] Vizuálne overiť pohyb postavy vo všetkých smeroch a pri zastavení.
 - [ ] Vizuálne overiť pracovný cyklus robotov a to, že ich animácia zodpovedá činnosti.
-- [ ] Overiť pohyb surovín na pásoch a animácie strojov pri vstupe/výstupe materiálu.
+- [~] Poloha surovín na pásoch sa teraz počíta spoločným helperom pre všetky štyri smery; postup suroviny sa bezpečne ohraničí na dlaždicu a neplatné smery sa nevykreslia. Pridané regresné testy smerov, hraníc a chybných hodnôt. Reálny tok pri napojení viacerých pásov a strojov čaká na vizuálnu kontrolu na tablete.
 - [ ] Overiť štart, let, pristátie a návrat dronov k HUB-u.
 - [ ] Skontrolovať denné/nočné a poveternostné efekty, ak sú aktívne v hre; nesmú znižovať čitateľnosť.
 - [ ] Skontrolovať výkon animácií na mobilnom/tabletovom rozlíšení.
