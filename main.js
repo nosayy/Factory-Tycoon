@@ -50,6 +50,7 @@ if (window.__factoryDebugMode === true) {
     zoom: state.zoom,
     buildDir: { ...(state.buildDir || state.beltDir || { dx: 1, dy: 0 }) },
     selectedTool: state.selectedTool,
+    buildMode: Boolean(state.buildMode),
     statusMessage: state.statusMessage,
     interactionTarget: getPlayerInteractionTarget(state)?.kind || null,
     isMoving: Boolean(state.playerMoveTarget || state.playerPath?.length),
