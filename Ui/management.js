@@ -548,7 +548,7 @@ export function setupManagementUi(state) {
     const bottleneckHtml = lineHealth.bottlenecks.length
       ? lineHealth.bottlenecks.slice(0, 4).map((machine) => `
           <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.12);">
-            <span><strong>${machine.name}</strong> <span style="color:#94a3b8;">(${machine.id})</span><br><span style="color:#cbd5e1;">${machine.action}</span></span>
+            <span><strong>${machine.name}</strong> <span style="color:#94a3b8;">(${machine.id})</span> <span style="color:#7dd3fc;">[${machine.x ?? "?"}, ${machine.y ?? "?"}]</span><br><span style="color:#cbd5e1;">${machine.action}</span></span>
             <strong style="color:${machine.status === "broken" || machine.status === "power" ? "#f87171" : "#fbbf24"};white-space:nowrap;">${machine.label}</strong>
           </div>`).join("")
       : '<div style="color:#4ade80;">Žiadne zjavné úzke miesto. Výrobné stroje majú priechodný tok.</div>';
