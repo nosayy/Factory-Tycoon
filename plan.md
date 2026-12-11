@@ -79,7 +79,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 ### 1.5 Budovy, objekty a mierka
 
 - [~] Atlasové sprity budov sa teraz vykresľujú podľa celého uloženého pôdorysu (vrátane otočených rozmerov); pridaný regresný test hraníc sprite. Manuálne vizuálne porovnanie s postavou na tablete zostáva otvorené.
-- [ ] Skontrolovať mierku ložísk, ruín, stromov/skál, robotov a dronov vo všetkých úrovniach priblíženia.
+- [~] Zjednotené škálovanie postavy/robotov a dronov podľa veľkosti dlaždice; doplnené regresné testy pre 16 px (mobilné priblíženie) aj 32 px. Mierka ložísk a ruín má samostatné testy; vizuálna kontrola všetkých objektov pri reálnom priblížení na tablete zostáva otvorená.
 - [~] Kolízne siluety atlasových budov sa teraz počítajú z rovnakého pôdorysu a rozmerov ako vykreslený sprite a pri obdĺžnikových budovách sa otáčajú spolu s ním; doplnené regresné testy vodorovnej/zvislej kolízie aj voľného priestoru vedľa budovy. Manuálna kontrola priechodnosti a interakčných strán na tablete zostáva otvorená.
 - [~] Asymetrické atlasové budovy sa kreslia okolo stredu otočeného pôdorysu so zachovaným pomerom strán. Výstupné porty obdĺžnikovej budovy 3×2 majú teraz regresné testy pre uložený aj starší pôdorys vo všetkých štyroch smeroch. Manuálna kontrola sprite/kolízie a napojenia pásov na tablete zostáva otvorená.
 - [~] HUB si zachováva centrálny dokovací prstenec a skladové jadro; výkupňa má výraznú cenovú tabuľu CR a predajný pult; expedičné centrum má otočný radar a novú čitateľnejšiu radarovú obrazovku. Automatické overenie vizuálnych profilov a manuálna kontrola čitateľnosti pri mobilnom zoome zostávajú otvorené.
