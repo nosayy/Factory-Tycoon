@@ -69,6 +69,19 @@ export function getDroneVisualProfile(mode) {
   return { color: "#fbbf24", shell: "#854d0e", task: "logistics", cargo: true };
 }
 
+export function getDroneCargoVisualProfile(mode, itemId, phase = "outbound", battery = 100) {
+  const hasCargo = mode !== "repair" && ["logistics", "supply", "colony_supply"].includes(mode) &&
+    phase === "outbound" && Number(battery) >= 5 && Boolean(ITEMS[itemId]);
+  const item = hasCargo ? ITEMS[itemId] : null;
+  const name = String(item?.name || itemId || "");
+  return {
+    loaded: hasCargo,
+    itemId: hasCargo ? itemId : null,
+    label: hasCargo ? (name.length > 13 ? name.slice(0, 12) + "…" : name) : "",
+    color: mode === "repair" ? "#67e8f9" : (hasCargo ? "#fbbf24" : "#64748b")
+  };
+}
+
 export function getColonistActivityProfile(timeSeconds, index = 0) {
   const safeTime = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
   const phase = ((safeTime / 14 + Math.max(0, Number(index) || 0) * 0.29) % 1 + 1) % 1;
@@ -3105,7 +3118,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     x: (state.hub?.x || 10) + (state.hub?.w || 2) / 2,
     y: (state.hub?.y || 8) + (state.hub?.h || 2) / 2
   };
-  const drawDroneAvatar = (x, y, name, mode, phase, statusLabel = "") => {
+  const drawDroneAvatar = (x, y, name, mode, phase, statusLabel = "", cargo = null) => {
     const cx = x * tile;
     const cy = y * tile + Math.sin(animationTime * 5 + phase) * tile * 0.055;
     const bodyW = tile * 0.34;
@@ -3162,10 +3175,10 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const cargoY = cy + bodyH * 0.78 + cargoSwing;
       ctx.strokeStyle = "#dbeafe"; ctx.lineWidth = Math.max(1,tile*.025);
       ctx.beginPath(); ctx.moveTo(cx,cy+bodyH*.68); ctx.lineTo(cx,cargoY); ctx.stroke();
-      ctx.fillStyle = visual.task === "supply" ? "#15803d" : "#b7791f"; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = Math.max(1,tile*.025);
+      ctx.fillStyle = cargo.color; ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = Math.max(1,tile*.025);
       ctx.beginPath(); ctx.roundRect(cx-bodyW*.48,cargoY,bodyW*.96,bodyH*.48,tile*.025); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(cx-bodyW*.34,cargoY+bodyH*.08,bodyW*.68,Math.max(1,bodyH*.07));
-      ctx.strokeStyle = "#78350f"; ctx.beginPath(); ctx.moveTo(cx,cargoY+bodyH*.08); ctx.lineTo(cx,cargoY+bodyH*.4); ctx.stroke();
+      ctx.strokeStyle = "#78350f"; ctx.beginPath(); ctx.moveTo(cx,cargoY+bodyH*.08); ctx.lineTo(cx,cargoY+bodyH*.4); ctx.stroke();\n      ctx.fillStyle = "#fff7ed"; ctx.font = `800 ${Math.max(6, Math.floor(tile * 0.085))}px system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(cargo.itemId || "").slice(0, 5).toUpperCase(), cx, cargoY + bodyH * 0.24);
     } else {
       const toolY = cy + bodyH * 1.18;
       ctx.strokeStyle = "#f0f9ff"; ctx.lineWidth = Math.max(1,tile*.025);
@@ -3236,8 +3249,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const y = flight.y - flight.altitude;
     if (x < minTx - 2 || x > maxTx + 2 || y < minTy - 2 || y > maxTy + 2) continue;
     const battery = Math.max(0, Math.min(100, Number(drone.battery) || 0));
-    const statusLabel = battery < 5 ? "NABÍJA SA" : drone.mode === "repair" ? (flight.docked ? "SERVIS" : "LETÍ K STROJU") : (flight.docked ? "NAKLADÁ / VYKLADÁ" : flight.phase === "outbound" ? "DORUČUJE" : "VRACIA SA");
-    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel);
+    const cargo = getDroneCargoVisualProfile(drone.mode, drone.itemId, flight.phase, battery);
+    const statusLabel = battery < 5 ? "NABÍJA SA" : drone.mode === "repair" ? (flight.docked ? "SERVIS" : "LETÍ K STROJU") : (flight.docked ? "NAKLADÁ / VYKLADÁ" : cargo.loaded ? "PREVÁŽA NÁKLAD" : "VRACIA SA PRÁZDNY");
+    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo);
   }
 
   // Kolonisti sú viditeľní priamo pri svojom pracovisku; nevyžadujú samostatné entity ani časovače.
