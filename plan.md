@@ -356,3 +356,10 @@
 - [x] Signál sa vykresľuje na zemi pod siluetou ruiny, nezasahuje do kolízií, pohybu, interakcie ani odomykania.
 - [x] Pridané testy oboch stavov, deterministického profilu a neplatných vstupov.
 - [ ] Overiť čitateľnosť signálu pri rôznych úrovniach zoomu a počas odhaľovania Fog of War na tablete.
+
+### Ložiská — čitateľnosť bohatosti zdrojov
+- [x] Veľkosť povrchového ložiska teraz rozlišuje tri úrovne bohatosti.
+- [x] Počet jemných obvodových kruhov priamo zodpovedá richness 1–3; halo pulzuje deterministicky podľa času a súradníc.
+- [x] Zachované sú odlišné materiálové siluety, radarové zvýraznenie a biome bonusový prstenec.
+- [x] Neplatné alebo chýbajúce richness hodnoty bezpečne spadnú na základnú úroveň; pridané regresné testy.
+- [ ] Overiť čitateľnosť malých ložísk a prstencov pri minimálnom zoome na tablete; skontrolovať, že sa signály nestrácajú pod budovami.
