@@ -105,29 +105,41 @@ function drawBiomeContours(ctx, region, biome, tile, ox, oy) {
   const right = ox + (region.x2 + 1) * tile;
   const bottom = oy + (region.y2 + 1) * tile;
   ctx.save();
-  ctx.globalAlpha = 0.12;
+  // Sparse, low-contrast strata give each biome a material identity without
+  // creating a tile-aligned grid. Their spacing is deliberately world-scale.
+  ctx.globalAlpha = 0.065;
   ctx.strokeStyle = biome.accent || "#d1d5db";
-  ctx.lineWidth = Math.max(0.7, tile * 0.018);
+  ctx.lineWidth = Math.max(0.7, tile * 0.012);
   ctx.lineCap = "round";
-  const step = Math.max(tile * 2.4, 38);
+  const step = Math.max(tile * 4.8, 88);
   if (biome.motif === "crystal") {
-    for (let x = left - tile; x < right + tile; x += step * 1.7) {
+    for (let x = left - tile; x < right + tile; x += step * 1.85) {
       const offset = Math.sin(x * 0.017 + region.fieldSeed) * tile * 0.8;
+      const driftA = Math.cos(x * 0.013 + region.fieldSeed * 2) * tile * 0.55;
+      const driftB = Math.sin(x * 0.009 + region.fieldSeed * 3) * tile * 0.72;
       ctx.beginPath();
       ctx.moveTo(x + offset, top);
-      ctx.lineTo(x + step * 0.28 + offset, (top + bottom) * 0.5);
-      ctx.lineTo(x - step * 0.12 + offset, bottom);
+      ctx.bezierCurveTo(
+        x + offset + driftA, top + (bottom - top) * 0.32,
+        x + offset + driftB, top + (bottom - top) * 0.68,
+        x + offset + driftB * 0.35, bottom
+      );
       ctx.stroke();
     }
   } else {
     for (let y = top - step; y < bottom + step; y += step) {
-      const phase = Math.sin(y * 0.019 + region.fieldSeed * 2) * step * 0.22;
+      const phase = Math.sin(y * 0.013 + region.fieldSeed * 2) * step * 0.18;
+      const span = right - left + tile * 2;
+      const bendA = Math.sin((y + left) * 0.004 + region.fieldSeed) * step * 0.12;
+      const bendB = Math.cos((y + right) * 0.003 + region.fieldSeed * 2) * step * 0.14;
+      const endDrift = Math.sin(y * 0.007 + region.fieldSeed * 1.4) * step * 0.08;
       ctx.beginPath();
       ctx.moveTo(left - tile, y + phase);
-      const span = right - left + tile * 2;
-      ctx.bezierCurveTo(left + span * 0.28, y - step * 0.2 + phase,
-        left + span * 0.62, y + step * 0.2 + phase,
-        right + tile, y + phase);
+      ctx.bezierCurveTo(
+        left + span * 0.28, y - step * 0.2 + phase + bendA,
+        left + span * 0.62, y + step * 0.2 + phase + bendB,
+        right + tile, y + phase + endDrift
+      );
       ctx.stroke();
     }
   }
