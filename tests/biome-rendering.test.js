@@ -1,6 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getBuildingGroundApron, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getMachineAnimationProfile, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
+
+test("building foundations use one restrained footprint-aligned steel apron", () => {
+  const apron = getBuildingGroundApron({
+    type: "smelter", x: 4, y: 7, w: 2, h: 2
+  }, 16);
+  assert.deepEqual(apron, {
+    group: "production",
+    color: "#fb923c",
+    x: 61.76,
+    y: 109.76,
+    width: 68.48,
+    height: 68.48,
+    margin: 2.24
+  });
+  assert.equal(getBuildingGroundApron({ type: "belt", x: 1, y: 1, w: 1, h: 1 }, 16), null);
+  assert.equal(getBuildingGroundApron({ type: "smelter", x: 1, y: 1 }, 0), null);
+});
 
 test("player, robots and drones keep consistent readable scale at mobile and desktop tile sizes", () => {
   assert.equal(getCharacterVisualUnit(16), 5.44);
