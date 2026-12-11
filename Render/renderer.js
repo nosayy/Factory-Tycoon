@@ -2263,6 +2263,28 @@ function drawHubStructure(ctx, tile, hub, storage, time, state = null) {
   ctx.restore();
 }
 
+export function getBiomeDecorationClearanceTiles(deposits = [], ruins = []) {
+  const tiles = new Set();
+  const addRadius = (x, y, radius) => {
+    const centerX = Number(x);
+    const centerY = Number(y);
+    if (!Number.isFinite(centerX) || !Number.isFinite(centerY)) return;
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (Math.abs(dx) + Math.abs(dy) <= radius) {
+          tiles.add(`${centerX + dx},${centerY + dy}`);
+        }
+      }
+    }
+  };
+
+  for (const deposit of deposits || []) {
+    addRadius(deposit?.x, deposit?.y, deposit?.item === "oil" ? 2 : 1);
+  }
+  for (const ruin of ruins || []) addRadius(ruin?.x, ruin?.y, 2);
+  return tiles;
+}
+
 export function getDepositVisualRadius(tile, richness = 1) {
   const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
   const level = Number.isFinite(Number(richness)) ? Math.max(1, Math.min(3, Math.round(Number(richness)))) : 1;
@@ -3005,6 +3027,9 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     }
   }
   const hasDepositInfluence = (item, x, y) => depositInfluence.get(item)?.has(`${x},${y}`) || false;
+  // Výrazné dekorácie nechávajú okolo ložísk a ruín čistý priestor, aby sa nestrácali v teréne.
+  const decorationClearance = getBiomeDecorationClearanceTiles(state.deposits, state.ruins);
+  const isLandmarkClearance = (x, y) => decorationClearance.has(`${x},${y}`);
 
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
@@ -3072,7 +3097,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       }
 
       // Špeciálne povrchy biómov používajú rovnaké vzory ako pohybová simulácia.
-      if (unlocked && biome?.motif === "strata" && ((tx * 5 + ty * 3) % 13 === 0)) {
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "strata" && ((tx * 5 + ty * 3) % 13 === 0)) {
         ctx.save();
         const glint = (Math.sin(animationTime * 1.15 + tx * 0.48 + ty * 0.29) + 1) * 0.5;
         ctx.globalAlpha = 0.28 + glint * 0.28;
@@ -3086,7 +3111,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.stroke();
         ctx.restore();
       }
-      if (unlocked && biome?.motif === "dune" && ((tx * 3 + ty * 5) % 8 === 0)) {
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "dune" && ((tx * 3 + ty * 5) % 8 === 0)) {
         ctx.save();
         const windPhase = (animationTime * 0.42 + tx * 0.31 + ty * 0.17) % 1;
         const windShift = (windPhase - 0.5) * tile * 0.18;
@@ -3101,7 +3126,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.stroke();
         ctx.restore();
       }
-      if (unlocked && biome?.motif === "crystal" && ((tx * 11 + ty * 7) % 10 === 0)) {
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "crystal" && ((tx * 11 + ty * 7) % 10 === 0)) {
         ctx.save();
         // Pomalý pulz kryštálových žíl; jediný časový vzor na rámec, bez časticových objektov.
         ctx.globalAlpha = 0.22 + (Math.sin(animationTime * 1.8 + tx * 0.7 + ty * 0.45) + 1) * 0.07;
@@ -3114,7 +3139,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       }
 
       // Mäkké rašeliniská v uhoľnej panve sú rovnakým deterministickým vzorom ako pohybový postih.
-      if (unlocked && biome?.motif === "mire" && ((tx * 7 + ty * 11) % 9 === 0)) {
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "mire" && ((tx * 7 + ty * 11) % 9 === 0)) {
         ctx.save();
         ctx.globalAlpha = 0.32;
         ctx.fillStyle = "#182b29";
@@ -3127,14 +3152,14 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.restore();
       }
 
-      if (unlocked && biome && ((tx * 19 + ty * 23) % 17 === 0) &&
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome && ((tx * 19 + ty * 23) % 17 === 0) &&
         !hasDepositInfluence("iron_ore", tx, ty) &&
         !hasDepositInfluence("oil", tx, ty)) {
         drawBiomeVegetation(ctx, biome.motif, px, py, tile, tx, ty, animationTime);
       }
 
       // Charakteristické drobné objekty biómu: deterministické a lacné na vykreslenie.
-      if (unlocked && biome && ((tx * 17 + ty * 11) % 11 === 0)) {
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome && ((tx * 17 + ty * 11) % 11 === 0)) {
         const seed = (tx * 7 + ty * 13) % 3;
         const cx = px + tile * (0.32 + seed * 0.16);
         const cy = py + tile * (0.38 + ((tx + ty) % 2) * 0.2);
@@ -3224,7 +3249,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       // resource changes, or extra simulation objects.
       const formationSeed = (tx * 37 + ty * 61 + tx * ty * 7) % 67;
       const nearAnyDeposit = trackedDepositItems.some((item) => hasDepositInfluence(item, tx, ty));
-      if (unlocked && biome && tile >= 20 && formationSeed === 0 && !nearAnyDeposit) {
+      if (unlocked && biome && tile >= 20 && formationSeed === 0 && !nearAnyDeposit && !isLandmarkClearance(tx, ty)) {
         const fx = px + tile * (0.5 + (((tx * 13 + ty * 5) % 5) - 2) * 0.035);
         const fy = py + tile * (0.56 + (((tx * 3 + ty * 17) % 5) - 2) * 0.025);
         const width = tile * (0.62 + ((tx + ty) % 3) * 0.07);
@@ -3310,7 +3335,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.restore();
       }
 
-      if (unlocked && biome?.motif === "lava" && !state.research?.unlocked?.thermal_suit && ((tx * 5 + ty * 3) % 4 === 0)) {
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "lava" && !state.research?.unlocked?.thermal_suit && ((tx * 5 + ty * 3) % 4 === 0)) {
         ctx.save();
         ctx.globalAlpha = 0.2;
         ctx.strokeStyle = "#fb784a";
@@ -3325,7 +3350,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       }
 
       // Železné, medené a kremíkové polia majú vlastné povrchové signály pri strategických ložiskách.
-      if (unlocked && biome?.motif === "strata" && hasDepositInfluence("iron_ore", tx, ty)) {
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "strata" && hasDepositInfluence("iron_ore", tx, ty)) {
         ctx.save();
         ctx.globalAlpha = 0.48;
         ctx.strokeStyle = "#e0b27d";
@@ -3340,7 +3365,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.restore();
       }
 
-      if (unlocked && biome?.motif === "dune" && hasDepositInfluence("copper_ore", tx, ty)) {
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "dune" && hasDepositInfluence("copper_ore", tx, ty)) {
         ctx.save();
         ctx.globalAlpha = 0.46;
         ctx.fillStyle = "rgba(244, 181, 107, 0.16)";
@@ -3357,7 +3382,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.restore();
       }
 
-      if (unlocked && biome?.motif === "crystal" && hasDepositInfluence("silicon_ore", tx, ty)) {
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "crystal" && hasDepositInfluence("silicon_ore", tx, ty)) {
         ctx.save();
         ctx.globalAlpha = 0.5;
         ctx.strokeStyle = "#a5f3fc";
@@ -3375,7 +3400,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       }
 
       // Ropné priesaky a termálne prieduchy zvýrazňujú strategické polia bez ďalších particle slučiek.
-      if (unlocked && biome?.motif === "mire" && hasDepositInfluence("oil", tx, ty)) {
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "mire" && hasDepositInfluence("oil", tx, ty)) {
         ctx.save();
         const seepPulse = (Math.sin(animationTime * 1.05 + tx * 0.37 + ty * 0.61) + 1) * 0.5;
         ctx.globalAlpha = 0.42 + seepPulse * 0.14;
@@ -3394,7 +3419,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
         ctx.restore();
       }
 
-      if (unlocked && biome?.motif === "lava" && (
+      if (unlocked && !isLandmarkClearance(tx, ty) && biome?.motif === "lava" && (
         hasDepositInfluence("titanium", tx, ty) ||
         hasDepositInfluence("crystal", tx, ty) ||
         hasDepositInfluence("uranium", tx, ty)
