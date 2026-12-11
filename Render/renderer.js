@@ -520,6 +520,90 @@ export function getMachineAnimationProfile(type) {
   return profiles[type] || { motion: "idle", color: "#94a3b8", speed: 1 };
 }
 
+export function getMinerExtractionVisualProfile(building, deposit, timeSeconds = 0) {
+  if (!building || building.type !== "miner") return null;
+  const cycleSec = Math.max(0.1, Number(BUILDINGS.miner?.cycleSec) || 1);
+  const rawTimer = Number(building.timer);
+  const progress = Number.isFinite(rawTimer) ? Math.max(0, Math.min(1, rawTimer / cycleSec)) : 0;
+  const bufferMax = Math.max(1, Number(BUILDINGS.miner?.bufferMax) || 12);
+  const rawBuffer = Number(building.bufferOut);
+  const buffer = Number.isFinite(rawBuffer) ? Math.max(0, Math.min(bufferMax, rawBuffer)) : 0;
+  const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
+  const active = building.enabled !== false && Number(building.durability ?? 100) > 0 && buffer < bufferMax;
+  const richness = Number.isFinite(Number(deposit?.richness)) ? Math.max(1, Math.min(3, Math.round(Number(deposit.richness)))) : 1;
+  return {
+    active,
+    progress,
+    bufferRatio: buffer / bufferMax,
+    richness,
+    rotation: time * 8.5,
+    contactPulse: active ? 0.5 + 0.5 * Math.sin(time * 9.5) : 0,
+    item: typeof deposit?.item === "string" ? deposit.item : "iron_ore"
+  };
+}
+
+function drawMinerExtractionOverlay(ctx, tile, building, deposit, time, status) {
+  const profile = getMinerExtractionVisualProfile(building, deposit, time);
+  if (!profile) return;
+  const cx = (building.x + 0.5) * tile;
+  const cy = (building.y + 0.5) * tile;
+  const active = profile.active && Boolean(status?.active);
+  ctx.save();
+  ctx.globalAlpha = active ? 0.88 : 0.42;
+  const contactX = cx + tile * 0.2;
+  const contactY = cy + tile * 0.31;
+  ctx.strokeStyle = active ? "#7dd3fc" : "#64748b";
+  ctx.fillStyle = active ? "#bae6fd" : "#475569";
+  ctx.lineWidth = Math.max(1.2, tile * 0.025);
+  ctx.beginPath();
+  ctx.moveTo(contactX, cy - tile * 0.03);
+  ctx.lineTo(contactX, contactY);
+  ctx.stroke();
+  ctx.translate(contactX, contactY);
+  ctx.rotate(profile.rotation);
+  for (let blade = 0; blade < 3; blade++) {
+    ctx.rotate(Math.PI * 2 / 3);
+    ctx.beginPath();
+    ctx.moveTo(0, -tile * 0.105);
+    ctx.lineTo(tile * 0.035, -tile * 0.025);
+    ctx.lineTo(0, tile * 0.025);
+    ctx.lineTo(-tile * 0.035, -tile * 0.025);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.globalAlpha = active ? 0.22 + profile.contactPulse * 0.5 : 0.16;
+  ctx.strokeStyle = active ? "#67e8f9" : "#64748b";
+  ctx.lineWidth = Math.max(1, tile * 0.018);
+  ctx.beginPath();
+  ctx.ellipse(contactX, contactY + tile * 0.045, tile * (0.08 + profile.contactPulse * 0.045), tile * 0.035, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  if (active) {
+    for (let spark = 0; spark < 3; spark++) {
+      const angle = time * 4 + spark * Math.PI * 2 / 3;
+      const distance = tile * (0.045 + profile.contactPulse * 0.04);
+      ctx.beginPath();
+      ctx.arc(contactX + Math.cos(angle) * distance, contactY + Math.sin(angle) * distance, Math.max(1, tile * 0.012), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+  ctx.save();
+  const barX = cx - tile * 0.23;
+  const barY = cy + tile * 0.39;
+  const barW = tile * 0.46;
+  ctx.fillStyle = "rgba(8,15,24,.88)";
+  ctx.fillRect(barX, barY, barW, Math.max(2, tile * 0.045));
+  ctx.fillStyle = active ? "#38bdf8" : "#64748b";
+  ctx.fillRect(barX, barY, barW * profile.progress, Math.max(2, tile * 0.045));
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = `700 ${Math.max(6, Math.floor(tile * 0.075))}px ui-monospace,monospace`;
+  ctx.textAlign = "center";
+  ctx.fillText(`OUT ${Math.round(profile.bufferRatio * 100)}%`, cx, barY + tile * 0.105);
+  ctx.restore();
+}
+
 function drawMachineStatusIndicator(ctx, status, px, py, tile) {
   if (!status || status.id === "idle") return;
   const radius = Math.max(3, tile * 0.055);
@@ -3148,7 +3232,12 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     } else {
       const productionMachine = ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(b.type);
       if (productionMachine) {
-        drawProductionMachine(ctx, b.type, px, py, tile, def.color, isSelected, animationTime, b.dir, { w: b.w || 2, h: b.h || 2 }, getMachineOperationalStatus(state, b));
+        const machineStatus = getMachineOperationalStatus(state, b);
+        drawProductionMachine(ctx, b.type, px, py, tile, def.color, isSelected, animationTime, b.dir, { w: b.w || 2, h: b.h || 2 }, machineStatus);
+        if (b.type === "miner") {
+          const deposit = (state.deposits || []).find((item) => item.x === b.x && item.y === b.y);
+          drawMinerExtractionOverlay(ctx, tile, b, deposit, animationTime, machineStatus);
+        }
       } else {
         ctx.fillStyle = def.color;
         ctx.globalAlpha = 0.85;
