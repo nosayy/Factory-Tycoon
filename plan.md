@@ -163,7 +163,7 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 
 - [x] Existuje automatická testovacia sada pre mapu, biómy, zdroje, ruiny, pohyb, stavanie, výrobu, ukladanie a Co-op.
 - [x] CI na predchádzajúcich overených commitoch úspešne spustilo testy, kontrolu syntaxe, statický build a Chromium gameplay testy.
-- [~] CI po posledných zmenách odhalilo dve nepresnosti v testoch rendereru (zaokrúhlenie rozmerov základov a zanedbateľná zložka smeru pri chôdzi); oprava je odoslaná, čaká na opätovné potvrdenie celého behu.
+- [~] Opravené dve numerické nepresnosti renderer testov. Následný Chromium beh odhalil zastarané E2E kroky, ktoré stále očakávali staré tlačidlo na skrývanie minimapy; testy sa aktualizujú na trvalo zobrazený widget vpravo hore a čakajú na nový CI beh.
 - [ ] Automatické testy nenahrádzajú vizuálnu kontrolu na tablete ani dvojzariadeniový Co-op test.
 - [ ] Relay miestnosti sa pri reštarte procesu stratia, kým sa nedokončí obnova relácie.
 
