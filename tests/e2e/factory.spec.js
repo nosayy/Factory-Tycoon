@@ -1,21 +1,26 @@
 import { test, expect } from "@playwright/test";
 
-async function openFreshGame(page) {
+async function activate(locator, isMobile = false) {
+  if (isMobile) await locator.tap();
+  else await locator.click();
+}
+
+async function openFreshGame(page, isMobile = false) {
   await page.goto("/?debug=1");
   await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
   await expect(page.locator("#main-menu")).toBeVisible();
-  await page.locator('[data-menu-go="new"]').click();
+  await activate(page.locator('[data-menu-go="new"]'), isMobile);
   await expect(page.locator('[data-menu-page="new"]')).toBeVisible();
   await expect(page.locator("#new-save-slots [data-save-slot]")).toHaveCount(5);
-  await page.locator('#new-save-slots [data-save-slot="1"]').click();
+  await activate(page.locator('#new-save-slots [data-save-slot="1"]'), isMobile);
   await expect(page.locator("#main-menu")).toBeHidden({ timeout: 10_000 });
   const guideClose = page.locator("#btn-guide-close");
-  if (await guideClose.isVisible().catch(() => false)) await guideClose.click();
+  if (await guideClose.isVisible().catch(() => false)) await activate(guideClose, isMobile);
   await expect(page.locator("#gameCanvas")).toBeVisible();
 }
 
 test.describe("Factory Tycoon – skutočný prehliadač", () => {
-  test("debug konzola je skrytá mimo debug režimu a núdzovo sa otvorí pri chybe", async ({ page }) => {
+  test("debug konzola je skrytá mimo debug režimu a núdzovo sa otvorí pri chybe", async ({ page, isMobile }) => {
     await page.goto("/");
     await expect(page.locator("#factory-debug")).toBeHidden();
 
@@ -57,12 +62,13 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(errors, "V konzole alebo JavaScripte sa objavila chyba prehliadača").toEqual([]);
   });
 
-  test("build mode separates construction from player gameplay", async ({ page }) => {
-    await openFreshGame(page);
+  test("build mode separates construction from player gameplay", async ({ page, isMobile }) => {
+    await openFreshGame(page, isMobile);
     const toggle = page.locator("#btn-build-mode");
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator("#joystick-zone")).toBeVisible();
+    if (isMobile) await expect(page.locator("#joystick-zone")).toBeVisible();
+    else await expect(page.locator("#joystick-zone")).toBeHidden();
     await expect(page.locator("#btn-action")).toBeVisible();
     await expect(page.locator("#btn-rotate")).toBeHidden();
     await expect(page.locator("#btn-place")).toBeHidden();
@@ -70,7 +76,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator("#build-submenu")).toBeHidden();
 
     const before = await page.evaluate(() => window.__factoryDebugSnapshot());
-    await toggle.click();
+    await activate(toggle, isMobile);
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("body")).toHaveClass(/build-mode/);
     await expect(page.locator("#joystick-zone")).toBeHidden();
@@ -103,10 +109,11 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const cameraAfter = await page.evaluate(() => window.__factoryDebugSnapshot().camera);
     expect(Math.abs(cameraAfter.x - cameraBefore.x) + Math.abs(cameraAfter.y - cameraBefore.y)).toBeGreaterThan(0.1);
 
-    await toggle.click();
+    await activate(toggle, isMobile);
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("body")).not.toHaveClass(/build-mode/);
-    await expect(page.locator("#joystick-zone")).toBeVisible();
+    if (isMobile) await expect(page.locator("#joystick-zone")).toBeVisible();
+    else await expect(page.locator("#joystick-zone")).toBeHidden();
     await expect(page.locator("#btn-action")).toBeVisible();
 
     await page.keyboard.press("1");
@@ -115,8 +122,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
   });
 
-  test("plávajúce tlačidlo otočenia reaguje na skutočný canvas pointerup", async ({ page }) => {
-    await openFreshGame(page);
+  test("plávajúce tlačidlo otočenia reaguje na skutočný canvas pointerup", async ({ page, isMobile }) => {
+    await openFreshGame(page, isMobile);
     const toggle = page.locator("#btn-build-mode");
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
@@ -133,7 +140,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect.poll(async () => (await page.evaluate(() => window.__factoryDebugSnapshot())).buildDir).not.toEqual(before.buildDir);
   });
 
-  test("menu, päť slotov, nastavenia a multiplayer formulár reagujú", async ({ page }) => {
+  test("menu, päť slotov, nastavenia a multiplayer formulár reagujú", async ({ page, isMobile }) => {
     await page.goto("/?debug=1");
     await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
 
@@ -163,10 +170,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator('[data-menu-page="home"]')).toBeVisible();
   });
 
-  test("nová hra, HUD, inventár, minimapa, sprievodca a uloženie/načítanie", async ({ page }) => {
-    await openFreshGame(page);
+  test("nová hra, HUD, inventár, minimapa, sprievodca a uloženie/načítanie", async ({ page, isMobile }) => {
+    await openFreshGame(page, isMobile);
     await expect(page.locator("#hud-top")).toBeVisible();
-    await expect(page.locator("#hud-bottom")).toBeVisible();
+    await expect(page.locator("#hud-bottom")).toBeHidden();
     await expect(page.locator("#btn-action")).toBeVisible();
 
     await page.locator("#btn-backpack").click();
@@ -218,8 +225,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator('#continue-save-slots [data-save-slot="1"]')).toBeEnabled();
   });
 
-  test("klávesnica, rotácia, zoom a kategórie ovládania menia herný stav", async ({ page }) => {
-    await openFreshGame(page);
+  test("klávesnica, rotácia, zoom a kategórie ovládania menia herný stav", async ({ page, isMobile }) => {
+    await openFreshGame(page, isMobile);
     const before = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(before?.player).toBeTruthy();
 
@@ -229,6 +236,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const moved = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(moved.player.x > before.player.x || moved.player.y !== before.player.y).toBeTruthy();
 
+    await activate(page.locator("#btn-build-mode"), isMobile);
+    await expect(page.locator("#btn-rotate")).toBeVisible();
     await page.locator("#btn-rotate").click();
     const rotated = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(rotated.buildDir).not.toEqual(moved.buildDir);
@@ -246,7 +255,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
   });
 
   test("výskum: všetky karty sa dajú posúvať kolieskom, klávesnicou a na mobile", async ({ page, isMobile }) => {
-    await openFreshGame(page);
+    await openFreshGame(page, isMobile);
     await page.locator("#btn-management").click();
     await page.locator('#management-drawer [data-mgmt-tab="research"]').click();
 
@@ -321,8 +330,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#btn-close-mgmt").click();
   });
 
-  test("skutočný pohyb k ložisku, ručná ťažba a výber suroviny v batohu", async ({ page }) => {
-    await openFreshGame(page);
+  test("skutočný pohyb k ložisku, ručná ťažba a výber suroviny v batohu", async ({ page, isMobile }) => {
+    await openFreshGame(page, isMobile);
     // The minimap is a permanent top-right widget; it must not block gameplay.
     const minimap = page.locator("#minimap-panel");
     await expect(minimap).toBeVisible();
@@ -372,12 +381,14 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#btn-close-inv").click();
   });
 
-  test("zámok výstavby a skutočná akcia verbovania kolonistu", async ({ page }) => {
-    await openFreshGame(page);
+  test("zámok výstavby a skutočná akcia verbovania kolonistu", async ({ page, isMobile }) => {
+    await openFreshGame(page, isMobile);
     const initial = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(initial.credits).toBe(150);
     expect(initial.colonistCount).toBe(1);
 
+    // Construction categories are available only in the dedicated Build Mode.
+    await activate(page.locator("#btn-build-mode"), isMobile);
     // Automation is deliberately locked at the start; the UI must not allow
     // a player to enter a construction submenu before repairing the furnace.
     await page.locator('.cat-btn[data-cat="buildings"]').click();
@@ -404,7 +415,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
 
   test("mobilný landscape layout: dotykové ovládacie prvky sú dostupné", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Tento scenár je určený pre mobilný Chromium profil.");
-    await openFreshGame(page);
+    await openFreshGame(page, isMobile);
     await expect(page.locator("body")).toHaveAttribute("data-layout", "phone-landscape");
     await expect(page.locator("#minimap-panel")).toBeVisible();
     const controlHits = await page.evaluate(() => Object.fromEntries(["btn-backpack", "btn-action"].map(id => {
@@ -429,9 +440,9 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 1);
   });
 
-  test("portrait 390x844: gameplay, unobstructed action, pause and restart", async ({ page }) => {
+  test("portrait 390x844: gameplay, unobstructed action, pause and restart", async ({ page, isMobile }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await openFreshGame(page);
+    await openFreshGame(page, isMobile);
     const initial = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(initial.credits).toBe(150);
 
@@ -483,7 +494,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
   });
 });
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, isMobile }) => {
   page.__factoryBrowserErrors = [];
   page.on("pageerror", error => page.__factoryBrowserErrors.push({ type: "pageerror", message: error.message, stack: error.stack }));
   page.on("console", message => {

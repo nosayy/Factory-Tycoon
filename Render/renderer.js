@@ -204,6 +204,12 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   const animationTime = performance.now() * 0.001;
   const p = state.player;
   const rp = state.remotePlayer;
+  const previewTile = state.hoverTile;
+  const previewType = state.movingBuildingId
+    ? state.placedBuildings?.find((building) => building.id === state.movingBuildingId)?.type
+    : state.selectedTool && state.selectedTool !== "move" && state.selectedTool !== "demolish"
+    ? state.selectedTool
+    : null;
   floatingActionButtons.length = 0;
   const tile = getTileSize(state, vw, vh);
   const ox = vw / 2 - (state.camera?.x || 0) * tile;
