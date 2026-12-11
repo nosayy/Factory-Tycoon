@@ -61,7 +61,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Regresné testy kontrolujú priradenie ložísk k regiónom a biómom.
 - [x] Zámerný výplňový región `legacy_start_fill` je správne vyňatý z požiadavky na vlastné ložisko.
 - [x] V priemyselnom prepojení je doplnená železná žila.
-- [~] Vizuálne skontrolovať veľkosť, čitateľnosť a rozmiestnenie všetkých druhov ložísk.
+- [~] Ložiská majú mierne zväčšenú, podľa bohatosti škálovanú siluetu; ruiny majú o 8 % väčšiu čitateľnú siluetu. Pridané regresné testy mierky; vizuálna kontrola na tablete zostáva otvorená.
 - [ ] Overiť v reálnej hre, že každý dôležitý zdroj je dosiahnuteľný a jeho využitie dáva zmysel v poradí progresie.
 - [ ] Skontrolovať, či žiadne ložisko nie je zakryté ruinou, budovou, dekoráciou alebo mimo dosahu ťažby.
 - [ ] Overiť, že hráč má pred odomknutím ďalšieho sektora dostatok dostupných možností na pokračovanie — bez soft-locku.
@@ -70,7 +70,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 
 - [x] V dátach je päť príbehových ruín, po jednej pre každý bióm.
 - [x] Ruiny majú názvy, polohu, odmeny a príbehové záznamy.
-- [~] Overiť v hre viditeľnosť, mierku a rozlíšiteľnosť každej ruiny od bežných budov.
+- [~] Mierka siluety ruín bola mierne zväčšená; v hre ešte overiť viditeľnosť a rozlíšiteľnosť každej ruiny od bežných budov.
 - [ ] Prejsť objavenie a interakciu so všetkými piatimi ruinami.
 - [ ] Overiť, že každá ruina poskytne správny záznam, odmenu a aktualizuje príslušný postup kampane.
 - [ ] Overiť, že Fog of War podporuje prirodzené objavovanie a že hráč dostáva zrozumiteľné indície bez nútenej presnej trasy.
