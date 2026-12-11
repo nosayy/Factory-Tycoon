@@ -76,6 +76,12 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [ ] Overiť, že Fog of War podporuje prirodzené objavovanie a že hráč dostáva zrozumiteľné indície bez nútenej presnej trasy.
 - [ ] Overiť kombinované odomykanie: príbeh vedie hráča, ale prieskum a nálezy mimo hlavnej cesty majú zmysel.
 
+### Vizuálna integrácia a HUD — aktuálny blok
+- [~] Minimapa je pripnutá napevno do pravého horného rohu, zmenšená na kompaktný štvorcový náhľad; starý prepínač je skrytý a panel zostáva viditeľný aj pri starom stave `hidden`. E2E kontroluje trvalé zobrazenie; presnú čitateľnosť a nekolidovanie s ovládaním treba ešte potvrdiť na telefóne/tablete.
+- [ ] Zjednotiť izometrickú perspektívu, mierku, tieňovanie, obrysy a farebné akcenty strojov, budov, ložísk a dekorácií podľa jednej grafickej normy.
+- [ ] Upraviť hustotu a umiestnenie popisov, aby neprekrývali stroje, ložiská a interakčné body.
+- [ ] Vykonať vizuálnu kontrolu celej štartovacej základne pri bežnom mobilnom priblížení.
+
 ### 1.5 Budovy, objekty a mierka
 
 - [~] Atlasové sprity budov sa teraz vykresľujú podľa celého uloženého pôdorysu (vrátane otočených rozmerov); pridaný regresný test hraníc sprite. Manuálne vizuálne porovnanie s postavou na tablete zostáva otvorené.
