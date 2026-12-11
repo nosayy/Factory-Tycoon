@@ -66,9 +66,9 @@ test("rare biome deposits are added to existing saves without resetting player p
 test("industrial connection between the northern and southern plateaus contains a mineable iron vein", () => {
   const state = createInitialState();
   const expected = [
-    ["dep_rust_industrial_1", 42, 40],
-    ["dep_rust_industrial_2", 43, 40],
-    ["dep_rust_industrial_3", 42, 41]
+    ["dep_rust_industrial_1", 52, 40],
+    ["dep_rust_industrial_2", 53, 40],
+    ["dep_rust_industrial_3", 52, 41]
   ];
   for (const [id, x, y] of expected) {
     const deposit = state.deposits.find((entry) => entry.id === id);
