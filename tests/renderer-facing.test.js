@@ -105,7 +105,7 @@ test("conveyor cargo follows the curved path through a 90-degree turn", () => {
   assert.ok(Math.abs(end.y - 5 * 32) < 0.001, "cargo reaches the exact south edge of this southbound elbow");
   assert.ok([start, middle, end].every((point) => Number.isFinite(point.x) && Number.isFinite(point.y)));
   assert.ok(Math.abs(start.angle) < 0.001, "cargo enters the elbow facing east");
-  assert.ok(Math.abs(end.angle + Math.PI / 2) < 0.001, "cargo leaves the elbow facing north");
+  assert.ok(Math.abs(end.angle - Math.PI / 2) < 0.001, "cargo leaves this elbow facing south");
 });
 
 test("conveyor cargo crosses both elbow seams without a positional jump", () => {
@@ -119,6 +119,8 @@ test("conveyor cargo crosses both elbow seams without a positional jump", () => 
   const nextEntry = getBeltItemVisualPosition(outgoing, { id: "iron_ore", progress: 0 }, 32, line);
   assert.ok(Math.hypot(sourceExit.x - elbowEntry.x, sourceExit.y - elbowEntry.y) < 0.001, "straight belt meets elbow at the west edge");
   assert.ok(Math.hypot(elbowExit.x - nextEntry.x, elbowExit.y - nextEntry.y) < 0.001, "elbow meets northbound belt at the north edge");
+  assert.ok(Math.abs(elbowEntry.angle) < 0.001, "cargo enters the elbow facing east");
+  assert.ok(Math.abs(elbowExit.angle + Math.PI / 2) < 0.001, "cargo leaves the elbow facing north");
 });
 
 test("robot workers spend a meaningful cycle working at their assigned workplace", () => {
