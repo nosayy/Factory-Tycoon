@@ -531,12 +531,20 @@ export function getMinerExtractionVisualProfile(building, deposit, timeSeconds =
   const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
   const active = building.enabled !== false && Number(building.durability ?? 100) > 0 && buffer < bufferMax;
   const richness = Number.isFinite(Number(deposit?.richness)) ? Math.max(1, Math.min(3, Math.round(Number(deposit.richness)))) : 1;
+  const footprintW = Math.max(1, Number.isFinite(Number(building.w)) ? Number(building.w) : Number(BUILDINGS.miner?.footprintW) || 2);
+  const footprintH = Math.max(1, Number.isFinite(Number(building.h)) ? Number(building.h) : Number(BUILDINGS.miner?.footprintH) || 2);
+  const x = Number.isFinite(Number(building.x)) ? Number(building.x) : 0;
+  const y = Number.isFinite(Number(building.y)) ? Number(building.y) : 0;
   return {
     active,
     progress,
     bufferRatio: buffer / bufferMax,
     richness,
-    rotation: time * 8.5,
+    footprintW,
+    footprintH,
+    centerX: x + footprintW / 2,
+    centerY: y + footprintH / 2,
+    rotation: active ? time * 8.5 : 0,
     contactPulse: active ? 0.5 + 0.5 * Math.sin(time * 9.5) : 0,
     item: typeof deposit?.item === "string" ? deposit.item : "iron_ore"
   };
@@ -545,8 +553,8 @@ export function getMinerExtractionVisualProfile(building, deposit, timeSeconds =
 function drawMinerExtractionOverlay(ctx, tile, building, deposit, time, status) {
   const profile = getMinerExtractionVisualProfile(building, deposit, time);
   if (!profile) return;
-  const cx = (building.x + 0.5) * tile;
-  const cy = (building.y + 0.5) * tile;
+  const cx = profile.centerX * tile;
+  const cy = profile.centerY * tile;
   const active = profile.active && Boolean(status?.active);
   ctx.save();
   ctx.globalAlpha = active ? 0.88 : 0.42;
