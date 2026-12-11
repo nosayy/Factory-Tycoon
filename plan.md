@@ -26,6 +26,7 @@
 - [x] Pohyb hráča, základné kolízie, minimapa a Fog of War.
 - [x] Základ Co-op s hostiteľskou autoritou, P2P a relay klientom.
 - [x] HUB, robotickí pracovníci, drony, kolonisti a expedície — základné systémy.
+- [x] Opravený `ReferenceError: isBuildingUnderLoad is not defined` v energetickom prehľade: manažment teraz importuje helper priamo zo simulácie.
 - [~] Rozšírená debug diagnostika: JS/Promise/sieť/zdroje/výkon, herný stav a telemetria; navyše časová os reálnych vstupov (dotyk/myš/klávesnica), čas behu relácie a ručné označenie chyby hráčom. JSON report obsahuje časovú os na koreláciu s chybami. Čaká na CI a nasadenie.
 - [x] Samostatná výkupňa a expedičné centrum; etapová výstavba vybraných štartovacích objektov.
 
