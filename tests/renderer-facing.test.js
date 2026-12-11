@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -122,6 +122,24 @@ test("HUB atlas overlay exposes live storage activity and deterministic scan mot
   assert.equal(loaded.pulse, empty.pulse);
   assert.equal(loaded.scanAngle, empty.scanAngle);
   assert.notEqual(getHubOperationalVisualProfile({}, 3).scanAngle, empty.scanAngle);
+});
+
+test("HUB drone traffic profile reports docked and active drone states safely", () => {
+  const state = { hub: { x: 10, y: 8, w: 2, h: 2 }, placedBuildings: [], drones: { units: [] } };
+  assert.deepEqual(getHubDroneTrafficProfile(state, 2), {
+    docked: 0, approaching: 0, active: 0, total: 0, status: "IDLE"
+  });
+
+  state.drones.units.push({ id: "idle-drone", mode: "idle", battery: 100 });
+  const docked = getHubDroneTrafficProfile(state, 2);
+  assert.equal(docked.docked, 1);
+  assert.equal(docked.active, 0);
+  assert.equal(docked.status, "DOCKED");
+
+  const malformed = getHubDroneTrafficProfile({ drones: { units: [null, {}] } }, NaN);
+  assert.equal(malformed.total, 2);
+  assert.ok(Number.isFinite(malformed.docked));
+  assert.ok(Number.isFinite(malformed.approaching));
 });
 
 test("HUB docking apron profile stays bounded and pulses deterministically", () => {
