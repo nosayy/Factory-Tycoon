@@ -73,7 +73,7 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
     // Endpoints stay exactly on the tile edges; tangents align with both runs.
     const p0 = { x: turn.entry.dx * 0.5, y: turn.entry.dy * 0.5 };
     const p3 = { x: dx * 0.5, y: dy * 0.5 };
-    const handle = 0.34;
+    const handle = 0.2761423749; // kappa * radius for a true quarter-circle arc
     const p1 = { x: p0.x - turn.entry.dx * handle, y: p0.y - turn.entry.dy * handle };
     const p2 = { x: p3.x - dx * handle, y: p3.y - dy * handle };
     const u = 1 - progress;
