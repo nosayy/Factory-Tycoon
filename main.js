@@ -99,6 +99,23 @@ if (window.__factoryDebugMode === true) {
     state.zoom = 1;
     return true;
   };
+  // Starter-base detail QA seam: frames the HUB, furnace, module and nearby
+  // service buildings together without changing ordinary saves or game rules.
+  window.__factoryDebugVisitStarterBase = () => {
+    const startZone = (state.zones || []).find((zone) => zone.id === "start_zone");
+    if (startZone) startZone.unlocked = true;
+    const explored = new Set(Array.isArray(state.exploredTiles) ? state.exploredTiles : []);
+    for (let y = 0; y <= 27; y++) {
+      for (let x = 0; x <= 30; x++) explored.add(y * state.mapSize + x);
+    }
+    state.exploredTiles = [...explored];
+    state.playerMoveTarget = null;
+    state.playerPath = [];
+    state.camera = { x: 14, y: 12 };
+    state.zoom = 1.18;
+    return true;
+  };
+
   // Full-map visual QA seam: reveals the authored 80x80 layout without touching saved games.
   window.__factoryDebugVisitFullMap = () => {
     const mapSize = Math.max(1, Number(state.mapSize) || 80);
