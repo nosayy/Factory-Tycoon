@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getPlayerTerrainSpeedMultiplier } from "../Core/simulation.js";
+import { PLANETS } from "../Data/planets.js";
 import {
   TERRAIN_FEATURES,
   isPointInTerrainFeature,
@@ -63,4 +64,19 @@ test("simulation movement speed uses the continuous lava feature at the player's
   assert.equal(getPlayerTerrainSpeedMultiplier(current, 55, 66), 1);
   current.research.unlocked.thermal_suit = true;
   assert.equal(getPlayerTerrainSpeedMultiplier(current, 62, 66), 0.9, "protective equipment prevents heat exposure, not the physical lava detour");
+});
+
+
+test("authored lava fields stay inside their biome and leave deposits and ruins clear", () => {
+  const planet = PLANETS["aethel-4"];
+  const lava = TERRAIN_FEATURES.find((feature) => feature.type === "lava_flow");
+  for (const [x, y] of lava.points) {
+    assert.ok(x >= 0 && y >= 0 && x < planet.mapSize && y < planet.mapSize);
+  }
+  for (const deposit of planet.deposits) {
+    assert.equal(isPointInTerrainFeature(lava, deposit.x + 0.5, deposit.y + 0.5), false, deposit.id);
+  }
+  for (const ruin of planet.ruins) {
+    assert.equal(isPointInTerrainFeature(lava, ruin.x + 0.5, ruin.y + 0.5), false, ruin.id);
+  }
 });
