@@ -21,10 +21,10 @@ export function mapGeometry(canvas, mapSize, center = null, viewportTiles = mapS
   const width = canvas.width;
   const height = canvas.height;
   const pad = 13;
-  const visibleSize = Math.max(1, Math.min(mapSize, Math.floor(viewportTiles)));
+  const visibleSize = Math.max(1, Math.min(mapSize, (Number(viewportTiles) || mapSize)));
   const maxStart = Math.max(0, mapSize - visibleSize);
-  const startX = center ? Math.max(0, Math.min(maxStart, Math.floor(Number(center.x) - visibleSize / 2))) : 0;
-  const startY = center ? Math.max(0, Math.min(maxStart, Math.floor(Number(center.y) - visibleSize / 2))) : 0;
+  const startX = center ? Math.max(0, Math.min(maxStart, (Number(center.x) - visibleSize / 2))) : 0;
+  const startY = center ? Math.max(0, Math.min(maxStart, (Number(center.y) - visibleSize / 2))) : 0;
   const cell = Math.min((width - pad * 2) / visibleSize, (height - pad * 2) / visibleSize);
   return { x: (width - cell * visibleSize) / 2, y: (height - cell * visibleSize) / 2, cell, size: mapSize, startX, startY, visibleSize };
 }
@@ -75,6 +75,31 @@ export function setupMinimap(getState) {
   let waypoint = null;
   let lastDrawAt = 0;
   let lastStatus = "";
+  let mapZoom = 1;
+  let mapCenter = null;
+  const pointers = new Map();
+  let gestureStart = null;
+  let gestureMoved = false;
+  let pinchDistance = 0;
+  let pinchZoom = 1;
+  const clampCenter = (state, zoom = mapZoom, center = mapCenter) => {
+    const size = Math.max(1, Number(state?.mapSize) || MAP_SIZE);
+    const visible = size / zoom;
+    const c = center || { x: size / 2, y: size / 2 };
+    return { x: Math.max(visible / 2, Math.min(size - visible / 2, Number(c.x) || size / 2)), y: Math.max(visible / 2, Math.min(size - visible / 2, Number(c.y) || size / 2)) };
+  };
+  const zoomMap = (value, anchor = null) => {
+    if (!open) return;
+    const state = getState?.();
+    const size = Math.max(1, Number(state?.mapSize) || MAP_SIZE);
+    const old = clampCenter(state);
+    const next = Math.max(1, Math.min(5, Number(value) || 1));
+    const visible = size / mapZoom;
+    if (anchor) mapCenter = { x: old.x + (anchor.x / canvas.width - 0.5) * visible * (1 - next / mapZoom), y: old.y + (anchor.y / canvas.height - 0.5) * visible * (1 - next / mapZoom) };
+    else mapCenter = old;
+    mapZoom = next; mapCenter = clampCenter(state, mapZoom, mapCenter);
+    setStatus("MAPA KOLÓNIE • ZOOM " + mapZoom.toFixed(1) + "× • potiahni na posun"); update(true);
+  };
   const setStatus = (message) => {
     if (status && message !== lastStatus) {
       status.textContent = message;
@@ -90,9 +115,9 @@ export function setupMinimap(getState) {
     panel.setAttribute("aria-label", open ? "Veľká mapa kolónie" : "Náhľad okolia kolónie");
     document.body.classList.toggle("minimap-expanded", open);
     if (open) {
-      lastDrawAt = 0;
-      setStatus("MAPA KOLÓNIE • ťukni na preskúmané miesto pre orientačný cieľ");
-    }
+      mapZoom = 1; mapCenter = clampCenter(getState?.(), 1, null); lastDrawAt = 0;
+      setStatus("MAPA KOLÓNIE • potiahni na posun, priblíž dvoma prstami");
+    } else { pointers.clear(); gestureStart = null; }
     update(true);
   };
   clear?.addEventListener("click", (event) => {
@@ -112,8 +137,10 @@ export function setupMinimap(getState) {
   function draw(state) {
     const mapSize = Math.max(1, Number(state?.mapSize) || MAP_SIZE);
     const playerPosition = state?.player || { x: mapSize / 2, y: mapSize / 2 };
-    const visibleTiles = open ? mapSize : Math.min(mapSize, 18);
-    const g = mapGeometry(canvas, mapSize, open ? null : playerPosition, visibleTiles);
+    const visibleTiles = open ? mapSize / mapZoom : Math.min(mapSize, 18);
+    const center = open ? clampCenter(state) : playerPosition;
+    if (open) mapCenter = center;
+    const g = mapGeometry(canvas, mapSize, center, visibleTiles);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
@@ -123,8 +150,9 @@ export function setupMinimap(getState) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     const zones = Array.isArray(state?.zones) ? state.zones : [];
-    for (let y = g.startY; y < g.startY + g.visibleSize; y++) {
-      for (let x = g.startX; x < g.startX + g.visibleSize; x++) {
+    for (let y = Math.floor(g.startY); y < Math.ceil(g.startY + g.visibleSize); y++) {
+      for (let x = Math.floor(g.startX); x < Math.ceil(g.startX + g.visibleSize); x++) {
+        if (x < 0 || y < 0 || x >= mapSize || y >= mapSize) continue;
         const px = g.x + (x - g.startX) * g.cell;
         const py = g.y + (y - g.startY) * g.cell;
         if (!isMinimapTileVisible(state, x, y)) {
@@ -264,29 +292,15 @@ export function setupMinimap(getState) {
     return g;
   }
 
-  canvas.addEventListener("pointerdown", (event) => {
-    event.preventDefault();
-    const state = getState?.();
-    if (!state) return;
-    if (!open) {
-      setOpen(true);
-      return;
-    }
-    event.stopPropagation();
-    const rect = canvas.getBoundingClientRect();
-    const mapSize = Math.max(1, Number(state.mapSize) || MAP_SIZE);
-    const g = mapGeometry(canvas, mapSize);
-    const x = Math.floor(g.startX + ((event.clientX - rect.left) * canvas.width / rect.width - g.x) / g.cell);
-    const y = Math.floor(g.startY + ((event.clientY - rect.top) * canvas.height / rect.height - g.y) / g.cell);
-    if (x < 0 || y < 0 || x >= mapSize || y >= mapSize) return;
-    if (!isMinimapTileVisible(state, x, y)) {
-      setStatus("Táto oblasť ešte nie je preskúmaná.");
-      return;
-    }
-    waypoint = { x, y };
-    setStatus(`ORIENTAČNÝ CIEĽ NASTAVENÝ • ${x + 1}:${y + 1}`);
-    update(true);
-  });
+  const pointFor = (event) => { const r=canvas.getBoundingClientRect(); return {x:(event.clientX-r.left)*canvas.width/r.width,y:(event.clientY-r.top)*canvas.height/r.height}; };
+  const distance = () => { const p=[...pointers.values()]; return p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); };
+  const midpoint = () => { const p=[...pointers.values()]; return p.length<2?null:{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2}; };
+  canvas.addEventListener("pointerdown",(event)=>{ event.preventDefault(); const point=pointFor(event); if(!open){setOpen(true);return;} event.stopPropagation(); canvas.setPointerCapture?.(event.pointerId); pointers.set(event.pointerId,point); gestureMoved=false; if(pointers.size===1) gestureStart={point,center:{...clampCenter(getState?.())}}; else if(pointers.size===2){pinchDistance=distance();pinchZoom=mapZoom;} });
+  canvas.addEventListener("pointermove",(event)=>{ if(!open||!pointers.has(event.pointerId))return; event.preventDefault(); pointers.set(event.pointerId,pointFor(event)); const state=getState?.(); if(!state)return; if(pointers.size>=2){const d=distance(),mid=midpoint();if(pinchDistance>0&&d>0){zoomMap(pinchZoom*d/pinchDistance,mid);if(Math.abs(mapZoom-pinchZoom)>.015)gestureMoved=true;}return;} if(!gestureStart?.point)return; const p=pointers.get(event.pointerId),dx=p.x-gestureStart.point.x,dy=p.y-gestureStart.point.y;if(Math.hypot(dx,dy)>5)gestureMoved=true;if(!gestureMoved)return;const visible=(Number(state.mapSize)||MAP_SIZE)/mapZoom,scale=visible/canvas.width;mapCenter=clampCenter(state,mapZoom,{x:gestureStart.center.x-dx*scale,y:gestureStart.center.y-dy*scale});update(true); });
+  const finish=(event)=>{ if(!pointers.has(event.pointerId))return;const tap=!gestureMoved&&pointers.size===1,p=pointers.get(event.pointerId);pointers.delete(event.pointerId);if(tap&&open){const state=getState?.(),size=Math.max(1,Number(state?.mapSize)||MAP_SIZE);if(state){const g=mapGeometry(canvas,size,clampCenter(state),size/mapZoom),x=Math.floor(g.startX+(p.x-g.x)/g.cell),y=Math.floor(g.startY+(p.y-g.y)/g.cell);if(x>=0&&y>=0&&x<size&&y<size){if(!isMinimapTileVisible(state,x,y))setStatus("Táto oblasť ešte nie je preskúmaná.");else{waypoint={x,y};setStatus("ORIENTAČNÝ CIEĽ NASTAVENÝ • "+(x+1)+":"+(y+1));update(true);}}}}if(pointers.size===1){gestureStart={point:[...pointers.values()][0],center:{...clampCenter(getState?.())}};gestureMoved=true;}else if(!pointers.size){gestureStart=null;pinchDistance=0;gestureMoved=false;} };
+  canvas.addEventListener("pointerup",finish);canvas.addEventListener("pointercancel",finish);canvas.addEventListener("lostpointercapture",finish);
+  canvas.addEventListener("wheel",(event)=>{if(!open)return;event.preventDefault();zoomMap(mapZoom*(event.deltaY<0?1.18:1/1.18),pointFor(event));},{passive:false});
+  canvas.addEventListener("dblclick",(event)=>{if(!open)return;event.preventDefault();zoomMap(mapZoom<1.5?2:1,pointFor(event));});
 
   return {
     update,
