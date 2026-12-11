@@ -1,5 +1,5 @@
 import { MAP_SIZE, getTotalCarried, getExpectedCarryMax } from "./state.js";
-import { getBiomeRegionAt } from "../Data/planets.js";
+
 import { BUILDINGS } from "../Data/buildings.js";
 import { isCircleOverlappingBuildingSprite } from "../Data/buildingHitboxes.js";
 import {
@@ -23,7 +23,7 @@ import {
   getResearchMultiplier
 } from "./logistics.js";
 import { RESEARCH_NODES } from "../Data/research.js";
-import { PLANETS } from "../Data/planets.js";
+import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { recordBiomeDiscoveryClue, getBiomeZoneDiscoveryStatus, createBiomeDiscoveryReveal } from "../Data/biome-discovery.js";
 import { updateEnvironment } from "./environment.js";
 import { advanceBiomeEvents, getBiomeEventMiningMultiplier, BIOME_FIELD_EVENTS } from "./biome-events.js";

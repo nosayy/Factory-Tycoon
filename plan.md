@@ -202,13 +202,14 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 
 - [x] Získať kompletný strom repozitára a určiť aktuálny commit.
 - [x] Zmapovať vstupné body hry, hlavné runtime importy a build/CI konfiguráciu.
-- [~] Preverovanie modulov podľa runtime importov a vstupného bodu pokračuje; úplná kontrola dynamických odkazov a testov ešte nie je uzavretá.
+- [x] Preverené statické importy runtime modulov, vstupné body HTML/CSS a odkazy na skripty/štýly; v kontrolovaných runtime moduloch sa nenašli dynamické importy.
 - [x] Odstránený `Ui/menu.js`: hlavný vstup `main.js` importuje `Ui/menu-v2.js` a starý modul nebol použitý vstupným bodom hry. Aktívny `Ui/menu-v2.js` zostáva zachovaný.
-- [ ] Roztriediť súbory na runtime, dáta, vizuálne assety, testy, vývojové nástroje a historické referencie.
+- [x] Súbory roztriedené na runtime, dáta, vizuálne assety, testy, hosting/build a historické referencie; podrobnosti sú v `ARCHITECTURE.md`.
 - [ ] Navrhnúť cieľovú adresárovú štruktúru a bezpečné presuny modulov po logických celkoch.
 - [ ] Presunúť súbory po malých skupinách a opraviť všetky importy, cesty assetov, build a test konfiguráciu.
 - [ ] Odstrániť iba potvrdené nepoužívané súbory; zachovať licencie, externé knižnice, používateľské podklady a súbory potrebné pre hosting.
 - [x] Doplnený `ARCHITECTURE.md` s mapou modulov, vstupnými bodmi, build/deploy hranicami a pravidlami pre budúce presuny.
+- [x] Zlúčené duplicitné importy `Data/items.js` v rendereri a `Data/planets.js` v simulácii bez zmeny exportov.
 - [~] CI odhalilo skutočnú chybu v pozícii nákladu na páse smerujúcom doľava: smer sa násobil dvakrát (lokálna súradnica aj rotácia). Oprava odstraňuje druhé násobenie; regresný test už pokrýva všetky štyri smery. Čaká na nový kompletný CI beh.
 - [ ] Spustiť kompletné testy, lint, build a Chromium E2E; porovnať výsledný obsah a správanie GitHub Pages.
 - [ ] Po úspešnom CI označiť audit ako dokončený. Ručné testovanie na tablete zostáva samostatným krokom.

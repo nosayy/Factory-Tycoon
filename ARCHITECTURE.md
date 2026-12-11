@@ -27,6 +27,31 @@ This document describes the current repository layout. It is an orientation guid
 
 ## Current runtime wiring
 
+### Dependency map verified against the current source
+
+- Browser shell: `index.html` loads `style.css`, `lib/peerjs.min.js` and `main.js`; the HTML also owns the static HUD/menu/debug elements.
+- Composition root: `main.js` wires state + simulation + renderer + controls + menu + inventory + management + transfer + guide + minimap + mobile + Co-op + audio + environment + graphics settings + diagnostics.
+- Simulation chain: `Core/simulation.js` depends on state, logistics, building hitboxes, item/building/planet/research/order/quest/discovery data, environment and biome events.
+- Logistics chain: `Core/logistics.js` depends on state and item/building/research data; `Core/production-planner.js` analyzes logistics and production networks and is used by management and diagnostics.
+- Rendering chain: `Render/renderer.js` depends on state, simulation, logistics, environment, biome events/discovery, planet/building/item data and `Render/textureAtlases.js`; the atlas definitions point to the five SVG files in `Assets/`.
+- UI chain: controls use the renderer's shared floating-action state; management uses simulation, logistics, production planning and renderer helpers; inventory/transfer use state, simulation, logistics and data; guide is content-driven; minimap uses state, simulation and planet/item data.
+- Co-op chain: `Coop/coopManager.js` uses state and host/client simulation actions; the optional Node relay is `server.js` and its Express dependency is declared in `package.json`.
+- Data modules are imported by runtime systems; no dynamic `import(...)` calls were found in the reviewed runtime JavaScript modules. HTML script/link references and CSS asset URLs were also checked.
+
+Two duplicate imports of the same data module were found and consolidated: `Render/renderer.js` now has one `Data/items.js` import, and `Core/simulation.js` now has one `Data/planets.js` import. This is a readability-only change; exported APIs and runtime behavior are unchanged.
+
+### File groups
+
+| Group | Current files | Treatment |
+| --- | --- | --- |
+| Browser runtime | `index.html`, `main.js`, `style.css`, `Core/`, `Data/`, `Render/`, `Ui/`, `Coop/`, `Assets/` | Keep in the runtime tree. |
+| Hosting/build | `server.js`, `render.yaml`, `scripts/build.js`, `package.json`, `.github/workflows/ci.yml` | Keep; each has a live build, local-server, relay or CI role. |
+| Vendor | `lib/peerjs.min.js` | Keep; explicitly loaded by the HTML shell. |
+| Tests | `tests/`, `playwright.config.js` | Keep; used by npm scripts and CI, not copied into the game build. |
+| Reference archive | `public/assets/aistudio/` (four text references and one screenshot) | Not imported by game code, but copied into the static build and publicly addressable. Preserve until the user decides whether these references should remain public or move to a private archive. |
+| Project documentation | `ARCHITECTURE.md`, `plan.md` | Keep as developer handoff/source-of-truth documents. |
+
+
 `main.js` imports the active menu from `Ui/menu-v2.js`, not the former `Ui/menu.js`. The legacy `Ui/menu.js` module was removed after confirming it was not imported by the runtime entry point. The active menu remains in place.
 
 The renderer imports data definitions, simulation helpers, logistics, environment/biome helpers and `Render/textureAtlases.js`. The simulation imports state, data definitions, logistics, environment, biome events and campaign definitions. This is a high-level map; it is not yet a complete symbol-by-symbol dependency graph.
