@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.window = globalThis.window || {};
 const { createInitialState } = await import("../Core/state.js");
-const { canPlaceBuilding, getBuildingAt, startMoveSelectedBuilding, cancelMoveSelectedBuilding, isPlayerPositionBlocked } = await import("../Core/simulation.js");
+const { canPlaceBuilding, getBuildingAt, startMoveSelectedBuilding, cancelMoveSelectedBuilding, isPlayerPositionBlocked, setPlayerMoveTarget, getPlayerInteractionTarget } = await import("../Core/simulation.js");
 const { getBuildingRenderRotation } = await import("../Render/renderer.js");
 
 function unlockedState() {
@@ -95,6 +95,51 @@ test("player collision silhouette rotates with asymmetric building sprites", () 
     "the side outside the rotated silhouette must remain traversable");
 });
 
+
+test("every fixed starter facility is reachable from an adjacent interaction tile", () => {
+  const cases = [
+    { kind: "hub", tile: [9, 8] },
+    { kind: "furnaceSite", tile: [13, 8] },
+    { kind: "market", tile: [13, 11] },
+    { kind: "expedition", tile: [15, 6] },
+    { kind: "launchPad", tile: [8, 16] }
+  ];
+
+  for (const entry of cases) {
+    const state = createInitialState();
+    state.deposits = [];
+    state.ruins = [];
+    const [tileX, tileY] = entry.tile;
+    assert.equal(setPlayerMoveTarget(state, tileX, tileY), true,
+      entry.kind + " must have a walkable approach from the starter spawn");
+    state.player.x = tileX + 0.5;
+    state.player.y = tileY + 0.5;
+    assert.equal(getPlayerInteractionTarget(state)?.kind, entry.kind,
+      entry.kind + " must be interactable from its reachable approach tile");
+  }
+});
+
+test("ore and ruin bases block walking but leave adjacent interaction positions", () => {
+  const state = unlockedState();
+  state.deposits = [{ id: "ore", item: "iron_ore", x: 10, y: 30, richness: 2 }];
+  state.ruins = [{ id: "ruin", x: 14, y: 30, discovered: false }];
+
+  assert.equal(isPlayerPositionBlocked(state, 10.5, 30.5), true,
+    "the player cannot stand inside the ore deposit");
+  assert.equal(isPlayerPositionBlocked(state, 14.5, 30.5), true,
+    "the player cannot stand inside the ruin");
+
+  state.player.x = 9.5;
+  state.player.y = 30.5;
+  assert.equal(isPlayerPositionBlocked(state, state.player.x, state.player.y), false);
+  assert.equal(getPlayerInteractionTarget(state)?.kind, "deposit");
+
+  state.player.x = 13.5;
+  state.player.y = 30.5;
+  assert.equal(isPlayerPositionBlocked(state, state.player.x, state.player.y), false);
+  assert.equal(getPlayerInteractionTarget(state)?.kind, "ruin",
+    "the player can discover the ruin without walking through its base");
+});
 
 test("cancelling a building move leaves its original map position unchanged", () => {
   const state = unlockedState();
