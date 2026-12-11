@@ -83,7 +83,13 @@ function drawBiomeContours(ctx, region, biome, tile, ox, oy, mapSize, seed) {
 
 export function drawContinuousBiomeBackground({ ctx, state, tile, ox, oy }) {
   const planet = PLANETS[state?.planetId || "aethel-4"];
-  if (!planet || !Array.isArray(planet.worldRegions)) return;
+  if (!planet || !Array.isArray(planet.worldRegions)) {
+    ctx.save();
+    ctx.fillStyle = "#172030";
+    ctx.fillRect(ox, oy, 80 * tile, 80 * tile);
+    ctx.restore();
+    return;
+  }
   const mapSize = Math.max(1, Number(planet.mapSize) || 80);
   const left = ox;
   const top = oy;
