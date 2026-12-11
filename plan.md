@@ -9,6 +9,8 @@
 
 ## Aktuálny stav v skratke
 
+- [~] Oprava HUB skladu: `SHORT_LABELS` sa exportuje/importuje správne; po mobilnom reporte sa ukázalo, že prehliadač mohol držať staré ES moduly v cache. Pridané nové verziované URL pre `main.js`, `renderer.js`, `structure-renderer.js` a `machine-renderer.js`, aby sa opravený modulový reťazec načítal nanovo. Čaká na úspešné Pages nasadenie, Chromium test a potvrdenie na mobile.
+
 | Oblasť | Stav | Čo to znamená |
 |---|---|---|
 | Herné základy | [~] | Hlavné systémy existujú; ovládanie a výkon treba potvrdiť na tablete. |
