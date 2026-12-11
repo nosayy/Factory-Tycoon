@@ -44,6 +44,26 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(parsedReport.events.some((entry) => entry.source === "user-marker" && entry.message.includes("Označenie z E2E testu"))).toBe(true);
   });
 
+  test("report sa dá ručne skopírovať aj keď Android alebo prehliadač zablokuje schránku", async ({ page }) => {
+    await page.goto("/?debug=1");
+    await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: async () => { throw new Error("clipboard denied"); } }
+      });
+      document.execCommand = () => false;
+    });
+    await page.locator("#btn-menu-debug").click();
+    await page.locator("#factory-debug-copy").click();
+    const fallback = page.locator("#factory-debug-copy-fallback");
+    await expect(fallback).toBeVisible();
+    const reportText = await page.locator("#factory-debug-copy-text").inputValue();
+    expect(JSON.parse(reportText).reportVersion).toBe(2);
+    await page.locator("#factory-debug-copy-select").click();
+    await expect(page.locator("#factory-debug-summary")).toContainText("označený");
+  });
+
   test("debug konzola je skrytá mimo debug režimu a núdzovo sa otvorí pri chybe", async ({ page, isMobile }) => {
     await page.goto("/");
     await expect(page.locator("#factory-debug")).toBeHidden();
