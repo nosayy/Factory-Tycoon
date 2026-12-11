@@ -208,7 +208,7 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 - [ ] Navrhnúť cieľovú adresárovú štruktúru a bezpečné presuny modulov po logických celkoch.
 - [ ] Presunúť súbory po malých skupinách a opraviť všetky importy, cesty assetov, build a test konfiguráciu.
 - [ ] Odstrániť iba potvrdené nepoužívané súbory; zachovať licencie, externé knižnice, používateľské podklady a súbory potrebné pre hosting.
-- [ ] Doplniť stručný ARCHITECTURE.md s mapou modulov, vstupnými bodmi a pravidlami umiestňovania nových súborov.
+- [x] Doplnený `ARCHITECTURE.md` s mapou modulov, vstupnými bodmi, build/deploy hranicami a pravidlami pre budúce presuny.
 - [ ] Spustiť kompletné testy, lint, build a Chromium E2E; porovnať výsledný obsah a správanie GitHub Pages.
 - [ ] Po úspešnom CI označiť audit ako dokončený. Ručné testovanie na tablete zostáva samostatným krokom.
 
