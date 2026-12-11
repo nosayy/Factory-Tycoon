@@ -187,7 +187,7 @@ export function getPlanetDeposits(planetId = "aethel-4") {
   const deposits = (planet.deposits || []).map((deposit) => ({ ...deposit }));
   const ruins = planet.ruins || [];
   const generated = [];
-  const spacing = 6.2;
+  // Keep generated resource fields far apart so players must scout the map.\n  const spacing = 10.5;
 
   for (let gy = 5; gy < planet.mapSize - 4; gy += 7) {
     for (let gx = 5; gx < planet.mapSize - 4; gx += 7) {
