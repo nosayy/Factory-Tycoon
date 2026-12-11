@@ -98,3 +98,8 @@ test("biome map fragmentation is measured so isolated pockets cannot silently re
     assert.ok(components[biomeId] <= 4, `${biomeId} has too many disconnected pockets: ${components[biomeId]}`);
   }
 });
+
+
+test.todo("each biome should form one contiguous landmass without isolated pockets");
+test.todo("each biome should occupy a balanced 15–25% share of the 80×80 world");
+test.todo("biome borders should use authored organic SVG masks instead of straight edge gradients");
