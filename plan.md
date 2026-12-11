@@ -411,3 +411,16 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Testovacia poznámka:** predchádzajúci CI beh `48861661182` mal 25 úspešných Chromium testov a jeden opakovaný desktopový timeout pri zatváraní manažment draweru (`#management-drawer` zostal podľa testu viditeľný). Následný beh `48861742739` prešiel celý. Ide o potenciálne nestabilný E2E test/časovanie; sledovať, či sa opakuje.
 - **Výsledok:** [~] Prvá iterácia skontrolovaná; vizuálna oprava commitnutá a čaká na nové screenshoty.
 
+
+
+## 11. 12. 2026 — rozptýlenie ložísk po mape (nový blok, čaká na vizuálne QA)
+
+- Používateľ upozornil, že ložiská sú príliš nahustené na niekoľkých miestach a veľká časť mapy ostáva prázdna.
+- Implementácia: Data/planets.js pridáva deterministické doplnkové ložiská v otvorených častiach všetkých piatich biómov. Zachováva pôvodné ručne umiestnené žily a štartovací ťažobný okruh; nové body majú rozstup najmenej 6,2 svetovej jednotky od seba, ochranný odstup od existujúcich ložísk a ruín a používajú iba suroviny príslušného biómu.
+- Core/state.js používa nové generovanie pri vytváraní sveta. Migrácia uložených hier naďalej zachováva vyťaženie a stav existujúcich ložísk podľa ID; nové definované ložiská sa doplnia pri načítaní cez základný stav.
+- tests/biome-resources.test.js kontroluje minimálny počet doplnkových ložísk, zastúpenie všetkých biómov, minimálne rozostupy a deterministickosť.
+- Zmenené súbory: Data/planets.js, Core/state.js, tests/biome-resources.test.js.
+- Commity: 45e83c5 (generátor), c307580 (napojenie na nový stav), f10a5c8 (regresné testy).
+- CI: behy 48865263814 / 48865252373 sa spúšťajú; finálny úspech zatiaľ nepotvrdený.
+- Screenshoty po zmene: zatiaľ nie sú k dispozícii. Po úspešnom Chromium behu treba skontrolovať celú mapu aj všetkých päť biómov; výslednú adresu artefaktu doplniť sem a používateľovi ju vždy poslať.
+- Stav: [~] Implementácia čaká na automatické testy a vizuálnu kontrolu screenshotov. Ak nové ložiská vytvoria neprirodzené zhluky alebo sa budú prekrývať s terénom/objektmi, upraviť generátor a zopakovať celý cyklus.
