@@ -194,3 +194,23 @@ Mapa 1 môže dostať stav **HOTOVÁ** až keď:
 - KALT-7 a ďalšie kampane.
 - Nové budovy, ďalšie mechaniky a ďalšie rozširovanie kolónie.
 - Rozšírenia Co-op nad rámec stabilnej hry pre dvoch hráčov.
+
+
+## Repo audit a upratanie architektúry — pred ďalším vývojom
+
+Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčných častí hry alebo historických podkladov.
+
+- [x] Získať kompletný strom repozitára a určiť aktuálny commit.
+- [x] Zmapovať vstupné body hry, hlavné runtime importy a build/CI konfiguráciu.
+- [~] Preveriť každý JavaScript modul podľa runtime importov, dynamického načítavania, HTML odkazov a testov; kandidátov na odstránenie zatiaľ nemažeme.
+- [ ] Roztriediť súbory na runtime, dáta, vizuálne assety, testy, vývojové nástroje a historické referencie.
+- [ ] Navrhnúť cieľovú adresárovú štruktúru a bezpečné presuny modulov po logických celkoch.
+- [ ] Presunúť súbory po malých skupinách a opraviť všetky importy, cesty assetov, build a test konfiguráciu.
+- [ ] Odstrániť iba potvrdené nepoužívané súbory; zachovať licencie, externé knižnice, používateľské podklady a súbory potrebné pre hosting.
+- [ ] Doplniť stručný ARCHITECTURE.md s mapou modulov, vstupnými bodmi a pravidlami umiestňovania nových súborov.
+- [ ] Spustiť kompletné testy, lint, build a Chromium E2E; porovnať výsledný obsah a správanie GitHub Pages.
+- [ ] Po úspešnom CI označiť audit ako dokončený. Ručné testovanie na tablete zostáva samostatným krokom.
+
+**Pravidlo bezpečnosti:** žiadne hromadné mazanie ani presuny bez dôkazu o nepoužívaní a bez aktualizácie všetkých odkazov. Pri neistote súbor ponechať a označiť na neskoršie rozhodnutie.
+
+**Prvé zistenia:** main.js je hlavný vstupný bod; aktuálne načítava Ui/menu-v2.js. Ui/menu.js je preto kandidát na kontrolu, nie potvrdený súbor na vymazanie. server.js, scripts/build.js, render.yaml, lib/peerjs.min.js, plan.md a obsah tests/ sa nesmú považovať za nepotrebné len preto, že nejde o herné moduly. Dokumenty a auditné podklady v public/assets/aistudio/ treba posúdiť ako referenčné podklady a skontrolovať, či ich hosting zámerne publikuje.
