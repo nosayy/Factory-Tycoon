@@ -27,7 +27,9 @@ test("minimap is permanently pinned in the upper-right without a quick-access to
   assert.match(html, /id="btn-minimap-close"/);
   assert.match(css, /#minimap-panel\s*\{[^}]*top:\s*calc\(var\(--hud-safe-top\)\s*\+\s*8px\)/s);
   assert.match(css, /#minimap-panel\s*\{[^}]*right:\s*calc\(10px\s*\+\s*var\(--safe-right\)\)/s);
-  assert.match(minimap, /if \(!open\) \{\s*setOpen\(true\);/);
-  assert.match(minimap, /visibleTiles = open \? mapSize : Math\.min\(mapSize, 18\)/);
+  assert.match(minimap, /if\(!open\)\s*\{setOpen\(true\);return;/);
+  assert.match(minimap, /visibleTiles = open \? mapSize \/ mapZoom : Math\.min\(mapSize, 18\)/);
   assert.match(minimap, /setOpen\(false\)/);
+  assert.match(minimap, /addEventListener\("wheel"/);
+  assert.match(minimap, /pinchZoom\*d\/pinchDistance/);
 });
