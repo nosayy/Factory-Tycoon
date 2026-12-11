@@ -294,3 +294,10 @@
 - [x] Nad robotom sa zobrazuje meno a profesia, pod menom stavová menovka PRACUJE / PRESUN / VOĽNÝ.
 - [x] Testy pokrývajú odchod, pracovnú fázu, návrat aj neplatný/negatívny čas.
 - [ ] Overiť čitateľnosť menoviek a pohyb robotov na tablete pri rôznych úrovniach zoomu.
+
+### HUB — pristávacia plocha a navádzacie svetlá
+- [x] Atlasové aj procedurálne vykreslenie HUB-u majú čitateľnú pristávaciu plochu pred vstupom; plocha je súčasťou renderovacej vrstvy a nemení kolízie ani stavebný priestor.
+- [x] Štyri navádzacie segmenty pulzujú postupným svetelným signálom, aby bolo jasné, kde drony pristávajú.
+- [x] Pridaný deterministický profil dokovacej plochy s ošetrením neplatného času a počtu obsadených stanovíšť.
+- [x] Regresný test pokrýva pulz, fázu navádzacieho majáka, kapacitu štyroch stanovíšť a chybné vstupy.
+- [ ] Overiť čitateľnosť plochy na tablete pri minimálnom a maximálnom zoome a pri zapnutej hmle vojny.
