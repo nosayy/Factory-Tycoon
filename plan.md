@@ -16,18 +16,18 @@
 
 ## Aktuálny stav v skratke
 
-- [x] **Geometria štartovacej oblasti:** štartovacie budovy a prvý okruh surovín sú chránené organickým Rustlands jadrom; identita Rustlands po celej južnej časti je stabilná. Sektorové odomykanie sa opiera o biomové pole, nie o prekrývajúce sa obdĺžniky minimapy.
-- [x] **Päť biomových polí:** každé pole má súvislú oblasť a vyvážený podiel mapy; Silicon Highlands dostali miernu korekciu váhy. Rustlands už nemení ID podľa severnej/južnej polohy.
-- [x] **Svetový povrch:** základ sa kreslí ako súvislá svetová plocha, nie ako dlaždicové obdĺžniky. Vrstevnice sú redšie, menej kontrastné a organickejšie.
-- [x] **Automatické screenshoty biomov:** QA kamera používa skutočné kotvy polí, nie staré obdĺžnikové centrá. Pridaný je samostatný screenshot skutočného prvého štartu ešte pred presunom kamery.
-- [x] **Jednotkové testy, syntax a build:** commit `9a92f79` prešiel 537/537 jednotkovými testami, JavaScript syntaxou a statickým buildom. Najnovší beh po úprave vrstevníc má rovnaké tri kontroly úspešné; Chromium priechod ešte beží.
-- [~] **Vizuálne QA:** starší screenshotový priechod potvrdil správne centrovanie všetkých piatich biomov. Treba ešte prezrieť nový screenshot prvého štartu a snímky po úprave vrstevníc; potom kontrolovať prípadné detaily a opakovať záber.
-- [~] **Manuálny test na tablete:** automatické Chromium testy nenahrádzajú kontrolu reálneho dotyku a výkonu na používateľovom zariadení. Túto kontrolu necháme na neskorší veľký test Mapy 1.
+- [x] **Geometria štartovacej oblasti:** štartovacie budovy a prvý okruh surovín sú chránené organickým Rustlands jadrom. Identita Rustlands ostáva stabilná aj v južnej časti; sektorové odomykanie používa vlastníctvo biomového poľa.
+- [x] **Päť biomových polí:** všetkých päť polí je súvislých a ich podiely mapy sú vyvážené. Rustlands už nemení ID podľa severnej/južnej polohy; Silicon Highlands majú mierne upravenú váhu.
+- [x] **Svetový povrch:** základ sa kreslí ako súvislá svetová plocha, nie dlaždicové obdĺžniky. Vrstevnice sú redšie, menej kontrastné a nepravidelnejšie.
+- [x] **Screenshot QA:** Playwright zachytáva skutočný prvý štart, celú mapu 80×80 a samostatné zábery piatich biómov. Vizuálna kontrola potvrdila správne centrovanie biomov a čistý povrch bez výraznej tile mriežky.
+- [x] **Manažment UI:** navigačné tlačidlá sa pri prepínaní kariet už znovu nevytvárajú; DOM zostáva stabilný a všetkých 12 sekcií prechádza Chromium testom.
+- [x] **Kompletné automatické overenie:** commit `4ccc2f9` — 537/537 unit testov, JavaScript syntax, statický build a 26/26 spustených Chromium testov prešli. Dva scenáre sú zámerne preskočené podľa desktop/mobile profilu.
+- [~] **Manuálny test na tablete:** automatické Chromium testy nenahrádzajú kontrolu reálneho dotyku a výkonu na používateľovom zariadení. Túto kontrolu necháme na veľký test Mapy 1.
 
 | Oblasť | Stav | Čo to znamená |
 |---|---|---|
 | Herné základy | [x] | Pohyb, ťažba, výroba, výstavba, menu, HUD a základné systémy prechádzajú automatickými testami. |
-| Mapa 1 | [~] | Päť biomov a ich geografia sú implementované; dokončuje sa vizuálna kontrola štartu a celej mapy. |
+| Mapa 1 | [~] | Päť biómov a ich geografia sú implementované; ďalšia práca je herná a vizuálna kontrola celej mapy. |
 | UX a balans | [~] | Základné rozhranie funguje; zrozumiteľnosť úvodu a tempo progresie sa overia hraním. |
 | Co-op | [~] | Základ P2P/relay a hostiteľská autorita sú implementované; stále chýba test dvoch reálnych zariadení. |
 | Vydanie | [ ] | Záverečný priechod a manuálne testy až po dokončení Mapy 1. |
