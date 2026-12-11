@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile, getMachineFlowVisualProfile, getLogisticsNodeVisualProfile, getLogisticsConnectionVisuals, getLogisticsTransferVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile, getBuildingGroundIdentity, getBuildingGroundApron, getBiomeTransitionEdges, getBiomeVegetationProfile, getRuinDiscoverySignalProfile, getDepositVisualProfile, getMinerExtractionVisualProfile, getMinerConveyorLinkProfile, getBeltFlowVisualProfile, getMachineFlowVisualProfile, getMachineOutputTransferVisualProfile, getLogisticsNodeVisualProfile, getLogisticsConnectionVisuals, getLogisticsTransferVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -399,6 +399,37 @@ test("deposit visuals communicate richness tiers without trusting malformed valu
   assert.equal(getDepositVisualProfile({ item: "coal", richness: NaN }).sizeScale, 0.84);
   assert.equal(getDepositVisualProfile(null), null);
   assert.equal(getDepositVisualProfile({ item: "coal" }, NaN).pulse >= 0, true);
+});
+
+test("production machine output transfer follows its real rotated output port and belt capacity", () => {
+  const smelter = {
+    type: "smelter", x: 5, y: 6, w: 2, h: 2,
+    dir: { dx: 1, dy: 0 }, outputs: { iron_plate: 4 }
+  };
+  const belt = { type: "belt", id: "smelter-output", x: 7, y: 7, dir: { dx: 1, dy: 0 }, items: [] };
+  const state = { placedBuildings: [smelter, belt] };
+  const ready = getMachineOutputTransferVisualProfile(state, smelter, 0.16);
+  assert.equal(ready.status, "READY");
+  assert.equal(ready.itemId, "iron_plate");
+  assert.deepEqual([ready.sourceX, ready.sourceY, ready.targetX, ready.targetY], [6, 7, 7, 7]);
+  assert.equal(ready.beltId, "smelter-output");
+  assert.ok(ready.progress > 0 && ready.progress < 1);
+
+  belt.items = [{ id: "iron_ore", progress: 0.1 }, { id: "iron_ore", progress: 0.2 }, { id: "iron_ore", progress: 0.3 }];
+  const blocked = getMachineOutputTransferVisualProfile(state, smelter, 0.2);
+  assert.equal(blocked.status, "BLOCKED");
+  assert.equal(blocked.blocked, true);
+
+  const noRoute = getMachineOutputTransferVisualProfile({ placedBuildings: [smelter] }, smelter, 0.2);
+  assert.equal(noRoute.status, "NO_ROUTE");
+  const empty = getMachineOutputTransferVisualProfile({ placedBuildings: [smelter] }, { ...smelter, outputs: {} }, 0.2);
+  assert.equal(empty.status, "EMPTY");
+
+  const rotated = { ...smelter, x: 12, y: 8, dir: { dx: 0, dy: -1 }, w: 2, h: 2 };
+  const rotatedBelt = { type: "belt", x: 13, y: 7, dir: { dx: 0, dy: -1 }, items: [] };
+  const rotatedProfile = getMachineOutputTransferVisualProfile({ placedBuildings: [rotated, rotatedBelt] }, rotated, 0.3);
+  assert.equal(rotatedProfile.status, "READY");
+  assert.deepEqual([rotatedProfile.sourceX, rotatedProfile.sourceY, rotatedProfile.targetX, rotatedProfile.targetY], [13, 8, 13, 7]);
 });
 
 test("buffered logistics cargo highlights only an available real output", () => {
