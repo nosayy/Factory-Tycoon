@@ -1,6 +1,7 @@
 import { ITEMS } from "../Data/items.js";
 import { drawBuildingAtlasSprite, drawRuinAtlasSprite } from "./atlas-renderer.js";
 import { getRuinLandmarkScale } from "./biome-profiles.js";
+import { getDroneDockPoint, getDroneRoutePoints, getDroneFlightProfile } from "./visual-profiles.js";
 
 const RUIN_BIOME_COLORS = {
   rustlands: ["rgba(155, 104, 64, 0.18)", "#d7a36c"],
