@@ -8,7 +8,7 @@ export { getBuildingAtlasSpriteTransform } from "./visual-profiles.js";
 import { drawEngineerAvatarSprite } from "./character-renderer.js";
 import { drawDroneAvatarSprite } from "./drone-renderer.js";
 import { drawColonists, drawPlayerPath, drawPlayerAvatars } from "./actor-renderer.js";
-import { drawWorldLayer } from "./world-layer-renderer.js?v=launch-phases-fix-1";
+import { drawWorldLayer } from "./world-layer-renderer.js?v=building-bounds-fix-2";
 import { drawBuildPreview } from "./build-preview-renderer.js";
 import { drawFogAndDiscovery } from "./fog-renderer.js";
 import { drawWeatherOverlay } from "./weather-renderer.js";

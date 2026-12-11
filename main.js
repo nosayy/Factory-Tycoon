@@ -8,7 +8,7 @@ import {
   applyClientCoopAck,
   isBuildingUnlocked
 } from "./Core/simulation.js";
-import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=launch-phases-fix-1";
+import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=building-bounds-fix-2";
 import { setupControls } from "./Ui/controls.js?v=building-hitboxes-1";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
