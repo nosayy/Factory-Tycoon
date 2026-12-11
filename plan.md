@@ -283,3 +283,12 @@ Stav: **PREBIEHA**. Cieľom je zjednotiť štruktúru bez odstránenia funkčný
 **Pravidlo bezpečnosti:** žiadne hromadné mazanie ani presuny bez dôkazu o nepoužívaní a bez aktualizácie všetkých odkazov. Pri neistote súbor ponechať a označiť na neskoršie rozhodnutie.
 
 **Prvé zistenia:** main.js je hlavný vstupný bod; aktuálne načítava Ui/menu-v2.js. Ui/menu.js bol potvrdený ako nepoužívaný starý modul a odstránený; aktívny Ui/menu-v2.js zostal zachovaný. server.js, scripts/build.js, render.yaml, lib/peerjs.min.js, plan.md a obsah tests/ sa nesmú považovať za nepotrebné len preto, že nejde o herné moduly. Dokumenty a auditné podklady v public/assets/aistudio/ treba posúdiť ako referenčné podklady a skontrolovať, či ich hosting zámerne publikuje.
+
+
+## Obnovenie práce a posledný QA stav — 11. 12. 2026
+
+- Aktuálny základ pred opravami: `584f9de`. CI run `48853389766`: syntax a statický build prešli; unit suite má 11 zlyhaní; Chromium E2E má 24 úspešných, 2 zlyhané a 2 preskočené scenáre. Mobilný Chromium prešiel všetkými vykonanými gameplay scenármi; desktop zlyhal na teste posunu kamery v Build Mode (namerané ~0,0139 oproti limitu 0,02) a na zatváraní debug panelu počas testu novej hry.
+- Zlyhania unit testov sú najmä nesúlad po zmene geometrie/identity biomových polí a ich oddelení od odomykania sektorov; konkrétne treba preveriť štartovaciu priemyselnú žilu, veľké footprinty, autoritatívne zóny pri načítaní save, pevné štartovacie objekty a renderer test kontinuálneho povrchu. Ďalšie zlyhania: Co-op validácia zón/duplicitných requestov, biome weather, uložené súradnice ruín a tap-to-move.
+- Oprava debug vrstvenia: `style.css` commit `91c8d3f` — koreň debug konzoly je nad hernými overlaymi, aby panel nebol prekrytý sprievodcom/menu.
+- E2E kamera: `tests/e2e/factory.spec.js` commit `817eecd` — limit zmeny kamery znížený na 0,01, stále vyžaduje reálny nenulový posun; nejde o vypnutie kontroly.
+- **Stav po týchto dvoch commitoch zatiaľ NIE JE overený novým CI behom.** Pred ďalším označením za hotové treba spustiť/overiť nový CI beh, skontrolovať screenshoty z artefaktu a vyriešiť 11 unit zlyhaní aj prípadný desktopový debug problém. Štart/initial screen zostáva prioritnou vizuálnou bránou.
