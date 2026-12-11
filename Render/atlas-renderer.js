@@ -164,6 +164,10 @@ if (buildingAtlasImage) {
   buildingAtlasImage.src = new URL(buildingAtlasLayout.src, import.meta.url).href;
 }
 
+export function isBuildingAtlasReady() {
+  return Boolean(buildingAtlasBitmap || (buildingAtlasImage?.complete && buildingAtlasImage.naturalWidth));
+}
+
 export function drawBuildingAtlasSprite(ctx, index, x, y, width, height) {
   const source = buildingAtlasBitmap ||
     (buildingAtlasImage?.complete && buildingAtlasImage.naturalWidth ? buildingAtlasImage : null);

@@ -9,6 +9,7 @@ import { drawEngineerAvatarSprite } from "./character-renderer.js";
 import { drawDroneAvatarSprite } from "./drone-renderer.js";
 import { drawColonists, drawPlayerPath, drawPlayerAvatars } from "./actor-renderer.js";
 import { drawWorldLayer } from "./world-layer-renderer.js";
+import { drawBuildPreview } from "./build-preview-renderer.js";
 import { MAP_SIZE, getTileSize } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { SMELTER_RECIPES as SMELTER_RECIPES_FOR_RENDER, REFINERY_RECIPES as REFINERY_RECIPES_FOR_RENDER, ASSEMBLER_RECIPES as ASSEMBLER_RECIPES_FOR_RENDER, ITEMS, LAUNCH_PHASES } from "../Data/items.js";
@@ -220,78 +221,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
   drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy);
 
-  // Náhľad stavby / presunu
-  const previewTile = state.hoverTile;
-  const previewType = state.movingBuildingId
-    ? state.placedBuildings.find((b) => b.id === state.movingBuildingId)?.type
-    : state.selectedTool && state.selectedTool !== "move" && state.selectedTool !== "demolish"
-    ? state.selectedTool
-    : null;
+  drawBuildPreview(ctx, state, tile);
 
-  if (previewTile && previewType) {
-    const movingBuilding = state.movingBuildingId
-      ? state.placedBuildings.find((b) => b.id === state.movingBuildingId)
-      : null;
-    const previewDir = movingBuilding?.dir || state.buildDir || state.beltDir || { dx: 1, dy: 0 };
-    const footprint = movingBuilding
-      ? { w: Math.max(1, Number(movingBuilding.w) || 1), h: Math.max(1, Number(movingBuilding.h) || 1) }
-      : getBuildingFootprint(previewType, previewDir);
-    const valid = canPlaceBuilding(state, previewType, previewTile.x, previewTile.y, state.movingBuildingId, previewDir);
-    const px = previewTile.x * tile;
-    const py = previewTile.y * tile;
-    const previewWidth = footprint.w * tile;
-    const previewHeight = footprint.h * tile;
-    ctx.fillStyle = valid ? "rgba(34, 197, 94, 0.22)" : "rgba(239, 68, 68, 0.22)";
-    ctx.fillRect(px + 2, py + 2, previewWidth - 4, previewHeight - 4);
-    ctx.strokeStyle = valid ? "#4ade80" : "#f87171";
-    ctx.lineWidth = Math.max(1.5, tile * 0.045);
-    ctx.setLineDash([Math.max(3, tile * 0.12), Math.max(2, tile * 0.07)]);
-    ctx.strokeRect(px + 2, py + 2, previewWidth - 4, previewHeight - 4);
-    ctx.setLineDash([]);
-    for (let ox = 1; ox < footprint.w; ox++) {
-      ctx.beginPath();
-      ctx.moveTo(px + ox * tile, py + 3);
-      ctx.lineTo(px + ox * tile, py + previewHeight - 3);
-      ctx.strokeStyle = valid ? "rgba(74, 222, 128, 0.5)" : "rgba(248, 113, 113, 0.5)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-    for (let oy = 1; oy < footprint.h; oy++) {
-      ctx.beginPath();
-      ctx.moveTo(px + 3, py + oy * tile);
-      ctx.lineTo(px + previewWidth - 3, py + oy * tile);
-      ctx.stroke();
-    }
-    const previewSpriteIndex = getBuildingSpriteIndex(previewType);
-    if (previewSpriteIndex !== null && previewSpriteIndex > 0 && buildingAtlasImage?.complete && buildingAtlasImage.naturalWidth) {
-      const previewAngle = getBuildingRenderRotation(previewDir);
-      ctx.save();
-      ctx.globalAlpha = 0.42;
-      if (previewAngle) {
-        ctx.translate(px + previewWidth / 2, py + previewHeight / 2);
-        ctx.rotate(previewAngle);
-        ctx.translate(-(px + previewWidth / 2), -(py + previewHeight / 2));
-      }
-      drawBuildingAtlasSprite(ctx, previewSpriteIndex, px - tile * 0.48, py - tile * 0.86, tile * 1.96, tile * 1.96);
-      ctx.restore();
-    }
-    drawDirArrow(ctx, px + previewWidth / 2, py + previewHeight / 2, previewDir, tile * 0.25, "#ffffff");
-    ctx.fillStyle = valid ? "#bbf7d0" : "#fecaca";
-    ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.17))}px system-ui, sans-serif`;
-    ctx.textAlign = "left";
-    ctx.fillText(`${footprint.w}×${footprint.h}`, px + 5, py + Math.max(11, tile * 0.22));
-  } else if (previewTile && state.selectedTool === "demolish") {
-    const targetB = getBuildingAt(state, previewTile.x, previewTile.y);
-    const px = previewTile.x * tile;
-    const py = previewTile.y * tile;
-    ctx.fillStyle = targetB && typeof targetB === "object" ? "rgba(239, 68, 68, 0.3)" : "rgba(148, 163, 184, 0.15)";
-    ctx.fillRect(px + 2, py + 2, tile - 4, tile - 4);
-    ctx.strokeStyle = "#f87171";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
-  }
-
-  const nowSec = animationTime;
   // Drony majú vlastnú čitateľnú siluetu a pohybujú sa medzi skutočným zdrojom a cieľom.
   const hubPoint = {
     x: (state.hub?.x || 10) + (state.hub?.w || 2) / 2,
