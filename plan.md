@@ -452,6 +452,7 @@
 - [x] Rozdeľovač rozvetví trasovanie na priamu a bočnú vetvu; sklad a ďalší stroj sa evidujú ako koncové uzly.
 - [x] Report počíta pripojené/izolované/neúplné trasy, počet dosiahnutých uzlov a počet vetiev.
 - [x] Manažment zobrazuje súhrn siete vedľa diagnostiky strojov a logistických uzlov.
+- [x] Pri prerušenej/izolovanej trase vypíše konkrétny zdroj, súradnice, počet chýbajúcich úsekov alebo slučku a odporúčaný zásah.
 - [x] Regresné testy overujú dve vetvy končiace v skladoch, chýbajúci úsek, pravouhlé odbočenie pásu a spätnú slučku do zdrojového stroja.
 - [x] Trasovanie uchováva samostatnú históriu každej vetvy, takže opakovaná súradnica v tej istej vetve odhalí slučku bez zamieňania dvoch legitímnych vetiev.
 - [x] Pravouhlé odbočky rešpektujú existujúcu logistickú logiku: vstupný pás musí fyzicky končiť na cieľovom políčku, jeho vlastný smer môže pokračovať iným smerom.
