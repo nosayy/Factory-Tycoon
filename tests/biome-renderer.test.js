@@ -25,7 +25,7 @@ test("all five biome surface detail patterns draw safely at normal zoom", () => 
       quadraticCurveTo() {}, ellipse() {}, stroke() { calls.push("stroke"); },
       fill() {}, arc() {}
     };
-    assert.doesNotThrow(() => drawBiomeSurfaceDetail(ctx, motif, 0, 0, 32, 11, 17));
+    assert.doesNotThrow(() => drawBiomeSurfaceDetail(ctx, motif, 0, 0, 32, 3, 3));
     assert.ok(calls.length > 0, motif + " should draw a distinct surface mark");
   }
   const skipped = { save() { throw new Error("must skip small zoom"); } };
