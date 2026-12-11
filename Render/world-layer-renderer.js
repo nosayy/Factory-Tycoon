@@ -28,7 +28,7 @@ import {
   getBuildingAtlasSpriteTransform,
   getBeltItemVisualPosition,
   getBeltTurnProfile
-} from "./visual-profiles.js?v=belt-quarter-circle-v8";
+} from "./visual-profiles.js?v=belt-square-elbow-v10";
 import { getBuildingRenderRotation, getMachineOperationalStatus, getBeltMachineConnectionProfile, getConveyorVisualProfile } from "./machine-profiles.js";
 
 export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy) {
@@ -255,7 +255,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.fillStyle = beltVisual.frame;
         ctx.fillRect(-tile * 0.5, -tile * 0.33, tile, tile * 0.66);
       }
-      // A rounded quarter-circle elbow joins the incoming and outgoing straight runs.
+      // The elbow is a sharp 90-degree L made from two straight runs.
       // Its centerline and offset rails share one continuous arc.
       const turnPath = turnProfile ? {
         p0: { x: turnProfile.entry.dx * 0.5, y: turnProfile.entry.dy * 0.5 },
@@ -348,7 +348,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
           ctx.fillRect(tile * (end.x - 0.012), -tile * 0.145, tile * 0.024, tile * 0.29);
         }
       }
-      // Animated tread plates travel along the same smooth arc as cargo.
+      // Animated tread plates travel along the same two-leg L path as cargo.
       // Their orientation follows the tangent, so the turn reads as a real moving belt.
       if (turnProfile) {
         const treadPhase = (animationTime * 0.78) % 1;
@@ -387,7 +387,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         }
         ctx.restore();
       }
-      // Small moving chevrons indicate flow along the curved conveyor lane.
+      // Small moving chevrons indicate flow along the two straight legs of the conveyor.
       const flow = (animationTime * 1.1) % 1;
       if (turnProfile) {
         for (const t of [0.24 + flow * 0.18, 0.58 + flow * 0.18]) {
