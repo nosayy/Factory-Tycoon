@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getBuildingGroundApron, getDroneVisualProfile, getRobotVisualProfile, getBotWorkVisualProfile, getRobotWorkAnimationProfile, getMachineAnimationProfile, getBeltItemVisualPosition, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getAvatarFacingPose, getAvatarWalkMotion, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
+import {getBiomeSurfaceProfile, getBiomeAtmosphereProfile, getBiomePropHighlight, getProductionMachineAccent, getBiomeLandmarkProfile, getHubVisualProfile, getMachineDetailProfile, getConveyorVisualProfile, getBeltMachineConnectionProfile, getBuildingSpriteIndex, getBuildingGroundApron, getDroneVisualProfile, getDroneFlightProfile, getRobotVisualProfile, getBotWorkVisualProfile, getRobotWorkAnimationProfile, getMachineAnimationProfile, getBeltItemVisualPosition, getBiomeSurfaceDetailProfile, getFogBoundaryProfile, getStormLightningProfile, getDepositVisualRadius, getRuinLandmarkScale, getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation, getBiomeTransitionEdges, shouldDrawBiomeSurfaceDetail, getFurnaceConstructionStage, getLaunchModuleVisualStage, getCharacterVisualUnit, getDroneVisualDimensions, getAvatarFacingPose, getAvatarWalkMotion, getBiomeTerrainAtlasIndex, getResourceAtlasIndex, getRuinAtlasIndex, getBiomeDecorationAtlasIndex} from "../Render/renderer.js";
 
 test("building foundations use one restrained footprint-aligned steel apron", () => {
   const apron = getBuildingGroundApron({
@@ -224,6 +224,30 @@ test("authored isometric sprite atlas maps the first building family to stable c
   assert.equal(getBuildingSpriteIndex("belt"), null);
 });
 
+
+test("drone flight profile distinguishes takeoff, cruise, landing and return visuals", () => {
+  const from = { x: 2, y: 3 };
+  const to = { x: 12, y: 8 };
+  const takeoff = getDroneFlightProfile(from, to, 0.08, "outbound");
+  const cruise = getDroneFlightProfile(from, to, 0.5, "outbound");
+  const landing = getDroneFlightProfile(from, to, 0.92, "returning");
+  const docked = getDroneFlightProfile(from, to, 1, "returning");
+  assert.equal(takeoff.stage, "takeoff");
+  assert.equal(cruise.stage, "cruise");
+  assert.equal(landing.stage, "landing");
+  assert.equal(landing.phase, "returning");
+  assert.equal(docked.stage, "landing");
+  assert.equal(docked.docked, true);
+  assert.ok(cruise.altitude > takeoff.altitude);
+  assert.ok(cruise.shadowOpacity < takeoff.shadowOpacity);
+  assert.ok(cruise.shadowScale > takeoff.shadowScale);
+  assert.equal(cruise.rotorSpeed, 22);
+  assert.equal(landing.rotorSpeed, 17);
+  assert.equal(takeoff.bobScale, 0.45);
+  assert.equal(cruise.bobScale, 1);
+  assert.equal(getDroneFlightProfile(from, to, -1).progress, 0);
+  assert.equal(getDroneFlightProfile(from, to, 2).progress, 1);
+});
 
 test("drone visual profiles distinguish repair, supply and logistics roles", () => {
   assert.deepEqual(getDroneVisualProfile("repair"), { color: "#67e8f9", shell: "#075985", task: "repair", cargo: false });
