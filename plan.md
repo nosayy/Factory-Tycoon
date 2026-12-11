@@ -23,7 +23,7 @@
 
 ## Základ hry — už implementované
 
-- [~] Dopravníková zákruta: aktuálny cieľ je späť ostré L s presným uhlom 90°. Pás aj náklad používajú dve kolmé rovné vetvy; čaká sa na CI a vizuálne potvrdenie v hre.
+- [x] Dopravníková zákruta: používateľ potvrdil, že ostré L 90° sa už zobrazuje správne a vodiace čiary sa nekrížia. Zastaraný automatický test štvrťkruhu bol nahradený kontrolou dvoch rovných vetiev.
 
 - [x] Ťažba, výroba, energia, dopravníky, sklady, predaj, výskum, zákazky a kampaň.
 - [x] Voľné stavanie na odomknutom teréne; hráč si určuje vlastné rozloženie továrne.
@@ -87,9 +87,9 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [~] Minimapa má dva režimy: kompaktný radar zobrazuje zväčšených 18×18 políčok okolo hráča; ťuknutím sa otvorí celá mapa 80×80 s legendou (hráč, základňa, ložiská, ruiny, spoluhráč, uzamknutý sektor a cieľ). Veľká mapa umožňuje nastaviť orientačný cieľ a zavrieť sa tlačidlom X; zachováva Fog of War. Pridané priblíženie 1×–5× kolieskom alebo dvoma prstami, posúvanie jedným prstom a ukotvenie zoomu pod gestom. Doplnené geometrické a E2E testy; vizuálna kontrola gest na reálnom tablete zostáva otvorená.
 - [~] Pri atlasových strojoch odstránená druhá pulzujúca kontrolka, ktorá sa prekrývala s prevádzkovým indikátorom a vlastnými svetlami sprite; zostáva jedna čitateľná prevádzková značka a samotná animácia stroja. Zjednotenie perspektívy, mierky, tieňovania a farebných akcentov celej štartovacej základne je stále otvorené.
 - [~] Pri atlasových budovách odstránená aj univerzálna pulzujúca kontrolka kreslená na rovnakom mieste bez ohľadu na typ stavby; vlastné lampy a emissive detaily teraz patria samotnému sprite. Hustota dekorácií a výsledná čitateľnosť celej základne čakajú na vizuálnu kontrolu.
-- [~] Dopravníky: zákruta sa má vykresliť ako ostré L s uhlom 90°. Automatické testy kontrolujú pravouhlú dráhu nákladu a napojenie oboch rovných úsekov. Vizuálne overenie na tablete ešte čaká.
-- [~] Dopravníky sa kreslia ako súvislá trať: rovné segmenty a bočnice siahajú až po hranu dlaždice; 90° zmena smeru tvorí ostré L z dvoch kolmých rovných vetiev. Náklad prejde prvú a druhú vetvu bez zmeny polohy na spojoch. Finálne vizuálne overenie na tablete zostáva otvorené.
-- [~] Zákruta pre trasu zľava → doprava → hore používa presný vstup na západnej a výstup na severnej hrane. Pás, vodiace lišty a náklad sa stretávajú v ostrom pravom uhle; test kontroluje polohu a orientáciu na vstupe/výstupe. Zostáva vizuálna kontrola v hre na tablete.
+- [x] Dopravníky: zákruta je ostré L 90°, vodiace čiary sa nekrížia a používateľ potvrdil funkčný výsledok.
+- [x] Dopravníky sa kreslia ako súvislá trať: rovné segmenty a bočnice siahajú až po hranu dlaždice; 90° zmena smeru tvorí ostré L z dvoch kolmých rovných vetiev. Používateľ potvrdil správne vykreslenie aj napojenie.
+- [x] Zákruta pre trasu zľava → doprava → hore používa presný vstup na západnej a výstup na severnej hrane. Používateľ potvrdil, že pás funguje bez nežiaducich krížiacich čiar.
 - [~] Na skutočných výrobných portoch sa teraz kreslia nízke kovové spojky na začiatku/konci pásu; helper rozlišuje výstup vrtáka do pásu a vstup pásu do pece/rafinérie/lisu, vrátane otočeného pôdorysu. Pridané regresné testy pre obe strany spojenia a nepripojený pás. Vizuálne doladenie zarovnania na tablete zostáva otvorené.
 - [~] Popisy robotov/kolonistov a spoluhráča sa zobrazujú podľa priblíženia: mená od 22 px na dlaždicu, pracovný stav od 30 px; pri oddialení sa štítky skryjú a nezahlcujú svet. Pridaný regresný test prahov. Prvý CI: 20 Chromium testov prešlo, jeden desktopový test posunu kamery zlyhal iba pre príliš vysoký limit (0,079 namerané vs. 0,1 požadované); mobilný variant prešiel. Limit upravený na 0,05, čaká na opakované CI.
 - [ ] Vykonať vizuálnu kontrolu celej štartovacej základne pri bežnom mobilnom priblížení.
@@ -115,7 +115,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Opravené odovzdanie pracovného profilu robotovi, ktoré spôsobovalo chybu pri pracovnej animácii.
 - [ ] Vizuálne overiť pohyb postavy vo všetkých smeroch a pri zastavení.
 - [ ] Vizuálne overiť pracovný cyklus robotov a to, že ich animácia zodpovedá činnosti.
-- [~] Pôvodný zaoblený štvrťkruhový profil bol na požiadanie vrátený na ostré L 90°. Opravené aj kríženie bočných líšt: obe vetvy používajú správne normály a ich rohový spoj má vypočítaný pravouhlý miter namiesto diagonálneho preťatia. Cache hlavného vstupu, rendereru aj world-layer vrstvy obnovená. Zostáva overiť vzhľad v hre na tablete.
+- [x] Pôvodný zaoblený štvrťkruhový profil bol na požiadanie vrátený na ostré L 90°. Používateľ potvrdil správne vykreslenie bez kríženia vodiacich čiar; automatický test teraz kontroluje ostrý roh a pohyb nákladu po dvoch rovných vetvách.
 - [~] Letová animácia dronov rozlišuje vzlet, cestovný let a pristátie; výška sa premieta do tieňa, rotor a kývanie tela sa prispôsobujú fáze letu a návrat zachováva smerovú fázu. Pridané regresné testy hraníc a vizuálnych parametrov; skutočné správanie a čitateľnosť treba ešte potvrdiť na tablete.
 - [ ] Skontrolovať denné/nočné a poveternostné efekty, ak sú aktívne v hre; nesmú znižovať čitateľnosť.
 - [ ] Skontrolovať výkon animácií na mobilnom/tabletovom rozlíšení.
