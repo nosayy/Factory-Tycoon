@@ -57,7 +57,7 @@ export function getMinerConveyorLinkProfile(miner, placedBuildings = []) {
   };
 }
 
-export function getBeltItemVisualPosition(belt, item, tileSize) {
+export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings = []) {
   if (!belt || belt.type !== "belt" || !item || typeof item !== "object") return null;
   const tile = Number(tileSize);
   if (!Number.isFinite(tile) || tile <= 0) return null;
@@ -71,10 +71,26 @@ export function getBeltItemVisualPosition(belt, item, tileSize) {
   if (Math.abs(dx) + Math.abs(dy) !== 1) return null;
   const rawProgress = Number(item.progress);
   const progress = Number.isFinite(rawProgress) ? Math.max(0, Math.min(1, rawProgress)) : 0.5;
-  const offset = (progress - 0.5) * tile;
+  const turn = getBeltTurnProfile(belt, placedBuildings);
+  let localX;
+  let localY;
+  if (turn) {
+    // Match the drawn elbow and enter from the side occupied by the source belt.
+    const t = progress;
+    const u = 1 - t;
+    const side = -turn.entrySide;
+    localX = 3 * u * u * t * 0.02 + 3 * u * t * t * 0.20 + t * t * t * 0.47;
+    localY = side * (u * u * u * 0.5 + 3 * u * u * t * 0.20 + 3 * u * t * t * 0.02);
+  } else {
+    localX = dx * (progress - 0.5);
+    localY = dy * (progress - 0.5);
+  }
+  const angle = Math.atan2(dy, dx);
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
   return {
-    x: (x + 0.5) * tile + dx * offset,
-    y: (y + 0.5) * tile + dy * offset,
+    x: (x + 0.5) * tile + (localX * cos - localY * sin) * tile,
+    y: (y + 0.5) * tile + (localX * sin + localY * cos) * tile,
     progress
   };
 }
@@ -3976,7 +3992,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       // Rounded transfer elbow for a perpendicular upstream conveyor.
       // Visual only: item routing remains simulation-owned.
       if (turnProfile) {
-        const sideSign = turnProfile.entrySide;
+        const sideSign = -turnProfile.entrySide;
         ctx.save();
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
@@ -4047,7 +4063,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       const beltItems = b.items || (b.itemOnBelt ? [{ id: b.itemOnBelt, progress: b.beltProgress || 0 }] : []);
       for (const it of beltItems) {
         const meta = ITEMS[it.id] || { color: "#facc15" };
-        const itemPosition = getBeltItemVisualPosition(b, it, tile);
+        const itemPosition = getBeltItemVisualPosition(b, it, tile, state.placedBuildings || []);
         if (!itemPosition) continue;
         const ix = itemPosition.x;
         const iy = itemPosition.y;
