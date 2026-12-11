@@ -46,6 +46,14 @@ test("tap-to-move routes around ore deposits instead of crossing them", async ()
   assert.equal(state.playerPath.some((point) => isPlayerPositionBlocked(state, point.x, point.y)), false);
 });
 
+test("starter copper deposit leaves a traversable corridor beside the market", () => {
+  const state = createInitialState();
+  // The only narrow passage is between the buyback pavilion and the early copper vein.
+  assert.equal(isPlayerPositionBlocked(state, 15.5, 12.9), false);
+  assert.equal(isPlayerPositionBlocked(state, 15.5, 13.5), true);
+  assert.equal(state.deposits.find((deposit) => deposit.id === "dep_cu_early").collisionRadius, 0.24);
+});
+
 test("player cannot walk through an archaeological ruin", () => {
   const state = createInitialState();
   state.ruins = [{ id: "ruin-wall", x: 8, y: 10, discovered: false }];
