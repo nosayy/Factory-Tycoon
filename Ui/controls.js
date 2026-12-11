@@ -13,7 +13,7 @@ import {
   setPlayerMoveTarget,
   setPlayerMoveTargetNearRect
 } from "../Core/simulation.js";
-import { floatingActionButtons } from "../Render/renderer.js?v=robot-equipment-v1";
+import { floatingActionButtons } from "../Render/renderer.js?v=robot-equipment-v2";
 import { isPointInBuildingSpriteHitbox } from "../Data/buildingHitboxes.js";
 import { handleBack } from "./mobile.js";
 
