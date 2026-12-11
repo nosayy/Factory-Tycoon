@@ -7,7 +7,8 @@ import {
   getHubVisualProfile,
   getBuildingGroundApron,
   drawStructureStatusLight,
-  drawHubAtlasAccessRamp
+  drawHubAtlasAccessRamp,
+  drawWorldStructure
 } from "../Render/structure-renderer.js";
 
 test("furnace and launch structures expose all construction stages", () => {
@@ -90,4 +91,16 @@ test("atlas HUB entrance gets the same tapered access ramp as the procedural str
   assert.equal(ctx.calls.filter(([name]) => name === "fill").length, 3);
   assert.equal(ctx.calls.filter(([name]) => name === "stroke").length, 1);
   assert.equal(moves[0][2], 32 * 7 - 32 * 0.02);
+});
+
+test("special facility contact shadows align with the visible SVG sprite baseline", () => {
+  const ctx = createCanvasSpy();
+  drawWorldStructure(ctx, 32, { x: 4, y: 5, w: 2, h: 2 }, "#123", "#456", "TEST", [], {
+    shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 }
+  });
+  const shadow = ctx.calls.find(([name]) => name === "ellipse");
+  assert.ok(shadow);
+  assert.equal(shadow[2], (5 + 1.96) * 32);
+  assert.equal(shadow[3], 64 * 0.40);
+  assert.equal(shadow[4], 32 * 0.12);
 });
