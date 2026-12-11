@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { PLANETS } from "../Data/planets.js";
 import { getWorldDetailInstances } from "../Render/world-detail-renderer.js";
+import { getGroundTextureSamples } from "../Render/world-surface-renderer.js";
 
 test("world-space biome details are deterministic and cover all five biome motifs", () => {
   const planet = PLANETS["aethel-4"];
@@ -45,4 +46,21 @@ test("world-space biome details keep resource and ruin clearances", () => {
     assert.ok(Math.hypot(detail.x - 25.5, detail.y - 25.5) >= 2.2,
       `detail ${detail.id} overlaps a placed building`);
   }
+});
+
+
+test("each biome receives deterministic fine-grain ground texture samples", () => {
+  const motifs = ["strata", "dune", "crystal", "mire", "lava"];
+  const signatures = new Set();
+  for (const motif of motifs) {
+    const first = getGroundTextureSamples(motif, 0, 18, 0, 18);
+    const second = getGroundTextureSamples(motif, 0, 18, 0, 18);
+    assert.deepEqual(first, second, `${motif} ground texture must be stable across frames`);
+    assert.ok(first.length >= 100, `${motif} should have enough fine surface detail`);
+    assert.ok(first.some((sample) => Math.abs(sample.x - Math.round(sample.x)) > 0.05),
+      `${motif} samples must not align to square tile centers`);
+    signatures.add(first.slice(0, 30).map((sample) => sample.variant).join(","));
+  }
+  assert.ok(signatures.size >= 3, "biomes should not reuse one identical ground pattern");
+  assert.deepEqual(getGroundTextureSamples("unknown", 0, 10, 0, 10), []);
 });
