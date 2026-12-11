@@ -271,6 +271,11 @@ export function setupControls(canvas, state, options = {}) {
       document.body.classList.add("mouse-mode");
     }
 
+    if (k === "1") {
+      e.preventDefault();
+      setBuildMode(!buildMode);
+      return;
+    }
     if (buildMode && ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "e", "r", "enter", " "].includes(k)) {
       e.preventDefault();
       return;
@@ -278,7 +283,7 @@ export function setupControls(canvas, state, options = {}) {
     state.input.keys.add(k);
     if (k === "m") {
       document.getElementById("btn-management")?.click();
-    } else if (k === "1" || k === "2" || k === "3" || k === "4") {
+    } else if (buildMode && (k === "2" || k === "3" || k === "4")) {
       catBtns[Number(k) - 1]?.click();
     } else if (k === "+" || k === "=") {
       state.zoom = Math.min(1.8, +(state.zoom + 0.15).toFixed(2));
@@ -343,6 +348,7 @@ export function setupControls(canvas, state, options = {}) {
   const maxDist = 34;
 
   joyZone.addEventListener("pointerdown", (e) => {
+    if (buildMode) return;
     joyActive = true;
     joyId = e.pointerId;
     joyZone.setPointerCapture(e.pointerId);
@@ -381,6 +387,7 @@ export function setupControls(canvas, state, options = {}) {
 
   const btnAction = document.getElementById("btn-action");
   btnAction.addEventListener("pointerdown", () => {
+    if (buildMode) return;
     pointerActionHeld = startHeldAction(false);
     syncActionHeld();
   });
@@ -622,6 +629,21 @@ export function setupControls(canvas, state, options = {}) {
     if (wasMultiTouch) return;
 
     if (buildMode) {
+      if (hitOnDown) {
+        const hitUp = hitFloatingButton(e.clientX, e.clientY);
+        if (hitUp === hitOnDown || movedDist < 22) {
+          if (hitOnDown === "rotate") rotateBuildDirection(state, true);
+          else if (hitOnDown === "confirm") confirmPlacement();
+          else if (hitOnDown === "move_b") beginSelectedBuildingMove();
+          else if (hitOnDown === "sell_b") sellSelectedBuilding(state);
+        }
+        return;
+      }
+      if (state.movingBuildingId && wasMoved && savedDragOffset) {
+        const target = state.hoverTile || screenToTile(e.clientX, e.clientY);
+        if (placeBuildingAt(state, "move", target.x, target.y)) syncMoveControls();
+        return;
+      }
       if (wasMoved) return;
       const tilePos = savedDownTile || screenToTile(e.clientX, e.clientY);
       state.hoverTile = tilePos;
