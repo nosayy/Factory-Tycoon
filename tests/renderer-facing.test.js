@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -244,4 +244,28 @@ test("drone cargo is visible only while carrying an assigned item outbound", () 
   assert.equal(getDroneCargoVisualProfile("repair", "iron_ore", "outbound", 80).loaded, false);
   assert.equal(getDroneCargoVisualProfile("logistics", "unknown_item", "outbound", 80).loaded, false);
   assert.equal(getDroneCargoVisualProfile("supply", "iron_ore", "outbound", 0).loaded, false);
+});
+
+
+test("drone docks at the center of full rotated building footprints", () => {
+  assert.deepEqual(getDroneDockPoint({ x: 4, y: 7, w: 2, h: 3 }), { x: 5, y: 8.5 });
+  assert.deepEqual(getDroneDockPoint({ x: 9, y: 2, w: 1, h: 1 }), { x: 9.5, y: 2.5 });
+});
+
+test("drone route endpoints match assigned storage, production, repair and HUB", () => {
+  const storage = { id: "store", type: "storage", x: 2, y: 3, w: 2, h: 2 };
+  const machine = { id: "smelter", type: "smelter", x: 12, y: 8, w: 2, h: 2 };
+  const hub = { x: 20, y: 20, w: 4, h: 4 };
+  const state = { hub, placedBuildings: [storage, machine] };
+  const supply = getDroneRoutePoints(state, { mode: "supply", sourceStorageId: "store", targetBuildingId: "smelter" });
+  assert.deepEqual(supply.from, { x: 3, y: 4 });
+  assert.deepEqual(supply.to, { x: 13, y: 9 });
+  const logistics = getDroneRoutePoints(state, { mode: "logistics", targetBuildingId: "store" });
+  assert.deepEqual(logistics.from, { x: 3, y: 4 });
+  assert.deepEqual(logistics.to, { x: 22, y: 22 });
+  const repair = getDroneRoutePoints(state, { mode: "repair", targetBuildingId: "smelter" });
+  assert.deepEqual(repair.from, { x: 22, y: 22 });
+  assert.deepEqual(repair.to, { x: 13, y: 9 });
+  const colony = getDroneRoutePoints(state, { mode: "colony_supply", sourceStorageId: "store" });
+  assert.deepEqual(colony.to, { x: 22, y: 22 });
 });
