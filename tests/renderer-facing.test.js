@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile } from "../Render/renderer.js";
+import { getAvatarFacingPose, getSmoothedAvatarDirection, smoothAvatarFacingAngle, getColonistActivityProfile, getHubOperationalVisualProfile, getMachineAnimationProfile, getMachineOperationalStatus, getDroneFlightProfile, getDroneCargoVisualProfile, getDroneDockPoint, getDroneRoutePoints, getHubDockingVisualProfile, getHubDroneTrafficProfile, getHubPerimeterVisualProfile } from "../Render/renderer.js";
 
 test("avatar facing resolves all eight movement directions", () => {
   const directions = [
@@ -140,6 +140,19 @@ test("HUB drone traffic profile reports docked and active drone states safely", 
   assert.equal(malformed.total, 2);
   assert.ok(Number.isFinite(malformed.docked));
   assert.ok(Number.isFinite(malformed.approaching));
+});
+
+test("HUB perimeter guidance profile animates deterministically and handles invalid time", () => {
+  const first = getHubPerimeterVisualProfile(8);
+  assert.deepEqual(first, getHubPerimeterVisualProfile(8));
+  assert.notEqual(first.sweep, getHubPerimeterVisualProfile(12).sweep);
+  assert.ok(first.pulse >= 0 && first.pulse <= 1);
+  assert.ok(first.intensity >= 0.22 && first.intensity <= 0.4);
+
+  const invalid = getHubPerimeterVisualProfile(NaN);
+  assert.equal(invalid.pulse, 0.5);
+  assert.equal(invalid.sweep, 0);
+  assert.equal(invalid.intensity, 0.31);
 });
 
 test("HUB docking apron profile stays bounded and pulses deterministically", () => {
