@@ -425,3 +425,13 @@
 - [x] Fungujú viacpolíčkové a otočené stroje; nesprávny smer, cudzí materiál a prázdny pás nevytvárajú tok.
 - [x] Regresné testy pokrývajú taviareň, montážnu linku, rafinériu, nesprávny smer a otočený pôdorys.
 - [ ] Manuálne overiť čitateľnosť viacerých súčasných vstupov na tablete.
+
+
+### Diagnostika celej výrobnej linky — fyzické napojenia a miesto blokovania
+- [x] Diagnostika sleduje reálny výstupný port stroja a pokračuje po pásoch v ich smere.
+- [x] Rozlišuje chýbajúci prvý pás, medzeru v trase, plný pás, slučku a dosiahnutý cieľový uzol.
+- [x] Vstupná diagnostika kontroluje pásy, ktoré fyzicky smerujú do footprintu stroja, a identifikuje prázdny alebo nesprávny materiál.
+- [x] Montážna linka naďalej rešpektuje vybraný recept a chýbajúcu surovinu pomenúva priamo.
+- [x] Prioritné zásahy v manažmente zobrazujú presné súradnice stroja na mape.
+- [x] Regresné testy pokrývajú chýbajúci vstup, prívodný pás, medzeru vo výstupe, funkčné napojenie na sklad a plný pás.
+- [ ] Manuálne overiť diagnostiku na tablete v reálnej továrni s viacerými vetvami a rozdeľovačmi.
