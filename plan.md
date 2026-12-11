@@ -359,3 +359,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Opravy po kontrole:**
 - **Výsledok:** [x] overené / [~] čaká / [ ] otvorené.
 
+
+
+### Povinné zdieľanie adresy screenshotov používateľovi
+
+- Po každom QA kole, v ktorom vzniknú screenshoty, používateľovi vždy poslať presnú adresu, kde ich môže otvoriť.
+- Uviesť konkrétne názvy screenshotov a ich umiestnenie: odkaz na GitHub Actions run/artefakt, prípadne priamu URL súboru v repozitári, ak je screenshot uložený a dostupný cez GitHub Pages.
+- Ak sú screenshoty iba v dočasnom pracovnom prostredí alebo v stiahnutom CI artefakte, jasne uviesť presný dostupný artefakt a cestu v ňom; nevymýšľať verejnú URL ani sandbox cestu.
+- Ak screenshot ešte nebol vytvorený, artefakt nie je dostupný alebo sa nedá otvoriť používateľovi, výslovne to oznámiť a neposielať nefunkčnú adresu.
+- Pri viacerých záberoch poslať prehľad všetkých relevantných súborov (napr. štart, celá mapa a jednotlivé biómy), nie iba všeobecné tvrdenie, že screenshoty existujú.
+- Do záznamu každej zmeny doplniť pole **Presná adresa screenshotov:** s funkčným odkazom/cestou a názvami súborov. Toto pole je povinné; bez neho QA záznam nie je kompletný.
