@@ -46,6 +46,7 @@ export function setupControls(canvas, state, options = {}) {
   const submenuEl = document.getElementById("build-submenu");
   let activeCategory = "move";
   let buildMode = false;
+  state.buildMode = false;
   const btnBuildMode = document.getElementById("btn-build-mode");
   function setBuildMode(enabled) {
     buildMode = Boolean(enabled);
@@ -494,6 +495,13 @@ export function setupControls(canvas, state, options = {}) {
     dragMoveCandidate = !downHitButtonId && state.selectedTool === "move"
       ? findPlacedBuildingAt(e.clientX, e.clientY, downTilePos)
       : null;
+    if (buildMode && state.movingBuildingId) {
+      const moving = state.placedBuildings.find((b) => b.id === state.movingBuildingId);
+      dragMoveOffset = moving ? {
+        x: downTilePos.x - Number(moving.x),
+        y: downTilePos.y - Number(moving.y)
+      } : null;
+    }
     if (!downHitButtonId) {
       state.hoverTile = downTilePos;
     }
@@ -508,6 +516,12 @@ export function setupControls(canvas, state, options = {}) {
     }
 
     if (buildMode && activeCanvasPointers.size === 1 && isCanvasDragging && e.pointerId === primaryDragPointerId) {
+      if (state.movingBuildingId && dragMoveOffset) {
+        const tilePos = screenToTile(e.clientX, e.clientY);
+        if (Math.hypot(e.clientX - downClientX, e.clientY - downClientY) > 3) hadMoved = true;
+        state.hoverTile = { x: tilePos.x - dragMoveOffset.x, y: tilePos.y - dragMoveOffset.y };
+        return;
+      }
       const dx = e.clientX - downClientX, dy = e.clientY - downClientY;
       if (Math.hypot(dx, dy) > 3) hadMoved = true;
       if (hadMoved) {
