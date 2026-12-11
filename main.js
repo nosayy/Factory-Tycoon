@@ -23,7 +23,7 @@ import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, stopAmbientAudio } from "./Core/audio.js";
 import { getDaylight } from "./Core/environment.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
-import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js?v=debug-marker-persistent-v2";
+import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js?v=debug-touch-copy-v3";
 
 const debugConsole = installDebugConsole();
 const canvas = document.getElementById("gameCanvas");
