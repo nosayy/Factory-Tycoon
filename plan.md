@@ -53,7 +53,7 @@ Mapa 1 sa považuje za dokončenú až vtedy, keď sú splnené všetky povinné
 - [x] Každý bióm má vlastnú farebnosť, povrchový motív a základné atmosférické dáta.
 - [~] Veľké terénne útvary sa teraz zobrazujú už od veľkosti dlaždice 16 px (predtým 20 px), aby zostali viditeľné pri bežnom mobilnom priblížení; pridaný test prahu aj ochrany ložísk/ruín. Vizuálne doladenie piatich biómov na tablete zostáva otvorené.
 - [ ] Skontrolovať, či sa biómy dajú rozoznať aj pri bežnom priblížení kamery na mobile.
-- [ ] Skontrolovať prechody medzi biómami — bez ostrých náhodných švov, opakovania rovnakých dekorácií a vizuálneho preplnenia.
+- [~] Prechody medzi biómami používajú farebný gradient iba na skutočných susedných hraniciach; pridané testy pre všetky štyri smery, rovnaký bióm a chýbajúce susedstvo. Vizuálne overenie švov a opakovania dekorácií na tablete zostáva otvorené.
 - [~] Výrazné terénne dekorácie a vegetácia teraz vynechávajú ochranný priestor okolo ložísk a ruín; pridané testy pre ložiská, širší priestor pri rope a okolie ruín. Vizuálna kontrola na tablete zostáva otvorená.
 
 ### 1.3 Zdroje a ložiská
