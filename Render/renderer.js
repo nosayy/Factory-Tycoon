@@ -670,6 +670,33 @@ export function getConveyorVisualProfile() {
   };
 }
 
+export function getBeltMachineConnectionProfile(belt, placedBuildings = []) {
+  if (!belt || belt.type !== "belt") return { input: false, output: false };
+  const dir = belt.dir || { dx: 1, dy: 0 };
+  if (Math.abs(Number(dir.dx) || 0) + Math.abs(Number(dir.dy) || 0) !== 1) {
+    return { input: false, output: false };
+  }
+  const outputTypes = new Set(["miner", "smelter", "refinery", "assembler"]);
+  const inputTypes = new Set(["smelter", "refinery", "assembler"]);
+  const input = placedBuildings.some((candidate) => {
+    if (!outputTypes.has(candidate?.type)) return false;
+    const port = getBuildingOutputPort(candidate);
+    return port.targetX === belt.x && port.targetY === belt.y;
+  });
+  const targetX = belt.x + dir.dx;
+  const targetY = belt.y + dir.dy;
+  const output = placedBuildings.some((candidate) => {
+    if (!inputTypes.has(candidate?.type)) return false;
+    const def = BUILDINGS[candidate.type] || {};
+    const vertical = candidate.dir?.dx === 0 && candidate.dir?.dy !== 0;
+    const width = Math.max(1, Number(candidate.w) || (vertical ? Number(def.footprintH) : Number(def.footprintW)) || 1);
+    const height = Math.max(1, Number(candidate.h) || (vertical ? Number(def.footprintW) : Number(def.footprintH)) || 1);
+    return targetX >= candidate.x && targetX < candidate.x + width &&
+      targetY >= candidate.y && targetY < candidate.y + height;
+  });
+  return { input, output };
+}
+
 export function getMachineDetailProfile(type) {
   const profiles = {
     miner: { panel: "#263746", trim: "#7dd3fc", warning: "#fbbf24" },
@@ -3896,6 +3923,22 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
       ctx.fillRect(-tile * 0.43, -tile * 0.225, tile * 0.86, tile * 0.45);
       ctx.fillStyle = "rgba(129, 153, 171, 0.14)";
       ctx.fillRect(-tile * 0.42, -tile * 0.225, tile * 0.84, Math.max(1, tile * 0.018));
+      // Short mechanical sleeves visually join a belt to an actual machine port.
+      const machineConnection = getBeltMachineConnectionProfile(b, state.placedBuildings || []);
+      for (const end of [
+        { x: -0.455, connected: machineConnection.input },
+        { x: 0.455, connected: machineConnection.output }
+      ]) {
+        if (!end.connected) continue;
+        ctx.fillStyle = "#101923";
+        ctx.fillRect(tile * (end.x - 0.045), -tile * 0.19, tile * 0.09, tile * 0.38);
+        ctx.fillStyle = "#64798a";
+        ctx.globalAlpha = 0.82;
+        ctx.fillRect(tile * (end.x - 0.026), -tile * 0.16, tile * 0.052, tile * 0.32);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#a9bacb";
+        ctx.fillRect(tile * (end.x - 0.012), -tile * 0.145, tile * 0.024, tile * 0.29);
+      }
       // Rounded transfer elbow for a perpendicular upstream conveyor.
       // Visual only: item routing remains simulation-owned.
       if (turnProfile) {
