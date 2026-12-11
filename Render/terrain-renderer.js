@@ -1,4 +1,4 @@
-import { isTileUnlocked } from "../Core/simulation.js";
+import { isTileUnlocked } from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
 import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { BIOME_FIELD_EVENTS } from "../Core/biome-events.js";
 import { getBiomeDecorationClearanceTiles, shouldDrawBiomeFormation } from "./biome-profiles.js";
