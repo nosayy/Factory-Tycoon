@@ -688,3 +688,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Pre túto dlhšiu cestu pohyb → ručná ťažba → inventár je nastavený samostatný 60-sekundový limit; úspešný beh sa tým nespomaľuje.
 - [x] Screenshoty biomov zostávajú zámerne bez workerov, aby bola viditeľná grafika terénu a budov. Nepridávať botov do týchto záberov.
 - [ ] Spustiť a potvrdiť nový kompletný CI beh po úprave desktopového testu. Až po úspechu uzavrieť optimalizáciu screenshotových testov.
+
+
+## 12. 12. 2026 — Oprava výberu predmetov v batohu
+
+- [x] Diagnostika screenshotov z CI: medená ruda mala v inventári množstvo `0×`, no tlačidlo zostávalo aktívne. Kliknutie preto vytvorilo iba dočasný výber; nasledujúca synchronizácia inventára (`syncLegacyCarry`) správne obnovila prvú skutočne nesenú surovinu — železnú rudu. Nešlo o chybu Chromium ani o pomalý test.
+- [x] `Ui/inventory.js`: predmety s nulovým množstvom sú teraz deaktivované, vizuálne utlmené a označené `aria-pressed` podľa aktuálneho výberu. Hráč tak nemôže vybrať surovinu, ktorú nenesie.
+- [x] `tests/e2e/factory.spec.js`: scenár pohyb → ručná ťažba → batoh teraz overuje, že prázdna medená ruda je deaktivovaná a dostupná vyťažená železná ruda sa dá vybrať.
+- [x] Nový screenshot tour v CI behu `48939495364` trval 15 sekúnd (06:03:58–06:04:13 UTC); cache hit preskočil opätovnú inštaláciu Chromium. Screenshoty sú dostupné v [artefakte 16601591194](https://github.com/nosayy/Factory-Tycoon/actions/runs/48939495364/artifacts/16601591194).
+- [ ] Potvrdiť nový kompletný desktop/mobile Chromium beh po oprave inventára; dovtedy screenshotovú optimalizáciu neuzatvárať.
