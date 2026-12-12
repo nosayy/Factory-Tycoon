@@ -42,8 +42,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: factory-tycoon-browser-evidence
+          # Keep only visual evidence. Traces, videos and HTML reports made
+          # these artifacts grow to 100–220 MB without helping screenshot QA.
           path: |
-            test-results/
-            playwright-report/
+            test-results/**/*.png
           if-no-files-found: ignore
-          retention-days: 14
+          compression-level: 9
+          retention-days: 3
