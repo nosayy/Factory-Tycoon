@@ -1204,7 +1204,11 @@ function loop(now) {
 }
 
 updateHud();
-if (window.__factoryBiomePreviewMode === true) {
+if (window.__factoryLogisticsPreviewMode === true) {
+  document.getElementById("main-menu")?.classList.add("hidden");
+  document.getElementById("tutorial-box")?.classList.add("hidden");
+  window.__factoryLogisticsPreviewReady = false;
+} else if (window.__factoryBiomePreviewMode === true) {
   document.getElementById("main-menu")?.classList.add("hidden");
   document.getElementById("tutorial-box")?.classList.add("hidden");
   window.__factoryDebugVisitBuildingShowcase?.();
