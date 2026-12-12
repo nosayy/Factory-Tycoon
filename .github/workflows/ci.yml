@@ -53,9 +53,9 @@ jobs:
         run: |
           rm -rf screenshots
           mkdir -p screenshots
-      - name: Capture final logistics and mobile gameplay screenshots before regression tests
+      - name: Capture final astronaut direction and gameplay screenshots before regression tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
-        run: npx playwright test --grep "character preview|fixed mobile gameplay evidence|all-elements preview|building animation evidence|logistics preview" --retries=0
+        run: npx playwright test --grep "player preview|player gameplay" --retries=0
       - name: Upload requested visual evidence immediately
         if: always()
         uses: actions/upload-artifact@v6
@@ -68,16 +68,16 @@ jobs:
       - name: Commit visual evidence independently of regression tests
         if: always()
         run: |
-          if [ -s screenshots/02-preview-all.png ] && [ -s screenshots/01-gameplay-fixed.png ]; then
+          if [ -s screenshots/01-player-8dirs.png ] && [ -s screenshots/02-player-gameplay.png ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A screenshots/
             if ! git diff --cached --quiet; then
-              git commit -m "Update fixed gameplay and all-elements preview screenshots"
+              git commit -m "Add final astronaut direction and gameplay screenshots"
               git push origin HEAD:"${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
             fi
           else
-            echo "Visual evidence incomplete; screenshots were not committed."
+            echo "Player screenshot evidence incomplete; screenshots were not committed."
           fi
       - name: Check JavaScript syntax
         if: always()
