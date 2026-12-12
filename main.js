@@ -148,14 +148,14 @@ if (window.__factoryDebugMode === true) {
     }
     state.exploredTiles = [...explored];
     state.placedBuildings = Object.entries(BUILDINGS).map(([type, definition], index) => {
-      // Three columns and five rows keep every footprint inside the inspection
-      // frame, with enough separation for the sprite silhouettes and labels.
-      const col = index % 3;
-      const row = Math.floor(index / 3);
+      // Four columns and four rows keep the full buildable catalogue readable
+      // above the separate row of unique starter facilities.
+      const col = index % 4;
+      const row = Math.floor(index / 4);
       const w = Math.max(1, Number(definition.footprintW) || 1);
       const h = Math.max(1, Number(definition.footprintH) || 1);
       return {
-        id: `qa_showcase_${type}`, type, x: 28 + col * 6, y: 31 + row * 3,
+        id: `qa_showcase_${type}`, type, x: 27 + col * 4, y: 30 + row * 4,
         w, h, dir: { dx: 1, dy: 0 }, enabled: true,
         inputs: {}, outputs: {}, storage: {}, items: [],
         bufferOut: 0, bufferItem: null, bufferCount: 0,
@@ -163,22 +163,22 @@ if (window.__factoryDebugMode === true) {
         durability: 100, maxDurability: 100
       };
     });
-    state.hub.x = 26; state.hub.y = 41;
-    state.furnaceSite.x = 32; state.furnaceSite.y = 41;
+    state.hub.x = 26; state.hub.y = 50;
+    state.furnaceSite.x = 32; state.furnaceSite.y = 50;
     state.furnaceSite.completed = false;
     state.furnaceSite.deliveredIron = 2; state.furnaceSite.deliveredCoal = 1;
-    state.marketPost.x = 38; state.marketPost.y = 41;
-    state.expeditionPad.x = 44; state.expeditionPad.y = 41;
-    state.launchPad.x = 50; state.launchPad.y = 41;
+    state.marketPost.x = 38; state.marketPost.y = 50;
+    state.expeditionPad.x = 44; state.expeditionPad.y = 50;
+    state.launchPad.x = 50; state.launchPad.y = 50;
     state.launchPad.phaseIndex = 2; state.launchPad.completed = false;
-    state.player.x = 39; state.player.y = 38;
+    state.player.x = 39; state.player.y = 47;
     state.playerMoveTarget = null; state.playerPath = [];
     guideApi?.close?.();
     // The objective/tutorial card is useful during normal play, but obscures
     // the dedicated building inspection frame. Hide it only in this debug QA scene.
     document.getElementById("tutorial-box")?.classList.add("hidden");
-    state.camera = { x: 39, y: 30 };
-    // Move the gallery into the central inspection band; special structures remain below it.
+    state.camera = { x: 38, y: 33 };
+    // Center the compact four-column catalogue and keep unique facilities on a separate lower row.
     state.zoom = 0.68;
     return true;
   };
