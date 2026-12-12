@@ -34,6 +34,7 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
         label: labelVisibility.name ? `QA-${index + 1} • ${labels[index % labels.length]}` : null,
         statusLabel: labelVisibility.status ? (index % 2 ? "PRESUN" : "PRACUJE") : null,
         robotProfile: getRobotVisualProfile(profession),
+        profession,
         isBot: true,
         workProfile: index % 3 === 0 ? getBotWorkVisualProfile(profession, "assembler") : null
       });
@@ -97,6 +98,7 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
       label: labelVisibility.name ? `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}` : null,
       statusLabel: labelVisibility.status ? (workplace ? (atWork ? "PRACUJE" : "PRESUN") : "VOĽNÝ") : null,
       robotProfile: getRobotVisualProfile(profession),
+      profession,
       isBot: true,
       workProfile
     });
@@ -135,7 +137,8 @@ export function drawPlayerAvatars(ctx, state, tile, animationTime) {
       facingKey: rp,
       animState: rp.animState || "idle",
       mineProgress: rp.mineProgress || 0,
-      label: labelVisibility.name ? "SPOLUHRÁČ" : null
+      label: labelVisibility.name ? "SPOLUHRÁČ" : null,
+      remote: true
     });
   }
 
