@@ -403,7 +403,7 @@ export function setupManagementUi(state) {
       return `<article style="padding:12px;background:#172554;border:1px solid #334155;border-radius:10px;margin-bottom:9px;">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><strong>${contract.name}</strong><span style="font-size:10px;color:#67e8f9;white-space:nowrap;">${biomeNames[contract.biome] || contract.biome}</span></div>
         <p style="font-size:11px;color:#cbd5e1;line-height:1.45;margin:7px 0;">${contract.description}</p>
-        <div style="font-size:11px;color:#94a3b8;line-height:1.6;">Trvanie: <strong>${expeditionDuration} s</strong> • Odmeny: <strong>+${contract.credits} CR</strong><br>Materiály: ${costs}<br>Návrat: ${rewards}<br>Dokončené v bióme: <strong>${count}</strong>${contract.weatherRisk.length ? "<br>Rizikové počasie: " + contract.weatherRisk.join(", ") + " (strata " + Math.round(contract.riskLoss * 100) + " %)" : ""}</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6;">Trvanie: <strong>${expeditionDuration} s</strong> • Odmeny: <strong>+${contract.credits} CR</strong><br>Materiály: ${costs}<br>Získané suroviny: ${rewards}<br>Dokončené v bióme: <strong>${count}</strong>${contract.weatherRisk.length ? "<br>Rizikové počasie: " + contract.weatherRisk.join(", ") + " (strata " + Math.round(contract.riskLoss * 100) + " %)" : ""}</div>
         <button type="button" data-expedition-start="${contract.id}" ${client || mission.status !== "idle" || !ready || !unlocked || !affordable ? "disabled" : ""} style="width:100%;padding:10px;margin-top:9px;border-radius:8px;border:1px solid #0e7490;background:#155e75;color:white;font-weight:800;">VYSLIŤ EXPEDÍCIU</button>
         ${!unlocked ? '<small style="display:block;color:#fbbf24;margin-top:5px;">Najprv odomkni tento bióm.</small>' : ""}
         ${!ready ? '<small style="display:block;color:#fbbf24;margin-top:5px;">Vyžaduje Štartovací modul, Termálnu ochranu a 2 archívne dáta.</small>' : ""}
@@ -436,7 +436,7 @@ export function setupManagementUi(state) {
         </header>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;">
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">FLOTILA</small><strong style="display:block;font-size:22px;">${drones.length} / 2</strong></div>
-          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">STROJE NA SERVISE</small><strong style="display:block;font-size:22px;">${drones.filter(d => d.targetBuildingId).length}</strong></div>
+          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">STROJE V SERVISE</small><strong style="display:block;font-size:22px;">${drones.filter(d => d.targetBuildingId).length}</strong></div>
         </div>
         ${drones.map((drone) => {
           const target = machines.find(b => b.id === drone.targetBuildingId);
@@ -472,7 +472,7 @@ export function setupManagementUi(state) {
             </select>
           </article>`;
         }).join("") || '<p style="color:#94a3b8;">Zatiaľ nemáš servisný dron.</p>'}
-        <button type="button" data-drone-buy ${client || drones.length >= 2 || Number(state.credits) < 220 || (Number(state.hub?.storage?.wire_coil) || 0) < 2 || (Number(state.hub?.storage?.power_coil) || 0) < 1 ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #22d3ee;background:#155e75;color:white;font-weight:800;">OBSTARAŤ DRON — 220 CR + 2 DRÔTOVÉ + 1 ENERGETICKÁ CIEVKA</button>
+        <button type="button" data-drone-buy ${client || drones.length >= 2 || Number(state.credits) < 220 || (Number(state.hub?.storage?.wire_coil) || 0) < 2 || (Number(state.hub?.storage?.power_coil) || 0) < 1 ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #22d3ee;background:#155e75;color:white;font-weight:800;">OBSTARAŤ DRON — 220 CR + 2× MEDENÝ DRÔT + 1× INDUKČNÁ CIEVKA</button>
         
       </section>`;
   }
@@ -529,7 +529,7 @@ export function setupManagementUi(state) {
     const networkIssues = (lineHealth.network?.routes || []).filter((route) => route.status !== "connected");
     const networkIssuesHtml = networkIssues.slice(0, 4).map((route) => `
         <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.12);">
-          <span><strong>Trasa ${route.sourceType}</strong> <span style="color:#94a3b8;">(${route.sourceId})</span> <span style="color:#7dd3fc;">[${route.x}, ${route.y}]</span><br><span style="color:#cbd5e1;">${route.loops ? "Slučka sa vracia do zdroja alebo vlastnej trasy." : route.truncated ? "Trasovanie dosiahlo bezpečnostný limit." : "Chýbajúci úsek dopravníka: " + route.gaps + "."}</span></span>
+          <span><strong>Trasa ${BUILDING_META[route.sourceType]?.name || route.sourceType}</strong> <span style="color:#94a3b8;">(${route.sourceId})</span> <span style="color:#7dd3fc;">[${route.x}, ${route.y}]</span><br><span style="color:#cbd5e1;">${route.loops ? "Slučka sa vracia do zdroja alebo vlastnej trasy." : route.truncated ? "Trasovanie dosiahlo bezpečnostný limit." : "Chýbajúci úsek dopravníka: " + route.gaps + "."}</span></span>
           <strong style="color:#f87171;white-space:nowrap;">${route.status === "isolated" ? "ODPOJENÁ" : "SKONTROLOVAŤ"}</strong>
         </div>`).join("");
     const bottleneckHtml = machineIssuesHtml + networkIssuesHtml ||
@@ -540,7 +540,7 @@ export function setupManagementUi(state) {
         <div style="padding-top:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
           <strong style="font-size:11.5px;color:#e0f2fe;">DIAGNOSTIKA VÝROBY A LOGISTIKY</strong>
-          <span style="color:#94a3b8;">${lineCounts.running || 0}/${lineHealth.total} strojov · ${logisticsCounts.running || 0}/${logisticsTotal} uzlov OK</span>
+          <span style="color:#94a3b8;">${lineCounts.running || 0}/${lineHealth.total} strojov · ${logisticsCounts.running || 0}/${logisticsTotal} uzlov v poriadku</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;">
           <span style="background:#14532d;padding:3px 6px;border-radius:5px;color:#bbf7d0;">Stroje OK: ${lineCounts.running || 0}</span>
@@ -809,7 +809,7 @@ export function setupManagementUi(state) {
           <span style="color:#7dd3fc;font-weight:700;">${title}</span>
           ${extraHtml}
         </div>
-        ${html || '<div style="color:#94a3b8;">Prázdne</div>'}
+        ${html || '<div style="color:#94a3b8;">Žiadne položky.</div>'}
 </div>`;
     };
     const storages = (state.placedBuildings || []).filter((b) => b.type === "storage");
