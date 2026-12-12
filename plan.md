@@ -5,7 +5,8 @@
 - [x] Zachované rozšírené generovanie ložísk a kompatibilná funkcia biomového lookupu pre novšie systémy.
 - [x] Zachované nové SVG štruktúry HUB-u a centrálnej pece vrátane všetkých jej fáz; ich assety a aktuálne napojenie rendererov sa nemenia.
 - [~] Statický build a screenshotová prehliadka piatich biomov prešli; unit testy odhalili staré testovacie súradnice z organickej mapy, ktoré sa upravujú na pôvodné 13-regionové rozloženie.
-- [ ] Dokončiť celý testovací beh po zosúladení testovacích súradníc.
+- [~] Statický build a Chromium screenshotová kontrola prešli; unit testy dosiahli 544/545. Zostávajúca chyba bola druhý zastaraný co-op test so vzdialenou pozíciou, ktorý sa zosúlaďuje s odomykacím bodom pôvodnej mapy.
+- [ ] Opakovať kompletný testovací beh.
 
 ## Redizajn hráča a kolonistov — 12. 12. 2026
 
