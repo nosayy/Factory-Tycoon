@@ -217,6 +217,9 @@ export function setupControls(canvas, state, options = {}) {
         const target = state.hoverTile;
         if (target && deployFactoryBlueprint(state, button.getAttribute("data-build-blueprint-place"), target.x, target.y)) {
           blueprintPanel.hidden = true;
+          submenuEl.style.flexWrap = "nowrap";
+          submenuEl.style.overflowY = "hidden";
+          submenuEl.style.maxHeight = "";
           blueprintToggle.setAttribute("aria-expanded", "false");
           blueprintToggle.classList.remove("active");
         }
@@ -225,6 +228,9 @@ export function setupControls(canvas, state, options = {}) {
     blueprintToggle.addEventListener("click", () => {
       const open = blueprintPanel.hidden;
       blueprintPanel.hidden = !open;
+      submenuEl.style.flexWrap = open ? "wrap" : "nowrap";
+      submenuEl.style.overflowY = open ? "auto" : "hidden";
+      submenuEl.style.maxHeight = open ? "45vh" : "";
       blueprintToggle.setAttribute("aria-expanded", String(open));
       blueprintToggle.classList.toggle("active", open);
       if (open) renderBlueprintList();
