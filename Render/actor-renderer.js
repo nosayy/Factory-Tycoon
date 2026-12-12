@@ -12,6 +12,33 @@ export function getActorLabelVisibility(tile) {
 }
 
 export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy) {
+  // Disposable screenshot-tour actors: only populated by the ?debug E2E seam.
+  // They make workers visible in every QA camera frame without altering saves.
+  const qaBots = Array.isArray(state._qaBotPositions) ? state._qaBotPositions : [];
+  if (qaBots.length) {
+    const colors = ["#86efac", "#fbbf24", "#67e8f9", "#c4b5fd", "#fb7185", "#fda4af"];
+    const professions = ["botanist", "miner", "technician", "engineer", "logistician", "scout", "medic", "entertainer"];
+    const labels = ["BOT", "BAN", "TECH", "INZ", "LOG", "PR", "MED", "AN"];
+    for (let index = 0; index < qaBots.length; index++) {
+      const bot = qaBots[index];
+      if (bot.x < minTx - 1 || bot.x > maxTx + 1 || bot.y < minTy - 1 || bot.y > maxTy + 1) continue;
+      const profession = professions[index % professions.length];
+      const labelVisibility = getActorLabelVisibility(tile);
+      drawEngineerAvatarSprite(ctx, bot.x, bot.y, tile, animationTime, {
+        fillColor: colors[index % colors.length],
+        strokeColor: "#0f172a",
+        dirX: index % 2 ? -1 : 1,
+        dirY: index % 3 ? 0.35 : -0.25,
+        facingKey: bot,
+        animState: index % 3 === 0 ? "work" : index % 3 === 1 ? "walk" : "idle",
+        label: labelVisibility.name ? `QA-${index + 1} • ${labels[index % labels.length]}` : null,
+        statusLabel: labelVisibility.status ? (index % 2 ? "PRESUN" : "PRACUJE") : null,
+        robotProfile: getRobotVisualProfile(profession),
+        isBot: true,
+        workProfile: index % 3 === 0 ? getBotWorkVisualProfile(profession, "assembler") : null
+      });
+    }
+  }
   const colonists = state.colony?.colonists || [];
   const colonistLayoutSignature = [
     [state.hub,state.furnaceSite,state.expeditionPad,state.marketPost,state.launchPad].map((r) => r ? [r.x,r.y,r.w||1,r.h||1].join(":") : "-").join(","),
