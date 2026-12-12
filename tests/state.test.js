@@ -44,6 +44,19 @@ test("alternates A/B slots and increments the save sequence", () => {
   assert.equal(loadGame().credits, 345);
 });
 
+test("persists the current world layout version without repeating map migration on reload", () => {
+  localStorage.clear();
+  const state = createInitialState();
+  assert.equal(saveGame(state), true);
+
+  const envelope = JSON.parse(localStorage.getItem(SAVE_KEY_A));
+  assert.equal(envelope.payload.worldLayoutVersion, state.worldLayoutVersion);
+
+  const restored = loadGame();
+  assert.equal(restored.worldLayoutVersion, state.worldLayoutVersion);
+  assert.doesNotMatch(restored.statusMessage, /dostal nové rozloženie/i);
+});
+
 test("recovers the previous valid slot when the newest slot is corrupt", () => {
   localStorage.clear();
   const state = createInitialState();

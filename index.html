@@ -18,6 +18,22 @@
       <div id="factory-debug-metrics"></div>
       <ol id="factory-debug-list" aria-live="polite"></ol>
       <footer><button id="factory-debug-copy" type="button">KOPÍROVAŤ</button><button id="factory-debug-mark" type="button">OZNAČIŤ</button><button id="factory-debug-clear" type="button">VYMAZAŤ</button><button id="factory-debug-close" type="button">ZAVRIEŤ</button></footer>
+      <form id="factory-debug-mark-form" class="hidden">
+        <label for="factory-debug-mark-input">POPÍŠ PROBLÉM</label>
+        <input id="factory-debug-mark-input" type="text" maxlength="240" autocomplete="off" placeholder="Čo sa pokazilo?">
+        <div class="factory-debug-form-actions">
+          <button id="factory-debug-mark-save" type="button">ULOŽIŤ OZNAČENIE</button>
+          <button id="factory-debug-mark-cancel" type="button">ZRUŠIŤ</button>
+        </div>
+      </form>
+      <section id="factory-debug-copy-fallback" class="hidden">
+        <label for="factory-debug-copy-text">DIAGNOSTICKÝ REPORT</label>
+        <textarea id="factory-debug-copy-text" rows="6" readonly aria-label="Diagnostický report na skopírovanie"></textarea>
+        <div class="factory-debug-form-actions">
+          <button id="factory-debug-copy-select" type="button">OZNAČIŤ TEXT</button>
+          <button id="factory-debug-copy-close" type="button">ZAVRIEŤ</button>
+        </div>
+      </section>
     </div>
   </section>
 

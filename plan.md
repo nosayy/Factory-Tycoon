@@ -982,3 +982,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Dokončiť kontrolu uloženia/migrácií, pohybu/kolízií, stavania, ťažby, výroby, logistiky, výskumu, ekonomiky, kolonistov, dronov, expedícií, UI a multiplayeru.
 - [ ] Vizuálne skontrolovať 80×80 mapu a päť biomov; unit testy samy osebe nepotvrdzujú správne vykreslenie.
 - Poznámka: tento commit upravuje iba CI/testovací tok a plán auditu; nemení hernú logiku ani assety.
+
+
+## 12. 12. 2026 — Opravy po prvom plnom Chromium behu
+- [x] Browser suite po odblokovaní funkčných testov: 22 prešlo, 6 zlyhalo, 3 preskočené. Väčšina chýb bola v diagnostickom UI, ktorého JS obsluhoval formulár a fallback kopírovania, ale HTML prvky chýbali.
+- [x] Doplnené UI na ručné označenie problému a bezpečný fallback pri blokovanej schránke.
+- [x] Minimapa dostala prístupný názov priamo na canvas; panel si ponecháva vlastný dynamický názov.
+- [x] Ukladanie teraz zapisuje aj `worldLayoutVersion`; predtým ho save payload vynechával a po načítaní sa opakovane zobrazovala hláška o migrácii mapy.
+- [ ] Znovu spustiť browser suite a potvrdiť opravy; pokračovať v audite co-op synchronizácie, pece, výkonu a vizuálu mapy.

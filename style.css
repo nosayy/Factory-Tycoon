@@ -3319,3 +3319,52 @@ html.debug-mode #factory-debug-toggle { display: flex; }
 @media (max-width: 699px) {
   #btn-management { font-size: 7.6px !important; }
 }
+
+
+/* Debug report and manual issue marker: available only in explicit ?debug mode. */
+#factory-debug-mark-form,
+#factory-debug-copy-fallback {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid rgba(125, 211, 252, .35);
+  border-radius: 6px;
+  background: rgba(15, 23, 42, .96);
+}
+#factory-debug-mark-form.hidden,
+#factory-debug-copy-fallback.hidden { display: none; }
+#factory-debug-mark-form label,
+#factory-debug-copy-fallback label {
+  color: #9fb3c8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+#factory-debug-mark-input,
+#factory-debug-copy-text {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 7px;
+  border: 1px solid #475569;
+  border-radius: 5px;
+  background: #0b1422;
+  color: #e2e8f0;
+  font: 11px/1.4 ui-monospace, monospace;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#factory-debug-copy-text { min-height: 100px; resize: vertical; }
+.factory-debug-form-actions { display: flex; gap: 6px; }
+.factory-debug-form-actions button {
+  min-height: 34px;
+  flex: 1;
+  padding: 5px;
+  border: 1px solid #475569;
+  border-radius: 5px;
+  background: #243247;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  touch-action: manipulation;
+}

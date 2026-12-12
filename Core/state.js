@@ -568,6 +568,7 @@ export function getSaveSlotInfo(slot = 1) {
 function buildSavePayload(state) {
   return {
     version: 3,
+    worldLayoutVersion: state.worldLayoutVersion || WORLD_LAYOUT_VERSION,
     planetId: state.planetId,
     planetName: state.planetName,
     mapSize: state.mapSize,

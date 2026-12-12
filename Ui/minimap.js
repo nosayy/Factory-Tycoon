@@ -113,6 +113,7 @@ export function setupMinimap(getState) {
     panel.classList.toggle("expanded", open);
     panel.setAttribute("aria-modal", open ? "true" : "false");
     panel.setAttribute("aria-label", open ? "Veľká mapa kolónie" : "Náhľad okolia kolónie");
+    canvas.setAttribute("aria-label", open ? "Veľká mapa kolónie" : "Zväčšený výrez okolia kolónie");
     document.body.classList.toggle("minimap-expanded", open);
     if (open) {
       mapZoom = 1; mapCenter = clampCenter(getState?.(), 1, null); lastDrawAt = 0;
