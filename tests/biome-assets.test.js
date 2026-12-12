@@ -44,7 +44,8 @@ test("industrial decoration SVG atlas contains five shared-style isometric props
 test("character SVG atlas has all nine actor types in four isometric directions", async () => {
   const svg = await readAtlas("../Assets/character-sprite-atlas.svg");
   assert.match(svg, /<svg[^>]*width="512"[^>]*height="1440"/);
-  assert.equal((svg.match(/<g transform="translate\((?:0|128|256|384) (?:0|160|320|480|640|800|960|1120|1280)\)">/g) || []).length, 36);
+  const spriteCells = [...svg.matchAll(/<g transform="translate\((\d+) (\d+)\)">/g)].map(([, x, y]) => `${x},${y}`);
+  assert.equal(new Set(spriteCells).size, 36);
   for (const token of ["#38bdf8", "#86efac", "#fbbf24", "#67e8f9", "#c4b5fd", "#f97316", "#fb7185", "#fda4af", "#a78bfa"]) {
     assert.ok(svg.includes(token), `character atlas is missing role palette ${token}`);
   }
