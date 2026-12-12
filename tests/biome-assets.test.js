@@ -46,7 +46,7 @@ test("character SVG atlas has all nine actor types in four isometric directions"
   assert.match(svg, /<svg[^>]*width="512"[^>]*height="1440"/);
   const spriteCells = [...svg.matchAll(/<g transform="translate\((\d+) (\d+)\)">/g)].map(([, x, y]) => `${x},${y}`);
   assert.equal(new Set(spriteCells).size, 36);
-  for (const token of ["#38bdf8", "#86efac", "#fbbf24", "#67e8f9", "#c4b5fd", "#f97316", "#fb7185", "#fda4af", "#a78bfa"]) {
+  for (const token of ["#38bdf8", "#86efac", "#fbbf24", "#5eead4", "#c4b5fd", "#f97316", "#fb7185", "#fda4af", "#a78bfa"]) {
     assert.ok(svg.includes(token), `character atlas is missing role palette ${token}`);
   }
   assert.ok(svg.includes('linearGradient id="armor"'));
