@@ -6,7 +6,7 @@ Original page: https://sdavgha.itch.io/pixel-worlds-sci-fi-space-props
 
 ## Import status
 
-This file is the curated selection/index for the user-provided archive. The PNG files themselves have **not** yet been imported into the game repository or wired into runtime rendering. Do not treat a filename in this list as an installed game asset.
+This file is the curated selection/index for the user-provided archive. Imported original 1x PNGs currently include the cargo and welding drones, two crystal props, a moon sample container, and a conveyor segment. These files are stored under matching category folders in this directory. They are asset-library imports only: they are **not yet connected to live game rendering**. The remaining entries below are candidates, not installed assets.
 
 The archive contains 488 separate transparent PNG props in 1x, 2x and 4x variants. The artwork uses a 64×32 px isometric tile at 1x (2:1 projection), light from top-left, and a shared bottom-centre pivot. The pivot belongs on the bottom corner of the world tile nearest the viewer. The 2x and 4x files are nearest-neighbour enlargements, not separately redrawn versions.
 
@@ -51,6 +51,15 @@ The archive contains 488 separate transparent PNG props in 1x, 2x and 4x variant
 - `Moon_Surface`: barren/moon surface props for matching biome areas.
 - `Buildings/ruined_dome_habitat_cracked`, `crashed_spaceship_wreck_half`, `abandoned_colony_house_damaged`, `satellite_crashed_into_ground`: ruin / exploration landmarks.
 - `Planet_Base/crashed_satellite_debris`, `rocket_engine_nozzle_wreck`, `burnt_meteor_fragment`: smaller wreckage props.
+
+## Imported asset files
+
+- `Robots_Drones/quadcopter_cargo_drone_1x.png`
+- `Robots_Drones/welding_drone_1x.png`
+- `Alien_Nature/glowing_cyan_crystal_cluster_1x.png`
+- `Alien_Nature/orange_crystal_shards_1x.png`
+- `Moon_Surface/moon_sample_container_1x.png`
+- `Planet_Base/conveyor_belt_section_1x.png`
 
 ## Integration rules
 
