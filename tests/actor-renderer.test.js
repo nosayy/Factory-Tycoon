@@ -30,8 +30,8 @@ test("actor renderer draws the local player through the shared avatar sprite", (
     remotePlayer: null,
     player: { x: 2, y: 3, dirX: 1, dirY: 0, animState: "idle" }
   }, 16, 1.5);
-  assert.ok(calls.includes("roundRect"));
-  assert.ok(calls.includes("arc"));
+  assert.equal(calls.includes("roundRect"), false);
+  assert.equal(calls.includes("arc"), false);
 });
 
 test("actor labels scale with zoom to avoid crowding at overview distance", () => {
