@@ -148,12 +148,14 @@ if (window.__factoryDebugMode === true) {
     }
     state.exploredTiles = [...explored];
     state.placedBuildings = Object.entries(BUILDINGS).map(([type, definition], index) => {
-      const col = index % 5;
-      const row = Math.floor(index / 5);
+      // Three columns and five rows keep every footprint inside the inspection
+      // frame, with enough separation for the sprite silhouettes and labels.
+      const col = index % 3;
+      const row = Math.floor(index / 3);
       const w = Math.max(1, Number(definition.footprintW) || 1);
       const h = Math.max(1, Number(definition.footprintH) || 1);
       return {
-        id: `qa_showcase_${type}`, type, x: 28 + col * 4, y: 25 + row * 4,
+        id: `qa_showcase_${type}`, type, x: 28 + col * 6, y: 22 + row * 3,
         w, h, dir: { dx: 1, dy: 0 }, enabled: true,
         inputs: {}, outputs: {}, storage: {}, items: [],
         bufferOut: 0, bufferItem: null, bufferCount: 0,
@@ -161,23 +163,23 @@ if (window.__factoryDebugMode === true) {
         durability: 100, maxDurability: 100
       };
     });
-    state.hub.x = 28; state.hub.y = 39;
-    state.furnaceSite.x = 33; state.furnaceSite.y = 39;
+    state.hub.x = 26; state.hub.y = 41;
+    state.furnaceSite.x = 32; state.furnaceSite.y = 41;
     state.furnaceSite.completed = false;
     state.furnaceSite.deliveredIron = 2; state.furnaceSite.deliveredCoal = 1;
-    state.marketPost.x = 38; state.marketPost.y = 39;
-    state.expeditionPad.x = 43; state.expeditionPad.y = 39;
-    state.launchPad.x = 48; state.launchPad.y = 39;
+    state.marketPost.x = 38; state.marketPost.y = 41;
+    state.expeditionPad.x = 44; state.expeditionPad.y = 41;
+    state.launchPad.x = 50; state.launchPad.y = 41;
     state.launchPad.phaseIndex = 2; state.launchPad.completed = false;
-    state.player.x = 40; state.player.y = 36;
+    state.player.x = 39; state.player.y = 38;
     state.playerMoveTarget = null; state.playerPath = [];
     guideApi?.close?.();
     // The objective/tutorial card is useful during normal play, but obscures
     // the dedicated building inspection frame. Hide it only in this debug QA scene.
     document.getElementById("tutorial-box")?.classList.add("hidden");
-    state.camera = { x: 40, y: 37 };
-    // Fit the complete building grid in the capture instead of clipping its top rows.
-    state.zoom = 0.56;
+    state.camera = { x: 39, y: 33 };
+    // Center the taller three-column gallery so lower rows are not lost below the frame.
+    state.zoom = 0.68;
     return true;
   };
 
