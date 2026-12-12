@@ -208,6 +208,28 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       ctx.restore();
       return drawn;
     })();
+    // In the dedicated building gallery, identify each production object at
+    // its actual world position. Labels stay out of normal gameplay.
+    if (typeof window !== "undefined" && window.__factoryBuildingPreviewMode === true) {
+      const label = String(def.name || b.type).toUpperCase();
+      const fontSize = Math.max(8, Math.min(13, tile * 0.19));
+      ctx.save();
+      ctx.font = `800 ${fontSize}px system-ui,sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const labelWidth = Math.min(tile * 2.8, ctx.measureText(label).width + 12);
+      const labelY = py + tile * 2.02;
+      ctx.fillStyle = "rgba(7, 17, 25, .88)";
+      ctx.strokeStyle = "rgba(116, 190, 211, .72)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(cx - labelWidth / 2, labelY - fontSize * 0.78, labelWidth, fontSize * 1.56, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#e7f6fb";
+      ctx.fillText(label, cx, labelY, labelWidth - 8);
+      ctx.restore();
+    }
     if (spriteDrawn) {
       // Preserve live information on top of the authored sprite art.
       // The authored atlas sprite owns its lamps and emissive details.
