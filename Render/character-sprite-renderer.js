@@ -78,6 +78,7 @@ export function drawSvgCharacter(ctx, x, y, tile, time, options = {}) {
   ctx.restore();
   const label = options.label || "";
   if (label) {
+    ctx.save();
     const font = Math.max(8, Math.floor(tile * 0.18));
     ctx.font = `700 ${font}px system-ui,sans-serif`;
     const width = ctx.measureText(label).width + 10;
@@ -85,6 +86,7 @@ export function drawSvgCharacter(ctx, x, y, tile, time, options = {}) {
     ctx.strokeStyle = options.fillColor || "#38bdf8"; ctx.strokeRect(cx - width / 2, groundY - size * 1.36, width, font + 5);
     ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(label, cx, groundY - size * 1.36 + (font + 5) / 2);
+    ctx.restore();
   }
   return true;
 }
@@ -128,6 +130,7 @@ export function drawSvgDrone(ctx, x, y, tile, time, name, mode, phase, statusLab
   ctx.globalAlpha = blink; ctx.beginPath(); ctx.arc(0, -size * .08, tile * .035, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
   ctx.restore();
   if (name) {
+    ctx.save();
     const label = `${name} MK-${tier}`, font = Math.max(8, Math.floor(tile * .16));
     ctx.font = `700 ${font}px system-ui,sans-serif`;
     const width = ctx.measureText(label).width + 10, tagY = y * tile - size * .9;
@@ -136,6 +139,7 @@ export function drawSvgDrone(ctx, x, y, tile, time, name, mode, phase, statusLab
     ctx.strokeRect(cx - width / 2, tagY, width, font + 5);
     ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, cx, tagY + (font + 5) / 2);
     if (statusLabel) { ctx.font = `700 ${Math.max(7, font - 2)}px system-ui,sans-serif`; ctx.fillStyle = "rgba(5,20,32,.82)"; ctx.fillRect(cx - width / 2, tagY + font + 7, width, font + 2); ctx.fillStyle = "#dbeafe"; ctx.fillText(statusLabel, cx, tagY + font + 8 + (font + 2) / 2); }
+    ctx.restore();
   }
   return true;
 }
