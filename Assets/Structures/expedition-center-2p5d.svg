@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Expedičná stanica — prieskum a výpravy</title>
+<defs>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#d5e0e5"/><stop offset=".48" stop-color="#6e8492"/><stop offset="1" stop-color="#263d4d"/></linearGradient>
+ <linearGradient id="side" x2="0" y2="1"><stop stop-color="#496274"/><stop offset="1" stop-color="#172b3b"/></linearGradient>
+ <linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#e6ffff"/><stop offset=".38" stop-color="#51d9eb"/><stop offset="1" stop-color="#164866"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<ellipse cx="512" cy="850" rx="340" ry="76" fill="#06131c" opacity=".42" filter="url(#shadow)"/>
+<path d="M512 680 850 790 512 930 174 790Z" fill="#142936" stroke="#071722" stroke-width="16"/>
+<path d="M174 790v28l338 132v-30Z" fill="#304b5a"/><path d="M850 790v28L512 950v-30Z" fill="#405a68"/>
+<path d="m212 786 300-82 300 82-300 116Z" fill="url(#steel)" stroke="#1b303d" stroke-width="12"/>
+<path d="m250 786 262-70 262 70-262 100Z" fill="#1c3443" stroke="#b6c8d0" stroke-width="8"/>
+<path d="M318 779 512 830 706 779" fill="none" stroke="#49d9eb" stroke-width="8" opacity=".8"/>
+<!-- reinforced expedition hangar -->
+<path d="M328 450 512 377 696 450 696 677 512 752 328 677Z" fill="#172b3a" stroke="#0a1823" stroke-width="14"/>
+<path d="M328 450 512 377 696 450 512 527Z" fill="url(#steel)" stroke="#172b3a" stroke-width="8"/>
+<path d="M328 450 512 527 512 752 328 677Z" fill="#526b7a"/><path d="M696 450 512 527 512 752 696 677Z" fill="url(#side)"/>
+<!-- wide illuminated mission bay -->
+<path d="M405 541 512 586 619 541 619 675 512 720 405 675Z" fill="#0c1e2b" stroke="#a9c2ce" stroke-width="10"/>
+<path d="M425 552 512 588 599 552 599 661 512 698 425 661Z" fill="url(#glass)" stroke="#18384b" stroke-width="8"/>
+<path d="M512 588V698M425 607 512 643 599 607" fill="none" stroke="#d4ffff" stroke-width="7" opacity=".72"/>
+<path d="M455 670 512 694 569 670" fill="none" stroke="#8cf6ff" stroke-width="8" filter="url(#glow)"/>
+<!-- upper command canopy -->
+<path d="M370 440 512 383 654 440 512 500Z" fill="#243f52" stroke="#0b1c29" stroke-width="10"/>
+<path d="M410 438 512 397 614 438 512 480Z" fill="#1b526d" stroke="#a4dce6" stroke-width="6"/>
+<path d="M435 438 512 407 589 438 512 469Z" fill="url(#glass)"/>
+<!-- satellite dish and signal mast -->
+<path d="M512 384V285" stroke="#c3d2d9" stroke-width="14"/><path d="M512 285V245" stroke="#50e5f3" stroke-width="9" filter="url(#glow)"/>
+<path d="M512 294 431 250Q420 312 512 326Q604 312 593 250Z" fill="#426174" stroke="#c3d2d9" stroke-width="9"/>
+<path d="M512 294 438 254M512 294 586 254M512 294V319" stroke="#72e8f4" stroke-width="5"/>
+<circle cx="512" cy="294" r="13" fill="#e1ffff" filter="url(#glow)"/>
+<!-- side equipment lockers -->
+<path d="M348 493 388 509 388 627 348 611Z" fill="#253e50" stroke="#0e202d" stroke-width="7"/><path d="M636 509 676 493 676 611 636 627Z" fill="#253e50" stroke="#0e202d" stroke-width="7"/>
+<g fill="#55e4f1" filter="url(#glow)"><rect x="358" y="535" width="19" height="7" rx="3"/><rect x="647" y="535" width="19" height="7" rx="3"/></g>
+<g stroke="#b5c6cf" stroke-width="7"><path d="M358 562h20M358 579h20M646 562h20M646 579h20"/></g>
+<!-- expedition launch crates -->
+<g stroke="#172b39" stroke-width="7"><path d="m263 698 48-20 51 21-50 23Z" fill="#c08a42"/><path d="M263 698v56l49 23v-55Z" fill="#75502e"/><path d="m312 722 50-23v55l-50 23Z" fill="#986b39"/><path d="m663 699 50-21 49 20-49 24Z" fill="#c08a42"/><path d="M663 699v55l50 23v-55Z" fill="#75502e"/><path d="m713 723 49-25v56l-49 23Z" fill="#986b39"/></g>
+<g fill="none" stroke="#f0c16d" stroke-width="6"><path d="m276 704 36 17 36-17m-36 17v43M676 705l37 18 36-18m-36 18v43"/></g>
+<!-- path lights and antenna indicators -->
+<g fill="#5de8f4" filter="url(#glow)"><circle cx="330" cy="776" r="8"/><circle cx="694" cy="776" r="8"/><circle cx="512" cy="736" r="9"/></g>
+<g stroke="#d7a24a" stroke-width="8" stroke-dasharray="20 13" fill="none"><path d="M300 784 512 870 724 784"/></g>
+</svg>

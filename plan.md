@@ -1156,3 +1156,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Zachované existujúce ID SVG, renderovací hook, atlasové mapovanie a herná logika.
 - [ ] Vizuálne potvrdiť HUB priamo v hernej scéne na mobile/Chromium.
 - [ ] Ďalej skontrolovať štyri stavy centrálnej pece a ich zhodu s referenčnou mapou; expedícia a výkupňa zostávajú samostatné objekty.
+
+
+## Špeciálne stavby — expedícia a výkupňa, 12. 12. 2026
+
+- [x] Expedícia má vlastný izometrický SVG objekt: presklený hangár pre výpravy, široké vstupné dvere, komunikačnú anténu, servisné skrinky a zásobovacie debny.
+- [x] Výkupňa má vlastný odlišný SVG objekt: obchodný prístrešok, čitateľné označenie SELL, výkupný pult, váhu, debny a obchodné svetlá.
+- [x] Obe stavby sú namapované na existujúce ID `expedition_center` a `market_post`; pôvodné herné interakcie, stav misií, predaj a geometria ostávajú bez zmeny.
+- [x] Pridané testy existencie a mapovania oboch samostatných SVG assetov.
+- [ ] Vizuálne overiť ich veľkosť a čitateľnosť priamo v hernej scéne na mobile/Chromium.
+- [ ] Nasleduje kontrola štyroch fáz centrálnej pece a jej napojenia na postup dodávania materiálov.

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Výkupňa surovín — obchodné a predajné miesto</title>
+<defs>
+ <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#c69a5a"/><stop offset=".5" stop-color="#80582f"/><stop offset="1" stop-color="#3d3026"/></linearGradient>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#d8e1e4"/><stop offset=".5" stop-color="#778a94"/><stop offset="1" stop-color="#2a3e4b"/></linearGradient>
+ <linearGradient id="awning" x2="0" y2="1"><stop stop-color="#f8d58a"/><stop offset="1" stop-color="#bb782d"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<ellipse cx="512" cy="850" rx="330" ry="74" fill="#06131c" opacity=".4" filter="url(#shadow)"/>
+<path d="M512 688 838 790 512 928 186 790Z" fill="#202c34" stroke="#101b22" stroke-width="16"/>
+<path d="M186 790v28l326 128v-28Z" fill="#46545b"/><path d="M838 790v28L512 946v-28Z" fill="#2b3c46"/>
+<path d="m224 786 288-80 288 80-288 112Z" fill="url(#metal)" stroke="#1b303d" stroke-width="10"/>
+<path d="m260 786 252-68 252 68-252 98Z" fill="#263a45" stroke="#aebbc1" stroke-width="7"/>
+<!-- clearly commercial booth -->
+<path d="M346 484 512 416 678 484 678 679 512 746 346 679Z" fill="#2d3f49" stroke="#101d26" stroke-width="12"/>
+<path d="M346 484 512 550 678 484 512 416Z" fill="url(#metal)" stroke="#172934" stroke-width="9"/>
+<path d="M346 484 512 550 512 746 346 679Z" fill="#745332"/><path d="M678 484 512 550 512 746 678 679Z" fill="#3c4c54"/>
+<!-- broad striped canopy -->
+<path d="M300 463 512 378 724 463 512 550Z" fill="#253744" stroke="#101d27" stroke-width="12"/>
+<path d="M322 461 512 385 702 461 512 538Z" fill="url(#awning)" stroke="#e5c27d" stroke-width="7"/>
+<path d="M322 461 370 442 560 519 512 538Z" fill="#d8a85f"/><path d="M418 423 466 404 656 481 608 500Z" fill="#f3d28e"/><path d="M514 385 560 404 370 481 322 461Z" fill="#b87835"/>
+<!-- illuminated sign, intentionally legible at gameplay scale -->
+<path d="M390 474 512 523 634 474 512 425Z" fill="#102535" stroke="#e9c47d" stroke-width="7"/>
+<path d="M423 474 512 438 601 474 512 510Z" fill="#173f50" stroke="#69e6ee" stroke-width="5"/>
+<text x="512" y="480" text-anchor="middle" font-family="Arial,sans-serif" font-size="35" font-weight="800" letter-spacing="3" fill="#f6e5bb">SELL</text>
+<!-- service counter -->
+<path d="M380 570 512 623 644 570 644 677 512 730 380 677Z" fill="#182d3a" stroke="#0d1b25" stroke-width="9"/>
+<path d="M380 570 512 623 644 570 512 516Z" fill="#c28c4c" stroke="#4a3928" stroke-width="8"/>
+<path d="M408 580 512 622 616 580" fill="none" stroke="#f2d5a0" stroke-width="7"/>
+<path d="M432 639 512 671 592 639" fill="none" stroke="#e9bd73" stroke-width="8"/>
+<!-- weighing scale and resource crates -->
+<path d="M455 548 512 525 569 548 512 571Z" fill="#8b9aa0" stroke="#1a2c37" stroke-width="6"/>
+<path d="M512 532v28" stroke="#1a2c37" stroke-width="6"/><circle cx="512" cy="544" r="10" fill="#6fe8ef" filter="url(#glow)"/>
+<g stroke="#1a2932" stroke-width="6"><path d="m266 696 42-18 44 18-44 20Z" fill="#b58a4e"/><path d="M266 696v49l42 20v-49Z" fill="#74512f"/><path d="m308 716 44-20v49l-44 20Z" fill="#956d3e"/><path d="m672 696 44-18 42 18-42 20Z" fill="#b58a4e"/><path d="M672 696v49l44 20v-49Z" fill="#74512f"/><path d="m716 716 42-20v49l-42 20Z" fill="#956d3e"/></g>
+<g fill="none" stroke="#e5c27d" stroke-width="5"><path d="m279 701 29 14 29-14m-29 14v39M685 701l31 14 28-14m-28 14v39"/></g>
+<!-- gold trade token and direction markers -->
+<g fill="#f4c76d" stroke="#543a1e" stroke-width="5"><circle cx="388" cy="714" r="19"/><circle cx="636" cy="714" r="19"/></g><g fill="#fff1c8"><path d="M380 714h16m-8-8v16M628 714h16m-8-8v16"/></g>
+<path d="M300 784 512 870 724 784" fill="none" stroke="#e0b56d" stroke-width="8" stroke-dasharray="18 13"/>
+<g fill="#f7d58d" filter="url(#glow)"><circle cx="324" cy="779" r="7"/><circle cx="700" cy="779" r="7"/></g>
+</svg>

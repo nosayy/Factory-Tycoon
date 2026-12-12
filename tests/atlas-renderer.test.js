@@ -67,6 +67,16 @@ test("new HUB and furnace SVG assets replace the deleted special-structure atlas
     assert.match(svg, /<title>Štartovací modul kolónie/);
     assert.match(svg, /viewBox=/);
   }
+  for (const [id, relativePath] of Object.entries({
+    expedition_center: "../Assets/Structures/expedition-center-2p5d.svg",
+    market_post: "../Assets/Structures/market-post-2p5d.svg"
+  })) {
+    assert.equal(getStructureSvgAssetPath(id), relativePath);
+    const svg = await readFile(new URL(relativePath, import.meta.url), "utf8");
+    assert.match(svg, /^<svg\\s/);
+    assert.match(svg, /viewBox=/);
+    assert.match(svg, /<title>/);
+  }
   assert.equal(getStructureSvgAssetPath("furnace_0"), null);
 
   assert.equal(getStructureSvgAssetPath("unknown"), null);

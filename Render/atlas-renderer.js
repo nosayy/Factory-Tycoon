@@ -151,7 +151,9 @@ const STRUCTURE_SVG_ASSETS = Object.freeze({
   launch_module_1: "../Assets/Structures/launch-module-phase-1.svg",
   launch_module_2: "../Assets/Structures/launch-module-phase-2.svg",
   launch_module_3: "../Assets/Structures/launch-module-phase-3.svg",
-  launch_module_4: "../Assets/Structures/launch-module-phase-4.svg"
+  launch_module_4: "../Assets/Structures/launch-module-phase-4.svg",
+  expedition_center: "../Assets/Structures/expedition-center-2p5d.svg",
+  market_post: "../Assets/Structures/market-post-2p5d.svg"
 });
 const structureSvgImages = new Map();
 
