@@ -128,6 +128,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.evaluate(() => {
       window.__factoryDebugPopulateBotsNearCamera?.();
       window.__factoryDebugPopulateDronesNearCamera?.();
+      document.documentElement.classList.remove("debug-mode");
     });
     const actorSnapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(actorSnapshot?.droneCount).toBe(3);
