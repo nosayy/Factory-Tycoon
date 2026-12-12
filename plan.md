@@ -815,3 +815,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Existujúce špecifické animácie výrobných strojov (ťažobný vrták, generátor, pec, rafinéria, assembler, reaktor) zostávajú v ich samostatnej vrstve; HUB, pec a štartovací modul si ponechávajú vlastné štrukturálne efekty.
 - [ ] Vizuálne doladiť intenzitu a umiestnenie efektov na desktop/mobile screenshotoch; potom rozšíriť animácie iba tam, kde budova pôsobí staticky.
 - Poznámka k výkonu: efekty používajú niekoľko canvas primitív na viditeľnú budovu, bez ďalších DOM elementov a bez samostatného herného ticku.
+
+
+## 12. 12. 2026 — Kompletná prvá vrstva animácií budov Mapy 1
+- [x] Všetkých 6 výrobných typov používa samostatné pracovné animácie: vrták, generátor, tavná pec, rafinéria, lis/assembler a jadrový reaktor.
+- [x] Všetkých 8 ostatných atlasových budov má ambientnú animáciu: habitat kupola, skleník, sklad, rekreačné centrum, klinika, logistická kancelária, rozdeľovač a zlučovač.
+- [x] HUB, centrálna pec, expedícia, výkupňa a štartovací modul majú vlastné pohyblivé efekty; pec ich prepína podľa skutočnej etapy výstavby.
+- [x] Efekty sú iba vykresľovacie, bez zásahu do simulácie, save dát alebo herného ticku. Všetky sú kreslené na viditeľných budovách a zachovávajú pôvodný SVG sprite.
+- [x] Pridané unit testy pre pokrytie ambientných a špeciálnych animácií; screenshotový scenár `03-building-animations.png` je zaradený do rýchlej vizuálnej QA fázy CI.
+- [ ] Vizuálne potvrdiť finálny screenshot animácií a prípadne doladiť prekrytie efektov na skutočných budovách. Samotné doplnenie kódu nie je dôkazom vizuálneho schválenia.
