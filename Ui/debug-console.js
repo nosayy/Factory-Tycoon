@@ -335,6 +335,11 @@ export function installDebugConsole() {
     event.preventDefault();
     saveIssueMarker();
   });
+  root.querySelector("#factory-debug-mark-save")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    saveIssueMarker();
+  });
   markCancel?.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
