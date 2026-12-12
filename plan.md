@@ -940,3 +940,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Overiť relevantné testy a finálny build. Ak sa niečo nepodarí overiť, nesmie sa to prezentovať ako hotové.
 - [ ] Používateľovi sa ozvať až po dokončení celého dohodnutého balíka opráv, s jedným finálnym výsledkom a finálnymi screenshotmi na posúdenie. Nepýtať si priebežné schválenie.
 - Toto pravidlo má prednosť pred bežným priebežným reportovaním. Žiadne ďalšie správy typu „pokračujem“, „našiel som chybu“ alebo oznamovanie čiastkových commitov.
+
+
+## 12. 12. 2026 — Nová grafická knižnica Pixel Worlds
+- [x] Používateľ dodal ZIP s 488 izometrickými pixel-art assetmi; archív bol roztriedený podľa kategórií a vizuálne skontrolované náhľady budov, priemyslu a planetárnej základne.
+- [x] Pridaný kurátorský katalóg `Assets/PixelWorlds/ASSET-SELECTION.md` s prvými kandidátmi pre výrobu, ťažbu, logistiku, drony, ruiny a biomy.
+- [x] Licenčný text uložený v `Assets/PixelWorlds/LICENSE.txt`; licencia povoľuje komerčné použitie a úpravy, zakazuje samostatné ďalšie šírenie surových assetov a použitie na tréning AI/ML.
+- [ ] Importovať vybrané PNG súbory do repozitára a vytvoriť izolovaný izometrický preview. Samotné PNG zatiaľ nie sú súčasťou repozitára ani napojené na herný renderer.
+- [ ] Pred trvalou výmenou existujúcej grafiky porovnať pixel-art mierku, pivot (spodný stred), 64×32 dlaždicu, osvetlenie a ostrosť s aktuálnou kamerou. Nemiešať natrvalo pixel-art props s hladkými SVG budovami bez jednotného vizuálneho prechodu.
+- [ ] Zachovať súčasného astronauta a ľudských kolonistov, kým nebude k dispozícii kompatibilný animovaný character pack; tento ZIP neobsahuje kompletný smerový animovaný set ľudí.
+- Technická poznámka: v tejto relácii je dostupný GitHub zápis textových súborov, nie priame binárne nahrávanie PNG z lokálneho ZIP-u. Preto sa katalóg a licencia commitli, ale binárny import a runtime integrácia ešte nie sú vykonané.
