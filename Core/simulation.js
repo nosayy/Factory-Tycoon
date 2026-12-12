@@ -133,6 +133,7 @@ export function repairBuilding(state, buildingId) {
 export function canUnlockResearch(state, nodeId) {
   const node = RESEARCH_NODES[nodeId];
   if (!node || state?.research?.unlocked?.[nodeId]) return false;
+  if (node.requiresFurnace && !state?.furnaceSite?.completed) return false;
   if (node.requires && !state?.research?.unlocked?.[node.requires]) return false;
   if (node.requiresLaunchPad && !state?.launchPad?.completed) return false;
   if ((Number(state?.research?.archaeologyData) || 0) < (Number(node.requiresArchaeologyData) || 0)) return false;
@@ -206,6 +207,10 @@ export function craftManualRecipe(state, recipeId, allowHub = false) {
 export function unlockResearch(state, nodeId) {
   const node = RESEARCH_NODES[nodeId];
   if (!node || state.research?.unlocked?.[nodeId]) return false;
+  if (node.requiresFurnace && !state.furnaceSite?.completed) {
+    state.statusMessage = "Najprv obnov Centrálnu pec, až potom môžeš spustiť základnú automatizáciu.";
+    return false;
+  }
   if (node.requiresLaunchPad && !state.launchPad?.completed) {
     state.statusMessage = "Najprv dokonči Štartovací modul, až potom môžeš pokračovať vo výskume.";
     return false;
