@@ -1,4 +1,4 @@
-import { getCharacterVisualUnit, getRobotWorkAnimationProfile } from "./visual-profiles.js";
+import { getCharacterVisualUnit, getRobotWorkAnimationProfile, pickHudSafeLabelBox } from "./visual-profiles.js";
 import { drawSvgCharacter, drawPlayerCharacter } from "./character-sprite-renderer.js";
 import { getSmoothedAvatarDirection, getAvatarFacingPose, getAvatarWalkMotion } from "./character-profiles.js";
 
@@ -77,17 +77,18 @@ export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
       workProfile = null,
       profession = "engineer",
       cargo = null,
-      remote = false
+      remote = false,
+      hudLayout = null
     } = opts;
     if (!isBot) {
       drawPlayerCharacter(ctx, x, y, tile, nowSec, {
-        facingKey, dirX, dirY, animState, workProfile, mineProgress, label,
+        facingKey, dirX, dirY, animState, workProfile, mineProgress, label, hudLayout,
         forceWalk: opts.forceWalk === true
       });
       return;
     }
     if (drawSvgCharacter(ctx, x, y, tile, nowSec, {
-      fillColor, label, dirX, dirY, animState, isBot, profession, robotProfile, workProfile, cargo, remote
+      fillColor, label, dirX, dirY, facingKey, animState, isBot, profession, robotProfile, workProfile, cargo, remote, hudLayout
     })) return;
     const phase = nowSec * 14;
     const isWalking = animState === "walk";
@@ -353,32 +354,36 @@ export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
       const textW = ctx.measureText(label).width + 10;
       const boxH = fontSize + 6;
       const tagX = cx - textW / 2;
-      const tagY = cy - unit * 1.15 - boxH - 5;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
-      ctx.fillRect(tagX, tagY, textW, boxH);
-      ctx.strokeStyle = fillColor;
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(tagX, tagY, textW, boxH);
-      ctx.fillStyle = "#f8fafc";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(label, cx, tagY + boxH / 2 + 0.5);
-      if (statusLabel) {
-        const statusFont = Math.max(8, Math.floor(tile * 0.16));
-        ctx.font = `800 ${statusFont}px system-ui, sans-serif`;
-        const statusW = ctx.measureText(statusLabel).width + 10;
-        const statusH = statusFont + 5;
-        const statusX = cx - statusW / 2;
-        const statusY = tagY + boxH + 2;
-        ctx.fillStyle = statusLabel === "PRACUJE" ? "rgba(20,83,45,.94)" : "rgba(30,41,59,.94)";
-        ctx.fillRect(statusX, statusY, statusW, statusH);
-        ctx.strokeStyle = statusLabel === "PRACUJE" ? "#4ade80" : "#64748b";
-        ctx.strokeRect(statusX, statusY, statusW, statusH);
+      const defaultTagY = cy - unit * 1.15 - boxH - 5;
+      const safe = pickHudSafeLabelBox(tagX, defaultTagY, y * tile + unit * 1.3, textW, boxH, hudLayout);
+      if (!safe.hidden) {
+        const tagY = safe.y;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.fillRect(tagX, tagY, textW, boxH);
+        ctx.strokeStyle = fillColor;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(tagX, tagY, textW, boxH);
         ctx.fillStyle = "#f8fafc";
-        ctx.font = `700 ${statusFont}px system-ui, sans-serif`;
-        ctx.fillText(statusLabel, cx, statusY + statusH / 2 + 0.5);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, cx, tagY + boxH / 2 + 0.5);
+        if (statusLabel) {
+          const statusFont = Math.max(8, Math.floor(tile * 0.16));
+          ctx.font = `800 ${statusFont}px system-ui, sans-serif`;
+          const statusW = ctx.measureText(statusLabel).width + 10;
+          const statusH = statusFont + 5;
+          const statusX = cx - statusW / 2;
+          const statusY = tagY + boxH + 2;
+          ctx.fillStyle = statusLabel === "PRACUJE" ? "rgba(20,83,45,.94)" : "rgba(30,41,59,.94)";
+          ctx.fillRect(statusX, statusY, statusW, statusH);
+          ctx.strokeStyle = statusLabel === "PRACUJE" ? "#4ade80" : "#64748b";
+          ctx.strokeRect(statusX, statusY, statusW, statusH);
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = `700 ${statusFont}px system-ui, sans-serif`;
+          ctx.fillText(statusLabel, cx, statusY + statusH / 2 + 0.5);
+        }
+        ctx.textBaseline = "alphabetic";
       }
-      ctx.textBaseline = "alphabetic";
     }
   
 }

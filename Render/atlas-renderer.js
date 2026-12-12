@@ -77,7 +77,7 @@ export function drawResourceAtlasSprite(ctx, itemId, cx, cy, radius, alpha = 1) 
   const source = resourceAtlasBitmap || (resourceAtlasImage?.complete && resourceAtlasImage.naturalWidth ? resourceAtlasImage : null);
   const cell = getAtlasCellRect(resourceAtlasLayout, getResourceAtlasIndex(itemId));
   if (!source || !cell) return false;
-  const size = radius * 2.5;
+  const size = radius * 2.12;
   ctx.save();
   ctx.globalAlpha *= alpha;
   ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, cx - size / 2, cy - size / 2, size, size);

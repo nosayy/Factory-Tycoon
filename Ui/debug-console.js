@@ -149,16 +149,22 @@ export function installDebugConsole() {
   console.warn = (...args) => { store.add("warning", args.map(formatValue).join(" "), "console"); originalWarn(...args); };
   console.info = (...args) => { store.add("info", args.map(formatValue).join(" "), "console"); originalInfo(...args); };
 
+  let autoOpenOnError = null;
   window.addEventListener("error", (event) => {
     if (event.target && event.target !== window) {
       const url = event.target.src || event.target.href || event.target.currentSrc || event.target.tagName || "neznámy zdroj";
       store.add("error", "Nepodarilo sa načítať zdroj: " + url, "resource", "resource:" + url);
+      autoOpenOnError?.();
       return;
     }
     const source = event.filename ? event.filename.split("/").pop() + ":" + (event.lineno || "?") + ":" + (event.colno || "?") : "runtime";
     store.add("error", event.message || "Nezachytená chyba JavaScriptu", source, null, event.error?.stack || null);
+    autoOpenOnError?.();
   }, true);
-  window.addEventListener("unhandledrejection", (event) => store.add("error", formatValue(event.reason || "Neošetrené zamietnutie Promise"), "promise", null, event.reason?.stack || null));
+  window.addEventListener("unhandledrejection", (event) => {
+    store.add("error", formatValue(event.reason || "Neošetrené zamietnutie Promise"), "promise", null, event.reason?.stack || null);
+    autoOpenOnError?.();
+  });
   window.addEventListener("online", () => store.add("info", "Sieťové pripojenie obnovené.", "network"));
   window.addEventListener("offline", () => store.add("warning", "Prehliadač hlási stratu sieťového pripojenia.", "network"));
   window.addEventListener("pagehide", () => store.add("info", "Stránka prechádza do režimu pozadia.", "lifecycle"));
@@ -196,22 +202,40 @@ export function installDebugConsole() {
   }, true);
 
   // Observe fetch failures and slow requests without reading or changing request bodies.
-  if (typeof window.fetch === "function") {
-    const originalFetch = window.fetch.bind(window);
-    window.fetch = async (...args) => {
-      const started = performance.now();
-      const requestUrl = typeof args[0] === "string" ? args[0] : args[0]?.url || "fetch";
-      try {
-        const response = await originalFetch(...args);
-        const duration = Math.round(performance.now() - started);
-        if (!response.ok) store.add("error", "HTTP " + response.status + " " + response.statusText + " · " + requestUrl, "network", null, { durationMs: duration });
-        else if (duration > 2500) store.add("warning", "Pomalá požiadavka " + duration + " ms · " + requestUrl, "network", null);
-        return response;
-      } catch (error) {
-        store.add("error", "Požiadavka zlyhala · " + requestUrl + " · " + (error?.message || error), "network", null, error?.stack);
-        throw error;
+  if (typeof window.fetch === "function" && !window.fetch.__factoryDebugWrapped) {
+    try {
+      const originalFetch = window.fetch.bind(window);
+      const wrappedFetch = async (...args) => {
+        const started = performance.now();
+        const requestUrl = typeof args[0] === "string" ? args[0] : args[0]?.url || "fetch";
+        try {
+          const response = await originalFetch(...args);
+          const duration = Math.round(performance.now() - started);
+          if (!response.ok) store.add("error", "HTTP " + response.status + " " + response.statusText + " · " + requestUrl, "network", null, { durationMs: duration });
+          else if (duration > 2500) store.add("warning", "Pomalá požiadavka " + duration + " ms · " + requestUrl, "network", null);
+          return response;
+        } catch (error) {
+          store.add("error", "Požiadavka zlyhala · " + requestUrl + " · " + (error?.message || error), "network", null, error?.stack);
+          throw error;
+        }
+      };
+      wrappedFetch.__factoryDebugWrapped = true;
+      const ownDesc = Object.getOwnPropertyDescriptor(window, "fetch");
+      const proto = Object.getPrototypeOf(window);
+      const protoDesc = proto ? Object.getOwnPropertyDescriptor(proto, "fetch") : null;
+      const desc = ownDesc || protoDesc;
+      if (!desc || desc.writable || typeof desc.set === "function") {
+        window.fetch = wrappedFetch;
+      } else if (!ownDesc || ownDesc.configurable) {
+        Object.defineProperty(window, "fetch", {
+          configurable: true,
+          enumerable: ownDesc ? ownDesc.enumerable : true,
+          get: () => wrappedFetch
+        });
       }
-    };
+    } catch (_) {
+      // Embedded previews/iframes may expose window.fetch as a non-configurable getter.
+    }
   }
 
   if (typeof PerformanceObserver !== "undefined") {
@@ -255,6 +279,9 @@ export function installDebugConsole() {
   const openPanel = (open) => {
     panel.classList.toggle("hidden", !open);
     toggle.setAttribute("aria-expanded", String(open));
+  };
+  autoOpenOnError = () => {
+    if (window.__factoryDebugMode === true) openPanel(true);
   };
   // Debug menu entry is available only when the page was explicitly opened with ?debug.
   document.getElementById("btn-menu-debug")?.addEventListener("click", () => openPanel(true));

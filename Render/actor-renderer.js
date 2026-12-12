@@ -11,35 +11,7 @@ export function getActorLabelVisibility(tile) {
   };
 }
 
-export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, depthFilter = null) {
-  // Disposable screenshot-tour actors: only populated by the ?debug E2E seam.
-  // They make workers visible in every QA camera frame without altering saves.
-  const qaBots = Array.isArray(state._qaBotPositions) ? state._qaBotPositions : [];
-  if (qaBots.length) {
-    const colors = ["#86efac", "#fbbf24", "#67e8f9", "#c4b5fd", "#fb7185", "#fda4af"];
-    const professions = ["botanist", "miner", "technician", "engineer", "logistician", "scout", "medic", "entertainer"];
-    const labels = ["BOT", "BAN", "TECH", "INZ", "LOG", "PR", "MED", "AN"];
-    for (let index = 0; index < qaBots.length; index++) {
-      const bot = qaBots[index];
-      if (bot.x < minTx - 1 || bot.x > maxTx + 1 || bot.y < minTy - 1 || bot.y > maxTy + 1 || (depthFilter && !depthFilter(bot.y, bot.x))) continue;
-      const profession = professions[index % professions.length];
-      const labelVisibility = getActorLabelVisibility(tile);
-      drawEngineerAvatarSprite(ctx, bot.x, bot.y, tile, animationTime, {
-        fillColor: colors[index % colors.length],
-        strokeColor: "#0f172a",
-        dirX: index % 2 ? -1 : 1,
-        dirY: index % 3 ? 0.35 : -0.25,
-        facingKey: bot,
-        animState: index % 3 === 0 ? "work" : index % 3 === 1 ? "walk" : "idle",
-        label: labelVisibility.name ? `QA-${index + 1} • ${labels[index % labels.length]}` : null,
-        statusLabel: labelVisibility.status ? (index % 2 ? "PRESUN" : "PRACUJE") : null,
-        robotProfile: getRobotVisualProfile(profession),
-        profession,
-        isBot: true,
-        workProfile: index % 3 === 0 ? getBotWorkVisualProfile(profession, "assembler") : null
-      });
-    }
-  }
+export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, hudLayout = null) {
   const colonists = state.colony?.colonists || [];
   const colonistLayoutSignature = [
     [state.hub,state.furnaceSite,state.expeditionPad,state.marketPost,state.launchPad].map((r) => r ? [r.x,r.y,r.w||1,r.h||1].join(":") : "-").join(","),
@@ -80,7 +52,7 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
     const routeSample = sampleVisualRoute(route, activity.progress);
     const workerX = routeSample.x;
     const workerY = routeSample.y;
-    if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1 || (depthFilter && !depthFilter(workerY, workerX))) continue;
+    if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1) continue;
     const profession = colonist.profession || "botanist";
     const atWork = Boolean(workplace) && activity.atWork;
     const workAnimation = atWork ? "work" : workplace ? "walk" : "idle";
@@ -98,14 +70,15 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
       label: labelVisibility.name ? `${colonist.name || "Kolonista " + (index + 1)} • ${professionLabels[profession] || "KOL"}` : null,
       statusLabel: labelVisibility.status ? (workplace ? (atWork ? "PRACUJE" : "PRESUN") : "VOĽNÝ") : null,
       robotProfile: getRobotVisualProfile(profession),
-      profession,
       isBot: true,
-      workProfile
+      workProfile,
+      hudLayout
     });
   }
 }
 
 export function drawPlayerPath(ctx, state, tile) {
+  if (!state?.player) return;
   if (Array.isArray(state.playerPath) && state.playerPath.length) {
     ctx.save();
     ctx.strokeStyle = "rgba(103, 232, 249, 0.78)";
@@ -125,9 +98,9 @@ export function drawPlayerPath(ctx, state, tile) {
   }
 }
 
-export function drawPlayerAvatars(ctx, state, tile, animationTime, depthFilter = null) {
+export function drawPlayerAvatars(ctx, state, tile, animationTime, hudLayout = null) {
   const rp = state.remotePlayer;
-  if (rp && rp.active && (!depthFilter || depthFilter(rp.y, rp.x))) {
+  if (rp && rp.active) {
     const labelVisibility = getActorLabelVisibility(tile);
     drawEngineerAvatarSprite(ctx, rp.x, rp.y, tile, animationTime, {
       fillColor: "#f472b6",
@@ -138,12 +111,13 @@ export function drawPlayerAvatars(ctx, state, tile, animationTime, depthFilter =
       animState: rp.animState || "idle",
       mineProgress: rp.mineProgress || 0,
       label: labelVisibility.name ? "SPOLUHRÁČ" : null,
-      remote: true
+      hudLayout
     });
   }
 
   const p = state.player;
-  if (!depthFilter || depthFilter(p.y, p.x)) drawEngineerAvatarSprite(ctx, p.x, p.y, tile, animationTime, {
+  if (!p) return;
+  drawEngineerAvatarSprite(ctx, p.x, p.y, tile, animationTime, {
     fillColor: "#38bdf8",
     strokeColor: "#f8fafc",
     dirX: p.dirX ?? 1,

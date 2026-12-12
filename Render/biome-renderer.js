@@ -53,46 +53,30 @@ export function drawOreDeposit(ctx, itemId, cx, cy, radius, tile, time, alpha = 
   };
   ctx.fillStyle=p.mid;
   if(itemId==="oil"){
-    ctx.fillStyle=p.dark;ctx.beginPath();ctx.ellipse(cx,cy+radius*.12,radius*1.15,radius*.7,-.12,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=p.mid;ctx.globalAlpha=alpha*.8;ctx.beginPath();ctx.ellipse(cx-radius*.15,cy-radius*.08,radius*.52,radius*.2,-.25,0,Math.PI*2);ctx.fill();ctx.globalAlpha=alpha;
-    ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1,tile*.025);ctx.beginPath();ctx.ellipse(cx,cy+radius*.12,radius*.82,radius*.42,-.12,.2,Math.PI*1.4);ctx.stroke();
+    ctx.fillStyle=p.dark;ctx.beginPath();ctx.ellipse(cx,cy+radius*.12,radius*1.05,radius*.64,-.12,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=p.mid;ctx.globalAlpha=alpha*.65;ctx.beginPath();ctx.ellipse(cx-radius*.15,cy-radius*.08,radius*.45,radius*.18,-.25,0,Math.PI*2);ctx.fill();ctx.globalAlpha=alpha;
   } else if(itemId==="geothermal_core"){
-    ctx.strokeStyle=p.mid;ctx.lineWidth=Math.max(2,tile*.07);ctx.beginPath();ctx.arc(cx,cy,radius*.95,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle=p.dark;ctx.beginPath();ctx.arc(cx,cy,radius*.62,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=p.light;ctx.globalAlpha=alpha*(.55+.4*Math.sin(time*5));ctx.beginPath();ctx.arc(cx,cy,radius*.36,0,Math.PI*2);ctx.fill();ctx.globalAlpha=alpha;
+    ctx.fillStyle=p.dark;ctx.beginPath();ctx.ellipse(cx,cy+radius*.1,radius*.86,radius*.52,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=p.light;ctx.globalAlpha=alpha*(.55+.4*Math.sin(time*5));ctx.beginPath();ctx.ellipse(cx,cy+radius*.08,radius*.42,radius*.24,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=alpha;
   } else if(itemId==="coal"){
-    for(const [ox,oy,s] of [[-.6,-.15,.42],[-.1,-.38,.48],[.35,-.12,.42],[-.25,.25,.5],[.45,.3,.3]]){
+    for(const [ox,oy,s] of [[-.52,-.1,.38],[-.08,-.3,.42],[.32,-.08,.38],[-.22,.2,.44],[.4,.22,.26]]){
       ctx.beginPath();ctx.arc(cx+ox*radius,cy+oy*radius,radius*s,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle=p.dark;ctx.lineWidth=Math.max(1,tile*.025);ctx.stroke();
     }
   } else if(itemId==="iron_ore"){
     shard(-.72,.05,.72,.72);shard(-.1,-.3,.65,.82);shard(.35,.05,.5,.65);
-    ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1,tile*.025);
-    ctx.beginPath();ctx.moveTo(cx-radius*.55,cy+radius*.05);ctx.lineTo(cx-radius*.08,cy-radius*.35);ctx.stroke();
   } else if(itemId==="copper_ore"){
     shard(-.62,.08,.6,.7);shard(-.08,-.28,.65,.8);shard(.36,.1,.48,.58);
-    ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1.5,tile*.035);
-    ctx.beginPath();ctx.moveTo(cx-radius*.58,cy+radius*.18);ctx.lineTo(cx-radius*.12,cy-radius*.12);ctx.lineTo(cx+radius*.52,cy+radius*.1);ctx.stroke();
   } else if(itemId==="malachite"){
     shard(-.62,.12,.58,.75);shard(-.18,-.34,.7,.95);shard(.32,.08,.56,.78);
-    ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1.2,tile*.035);
-    ctx.beginPath();ctx.moveTo(cx-radius*.7,cy+radius*.15);ctx.quadraticCurveTo(cx,cy-radius*.3,cx+radius*.7,cy+radius*.12);ctx.moveTo(cx-radius*.48,cy+radius*.35);ctx.quadraticCurveTo(cx,cy-radius*.05,cx+radius*.52,cy+radius*.32);ctx.stroke();
   } else if(itemId==="sulfur_crystal"){
     shard(-.7,.12,.52,.9);shard(-.18,-.4,.62,1.05);shard(.36,.1,.5,.82);
-    ctx.strokeStyle=p.light;ctx.lineWidth=Math.max(1,tile*.025);ctx.beginPath();ctx.moveTo(cx-radius*.2,cy-radius*.25);ctx.lineTo(cx+radius*.25,cy+radius*.25);ctx.stroke();
   } else {
     shard(-.62,.12,.58,.75);shard(-.18,-.34,.7,.95);shard(.32,.08,.56,.78);
   }
   const pulse = .65 + .35*Math.sin(time*2.6+cx*.01);
-  ctx.globalAlpha=alpha*pulse;
+  ctx.globalAlpha=alpha*pulse*0.75;
   ctx.fillStyle=p.light;
-  ctx.beginPath();ctx.arc(cx-radius*.48,cy-radius*.36,Math.max(1,tile*.035),0,Math.PI*2);ctx.fill();
-  if(tile>=24){
-    ctx.globalAlpha=alpha;
-    ctx.fillStyle="#f8fafc";ctx.font=`900 ${Math.max(7,Math.floor(tile*.13))}px system-ui,sans-serif`;
-    ctx.textAlign="center";ctx.textBaseline="middle";
-    ctx.fillText(p.label,cx,cy+radius*1.05);
-  }
+  ctx.beginPath();ctx.arc(cx-radius*.35,cy-radius*.25,Math.max(1,tile*.028),0,Math.PI*2);ctx.fill();
   ctx.restore();
 }
 
@@ -366,18 +350,10 @@ export function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   const profile = getBiomeLandmarkProfile(biomeId);
   ctx.save();
   ctx.translate(cx, cy);
-  // Landmarks read as large, grounded world features rather than flat stamps.
-  ctx.fillStyle = "rgba(3, 8, 13, .48)";
+  // Grounded contact shadow without bright glowing halo rings.
+  ctx.fillStyle = "rgba(3, 8, 13, .38)";
   ctx.beginPath();
-  ctx.ellipse(tile * 0.035, tile * 0.27, tile * 0.78, tile * 0.22, -0.035, 0, Math.PI * 2);
-  ctx.fill();
-  const aura = ctx.createRadialGradient(0, tile * 0.02, tile * 0.08, 0, tile * 0.02, tile * 0.78);
-  aura.addColorStop(0, profile.glow);
-  aura.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.globalAlpha = 0.55 + pulse * 0.18;
-  ctx.fillStyle = aura;
-  ctx.beginPath();
-  ctx.ellipse(0, tile * 0.04, tile * 0.78, tile * 0.52, 0, 0, Math.PI * 2);
+  ctx.ellipse(tile * 0.035, tile * 0.27, tile * 0.72, tile * 0.2, -0.035, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
   // A low, biome-specific plinth separates landmark silhouettes from flat terrain.
@@ -403,57 +379,93 @@ export function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   ctx.moveTo(-tile * .48, tile * .23); ctx.lineTo(tile * .45, tile * .23);
   ctx.stroke();
   ctx.globalAlpha = 1;
-  ctx.lineWidth = Math.max(1, tile * 0.035);
+  ctx.lineWidth = Math.max(1, tile * 0.028);
   ctx.strokeStyle = "rgba(10, 15, 22, 0.72)";
   if (biomeId === "rustlands") {
-    ctx.fillStyle = "#795039";
+    // 2.5D terraced iron-oxide mesa plateau
+    ctx.fillStyle = "#5f3d2b";
     ctx.beginPath();
-    ctx.moveTo(-tile * 0.72, tile * 0.28); ctx.lineTo(-tile * 0.56, -tile * 0.42);
-    ctx.lineTo(-tile * 0.18, -tile * 0.66); ctx.lineTo(tile * 0.18, -tile * 0.38);
-    ctx.lineTo(tile * 0.62, -tile * 0.48); ctx.lineTo(tile * 0.76, tile * 0.3);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#c18a57"; ctx.beginPath();
-    ctx.moveTo(-tile * 0.52, -tile * 0.02); ctx.lineTo(tile * 0.57, -tile * 0.02);
-    ctx.moveTo(-tile * 0.62, tile * 0.19); ctx.lineTo(tile * 0.65, tile * 0.19); ctx.stroke();
+    ctx.moveTo(-tile * 0.64, tile * 0.16);
+    ctx.lineTo(-tile * 0.44, -tile * 0.24);
+    ctx.lineTo(tile * 0.06, -tile * 0.34);
+    ctx.lineTo(tile * 0.56, -tile * 0.16);
+    ctx.lineTo(tile * 0.68, tile * 0.14);
+    ctx.lineTo(tile * 0.22, tile * 0.32);
+    ctx.lineTo(-tile * 0.38, tile * 0.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#8a5c41";
+    ctx.beginPath();
+    ctx.moveTo(-tile * 0.44, -tile * 0.16);
+    ctx.lineTo(-tile * 0.12, -tile * 0.34);
+    ctx.lineTo(tile * 0.42, -tile * 0.22);
+    ctx.lineTo(tile * 0.36, tile * 0.02);
+    ctx.lineTo(-tile * 0.22, tile * 0.06);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#c88d5d";
+    ctx.stroke();
   } else if (biomeId === "copper_dunes") {
-    ctx.fillStyle = "#a85d32";
-    for (const side of [-1, 1]) {
-      ctx.beginPath(); ctx.moveTo(side * tile * 0.08, tile * 0.34);
-      ctx.quadraticCurveTo(side * tile * 0.25, -tile * 0.78, side * tile * 0.67, -tile * 0.2);
-      ctx.quadraticCurveTo(side * tile * 0.42, -tile * 0.05, side * tile * 0.24, tile * 0.34);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-    ctx.strokeStyle = "#f0ae69"; ctx.beginPath();
-    ctx.moveTo(-tile * 0.54, tile * 0.2); ctx.quadraticCurveTo(0, tile * 0.02, tile * 0.55, tile * 0.2); ctx.stroke();
+    // 2.5D sculpted sandstone ridge & twin wind-cut crests
+    ctx.fillStyle = "#8a4b28";
+    ctx.beginPath();
+    ctx.ellipse(0, tile * 0.06, tile * 0.64, tile * 0.28, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#c4713c";
+    ctx.beginPath();
+    ctx.ellipse(-tile * 0.06, -tile * 0.06, tile * 0.48, tile * 0.19, -0.14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#f0ae69";
+    ctx.beginPath();
+    ctx.moveTo(-tile * 0.46, -tile * 0.02);
+    ctx.quadraticCurveTo(0, -tile * 0.26, tile * 0.42, -tile * 0.08);
+    ctx.stroke();
   } else if (biomeId === "silicon_highlands") {
-    ctx.fillStyle = "rgba(82, 178, 205, 0.58)";
+    ctx.fillStyle = "rgba(82, 178, 205, 0.72)";
     const spire = (sx, h, w) => {
       ctx.beginPath(); ctx.moveTo(sx, -h); ctx.lineTo(sx + w * 0.5, -h * 0.18);
-      ctx.lineTo(sx + w * 0.32, tile * 0.34); ctx.lineTo(sx - w * 0.32, tile * 0.34);
+      ctx.lineTo(sx + w * 0.32, tile * 0.28); ctx.lineTo(sx - w * 0.32, tile * 0.28);
       ctx.lineTo(sx - w * 0.5, -h * 0.18); ctx.closePath(); ctx.fill(); ctx.stroke();
     };
-    spire(-tile * 0.28, tile * 0.86, tile * 0.48); spire(tile * 0.22, tile * 0.62, tile * 0.38);
+    spire(-tile * 0.26, tile * 0.7, tile * 0.44); spire(tile * 0.22, tile * 0.52, tile * 0.36);
     ctx.strokeStyle = "rgba(218, 250, 255, 0.8)"; ctx.beginPath();
-    ctx.moveTo(-tile * 0.28, -tile * 0.78); ctx.lineTo(-tile * 0.28, tile * 0.1); ctx.stroke();
+    ctx.moveTo(-tile * 0.26, -tile * 0.64); ctx.lineTo(-tile * 0.26, tile * 0.1); ctx.stroke();
   } else if (biomeId === "carbon_basin") {
-    ctx.fillStyle = "#293d38"; ctx.beginPath();
-    ctx.ellipse(0, tile * 0.18, tile * 0.68, tile * 0.3, -0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#9eaf8c"; ctx.beginPath();
+    // 2.5D sunken mossy peat sinkhole with dark mineral pool & angled fronds
+    ctx.fillStyle = "#20332d";
+    ctx.beginPath();
+    ctx.ellipse(0, tile * 0.12, tile * 0.64, tile * 0.28, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#152521";
+    ctx.beginPath();
+    ctx.ellipse(0, tile * 0.13, tile * 0.44, tile * 0.18, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#7ea074";
+    ctx.lineCap = "round";
     for (let i = -2; i <= 2; i++) {
-      ctx.moveTo(i * tile * 0.17, tile * 0.16);
-      ctx.quadraticCurveTo(i * tile * 0.22, -tile * (0.25 + (i % 2) * 0.08), i * tile * 0.3, -tile * 0.58);
+      const bx = i * tile * 0.14;
+      ctx.beginPath();
+      ctx.moveTo(bx, tile * 0.08);
+      ctx.quadraticCurveTo(bx - tile * 0.06, -tile * 0.12, bx + i * tile * 0.05, -tile * (0.22 + (Math.abs(i) % 2) * 0.08));
+      ctx.stroke();
     }
-    ctx.stroke(); ctx.globalAlpha = 0.22 + pulse * 0.14; ctx.fillStyle = "#c3e3ad";
-    ctx.beginPath(); ctx.arc(tile * 0.04, -tile * 0.24, tile * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.26 + pulse * 0.18;
+    ctx.fillStyle = "#a3e6b5";
+    ctx.beginPath();
+    ctx.arc(tile * 0.04, tile * 0.1, tile * 0.14, 0, Math.PI * 2);
+    ctx.fill();
   } else if (biomeId === "volcanic_rift") {
     ctx.fillStyle = "#33272b"; ctx.beginPath();
-    ctx.moveTo(-tile * 0.68, tile * 0.34); ctx.lineTo(-tile * 0.46, -tile * 0.32);
-    ctx.lineTo(-tile * 0.12, -tile * 0.82); ctx.lineTo(tile * 0.18, -tile * 0.42);
-    ctx.lineTo(tile * 0.48, -tile * 0.58); ctx.lineTo(tile * 0.7, tile * 0.34);
+    ctx.moveTo(-tile * 0.64, tile * 0.28); ctx.lineTo(-tile * 0.44, -tile * 0.24);
+    ctx.lineTo(-tile * 0.1, -tile * 0.62); ctx.lineTo(tile * 0.18, -tile * 0.32);
+    ctx.lineTo(tile * 0.48, -tile * 0.42); ctx.lineTo(tile * 0.66, tile * 0.28);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.globalAlpha = 0.48 + pulse * 0.22; ctx.strokeStyle = "#ff8958"; ctx.lineWidth = tile * 0.075;
-    ctx.beginPath(); ctx.moveTo(-tile * 0.12, -tile * 0.58);
-    ctx.lineTo(tile * 0.02, -tile * 0.12); ctx.lineTo(-tile * 0.1, tile * 0.28); ctx.stroke();
+    ctx.globalAlpha = 0.48 + pulse * 0.22; ctx.strokeStyle = "#ff8958"; ctx.lineWidth = tile * 0.065;
+    ctx.beginPath(); ctx.moveTo(-tile * 0.1, -tile * 0.46);
+    ctx.lineTo(tile * 0.02, -tile * 0.1); ctx.lineTo(-tile * 0.08, tile * 0.22); ctx.stroke();
   }
   // Fine authored accents give each landmark a recognizable material language.
   ctx.save();
@@ -462,48 +474,33 @@ export function drawBiomeLandmark(ctx, biomeId, x, y, tile, time) {
   ctx.strokeStyle = profile.edge;
   ctx.fillStyle = profile.edge;
   ctx.lineWidth = Math.max(1, tile * .018);
-  ctx.globalAlpha = .72;
+  ctx.globalAlpha = .68;
   if (biomeId === "rustlands") {
-    // Industrial ruins: exposed rivets and a pair of weathered support braces.
-    for (const px of [-.48, .48]) {
-      ctx.beginPath(); ctx.arc(tile * px, tile * .12, tile * .035, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.beginPath(); ctx.moveTo(-tile * .4, tile * .24); ctx.lineTo(-tile * .16, -tile * .24);
-    ctx.moveTo(tile * .34, tile * .2); ctx.lineTo(tile * .14, -tile * .18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-tile * 0.38, tile * 0.14); ctx.lineTo(tile * 0.34, tile * 0.1);
+    ctx.moveTo(-tile * 0.2, -tile * 0.1); ctx.lineTo(tile * 0.22, -tile * 0.14); ctx.stroke();
   } else if (biomeId === "copper_dunes") {
-    // Wind-cut dune bands with a bright sunward crest.
-    for (let band = 0; band < 3; band++) {
-      ctx.globalAlpha = .22 + band * .1;
-      ctx.beginPath(); ctx.ellipse(0, tile * (.12 + band * .075), tile * (.34 + band * .12), tile * .07, -.04, .08, Math.PI - .08); ctx.stroke();
+    for (let band = 0; band < 2; band++) {
+      ctx.globalAlpha = .24 + band * .12;
+      ctx.beginPath(); ctx.ellipse(0, tile * (.08 + band * .07), tile * (.36 + band * .1), tile * .07, -.08, .08, Math.PI - .08); ctx.stroke();
     }
   } else if (biomeId === "silicon_highlands") {
-    // Crystal facets catch the cold light on alternating faces.
-    ctx.beginPath(); ctx.moveTo(-tile * .28, -tile * .78); ctx.lineTo(-tile * .06, -tile * .2);
-    ctx.lineTo(-tile * .28, tile * .12); ctx.moveTo(tile * .22, -tile * .54);
-    ctx.lineTo(tile * .04, -tile * .08); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-tile * .26, -tile * .64); ctx.lineTo(-tile * .06, -tile * .16);
+    ctx.lineTo(-tile * .26, tile * .12); ctx.moveTo(tile * .22, -tile * .46);
+    ctx.lineTo(tile * .04, -tile * .06); ctx.stroke();
     ctx.globalAlpha = .35 + pulse * .3;
-    ctx.beginPath(); ctx.arc(-tile * .28, -tile * .52, tile * .045, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-tile * .26, -tile * .42, tile * .045, 0, Math.PI * 2); ctx.fill();
   } else if (biomeId === "carbon_basin") {
-    // Bioluminescent seed pods along the swamp growth.
-    for (const [px, py] of [[-.36, -.22], [.34, -.34], [.16, -.56]]) {
+    for (const [px, py] of [[-.28, -.08], [.26, -.12], [.08, -.2]]) {
       ctx.globalAlpha = .42 + pulse * .28;
-      ctx.beginPath(); ctx.arc(tile * px, tile * py, tile * .035, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tile * px, tile * py, tile * .032, 0, Math.PI * 2); ctx.fill();
     }
   } else if (biomeId === "volcanic_rift") {
-    // Ember vents pulse around the cooled basalt rim.
     ctx.globalAlpha = .35 + pulse * .35;
-    for (const [px, py] of [[-.42, .04], [.38, .12], [.12, -.28]]) {
-      ctx.beginPath(); ctx.arc(tile * px, tile * py, tile * .045, 0, Math.PI * 2); ctx.fill();
+    for (const [px, py] of [[-.4, .04], [.36, .12], [.1, -.22]]) {
+      ctx.beginPath(); ctx.arc(tile * px, tile * py, tile * .042, 0, Math.PI * 2); ctx.fill();
     }
   }
   ctx.restore();
-  // Shared lit footing and a restrained pulse tie the landmark into the biome lighting.
-  ctx.globalAlpha = 0.42 + pulse * 0.16;
-  ctx.strokeStyle = profile.edge;
-  ctx.lineWidth = Math.max(1, tile * 0.022);
-  ctx.beginPath();
-  ctx.ellipse(0, tile * 0.25, tile * 0.66, tile * 0.16, 0, 0, Math.PI * 2);
-  ctx.stroke();
   ctx.globalAlpha = 1;
   ctx.restore();
 }

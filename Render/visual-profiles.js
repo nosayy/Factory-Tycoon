@@ -69,18 +69,28 @@ export function getBeltItemVisualPosition(belt, item, tileSize, placedBuildings 
   let localY;
   let angle = Math.atan2(dy, dx);
   if (turn) {
-    // Cargo follows the same deliberate square 90-degree elbow as the belt.
-    // The first half crosses the incoming leg; the second half follows the outgoing leg.
+    // Cargo follows the two perpendicular centerline legs meeting at (0, 0) and
+    // rotates smoothly around the corner turntable between progress 0.38 and 0.62.
+    const entryAngle = Math.atan2(-turn.entry.dy, -turn.entry.dx);
+    const exitAngle = Math.atan2(dy, dx);
     if (progress < 0.5) {
       const along = progress * 2;
       localX = turn.entry.dx * (0.5 - along * 0.5);
       localY = turn.entry.dy * (0.5 - along * 0.5);
-      angle = Math.atan2(-turn.entry.dy, -turn.entry.dx);
     } else {
       const along = (progress - 0.5) * 2;
       localX = dx * (along * 0.5);
       localY = dy * (along * 0.5);
-      angle = Math.atan2(dy, dx);
+    }
+    if (progress <= 0.38) {
+      angle = entryAngle;
+    } else if (progress >= 0.62) {
+      angle = exitAngle;
+    } else {
+      const t = (progress - 0.38) / 0.24;
+      const smooth = t * t * (3 - 2 * t);
+      const diff = Math.atan2(Math.sin(exitAngle - entryAngle), Math.cos(exitAngle - entryAngle));
+      angle = entryAngle + diff * smooth;
     }
   } else {
     localX = (progress - 0.5) * dx;
@@ -199,8 +209,8 @@ export function getDroneFlightProfile(from, to, progress, direction = "outbound"
     x: safeFrom.x + dx * eased,
     y: safeFrom.y + dy * eased,
     altitude,
-    shadowOpacity: 0.28 - lift * 0.17,
-    shadowScale: 1 + lift * 0.7,
+    shadowOpacity: Math.max(0.12, 0.32 - lift * 0.16),
+    shadowScale: Math.max(0.55, 1 - lift * 0.35),
     rotorSpeed: stage === "cruise" ? 22 : 17,
     bobScale: stage === "cruise" ? 1 : 0.45,
     heading: Math.atan2(dy, dx),
@@ -308,4 +318,98 @@ export function getBuildingAtlasSpriteTransform(tile, footprint, baseFootprint, 
     width: Math.max(1, Number(baseFootprint?.w) || width) * size * 0.96,
     height: Math.max(1, Number(baseFootprint?.h) || height) * size * 0.96
   };
+}
+
+export function pickHudSafeLabelBox(localX, defaultLocalY, altLocalY, width, height, hudLayout = null) {
+  if (!hudLayout) {
+    return { y: defaultLocalY, hidden: false };
+  }
+  const hudRects = Array.isArray(hudLayout.hudRects) ? hudLayout.hudRects : [];
+  const occupied = Array.isArray(hudLayout.occupiedBoxes) ? hudLayout.occupiedBoxes : null;
+  const ox = Number(hudLayout.ox) || 0;
+  const oy = Number(hudLayout.oy) || 0;
+  const vw = Number(hudLayout.vw) || Infinity;
+  const vh = Number(hudLayout.vh) || Infinity;
+  const margin = 4;
+
+  const overlapsHud = (candidateY) => {
+    const left = ox + localX;
+    const top = oy + candidateY;
+    const right = left + width;
+    const bottom = top + height;
+    if (top < 2 || bottom > vh - 2 || right < 2 || left > vw - 2) return true;
+    return hudRects.some((r) =>
+      left < r.right + margin &&
+      right > r.left - margin &&
+      top < r.bottom + margin &&
+      bottom > r.top - margin
+    );
+  };
+
+  const overlapsLabel = (candidateY) => {
+    if (!occupied || occupied.length === 0) return false;
+    const pad = 2;
+    return occupied.some((b) =>
+      localX < b.right + pad &&
+      localX + width > b.left - pad &&
+      candidateY < b.bottom + pad &&
+      candidateY + height > b.top - pad
+    );
+  };
+
+  const candidates = [defaultLocalY];
+  if (Number.isFinite(altLocalY) && altLocalY !== defaultLocalY) candidates.push(altLocalY);
+  const step = Math.max(14, Math.round(height + 4));
+  for (let k = 1; k <= 9; k++) {
+    candidates.push(defaultLocalY - step * k, defaultLocalY + step * k);
+  }
+  if (Number.isFinite(altLocalY)) {
+    for (let k = 1; k <= 3; k++) {
+      candidates.push(altLocalY + step * k, altLocalY - step * k);
+    }
+  }
+
+  for (const candidateY of candidates) {
+    if (!overlapsHud(candidateY) && !overlapsLabel(candidateY)) {
+      if (occupied) {
+        occupied.push({
+          left: localX,
+          top: candidateY,
+          right: localX + width,
+          bottom: candidateY + height
+        });
+      }
+      return { y: candidateY, hidden: false };
+    }
+  }
+
+  let bestCandidateY = null;
+  let bestOverlapArea = Infinity;
+  for (const candidateY of candidates) {
+    if (overlapsHud(candidateY)) continue;
+    let overlapArea = 0;
+    if (occupied) {
+      for (const b of occupied) {
+        const oxSpan = Math.max(0, Math.min(localX + width, b.right + 2) - Math.max(localX, b.left - 2));
+        const oySpan = Math.max(0, Math.min(candidateY + height, b.bottom + 2) - Math.max(candidateY, b.top - 2));
+        overlapArea += oxSpan * oySpan;
+      }
+    }
+    if (overlapArea < bestOverlapArea) {
+      bestOverlapArea = overlapArea;
+      bestCandidateY = candidateY;
+    }
+  }
+  if (bestCandidateY !== null) {
+    if (occupied) {
+      occupied.push({
+        left: localX,
+        top: bestCandidateY,
+        right: localX + width,
+        bottom: bestCandidateY + height
+      });
+    }
+    return { y: bestCandidateY, hidden: false };
+  }
+  return { y: defaultLocalY, hidden: true };
 }

@@ -1,29 +1,149 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="960" viewBox="0 0 1280 960">
 <defs>
- <linearGradient id="steel" x2="1" y2="1"><stop stop-color="#b9c9d2"/><stop offset=".42" stop-color="#526777"/><stop offset="1" stop-color="#172a38"/></linearGradient>
+ <linearGradient id="steel" x2="1" y2="1"><stop stop-color="#b9c9d2"/><stop offset=".45" stop-color="#526777"/><stop offset="1" stop-color="#1b2e3d"/></linearGradient>
+ <linearGradient id="roof" x2="1" y2="1"><stop stop-color="#c5d5d9"/><stop offset=".5" stop-color="#6e8896"/><stop offset="1" stop-color="#2c4352"/></linearGradient>
  <linearGradient id="dark" x2="0" y2="1"><stop stop-color="#315064"/><stop offset="1" stop-color="#101e2a"/></linearGradient>
  <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#ffe29a"/><stop offset=".45" stop-color="#f28a2e"/><stop offset="1" stop-color="#8f3518"/></linearGradient>
  <linearGradient id="cyan" x2="1" y2="1"><stop stop-color="#c5fbff"/><stop offset=".5" stop-color="#27b7d1"/><stop offset="1" stop-color="#07506a"/></linearGradient>
  <linearGradient id="violet" x2="1" y2="1"><stop stop-color="#e9ddff"/><stop offset=".5" stop-color="#8b5bd1"/><stop offset="1" stop-color="#30204f"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
- <g id="feet" fill="#172735" stroke="#718493" stroke-width="4"><path d="M75 250h30v35H75zM215 250h30v35h-30z"/></g>
- <g id="base"><ellipse cx="160" cy="268" rx="126" ry="24" fill="#02070c" opacity=".5" filter="url(#shadow)"/><path d="M27 216 160 150 293 216 160 283Z" fill="#263947" stroke="#8095a2" stroke-width="5"/><path d="M27 216 160 283v19L27 235zM160 283l133-67v19l-133 67z" fill="#142431" stroke="#435866" stroke-width="3"/><path d="m39 216 121-58 121 58-121 59z" fill="#3c5260" stroke="#b6c4ca" stroke-width="3"/><path d="M39 216 160 275 281 216" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="11 8"/><path d="M61 216 160 168 259 216" fill="none" stroke="#91a5b0" stroke-width="2.5"/></g>
+ <g id="base">
+  <ellipse cx="160" cy="268" rx="126" ry="24" fill="#02070c" opacity=".34"/>
+  <path d="M27 216 160 150 293 216 160 283Z" fill="#223542" stroke="#4b6371" stroke-width="3"/>
+  <path d="M27 216 160 283v19L27 235zM160 283l133-67v19l-133 67z" fill="#13222e" stroke="#304452" stroke-width="2.5"/>
+  <path d="m39 216 121-58 121 58-121 59z" fill="#324755" stroke="#7c93a0" stroke-width="2"/>
+  <path d="M39 216 160 275 281 216" fill="none" stroke="#f59e0b" stroke-opacity=".58" stroke-width="3" stroke-dasharray="11 8"/>
+  <path d="M61 216 160 168 259 216" fill="none" stroke="#6f8795" stroke-width="2"/>
+ </g>
 </defs>
-<!-- 0-3: furnace construction stages -->
-<g transform="translate(0 0)"><use href="#base"/><path d="M72 220V130h176v90M86 130l74-40 74 40" fill="none" stroke="#bd8a58" stroke-width="12" stroke-linejoin="round"/><path d="M93 216v-52m134 52v-52M110 164h100" stroke="#e0b27a" stroke-width="7"/><path d="M126 211h68v-30h-68z" fill="#6b4a31" stroke="#fbbf24" stroke-width="5"/><path d="M70 230h180" stroke="#fbbf24" stroke-width="5" stroke-dasharray="12 9"/><use href="#feet"/></g>
-<g transform="translate(320 0)"><use href="#base"/><path d="M75 220V116h170v104M88 116l72-38 72 38" fill="none" stroke="#9eafba" stroke-width="13"/><path d="M88 145h144M88 188h144M104 116l112 104M216 116 104 220" stroke="#d7e2e8" stroke-width="8"/><path d="M120 210h80v-55h-80z" fill="#405564" stroke="#cbd5e1" stroke-width="5"/><use href="#feet"/></g>
-<g transform="translate(640 0)"><use href="#base"/><path d="M70 224V148l90-48 90 48v76z" fill="url(#dark)" stroke="#d5a26d" stroke-width="8"/><path d="M88 148 160 110l72 38v25l-72 38-72-38z" fill="#663d22" stroke="#fbbf24" stroke-width="5"/><path d="M115 216v-66h90v66z" fill="#242a2d" stroke="#f59e0b" stroke-width="6"/><path d="M130 210v-45h60v45z" fill="url(#amber)"/><path d="M202 145V80h30v75" fill="#334653" stroke="#b8c6ce" stroke-width="6"/><path d="M195 82h44" stroke="#e2e8f0" stroke-width="8"/><use href="#feet"/></g>
-<g transform="translate(960 0)"><use href="#base"/><path d="M68 226V142l92-50 92 50v84z" fill="#552b1b" stroke="#fb923c" stroke-width="9"/><path d="M88 142 160 104l72 38v24l-72 39-72-39z" fill="#8a3b1b" stroke="#fed7aa" stroke-width="5"/><path d="M112 224v-73h96v73z" fill="#201e1c" stroke="#fdba74" stroke-width="6"/><path d="M130 218v-53h60v53z" fill="url(#amber)"/><path d="M205 140V68h34v87" fill="#394957" stroke="#cbd5e1" stroke-width="6"/><path d="M197 70h50" stroke="#f8fafc" stroke-width="8"/><path d="M160 110v-35" stroke="#fb923c" stroke-width="7"/><circle cx="160" cy="72" r="13" fill="#ffb454"/><use href="#feet"/></g>
-<!-- 4-8: launch module phases -->
-<g transform="translate(0 320)"><use href="#base"/><path d="M92 225V150l68-34 68 34v75z" fill="url(#steel)" stroke="#b9c5cc" stroke-width="7"/><path d="M112 225v-60l48-24 48 24v60z" fill="#1c3342" stroke="#8fa3b1" stroke-width="5"/><path d="M130 218v-43h60v43z" fill="#122b39" stroke="#c4b5fd" stroke-width="4"/><use href="#feet"/></g>
-<g transform="translate(320 320)"><use href="#base"/><path d="M80 230V128h160v102" fill="none" stroke="#9aaeba" stroke-width="13"/><path d="M95 128h130M95 180h130M105 128v102M215 128v102" stroke="#d5e0e6" stroke-width="7"/><path d="M112 225v-60h96v60z" fill="url(#steel)" stroke="#c4b5fd" stroke-width="5"/><path d="M70 142h24v86H70zM226 142h24v86h-24z" fill="#465b6b" stroke="#cbd5e1" stroke-width="4"/><use href="#feet"/></g>
-<g transform="translate(640 320)"><use href="#base"/><path d="M76 230V132h168v98" fill="none" stroke="#8fa3b1" stroke-width="12"/><path d="M92 132h136M92 180h136" stroke="#cbd5e1" stroke-width="7"/><path d="M112 224v-78h96v78z" fill="#183c4d" stroke="#67e8f9" stroke-width="6"/><rect x="139" y="158" width="42" height="48" rx="8" fill="url(#cyan)" stroke="#d9fbff" stroke-width="5"/><circle cx="160" cy="182" r="13" fill="#d9fbff"/><path d="M105 174h24m62 0h24" stroke="#67e8f9" stroke-width="6"/><use href="#feet"/></g>
-<g transform="translate(960 320)"><use href="#base"/><path d="M62 232V124h196v108" fill="none" stroke="#a9b9c4" stroke-width="13"/><path d="M78 124h164M78 174h164" stroke="#e2e8f0" stroke-width="7"/><path d="M88 232v-82h144v82z" fill="#28374a" stroke="#c4b5fd" stroke-width="6"/><path d="M122 214v-48h76v48z" fill="url(#violet)" stroke="#f0e7ff" stroke-width="5"/><path d="M75 142 160 88l85 54" fill="none" stroke="#ddd6fe" stroke-width="9"/><path d="M160 91V55" stroke="#c4b5fd" stroke-width="7"/><circle cx="160" cy="48" r="15" fill="#c4b5fd"/><use href="#feet"/></g>
-<g transform="translate(0 640)"><use href="#base"/><path d="M58 232V118h204v114" fill="none" stroke="#b7c5cf" stroke-width="14"/><path d="M78 118h164M78 166h164M78 214h164" stroke="#e2e8f0" stroke-width="7"/><path d="M92 230v-86h136v86z" fill="#253b4d" stroke="#c4b5fd" stroke-width="6"/><path d="M112 214v-54h96v54z" fill="url(#violet)" stroke="#f5f0ff" stroke-width="5"/><path d="M65 135h26v92H65zM229 135h26v92h-26z" fill="#697b8c"/><circle cx="160" cy="80" r="22" fill="#c4b5fd" stroke="#fff" stroke-width="5"/><use href="#feet"/></g>
-<!-- 9: expedition command center -->
-<g transform="translate(320 640)"><use href="#base"/><path d="M62 225V150l98-58 98 58v75z" fill="url(#dark)" stroke="#67e8f9" stroke-width="7"/><path d="M62 150 160 92l98 58-98 52z" fill="#23536a" stroke="#b5f7ff" stroke-width="5"/><path d="M84 160 160 202l76-42v48l-76 45-76-45z" fill="#102c3c"/><path d="M112 218v-56h96v56z" fill="#071d2b" stroke="#67e8f9" stroke-width="5"/><rect x="125" y="172" width="70" height="34" rx="4" fill="url(#cyan)"/><path d="M160 92V42m-48 22q48-34 96 0" fill="none" stroke="#cbd5e1" stroke-width="7"/><path d="M112 64q48-30 96 0" fill="none" stroke="#67e8f9" stroke-width="6"/><use href="#feet"/></g>
-<!-- 10: buyback market -->
-<g transform="translate(640 640)"><use href="#base"/><path d="M60 158 95 112h130l35 46-100 52z" fill="#9a4b18" stroke="#fcd34d" stroke-width="7"/><path d="M60 158v68l100 56v-72z" fill="#572b16"/><path d="M260 158v68l-100 56v-72z" fill="#78350f"/><path d="M88 158 112 128h96l24 30-72 40z" fill="#f59e0b"/><path d="M110 160v-30m25 43v-43m25 56v-56m25 43v-43m25 30v-30" stroke="#fff1c2" stroke-width="8"/><path d="M116 222v-40h88v40z" fill="#451a03" stroke="#fcd34d" stroke-width="5"/><text x="160" y="211" fill="#fff1c2" font-size="29" font-family="sans-serif" font-weight="900" text-anchor="middle">CR</text><path d="M90 230h48v22H90z" fill="#64748b" stroke="#e2e8f0" stroke-width="4"/><path d="M100 222v-18m28 18v-18" stroke="#f8fafc" stroke-width="5"/><use href="#feet"/></g>
-<!-- 11: research station (reserved for the research feature) -->
-<g transform="translate(960 640)"><use href="#base"/><path d="M72 228V150l88-50 88 50v78z" fill="url(#dark)" stroke="#a78bfa" stroke-width="7"/><path d="M72 150 160 100l88 50-88 50z" fill="#49386c" stroke="#e9d5ff" stroke-width="5"/><path d="M94 166 160 204l66-38v46l-66 39-66-39z" fill="#1b2038"/><path d="M122 218v-58h76v58z" fill="#101b2c" stroke="#c4b5fd" stroke-width="5"/><circle cx="160" cy="178" r="24" fill="url(#violet)" stroke="#f3e8ff" stroke-width="5"/><path d="M160 145v-30m-20 30 20-30 20 30" fill="none" stroke="#e9d5ff" stroke-width="6"/><circle cx="160" cy="113" r="9" fill="#f5d0fe"/><path d="M112 147h-22m150 0h-22" stroke="#c4b5fd" stroke-width="7"/><use href="#feet"/></g>
+<!-- 0-3: furnace construction stages (2.5D top-down isometric) -->
+<g transform="translate(0 0)">
+ <use href="#base"/>
+ <path d="M76 216 160 174 244 216 160 258Z" fill="#1c2c38" stroke="#6c8290" stroke-width="2.5"/>
+ <path d="M98 214 160 183 222 214 160 245Z" fill="#2c1d18" stroke="#b97b45" stroke-width="3"/>
+ <path d="M122 213 160 194 198 213 160 232Z" fill="#5e321a" stroke="#f59e0b" stroke-width="2.5"/>
+ <path d="M84 216v-36l16-8v36M160 174v-36l16 8v36M236 216v-36l-16-8v36M160 258v-32" fill="none" stroke="#d9a165" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M84 180 160 142 236 180" fill="none" stroke="#eab87c" stroke-width="4" stroke-dasharray="9 6"/>
+</g>
+<g transform="translate(320 0)">
+ <use href="#base"/>
+ <path d="M80 214 160 174 240 214 160 254Z" fill="#192a36" stroke="#6b8290" stroke-width="2"/>
+ <path d="M80 214v-66l80-40v66Z" fill="#2b4150" stroke="#9bb0bc" stroke-width="3" stroke-opacity=".85"/>
+ <path d="M160 174 240 214v-66l-80-40Z" fill="#1b2f3d" stroke="#7c93a0" stroke-width="3"/>
+ <path d="M80 148 160 108 240 148 160 188Z" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M84 182 160 220 236 182M120 128v66m80-66v66" stroke="#9eb2be" stroke-width="4"/>
+ <path d="M128 212 160 196 192 212 160 228Z" fill="#6b3719" stroke="#f59e0b" stroke-width="3"/>
+</g>
+<g transform="translate(640 0)">
+ <use href="#base"/>
+ <path d="M76 212 160 170 244 212 160 254Z" fill="#182732"/>
+ <path d="M76 146 160 104 244 146 160 188Z" fill="url(#roof)" stroke="#9ab0bc" stroke-width="3"/>
+ <path d="M76 146 160 188v66L76 212Z" fill="#516877" stroke="#243a48" stroke-width="2.5"/>
+ <path d="M160 188 244 146v66l-84 42Z" fill="#233745" stroke="#142633" stroke-width="2.5"/>
+ <path d="M98 146 160 115 222 146 160 177Z" fill="#3d261d" stroke="#f59e0b" stroke-width="3"/>
+ <path d="M118 146 160 125 202 146 160 167Z" fill="url(#amber)"/>
+ <path d="M98 202 140 223v24l-42-21Z" fill="#201917" stroke="#f59e0b" stroke-width="2.5"/>
+ <path d="M108 212 132 224v12l-24-12Z" fill="url(#amber)"/>
+ <path d="M198 134V74l16-8 16 8v60l-16 8Z" fill="url(#steel)" stroke="#7c93a0" stroke-width="2.5"/>
+ <ellipse cx="214" cy="74" rx="16" ry="7" fill="#1e2d38" stroke="#cbd5e1" stroke-width="2.5"/>
+</g>
+<g transform="translate(960 0)">
+ <use href="#base"/>
+ <path d="M72 142 160 98 248 142 160 186Z" fill="#4c3128" stroke="#f59e0b" stroke-width="3"/>
+ <path d="M72 142 160 186v72L72 214Z" fill="#633a29" stroke="#2f1c16" stroke-width="2.5"/>
+ <path d="M160 186 248 142v72l-88 44Z" fill="#321f1a" stroke="#1f1411" stroke-width="2.5"/>
+ <path d="M96 142 160 110 224 142 160 174Z" fill="#291814" stroke="#fbbf24" stroke-width="3"/>
+ <path d="M114 142 160 119 206 142 160 165Z" fill="url(#amber)"/>
+ <path d="M94 202 144 227v26l-50-25Z" fill="#1b1514" stroke="#fb923c" stroke-width="3"/>
+ <path d="M104 213 134 228v13l-30-15Z" fill="url(#amber)"/>
+ <path d="M178 217 228 192v26l-50 25Z" fill="#1a2630" stroke="#7c93a0" stroke-width="2"/>
+ <path d="M192 128V62l15-7 15 7v66l-15 8Z" fill="url(#steel)" stroke="#9eb2be" stroke-width="2.5"/>
+ <ellipse cx="207" cy="62" rx="15" ry="6.5" fill="#261b18" stroke="#fdba74" stroke-width="2.5"/>
+ <path d="M224 138V82l13-6 13 6v56l-13 7Z" fill="url(#steel)" stroke="#9eb2be" stroke-width="2"/>
+ <ellipse cx="237" cy="82" rx="13" ry="5.5" fill="#261b18" stroke="#fdba74" stroke-width="2"/>
+</g>
+<!-- 4-8: launch module phases (2.5D top-down isometric) -->
+<g transform="translate(0 320)">
+ <use href="#base"/>
+ <path d="M84 214 160 176 236 214 160 252Z" fill="#223644" stroke="#7c93a0" stroke-width="3"/>
+ <path d="M112 214 160 190 208 214 160 238Z" fill="#0d1e2b" stroke="#8b5bd1" stroke-width="3"/>
+ <path d="M92 206 106 199v-22l-14 7Z M214 199 228 206v-22l-14-7Z M153 238 167 238v-22h-14Z" fill="#465f70" stroke="#9eb2be" stroke-width="2"/>
+</g>
+<g transform="translate(320 320)">
+ <use href="#base"/>
+ <path d="M84 214 160 176 236 214 160 252Z" fill="#223644" stroke="#7c93a0" stroke-width="3"/>
+ <path d="M114 214 160 191 206 214 160 237Z" fill="#122433" stroke="#a78bfa" stroke-width="3"/>
+ <path d="M74 202V132l24-12 24 12v70l-24 12Z" fill="url(#steel)" stroke="#93a8b5" stroke-width="2.5"/>
+ <path d="M198 202V132l24-12 24 12v70l-24 12Z" fill="url(#steel)" stroke="#93a8b5" stroke-width="2.5"/>
+ <path d="M98 138 160 169 222 138" fill="none" stroke="#cbd5e1" stroke-width="5"/>
+</g>
+<g transform="translate(640 320)">
+ <use href="#base"/>
+ <path d="M78 164 160 123 242 164 160 205Z" fill="url(#roof)" stroke="#9fb4c0" stroke-width="3"/>
+ <path d="M78 164 160 205v50L78 214Z" fill="#415a69" stroke="#243a48" stroke-width="2.5"/>
+ <path d="M160 205 242 164v50l-82 41Z" fill="#1e3342" stroke="#132430" stroke-width="2.5"/>
+ <path d="M120 156V116l40-20 40 20v40l-40 20Z" fill="url(#cyan)" stroke="#b5f7ff" stroke-width="3"/>
+ <path d="M120 116 160 136 200 116" fill="none" stroke="#e0faff" stroke-width="2.5"/>
+ <path d="M94 202 142 226M178 226 226 202" stroke="#67e8f9" stroke-width="4"/>
+</g>
+<g transform="translate(960 320)">
+ <use href="#base"/>
+ <path d="M74 162 160 119 246 162 160 205Z" fill="#314658" stroke="#a78bfa" stroke-width="3"/>
+ <path d="M74 162 160 205v52L74 214Z" fill="#44586c" stroke="#243647" stroke-width="2.5"/>
+ <path d="M160 205 246 162v52l-86 43Z" fill="#233144" stroke="#182230" stroke-width="2.5"/>
+ <path d="M110 158 160 133 210 158 160 183Z" fill="#22193c" stroke="#c4b5fd" stroke-width="3"/>
+ <path d="M128 158V110l32-16 32 16v48l-32 16Z" fill="url(#violet)" stroke="#ede9fe" stroke-width="3"/>
+ <path d="M160 94V58" stroke="#c4b5fd" stroke-width="5"/>
+ <circle cx="160" cy="54" r="10" fill="#ddd6fe" stroke="#8b5bd1" stroke-width="2.5"/>
+</g>
+<g transform="translate(0 640)">
+ <use href="#base"/>
+ <path d="M68 164 160 118 252 164 160 210Z" fill="#2a3d4e" stroke="#c4b5fd" stroke-width="3"/>
+ <path d="M68 164 160 210v52L68 216Z" fill="#46586b" stroke="#263443" stroke-width="2.5"/>
+ <path d="M160 210 252 164v52l-92 46Z" fill="#202e3e" stroke="#14202c" stroke-width="2.5"/>
+ <path d="M104 162 160 134 216 162 160 190Z" fill="#1b1433" stroke="#e9d5ff" stroke-width="3"/>
+ <path d="M126 152V96l34-17 34 17v56l-34 17Z" fill="url(#violet)" stroke="#f5f0ff" stroke-width="3"/>
+ <path d="M88 182V130l18-9v52Z M214 173v-52l18 9v52Z" fill="#5e7285" stroke="#cbd5e1" stroke-width="2"/>
+ <circle cx="160" cy="74" r="13" fill="#e9d5ff" stroke="#7c3aed" stroke-width="3"/>
+</g>
+<!-- 9: expedition command center (2.5D top-down isometric) -->
+<g transform="translate(320 640)">
+ <use href="#base"/>
+ <path d="M72 152 160 108 248 152 160 196Z" fill="url(#roof)" stroke="#67e8f9" stroke-width="3"/>
+ <path d="M72 152 160 196v58L72 210Z" fill="#3a5a6c" stroke="#1c3544" stroke-width="2.5"/>
+ <path d="M160 196 248 152v58l-88 44Z" fill="#183444" stroke="#0e222e" stroke-width="2.5"/>
+ <path d="M96 176 142 199v24l-46-23Z" fill="#082433" stroke="#67e8f9" stroke-width="2"/>
+ <path d="M104 185 134 200v12l-30-15Z" fill="url(#cyan)"/>
+ <path d="M180 199 226 176v24l-46 23Z" fill="#082433" stroke="#27b7d1" stroke-width="2"/>
+ <path d="M106 148 160 121 214 148 160 175Z" fill="#193b4d" stroke="#a5f3fc" stroke-width="2"/>
+ <path d="M160 146V84" stroke="#cbd5e1" stroke-width="5"/>
+ <ellipse cx="160" cy="82" rx="34" ry="13" fill="#1e495e" stroke="#67e8f9" stroke-width="3"/>
+ <circle cx="160" cy="80" r="6" fill="#cffafe"/>
+</g>
+<!-- 10: buyback market / Výkupňa (2.5D top-down isometric) -->
+<g transform="translate(640 640)">
+ <use href="#base"/>
+ <path d="M68 156 160 110 252 156 160 202Z" fill="#b45309" stroke="#fcd34d" stroke-width="3"/>
+ <path d="M68 156 160 202v54L68 210Z" fill="#7c3614" stroke="#451a03" stroke-width="2.5"/>
+ <path d="M160 202 252 156v54l-92 46Z" fill="#4c200b" stroke="#2c1205" stroke-width="2.5"/>
+ <path d="M92 156 160 122 228 156 160 190Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+ <path d="M112 146 180 180M136 134 204 168" stroke="#fff3c4" stroke-width="5" stroke-opacity=".85"/>
+ <path d="M90 184 138 208v24l-48-24Z" fill="#3b1605" stroke="#fbbf24" stroke-width="2"/>
+ <path d="M180 208 228 184v24l-48 24Z" fill="#2d1104" stroke="#f59e0b" stroke-width="2"/>
+ <!-- Isometric cargo crates on the loading apron -->
+ <path d="M84 224 102 215 120 224 102 233Z" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+ <path d="M84 224v12l18 9v-12Z M102 233l18-9v12l-18 9Z" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+ <path d="M128 242 146 233 164 242 146 251Z" fill="#fbbf24" stroke="#78350f" stroke-width="1.5"/>
+ <path d="M128 242v12l18 9v-12Z M146 251l18-9v12l-18 9Z" fill="#b45309" stroke="#451a03" stroke-width="1.5"/>
+</g>
+<!-- 11: research station (2.5D top-down isometric) -->
+<g transform="translate(960 640)">
+ <use href="#base"/>
+ <path d="M74 158 160 115 246 158 160 201Z" fill="#3a2f5c" stroke="#c4b5fd" stroke-width="3"/>
+ <path d="M74 158 160 201v54L74 212Z" fill="#493c70" stroke="#241c3d" stroke-width="2.5"/>
+ <path d="M160 201 246 158v54l-86 43Z" fill="#282144" stroke="#17122a" stroke-width="2.5"/>
+ <path d="M122 152 160 133 198 152v28l-38 19-38-19Z" fill="url(#violet)" stroke="#f3e8ff" stroke-width="3"/>
+ <path d="M122 152 160 171 198 152" fill="none" stroke="#f5f0ff" stroke-width="2.5"/>
+ <path d="M160 134V94" stroke="#e9d5ff" stroke-width="4.5"/>
+ <circle cx="160" cy="89" r="9" fill="#f5d0fe" stroke="#8b5bd1" stroke-width="2"/>
+</g>
 </svg>

@@ -58,115 +58,170 @@ export function getWorldDetailInstances(state, spacing = 6.4) {
 }
 
 function drawRockCluster(ctx, x, y, size, variant, palette) {
-  ctx.fillStyle = palette.shadow;
+  ctx.fillStyle = "rgba(4, 8, 12, 0.34)";
   ctx.beginPath();
-  ctx.ellipse(x, y + size * 0.2, size * 0.72, size * 0.26, -0.08, 0, Math.PI * 2);
+  ctx.ellipse(x + size * 0.04, y + size * 0.14, size * 0.56, size * 0.24, -0.06, 0, Math.PI * 2);
   ctx.fill();
-  for (let i = 0; i < 3; i++) {
-    const offset = (i - 1) * size * 0.34;
-    const height = size * (0.42 + ((variant + i) % 3) * 0.13);
-    ctx.fillStyle = i === 1 ? palette.mid : palette.base;
+  const stones = [
+    { ox: -0.22, oy: 0.04, rx: 0.26, ry: 0.16, h: 0.24 + (variant % 2) * 0.06 },
+    { ox: 0.18, oy: 0.06, rx: 0.22, ry: 0.14, h: 0.18 + ((variant + 1) % 2) * 0.05 },
+    { ox: 0.0, oy: -0.04, rx: 0.3, ry: 0.18, h: 0.32 + (variant % 3) * 0.05 }
+  ];
+  for (const st of stones) {
+    const sx = x + st.ox * size;
+    const sy = y + st.oy * size;
+    const w = st.rx * size;
+    const d = st.ry * size;
+    const h = st.h * size;
+    // Lower shaded flank
+    ctx.fillStyle = palette.base;
     ctx.beginPath();
-    ctx.moveTo(x + offset - size * 0.25, y + size * 0.12);
-    ctx.lineTo(x + offset - size * 0.1, y - height * 0.45);
-    ctx.lineTo(x + offset + size * 0.08, y - height);
-    ctx.lineTo(x + offset + size * 0.28, y - height * 0.28);
-    ctx.lineTo(x + offset + size * 0.3, y + size * 0.12);
+    ctx.moveTo(sx - w, sy);
+    ctx.lineTo(sx - w * 0.55, sy - h * 0.72);
+    ctx.lineTo(sx + w * 0.65, sy - h * 0.62);
+    ctx.lineTo(sx + w, sy + d * 0.45);
+    ctx.lineTo(sx, sy + d);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = palette.edge;
-    ctx.lineWidth = Math.max(0.7, size * 0.025);
+    // Sunlit upper-left 2.5D top facet
+    ctx.fillStyle = palette.mid;
+    ctx.beginPath();
+    ctx.moveTo(sx - w * 0.88, sy - h * 0.2);
+    ctx.lineTo(sx - w * 0.45, sy - h * 0.88);
+    ctx.lineTo(sx + w * 0.52, sy - h * 0.76);
+    ctx.lineTo(sx + w * 0.15, sy - h * 0.12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(12, 16, 22, 0.45)";
+    ctx.lineWidth = Math.max(0.8, size * 0.022);
     ctx.stroke();
   }
 }
 
 function drawDuneFormation(ctx, x, y, size, variant, palette) {
-  ctx.fillStyle = palette.shadow;
+  ctx.fillStyle = "rgba(28, 16, 8, 0.24)";
   ctx.beginPath();
-  ctx.ellipse(x, y + size * 0.12, size * 0.9, size * 0.34, -0.12, 0, Math.PI * 2);
+  ctx.ellipse(x + size * 0.05, y + size * 0.1, size * 0.78, size * 0.26, -0.1, 0, Math.PI * 2);
   ctx.fill();
-  for (let i = 0; i < 3; i++) {
-    const offset = (i - 1) * size * 0.17;
-    ctx.beginPath();
-    ctx.moveTo(x - size * 0.92, y + offset);
-    ctx.bezierCurveTo(x - size * 0.3, y - size * (0.5 + variant * 0.05) + offset,
-      x + size * 0.35, y - size * (0.36 + i * 0.05) + offset,
-      x + size * 0.92, y + offset * 0.4);
-    ctx.strokeStyle = i === 1 ? palette.edge : palette.mid;
-    ctx.globalAlpha = i === 1 ? 0.72 : 0.42;
-    ctx.lineWidth = Math.max(1, size * (i === 1 ? 0.12 : 0.075));
-    ctx.stroke();
-  }
+  ctx.fillStyle = palette.base;
+  ctx.beginPath();
+  ctx.ellipse(x, y, size * 0.72, size * 0.23, -0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = palette.mid;
+  ctx.lineWidth = Math.max(1.2, size * 0.055);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x - size * 0.66, y + size * 0.04);
+  ctx.quadraticCurveTo(x - size * 0.1, y - size * (0.16 + variant * 0.03), x + size * 0.66, y - size * 0.02);
+  ctx.stroke();
+  ctx.strokeStyle = palette.edge;
+  ctx.lineWidth = Math.max(0.8, size * 0.025);
+  ctx.stroke();
 }
 
 function drawCrystalCluster(ctx, x, y, size, variant, palette) {
-  ctx.fillStyle = palette.shadow;
+  ctx.fillStyle = "rgba(3, 14, 22, 0.38)";
   ctx.beginPath();
-  ctx.ellipse(x, y + size * 0.18, size * 0.72, size * 0.24, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + size * 0.03, y + size * 0.14, size * 0.48, size * 0.2, 0, 0, Math.PI * 2);
   ctx.fill();
-  for (let i = 0; i < 3; i++) {
-    const offset = (i - 1) * size * 0.34;
-    const height = size * (0.56 + ((variant + i) % 3) * 0.2);
+  // Embedded basalt collar around crystal base
+  ctx.fillStyle = "#1f3748";
+  ctx.beginPath();
+  ctx.ellipse(x, y + size * 0.05, size * 0.38, size * 0.16, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const shards = [
+    { ox: -0.18, oy: 0.04, w: 0.14, h: 0.34, tilt: -0.16 },
+    { ox: 0.19, oy: 0.06, w: 0.13, h: 0.28, tilt: 0.18 },
+    { ox: 0.0, oy: 0.01, w: 0.18, h: 0.46 + (variant % 2) * 0.08, tilt: 0.04 }
+  ];
+  for (const s of shards) {
+    const sx = x + s.ox * size;
+    const sy = y + s.oy * size;
+    const tipX = sx + s.tilt * size;
+    const tipY = sy - s.h * size;
+    // Shaded right facet
+    ctx.fillStyle = palette.base;
     ctx.beginPath();
-    ctx.moveTo(x + offset - size * 0.18, y + size * 0.12);
-    ctx.lineTo(x + offset - size * 0.11, y - height * 0.68);
-    ctx.lineTo(x + offset, y - height);
-    ctx.lineTo(x + offset + size * 0.16, y - height * 0.56);
-    ctx.lineTo(x + offset + size * 0.2, y + size * 0.12);
+    ctx.moveTo(sx, sy + s.w * size * 0.45);
+    ctx.lineTo(sx + s.w * size, sy);
+    ctx.lineTo(tipX, tipY);
     ctx.closePath();
-    ctx.fillStyle = i === 1 ? palette.edge : palette.mid;
     ctx.fill();
-    ctx.strokeStyle = palette.highlight;
-    ctx.lineWidth = Math.max(0.8, size * 0.025);
+    // Lit left facet
+    ctx.fillStyle = palette.mid;
+    ctx.beginPath();
+    ctx.moveTo(sx - s.w * size, sy);
+    ctx.lineTo(tipX, tipY);
+    ctx.lineTo(sx, sy + s.w * size * 0.45);
+    ctx.closePath();
+    ctx.fill();
+    // Top specular ridge
+    ctx.strokeStyle = palette.edge;
+    ctx.lineWidth = Math.max(0.8, size * 0.02);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy + s.w * size * 0.38);
+    ctx.lineTo(tipX, tipY);
     ctx.stroke();
   }
 }
 
 function drawMirePatch(ctx, x, y, size, variant, palette) {
-  ctx.fillStyle = palette.shadow;
+  ctx.fillStyle = "rgba(4, 16, 11, 0.36)";
   ctx.beginPath();
-  ctx.ellipse(x, y + size * 0.1, size * 0.9, size * 0.28, 0.1, 0, Math.PI * 2);
+  ctx.ellipse(x, y + size * 0.06, size * 0.58, size * 0.22, 0.08, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = palette.edge;
-  ctx.lineWidth = Math.max(0.8, size * 0.035);
-  for (let i = 0; i < 5; i++) {
-    const stemX = x + (i - 2) * size * 0.26;
-    const height = size * (0.35 + ((i + variant) % 3) * 0.16);
+  ctx.fillStyle = palette.base;
+  ctx.beginPath();
+  ctx.ellipse(x, y + size * 0.02, size * 0.48, size * 0.18, 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = palette.mid;
+  ctx.lineWidth = Math.max(1, size * 0.032);
+  ctx.lineCap = "round";
+  for (let i = 0; i < 4; i++) {
+    const stemX = x + (i - 1.5) * size * 0.2;
+    const height = size * (0.24 + ((i + variant) % 3) * 0.08);
     ctx.beginPath();
-    ctx.moveTo(stemX, y + size * 0.12);
-    ctx.quadraticCurveTo(stemX - size * 0.12, y - height * 0.45, stemX + size * 0.05, y - height);
+    ctx.moveTo(stemX, y + size * 0.06);
+    ctx.quadraticCurveTo(stemX - size * 0.08, y - height * 0.45, stemX + size * 0.05, y - height);
     ctx.stroke();
   }
 }
 
 function drawLavaCrust(ctx, x, y, size, variant, palette) {
-  ctx.fillStyle = palette.shadow;
+  ctx.fillStyle = "rgba(12, 4, 6, 0.42)";
   ctx.beginPath();
-  ctx.ellipse(x, y + size * 0.12, size * 0.82, size * 0.3, -0.1, 0, Math.PI * 2);
+  ctx.ellipse(x + size * 0.03, y + size * 0.12, size * 0.56, size * 0.22, -0.08, 0, Math.PI * 2);
   ctx.fill();
-  for (let i = 0; i < 3; i++) {
-    const offset = (i - 1) * size * 0.42;
-    ctx.beginPath();
-    ctx.moveTo(x + offset - size * 0.25, y + size * 0.1);
-    ctx.lineTo(x + offset - size * 0.16, y - size * 0.34);
-    ctx.lineTo(x + offset + size * 0.02, y - size * (0.5 + ((i + variant) % 2) * 0.18));
-    ctx.lineTo(x + offset + size * 0.28, y - size * 0.12);
-    ctx.lineTo(x + offset + size * 0.2, y + size * 0.12);
-    ctx.closePath();
+  for (let i = 0; i < 2; i++) {
+    const ox = (i - 0.5) * size * 0.34;
+    const h = size * (0.3 + ((i + variant) % 2) * 0.09);
     ctx.fillStyle = palette.base;
+    ctx.beginPath();
+    ctx.moveTo(x + ox - size * 0.24, y + size * 0.08);
+    ctx.lineTo(x + ox - size * 0.12, y - h);
+    ctx.lineTo(x + ox + size * 0.18, y - h * 0.68);
+    ctx.lineTo(x + ox + size * 0.26, y + size * 0.08);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = palette.mid;
+    ctx.beginPath();
+    ctx.moveTo(x + ox - size * 0.22, y + size * 0.02);
+    ctx.lineTo(x + ox - size * 0.12, y - h);
+    ctx.lineTo(x + ox + size * 0.12, y - h * 0.5);
+    ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = palette.edge;
-    ctx.lineWidth = Math.max(0.8, size * 0.025);
+    ctx.lineWidth = Math.max(0.8, size * 0.022);
     ctx.stroke();
   }
 }
 
 const PALETTES = {
-  strata: { base: "#684936", mid: "#987052", edge: "#c18a61", highlight: "#e0b48a", shadow: "rgba(20,12,9,.2)" },
-  dune: { base: "#a66a3e", mid: "#d99b5d", edge: "#f0c18a", highlight: "#ffe0ad", shadow: "rgba(48,26,12,.18)" },
-  crystal: { base: "#286078", mid: "#4c9bb2", edge: "#9ce5f5", highlight: "#d7f8ff", shadow: "rgba(4,22,32,.24)" },
-  mire: { base: "#294b3b", mid: "#537b58", edge: "#a4c18c", highlight: "#d4e8bd", shadow: "rgba(5,20,13,.24)" },
-  lava: { base: "#402c31", mid: "#7c4140", edge: "#e06b4d", highlight: "#ffb08a", shadow: "rgba(24,7,10,.28)" }
+  strata: { base: "#4d3629", mid: "#79563f", edge: "#a97754", highlight: "#d4a67d", shadow: "rgba(20,12,9,.3)" },
+  dune: { base: "#875330", mid: "#ba7944", edge: "#dda063", highlight: "#f4c88c", shadow: "rgba(48,26,12,.24)" },
+  crystal: { base: "#214f64", mid: "#4ca0b8", edge: "#9ee8f7", highlight: "#d7f8ff", shadow: "rgba(4,22,32,.3)" },
+  mire: { base: "#254536", mid: "#4e7655", edge: "#98ba85", highlight: "#d4e8bd", shadow: "rgba(5,20,13,.3)" },
+  lava: { base: "#2f2025", mid: "#5c3335", edge: "#d46548", highlight: "#ffa984", shadow: "rgba(24,7,10,.34)" }
 };
 
 export function drawWorldSpaceBiomeDetails({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy }) {
@@ -179,7 +234,7 @@ export function drawWorldSpaceBiomeDetails({ ctx, state, tile, ox, oy, minTx, ma
     const y = oy + detail.y * tile;
     const size = tile * detail.scale;
     ctx.save();
-    ctx.globalAlpha = 0.52;
+    ctx.globalAlpha = 0.88;
     if (detail.motif === "dune") drawDuneFormation(ctx, x, y, size, detail.variant, palette);
     else if (detail.motif === "crystal") drawCrystalCluster(ctx, x, y, size, detail.variant, palette);
     else if (detail.motif === "mire") drawMirePatch(ctx, x, y, size, detail.variant, palette);

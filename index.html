@@ -4,11 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Factory Tycoon — Aethel-4</title>
-  <meta name="description" content="Factory Tycoon — 2.5D priemyselná kolónia na planéte Aethel-4." />
-  <meta name="theme-color" content="#101923" />
-  <!-- Set this to the deployed Node relay origin when hosting Co-op. -->
-  <meta name="factory-coop-relay" content="" />
-  <link rel="stylesheet" href="style.css?v=debug-touch-copy-v3" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071522'/%3E%3Cpath d='M10 10h40l8 8v36H18l-8-8z' fill='%230d384c' stroke='%2367e8f9' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='22' fill='%239cecff'%3EAT%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css?v=debug-caterpillar-2" />
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
@@ -18,19 +15,9 @@
     <div id="factory-debug-panel" class="hidden" role="dialog" aria-label="Debug konzola">
       <header><strong>DEBUG / DIAGNOSTIKA</strong><span id="factory-debug-count">0 problémov</span></header>
       <div id="factory-debug-summary">Diagnostika sa inicializuje…</div>
-      <div id="factory-debug-metrics" aria-live="polite">Runtime údaje čakajú…</div>
+      <div id="factory-debug-metrics"></div>
       <ol id="factory-debug-list" aria-live="polite"></ol>
-      <form id="factory-debug-mark-form" class="hidden" autocomplete="off">
-        <label for="factory-debug-mark-input">Čo sa pokazilo?</label>
-        <input id="factory-debug-mark-input" type="text" maxlength="240" placeholder="Napr. pás sa zasekol v zákrute" />
-        <div><button id="factory-debug-mark-save" type="submit">ULOŽIŤ OZNAČENIE</button><button id="factory-debug-mark-cancel" type="button">ZRUŠIŤ</button></div>
-      </form>
-      <section id="factory-debug-copy-fallback" class="hidden" aria-label="Ručné kopírovanie reportu">
-        <label for="factory-debug-copy-text">REPORT NA SKOPÍROVANIE</label>
-        <textarea id="factory-debug-copy-text" readonly spellcheck="false" aria-label="Celý diagnostický JSON report"></textarea>
-        <div><button id="factory-debug-copy-select" type="button">VYBRAŤ CELÝ REPORT</button><button id="factory-debug-copy-close" type="button">ZAVRIEŤ</button></div>
-      </section>
-      <footer><button id="factory-debug-mark" type="button">OZNAČIŤ PROBLÉM</button><button id="factory-debug-copy" type="button">KOPÍROVAŤ REPORT</button><button id="factory-debug-clear" type="button">VYMAZAŤ</button><button id="factory-debug-close" type="button">ZAVRIEŤ</button></footer>
+      <footer><button id="factory-debug-copy" type="button">KOPÍROVAŤ</button><button id="factory-debug-mark" type="button">OZNAČIŤ</button><button id="factory-debug-clear" type="button">VYMAZAŤ</button><button id="factory-debug-close" type="button">ZAVRIEŤ</button></footer>
     </div>
   </section>
 
@@ -51,30 +38,25 @@
     <button id="btn-backpack" type="button" aria-label="Otvoriť batoh" title="Batoh a inventár">🎒 BATOH <span id="hud-inv">0 / 10</span></button>
     <button id="btn-guide" type="button" aria-label="Otvoriť sprievodcu" title="Pomoc a sprievodca">? POMOC</button>
     <button id="btn-menu-toggle" type="button">MENU</button>
+    <button id="btn-build-mode" type="button" aria-pressed="false" title="Prepnúť do režimu stavania">🏗️ STAVAŤ</button>
+    <button id="btn-cancel-move" type="button" class="hidden">ZRUŠIŤ PRESUN</button>
     <button id="btn-rotate" type="button">OTOČIŤ (R)</button>
     <button id="btn-place" type="button">POLOŽIŤ</button>
-    <button id="btn-cancel-move" class="hidden" type="button" aria-label="Zrušiť presun stavby">ZRUŠIŤ PRESUN</button>
     <button id="btn-zoom-in" type="button">+</button>
     <button id="btn-zoom-out" type="button">−</button>
-    <button id="btn-build-mode" type="button" aria-pressed="false" title="Prepnúť do režimu stavania">STAVAŤ</button>
   </div>
 
   <section id="minimap-panel" aria-label="Minimapa kolónie">
-    <header class="minimap-header">
-      <div><span class="minimap-kicker">AETHEL-4 / NAVIGÁCIA</span><strong>MAPA KOLÓNIE</strong></div>
-      <button id="btn-minimap-close" type="button" aria-label="Zavrieť veľkú mapu">✕</button>
-    </header>
-    <canvas id="minimap-canvas" width="340" height="340" aria-label="Zväčšený výrez okolia. Ťuknutím otvoríš celú mapu kolónie."></canvas>
+    <header class="minimap-header"><div><span class="minimap-kicker">SATELITNÝ PREHĽAD</span><strong>MINIMAPA</strong></div><button id="btn-minimap-close" type="button" aria-label="Zavrieť mapu">✕</button></header>
+    <canvas id="minimap-canvas" width="240" height="240"></canvas>
     <div class="minimap-legend">
-      <span><i class="legend-player"></i> Hráč</span>
-      <span><i class="legend-base"></i> Základňa</span>
-      <span><i class="legend-resource"></i> Ložisko</span>
-      <span><i class="legend-ruin"></i> Ruina</span>
-      <span><i class="legend-coop"></i> Spoluhráč</span>
-      <span><i class="legend-sector"></i> Uzamknutý sektor</span>
-      <span><i class="legend-waypoint"></i> Orientačný cieľ</span>
+      <span><i class="legend-player"></i>Hráč</span>
+      <span><i class="legend-base"></i>Základňa</span>
+      <span><i class="legend-resource"></i>Ložiská</span>
+      <span><i class="legend-ruin"></i>Ruiny</span>
+      <span><i class="legend-coop"></i>Co-op</span>
     </div>
-    <div class="minimap-footer"><span id="minimap-status" role="status">MAPA KOLÓNIE</span><button id="btn-minimap-clear" type="button">ZRUŠIŤ CIEĽ</button></div>
+    <footer class="minimap-footer"><span id="minimap-status">MAPA KOLÓNIE</span><button id="btn-minimap-clear" type="button">ZRUŠIŤ CIEĽ</button></footer>
   </section>
 
   <div id="main-menu" role="dialog" aria-modal="true" aria-label="Hlavné menu Factory Tycoon">
@@ -92,11 +74,11 @@
           <button type="button" data-menu-go="continue"><span class="menu-action-icon">▶</span><span><b>POKRAČOVAŤ</b><small>Načítať uloženú pozíciu</small></span><i>›</i></button>
           <button type="button" data-menu-go="multiplayer"><span class="menu-action-icon">⌘</span><span><b>MULTIPLAYER</b><small>Spoločná výprava pre dvoch</small></span><i>›</i></button>
           <button type="button" data-menu-go="settings"><span class="menu-action-icon">⚙</span><span><b>NASTAVENIA</b><small>Možnosti hry a ovládania</small></span><i>›</i></button>
-          <button type="button" id="btn-menu-debug" class="debug-menu-entry"><span class="menu-action-icon">🐛</span><span><b>DEBUG KONZOLA</b><small>Diagnostika a zachytené chyby</small></span><i>›</i></button>
-          <button type="button" class="menu-exit" id="btn-menu-exit"><span class="menu-action-icon">⏻</span><span><b>UKONČIŤ HRU</b><small>Zavrieť kartu, ak to prehliadač dovolí</small></span><i>›</i></button>
+          <button type="button" class="debug-menu-entry" id="btn-menu-debug"><span class="menu-action-icon">🐛</span><span><b>DEBUG KONZOLA</b><small>Diagnostika a chybové hlásenia</small></span><i>›</i></button>
+          <button type="button" class="menu-exit" id="btn-menu-exit"><span class="menu-action-icon">⏻</span><span><b>UKONČIŤ HRU</b><small>Zavrieť hernú aplikáciu</small></span><i>›</i></button>
         </nav>
         <div id="menu-diagnostic" role="status" aria-live="polite" style="margin-top:10px;padding:7px 9px;border:1px solid rgba(125,174,199,.25);border-radius:6px;color:#9bb4c5;font:10px system-ui">SYSTÉM: čakám na JavaScript…</div>
-        <footer class="menu-footer"><span>AETHEL-4 / COLONY DIVISION</span><span>MAPA 1 · VO VÝVOJI</span></footer>
+        <footer class="menu-footer"><span>AETHEL-4 / COLONY DIVISION</span><span>BUILD 01.04</span></footer>
       </section>
 
       <section class="menu-page hidden" data-menu-page="new">
@@ -127,7 +109,7 @@
           <div class="menu-setting-row"><div><b>Kvalita grafiky</b><small>Vyššia kvalita používa ostrejší obraz; výkon šetrí batériu a znižuje záťaž tabletu.</small></div><select id="graphics-quality" aria-label="Kvalita grafiky"><option value="performance">Výkon</option><option value="balanced">Vyvážená</option><option value="quality">Vysoká</option></select></div>
           <div class="menu-setting-row"><div><b>Atmosférické efekty</b><small>Zapne alebo vypne jemné častice a svetelné detaily prostredia biómov.</small></div><label class="audio-mute-control"><input id="graphics-atmosphere" type="checkbox" /> ZAPNUTÉ</label></div>
           <div class="menu-setting-row"><div><b>Režim celej obrazovky</b><small>Rozšíri hernú plochu na celú obrazovku.</small></div><button id="btn-menu-fullscreen" type="button">PREPNÚŤ</button></div>
-          <div class="menu-setting-row menu-audio-row"><div><b>Hlasitosť zvukov</b><small>Hlasitosť zahŕňa zvuky rozhrania, jemnú hudobnú podkladovú vrstvu a atmosféru, ktorá sa mení podľa biómu a počasia. Zvuk sa aktivuje po prvom dotyku alebo stlačení klávesu.</small><input id="audio-volume" type="range" min="0" max="100" step="1" value="65" aria-label="Hlasitosť zvukov" /></div><output id="audio-volume-value" for="audio-volume">65 %</output></div>
+          <div class="menu-setting-row menu-audio-row"><div><b>Hlasitosť zvukov</b><small>Krátke syntetické zvuky rozhrania. Zvuk sa aktivuje po prvom dotyku alebo stlačení klávesu.</small><input id="audio-volume" type="range" min="0" max="100" step="1" value="65" aria-label="Hlasitosť zvukov" /></div><output id="audio-volume-value" for="audio-volume">65 %</output></div>
           <div class="menu-setting-row"><div><b>Stlmiť zvuky</b><small>Vypne všetky zvuky bez zmeny nastavenej hlasitosti.</small></div><label class="audio-mute-control"><input id="audio-muted" type="checkbox" /> STLMENÉ</label></div>
           <div class="menu-setting-row"><div><b>Ovládanie</b><small>PC: WASD / šípky, akcia E, otočenie R. Mobil: ťukni na mapu pre presun alebo použi joystick; pri ťažbe môžeš ťukať aj držať AKCIA.</small></div></div>
           <div class="menu-setting-row"><div><b>Ukladanie</b><small>Hra automaticky ukladá postup do aktívneho slotu.</small></div></div>
@@ -168,22 +150,9 @@
 
   <script>
     (() => {
-      const params = new URLSearchParams(window.location.search);
-      const buildingPreviewMode = params.get("preview") === "buildings";
-      const biomePreviewMode = params.get("preview") === "biomes";
-      const characterPreviewMode = params.get("preview") === "characters";
-      const logisticsPreviewMode = params.get("preview") === "logistics";
-      const debugMode = params.has("debug") || buildingPreviewMode || biomePreviewMode || characterPreviewMode || logisticsPreviewMode;
+      const debugMode = new URLSearchParams(window.location.search).has("debug");
       document.documentElement.classList.toggle("debug-mode", debugMode);
-      document.documentElement.classList.toggle("building-preview-mode", buildingPreviewMode);
-      document.documentElement.classList.toggle("biome-preview-mode", biomePreviewMode);
-      document.documentElement.classList.toggle("character-preview-mode", characterPreviewMode);
-      document.documentElement.classList.toggle("logistics-preview-mode", logisticsPreviewMode);
       window.__factoryDebugMode = debugMode;
-      window.__factoryBuildingPreviewMode = buildingPreviewMode;
-      window.__factoryBiomePreviewMode = biomePreviewMode;
-      window.__factoryCharacterPreviewMode = characterPreviewMode;
-      window.__factoryLogisticsPreviewMode = logisticsPreviewMode;
       const status = () => document.getElementById("menu-diagnostic");
       const fallbackLog = (level, source, message) => {
         const list = document.getElementById("factory-debug-list");
@@ -201,14 +170,12 @@
         if (count) count.textContent = list.querySelectorAll(".debug-error").length + " chýb · " + list.querySelectorAll(".debug-warning").length + " upozornení";
         document.getElementById("factory-debug-summary").textContent = "Zachytené udalosti pred spustením diagnostiky alebo počas hry.";
         document.getElementById("factory-debug-toggle")?.classList.add(level === "error" ? "has-errors" : "has-warnings");
-        // Keep the emergency console usable even when the game module failed to load.
-        if (debugMode && level === "error") {
+        if (level === "error" && debugMode && !window.__factoryDebugConsoleInstalled) {
           document.getElementById("factory-debug-panel")?.classList.remove("hidden");
           document.getElementById("factory-debug-toggle")?.setAttribute("aria-expanded", "true");
         }
       };
       document.addEventListener("click", (event) => {
-        // The module owns these controls once initialized; this capture handler is fallback-only.
         if (window.__factoryDebugConsoleInstalled) return;
         if (event.target.closest("#factory-debug-toggle")) {
           const panel = document.getElementById("factory-debug-panel");
@@ -228,7 +195,6 @@
         }
       }, true);
       const show = (message, failed = false) => {
-        if (failed && !debugMode) return;
         const el = status();
         if (!el) return;
         el.textContent = message;
@@ -236,9 +202,6 @@
         el.style.borderColor = failed ? "rgba(255,120,120,.55)" : "rgba(125,174,199,.25)";
       };
       document.addEventListener("click", (event) => {
-        // Po inicializácii menu-v2.js je navigácia výhradne v jeho réžii.
-        // Tento handler zostáva iba ako núdzová navigácia pri zlyhaní hlavného modulu.
-        if (window.__factoryMenuReady) return;
         const go = event.target.closest("[data-menu-go]");
         const back = event.target.closest("[data-menu-back]");
         if (!go && !back) return;
@@ -278,6 +241,6 @@
     })();
   </script>
   <script src="lib/peerjs.min.js"></script>
-  <script type="module" src="main.js?v=organic-world-surface-v5"></script>
+  <script type="module" src="main.js?v=debug-caterpillar-2"></script>
 </body>
 </html>

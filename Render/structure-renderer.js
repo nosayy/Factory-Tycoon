@@ -1,8 +1,9 @@
 import { ITEMS } from "../Data/items.js";
 import { getSpecialStructureTileBounds } from "../Data/specialStructureGeometry.js?v=special-geometry-v1";
 import { drawBuildingAtlasSprite, drawRuinAtlasSprite, drawSpecialStructureSprite } from "./atlas-renderer.js";
+import { drawSpecialStructureAmbientAnimation } from "./building-animation-renderer.js";
 import { getRuinLandmarkScale } from "./biome-profiles.js";
-import { getDroneDockPoint, getDroneRoutePoints, getDroneFlightProfile } from "./visual-profiles.js";
+import { getDroneDockPoint, getDroneRoutePoints, getDroneFlightProfile, pickHudSafeLabelBox } from "./visual-profiles.js";
 
 const HUB_STORAGE_SHORT_LABELS = {
   iron_ore: "FeRuda",
@@ -38,7 +39,7 @@ import {
   drawMachineStatusIndicator,
   drawSpriteMachineActivity,
   drawProductionMachineUnrotated
-} from "./machine-renderer.js?v=hub-storage-fix-2";
+} from "./machine-renderer.js";
 
 export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subtitleLines = [], options = {}) {
   const px = rect.x * tile;
@@ -63,29 +64,41 @@ export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, titl
   ctx.ellipse(shadowX, shadowY, shadowWidth, shadowHeight, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // A compact floating nameplate identifies the facility without hiding its art.
+  // A compact floating nameplate identifies the facility without colliding with HUD panels.
   const labelX = cx - labelWidth / 2;
-  const labelY = py + safeTile * 0.035;
-  ctx.fillStyle = "rgba(7, 15, 25, .88)";
-  ctx.beginPath();
-  ctx.roundRect(labelX, labelY, labelWidth, labelHeight, Math.max(2, safeTile * .055));
-  ctx.fill();
-  ctx.strokeStyle = borderColor;
-  ctx.lineWidth = Math.max(1, safeTile * .018);
-  ctx.stroke();
+  const defaultLabelY = py + safeTile * 0.035;
+  const belowLabelY = py + ph + safeTile * 0.18;
+  const labelBox = pickHudSafeLabelBox(
+    labelX,
+    defaultLabelY,
+    belowLabelY,
+    labelWidth,
+    labelHeight + (subtitleLines.length ? safeTile * 0.2 : 0),
+    options.hudLayout
+  );
+  if (!labelBox.hidden) {
+    const labelY = labelBox.y;
+    ctx.fillStyle = "rgba(7, 15, 25, .88)";
+    ctx.beginPath();
+    ctx.roundRect(labelX, labelY, labelWidth, labelHeight, Math.max(2, safeTile * .055));
+    ctx.fill();
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = Math.max(1, safeTile * .018);
+    ctx.stroke();
 
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = `800 ${Math.max(7, Math.floor(safeTile * .145))}px system-ui, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(title, cx, labelY + labelHeight * .52, labelWidth - safeTile * .12);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = `800 ${Math.max(7, Math.floor(safeTile * .145))}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(title, cx, labelY + labelHeight * .52, labelWidth - safeTile * .12);
 
-  if (subtitleLines.length && ph > safeTile * .95) {
-    ctx.fillStyle = borderColor;
-    ctx.globalAlpha = .9;
-    ctx.font = `700 ${Math.max(6, Math.floor(safeTile * .105))}px system-ui, sans-serif`;
-    const detail = subtitleLines[0];
-    ctx.fillText(detail, cx, labelY + labelHeight + safeTile * .12, pw * .9);
+    if (subtitleLines.length && ph > safeTile * .95) {
+      ctx.fillStyle = borderColor;
+      ctx.globalAlpha = .9;
+      ctx.font = `700 ${Math.max(6, Math.floor(safeTile * .105))}px system-ui, sans-serif`;
+      const detail = subtitleLines[0];
+      ctx.fillText(detail, cx, labelY + labelHeight + safeTile * .12, pw * .9);
+    }
   }
   ctx.restore();
 }
@@ -109,15 +122,13 @@ export function drawStructureStatusLight(ctx, x, y, tile, color, timeSeconds = 0
   const pulse = 0.62 + 0.38 * Math.sin(time * 2.7 + phase);
   const radius = Math.max(1.8, tileSize * 0.045);
   ctx.save();
-  ctx.globalAlpha = 0.48 + pulse * 0.42;
-  ctx.shadowColor = color;
-  ctx.shadowBlur = tileSize * 0.13;
+  ctx.globalAlpha = 0.55 + pulse * 0.35;
+  ctx.shadowBlur = 0;
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.globalAlpha = 0.82;
+  ctx.globalAlpha = 0.86;
   ctx.fillStyle = "#f8fafc";
   ctx.beginPath();
   ctx.arc(x, y, radius * 0.34, 0, Math.PI * 2);
@@ -135,33 +146,35 @@ export function getLaunchModuleVisualStage(module) {
   return module?.completed ? 4 : Math.max(0, Math.min(3, Math.floor(Number(module?.phaseIndex) || 0)));
 }
 
-export function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
+export function drawFurnaceSiteStructure(ctx, tile, furnace, time, hudLayout = null) {
   if (!furnace) return;
   const stage = getFurnaceConstructionStage(furnace);
   const labels = ["STAVENISKO", "KONŠTRUKCIA PECE", "TAKMER HOTOVÁ", "CENTRÁLNA PEC"];
   const colors = ["#d6a36a", "#94a3b8", "#fdba74", "#fb923c"];
   drawWorldStructure(ctx, tile, furnace, "rgba(12, 24, 34, .18)", colors[stage], labels[stage], [
     `Fe ${furnace.deliveredIron || 0}/${furnace.requiredIron || 4} • C ${furnace.deliveredCoal || 0}/${furnace.requiredCoal || 2}`
-  ], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
+  ], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 }, hudLayout });
   const bounds = getSpecialStructureRenderBounds("furnaceSite", tile, furnace);
   if (bounds) drawSpecialStructureSprite(ctx, `furnace_${stage}`, bounds.x, bounds.y, bounds.width, bounds.height);
-  drawStructureStatusLight(ctx, furnace.x * tile + tile * 2.52, furnace.y * tile + tile * .92, tile,
+  drawSpecialStructureAmbientAnimation(ctx, "furnace", furnace, tile, time, { stage });
+  drawStructureStatusLight(ctx, furnace.x * tile + tile * 1.48, furnace.y * tile + tile * .98, tile,
     stage === 3 ? "#fb923c" : stage === 2 ? "#fdba74" : "#cbd5e1", time, 0.2);
 }
 
-export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, phaseText, detailText, time) {
+export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, phaseText, detailText, time, hudLayout = null) {
   if (!module) return;
   const stage = getLaunchModuleVisualStage({ completed, phaseIndex });
   const titles = ["ZÁKLADNÝ TRUP", "KONŠTRUKCIA MODULU", "ENERGETICKÉ JADRO", "ŠTARTOVACIE ZOSTAVY", "MODUL PRIPRAVENÝ"];
   drawWorldStructure(ctx, tile, module, "rgba(20, 24, 48, .18)", completed ? "#86efac" : "#c4b5fd", titles[stage], [phaseText],
-    { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
+    { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 }, hudLayout });
   const bounds = getSpecialStructureRenderBounds("launchPad", tile, module);
   if (bounds) drawSpecialStructureSprite(ctx, `launch_module_${stage}`, bounds.x, bounds.y, bounds.width, bounds.height);
-  drawStructureStatusLight(ctx, module.x * tile + tile * 2.66, module.y * tile + tile * .86, tile,
+  drawSpecialStructureAmbientAnimation(ctx, "launch", module, tile, time, { completed });
+  drawStructureStatusLight(ctx, module.x * tile + tile * 2.28, module.y * tile + tile * .98, tile,
     completed ? "#86efac" : stage >= 2 ? "#67e8f9" : "#c4b5fd", time, 1.1);
 }
 
-export function drawExpeditionCenter(ctx, tile, rect, mission, time) {
+export function drawExpeditionCenter(ctx, tile, rect, mission, time, hudLayout = null) {
   if (!rect) return;
   const active = mission.status === "active";
   const ready = mission.status === "ready";
@@ -169,27 +182,21 @@ export function drawExpeditionCenter(ctx, tile, rect, mission, time) {
   const subtitle = active ? `NÁVRAT ${Math.ceil(mission.remaining || 0)} s` : ready ? "VYZDVIHNI ZÁSIELKU" : "VÝPRAVY A PRIESKUM";
   const color = active ? "#fbbf24" : ready ? "#86efac" : "#67e8f9";
   drawWorldStructure(ctx, tile, rect, "rgba(8, 24, 34, .18)", color, title, [subtitle],
-    { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
+    { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 }, hudLayout });
   const bounds = getSpecialStructureRenderBounds("expeditionPad", tile, rect);
   if (bounds) drawSpecialStructureSprite(ctx, "expedition_center", bounds.x, bounds.y, bounds.width, bounds.height);
-  drawStructureStatusLight(ctx, rect.x * tile + tile * 1.72, rect.y * tile + tile * .88, tile, color, time, 2.1);
+  drawSpecialStructureAmbientAnimation(ctx, "expedition", rect, tile, time, { mission });
+  drawStructureStatusLight(ctx, rect.x * tile + tile * 1.48, rect.y * tile + tile * .98, tile, color, time, 2.1);
 }
 
-export function drawMarketPost(ctx, tile, rect, time) {
+export function drawMarketPost(ctx, tile, rect, time, hudLayout = null) {
   if (!rect) return;
   drawWorldStructure(ctx, tile, rect, "rgba(42, 23, 8, .16)", "#fbbf24", "VÝKUPŇA", ["SUROVINY • CR", "PREDAJ MATERIÁLU"],
-    { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
+    { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 }, hudLayout });
   const bounds = getSpecialStructureRenderBounds("marketPost", tile, rect);
   if (bounds) drawSpecialStructureSprite(ctx, "market_post", bounds.x, bounds.y, bounds.width, bounds.height);
-  const blink = 0.72 + 0.28 * Math.sin(time * 2.4);
-  drawStructureStatusLight(ctx, rect.x * tile + tile * 1.72, rect.y * tile + tile * .84, tile, "#fbbf24", time, 3.1);
-  ctx.save();
-  ctx.globalAlpha = blink;
-  ctx.fillStyle = "#fde68a";
-  ctx.beginPath();
-  ctx.arc(rect.x * tile + tile * 1.62, rect.y * tile + tile * .76, tile * .035, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  drawSpecialStructureAmbientAnimation(ctx, "market", rect, tile, time);
+  drawStructureStatusLight(ctx, rect.x * tile + tile * 1.48, rect.y * tile + tile * .98, tile, "#fbbf24", time, 3.1);
 }
 
 export function getRuinDiscoverySignalProfile(ruin, timeSeconds = 0) {
@@ -210,34 +217,30 @@ export function getRuinDiscoverySignalProfile(ruin, timeSeconds = 0) {
 export function drawRuinDiscoveryGroundSignal(ctx, ruin, tile, cx, cy, time) {
   const profile = getRuinDiscoverySignalProfile(ruin, time);
   if (!profile || tile < 14) return;
-  const radius = tile * (profile.discovered ? 0.54 : 0.68);
+  const rx = tile * (profile.discovered ? 0.42 : 0.48);
+  const ry = rx * 0.5;
+  const groundY = cy + tile * 0.16;
   ctx.save();
-  ctx.globalAlpha = profile.discovered ? 0.2 + profile.pulse * 0.12 : 0.28 + profile.pulse * 0.2;
+  ctx.globalAlpha = profile.discovered ? 0.18 : 0.26 + profile.pulse * 0.16;
   ctx.strokeStyle = profile.color;
-  ctx.lineWidth = Math.max(1, tile * 0.025);
-  ctx.setLineDash([tile * 0.09, tile * 0.055]);
+  ctx.lineWidth = Math.max(1, tile * 0.02);
+  // Subtle isometric diamond corner ticks embedded in ground (no bullseye halo rings).
+  const corners = [
+    [cx, groundY - ry, tile * 0.08, tile * 0.04],
+    [cx + rx, groundY, -tile * 0.08, -tile * 0.04],
+    [cx, groundY + ry, -tile * 0.08, -tile * 0.04],
+    [cx - rx, groundY, tile * 0.08, tile * 0.04]
+  ];
   ctx.beginPath();
-  ctx.ellipse(cx, cy + tile * 0.17, radius, radius * 0.43, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  if (!profile.discovered) {
-    ctx.globalAlpha = 0.32 + profile.pulse * 0.2;
-    ctx.lineWidth = Math.max(1.2, tile * 0.03);
-    ctx.beginPath();
-    ctx.arc(cx, cy + tile * 0.17, radius * 0.82, profile.sweep * Math.PI * 2, profile.sweep * Math.PI * 2 + Math.PI * 0.42);
-    ctx.stroke();
-    for (let i = 0; i < 3; i++) {
-      const angle = profile.sweep * Math.PI * 2 + i * Math.PI * 2 / 3;
-      ctx.fillStyle = profile.color;
-      ctx.beginPath();
-      ctx.arc(cx + Math.cos(angle) * radius * 0.82, cy + tile * 0.17 + Math.sin(angle) * radius * 0.34, Math.max(1.2, tile * 0.025), 0, Math.PI * 2);
-      ctx.fill();
-    }
+  for (const [x0, y0, dx, dy] of corners) {
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x0 + dx, y0 + dy);
   }
+  ctx.stroke();
   ctx.restore();
 }
 
-export function drawRuinLandmark(ctx, ruin, tile, cx, cy, time) {
+export function drawRuinLandmark(ctx, ruin, tile, cx, cy, time, hudLayout = null) {
   const palette = RUIN_BIOME_COLORS[ruin.biome] || ["rgba(45, 212, 191, 0.12)", "#99f6e4"];
   const surveyed = ruin.discovered && ruin.choice === "survey";
   const restored = ruin.discovered && !surveyed;
@@ -349,34 +352,34 @@ export function drawRuinLandmark(ctx, ruin, tile, cx, cy, time) {
 
   // Amber značí neobjavenú lokalitu, S vedecký sken a R obnovenú ruinu.
   if (!ruin.discovered) {
-    ctx.globalAlpha = 0.42 + pulse * 0.28;
-    ctx.strokeStyle = "#fbbf24";
-    ctx.lineWidth = Math.max(1.2, s * 0.025);
-    ctx.beginPath(); ctx.arc(0, -s * 0.4, s * (0.48 + pulse * 0.035), 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.6 + pulse * 0.3;
     ctx.fillStyle = "#fef3c7";
-    ctx.font = `700 ${Math.max(9, Math.floor(s * 0.25))}px system-ui, sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✧", 0, -s * 0.4);
+    ctx.font = `700 ${Math.max(8, Math.floor(s * 0.22))}px system-ui, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("✧", 0, -s * 0.44);
   } else {
-    ctx.globalAlpha = surveyed ? 0.55 + pulse * 0.3 : 0.9;
-    ctx.strokeStyle = accent; ctx.lineWidth = Math.max(1.2, s * 0.03);
-    ctx.beginPath(); ctx.arc(0, -s * 0.34, s * 0.46, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = surveyed ? 0.65 + pulse * 0.25 : 0.88;
     ctx.fillStyle = accent;
-    ctx.font = `700 ${Math.max(8, Math.floor(s * 0.19))}px system-ui, sans-serif`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(surveyed ? "S" : "R", 0, -s * 0.34);
+    ctx.font = `700 ${Math.max(8, Math.floor(s * 0.17))}px system-ui, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(surveyed ? "S" : "R", 0, -s * 0.42);
   }
 
-  // Názov lokality zostáva pri jej siluete; šírka štítku sa prispôsobí dlhším názvom.
+  // Názov lokality zostáva pri jej siluete; ak zasahuje do HUD panelu, schová sa alebo posunie.
   const label = String(ruin.name || "STARÁ LOKALITA");
   ctx.font = `700 ${Math.max(7, Math.min(10, Math.floor(s * 0.17)))}px system-ui, sans-serif`;
   const labelWidth = Math.min(s * 2.8, ctx.measureText(label).width + s * 0.24);
-  ctx.fillStyle = "rgba(8, 13, 22, 0.88)";
-  ctx.beginPath();
-  ctx.roundRect(-labelWidth / 2, s * 0.34, labelWidth, s * 0.25, s * 0.045);
-  ctx.fill();
-  ctx.fillStyle = surveyed ? "#a5f3fc" : restored ? "#e2e8f0" : "#fde68a";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(label, 0, s * 0.465, labelWidth - s * 0.12);
+  const labelHeight = s * 0.25;
+  const labelBox = pickHudSafeLabelBox(cx - labelWidth / 2, cy + s * 0.34, cy - s * 0.72, labelWidth, labelHeight, hudLayout);
+  if (!labelBox.hidden) {
+    const localLabelY = labelBox.y - cy;
+    ctx.fillStyle = "rgba(8, 13, 22, 0.88)";
+    ctx.beginPath();
+    ctx.roundRect(-labelWidth / 2, localLabelY, labelWidth, labelHeight, s * 0.045);
+    ctx.fill();
+    ctx.fillStyle = surveyed ? "#a5f3fc" : restored ? "#e2e8f0" : "#fde68a";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, 0, localLabelY + labelHeight * 0.5, labelWidth - s * 0.12);
+  }
   ctx.restore();
 }
 
@@ -475,11 +478,8 @@ export function drawHubAtlasDockingOverlay(ctx, tile, hub, state, time) {
   for (let i = 0; i < 4; i++) {
     const bx = cx + (i - 1.5) * w * 0.16;
     ctx.fillStyle = i < profile.occupiedBays ? "#86efac" : i === beaconIndex ? "#e0f2fe" : (i < 2 ? "#67e8f9" : "#0e7490");
-    ctx.shadowColor = ctx.fillStyle;
-    ctx.shadowBlur = i === beaconIndex ? tile * 0.09 : 0;
     ctx.fillRect(bx - tile * 0.035, front - tile * 0.012, tile * 0.07, tile * 0.024);
   }
-  ctx.shadowBlur = 0;
   ctx.globalAlpha = 0.5 + profile.pulse * 0.4;
   ctx.strokeStyle = "#bae6fd";
   ctx.beginPath();
@@ -526,17 +526,11 @@ export function drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time) {
   const cx = x + w / 2, cy = y + h * 0.43;
   const profile = getHubOperationalVisualProfile(storage, time);
   ctx.save();
-  // Keep activity readable through compact status lights, not a floating halo
-  // or circular scan graphic laid over the HUB's actual sprite.
-  ctx.globalAlpha = 0.35 + profile.pulse * 0.55;
+  ctx.globalAlpha = 0.45 + profile.pulse * 0.45;
   ctx.fillStyle = profile.totalItems > 0 ? "#86efac" : "#7dd3fc";
-  ctx.shadowColor = ctx.fillStyle;
-  ctx.shadowBlur = tile * 0.16;
   ctx.beginPath();
-  ctx.arc(cx, cy, Math.max(2, tile * 0.055), 0, Math.PI * 2);
+  ctx.arc(cx, cy, Math.max(2, tile * 0.05), 0, Math.PI * 2);
   ctx.fill();
-  ctx.shadowBlur = 0;
-  // Three small status lamps expose activity even when the sprite atlas is loaded.
   for (let i = 0; i < 3; i++) {
     ctx.globalAlpha = i < profile.activeSlots ? 0.95 : 0.28;
     ctx.fillStyle = i < profile.activeSlots ? "#86efac" : "#64748b";
@@ -625,41 +619,27 @@ export function drawHubPerimeter(ctx, tile, hub, time) {
   const x = Number(hub.x) || 0, y = Number(hub.y) || 0;
   const w = Math.max(1, Number(hub.w) || 2), h = Math.max(1, Number(hub.h) || 2);
   const cx = (x + w / 2) * tile, cy = (y + h / 2) * tile;
-  const halfW = (w / 2 + 0.62) * tile, halfH = (h / 2 + 0.62) * tile;
+  const halfW = (w / 2 + 0.38) * tile, halfH = (h / 2 + 0.24) * tile;
   const profile = getHubPerimeterVisualProfile(time);
   ctx.save();
-  // Ground-only perimeter markings: decorative guidance, not a road or placement blocker.
-  ctx.globalAlpha = profile.intensity;
-  ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = Math.max(1, tile * 0.018);
-  ctx.setLineDash([tile * 0.12, tile * 0.09]);
+  // Grounded 2.5D isometric tarmac border matching HUB's base angle (no glowing halo or circle ring).
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = "rgba(8, 16, 24, 0.55)";
   ctx.beginPath();
-  ctx.roundRect(cx - halfW, cy - halfH, halfW * 2, halfH * 2, tile * 0.16);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  const sweepIndex = Math.floor(profile.sweep * 4);
-  const markers = [
-    [cx, cy - halfH], [cx + halfW, cy], [cx, cy + halfH], [cx - halfW, cy]
-  ];
-  markers.forEach(([mx, my], index) => {
-    ctx.fillStyle = index === sweepIndex ? "#e0f2fe" : "#0e7490";
-    ctx.shadowColor = ctx.fillStyle;
-    ctx.shadowBlur = index === sweepIndex ? tile * 0.12 : 0;
-    ctx.beginPath();
-    ctx.arc(mx, my, Math.max(1.5, tile * 0.035), 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.shadowBlur = 0;
-  ctx.globalAlpha = 0.12 + profile.pulse * 0.1;
-  ctx.strokeStyle = "#7dd3fc";
-  ctx.lineWidth = Math.max(1, tile * 0.012);
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, halfW * 0.72, halfH * 0.72, 0, 0, Math.PI * 2);
+  ctx.moveTo(cx, cy - halfH);
+  ctx.lineTo(cx + halfW, cy);
+  ctx.lineTo(cx, cy + halfH);
+  ctx.lineTo(cx - halfW, cy);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = profile.intensity * 0.7;
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = Math.max(1, tile * 0.02);
   ctx.stroke();
   ctx.restore();
 }
 
-export function drawHubStructure(ctx, tile, hub, storage, time, state = null) {
+export function drawHubStructure(ctx, tile, hub, storage, time, state = null, hudLayout = null) {
   if (!hub) return;
   const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
   const cx = x + w / 2, cy = y + h / 2;
@@ -669,19 +649,41 @@ export function drawHubStructure(ctx, tile, hub, storage, time, state = null) {
     drawHubAtlasDockingOverlay(ctx, tile, hub, state, time);
     drawHubAtlasAccessRamp(ctx, tile, hub, material);
     drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time);
-    const lines = formatHubStorageLines(storage);
+    drawSpecialStructureAmbientAnimation(ctx, "hub", hub, tile, time, { storage });
+    const lines = formatHubStorageLines(storage).slice(0, 3);
+    const titleFont = Math.max(10, Math.floor(tile * 0.19));
+    const lineFont = Math.max(8, Math.floor(tile * 0.11));
+    const lineStep = Math.max(11, Math.floor(lineFont * 1.32));
+    const headerH = titleFont + 6;
+    const totalLabelH = headerH + lines.length * lineStep + 6;
     ctx.save();
-    ctx.fillStyle = "#e0f2fe";
-    ctx.font = `900 ${Math.max(10, Math.floor(tile * 0.2))}px system-ui,sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.shadowColor = "rgba(0,0,0,.9)";
-    ctx.shadowBlur = 4;
-    ctx.fillText("HUB", cx, y + h - tile * 0.22);
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#bae6fd";
-    ctx.font = `700 ${Math.max(7, Math.floor(tile * 0.105))}px ui-monospace,monospace`;
-    lines.slice(0, 3).forEach((line, index) => ctx.fillText(line, cx, y + h + tile * (0.18 + index * 0.12), w * 1.35));
+    ctx.font = `700 ${lineFont}px ui-monospace,monospace`;
+    const maxLineW = lines.reduce((acc, line) => Math.max(acc, ctx.measureText(line).width), 0);
+    const placardW = Math.min(w * 1.45, Math.max(w * 0.96, maxLineW + 14));
+    const labelBox = pickHudSafeLabelBox(cx - placardW / 2, y + h - tile * 0.22, y - totalLabelH - tile * 0.12, placardW, totalLabelH, hudLayout);
+    if (!labelBox.hidden) {
+      const boxX = cx - placardW / 2;
+      const boxY = labelBox.y;
+      ctx.fillStyle = "rgba(4, 14, 24, 0.84)";
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, placardW, totalLabelH, Math.max(3, tile * 0.06));
+      ctx.fill();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = Math.max(1, tile * 0.02);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e0f2fe";
+      ctx.font = `900 ${titleFont}px system-ui,sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("HUB", cx, boxY + 3 + titleFont * 0.5);
+
+      ctx.fillStyle = "#bae6fd";
+      ctx.font = `700 ${lineFont}px ui-monospace,monospace`;
+      lines.forEach((line, index) => {
+        ctx.fillText(line, cx, boxY + headerH + index * lineStep + lineStep * 0.5, placardW - 8);
+      });
+    }
     ctx.restore();
     return;
   }
@@ -754,31 +756,12 @@ export function drawHubStructure(ctx, tile, hub, storage, time, state = null) {
   for (const side of [-1,1]) {
     ctx.beginPath(); ctx.arc(cx+side*tile*.33,y+h+tile*.1,tile*.025,0,Math.PI*2); ctx.fill();
   }
-  const lines = formatHubStorageLines(storage);
-  ctx.font = `700 ${Math.max(7,Math.floor(tile*.12))}px ui-monospace,monospace`;
+  const lines = formatHubStorageLines(storage).slice(0, 3);
+  const lineFont = Math.max(8, Math.floor(tile * 0.11));
+  const lineStep = Math.max(11, Math.floor(lineFont * 1.32));
+  ctx.font = `700 ${lineFont}px ui-monospace,monospace`;
   ctx.fillStyle = "#bae6fd";
-  lines.slice(0,3).forEach((line,index)=>ctx.fillText(line,cx,y+h+tile*(.12+index*.13),w*1.35));
+  lines.forEach((line, index) => ctx.fillText(line, cx, y + h + tile * 0.18 + index * lineStep, w * 1.35));
   ctx.restore();
 }
 
-
-
-
-
-
-
-
-
-
-
-import {
-  drawOreDeposit,
-  drawBiomeVegetation,
-  drawBiomeTransition,
-  drawBiomeTileSurface,
-  drawBiomeSurfaceDetail,
-  drawBiomePropLighting,
-  drawBiomeLandmark,
-  drawBiomeFieldEventAtmosphere,
-  drawBiomeAtmosphere
-} from "./biome-renderer.js";

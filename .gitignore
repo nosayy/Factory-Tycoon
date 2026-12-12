@@ -1,2 +1,11 @@
 node_modules/
 dist/
+public/tiktok/
+src/assets/
+public/assets/factory_tycoon_*
+public/assets/aistudio/*.png
+*.mp4
+*.webm
+*.mov
+test-results/
+playwright-report/

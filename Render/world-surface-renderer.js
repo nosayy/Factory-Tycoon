@@ -335,12 +335,11 @@ export function drawContinuousBiomeBackground({ ctx, state, tile, ox, oy, minTx 
     gradient.addColorStop(0.52, biome.base);
     gradient.addColorStop(1, biome.alternate || biome.base);
     ctx.save();
-    ctx.shadowColor = biome.accent || biome.base;
-    ctx.shadowBlur = Math.max(2, tile * 0.36);
     ctx.fillStyle = gradient;
     ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fill();
+    ctx.strokeStyle = "rgba(8, 14, 20, 0.34)";
+    ctx.lineWidth = Math.max(1, tile * 0.035);
+    ctx.stroke();
     ctx.restore();
 
     ctx.save();
@@ -349,20 +348,6 @@ export function drawContinuousBiomeBackground({ ctx, state, tile, ox, oy, minTx 
     ctx.clip();
     drawGroundMaterial(ctx, region, biome.motif, tile, ox, oy, minTx, maxTx, minTy, maxTy);
     drawBiomeContours(ctx, region, biome, tile, ox, oy);
-    const centerX = ox + (region.x1 + region.x2 + 1) * tile * 0.5;
-    const centerY = oy + (region.y1 + region.y2 + 1) * tile * 0.5;
-    const glow = ctx.createRadialGradient(
-      centerX, centerY, tile * 0.5, centerX, centerY,
-      Math.max(tile * 3, Math.hypot(region.x2 - region.x1, region.y2 - region.y1) * tile * 0.72)
-    );
-    glow.addColorStop(0, (biome.accent || "#ffffff") + "12");
-    glow.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(centerX, centerY,
-      Math.max(tile * 3, Math.hypot(region.x2 - region.x1, region.y2 - region.y1) * tile * 0.72),
-      0, Math.PI * 2);
-    ctx.fill();
     ctx.restore();
   }
   ctx.restore();

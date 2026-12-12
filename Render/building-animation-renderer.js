@@ -146,94 +146,118 @@ export function drawSpecialStructureAmbientAnimation(ctx, kind, rect, tile, time
   ctx.lineJoin = "round";
 
   if (kind === "hub") {
-    // Docking guidance rotates slowly around the central command core.
-    const angle = time * 0.34;
-    ctx.globalAlpha = 0.42;
-    ctx.strokeStyle = "#7dd3fc";
-    ctx.lineWidth = Math.max(1.2, tile * 0.018);
-    ctx.setLineDash([tile * 0.11, tile * 0.075]);
-    ctx.beginPath();
-    ctx.ellipse(cx, y + h * 0.69, w * 0.64, h * 0.27, angle * 0.08, angle, angle + Math.PI * 1.45);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    // Subtle rotating command core beacons around the HUB upper deck.
+    const angle = time * 0.55;
     for (let i = 0; i < 3; i++) {
       const a = angle + i * Math.PI * 2 / 3;
-      const px = cx + Math.cos(a) * w * 0.62;
-      const py = y + h * 0.69 + Math.sin(a) * h * 0.25;
-      ctx.globalAlpha = 0.35 + pulse * 0.55;
+      const px = cx + Math.cos(a) * w * 0.34;
+      const py = y + h * 0.46 + Math.sin(a) * h * 0.14;
+      ctx.globalAlpha = 0.38 + pulse * 0.42;
       ctx.fillStyle = "#a5f3fc";
-      ctx.beginPath(); ctx.arc(px, py, Math.max(1.5, tile * 0.025), 0, Math.PI * 2); ctx.fill();
-    }
-  } else if (kind === "furnace") {
-    // Heat shimmer and two drifting embers rise from the working chimney.
-    const stage = Math.max(0, Math.min(3, Number(state?.stage) || 0));
-    if (stage >= 2) {
-      for (let i = 0; i < 3; i++) {
-        const travel = (time * (0.17 + i * 0.035) + i * 0.34) % 1;
-        const sx = x + tile * (0.64 + i * 0.075) + Math.sin(time * 1.7 + i) * tile * 0.025;
-        const sy = y + tile * (0.5 - travel * 0.32);
-        ctx.globalAlpha = (1 - travel) * (0.22 + pulse * 0.18);
-        ctx.fillStyle = i === 1 ? "#fde68a" : "#fb923c";
-        ctx.beginPath(); ctx.arc(sx, sy, tile * (0.025 + (1 - travel) * 0.012), 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.globalAlpha = 0.18 + pulse * 0.12;
-      ctx.strokeStyle = "#fdba74";
-      ctx.lineWidth = Math.max(1, tile * 0.012);
       ctx.beginPath();
-      ctx.ellipse(x + tile * 0.49, y + tile * 1.27, tile * (0.23 + pulse * 0.025), tile * 0.1, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.arc(px, py, Math.max(1.4, tile * 0.022), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 0.24 + pulse * 0.28;
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.ellipse(cx, y + h * 0.42, tile * (0.14 + pulse * 0.02), tile * (0.065 + pulse * 0.01), 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (kind === "furnace") {
+    // Stage 1-2: construction welding sparks; Stage 2-3: pulsing magma core glow + rising smoke & embers.
+    const stage = Math.max(0, Math.min(3, Number(state?.stage) || 0));
+    if (stage >= 1 && stage < 3) {
+      const sparkPulse = 0.5 + 0.5 * Math.sin(time * 14);
+      const sx = cx - tile * 0.14;
+      const sy = y + tile * 1.15;
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = Math.max(1, tile * 0.018);
+      for (let s = 0; s < 4; s++) {
+        const a = time * 11 + s * Math.PI * 0.5;
+        ctx.globalAlpha = sparkPulse * 0.72;
+        ctx.beginPath();
+        ctx.moveTo(sx + Math.cos(a) * tile * 0.03, sy + Math.sin(a) * tile * 0.02);
+        ctx.lineTo(sx + Math.cos(a) * tile * 0.13, sy + Math.sin(a) * tile * 0.08);
+        ctx.stroke();
+      }
+    }
+    if (stage >= 2) {
+      // Rising smoke puffs from the isometric flue stack (left-center top).
+      for (let i = 0; i < 4; i++) {
+        const smokePhase = (time * 0.26 + i * 0.25) % 1;
+        const sx = cx - tile * 0.14 + Math.sin(time * 1.4 + i * 1.9) * tile * 0.045;
+        const sy = y + tile * (0.48 - smokePhase * 0.48);
+        const rad = tile * (0.045 + smokePhase * 0.085);
+        ctx.globalAlpha = (1 - smokePhase) * (stage >= 3 ? 0.34 : 0.2);
+        ctx.fillStyle = stage >= 3 ? "#cbd5e1" : "#94a3b8";
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Rising hot embers and furnace hearth glow.
+      for (let i = 0; i < 3; i++) {
+        const travel = (time * (0.28 + i * 0.06) + i * 0.33) % 1;
+        const sx = cx - tile * 0.14 + Math.sin(time * 2.1 + i * 2.3) * tile * 0.04;
+        const sy = y + tile * (0.5 - travel * 0.38);
+        ctx.globalAlpha = (1 - travel) * (0.35 + pulse * 0.4);
+        ctx.fillStyle = i === 1 ? "#fef08a" : "#fb923c";
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(1.2, tile * (0.022 * (1 - travel * 0.5))), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 0.28 + pulse * 0.22;
+      ctx.fillStyle = "#fb923c";
+      ctx.beginPath();
+      ctx.ellipse(cx, y + tile * 1.38, tile * (0.2 + pulse * 0.03), tile * 0.09, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
   } else if (kind === "expedition") {
-    // Active expeditions send a visible beacon pulse; idle radar keeps a soft sweep.
+    // Active expeditions pulse from the isometric radar mast without a huge ring halo.
     const mission = state?.mission || {};
     const active = mission.status === "active";
     const ready = mission.status === "ready";
     const color = ready ? "#86efac" : active ? "#fbbf24" : "#67e8f9";
-    const phase = (time * (active ? 0.8 : 0.42)) % 1;
-    ctx.globalAlpha = 0.42 * (1 - phase);
+    const phase = (time * (active ? 0.85 : 0.42)) % 1;
+    const beaconX = x + w * 0.62;
+    const beaconY = y + tile * 0.64;
+    ctx.globalAlpha = 0.48 * (1 - phase);
     ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(1.2, tile * 0.025);
+    ctx.lineWidth = Math.max(1.1, tile * 0.02);
     ctx.beginPath();
-    ctx.ellipse(x + tile * 1.08, y + tile * 0.38, tile * (0.2 + phase * 0.36), tile * (0.09 + phase * 0.16), 0, 0, Math.PI * 2);
+    ctx.ellipse(beaconX, beaconY, tile * (0.08 + phase * 0.22), tile * (0.04 + phase * 0.1), 0, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.globalAlpha = 0.75 + pulse * 0.2;
+    ctx.globalAlpha = 0.8 + pulse * 0.2;
     ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(x + tile * 1.08, y + tile * 0.38, tile * 0.035, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.arc(beaconX, beaconY, Math.max(1.6, tile * 0.03), 0, Math.PI * 2);
+    ctx.fill();
   } else if (kind === "market") {
-    // The trade counter animates its weighing needle and passing credit tokens.
-    const needle = Math.sin(time * 1.7) * 0.34;
-    ctx.strokeStyle = "#fde68a";
-    ctx.lineWidth = Math.max(1.5, tile * 0.025);
+    // Isometric trade beam pulse and flowing credit indicator along loading apron.
+    const pulseX = x + w * (0.35 + ((time * 0.24) % 1) * 0.34);
+    const pulseY = y + tile * 1.48 - ((time * 0.24) % 1) * tile * 0.16;
+    ctx.globalAlpha = 0.55 + pulse * 0.35;
+    ctx.fillStyle = "#fcd34d";
     ctx.beginPath();
-    ctx.moveTo(x + tile * 0.52, y + tile * 1.53);
-    ctx.lineTo(x + tile * (0.52 + needle * 0.22), y + tile * 1.43);
-    ctx.stroke();
-    for (let i = 0; i < 3; i++) {
-      const travel = (time * 0.2 + i / 3) % 1;
-      const tx = x + tile * (0.34 + travel * 0.62);
-      const ty = y + tile * 1.72 - Math.sin(travel * Math.PI) * tile * 0.035;
-      ctx.globalAlpha = 0.24 + (1 - travel) * 0.55;
-      ctx.fillStyle = "#fcd34d";
-      ctx.beginPath(); ctx.arc(tx, ty, tile * 0.022, 0, Math.PI * 2); ctx.fill();
-    }
+    ctx.arc(pulseX, pulseY, Math.max(1.5, tile * 0.024), 0, Math.PI * 2);
+    ctx.fill();
   } else if (kind === "launch") {
-    // Charging coils emit travelling arcs; the finished module gets a wider halo.
+    // Thruster core glow & charging energy motes rising along the gantry.
     const completed = Boolean(state?.completed);
-    const radius = tile * (completed ? 0.62 : 0.38);
-    ctx.globalAlpha = 0.2 + pulse * 0.22;
-    ctx.strokeStyle = completed ? "#86efac" : "#67e8f9";
-    ctx.lineWidth = Math.max(1.2, tile * 0.02);
-    ctx.setLineDash([tile * 0.08, tile * 0.065]);
+    const color = completed ? "#86efac" : "#67e8f9";
+    ctx.globalAlpha = 0.25 + pulse * 0.25;
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.ellipse(cx, y + tile * 1.02, radius, radius * 0.3, 0, time * 0.5, time * 0.5 + Math.PI * 1.5);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    for (let i = 0; i < 2; i++) {
-      const a = time * 1.2 + i * Math.PI;
-      ctx.globalAlpha = 0.55 + pulse * 0.35;
+    ctx.ellipse(cx, y + tile * 1.15, tile * (0.28 + pulse * 0.04), tile * 0.11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    for (let i = 0; i < 3; i++) {
+      const climb = (time * 0.35 + i / 3) % 1;
+      const side = i % 2 === 0 ? -1 : 1;
+      const px = cx + side * tile * (0.34 - climb * 0.18);
+      const py = y + tile * (1.28 - climb * 0.54);
+      ctx.globalAlpha = (1 - climb) * 0.72;
       ctx.fillStyle = completed ? "#bbf7d0" : "#a5f3fc";
       ctx.beginPath();
-      ctx.arc(cx + Math.cos(a) * radius, y + tile * 1.02 + Math.sin(a) * radius * 0.3, tile * 0.025, 0, Math.PI * 2);
+      ctx.arc(px, py, Math.max(1.3, tile * 0.022), 0, Math.PI * 2);
       ctx.fill();
     }
   }

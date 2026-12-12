@@ -690,10 +690,10 @@ body[data-layout="phone-portrait"] .hud-pill {
   font-size: clamp(9px, 2.7vw, 10.5px);
 }
 body[data-layout="phone-portrait"] #hud-controls {
-  top: var(--hud-safe-top);
-  bottom: auto;
+  top: auto;
+  bottom: calc(158px + var(--safe-bottom));
   right: calc(8px + var(--safe-right));
-  width: 132px;
+  width: 158px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
@@ -701,14 +701,14 @@ body[data-layout="phone-portrait"] #hud-controls {
 body[data-layout="phone-portrait"] #hud-controls button {
   min-width: 0;
   min-height: 36px;
-  padding: 5px 4px;
-  font-size: 9px;
+  padding: 5px 2px;
+  font-size: 8px;
 }
 body[data-layout="phone-portrait"] #tutorial-box {
   top: var(--hud-safe-top);
   left: calc(8px + var(--safe-left));
-  width: calc(100vw - 158px - var(--safe-left) - var(--safe-right));
-  max-width: 250px;
+  width: calc(100vw - 156px - var(--safe-left) - var(--safe-right));
+  max-width: 240px;
   min-width: 132px;
   padding: 8px 9px;
 }
@@ -1003,16 +1003,16 @@ body[data-layout="phone-landscape"] #hud-top{
 body[data-layout="phone-landscape"] #hud-top::-webkit-scrollbar{display:none}
 body[data-layout="phone-landscape"] .hud-pill{min-height:25px;padding:3px 6px;font-size:9px;flex:0 0 auto}
 body[data-layout="phone-landscape"] #hud-controls{
-  top:calc(4px + var(--safe-top));right:calc(5px + var(--safe-right));width:146px;
-  grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;z-index:15
+  top:calc(144px + var(--safe-top));right:calc(5px + var(--safe-right));width:196px;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;z-index:15
 }
 body[data-layout="phone-landscape"] #hud-controls button{
-  min-height:29px;height:29px;padding:2px 3px;font-size:8px!important;border-radius:5px
+  min-height:29px;height:29px;padding:2px;font-size:7.4px!important;border-radius:5px;letter-spacing:0
 }
 body[data-layout="phone-landscape"] #btn-menu-toggle,
-body[data-layout="phone-landscape"] #btn-management{font-size:8px!important}
+body[data-layout="phone-landscape"] #btn-management{font-size:7.4px!important}
 body[data-layout="phone-landscape"] #tutorial-box{
-  top:calc(34px + var(--safe-top));left:50%;transform:translateX(-50%);
+  top:calc(var(--hud-safe-top) + 2px);left:calc(8px + var(--safe-left));transform:none;
   width:min(220px,42vw);max-width:42vw;padding:4px 7px;font-size:9px
 }
 body[data-layout="phone-landscape"] #joystick-zone{
@@ -1623,17 +1623,17 @@ body[data-layout="desktop"] #btn-action {
     right: calc(164px + var(--safe-right));
   }
   body[data-layout="phone-landscape"] #hud-controls {
-    width: 154px;
+    width: 196px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
   }
   body[data-layout="phone-landscape"] #hud-controls button {
     min-width: 0;
-    min-height: 34px;
-    height: 34px;
-    padding: 3px;
+    min-height: 32px;
+    height: 32px;
+    padding: 2px;
     border-radius: 6px;
-    font-size: 8px !important;
+    font-size: 7.4px !important;
     line-height: 1.1;
     white-space: normal;
     text-overflow: clip;
@@ -2696,25 +2696,27 @@ html.debug-mode .debug-menu-entry { display: flex !important; }
     font-size: 10px;
   }
   body[data-layout="phone-portrait"] #hud-controls {
-    width: 136px;
+    width: 158px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
   }
   body[data-layout="phone-landscape"] #hud-controls {
-    width: 154px;
+    width: 196px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
   }
   body[data-layout="phone-portrait"] #hud-controls button {
     min-height: 38px;
-    padding: 5px 3px;
-    font-size: 9px !important;
+    padding: 5px 2px;
+    font-size: 8px !important;
+    letter-spacing: .01em;
   }
   body[data-layout="phone-landscape"] #hud-controls button {
     min-height: 32px;
     height: 32px;
     padding: 3px 2px;
-    font-size: 8px !important;
+    font-size: 7.4px !important;
+    letter-spacing: 0;
   }
   body[data-layout="phone-landscape"] #btn-backpack { min-height: 34px !important; }
   body[data-layout="phone-portrait"] #hud-bottom .cat-btn,
@@ -2854,16 +2856,17 @@ html.debug-mode .debug-menu-entry { display: flex !important; }
 @media (max-width: 699px) {
   #hud-controls {
     top: auto;
-    bottom: calc(154px + var(--safe-bottom));
+    bottom: calc(158px + var(--safe-bottom));
     right: calc(10px + var(--safe-right));
-    width: 136px;
+    width: 158px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px;
   }
   #hud-controls button {
     min-height: 38px;
-    padding: 5px 3px;
-    font-size: 9px !important;
+    padding: 5px 2px;
+    font-size: 8px !important;
+    letter-spacing: .01em;
   }
   #btn-backpack {
     min-height: 39px !important;
@@ -2889,14 +2892,15 @@ html.debug-mode .debug-menu-entry { display: flex !important; }
   #hud-controls {
     top: calc(10px + var(--safe-top));
     bottom: auto;
-    width: 154px;
+    width: 196px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   #hud-controls button {
     min-height: 34px;
     height: 34px;
     padding: 3px 2px;
-    font-size: 8px !important;
+    font-size: 7.4px !important;
+    letter-spacing: 0;
   }
   #btn-backpack {
     min-height: 36px !important;
@@ -3115,7 +3119,7 @@ html.debug-mode .debug-menu-entry { display: flex !important; }
 #btn-minimap, #btn-map, #btn-map-toggle { display:none !important; }
 @media (orientation:landscape) and (max-height:520px) {
   #minimap-panel { top:calc(6px + var(--safe-top)) !important; right:calc(6px + var(--safe-right)) !important; width:116px !important; }
-  #hud-controls { top:calc(var(--hud-safe-top) + 124px) !important; bottom:auto !important; }
+  #hud-controls { top:calc(144px + var(--safe-top)) !important; bottom:auto !important; }
 }
 
 
@@ -3311,4 +3315,7 @@ html.debug-mode #factory-debug-toggle { display: flex; }
 #hud-top { z-index: 60; }
 #hud-controls { z-index: 65; }
 #tutorial-box { z-index: 55; }
-#btn-management { white-space: nowrap !important; }
+#btn-management { white-space: nowrap !important; padding-inline: 2px !important; letter-spacing: 0 !important; }
+@media (max-width: 699px) {
+  #btn-management { font-size: 7.6px !important; }
+}

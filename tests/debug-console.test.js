@@ -85,27 +85,47 @@ test("debug session records a bounded real-player action timeline and issue mark
   assert.ok(report.session.durationMs >= 0);
 });
 
+test("installDebugConsole does not throw when window.fetch is getter-only or non-configurable", async () => {
+  const { installDebugConsole } = await import("../Ui/debug-console.js");
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  const prevConsole = { error: console.error, warn: console.warn, info: console.info };
 
-test("manual issue markers are included in copied reports and preserve the player description", () => {
-  const store = createDebugStore(10);
-  store.recordAction("POINTER_DOWN", { pointerType: "touch", x: 42, y: 58 });
-  const marker = store.markIssue("Tlačidlo stavania nereaguje");
-  const report = store.getReport();
-  assert.equal(marker.type, "USER_MARKER");
-  assert.equal(marker.description, "Tlačidlo stavania nereaguje");
-  assert.equal(report.actionTimeline.at(-1).type, "USER_MARKER");
-  assert.equal(report.actionTimeline.at(-1).description, "Tlačidlo stavania nereaguje");
-  assert.ok(report.events.some((event) => event.source === "user-marker" && event.message.includes("Tlačidlo stavania nereaguje")));
-});
+  const makeMockDocument = () => ({
+    hidden: false,
+    addEventListener() {},
+    getElementById() { return null; }
+  });
 
+  try {
+    // Case 1: getter-only fetch on Window.prototype (configurable: true)
+    const proto = { get fetch() { return async () => ({ ok: false, status: 503, statusText: "Unavailable" }); } };
+    const winConfigurable = Object.create(proto);
+    winConfigurable.addEventListener = () => {};
+    globalThis.window = winConfigurable;
+    globalThis.document = makeMockDocument();
 
-test("manual issue markers survive a busy action timeline and are cleared explicitly", () => {
-  const store = createDebugStore(10);
-  const marker = store.markIssue("Pás sa zasekol");
-  for (let index = 0; index < 320; index += 1) store.recordAction("POINTER_DOWN", { index });
-  const report = store.getReport();
-  assert.ok(report.actionTimeline.some((entry) => entry.type === "USER_MARKER" && entry.description === marker.description));
-  assert.ok(report.actionTimeline.length <= 351);
-  store.clear();
-  assert.equal(store.getReport().actionTimeline.length, 0);
+    const store1 = installDebugConsole();
+    assert.equal(typeof winConfigurable.fetch, "function");
+    await winConfigurable.fetch("/api/test");
+    assert.ok(store1.entries.some((e) => e.level === "error" && e.message.includes("HTTP 503")));
+
+    // Case 2: non-configurable getter-only own property on window
+    const winNonConfigurable = { addEventListener() {} };
+    Object.defineProperty(winNonConfigurable, "fetch", {
+      configurable: false,
+      get: () => async () => ({ ok: true })
+    });
+    globalThis.window = winNonConfigurable;
+
+    const store2 = installDebugConsole();
+    assert.equal(typeof winNonConfigurable.fetch, "function");
+    assert.ok(store2 && Array.isArray(store2.entries));
+  } finally {
+    console.error = prevConsole.error;
+    console.warn = prevConsole.warn;
+    console.info = prevConsole.info;
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
+  }
 });

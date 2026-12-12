@@ -300,6 +300,21 @@ const relaySweepTimer = setInterval(() => {
 }, 15000);
 relaySweepTimer.unref();
 
+app.get('/api/tiktok/download/:file', (req, res) => {
+  const safeName = path.basename(String(req.params.file || ''));
+  if (!/^[A-Za-z0-9_.-]+\.(mp4|png|jpg)$/.test(safeName)) {
+    res.status(400).json({ error: 'invalid_filename' });
+    return;
+  }
+  const filePath = path.join(__dirname, 'public', 'tiktok', safeName);
+  res.setHeader('Cache-Control', 'no-store');
+  res.download(filePath, safeName, (err) => {
+    if (err && !res.headersSent) {
+      res.status(404).json({ error: 'file_not_found' });
+    }
+  });
+});
+
 app.use(express.static(__dirname));
 
 app.get('*', (_req, res) => {

@@ -1,7 +1,7 @@
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS } from "../Data/items.js";
 import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
-import { getBuildingSpriteIndex, getBuildingSpriteBounds, getMinerConveyorLinkProfile } from "./visual-profiles.js";
+import { getBuildingSpriteBounds, getBuildingSpriteIndex, getMinerConveyorLinkProfile } from "./visual-profiles.js";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
 import {
   getProductionMachineAccent,
@@ -415,20 +415,46 @@ export function drawSpriteMachineActivity(ctx, type, px, py, tile, time, footpri
     ctx.restore();
     ctx.globalAlpha = 0.25 + pulse * 0.55;
     ctx.beginPath(); ctx.arc(cx + tile * 0.19, cy + tile * 0.11, tile * 0.13, phase, phase + Math.PI * 0.8); ctx.stroke();
+    // Subtle turbine exhaust shimmer when power demand is active.
+    for (let puff = 0; puff < 2; puff++) {
+      const drift = (time * 0.45 + puff * 0.5) % 1;
+      ctx.globalAlpha = (1 - drift) * 0.24;
+      ctx.fillStyle = "#dcfce7";
+      ctx.beginPath();
+      ctx.arc(cx - tile * 0.22 + Math.sin(phase + puff) * tile * 0.025, cy - tile * 0.16 - drift * tile * 0.24, tile * (0.03 + drift * 0.045), 0, Math.PI * 2);
+      ctx.fill();
+    }
   } else if (profile.motion === "heat") {
-    // Tavná pec: živý plameň a stúpajúce iskry.
+    // Tavná pec: živý plameň, dym z komína a stúpajúce iskry.
     const flicker = 0.5 + 0.5 * Math.sin(phase * 1.7);
+    ctx.globalAlpha = 0.22 + flicker * 0.22;
+    ctx.fillStyle = "#fb923c";
+    ctx.beginPath();
+    ctx.ellipse(cx + tile * 0.18, cy + tile * 0.14, tile * (0.14 + flicker * 0.02), tile * 0.075, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.72 + pulse * 0.24;
     ctx.lineWidth = Math.max(1.4, tile * 0.028);
     ctx.beginPath();
     ctx.moveTo(cx + tile * 0.12, cy + tile * 0.18);
     ctx.quadraticCurveTo(cx + tile * (0.06 + flicker * 0.04), cy + tile * 0.02, cx + tile * 0.2, cy - tile * (0.025 + flicker * 0.035));
     ctx.quadraticCurveTo(cx + tile * 0.31, cy + tile * 0.08, cx + tile * 0.25, cy + tile * 0.18);
     ctx.stroke();
+    for (let smoke = 0; smoke < 3; smoke++) {
+      const drift = (time * 0.28 + smoke / 3) % 1;
+      const sx = cx - tile * 0.14 + Math.sin(time * 1.5 + smoke * 2) * tile * 0.03;
+      const sy = py + tile * (0.28 - drift * 0.34);
+      ctx.globalAlpha = (1 - drift) * 0.28;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.arc(sx, sy, tile * (0.038 + drift * 0.06), 0, Math.PI * 2);
+      ctx.fill();
+    }
     for (let spark = 0; spark < 3; spark++) {
       const drift = (time * (0.34 + spark * 0.07) + spark * 0.31) % 1;
       const sx = cx + tile * (0.13 + spark * 0.07) + Math.sin(phase + spark) * tile * 0.025;
       const sy = cy + tile * 0.03 - drift * tile * 0.19;
       ctx.globalAlpha = (1 - drift) * 0.75;
+      ctx.fillStyle = spark === 1 ? "#fef08a" : "#fb923c";
       ctx.beginPath(); ctx.arc(sx, sy, Math.max(1, tile * 0.018), 0, Math.PI * 2); ctx.fill();
     }
   } else if (profile.motion === "flow") {
@@ -455,12 +481,24 @@ export function drawSpriteMachineActivity(ctx, type, px, py, tile, time, footpri
     ctx.globalAlpha = 0.25 + (1 - press) * 0.6;
     ctx.beginPath(); ctx.ellipse(cx + tile * 0.18, cy + tile * 0.24, tile * 0.12, tile * 0.035, 0, 0, Math.PI * 2); ctx.stroke();
   } else if (profile.motion === "containment") {
-    // Reaktor: stabilizačný prstenec a obiehajúca energetická kapsula.
+    // Reaktor: stabilizačný prstenec, chladná para a obiehajúca energetická kapsula.
+    ctx.globalAlpha = 0.18 + pulse * 0.2;
+    ctx.fillStyle = "#4ade80";
+    ctx.beginPath(); ctx.ellipse(cx + tile * 0.18, cy + tile * 0.1, tile * 0.16, tile * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.65 + pulse * 0.25;
     ctx.beginPath(); ctx.arc(cx + tile * 0.18, cy + tile * 0.1, tile * (0.07 + pulse * 0.018), 0, Math.PI * 2); ctx.stroke();
     const angle = phase * 0.7;
     ctx.beginPath(); ctx.arc(cx + tile * 0.18 + Math.cos(angle) * tile * 0.075, cy + tile * 0.1 + Math.sin(angle) * tile * 0.075, tile * 0.022, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 0.2 + pulse * 0.35;
     ctx.beginPath(); ctx.arc(cx + tile * 0.18, cy + tile * 0.1, tile * 0.14, angle - 0.8, angle + 0.8); ctx.stroke();
+    for (let steam = 0; steam < 2; steam++) {
+      const drift = (time * 0.32 + steam * 0.5) % 1;
+      ctx.globalAlpha = (1 - drift) * 0.24;
+      ctx.fillStyle = "#dcfce7";
+      ctx.beginPath();
+      ctx.arc(cx - tile * 0.28 + steam * tile * 0.56, py + tile * (0.24 - drift * 0.28), tile * (0.035 + drift * 0.05), 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   ctx.restore();
 }
@@ -476,9 +514,20 @@ export function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, s
     drawMachineStatusIndicator(ctx, status, px, py, tile, footprint);
     ctx.save();
     if (selected) {
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = Math.max(2, tile * 0.035);
-      ctx.strokeRect(px + 2, py + 2, Math.max(1, (Number(footprint?.w) || 1) * tile - 4), Math.max(1, (Number(footprint?.h) || 1) * tile - 4));
+      const fw = Math.max(1, (Number(footprint?.w) || 1) * tile - 4);
+      const fh = Math.max(1, (Number(footprint?.h) || 1) * tile - 4);
+      const bx = px + 2;
+      const by = py + 2;
+      const tick = Math.max(5, tile * 0.18);
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = Math.max(1.8, tile * 0.042);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(bx, by + tick); ctx.lineTo(bx, by); ctx.lineTo(bx + tick, by);
+      ctx.moveTo(bx + fw - tick, by); ctx.lineTo(bx + fw, by); ctx.lineTo(bx + fw, by + tick);
+      ctx.moveTo(bx, by + fh - tick); ctx.lineTo(bx, by + fh); ctx.lineTo(bx + tick, by + fh);
+      ctx.moveTo(bx + fw - tick, by + fh); ctx.lineTo(bx + fw, by + fh); ctx.lineTo(bx + fw, by + fh - tick);
+      ctx.stroke();
     }
     ctx.restore();
     return;
@@ -502,8 +551,8 @@ export function drawProductionMachineUnrotated(ctx, type, px, py, tile, color, s
   ctx.fillRect(x, y + h * 0.72, w, h * 0.28);
   ctx.fillStyle = color;
   ctx.fillRect(x + tile * 0.035, y + h * 0.12, w - tile * 0.07, h * 0.62);
-  ctx.strokeStyle = selected ? "#ffffff" : "#cbd5e1";
-  ctx.lineWidth = selected ? 2.8 : Math.max(1, tile * 0.035);
+  ctx.strokeStyle = selected ? "#ffffff" : "rgba(148, 163, 184, 0.55)";
+  ctx.lineWidth = selected ? 2.4 : Math.max(1, tile * 0.03);
   ctx.strokeRect(x + tile * 0.035, y + h * 0.12, w - tile * 0.07, h * 0.62);
 
   // Horná hrana a bočný panel vytvárajú konzistentný priemyselný jazyk.

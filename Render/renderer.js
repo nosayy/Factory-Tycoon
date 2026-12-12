@@ -1,4 +1,4 @@
-import { drawTerrainTiles } from "./terrain-renderer.js?v=organic-world-surface-v5";
+import { drawTerrainTiles } from "./terrain-renderer.js?v=biome-surface-detail-v1";
 import { drawBiomeAtmosphere, drawBiomeFieldEventAtmosphere } from "./biome-renderer.js?v=atmosphere-import-1";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
 import { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-square-elbow-v10";
@@ -9,14 +9,14 @@ export { getBuildingAtlasSpriteTransform } from "./visual-profiles.js?v=belt-squ
 import { drawEngineerAvatarSprite } from "./character-renderer.js?v=robot-equipment-v1";
 import { drawDroneAvatarSprite } from "./drone-renderer.js?v=robot-equipment-v2";
 import { drawColonists, drawPlayerPath, drawPlayerAvatars } from "./actor-renderer.js";
-import { drawWorldLayer } from "./world-layer-renderer.js?v=world-surface-layers-v1";
+import { drawWorldLayer } from "./world-layer-renderer.js?v=belt-square-elbow-v13";
 import { drawBuildPreview } from "./build-preview-renderer.js";
 import { drawFogAndDiscovery } from "./fog-renderer.js";
 import { drawWeatherOverlay } from "./weather-renderer.js";
 import { MAP_SIZE, getTileSize } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { SMELTER_RECIPES as SMELTER_RECIPES_FOR_RENDER, REFINERY_RECIPES as REFINERY_RECIPES_FOR_RENDER, ASSEMBLER_RECIPES as ASSEMBLER_RECIPES_FOR_RENDER, ITEMS, LAUNCH_PHASES } from "../Data/items.js";
-import { isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBuildingFootprint, getBiomeMiningMultiplier, isBuildingUnderLoad, getBuildingDurabilityMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
+import { isPlayerPositionBlocked, getBuildingAt, canPlaceBuilding, getBuildingFootprint, getBiomeMiningMultiplier, isBuildingUnderLoad, getBuildingDurabilityMultiplier, EXPEDITION_MISSIONS } from "../Core/simulation.js";
 import { getActiveLaunchRequirement, getResearchMultiplier, getBuildingOutputPort } from "../Core/logistics.js";
 import { PLANETS, getBiomeRegionAt } from "../Data/planets.js";
 import { getBiomeFieldEventVisualProfile } from "../Core/biome-events.js";
@@ -186,7 +186,7 @@ import {
   getHubPerimeterVisualProfile,
   drawHubPerimeter,
   drawHubStructure
-} from "./structure-renderer.js?v=special-geometry-v2";
+} from "./structure-renderer.js";
 export {
   getFurnaceConstructionStage,
   getLaunchModuleVisualStage,
@@ -198,10 +198,10 @@ export {
   getBuildingGroundIdentity,
   getBuildingGroundApron,
   getHubPerimeterVisualProfile
-} from "./structure-renderer.js?v=special-geometry-v2";
+} from "./structure-renderer.js";
 
 export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
-  const animationTime = Number.isFinite(state?._animationTime) ? state._animationTime : performance.now() * 0.001;
+  const animationTime = performance.now() * 0.001;
   const p = state.player;
   const rp = state.remotePlayer;
   const previewTile = state.hoverTile;
@@ -224,36 +224,34 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   const minTy = Math.max(0, Math.floor(-oy / tile) - 1);
   const maxTy = Math.min(mapSize - 1, Math.ceil((vh - oy) / tile) + 1);
 
+  const hudLayout = {
+    hudRects: Array.isArray(graphicsSettings?.hudRects) ? graphicsSettings.hudRects : [],
+    ox,
+    oy,
+    vw,
+    vh,
+    occupiedBoxes: []
+  };
+
   drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy, animationTime });
 
-  // One shared world-depth seam: actors behind the nearest structure are
-  // painted first; foreground actors are painted after the building layer.
-  const depthStructures = [
-    ...(state.placedBuildings || []),
-    ...[state.hub, state.furnaceSite, state.expeditionPad, state.marketPost, state.launchPad].filter(Boolean)
-  ].map((building) => ({
-    x: Number(building.x), y: Number(building.y),
-    w: Math.max(1, Number(building.w) || 1), h: Math.max(1, Number(building.h) || 1)
-  })).filter((building) => Number.isFinite(building.x) && Number.isFinite(building.y));
-  const isForegroundActor = (worldY, worldX) => {
-    let nearest = null, nearestDistance = Infinity;
-    for (const building of depthStructures) {
-      const dx = Math.max(building.x - worldX, 0, worldX - (building.x + building.w));
-      const dy = Math.max(building.y - worldY, 0, worldY - (building.y + building.h));
-      const distance = Math.hypot(dx, dy);
-      if (distance < nearestDistance) { nearestDistance = distance; nearest = building; }
-    }
-    if (!nearest || nearestDistance > 2.4) return true;
-    return worldY > nearest.y + nearest.h * 0.62;
-  };
-  drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, (y, x) => !isForegroundActor(y, x));
-  drawPlayerAvatars(ctx, state, tile, animationTime, (y, x) => !isForegroundActor(y, x));
+  drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy, hudLayout);
+
+  ctx.save();
+  ctx.translate(ox, oy);
+  drawBuildPreview(ctx, state, tile);
+
+  drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, hudLayout);
+  drawPlayerPath(ctx, state, tile);
+  drawPlayerAvatars(ctx, state, tile, animationTime, hudLayout);
+
+  // Drony majú vlastnú čitateľnú siluetu a pohybujú sa medzi skutočným zdrojom a cieľom.
   const drawDroneAvatar = (x, y, name, mode, phase, statusLabel = "", cargo = null, flight = null) =>
-    drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode, phase, statusLabel, cargo, flight);
-  const drawDrones = (foreground) => {
-    for (let index = 0; index < (state.drones?.units || []).length; index++) {
+    drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode, phase, statusLabel, cargo, flight ? { ...flight, hudLayout } : { hudLayout });
+
+  for (let index = 0; index < (state.drones?.units || []).length; index++) {
     const drone = state.drones.units[index];
-    const route = drone.qaRoute || getDroneRoutePoints(state, drone);
+    const route = getDroneRoutePoints(state, drone);
     const from = route.from;
     const to = route.to;
     const cycle = ((animationTime / 5.5 + index * 0.37) % 2);
@@ -266,25 +264,15 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const battery = Math.max(0, Math.min(100, Number(drone.battery) || 0));
     const cargo = getDroneCargoVisualProfile(drone.mode, drone.itemId, flight.phase, battery);
     const statusLabel = battery < 5 ? "NABÍJA SA" : drone.mode === "repair" ? (flight.docked ? "SERVIS" : "LETÍ K STROJU") : (flight.docked ? "NAKLADÁ / VYKLADÁ" : cargo.loaded ? "PREVÁŽA NÁKLAD" : "VRACIA SA PRÁZDNY");
-    if (isForegroundActor(flight.y, flight.x) === foreground) {
-      drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo, { ...flight, tier: drone.visualTier || drone.level || drone.tier || drone.upgradeLevel || 1, dirX: to.x - from.x, dirY: to.y - from.y });
-    }
-    }
-  };
-
-  drawDrones(false);
-  drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy);
-  drawBuildPreview(ctx, state, tile);
-  drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, isForegroundActor);
-  drawPlayerPath(ctx, state, tile);
-  drawPlayerAvatars(ctx, state, tile, animationTime, (y, x) => isForegroundActor(y, x));
-  drawDrones(true);
+    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo, flight);
+  }
 
   drawFogAndDiscovery(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy);
+  ctx.restore();
 
   // Jemná atmosféra sa viaže na bióm, v ktorom sa práve nachádza hráč.
   // Efekty sú kreslené priamo bez particle objektov alebo zásahu do simulácie.
-  const playerRegion = getBiomeRegionAt(state.planetId, p.x, p.y);
+  const playerRegion = p ? getBiomeRegionAt(state.planetId, p.x, p.y) : null;
   if (playerRegion?.biome && graphicsSettings.atmosphere !== false) {
     drawBiomeAtmosphere(ctx, playerRegion.biome, vw, vh, animationTime, state.environment?.weather || "clear");
     if (state.biomeEvents?.activeBiome === playerRegion.biome && Number(state.biomeEvents.activeRemaining) > 0) {
@@ -295,7 +283,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   drawWeatherOverlay(ctx, state.environment, vw, vh);
 
   // Ukazovateľ smeru a vzdialenosti na okraji obrazovky, ak je spoluhráč mimo záber
-  if (rp && rp.active) {
+  if (rp && rp.active && p) {
     const rScreenX = ox + rp.x * tile;
     const rScreenY = oy + rp.y * tile;
     if (rScreenX < 18 || rScreenX > vw - 18 || rScreenY < 56 || rScreenY > vh - 76) {

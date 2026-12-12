@@ -1,4 +1,4 @@
-import { getDroneVisualDimensions, getDroneVisualProfile } from "./visual-profiles.js";
+import { getDroneVisualDimensions, getDroneVisualProfile, pickHudSafeLabelBox } from "./visual-profiles.js";
 import { drawSvgDrone } from "./character-sprite-renderer.js";
 
 export function drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode, phase, statusLabel = "", cargo = null, flight = null) {
@@ -112,28 +112,35 @@ export function drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode
     ctx.stroke();
     const label = String(name || "Servisný dron");
     const fontSize = Math.max(8, Math.floor(tile * 0.17));
+    const statusFont = Math.max(7, Math.floor(tile * 0.115));
     ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
     const textW = ctx.measureText(label).width + 10;
+    ctx.font = `800 ${statusFont}px system-ui, sans-serif`;
+    const statusWidth = statusLabel ? ctx.measureText(statusLabel).width + 8 : 0;
     const boxH = fontSize + 6;
-    const tagY = cy - tile * 0.62 - boxH;
-    ctx.fillStyle = "rgba(5, 20, 32, 0.92)";
-    ctx.fillRect(cx - textW / 2, tagY, textW, boxH);
-    ctx.strokeStyle = droneColor;
-    ctx.strokeRect(cx - textW / 2, tagY, textW, boxH);
-    ctx.fillStyle = "#f8fafc";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, cx, tagY + boxH / 2);
-    if (statusLabel) {
-      const statusFont = Math.max(7, Math.floor(tile * 0.115));
-      ctx.font = `800 ${statusFont}px system-ui, sans-serif`;
-      const statusWidth = ctx.measureText(statusLabel).width + 8;
-      ctx.fillStyle = "rgba(5, 20, 32, 0.84)";
-      ctx.fillRect(cx - statusWidth / 2, tagY + boxH + 2, statusWidth, statusFont + 4);
-      ctx.fillStyle = droneColor;
-      ctx.fillText(statusLabel, cx, tagY + boxH + statusFont / 2 + 3);
+    const totalBoxH = statusLabel ? boxH + statusFont + 6 : boxH;
+    const maxW = Math.max(textW, statusWidth);
+    const safe = pickHudSafeLabelBox(cx - maxW / 2, cy - tile * 0.62 - totalBoxH, groundY + tile * 0.18, maxW, totalBoxH, flight?.hudLayout || null);
+    if (!safe.hidden) {
+      const tagY = safe.y;
+      ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
+      ctx.fillStyle = "rgba(5, 20, 32, 0.92)";
+      ctx.fillRect(cx - textW / 2, tagY, textW, boxH);
+      ctx.strokeStyle = droneColor;
+      ctx.strokeRect(cx - textW / 2, tagY, textW, boxH);
+      ctx.fillStyle = "#f8fafc";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, cx, tagY + boxH / 2);
+      if (statusLabel) {
+        ctx.font = `800 ${statusFont}px system-ui, sans-serif`;
+        ctx.fillStyle = "rgba(5, 20, 32, 0.84)";
+        ctx.fillRect(cx - statusWidth / 2, tagY + boxH + 2, statusWidth, statusFont + 4);
+        ctx.fillStyle = droneColor;
+        ctx.fillText(statusLabel, cx, tagY + boxH + statusFont / 2 + 3);
+      }
+      ctx.textBaseline = "alphabetic";
     }
-    ctx.textBaseline = "alphabetic";
     ctx.restore();
   
 }

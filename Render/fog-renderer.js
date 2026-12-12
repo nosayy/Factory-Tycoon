@@ -173,6 +173,4 @@ if (discoveryReveal?.zoneId) {
   }
 }
 
-ctx.restore();
-
 }

@@ -64,6 +64,7 @@ await mkdir(output, { recursive: true });
 for (const entry of entries) {
   const source = path.join(root, entry);
   if (!await exists(source)) {
+    if (entry === "public") continue;
     throw new Error(`Required build input is missing: ${entry}`);
   }
   await cp(source, path.join(output, entry), { recursive: true, force: true });

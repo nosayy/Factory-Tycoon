@@ -12,9 +12,9 @@ import {
   getPlayerInteractionTarget,
   setPlayerMoveTarget,
   setPlayerMoveTargetNearRect
-} from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
-import { floatingActionButtons } from "../Render/renderer.js?v=organic-world-surface-v5";
-import { isPointInBuildingSpriteHitbox } from "../Data/buildingHitboxes.js?v=fixed-facility-hitboxes-v2";
+} from "../Core/simulation.js";
+import { floatingActionButtons } from "../Render/renderer.js";
+import { isPointInBuildingSpriteHitbox } from "../Data/buildingHitboxes.js";
 import { handleBack } from "./mobile.js";
 
 const buildItemLabel = (type) => {
@@ -288,7 +288,7 @@ export function setupControls(canvas, state, options = {}) {
       setBuildMode(!buildMode);
       return;
     }
-    if (buildMode && ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "e", "r", "enter", " "].includes(k)) {
+    if (buildMode && ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "e", " "].includes(k)) {
       e.preventDefault();
       return;
     }
@@ -751,29 +751,21 @@ export function setupControls(canvas, state, options = {}) {
       state.selectedBuildingId = null;
       state._explicitBuildingSelect = false;
 
-      const hitRect = (r, type) => {
-        if (!r) return false;
-        const spriteHit = isPointInBuildingSpriteHitbox(
-          type, worldPoint.x, worldPoint.y, Number(r.x), Number(r.y),
-          Number(r.w) || 1, Number(r.h) || 1
-        );
-        if (spriteHit !== null) return spriteHit;
-        return tilePos.x >= r.x && tilePos.x < r.x + r.w && tilePos.y >= r.y && tilePos.y < r.y + r.h;
-      };
+      const hitRect = (r) => r && tilePos.x >= r.x && tilePos.x < r.x + r.w && tilePos.y >= r.y && tilePos.y < r.y + r.h;
       let clickedWorld = null;
-      if (hitRect(state.hub, "hub")) {
+      if (hitRect(state.hub)) {
         clickedWorld = { rect: state.hub, label: "HUB-u", target: { kind: "hub", hub: state.hub } };
-      } else if (hitRect(state.furnaceSite, "furnaceSite")) {
+      } else if (hitRect(state.furnaceSite)) {
         clickedWorld = {
           rect: state.furnaceSite,
           label: "Peci",
           target: { kind: state.furnaceSite.completed ? "furnace" : "furnaceSite", furnace: state.furnaceSite }
         };
-      } else if (hitRect(state.marketPost, "marketPost")) {
+      } else if (hitRect(state.marketPost)) {
         clickedWorld = { rect: state.marketPost, label: "Výkupni surovín", target: { kind: "market", market: state.marketPost } };
-      } else if (hitRect(state.expeditionPad, "expeditionPad")) {
+      } else if (hitRect(state.expeditionPad)) {
         clickedWorld = { rect: state.expeditionPad, label: "Expedičnému centru", target: { kind: "expedition", expedition: state.expeditionPad } };
-      } else if (state.launchPad && !state.launchPad.completed && hitRect(state.launchPad, "launchPad")) {
+      } else if (state.launchPad && !state.launchPad.completed && hitRect(state.launchPad)) {
         clickedWorld = { rect: state.launchPad, label: "Štartovaciemu modulu", target: { kind: "launchPad", launchPad: state.launchPad } };
       }
 

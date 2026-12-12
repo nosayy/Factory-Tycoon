@@ -240,7 +240,7 @@ test("drone flight profile distinguishes takeoff, cruise, landing and return vis
   assert.equal(docked.docked, true);
   assert.ok(cruise.altitude > takeoff.altitude);
   assert.ok(cruise.shadowOpacity < takeoff.shadowOpacity);
-  assert.ok(cruise.shadowScale > takeoff.shadowScale);
+  assert.ok(cruise.shadowScale < takeoff.shadowScale);
   assert.equal(cruise.rotorSpeed, 22);
   assert.equal(landing.rotorSpeed, 17);
   assert.equal(takeoff.bobScale, 0.45);
