@@ -249,30 +249,30 @@ test.describe("Manažment kolónie – skutočné akcie výskumu a dronov", () =
     await drawer.locator('[data-mgmt-tab="drones"]').click();
 
     await drawer.locator("[data-drone-buy]").click();
-    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("ISKRA");
+    await expect(drawer.locator("#mgmt-scroll-body")).toContainText("ISKRA");
     await drawer.locator("[data-drone-buy]").click();
-    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("2 / 2");
+    await expect(drawer.locator("#mgmt-scroll-body")).toContainText("2 / 2");
     await expect(drawer.locator("[data-drone-buy]")).toBeDisabled();
 
     await drawer.locator('[data-drone-target="drone-1"]').selectOption("qa-smelter");
-    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("STROJE V SERVISE");
-    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("1");
+    await expect(drawer.locator("#mgmt-scroll-body")).toContainText("STROJE V SERVISE");
+    await expect(drawer.locator("#mgmt-scroll-body")).toContainText("1");
 
     await drawer.locator('[data-drone-mode="drone-1"]').selectOption("supply");
     await drawer.locator('[data-drone-storage="drone-1"]').selectOption("qa-warehouse");
     await drawer.locator('[data-drone-supply-target="drone-1"]').selectOption("qa-smelter");
     await drawer.locator('[data-drone-supply-item="drone-1"]').selectOption("iron_ore");
-    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("Zásobuje: Tavná pec");
+    await expect(drawer.locator("#mgmt-scroll-body")).toContainText("Zásobuje: Tavná pec");
 
     await drawer.locator('[data-drone-mode="drone-2"]').selectOption("logistics");
     await drawer.locator('[data-drone-storage="drone-2"]').selectOption("qa-warehouse");
     await drawer.locator('[data-drone-item="drone-2"]').selectOption("iron_plate");
-    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("Logistika → HUB: Konštrukčný plát");
+    await expect(drawer.locator("#mgmt-scroll-body")).toContainText("Logistika → HUB: Konštrukčný plát");
 
     await drawer.locator('[data-drone-mode="drone-2"]').selectOption("colony_supply");
     await drawer.locator('[data-drone-storage="drone-2"]').selectOption("qa-warehouse");
-    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("Zásobuje kolóniu potravinami");
-    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("STROJE V SERVISE");
+    await expect(drawer.locator("#mgmt-scroll-body")).toContainText("Zásobuje kolóniu potravinami");
+    await expect(drawer.locator("#mgmt-scroll-body")).toContainText("STROJE V SERVISE");
     expect(page.__factoryBrowserErrors).toEqual([]);
   });
 });
