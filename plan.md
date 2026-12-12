@@ -8,7 +8,7 @@
 - [x] Pridané samostatné tlačidlá BÚRAŤ a SPÄŤ v stavebnom nástrojovom stĺpci.
 - [x] Stavebný dock rozdelený na päť kategórií: Pásy, Ťažba, Výroba, Energia a Logistika; náhľad ceny upozorňuje na chýbajúce CR alebo materiály.
 - [x] Stavebný/demolačný dosah zväčšený na 5,5 políčka a zobrazený prerušovaným kruhom; náhľad mimo dosahu sa zafarbí načerveno a označí MIMO DOSAHU.
-- [ ] Overiť v Chromium na mobile/tablete, doladiť reálne prekrytia a samostatné kategórie stavebného docku.
+- [ ] Overiť v Chromium na mobile/tablete, doladiť reálne prekrytia a kameru/štítky podľa herného screenshotu.
 - [ ] Skontrolovať ukotvenie plávajúcich štítkov budov voči svetovým súradniciam.
 
 ## Kompletná náhrada astronauta — 12. 12. 2026
