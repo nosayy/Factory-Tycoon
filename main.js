@@ -155,7 +155,7 @@ if (window.__factoryDebugMode === true) {
       const w = Math.max(1, Number(definition.footprintW) || 1);
       const h = Math.max(1, Number(definition.footprintH) || 1);
       return {
-        id: `qa_showcase_${type}`, type, x: 28 + col * 6, y: 22 + row * 3,
+        id: `qa_showcase_${type}`, type, x: 28 + col * 6, y: 25 + row * 3,
         w, h, dir: { dx: 1, dy: 0 }, enabled: true,
         inputs: {}, outputs: {}, storage: {}, items: [],
         bufferOut: 0, bufferItem: null, bufferCount: 0,
@@ -177,8 +177,8 @@ if (window.__factoryDebugMode === true) {
     // The objective/tutorial card is useful during normal play, but obscures
     // the dedicated building inspection frame. Hide it only in this debug QA scene.
     document.getElementById("tutorial-box")?.classList.add("hidden");
-    state.camera = { x: 39, y: 33 };
-    // Center the taller three-column gallery so lower rows are not lost below the frame.
+    state.camera = { x: 39, y: 34 };
+    // Lift the camera framing slightly to keep the first building row inside the viewport.
     state.zoom = 0.68;
     return true;
   };
