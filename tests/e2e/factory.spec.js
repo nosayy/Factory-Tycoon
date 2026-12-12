@@ -180,9 +180,24 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const prepared = await page.evaluate(() => window.__factoryDebugVisitBuildingShowcase?.());
     expect(prepared).toBe(true);
     await waitForRenderFrame(page);
-    // Let the ambient loops reach a visibly different phase without delaying
-    // the rest of the screenshot tour or waiting on unrelated regression tests.
+    const buildingPixelsBefore = await page.evaluate(() => {
+      const canvas = document.getElementById("gameCanvas");
+      return Array.from(canvas.getContext("2d").getImageData(220, 130, 560, 230).data);
+    });
+    // Let the building loops advance through a complete visible phase.
     await page.waitForTimeout(900);
+    await waitForRenderFrame(page);
+    const buildingPixelsAfter = await page.evaluate(() => {
+      const canvas = document.getElementById("gameCanvas");
+      return Array.from(canvas.getContext("2d").getImageData(220, 130, 560, 230).data);
+    });
+    let animatedBuildingPixels = 0;
+    for (let index = 0; index < buildingPixelsBefore.length; index += 4) {
+      if (buildingPixelsBefore[index] !== buildingPixelsAfter[index] ||
+          buildingPixelsBefore[index + 1] !== buildingPixelsAfter[index + 1] ||
+          buildingPixelsBefore[index + 2] !== buildingPixelsAfter[index + 2]) animatedBuildingPixels++;
+    }
+    expect(animatedBuildingPixels, "building ambient and production effects must change visible pixels").toBeGreaterThan(5);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/03-building-animations.png", animations: "disabled" });
     expect(page.__factoryBrowserErrors).toEqual([]);
