@@ -793,3 +793,17 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Dátový model `Data/buildings.js` definuje 14 staviteľných typov, každý zatiaľ s jedným vizuálnym profilom. Samostatné úrovne pre tieto budovy v dátach nie sú definované; špeciálne stavby majú samostatné etapy (pec 4, štartovací modul 5). Preview musí tieto reálne dostupné varianty ukázať alebo jasne uviesť, že bežné budovy zatiaľ nemajú úrovňové varianty.
 
 - [x] Do `Render/world-layer-renderer.js` doplnené popisky priamo pri svetových pozíciách budov; zobrazujú sa iba v `?preview=buildings`, nie počas bežného hrania. Používajú názvy z `Data/buildings.js` a rovnaké world-space súradnice ako budovy.
+
+
+## Dokončenie SVG katalógu budov a vizuálneho QA — 12. 12. 2026
+
+- [x] Zjednotený SVG atlas budov `Assets/building-atlas.svg` je zapojený do produkčného rendereru. Zdieľa izometrické podstavy, oceľ/sklo, svetlé a tmavé steny, bevel hrany, výstražné prvky a spoločné SVG definície.
+- [x] V `?preview=buildings` je samostatný katalóg priamo nad skutočným terénom: HUB + všetkých 14 staviteľných typov, názvy, spoločná mierka a izometrická kontrolná mriežka. Pás má vlastný procedurálny nákres, keďže nemá atlasovú bunku.
+- [x] Katalóg ukazuje všetkých 12 buniek špeciálneho atlasu: štyri etapy pece, päť etáp štartovacieho modulu, expedičné centrum, výkupňu a výskumnú stanicu.
+- [x] Preview má vlastnú obrazovú kompozíciu a pozastavenú simuláciu iba v tomto QA režime; bežná hra, uložené hry a herný HUD sa nemenia. Skryté chyby render slučky sa kontrolujú cez `loopError` v Playwright asserte.
+- [x] Playwright vytvoril desktopový záber 1280×800 a mobilný touch záber 390×844. Screenshotové scenáre kontrolujú `pageerror`, `console.error` aj `requestfailed`; oba prešli bez zachytenej chyby. Unit sada v CI: **542/542**.
+- [x] Screenshoty sú commitnuté v repozitári: [01-buildings-preview.png](https://github.com/nosayy/Factory-Tycoon/blob/main/screenshots/01-buildings-preview.png) a [02-gameplay-mobile.png](https://github.com/nosayy/Factory-Tycoon/blob/main/screenshots/02-gameplay-mobile.png).
+- [x] CI workflow teraz zachytáva a ukladá vizuálne screenshoty ešte pred kompletnou regresnou sadou; má `contents: write`, aby mohol screenshoty automaticky commitnúť aj vtedy, keď sa neskôr objaví nesúvisiaci testovací problém.
+- [~] Mobilný portrait záber stále ukazuje veľký HUD/tutorial a obmedzenú plochu mapy. Je to evidovaný odložený UX nález; neblokuje dokončenie SVG katalógu budov.
+
+**Výsledok:** SVG katalóg a náhľad všetkých dostupných typov aj špeciálnych stavebných etáp sú vizuálne schválené podľa aktuálneho screenshotu. Ďalšie kroky sa vracajú k zostávajúcej grafike Mapy 1; kompletný regresný/herný audit zostáva v samostatnej fáze pred vydaním.
