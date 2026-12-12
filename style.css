@@ -3861,3 +3861,27 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
   flex-basis:72px!important;width:72px!important;min-width:72px!important;max-width:72px!important;
  }
 }
+
+
+/* Full-width swipe rail: the icon row itself is the scroll surface; no tiny scrollbar. */
+#management-drawer #mgmt-header .mgmt-nav {
+  display:flex!important; flex-flow:row nowrap!important; justify-content:flex-start!important;
+  align-items:stretch!important; width:100%!important; min-width:0!important; max-width:100%!important;
+  box-sizing:border-box!important; overflow-x:auto!important; overflow-y:hidden!important;
+  -webkit-overflow-scrolling:touch!important; touch-action:pan-x!important;
+  overscroll-behavior-x:contain!important; scroll-behavior:smooth!important;
+  scroll-snap-type:x proximity!important; scrollbar-width:none!important; -ms-overflow-style:none!important;
+  cursor:grab;
+}
+#management-drawer #mgmt-header .mgmt-nav::-webkit-scrollbar { display:none!important; width:0!important; height:0!important; }
+#management-drawer #mgmt-header .mgmt-nav:active { cursor:grabbing; }
+#management-drawer #mgmt-header .mgmt-nav__tab {
+  flex:0 0 76px!important; width:76px!important; min-width:76px!important; max-width:76px!important;
+  min-height:72px!important; scroll-snap-align:start; touch-action:pan-x!important;
+}
+#management-drawer #mgmt-header .mgmt-nav__tab > * { pointer-events:none; }
+@media(max-width:480px) {
+  #management-drawer #mgmt-header .mgmt-nav__tab {
+    flex-basis:76px!important;width:76px!important;min-width:76px!important;max-width:76px!important;
+  }
+}
