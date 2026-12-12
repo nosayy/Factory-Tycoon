@@ -6,7 +6,7 @@ export const ITEMS = {
     color: "#94a3b8",
     stackSize: 50,
     sellPrice: 13,
-    desc: "Surová železná ruda z kôry Aethel-4. Vhodná na tavenie v peci."
+    desc: "Surová železná ruda z povrchu AETHEL-4. Vhodná na tavenie v peci."
   },
   copper_ore: {
     id: "copper_ore",
@@ -26,9 +26,9 @@ export const ITEMS = {
     sellPrice: 21,
     desc: "Kremík pre pokročilé konštrukčné a elektronické zostavy modulu."
   },
-  nickel_ore: { id: "nickel_ore", name: "Niklová ruda", category: "ore", color: "#b8a99a", stackSize: 30, sellPrice: 48, desc: "Vzácna zliatinová ruda z hrdzavých vrstiev Rustlands." },
+  nickel_ore: { id: "nickel_ore", name: "Niklová ruda", category: "ore", color: "#b8a99a", stackSize: 30, sellPrice: 48, desc: "Vzácna zliatinová ruda z hrdzavých vrstiev Planiny železnej hrdze." },
   malachite: { id: "malachite", name: "Malachit", category: "ore", color: "#34d399", stackSize: 30, sellPrice: 52, desc: "Zelený medený minerál z hlbokých vrstiev Copper Dunes." },
-  prism_shard: { id: "prism_shard", name: "Prizmatický úlomok", category: "ore", color: "#a5f3fc", stackSize: 30, sellPrice: 68, desc: "Vzácny optický kryštál zo Silicon Highlands." },
+  prism_shard: { id: "prism_shard", name: "Prizmatický úlomok", category: "ore", color: "#a5f3fc", stackSize: 30, sellPrice: 68, desc: "Vzácny optický kryštál z Kremíkových výšin." },
   sulfur_crystal: { id: "sulfur_crystal", name: "Sírový kryštál", category: "ore", color: "#fde047", stackSize: 30, sellPrice: 58, desc: "Nestabilný minerál z tlakových výronov Carbon Basin." },
   geothermal_core: { id: "geothermal_core", name: "Geotermálne jadro", category: "ore", color: "#fb7185", stackSize: 20, sellPrice: 95, desc: "Energeticky nabité jadro z vulkanických puklín." },
   nickel_ingot: { id: "nickel_ingot", name: "Niklový ingot", category: "ingot", color: "#d6c6b2", stackSize: 30, sellPrice: 65, desc: "Rafinovaný niklový kov pre špecializované zliatiny." },

@@ -41,7 +41,7 @@ const GUIDE_SECTIONS = [
     id: "build", tab: "Stavanie", title: "Postav základy svojej továrne.",
     lead: "Všetky stavby umiestňuješ na mape. Pred potvrdením si skontroluj náhľad, polohu, cenu a dostupnosť potrebného výskumu.",
     items: [
-      ["BUDOVY", "Dole vyber BUDOVY a následne konkrétnu stavbu, napríklad Generátor, Vrták, Tavnu pec alebo Lis. Zoznam sa rozširuje podľa odomknutých technológií."],
+      ["BUDOVY", "Dole vyber BUDOVY a následne konkrétnu stavbu, napríklad Generátor, Vrták, Tavnú pec alebo Lis. Zoznam sa rozširuje podľa odomknutých technológií."],
       ["LOGISTIKA", "V kategórii LOGISTIKA nájdeš dopravné pásy, rozdeľovače, zlučovače a sklady. Pásy prepájajú stroje a pomáhajú presúvať materiál."],
       ["UMIESTNENIE", "Vyber stavbu a ťukni alebo klikni na miesto mapy, aby sa zobrazil náhľad. Potvrď POLOŽIŤ alebo Enter. Smer výstupu meníš tlačidlom OTOČIŤ alebo klávesom R."],
       ["PRESUN A DEMONTÁŽ", "Režim ZBÚRAŤ slúži na odstránenie vybranej stavby. Ak chceš meniť jej polohu alebo smer, vyber ju a použi dostupné akcie pri stavbe."]
@@ -72,12 +72,12 @@ const GUIDE_SECTIONS = [
     id: "biomes", tab: "Biómy", title: "Každý sektor AETHEL-4 má vlastné podmienky.",
     lead: "Pred expanziou si pozri, čo v sektore získaš a čo ťa môže spomaliť. Vzácne ložiská, počasie a terén menia hodnotu každej výpravy.",
     items: [
-      ["RUSTLANDS · ŽELEZITÁ PLANINA", "Centrálna plošina a južný priemyselný sektor. Železo je tu výdatnejšie (+10 %), nikel získava výrazný bonus (+25 %). Dážď môže mierne spomaliť pohyb na rozrušených miestach. Ruina: Archív prvej kolónie."],
-      ["COPPER DUNES · MEDENÉ DUNY", "Východný sektor ponúka meď (+15 %) a vzácny malachit (+25 %). Vietor znižuje rýchlosť pohybu v piesku, no zároveň zvyšuje ťažbu medi. Ruina: Medený komunikačný uzol."],
-      ["SILICON HIGHLANDS · KREMÍKOVÉ VÝŠINY", "Severný hrebeň obsahuje kremík (+15 %) a prizmatické úlomky (+25 %). Búrky zhoršujú podmienky pri ťažbe kremíka a pohyb na exponovaných miestach. Ruina: Kryštálové laboratórium."],
-      ["CARBON BASIN · UHOĽNÁ PANVA", "Západná panva poskytuje ropu (+20 %) a sírne kryštály (+25 %). Dážď a búrky sťažujú pohyb v mokrom teréne, ale dážď môže zlepšiť ťažbu ropy. Ruina: Opustená čerpacia stanica."],
-      ["VOLCANIC RIFT · VULKANICKÁ ROKLINA", "Najnebezpečnejší sektor ukrýva titán, kryštály a urán (+15 %) aj geotermálne jadrá (+25 %). Bez výskumu Tepelného obleku je pohyb výrazne pomalší; búrky zhoršujú podmienky. Ruina: Vulkanický dátový trezor."],
-      ["PORADIE EXPANZIE", "Odomknutie sektorov stojí kredity: Medené duny 220 CR, Kremíkové výšiny 360 CR, Uhoľná panva 450 CR, južný priemyselný sektor 520 CR a Vulkanická roklina 900 CR. Juh je ďalšia oblasť Rustlands, nie šiesty bióm. Pred drahým sektorom si priprav rezervu na vrtáky, energiu a dopravu."],
+      ["PLANINA ŽELEZNEJ HRDZE", "Centrálna plošina a južný priemyselný sektor. Železo je tu výdatnejšie (+10 %), nikel získava výrazný bonus (+25 %). Dážď môže mierne spomaliť pohyb na rozrušených miestach. Ruina: Archív prvej kolónie."],
+      ["MEDENÉ DUNY", "Východný sektor ponúka meď (+15 %) a vzácny malachit (+25 %). Vietor znižuje rýchlosť pohybu v piesku, no zároveň zvyšuje ťažbu medi. Ruina: Medený komunikačný uzol."],
+      ["KREMÍKOVÉ VÝŠINY", "Severný hrebeň obsahuje kremík (+15 %) a prizmatické úlomky (+25 %). Búrky zhoršujú podmienky pri ťažbe kremíka a pohyb na exponovaných miestach. Ruina: Kryštálové laboratórium."],
+      ["UHOĽNÁ PANVA", "Západná panva poskytuje ropu (+20 %) a sírne kryštály (+25 %). Dážď a búrky sťažujú pohyb v mokrom teréne, ale dážď môže zlepšiť ťažbu ropy. Ruina: Opustená čerpacia stanica."],
+      ["VULKANICKÁ ROKLINA", "Najnebezpečnejší sektor ukrýva titán, kryštály a urán (+15 %) aj geotermálne jadrá (+25 %). Bez výskumu Tepelného obleku je pohyb výrazne pomalší; búrky zhoršujú podmienky. Ruina: Vulkanický dátový trezor."],
+      ["PORADIE EXPANZIE", "Odomknutie sektorov stojí kredity: Medené duny 220 CR, Kremíkové výšiny 360 CR, Uhoľná panva 450 CR, južný priemyselný sektor 520 CR a Vulkanická roklina 900 CR. Juh je ďalšia oblasť Planiny železnej hrdze, nie šiesty bióm. Pred drahým sektorom si priprav rezervu na vrtáky, energiu a dopravu."],
       ["PRIESKUM A TRVALÉ ODMENY", "Každú ruinu môžeš obnoviť alebo vedecky zmapovať. Sken všetkých piatich biómov je povinnou súčasťou kampane a každý sken pridá +5 % výťažnosti charakteristickej vzácnej suroviny daného biómu. Expedície prinášajú ďalšie materiály a kredity."]
     ]
   },
@@ -86,7 +86,7 @@ const GUIDE_SECTIONS = [
     lead: "Svet nie je od začiatku celý odkrytý. Preskúmavaj okolie a plánuj expanziu podľa toho, čo už tvoja kolónia pozná.",
     items: [
       ["MINIMAPA", "Tlačidlo ⌖ MAPA v pravom hornom paneli otvorí minimapu. Zobrazuje tvoju polohu, HUB, hlavné stavby, známe ložiská, objavené ruiny a spoluhráča v Co-op."],
-      ["FOG OF WAR", "Neobjavené oblasti zostávajú skryté. Okolie sa odhaľuje, keď sa hráč pohybuje po mape; minimapa neukazuje ložiská ani ruiny, ktoré ešte neboli objavené."],
+      ["HMLA NEPREBÁDANÝCH OBLASTÍ", "Neobjavené oblasti zostávajú skryté. Okolie sa odhaľuje, keď sa hráč pohybuje po mape; minimapa neukazuje ložiská ani ruiny, ktoré ešte neboli objavené."],
       ["ORIENTAČNÝ CIEĽ", "Ťuknutím na už odkrytú časť minimapy nastavíš orientačný cieľ. Je to značka na mape, nie automatický presun — postavu stále ovládaš joystickom alebo ťuknutím na hernú plochu."],
       ["ZAMKNUTÉ SEKTORY", "Odomykacie majáky ukazujú, kam môžeš rozšíriť územie. Obsah zamknutého sektora zostáva skrytý až do jeho odomknutia a následného prieskumu."]
     ]
