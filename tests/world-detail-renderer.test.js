@@ -59,6 +59,10 @@ test("each biome receives deterministic fine-grain ground texture samples", () =
     assert.ok(first.length >= 100, `${motif} should have enough fine surface detail`);
     assert.ok(first.some((sample) => Math.abs(sample.x - Math.round(sample.x)) > 0.05),
       `${motif} samples must not align to square tile centers`);
+    assert.ok(first.every((sample) => Number.isFinite(sample.angle) && sample.angle >= 0 && sample.angle < Math.PI * 2),
+      `${motif} samples need deterministic natural rotation`);
+    assert.ok(first.every((sample) => sample.size >= 0.045 && sample.size <= 0.165),
+      `${motif} samples need varied natural scale`);
     signatures.add(first.slice(0, 30).map((sample) => sample.variant).join(","));
   }
   assert.ok(signatures.size >= 3, "biomes should not reuse one identical ground pattern");
