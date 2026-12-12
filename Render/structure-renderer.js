@@ -676,21 +676,9 @@ export function drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time) {
   const x = hub.x * tile, y = hub.y * tile, w = hub.w * tile, h = hub.h * tile;
   const cx = x + w / 2, cy = y + h * 0.43;
   const profile = getHubOperationalVisualProfile(storage, time);
-  const radius = Math.min(w, h) * 0.24;
   ctx.save();
-  // Animated reactor halo and a rotating scan arc remain visible over the atlas sprite.
-  ctx.globalAlpha = 0.16 + profile.pulse * 0.18;
-  ctx.strokeStyle = "#67e8f9";
-  ctx.lineWidth = Math.max(1.2, tile * 0.035);
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius * (0.9 + profile.pulse * 0.12), 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.globalAlpha = 0.9;
-  ctx.strokeStyle = "#bae6fd";
-  ctx.lineWidth = Math.max(1.5, tile * 0.045);
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, profile.scanAngle, profile.scanAngle + Math.PI * 0.72);
-  ctx.stroke();
+  // Keep activity readable through compact status lights, not a floating halo
+  // or circular scan graphic laid over the HUB's actual sprite.
   ctx.globalAlpha = 0.35 + profile.pulse * 0.55;
   ctx.fillStyle = profile.totalItems > 0 ? "#86efac" : "#7dd3fc";
   ctx.shadowColor = ctx.fillStyle;
