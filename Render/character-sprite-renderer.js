@@ -2,7 +2,6 @@ import { TEXTURE_ATLASES, getAtlasCellRect } from "./textureAtlases.js";
 
 
 const playerMotion = new WeakMap();
-const PLAYER_DIRECTIONS = Object.freeze(["S","SW","W","NW","N","NE","E","SE"]);
 const PLAYER_DIRECTION_ROWS = Object.freeze({ S:0, SW:1, W:2, NW:3, N:4, NE:5, E:6, SE:7 });
 const PLAYER_FRAME_SIZE = 256;
 const PLAYER_PIVOT_Y = 0.8125;
@@ -44,6 +43,10 @@ function isPlayerSheetReady(image) {
   return Boolean(image?.complete && image.naturalWidth >= PLAYER_FRAME_SIZE && image.naturalHeight >= PLAYER_FRAME_SIZE * 8);
 }
 
+export function arePlayerSpritesReady() {
+  return Object.values(playerSheets).every(isPlayerSheetReady);
+}
+
 /** Draw the player from authored 8-way isometric astronaut sprite sheets. */
 export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   const key = options.facingKey && typeof options.facingKey === "object" ? options.facingKey : null;
@@ -62,7 +65,6 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   const direction = getPlayerSpriteDirection(angle);
   const explicitRun = options.animState === "run" || options.animState === "sprint";
   const animation = moving ? (explicitRun ? "run" : "walk") : "idle";
-  const frameCount = animation === "walk" ? 12 : animation === "run" ? 8 : 1;
   const phase = previous ? previous.phase + (moving ? dt * PLAYER_FPS : 0) : 0;
   if (key) playerMotion.set(key, { x, y, time, angle, phase });
   const image = playerSheets[animation];
