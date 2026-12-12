@@ -23,22 +23,26 @@ const buildItemLabel = (type) => {
 };
 
 const SUBMENU_ITEMS = {
-  buildings: [
-    { tool: "miner", label: buildItemLabel("miner") },
-    { tool: "generator", label: buildItemLabel("generator") },
+  belts: [
+    { tool: "belt", label: buildItemLabel("belt") },
+    { tool: "splitter", label: buildItemLabel("splitter") },
+    { tool: "merger", label: buildItemLabel("merger") }
+  ],
+  mining: [{ tool: "miner", label: buildItemLabel("miner") }],
+  production: [
     { tool: "smelter", label: buildItemLabel("smelter") },
     { tool: "refinery", label: buildItemLabel("refinery") },
-    { tool: "assembler", label: buildItemLabel("assembler") },
-    { tool: "nuclear_reactor", label: buildItemLabel("nuclear_reactor") },
+    { tool: "assembler", label: buildItemLabel("assembler") }
+  ],
+  energy: [
+    { tool: "generator", label: buildItemLabel("generator") },
+    { tool: "nuclear_reactor", label: buildItemLabel("nuclear_reactor") }
+  ],
+  logistics: [
+    { tool: "storage", label: buildItemLabel("storage") },
     { tool: "greenhouse", label: buildItemLabel("greenhouse") },
     { tool: "habitat_dome", label: buildItemLabel("habitat_dome") },
     { tool: "logistics_office", label: buildItemLabel("logistics_office") }
-  ],
-  logistics: [
-    { tool: "belt", label: buildItemLabel("belt") },
-    { tool: "splitter", label: buildItemLabel("splitter") },
-    { tool: "merger", label: buildItemLabel("merger") },
-    { tool: "storage", label: buildItemLabel("storage") }
   ]
 };
 
@@ -54,6 +58,10 @@ export function setupControls(canvas, state, options = {}) {
     buildMode = Boolean(enabled);
     state.buildMode = buildMode;
     if (buildMode) {
+      activeCategory = "belts";
+      state.selectedTool = isBuildingUnlocked(state, "belt") ? "belt" : "move";
+      renderSubmenu("belts");
+      document.querySelectorAll(".cat-btn").forEach((el) => el.classList.toggle("active", el.dataset.cat === "belts"));
       state.input.joyX = 0; state.input.joyY = 0;
       if (state.input.keys) state.input.keys.clear();
       state.input.actionHeld = false;
@@ -73,8 +81,8 @@ export function setupControls(canvas, state, options = {}) {
       state.movingBuildingId = null; state.selectedTool = "move";
       state.selectedBuildingId = null; state._explicitBuildingSelect = false;
       document.querySelectorAll(".cat-btn").forEach((el) => el.classList.remove("active"));
-      document.querySelector('.cat-btn[data-cat="move"]')?.classList.add("active");
-      activeCategory = "move"; renderSubmenu("move"); syncMoveControls();
+      document.querySelector('.cat-btn[data-cat="belts"]')?.classList.add("active");
+      activeCategory = "belts"; renderSubmenu("belts"); syncMoveControls();
     }
     document.body.classList.toggle("build-mode", buildMode);
     if (btnBuildMode) {
@@ -434,47 +442,23 @@ export function setupControls(canvas, state, options = {}) {
     btn.addEventListener("click", () => {
       if (!buildMode) return;
       const nextCat = btn.dataset.cat;
-      if (nextCat === "buildings" || nextCat === "logistics") {
-        const sampleTool = nextCat === "buildings" ? "miner" : "belt";
-        if (!isBuildingUnlocked(state, sampleTool)) {
-          state.statusMessage = state.furnaceSite?.completed
-            ? "Zamknuté: dokonči výskum Základná automatizácia (HUB alebo Manažment)"
-            : "Kapitola 0: najprv ručne oprav Pec a dokonči Základnú automatizáciu!";
-          document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
-          const moveBtn = document.querySelector('.cat-btn[data-cat="move"]');
-          if (moveBtn) moveBtn.classList.add("active");
-          activeCategory = "move";
-          state.selectedTool = "move";
-          state.hoverTile = null;
-          renderSubmenu("move");
-          return;
-        }
+      const items = SUBMENU_ITEMS[nextCat] || [];
+      const firstTool = items[0]?.tool;
+      if (firstTool && !isBuildingUnlocked(state, firstTool)) {
+        state.statusMessage = state.furnaceSite?.completed
+          ? "Zamknuté: dokonči výskum Základná automatizácia (HUB alebo Manažment)"
+          : "Kapitola 0: najprv ručne oprav Pec a dokonči Základnú automatizáciu!";
+        return;
       }
-
       document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       activeCategory = nextCat;
       state.movingBuildingId = null;
       syncMoveControls();
       state._explicitBuildingSelect = false;
-
-      if (activeCategory === "move") {
-        state.selectedTool = "move";
-        state.hoverTile = null;
-        renderSubmenu("move");
-      } else if (activeCategory === "demolish") {
-        state.selectedTool = "demolish";
-        renderSubmenu("demolish");
-        ensurePreviewTile();
-      } else if (activeCategory === "buildings") {
-        state.selectedTool = "miner";
-        renderSubmenu("buildings");
-        ensurePreviewTile();
-      } else if (activeCategory === "logistics") {
-        state.selectedTool = "belt";
-        renderSubmenu("logistics");
-        ensurePreviewTile();
-      }
+      state.selectedTool = firstTool || "move";
+      renderSubmenu(nextCat);
+      ensurePreviewTile();
     });
   });
 

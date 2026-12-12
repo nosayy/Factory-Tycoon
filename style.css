@@ -3501,3 +3501,8 @@ body.build-mode #hud-controls #btn-demolish-tool,body.build-mode #hud-controls #
 body.build-mode #btn-demolish-tool {order:3;background:rgba(61,20,24,.96) !important;border-color:rgba(239,68,68,.8) !important;color:#fca5a5 !important;}
 body.build-mode #btn-build-exit {order:6;background:rgba(61,20,24,.96) !important;border-color:rgba(239,68,68,.8) !important;color:#fca5a5 !important;}
 body.build-mode #btn-cancel-move {order:7;}
+
+/* Five distinct construction families and compact scrolling dock */
+body.build-mode #hud-bottom .cat-btn {flex:1 0 auto;min-width:62px;padding:6px 9px;font-size:8px;}
+body.build-mode #build-submenu .build-btn {flex:0 0 auto;min-width:104px;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;}
+#build-preview-cost.out-of-range {color:#f87171;}

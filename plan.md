@@ -6,6 +6,7 @@
 - [x] Pridaná plávajúca karta stavebného plánu a prémiové skosené kovové panely, farebné akcenty a hmatová odozva.
 - [x] Build Mode má voľné ťahanie kamery a pinch zoom (existujúce ovládanie zachované); po návrate do hry sa kamera plynulo vracia na hráča.
 - [x] Pridané samostatné tlačidlá BÚRAŤ a SPÄŤ v stavebnom nástrojovom stĺpci.
+- [x] Stavebný dock rozdelený na päť kategórií: Pásy, Ťažba, Výroba, Energia a Logistika; náhľad ceny upozorňuje na chýbajúce CR alebo materiály.
 - [x] Stavebný/demolačný dosah zväčšený na 5,5 políčka a zobrazený prerušovaným kruhom; náhľad mimo dosahu sa zafarbí načerveno a označí MIMO DOSAHU.
 - [ ] Overiť v Chromium na mobile/tablete, doladiť reálne prekrytia a samostatné kategórie stavebného docku.
 - [ ] Skontrolovať ukotvenie plávajúcich štítkov budov voči svetovým súradniciam.
