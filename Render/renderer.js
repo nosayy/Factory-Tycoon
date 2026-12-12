@@ -248,6 +248,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   };
   drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, (y, x) => !isForegroundActor(y, x));
   drawPlayerAvatars(ctx, state, tile, animationTime, (y, x) => !isForegroundActor(y, x));
+  const drawDroneAvatar = (x, y, name, mode, phase, statusLabel = "", cargo = null, flight = null) =>
+    drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode, phase, statusLabel, cargo, flight);
   const drawDrones = (foreground) => {
     for (let index = 0; index < (state.drones?.units || []).length; index++) {
     const drone = state.drones.units[index];
