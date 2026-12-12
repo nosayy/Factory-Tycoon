@@ -39,7 +39,7 @@ const ITEM_INDEX = Object.freeze({
   "composite_panel": 35,
   "uranium_cell": 36
 });
-const atlas = Object.freeze({ src: "../Assets/item-sprite-atlas.svg?v=item-iso-v1", columns: 5, rows: 8, cellWidth: 160, cellHeight: 160, count: 37 });
+const atlas = TEXTURE_ATLASES.items;
 const image = typeof Image !== "undefined" ? new Image() : null;
 let bitmap = null;
 if (image) {
