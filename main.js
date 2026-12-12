@@ -23,6 +23,13 @@ import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 import { BUILDINGS } from "./Data/buildings.js";
 import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, stopAmbientAudio } from "./Core/audio.js";
 import { getDaylight } from "./Core/environment.js";
+import {
+  drawBuildingAtlasSprite,
+  isBuildingAtlasReady,
+  drawSpecialStructureSprite,
+  isSpecialStructureAtlasReady
+} from "./Render/atlas-renderer.js";
+import { getBuildingSpriteIndex } from "./Render/visual-profiles.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
 import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js?v=debug-touch-copy-v3";
 
@@ -636,6 +643,128 @@ function syncMachineAudio() {
 }
 
 
+function drawBuildingPreviewGallery(context, vw, vh) {
+  if (!context || !isBuildingAtlasReady()) return;
+  const items = [
+    { type: "hub", name: "HUB" },
+    ...Object.values(BUILDINGS).map((definition) => ({
+      type: definition.id,
+      name: definition.name
+    }))
+  ];
+  const margin = 18;
+  const panelX = margin;
+  const panelY = margin;
+  const panelW = vw - margin * 2;
+  const panelH = vh - margin * 2;
+  context.save();
+  context.fillStyle = "rgba(7, 16, 24, .78)";
+  context.fillRect(panelX, panelY, panelW, panelH);
+  context.strokeStyle = "rgba(126, 171, 190, .8)";
+  context.lineWidth = 1.5;
+  context.strokeRect(panelX, panelY, panelW, panelH);
+
+  context.fillStyle = "#e7f6fb";
+  context.font = "800 18px system-ui,sans-serif";
+  context.textAlign = "left";
+  context.textBaseline = "middle";
+  context.fillText("AETHEL-4  /  KATALÓG BUDOV", panelX + 18, panelY + 22);
+  context.fillStyle = "#9bb6c3";
+  context.font = "600 10px system-ui,sans-serif";
+  context.textAlign = "right";
+  context.fillText("2.5D IZOMETRIA • SPOLOČNÝ GRID • SVETLO ZĽAVA ZHORA", panelX + panelW - 18, panelY + 22);
+
+  const cols = 4;
+  const gridTop = panelY + 46;
+  const stageTop = panelY + panelH - 142;
+  const gridBottom = stageTop - 8;
+  const cellW = panelW / cols;
+  const cellH = (gridBottom - gridTop) / 4;
+  for (let index = 0; index < items.length; index++) {
+    const item = items[index];
+    const col = index % cols;
+    const row = Math.floor(index / cols);
+    const cellX = panelX + col * cellW;
+    const cellY = gridTop + row * cellH;
+    context.fillStyle = "rgba(31, 51, 65, .42)";
+    context.fillRect(cellX + 5, cellY + 4, cellW - 10, cellH - 8);
+    context.strokeStyle = "rgba(113, 157, 176, .26)";
+    context.lineWidth = 1;
+    context.strokeRect(cellX + 5, cellY + 4, cellW - 10, cellH - 8);
+
+    const centerX = cellX + cellW / 2;
+    const anchorY = cellY + cellH * .72;
+    const spriteSize = Math.min(92, cellH * .72, cellW * .34);
+    const spriteIndex = getBuildingSpriteIndex(item.type);
+    if (spriteIndex !== null && spriteIndex !== undefined) {
+      drawBuildingAtlasSprite(
+        context,
+        spriteIndex,
+        centerX - spriteSize / 2,
+        anchorY - spriteSize * .9,
+        spriteSize,
+        spriteSize
+      );
+    } else if (item.type === "belt") {
+      const halfW = spriteSize * .42;
+      const halfH = spriteSize * .2;
+      context.fillStyle = "#253b47";
+      context.beginPath();
+      context.moveTo(centerX, anchorY - halfH);
+      context.lineTo(centerX + halfW, anchorY);
+      context.lineTo(centerX, anchorY + halfH);
+      context.lineTo(centerX - halfW, anchorY);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = "#c1a05b";
+      context.lineWidth = 3;
+      context.stroke();
+      for (let roller = -2; roller <= 2; roller++) {
+        const rx = centerX + roller * spriteSize * .13;
+        context.fillStyle = "#d5e0e2";
+        context.beginPath();
+        context.arc(rx, anchorY, 2.2, 0, Math.PI * 2);
+        context.fill();
+      }
+    }
+
+    context.fillStyle = "#e8f5f8";
+    context.font = "800 11px system-ui,sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(item.name.toUpperCase(), centerX, cellY + cellH * .91, cellW - 18);
+  }
+
+  if (isSpecialStructureAtlasReady()) {
+    context.fillStyle = "#d9eaf0";
+    context.font = "800 11px system-ui,sans-serif";
+    context.textAlign = "left";
+    context.textBaseline = "middle";
+    context.fillText("ŠPECIÁLNE OBJEKTY A VŠETKY STAVEBNÉ FÁZY", panelX + 14, stageTop + 12);
+    const variants = [
+      ["furnace_0", "PEC 1/4"], ["furnace_1", "PEC 2/4"],
+      ["furnace_2", "PEC 3/4"], ["furnace_3", "PEC 4/4"],
+      ["launch_module_0", "MODUL 1/5"], ["launch_module_1", "MODUL 2/5"],
+      ["launch_module_2", "MODUL 3/5"], ["launch_module_3", "MODUL 4/5"],
+      ["launch_module_4", "MODUL 5/5"], ["expedition_center", "EXPEDÍCIE"],
+      ["market_post", "VÝKUPŇA"], ["research_station", "VÝSKUM"]
+    ];
+    const variantW = panelW / variants.length;
+    const spriteSize = Math.min(48, panelH * .075, variantW * .52);
+    for (let index = 0; index < variants.length; index++) {
+      const [id, label] = variants[index];
+      const centerX = panelX + variantW * (index + .5);
+      const spriteY = stageTop + 26;
+      drawSpecialStructureSprite(context, id, centerX - spriteSize / 2, spriteY, spriteSize, spriteSize);
+      context.fillStyle = "#bcd0d8";
+      context.font = "700 8px system-ui,sans-serif";
+      context.textAlign = "center";
+      context.fillText(label, centerX, panelY + panelH - 12, variantW - 3);
+    }
+  }
+  context.restore();
+}
+
 function loop(now) {
   // Na pozadí mobilný prehliadač často obmedzí RAF; simuláciu preto
   // úplne pozastavíme a po návrate nezaúčtujeme veľký časový skok.
@@ -667,6 +796,9 @@ function loop(now) {
       resizeCanvas();
       const { vw, vh } = getCanvasViewport();
       renderGame(ctx, state, vw, vh, getGraphicsSettings());
+      if (window.__factoryBuildingPreviewMode === true) {
+        drawBuildingPreviewGallery(ctx, vw, vh);
+      }
     }
     updateHud();
     minimapApi?.update?.();
