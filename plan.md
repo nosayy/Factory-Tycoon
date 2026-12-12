@@ -687,7 +687,7 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Diagnostikované jediné zlyhanie desktopovej cesty ťažba → batoh: test klikal na železnú rudu, ktorá už bola predvolene aktívna, takže neoveroval skutočnú zmenu výberu. Test teraz vyberá medenú rudu a kontroluje zmenu `activeItem`.
 - [x] Pre túto dlhšiu cestu pohyb → ručná ťažba → inventár je nastavený samostatný 60-sekundový limit; úspešný beh sa tým nespomaľuje.
 - [x] Screenshoty biomov zostávajú zámerne bez workerov, aby bola viditeľná grafika terénu a budov. Nepridávať botov do týchto záberov.
-- [ ] Spustiť a potvrdiť nový kompletný CI beh po úprave desktopového testu. Až po úspechu uzavrieť optimalizáciu screenshotových testov.
+- [x] Kompletný CI beh `48939951805` po oprave inventára: unit testy, lint, build, screenshot tour aj všetky zostávajúce desktopové a mobilné Chromium E2E testy prešli.
 
 
 ## 12. 12. 2026 — Oprava výberu predmetov v batohu
@@ -696,4 +696,14 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] `Ui/inventory.js`: predmety s nulovým množstvom sú teraz deaktivované, vizuálne utlmené a označené `aria-pressed` podľa aktuálneho výberu. Hráč tak nemôže vybrať surovinu, ktorú nenesie.
 - [x] `tests/e2e/factory.spec.js`: scenár pohyb → ručná ťažba → batoh teraz overuje, že prázdna medená ruda je deaktivovaná a dostupná vyťažená železná ruda sa dá vybrať.
 - [x] Nový screenshot tour v CI behu `48939495364` trval 15 sekúnd (06:03:58–06:04:13 UTC); cache hit preskočil opätovnú inštaláciu Chromium. Screenshoty sú dostupné v [artefakte 16601591194](https://github.com/nosayy/Factory-Tycoon/actions/runs/48939495364/artifacts/16601591194).
-- [ ] Potvrdiť nový kompletný desktop/mobile Chromium beh po oprave inventára; dovtedy screenshotovú optimalizáciu neuzatvárať.
+- [x] Potvrdené v CI behu `48939951805`: screenshot tour 19 sekúnd, cache hit bez opätovnej inštalácie Chromium a kompletná desktop/mobile Chromium regresia úspešná. Optimalizácia screenshotových testov je uzavretá.
+- Artefakt: https://github.com/nosayy/Factory-Tycoon/actions/runs/48939951805/artifacts/16602201936.
+
+
+## 12. 12. 2026 — Uzavretie optimalizácie screenshotov
+
+- [x] CI `48939951805`: všetky kroky úspešné; screenshot tour 19 sekúnd, 10 PNG, následná desktop/mobile Chromium regresia prešla.
+- [x] Potvrdený cache hit Playwright Chromium; samotná inštalácia browsera sa preskočila. Systémové závislosti sa pripravili samostatne.
+- [x] Inventár už nedovoľuje vyberať položky s nulovým množstvom; automatický test overuje deaktivovanú prázdnu položku a dostupnú železnú rudu.
+- [x] Screenshoty biomov ostávajú bez workerov zámerne, aby terén a budovy ostali čitateľné.
+- [x] Screenshotový artefakt: https://github.com/nosayy/Factory-Tycoon/actions/runs/48939951805/artifacts/16602201936.
