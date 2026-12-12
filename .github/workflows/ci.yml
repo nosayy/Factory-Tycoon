@@ -53,9 +53,9 @@ jobs:
         run: |
           rm -rf screenshots
           mkdir -p screenshots
-      - name: Capture requested biome, building and mobile screenshots before regression tests
+      - name: Capture final character and mobile gameplay screenshots before regression tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
-        run: npx playwright test --grep "biome preview|building preview|character preview|mobile gameplay evidence|building animation evidence" --retries=0
+        run: npx playwright test --grep "character preview|mobile gameplay evidence" --retries=0
       - name: Upload requested visual evidence immediately
         if: always()
         uses: actions/upload-artifact@v6
@@ -68,12 +68,12 @@ jobs:
       - name: Commit visual evidence independently of regression tests
         if: always()
         run: |
-          if [ -s screenshots/01-biomes-preview.png ] && [ -s screenshots/01-characters-preview.png ] && [ -s screenshots/02-gameplay-mobile.png ] && [ -s screenshots/03-building-animations.png ]; then
+          if [ -s screenshots/01-characters-preview.png ] && [ -s screenshots/02-gameplay-mobile.png ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add screenshots/01-biomes-preview.png screenshots/01-characters-preview.png screenshots/02-gameplay-mobile.png screenshots/03-building-animations.png
+            git add -A screenshots/
             if ! git diff --cached --quiet; then
-              git commit -m "Update character, biome, building and mobile gameplay screenshots"
+              git commit -m "Update final character and mobile gameplay screenshots"
               git push origin HEAD:"${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
             fi
           else
