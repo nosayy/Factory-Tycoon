@@ -1061,3 +1061,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Tri SVG sprite-y napojené na building atlas indexy 7–9; existujúce mapovania 1–6 zachované.
 - [ ] Po CI vizuálne overiť mierku, zarovnanie a načítanie všetkých troch stavieb v Chromium; zatiaľ bez potvrdeného screenshot QA.
 - [ ] Nasledujúci balík: klinika, logistická kancelária a jadrový reaktor.
+
+
+## Kompletný redizajn budov — štvrtý balík (12. 12. 2026)
+
+- [x] Klinika: nová zdravotnícka budova s výrazným medicínskym krížom, ošetrovacími oknami a cyan svetelnými prvkami.
+- [x] Logistická kancelária: samostatné dispečerské centrum s panoramatickým riadiacim oknom, anténou a oranžovým signálnym prvkom.
+- [x] Jadrový reaktor: masívna ochranná nádoba, zelené energetické jadro, chladiace a servisné porty.
+- [x] Tri SVG sprite-y napojené na atlas indexy 10–12; mapovania 1–9 zachované.
+- [ ] Po CI vizuálne skontrolovať screenshoty a načítanie nových budov v hre; táto kontrola zatiaľ nie je potvrdená.
+- [ ] Nasledujúci balík: rozdeľovač, zlučovač a ďalšia zostávajúca samostatná budova podľa katalógu.
