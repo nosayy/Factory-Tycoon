@@ -175,7 +175,7 @@ export function setupInventoryUi(state) {
         const qty = Number(inv[itemId]) || 0;
         const isActive = p.activeItem === itemId;
         return `
-          <button type="button" data-select-item="${itemId}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px;border-radius:8px;border:1px solid ${isActive ? "#38bdf8" : "rgba(148,163,184,0.22)"};background:${isActive ? "#0c4a6e" : "#1e293b"};color:#f8fafc;text-align:left;cursor:pointer;font-size:10.5px;">
+          <button type="button" data-select-item="${itemId}" ${qty <= 0 ? "disabled" : ""} aria-pressed="${isActive}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px;border-radius:8px;border:1px solid ${isActive ? "#38bdf8" : "rgba(148,163,184,0.22)"};background:${isActive ? "#0c4a6e" : "#1e293b"};color:#f8fafc;text-align:left;cursor:${qty > 0 ? "pointer" : "not-allowed"};opacity:${qty > 0 ? "1" : "0.55"};font-size:10.5px;">
             <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:4px;">
               <span style="font-weight:700;color:${meta.color || "#f8fafc"};">${meta.name}</span>
               <strong>${qty}×</strong>
