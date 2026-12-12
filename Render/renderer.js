@@ -247,7 +247,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     return worldY > nearest.y + nearest.h * 0.62;
   };
   drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, (y, x) => !isForegroundActor(y, x));
-  drawPlayerAvatars(ctx, state, tile, animationTime, (y) => !isForegroundActor(y));
+  drawPlayerAvatars(ctx, state, tile, animationTime, (y, x) => !isForegroundActor(y, x));
   const drawDrones = (foreground) => {
     for (let index = 0; index < (state.drones?.units || []).length; index++) {
     const drone = state.drones.units[index];
