@@ -149,6 +149,33 @@ export function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alp
   return true;
 }
 
+const industrialDecorationAtlasLayout = TEXTURE_ATLASES.industrialDecorations;
+const industrialDecorationAtlasImage = typeof Image !== "undefined" ? new Image() : null;
+let industrialDecorationAtlasBitmap = null;
+if (industrialDecorationAtlasImage) {
+  industrialDecorationAtlasImage.decoding = "async";
+  industrialDecorationAtlasImage.onload = () => {
+    if (typeof createImageBitmap !== "function") return;
+    createImageBitmap(industrialDecorationAtlasImage).then((bitmap) => {
+      industrialDecorationAtlasBitmap?.close?.();
+      industrialDecorationAtlasBitmap = bitmap;
+    }).catch(() => {});
+  };
+  industrialDecorationAtlasImage.src = new URL(industrialDecorationAtlasLayout.src, import.meta.url).href;
+}
+
+export function drawIndustrialDecorationAtlas(ctx, type, cx, cy, size, alpha = 1) {
+  const index = ({ lamp: 0, fence: 1, pipe: 2, crates: 3, sign: 4 })[type];
+  const source = industrialDecorationAtlasBitmap || (industrialDecorationAtlasImage?.complete && industrialDecorationAtlasImage.naturalWidth ? industrialDecorationAtlasImage : null);
+  const cell = getAtlasCellRect(industrialDecorationAtlasLayout, index);
+  if (!source || !cell) return false;
+  ctx.save();
+  ctx.globalAlpha *= Math.max(0, Math.min(1, Number(alpha) || 0));
+  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, cx - size / 2, cy - size, size, size);
+  ctx.restore();
+  return true;
+}
+
 const buildingAtlasLayout = TEXTURE_ATLASES.buildings;
 const buildingAtlasImage = typeof Image !== "undefined" ? new Image() : null;
 let buildingAtlasBitmap = null;
