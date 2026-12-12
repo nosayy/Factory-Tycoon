@@ -168,9 +168,13 @@
 
   <script>
     (() => {
-      const debugMode = new URLSearchParams(window.location.search).has("debug");
+      const params = new URLSearchParams(window.location.search);
+      const buildingPreviewMode = params.get("preview") === "buildings";
+      const debugMode = params.has("debug") || buildingPreviewMode;
       document.documentElement.classList.toggle("debug-mode", debugMode);
+      document.documentElement.classList.toggle("building-preview-mode", buildingPreviewMode);
       window.__factoryDebugMode = debugMode;
+      window.__factoryBuildingPreviewMode = buildingPreviewMode;
       const status = () => document.getElementById("menu-diagnostic");
       const fallbackLog = (level, source, message) => {
         const list = document.getElementById("factory-debug-list");
