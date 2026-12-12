@@ -74,6 +74,23 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       ), asset);
     }
     await waitForRenderFrame(page);
+    const characterPixelsBefore = await page.evaluate(() => {
+      const canvas = document.getElementById("gameCanvas");
+      return Array.from(canvas.getContext("2d").getImageData(20, 160, 580, 600).data);
+    });
+    await page.waitForTimeout(240);
+    await waitForRenderFrame(page);
+    const characterPixelsAfter = await page.evaluate(() => {
+      const canvas = document.getElementById("gameCanvas");
+      return Array.from(canvas.getContext("2d").getImageData(20, 160, 580, 600).data);
+    });
+    let animatedPixelCount = 0;
+    for (let index = 0; index < characterPixelsBefore.length; index += 4) {
+      if (characterPixelsBefore[index] !== characterPixelsAfter[index] ||
+          characterPixelsBefore[index + 1] !== characterPixelsAfter[index + 1] ||
+          characterPixelsBefore[index + 2] !== characterPixelsAfter[index + 2]) animatedPixelCount++;
+    }
+    expect(animatedPixelCount, "walking and working character sprites must visibly animate between frames").toBeGreaterThan(25);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/01-characters-preview.png", animations: "disabled" });
     expect(page.__factoryBrowserErrors).toEqual([]);
