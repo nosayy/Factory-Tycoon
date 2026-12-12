@@ -1386,3 +1386,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Chromium logy ukázali, že štyri herné scenáre hľadali neexistujúce `#btn-management`; skutočné tlačidlo v HTML má ID `#btn-management-open`.
 - [x] E2E selektory opravené na skutočné ID tlačidla Manažmentu. Predchádzajúce timeouty týchto scenárov preto neboli dôkazom nefunkčného manažmentu, ale chybou testovacieho selektora.
 - [ ] Opätovne spustiť browser suite a vyhodnotiť zostávajúce chyby nezávisle od tejto opravy.
+
+
+## Testovacie prostredie — Node.js 24 (12. 12. 2026)
+
+- [x] GitHub Actions CI aktualizované z Node.js 22 na Node.js 24.
+- [x] Zachované existujúce Playwright cache, lint, build, unit a Chromium screenshot/regresné kroky.
+- [ ] Potvrdiť nový beh CI pod Node.js 24; výsledok sa vyhodnotí až po dokončení workflow.
