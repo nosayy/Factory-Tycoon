@@ -155,7 +155,7 @@ if (window.__factoryDebugMode === true) {
       const w = Math.max(1, Number(definition.footprintW) || 1);
       const h = Math.max(1, Number(definition.footprintH) || 1);
       return {
-        id: `qa_showcase_${type}`, type, x: 27 + col * 4 + row * 3, y: 32 - col * 4 + row * 3,
+        id: `qa_showcase_${type}`, type, x: 27 + col * 4, y: 28 + row * 3,
         w, h, dir: { dx: 1, dy: 0 }, enabled: true,
         inputs: {}, outputs: {}, storage: {}, items: [],
         bufferOut: 0, bufferItem: null, bufferCount: 0,
@@ -163,22 +163,22 @@ if (window.__factoryDebugMode === true) {
         durability: 100, maxDurability: 100
       };
     });
-    state.hub.x = 26; state.hub.y = 58;
-    state.furnaceSite.x = 30; state.furnaceSite.y = 54;
+    state.hub.x = 26; state.hub.y = 47;
+    state.furnaceSite.x = 32; state.furnaceSite.y = 47;
     state.furnaceSite.completed = false;
     state.furnaceSite.deliveredIron = 2; state.furnaceSite.deliveredCoal = 1;
-    state.marketPost.x = 34; state.marketPost.y = 50;
-    state.expeditionPad.x = 38; state.expeditionPad.y = 46;
-    state.launchPad.x = 42; state.launchPad.y = 42;
+    state.marketPost.x = 38; state.marketPost.y = 47;
+    state.expeditionPad.x = 44; state.expeditionPad.y = 47;
+    state.launchPad.x = 50; state.launchPad.y = 47;
     state.launchPad.phaseIndex = 2; state.launchPad.completed = false;
-    state.player.x = 38; state.player.y = 36;
+    state.player.x = 38; state.player.y = 35;
     state.playerMoveTarget = null; state.playerPath = [];
     guideApi?.close?.();
     // The objective/tutorial card is useful during normal play, but obscures
     // the dedicated building inspection frame. Hide it only in this debug QA scene.
     document.getElementById("tutorial-box")?.classList.add("hidden");
     state.cameraFocus = null;
-    state.camera = { x: 38, y: 36 };
+    state.camera = { x: 38, y: 35 };
     // Use iso-aligned rows (x grows as y falls across columns) and a separate lower facility row.
     state.zoom = 0.68;
     return true;
@@ -656,7 +656,7 @@ function loop(now) {
       Boolean(coopManager && (coopManager.connections?.length > 0 || coopManager.role === "client"));
     isPausedByUi = !isCoopActive && Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.());
 
-    if (!isPausedByUi) {
+    if (!isPausedByUi && window.__factoryBuildingPreviewMode !== true) {
       updateSimulation(state, dt);
     }
     if (coopManager && typeof coopManager.update === "function") {
