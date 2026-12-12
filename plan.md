@@ -1,3 +1,9 @@
+## Astronaut – dokončenie čitateľnosti obleku — 12. 12. 2026
+
+- [x] Pridaná jemná časová odlesková linka na priezore a pulzujúca kontrolka podpory života na hrudnom/bočnom module astronauta. Efekty sú kreslené priamo nad existujúcim 8-smerovým sprite atlasom a používajú spoločný čas renderovania; nepridávajú entity ani časovače.
+- [x] Zachované pôvodné sprite snímky chôdze/behu a ich smerovanie; pracovný laser zostáva oddelený.
+- [ ] Vizuálne potvrdiť polohu prekrytí v Chromium screenshote pri všetkých smeroch.
+
 ## Obnovenie pôvodnej mapy AETHEL-4 — 12. 12. 2026
 
 - [x] Potvrdená mapa 80 × 80 = 6 400 polí v definícii planéty aj v novom hernom stave.

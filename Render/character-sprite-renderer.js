@@ -88,6 +88,27 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
     size, size
   );
 
+  // Subtle suit feedback: a moving visor reflection and breathing life-support indicator.
+  // Both are time-based overlays, so they add no simulation entities or timers.
+  const visorSweep = (Math.sin(time * 1.35) + 1) * 0.5;
+  const suitPulse = 0.5 + 0.5 * Math.sin(time * 2.8);
+  const visorY = groundY - size * 0.755;
+  ctx.save();
+  ctx.globalAlpha = 0.16 + visorSweep * 0.22;
+  ctx.strokeStyle = "#d9f7ff";
+  ctx.lineWidth = Math.max(1, tile * 0.018);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cx - tile * (0.13 - visorSweep * 0.035), visorY - tile * 0.018);
+  ctx.lineTo(cx - tile * (0.035 - visorSweep * 0.035), visorY + tile * 0.012);
+  ctx.stroke();
+  ctx.globalAlpha = 0.2 + suitPulse * 0.3;
+  ctx.fillStyle = "#67e8f9";
+  ctx.beginPath();
+  ctx.arc(cx + tile * 0.205, groundY - size * 0.535, tile * (0.018 + suitPulse * 0.009), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
   // Focused mining/work laser beam and sparks using lines only (preserves 0 arc/roundRect contract).
   if (options.animState === "work" || options.animState === "mine") {
     const pulse = 0.5 + 0.5 * Math.sin(time * 16);
