@@ -81,7 +81,7 @@ export function getDepositVisualRadius(tile, richness = 1) {
   const size = Number.isFinite(Number(tile)) ? Math.max(1, Number(tile)) : 1;
   const level = Number.isFinite(Number(richness)) ? Math.max(1, Math.min(3, Math.round(Number(richness)))) : 1;
   const scale = level === 1 ? 0.84 : level === 2 ? 1 : 1.16;
-  return size * 0.34 * scale;
+  return size * 0.235 * scale;
 }
 
 export function getRuinLandmarkScale(tile) {
