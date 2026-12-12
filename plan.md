@@ -1,5 +1,16 @@
 # FACTORY TYCOON — PLÁN DOKONČENIA
 
+## Vizuálne dokončenie biomov — rozpracované, čaká na CI a screenshot kontrolu
+
+- Pracovná vetva: `visual/biome-decoration-completion`.
+- SVG dekorácie rozšírené z 5 na 15 izometrických variantov (3 varianty pre každý z 5 biomov); výber variantu je deterministický podľa súradníc dlaždice, veľkosť dekorácie využíva existujúce rozptylové škálovanie.
+- Atlas dekorácií používa zdieľané SVG definície gradientu a tieňa; každý objekt má samostatný zemný tieň a konzistentný obrys.
+- Pridaný `?preview=biomes`: päť paralelných biome panelov s terénnym atlasom, farebnými prechodmi, povrchovými detailmi, SVG dekoráciami a vzorovými budovami.
+- Pridaný Playwright scenár `biome preview` na 1280×800; CI má ukladať `screenshots/01-biomes-preview.png` spolu s mobilným gameplay záberom a animáciami budov.
+- **Zatiaľ neoverené:** lokálny Chromium/Playwright beh, vizuálna kontrola výsledného screenshotu, y-sorting dekorácií v celej hre a čistota konzoly. Vetva sa nesmie zlúčiť do `main`, kým CI a screenshot kontrola nepotvrdia výsledok.
+- **Otvorené vizuálne riziko:** priemyselné dekorácie (lampy, ploty, kontajnery, potrubia a značky) ešte nemajú samostatný rozšírený atlas v tejto zmene; treba ich doplniť alebo preukázať, že ich existujúce renderery pokrývajú.
+
+
 ## Posledné overenie — 11. 12. 2026
 
 - CI na HEAD `10bad11fa66d95907c00edba7ebc9574293a8e3d`, run `48856117718`: syntax a statický build prešli; Playwright Chromium **26/26 spustených testov prešlo** (2 scenáre preskočené); unit testy **534/537**, tri zlyhania.
