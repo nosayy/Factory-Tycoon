@@ -105,9 +105,9 @@ if (window.__factoryDebugMode === true) {
     const center = state.camera || { x: state.player?.x || 40, y: state.player?.y || 40 };
     state.drones ||= { units: [], nextId: 1 };
     state.drones.units = [
-      { id: "qa-drone-repair", name: "ISKRA", mode: "repair", battery: 96, visualTier: 1 },
-      { id: "qa-drone-supply", name: "BLIK", mode: "supply", battery: 88, itemId: "iron_plate", visualTier: 2 },
-      { id: "qa-drone-logistics", name: "VOLT", mode: "logistics", battery: 74, itemId: "copper_plate", visualTier: 3 }
+      { id: "qa-drone-repair", name: "ISKRA", mode: "repair", battery: 96, visualTier: 1, qaRoute: { from: { x: center.x - 3, y: center.y - 1 }, to: { x: center.x + 2, y: center.y - 1 } } },
+      { id: "qa-drone-supply", name: "BLIK", mode: "supply", battery: 88, itemId: "iron_plate", visualTier: 2, qaRoute: { from: { x: center.x - 2, y: center.y + 1 }, to: { x: center.x + 2, y: center.y + 2 } } },
+      { id: "qa-drone-logistics", name: "VOLT", mode: "logistics", battery: 74, itemId: "copper_plate", visualTier: 3, qaRoute: { from: { x: center.x - 2, y: center.y + 3 }, to: { x: center.x + 3, y: center.y - 2 } } }
     ];
     state._qaDroneAnchor = { x: center.x, y: center.y };
     return state.drones.units.length;
