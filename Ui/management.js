@@ -424,17 +424,12 @@ export function setupManagementUi(state) {
         ${!affordable ? '<small style="display:block;color:#fbbf24;margin-top:5px;">V HUB-e a inventári chýbajú potrebné suroviny.</small>' : ""}
       </article>`;
     }).join("");
-    const biomeTotal = Object.keys(biomeNames).filter((id) => (Number(records[id]) || 0) > 0).length;
     const active = mission.status === "active" ? `<div style="padding:12px;background:#422006;border:1px solid #a16207;border-radius:9px;margin-bottom:10px;"><strong>EXPEDÍCIA V TERÉNE</strong><div style="font-size:12px;margin-top:5px;">${EXPEDITION_MISSIONS[mission.missionId]?.name || mission.missionId} • Zostáva ${Math.ceil(Number(mission.remaining) || 0)} s</div><div style="height:7px;background:#713f12;border-radius:8px;margin-top:8px;overflow:hidden;"><div style="height:100%;width:${Math.max(0,Math.min(100,100*(1-(Number(mission.remaining)||0)/(Number(mission.duration) || EXPEDITION_MISSIONS[mission.missionId]?.duration || 1))))}%;background:#fbbf24;"></div></div></div>` : mission.status === "ready" ? `<div style="padding:12px;background:#14532d;border:1px solid #22c55e;border-radius:9px;margin-bottom:10px;"><strong>VÝPRAVA SA VRÁTILA</strong><p style="font-size:12px;margin:5px 0;">${EXPEDITION_MISSIONS[mission.missionId]?.name || "Expedícia"} – zásielka čaká na vyzdvihnutie.</p><button type="button" data-expedition-claim ${client ? "disabled" : ""} style="width:100%;padding:10px;border-radius:8px;background:#166534;color:white;border:1px solid #4ade80;font-weight:800;">VYZDVIHNÚŤ NÁKLAD</button></div>` : "";
     return `<section style="color:#e2e8f0;">
       <header style="padding:14px;background:linear-gradient(120deg,#164e63,#172554);border:1px solid #0e7490;border-radius:12px;margin-bottom:12px;">
         <h2 style="margin:0;font-size:17px;">EXPEDÍCIE · PRIESKUMNÍCI ${assignedScouts}/2</h2>
       </header>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;">
-        <div style="padding:11px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">DOKONČENÉ VÝPRAVY</small><strong style="display:block;font-size:22px;">${Number(state.research?.expeditionsTotal) || 0}</strong></div>
-        <div style="padding:11px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">ZASTÚPENÉ BIÓMY</small><strong style="display:block;font-size:22px;">${biomeTotal} / 5</strong></div>
-      </div>
-      ${active}
+
       ${cards}
       
     </section>`;
@@ -489,7 +484,6 @@ export function setupManagementUi(state) {
               <option value="">Vyber vstupnú surovinu</option>
               ${supplyItems.map(([id, item]) => `<option value="${id}" ${drone.itemId === id && drone.mode === "supply" ? "selected" : ""}>${item.name} • ${id}</option>`).join("")}
             </select>
-            <div style="padding:8px;margin-top:7px;border-radius:7px;background:#14532d;color:#dcfce7;font-size:11px;">Kolónia: automatická preprava balených dávok potravín zo skladu do zásob posádky.</div>
           </article>`;
         }).join("") || '<p style="color:#94a3b8;">Zatiaľ nemáš servisný dron.</p>'}
         <button type="button" data-drone-buy ${client || drones.length >= 2 || Number(state.credits) < 220 || (Number(state.hub?.storage?.wire_coil) || 0) < 2 || (Number(state.hub?.storage?.power_coil) || 0) < 1 ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #22d3ee;background:#155e75;color:white;font-weight:800;">OBSTARAŤ DRON — 220 CR + 2 DRÔTOVÉ + 1 ENERGETICKÁ CIEVKA</button>
@@ -888,10 +882,6 @@ export function setupManagementUi(state) {
           return `${ITEMS[k].name}: ${Math.min(available, q)} / ${q} v HUB-e`;
         })
         .join("<br>");
-      const directSaleValue = Object.entries(o.needs)
-        .reduce((sum, [itemId, qty]) => sum + (Number(ITEMS[itemId]?.sellPrice) || 0) * qty, 0);
-      const orderPremium = o.reward - directSaleValue;
-      const completedBefore = Array.isArray(orders.completedIds) && orders.completedIds.includes(o.id);
       let button = "";
       if (active) {
         button = `<button type="button" data-order-deliver="${o.id}" ${ready ? "" : "disabled"} style="background:${ready ? "#15803d" : "#334155"};">ODOVZDAŤ Z HUB-u</button>
@@ -902,8 +892,7 @@ export function setupManagementUi(state) {
       return `<div style="background:#1e293b;border:1px solid ${active ? "#4ade80" : "#334155"};border-radius:10px;padding:12px;margin-bottom:10px;">
         <div style="color:#7dd3fc;font-weight:700;">${o.name}</div>
         <div style="margin:6px 0;">${needs}</div>
-        <div style="margin-bottom:5px;">Odmena: <b style="color:#4ade80;">${o.reward} CR</b> <span style="color:#94a3b8;font-size:11px;">(+${orderPremium} CR oproti priamemu predaju hotového tovaru)</span></div>
-        ${completedBefore ? '<div style="color:#4ade80;font-size:11px;margin-bottom:6px;">✓ Tento typ zákazky už bol splnený; možno ho opakovať.</div>' : ""}
+        <div style="margin-bottom:5px;">Odmena: <b style="color:#4ade80;">${o.reward} CR</b></div>
         <div style="display:flex;gap:8px;color:#fff;">${button.replaceAll('style="', 'style="color:#fff;border-radius:8px;padding:0 12px;border:1px solid #64748b;')}</div>
       </div>`;
     }).join("");
