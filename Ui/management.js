@@ -367,7 +367,6 @@ export function setupManagementUi(state) {
         <header style="padding:14px;background:linear-gradient(120deg,#123047,#172554);border:1px solid #25637a;border-radius:12px;margin-bottom:12px;">
           <div style="font-size:10px;letter-spacing:1.5px;color:#7dd3fc;font-weight:800;">AETHEL-4 / SOCIÁLNA INFRAŠTRUKTÚRA</div>
           <h2 style="margin:5px 0;font-size:21px;">ŽIVÁ KOLÓNIA</h2>
-          <p style="margin:0;color:#cbd5e1;font-size:12px;">Kolonisti zabezpečujú zásoby, výrobu, údržbu, liečenie aj oddych. Rekreačné centrum potrebuje animátora a energiu; morálku zvyšuje iba vtedy, keď má posádka dostatok potravín.</p>
         </header>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;">
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">OBYVATELIA</small><strong style="display:block;font-size:22px;">${people.length} / ${getColonyHousingCapacity(state)}</strong></div>
@@ -974,7 +973,7 @@ export function setupManagementUi(state) {
 
     return `
       <section class="logistics-console">
-        <header class="logistics-console__hero"><span>PRIEMYSELNÁ SIEŤ / LOGISTIKA</span><h2>PREPRAVNÉ TOKY</h2><p>Prehľad prepojených výrobných trás. Jednotlivé pásy sú dostupné v adresári.</p>
+        <header class="logistics-console__hero"><h2>PREPRAVNÉ TOKY</h2>
           <div class="logistics-console__stats"><span><b>${chains.length}</b> SEGMENTOV</span><span><b>${belts.length}</b> PÁSOV V SIETI</span><span><b>${chains.filter((c) => c.some((b) => (b.items || []).some((item) => (Number(item.progress) || 0) >= 1))).length}</b> BLOKOVANÝCH TOKOV</span></div>
         </header>
         <nav class="logistics-view-tabs" aria-label="Zobrazenie logistiky">

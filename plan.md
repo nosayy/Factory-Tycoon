@@ -1335,3 +1335,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Každá technológia má vlastný riadok/kartu na celú šírku; odstránené stláčanie kariet do malého viacstĺpcového priestoru.
 - [x] Zoznam sa rozťahuje podľa obsahu a má sa posúvať ako dlhá stránka manažmentu; detail karty sa otvára samostatne.
 - [ ] Overiť na Android zariadení, že sa dá pohodlne prejsť až na poslednú technológiu a spustiť výskum.
+
+
+## Pravidlá regresného filtra manažmentu
+- [x] Odstraňovať vysvetľujúce texty, ktoré opakujú názov alebo funkciu ovládacieho prvku.
+- [x] Nezobrazovať tú istú metriku na viacerých miestach; ponechať iba údaje, podľa ktorých hráč rozhoduje alebo vykoná akciu.
+- [x] Sklady zobrazujú množstvá; peňažné ocenenie zásob sa nepovažuje za prevádzkový údaj.
+- [x] Zachovať všetky herné akcie, požiadavky, náklady, upozornenia a stavy, ktoré hráč potrebuje na rozhodnutie.
+- [x] Kolónia a logistika bez úvodných odsekov, ktoré iba opakujú účel obrazovky.
+- [ ] Po úspešných kontrolách overiť každú kartu na mobilnom rozlíšení a upraviť prípadné pretečenie/prekrytie.
