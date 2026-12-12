@@ -1089,3 +1089,15 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Doplnený test, že rozdeľovač, zlučovač a HUB smerujú na správne sprite indexy.
 - [ ] Po CI vizuálne skontrolovať screenshoty v hre; samotné SVG a mapovania sú commitnuté, ale mobilné screenshot QA ešte nie je potvrdené.
 - [ ] Ďalší balík: špeciálne stavby Mapy 1 — centrálna pec, expedícia a predajné miesto.
+
+
+## 12. 12. 2026 — Redizajn podľa šiestich zdrojových konceptov z GitHub screenshots
+
+- [x] Nájdených a priamo prezretých všetkých šesť originálnych JPG v `screenshots/`; tieto obrázky sú autoritatívnym výtvarným podkladom pre budovy, postavy, profesie a drony.
+- [x] Zmapovaný katalóg: vrták, generátor, tavná pec, rafinéria, jadrový reaktor, lis, skleník, obytná kupola, rekreačné centrum, klinika, logistická kancelária, dopravník, rozdeľovač, zlučovač, sklad, HUB, centrálna pec, štartovací modul, výkupňa, expedícia, výskumná stanica, kolonisti/profesie a tri typy dronov.
+- [x] Prvý balík nanovo prekreslený podľa referenčnej tabule „Výrobné a energetické budovy (1×1)“: vrták ako otvorená ťažobná veža s centrálnym závitovkovým vrtákom, generátor ako horizontálna turbína s cyan rotorom a tavná pec ako kompaktná žiaruvzdorná pec s komínom a výstupným žľabom.
+- [x] Zachované pôvodné názvy súborov a atlas indexy 1–3; zmena je obmedzená na tri SVG assety, herná logika a rozmery budov sa nemenia.
+- [ ] Vizuálne overiť tieto tri nové assety v skutočnom hernom zobrazení na mobile/Chromium.
+- [ ] Ďalší balík podľa zdrojových tabúľ: rafinéria, jadrový reaktor a lis. Následne pokračovať ďalšími trojicami vrátane kolónnej infraštruktúry, logistiky a špeciálnych stavieb.
+- [ ] Po budovách samostatne previesť do herných sprite-ov ľudské profesie, astronauta a servisný/zásobovací/logistický dron; následne doplniť pohyblivé časti, svetlá, paru, dym a výrobné efekty.
+- Poznámka: predchádzajúce SVG balíky vznikli pred sprístupnením zdrojových JPG a neboli odvodené z týchto kresieb. Pri postupnom nahrádzaní sa za finálny vizuálny štandard považujú výhradne originálne koncepty v `screenshots/`; existujúce atlas mapovania a funkčné napojenia sa zachovávajú.

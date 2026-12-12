@@ -1,64 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<title>Smelter foundry — industrial 2.5D isometric</title>
+<title>Tavná pec — kompaktná žiaruvzdorná pec s výstupným žľabom</title>
 <defs>
- <linearGradient id="top" x2=".8" y2="1"><stop stop-color="#aebdc5"/><stop offset=".5" stop-color="#5a7180"/><stop offset="1" stop-color="#263b49"/></linearGradient>
- <linearGradient id="side" x2="0" y2="1"><stop stop-color="#536a78"/><stop offset="1" stop-color="#182a37"/></linearGradient>
- <linearGradient id="heat" x2="0" y2="1"><stop stop-color="#fffbd0"/><stop offset=".28" stop-color="#ffce58"/><stop offset=".62" stop-color="#f36a1b"/><stop offset="1" stop-color="#8f2713"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#c9d0d0"/><stop offset=".48" stop-color="#7c8586"/><stop offset="1" stop-color="#3d4546"/></linearGradient>
+ <linearGradient id="rust" x2="0" y2="1"><stop stop-color="#b77b59"/><stop offset=".5" stop-color="#76513f"/><stop offset="1" stop-color="#3e302b"/></linearGradient>
+ <linearGradient id="heat" x2="0" y2="1"><stop stop-color="#fff5bd"/><stop offset=".28" stop-color="#ffc84f"/><stop offset=".65" stop-color="#f36a24"/><stop offset="1" stop-color="#8d2918"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<ellipse cx="256" cy="422" rx="190" ry="45" fill="#07121b" opacity=".44" filter="url(#shadow)"/>
-<!-- refractory foundation -->
-<path d="M256 342 449 414 256 490 63 414Z" fill="#192b37" stroke="#091722" stroke-width="9"/>
-<path d="M63 414v23l193 76v-23Z" fill="#263d4b" stroke="#111e28" stroke-width="5"/><path d="M449 414v23l-193 76v-23Z" fill="#405969" stroke="#111e28" stroke-width="5"/>
-<path d="m88 413 168-66 168 66-168 68Z" fill="#5b6e77" stroke="#b6c3c8" stroke-width="5"/>
-<path d="m115 413 141-56 141 56-141 57Z" fill="#293d48" stroke="#172731" stroke-width="4"/>
-<path d="M120 413 256 468 392 413" fill="none" stroke="#f39a35" stroke-width="7" stroke-dasharray="13 9"/>
-<!-- lower refractory furnace plinth -->
-<path d="M158 304 256 255 354 304v61l-98 49-98-49Z" fill="#182a35" stroke="#0a1720" stroke-width="8"/>
-<path d="m158 304 98-49 98 49-98 50Z" fill="url(#top)" stroke="#172731" stroke-width="5"/>
-<path d="M158 304v61l98 49v-60Z" fill="#3c515d"/><path d="M354 304v61l-98 49v-60Z" fill="#263b47"/>
-<!-- furnace chamber outer body -->
-<path d="M170 166 256 121 342 166v154l-86 44-86-44Z" fill="url(#top)" stroke="#0b1821" stroke-width="9"/>
-<path d="M170 166 256 210v154l-86-44Z" fill="#526976" stroke="#192a35" stroke-width="5"/>
-<path d="M256 210 342 166v154l-86 44Z" fill="url(#side)" stroke="#101f29" stroke-width="5"/>
-<path d="m170 166 86-45 86 45-86 44Z" fill="#b8c5cb" stroke="#142630" stroke-width="7"/>
-<!-- segmented refractory armor -->
-<g stroke="#142631" stroke-width="4">
- <path d="m182 179 56 29v48l-56-29Z" fill="#83949b"/>
- <path d="m182 262 56 29v42l-56-29Z" fill="#334b57"/>
- <path d="m274 208 56-29v48l-56 29Z" fill="#455e6c"/>
- <path d="m274 291 56-29v42l-56 29Z" fill="#72858e"/>
-</g>
-<!-- blazing furnace mouth -->
-<path d="m208 214 48-25 48 25v94l-48 25-48-25Z" fill="#0b151d" stroke="#0a1118" stroke-width="8"/>
-<path d="m220 220 36-19 36 19v80l-36 19-36-19Z" fill="url(#heat)" stroke="#ff9a2c" stroke-width="6" filter="url(#glow)"/>
-<path d="m231 228 25-13 25 13v62l-25 13-25-13Z" fill="#fff2a1"/>
-<path d="M256 220v78M231 255l25 15 25-15" fill="none" stroke="#ff8a24" stroke-width="5"/>
-<!-- heavy chimney and flue -->
-<path d="M188 163V80l29-16 29 16v101" fill="#354d5b" stroke="#101e28" stroke-width="8"/>
-<path d="m188 80 29-16 29 16-29 16Z" fill="#9eafb7" stroke="#101e28" stroke-width="5"/>
-<path d="M195 105h43m-43 18h43m-43 18h43" stroke="#ed8a31" stroke-width="6"/>
-<path d="M266 164V97l25-14 25 14v84" fill="#2b4351" stroke="#101e28" stroke-width="8"/>
-<path d="m266 97 25-14 25 14-25 14Z" fill="#8fa1aa" stroke="#101e28" stroke-width="5"/>
-<path d="M273 119h36m-36 17h36" stroke="#f5a044" stroke-width="5"/>
-<!-- top exhaust crown -->
-<path d="m178 163 78-40 78 40-78 41Z" fill="#536b78" stroke="#12232e" stroke-width="6"/>
-<path d="m204 162 52-27 52 27-52 28Z" fill="#182b36" stroke="#101e28" stroke-width="5"/>
-<path d="m220 160 36-18 36 18-36 19Z" fill="none" stroke="#ff9a2d" stroke-width="7" filter="url(#glow)"/>
-<!-- molten feed pipes -->
-<path d="M170 240h-43v82h43M342 240h43v82h-43" fill="none" stroke="#101e29" stroke-width="22" stroke-linejoin="round"/>
-<path d="M170 240h-43v82h43M342 240h43v82h-43" fill="none" stroke="#b86a36" stroke-width="12" stroke-linejoin="round"/>
-<circle cx="127" cy="322" r="9" fill="#ffd36c" stroke="#592b18" stroke-width="4" filter="url(#glow)"/><circle cx="385" cy="322" r="9" fill="#ffd36c" stroke="#592b18" stroke-width="4" filter="url(#glow)"/>
-<!-- ore intake and ingot discharge hatches -->
-<path d="m151 338 36-18 28 14-36 18Z" fill="#71838b" stroke="#142630" stroke-width="4"/>
-<path d="m297 334 36-18 28 14-36 18Z" fill="#657984" stroke="#142630" stroke-width="4"/>
-<path d="M166 338h34m-17-9v18M312 334h34m-17-9v18" stroke="#e5edf0" stroke-width="3"/>
-<!-- lower molten channels -->
-<path d="m217 365 39 20 39-20" fill="none" stroke="#ff9a2c" stroke-width="8" filter="url(#glow)"/>
-<path d="M256 385v29" stroke="#182a35" stroke-width="19"/><path d="M256 385v29" stroke="#f68b2a" stroke-width="8" filter="url(#glow)"/>
-<!-- service lights and bolts -->
-<path d="M183 321 210 335M329 321 302 335" stroke="#f4a13b" stroke-width="7"/>
-<g fill="#e9f1f3" stroke="#14242e" stroke-width="3"><circle cx="181" cy="175" r="5"/><circle cx="331" cy="175" r="5"/><circle cx="181" cy="305" r="5"/><circle cx="331" cy="305" r="5"/></g>
-<path d="M96 414 256 478 416 414" fill="none" stroke="#f7a044" stroke-width="5" opacity=".8"/>
+<ellipse cx="256" cy="426" rx="198" ry="41" fill="#172127" opacity=".3" filter="url(#shadow)"/>
+<!-- 1x1 refractory platform -->
+<path d="M256 344 466 420 256 499 46 420Z" fill="#505b60" stroke="#29343a" stroke-width="8"/>
+<path d="M46 420v18l210 78v-18Z" fill="#364148"/><path d="M466 420v18l-210 78v-18Z" fill="#737c80"/>
+<path d="m73 420 183-69 183 69-183 69Z" fill="#a7aaa5" stroke="#384248" stroke-width="5"/>
+<path d="m94 420 162-61 162 61-162 61Z" fill="#5d625f" stroke="#303a3e" stroke-width="3"/>
+<path d="M108 420 256 476 404 420" fill="none" stroke="#e3ad52" stroke-width="5" stroke-dasharray="13 8"/>
+<!-- lower firebrick plinth -->
+<path d="m148 298 108-54 108 54v91l-108 54-108-54Z" fill="#303b40" stroke="#202b30" stroke-width="8"/>
+<path d="m148 298 108 54v91l-108-54Z" fill="#59666a" stroke="#303a3f" stroke-width="4"/>
+<path d="m256 352 108-54v91l-108 54Z" fill="#3c484c" stroke="#252f34" stroke-width="4"/>
+<path d="m148 298 108-54 108 54-108 54Z" fill="url(#steel)" stroke="#29363b" stroke-width="5"/>
+<!-- compact furnace body -->
+<path d="m166 171 90-45 90 45v157l-90 45-90-45Z" fill="url(#rust)" stroke="#293238" stroke-width="8"/>
+<path d="m166 171 90 45v157l-90-45Z" fill="#92644d" stroke="#493a32" stroke-width="4"/>
+<path d="m256 216 90-45v157l-90 45Z" fill="#51413a" stroke="#302e2b" stroke-width="4"/>
+<path d="m166 171 90-45 90 45-90 45Z" fill="#c18b68" stroke="#493a32" stroke-width="6"/>
+<!-- sloped armored panels -->
+<path d="m179 183 34-17 34 17v43l-34 17-34-17Z" fill="#ad8066" stroke="#4b3b33" stroke-width="4"/>
+<path d="m265 226 68-34v44l-68 34Z" fill="#6c5143" stroke="#3a322e" stroke-width="4"/>
+<path d="m179 259 54 27v48l-54-27Z" fill="#765747" stroke="#3c3430" stroke-width="4"/>
+<path d="m265 286 68-34v48l-68 34Z" fill="#82604d" stroke="#3a322e" stroke-width="4"/>
+<!-- glowing front furnace mouth -->
+<path d="m211 227 45-23 45 23v92l-45 23-45-23Z" fill="#241f1c" stroke="#252a2c" stroke-width="8"/>
+<path d="m222 233 34-17 34 17v79l-34 17-34-17Z" fill="url(#heat)" stroke="#e7a14b" stroke-width="5" filter="url(#glow)"/>
+<path d="m233 239 23-12 23 12v65l-23 12-23-12Z" fill="#fff0a0"/>
+<path d="M256 231v78m-22-39 22 13 22-13" fill="none" stroke="#ff9a36" stroke-width="5"/>
+<!-- short exhaust chimney -->
+<path d="m190 159v-68l26-14 26 14v91" fill="#62564d" stroke="#302f2b" stroke-width="7"/>
+<path d="m190 91 26-14 26 14-26 14Z" fill="#b3aaa0" stroke="#373633" stroke-width="5"/>
+<path d="M197 111h38m-38 17h38m-38 17h38" stroke="#d98b4b" stroke-width="6"/>
+<path d="M273 163v-49l23-12 23 12v65" fill="#4c4a43" stroke="#2e302e" stroke-width="7"/>
+<path d="m273 114 23-12 23 12-23 12Z" fill="#a69e92" stroke="#333431" stroke-width="5"/>
+<!-- hopper on right shoulder -->
+<path d="m326 177 32-16 34 16-34 18Z" fill="#68747a" stroke="#303a3e" stroke-width="5"/>
+<path d="m326 177 32 18v34l-32-18Z" fill="#47545a" stroke="#303a3e" stroke-width="4"/>
+<path d="m358 195 34-18v34l-34 18Z" fill="#333f44" stroke="#303a3e" stroke-width="4"/>
+<path d="m334 177 24-12 25 12-25 13Z" fill="#87765f" stroke="#303a3e" stroke-width="3"/>
+<!-- output chute with glowing ingot -->
+<path d="M346 290h45v40h-45" fill="none" stroke="#303a40" stroke-width="18" stroke-linejoin="round"/>
+<path d="M346 290h45v40h-45" fill="none" stroke="#a16b4b" stroke-width="10" stroke-linejoin="round"/>
+<path d="m383 312 39-12 20 9-39 15Z" fill="#d2a35d" stroke="#594432" stroke-width="4"/>
+<path d="m389 309 30-9 12 6-30 10Z" fill="#ffcf63" stroke="#a45b2a" stroke-width="3" filter="url(#glow)"/>
+<!-- side feed pipes and valves -->
+<path d="M166 250h-35v70h35M346 250h26v-29h19" fill="none" stroke="#28343a" stroke-width="16" stroke-linejoin="round"/>
+<path d="M166 250h-35v70h35M346 250h26v-29h19" fill="none" stroke="#b8794e" stroke-width="8" stroke-linejoin="round"/>
+<g fill="#c1c8c6" stroke="#343d40" stroke-width="4"><circle cx="131" cy="320" r="10"/><circle cx="391" cy="221" r="9"/></g>
+<path d="M121 320h20m-10-10v20M381 221h20m-10-10v20" stroke="#4b5659" stroke-width="4"/>
+<!-- caution bands, rivets, heat lamps -->
+<path d="m172 344 84 42 84-42" fill="none" stroke="#e7b45a" stroke-width="7" stroke-dasharray="12 8"/>
+<g fill="#e7e0d1" stroke="#3c3934" stroke-width="3"><circle cx="179" cy="183" r="5"/><circle cx="333" cy="183" r="5"/><circle cx="179" cy="313" r="5"/><circle cx="333" cy="313" r="5"/></g>
+<circle cx="351" cy="251" r="7" fill="#ffb24c" stroke="#4c3a2f" stroke-width="3" filter="url(#glow)"/>
+<path d="M104 420 256 478 408 420" fill="none" stroke="#f0a24d" stroke-width="4" opacity=".8"/>
 </svg>
