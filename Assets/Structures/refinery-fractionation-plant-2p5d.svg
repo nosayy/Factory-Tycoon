@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>Refinery fractionation plant — industrial 2.5D isometric</title>
+<defs>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#b6c5cc"/><stop offset=".45" stop-color="#607987"/><stop offset="1" stop-color="#243b49"/></linearGradient>
+ <linearGradient id="dark" x2="0" y2="1"><stop stop-color="#536c7b"/><stop offset="1" stop-color="#172b39"/></linearGradient>
+ <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#fff0a8"/><stop offset=".5" stop-color="#f6ad3b"/><stop offset="1" stop-color="#a94c1e"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="13"/></filter><filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="256" cy="425" rx="194" ry="43" fill="#07131c" opacity=".42" filter="url(#shadow)"/>
+<path d="M256 346 451 418 256 490 61 418Z" fill="#172a36" stroke="#091721" stroke-width="9"/>
+<path d="M61 418v22l195 72v-22Z" fill="#2a4352" stroke="#111f2a" stroke-width="5"/><path d="M451 418v22l-195 72v-22Z" fill="#405a69" stroke="#111f2a" stroke-width="5"/>
+<path d="m88 417 168-63 168 63-168 66Z" fill="#647b86" stroke="#b6c5cb" stroke-width="5"/><path d="m119 417 137-53 137 53-137 54Z" fill="#293f4d" stroke="#172a35" stroke-width="4"/>
+<!-- main process vessel -->
+<path d="M180 190 256 151 332 190v159l-76 39-76-39Z" fill="url(#steel)" stroke="#0d1d28" stroke-width="8"/>
+<path d="M180 190 256 229v159l-76-39Z" fill="#536d7b" stroke="#192d39" stroke-width="4"/><path d="M256 229 332 190v159l-76 39Z" fill="url(#dark)" stroke="#142631" stroke-width="4"/>
+<path d="m180 190 76-39 76 39-76 39Z" fill="#c0cdd2" stroke="#142631" stroke-width="6"/>
+<path d="m207 205 49 25v105l-49-25Z" fill="#263e4c" stroke="#9eafb7" stroke-width="4"/><path d="m269 230 47-25v105l-47 25Z" fill="#1b303e" stroke="#718997" stroke-width="4"/>
+<path d="m219 222 37 19 37-19v83l-37 20-37-20Z" fill="#0c1b25" stroke="#f1a13b" stroke-width="5"/><path d="m230 229 26 13 26-13v67l-26 14-26-14Z" fill="url(#amber)" filter="url(#glow)"/>
+<!-- fractionation towers -->
+<g stroke="#101f2a" stroke-width="7">
+ <path d="M119 170h54v180h-54Z" fill="url(#steel)"/><path d="M113 170h66l-8-20h-50Z" fill="#9eafb8"/>
+ <path d="M348 139h48v212h-48Z" fill="url(#dark)"/><path d="M342 139h60l-8-19h-44Z" fill="#b5c3ca"/>
+</g>
+<g fill="none" stroke="#d5e0e4" stroke-width="5"><path d="M125 204h42m-42 28h42m-42 28h42m-42 28h42m-42 28h42"/><path d="M355 177h34m-34 30h34m-34 30h34m-34 30h34m-34 30h34"/></g>
+<g fill="#f3a43e" stroke="#4b2b1c" stroke-width="3"><circle cx="146" cy="190" r="6"/><circle cx="372" cy="160" r="6"/></g>
+<!-- pipe network -->
+<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M146 150V110h56v54M372 120V83h-63v74M146 350v28h-35v-34M372 351v27h37v-34" stroke="#101e29" stroke-width="20"/><path d="M146 150V110h56v54M372 120V83h-63v74M146 350v28h-35v-34M372 351v27h37v-34" stroke="#9db0ba" stroke-width="11"/><path d="M202 110h-15m122-27h-17" stroke="#f0a13b" stroke-width="6"/></g>
+<!-- pressure gauges and service modules -->
+<path d="M217 168V128h-26v-21M294 168v-40h28v-22" fill="none" stroke="#263e4c" stroke-width="13"/>
+<circle cx="191" cy="104" r="17" fill="#dce8eb" stroke="#172a36" stroke-width="6"/><path d="m191 104 7-9" stroke="#e78b2c" stroke-width="4"/>
+<circle cx="322" cy="101" r="17" fill="#dce8eb" stroke="#172a36" stroke-width="6"/><path d="m322 101-6-10" stroke="#e78b2c" stroke-width="4"/>
+<path d="M190 312h-26v-34M322 312h27v-34" fill="none" stroke="#182d3a" stroke-width="15"/>
+<path d="M198 342 256 371 314 342" fill="none" stroke="#f3a23d" stroke-width="7" filter="url(#glow)"/>
+<g fill="#d9faff" stroke="#152a36" stroke-width="3"><circle cx="192" cy="193" r="5"/><circle cx="320" cy="193" r="5"/><circle cx="192" cy="333" r="5"/><circle cx="320" cy="333" r="5"/></g>
+<path d="M98 418 256 478 414 418" fill="none" stroke="#f0a13b" stroke-width="5" opacity=".8"/>
+</svg>

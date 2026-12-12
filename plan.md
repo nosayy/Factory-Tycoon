@@ -1041,3 +1041,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Tri SVG sprite-y napojené do existujúceho building renderer atlas API; zachované existujúce indexy a fallback pri nedostupnom obrázku.
 - [ ] Spustiť unit testy, build a Chromium vizuálny záber; skontrolovať veľkosť, izometrický uhol, ostré hrany a zarovnanie v hre.
 - [ ] Pokračovať ďalšími tromi budovami; následne postupovať po trojiciach, kým nebude prekreslený celý katalóg vrátane HUB-u, špeciálnych stavieb a už predtým prekreslených objektov.
+
+
+## Kompletný redizajn budov — druhý balík (12. 12. 2026)
+
+- [x] Rafinéria: nová 2.5D izometrická frakčná veža, procesná nádoba, potrubná sieť, tlakomery a jantárové prevádzkové svetlá.
+- [x] Lis/assembler: nový robustný priemyselný lis s horným priečnikom, pohyblivým piestom, pracovným stolom a bočnými manipulátormi.
+- [x] Obytná kupola: nová presklená kolónia s kovovým prstencom, vstupnou komorou, vnútornou zeleňou a cyan osvetlením.
+- [x] Tri nové SVG sprite-y napojené na existujúce indexy 4–6; pôvodné indexy 1–3 ostávajú zachované.
+- [ ] Overiť načítanie a zarovnanie v hre cez Chromium screenshot; zatiaľ nejde o vizuálne potvrdenú kontrolu.
+- [ ] Nasledujúci balík: skleník, sklad a rekreačné centrum.

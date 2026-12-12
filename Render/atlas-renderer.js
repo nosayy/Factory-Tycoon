@@ -107,7 +107,10 @@ export function drawIndustrialDecorationAtlas() { return false; }
 const BUILDING_SVG_ASSETS = Object.freeze({
   1: "../Assets/Structures/miner-extractor-2p5d.svg",
   2: "../Assets/Structures/smelter-foundry-2p5d.svg",
-  3: "../Assets/Structures/generator-power-core-2p5d.svg"
+  3: "../Assets/Structures/generator-power-core-2p5d.svg",
+  4: "../Assets/Structures/refinery-fractionation-plant-2p5d.svg",
+  5: "../Assets/Structures/assembler-industrial-press-2p5d.svg",
+  6: "../Assets/Structures/habitat-dome-colony-2p5d.svg"
 });
 const buildingSvgImages = new Map();
 if (typeof Image !== "undefined") {
