@@ -104,7 +104,6 @@ export function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alp
 }
 
 export function drawIndustrialDecorationAtlas() { return false; }
-export function isBuildingAtlasReady() { return false; }
 const BUILDING_SVG_ASSETS = Object.freeze({
   1: "../Assets/Structures/miner-extractor-2p5d.svg",
   2: "../Assets/Structures/smelter-foundry-2p5d.svg",
