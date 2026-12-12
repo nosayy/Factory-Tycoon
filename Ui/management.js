@@ -978,16 +978,18 @@ export function setupManagementUi(state) {
         ([k, q]) => (Number(stock[k]) || 0) + (Number(inv[k]) || 0) >= q
       );
       const status = isUnlocked ? "researched" : reqMet ? "available" : "locked";
-      const costs = Object.entries(node.cost).map(([k, q]) =>
-        `<span class="research-cost-chip"><b>${q}</b> ${ITEMS[k]?.name || k}</span>`
-      ).join("");
+      const costs = Object.entries(node.cost).map(([k, q]) => {
+        const available = (Number(stock[k]) || 0) + (Number(inv[k]) || 0);
+        const enough = available >= q;
+        return `<span class="research-cost-chip ${enough ? "is-enough" : "is-missing"}"><b>${enough ? "✓" : "!"}</b><strong>${q}×</strong> ${ITEMS[k]?.name || k}<small>${available}/${q}</small></span>`;
+      }).join("");
       const action = isUnlocked
         ? `<span class="research-state researched">✓ VYSKÚMANÉ</span>`
         : !reqMet
         ? `<span class="research-state locked">${node.requiresLaunchPad && !state.launchPad?.completed
             ? "◈ NAJPRV DOKONČI ŠTARTOVACÍ MODUL"
             : `◈ VYŽADUJE: ${(Number(state.research?.archaeologyData) || 0) < (Number(node.requiresArchaeologyData) || 0) ? node.requiresArchaeologyData + " ARCHÍVNE DÁTA" : (RESEARCH_NODES[node.requires]?.name || "PREDCHÁDZAJÚCI VÝSKUM")}`}</span>`
-        : `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}>${canAfford ? "VYSKÚMAŤ TECHNOLÓGIU" : "CHÝBAJÚ ZDROJE"}</button>`;
+        : `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}>${canAfford ? "SPUSTIŤ VÝSKUM" : "CHÝBAJÚ MATERIÁLY"}</button>`;
       return `
         <article class="research-node research-node--${status}${rootNode ? " research-node--root" : ""}" data-research-state="${status}">
           <div class="research-node__top"><span class="research-node__icon">${icons[node.id] || "◇"}</span><span class="research-node__signal"></span><span class="research-node__status">${isUnlocked ? "DOKONČENÉ" : reqMet ? "DOSTUPNÉ" : "ZAMKNUTÉ"}</span></div>
@@ -1004,7 +1006,7 @@ export function setupManagementUi(state) {
       <section class="research-console">
         <header class="research-console__hero">
           
-          <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Vyber technológiu a over potrebné materiály na jej výskum.</p><small style="display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #d97706;border-radius:6px;color:#fbbf24;">ARCHÍVNE DÁTA: ${Math.max(0, Number(state.research?.archaeologyData) || 0)} • ZMAPOVANÉ BIÓMY: ${["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].filter((id) => (state.research?.surveyedBiomes || []).includes(id)).length} / 5</small><div style="margin-top:8px;padding:8px;border:1px solid #334155;border-radius:8px;background:rgba(15,23,42,.48);">
+          <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Vyber technológiu a over potrebné materiály na jej výskum.</p><small style="display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #d97706;border-radius:6px;color:#fbbf24;">ARCHÍVNE DÁTA: ${Math.max(0, Number(state.research?.archaeologyData) || 0)} • PRESKÚMANÉ: ${completed} / ${total} • ZMAPOVANÉ BIÓMY: ${["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].filter((id) => (state.research?.surveyedBiomes || []).includes(id)).length} / 5</small><div style="margin-top:8px;padding:8px;border:1px solid #334155;border-radius:8px;background:rgba(15,23,42,.48);">
               <small style="display:block;margin-bottom:5px;color:#cbd5e1;font-weight:800;letter-spacing:.08em;">ARCHÍV LOKALÍT AETHEL-4</small>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px;">${(state.ruins || []).map((ruin) => { const surveyed = ruin.discovered && ruin.choice === "survey"; const restored = ruin.discovered && !surveyed; const biomeName = PLANETS[state.planetId || "aethel-4"]?.biomes?.[ruin.biome]?.name || ruin.biome; const status = surveyed ? "VEDECKY ZMAPOVANÁ" : restored ? "OBNOVENÁ" : "NEOBJAVENÁ"; const color = surveyed ? "#a5f3fc" : restored ? "#cbd5e1" : "#fcd34d"; return `<small style="padding:5px 7px;border:1px solid #334155;border-radius:5px;color:${color};"> ${surveyed ? "✓" : restored ? "◇" : "○"} <b>${ruin.name}</b><br><span style="color:#94a3b8;">${biomeName} · ${status}</span></small>`; }).join("")}</div>
             </div>
@@ -1027,9 +1029,9 @@ export function setupManagementUi(state) {
           <div class="research-progress"><strong>${completed}<small> / ${total}</small></strong><span>VÝSKUM DOKONČENÝ</span><div><i style="width:${Math.round(completed / Math.max(1,total) * 100)}%"></i></div></div>
         </header>
         <div class="research-list" role="region" tabindex="0" aria-label="Zoznam technológií – posúvaj zvisle a prejdi všetky karty">
-          ${nodes.map((node) => getNodeMarkup(node, !node.requires)).join("")}
+          ${nodes.filter((node) => researchFilter === "all" || (researchFilter === "researched" ? Boolean(unlocked[node.id]) : researchFilter === "available" ? !unlocked[node.id] && canUnlockResearch(state, node.id) : !unlocked[node.id] && !canUnlockResearch(state, node.id))).map((node) => getNodeMarkup(node, !node.requires)).join("") || '<div class="research-empty">V TOMTO FILTRI NIE SÚ ŽIADNE TECHNOLÓGIE.</div>'}
         </div>
-        <footer class="research-legend"><span><i class="is-researched"></i> DOKONČENÉ</span><span><i class="is-available"></i> DOSTUPNÉ</span><span><i class="is-locked"></i> ZAMKNUTÉ</span></footer>
+        <footer class="research-legend" aria-label="Filter výskumu"><button type="button" data-research-filter="researched" class="${researchFilter === "researched" ? "is-active" : ""}"><i class="is-researched"></i>DOKONČENÉ</button><button type="button" data-research-filter="available" class="${researchFilter === "available" ? "is-active" : ""}"><i class="is-available"></i>DOSTUPNÉ</button><button type="button" data-research-filter="locked" class="${researchFilter === "locked" ? "is-active" : ""}"><i class="is-locked"></i>ZAMKNUTÉ</button></footer>
       </section>
     `;
   }

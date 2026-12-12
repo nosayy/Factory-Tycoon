@@ -1263,4 +1263,5 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 
 - [x] Hlavička manažmentu má vlastnú SVG identitu kolónie a výrazné tlačidlo ZAVRIEŤ; odstránený obrazový placeholder z výskumu.
 - [x] Navigácia je jednoradová horizontálne posúvateľná lišta s desiatimi plnými názvami sekcií a monochromatickými SVG ikonami.
-- [ ] Výskumné karty, filtre a spodná lišta; kontrola výroby, energie, logistiky a skladov na reálnom mobile/tablete.
+- [x] Výskumné karty zobrazujú reálny stav zásob z HUB-u a batoha, farebné materiálové štítky a tri funkčné filtre.
+- [ ] Vizuálne skontrolovať všetky záložky na reálnom mobile/tablete a doladiť jednotlivé karty.
