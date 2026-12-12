@@ -192,12 +192,42 @@ function drawGroundMaterial(ctx, region, motif, tile, ox, oy, minTx, maxTx, minT
       ctx.ellipse(0, 0, radius * 1.8, radius * 0.62, 0, 0, Math.PI * 2);
       ctx.fill();
     } else if (material.shape === "mineral") {
+      // Silicon ground is fractured mineral grit, not identical triangles.
+      // Uneven shard silhouettes give the surface several distinct facets.
       ctx.beginPath();
-      ctx.moveTo(0, -radius * 1.35);
-      ctx.lineTo(radius * 0.82, radius * 0.58);
-      ctx.lineTo(-radius * 0.68, radius * 0.82);
+      if (sample.variant === 0) {
+        ctx.moveTo(-radius * 1.08, -radius * 0.18);
+        ctx.lineTo(-radius * 0.42, -radius * 1.12);
+        ctx.lineTo(radius * 0.22, -radius * 0.72);
+        ctx.lineTo(radius * 1.14, radius * 0.34);
+        ctx.lineTo(radius * 0.18, radius * 0.92);
+        ctx.lineTo(-radius * 0.76, radius * 0.58);
+      } else if (sample.variant === 1) {
+        ctx.moveTo(-radius * 0.92, -radius * 0.48);
+        ctx.lineTo(radius * 0.06, -radius * 0.94);
+        ctx.lineTo(radius * 0.86, -radius * 0.22);
+        ctx.lineTo(radius * 0.62, radius * 0.76);
+        ctx.lineTo(-radius * 0.32, radius * 0.98);
+        ctx.lineTo(-radius * 1.12, radius * 0.24);
+      } else {
+        ctx.moveTo(-radius * 0.72, -radius * 0.84);
+        ctx.lineTo(radius * 0.54, -radius * 0.72);
+        ctx.lineTo(radius * 1.02, radius * 0.12);
+        ctx.lineTo(radius * 0.34, radius * 0.98);
+        ctx.lineTo(-radius * 0.86, radius * 0.62);
+      }
       ctx.closePath();
       ctx.fill();
+      if (sample.variant === 2) {
+        ctx.globalAlpha = 0.2;
+        ctx.strokeStyle = "#d2f3f8";
+        ctx.lineWidth = Math.max(0.45, tile * 0.007);
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.48, radius * 0.12);
+        ctx.lineTo(radius * 0.62, -radius * 0.18);
+        ctx.stroke();
+        ctx.globalAlpha = 0.38;
+      }
     } else {
       ctx.beginPath();
       ctx.ellipse(0, 0, radius * 1.45, radius * 0.7, 0, 0, Math.PI * 2);
