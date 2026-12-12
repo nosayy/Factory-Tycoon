@@ -172,6 +172,9 @@ if (window.__factoryDebugMode === true) {
     state.player.x = 40; state.player.y = 36;
     state.playerMoveTarget = null; state.playerPath = [];
     guideApi?.close?.();
+    // The objective/tutorial card is useful during normal play, but obscures
+    // the dedicated building inspection frame. Hide it only in this debug QA scene.
+    document.getElementById("tutorial-box")?.classList.add("hidden");
     state.camera = { x: 40, y: 37 };
     // Fit the complete building grid in the capture instead of clipping its top rows.
     state.zoom = 0.56;
