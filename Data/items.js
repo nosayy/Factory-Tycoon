@@ -27,9 +27,9 @@ export const ITEMS = {
     desc: "Kremík pre pokročilé konštrukčné a elektronické zostavy modulu."
   },
   nickel_ore: { id: "nickel_ore", name: "Niklová ruda", category: "ore", color: "#b8a99a", stackSize: 30, sellPrice: 48, desc: "Vzácna zliatinová ruda z hrdzavých vrstiev Planiny železnej hrdze." },
-  malachite: { id: "malachite", name: "Malachit", category: "ore", color: "#34d399", stackSize: 30, sellPrice: 52, desc: "Zelený medený minerál z hlbokých vrstiev Copper Dunes." },
+  malachite: { id: "malachite", name: "Malachit", category: "ore", color: "#34d399", stackSize: 30, sellPrice: 52, desc: "Zelený medený minerál z hlbokých vrstiev Medených dún." },
   prism_shard: { id: "prism_shard", name: "Prizmatický úlomok", category: "ore", color: "#a5f3fc", stackSize: 30, sellPrice: 68, desc: "Vzácny optický kryštál z Kremíkových výšin." },
-  sulfur_crystal: { id: "sulfur_crystal", name: "Sírový kryštál", category: "ore", color: "#fde047", stackSize: 30, sellPrice: 58, desc: "Nestabilný minerál z tlakových výronov Carbon Basin." },
+  sulfur_crystal: { id: "sulfur_crystal", name: "Sírový kryštál", category: "ore", color: "#fde047", stackSize: 30, sellPrice: 58, desc: "Nestabilný minerál z tlakových výronov Uhoľnej panvy." },
   geothermal_core: { id: "geothermal_core", name: "Geotermálne jadro", category: "ore", color: "#fb7185", stackSize: 20, sellPrice: 95, desc: "Energeticky nabité jadro z vulkanických puklín." },
   nickel_ingot: { id: "nickel_ingot", name: "Niklový ingot", category: "ingot", color: "#d6c6b2", stackSize: 30, sellPrice: 65, desc: "Rafinovaný niklový kov pre špecializované zliatiny." },
   malachite_ingot: { id: "malachite_ingot", name: "Medený malachitový ingot", category: "ingot", color: "#6ee7b7", stackSize: 30, sellPrice: 70, desc: "Čistý medený koncentrát z malachitových žíl." },
@@ -158,7 +158,7 @@ export const ITEMS = {
   },
   uranium_pellet: {
     id: "uranium_pellet",
-    name: "Uránový pellet",
+    name: "Uránová peleta",
     category: "component",
     color: "#86efac",
     stackSize: 50,
@@ -325,7 +325,7 @@ export const ASSEMBLER_RECIPES = {
   },
   uranium_cell: {
     id: "uranium_cell",
-    name: "Uránový článok (pellet + titán)",
+    name: "Uránový článok (peleta + titán)",
     inputs: { uranium_pellet: 1, titanium_ingot: 1 },
     output: "uranium_cell",
     outputQty: 2,
