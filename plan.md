@@ -572,3 +572,9 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - tests/e2e/factory.spec.js: dlhý scenár novej hry má 90-sekundový limit; všetky pôvodné funkčné kontroly ostávajú zachované.
 - Commity: dfa2095b61644cba62bb08ba32cc33266a8386bc, 5f4e23d368a9d7c3941e41c572c8e889e855a555, eee838562bb72fea163076ffd1d41a183cf21f83, e6fbb320f2410ffc11c806549f226a64e5fdada3.
 - Ďalší krok: overiť novú úpravu v CI, skontrolovať screenshoty všetkých biómov a potvrdiť kompletný desktop/mobile E2E. Zatiaľ sa vizuál povrchov nepovažuje za finálny.
+
+### Ohraničenie času Chromium QA a doplnená vizuálna kontrola — 12. 12. 2026
+- Staršie screenshoty z artefaktu 16571074542 boli opätovne otvorené priamo: Rustlands má pravidelne opakované malé úlomky a potrebuje prirodzenejší štrk; Silicon Highlands pôsobí prázdno, kryštály sú čitateľné najmä ako ložiská a drobné pozadie je príliš pravidelné; Carbon Basin má viditeľné tmavé zrná a trsy; Volcanic Rift má dobrú výraznú lávovú žilu, ale čadičové zrnká sú zatiaľ nenápadné. Tieto zábery vznikli pred poslednou úpravou rotácie a veľkosti, preto nehodnotia nový renderer.
+- playright.config.js: nastavený CI globalTimeout 12 minút. Predchádzajúce behy ostali visieť vo fáze Chromium E2E a nevyprodukovali artefakt; globálny limit zabezpečí ukončenie test runnera a vykonanie následného upload kroku pred 20-minútovým limitom jobu.
+- Nový commit: 0f8f2e294a6c3485ec3bdf41d06a0d53166417db. Čaká na CI; nesmie sa označiť ako vizuálne potvrdený, kým nebudú nové screenshoty.
+- Ďalší krok: skontrolovať CI beh pre tento commit, stiahnuť nový artefakt, porovnať Rustlands a Silicon Highlands s predchádzajúcimi zábermi a opraviť zostávajúce chyby.
