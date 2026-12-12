@@ -942,7 +942,7 @@ function drawCharacterPreviewGallery(context, vw, vh, time) {
   context.fillStyle = "#9fb6c5";
   context.fillText("2.5D • IZOMETRICKÉ SMERY • ANIMÁCIE • KONTAKTNÉ TIENE • ZJEDNOTENÉ MATERIÁLY", vw / 2, 49);
   if (isBuildingAtlasReady()) {
-    drawBuildingAtlasSprite(context, getBuildingSpriteIndex("hub"), vw / 2 - 48, 62, 96, 96);
+    drawBuildingAtlasSprite(context, getBuildingSpriteIndex("hub"), vw / 2 - 66, 54, 132, 132);
   }
   context.fillStyle = "#dbeafe";
   context.font = "800 12px system-ui,sans-serif";
@@ -968,7 +968,7 @@ function drawCharacterPreviewGallery(context, vw, vh, time) {
     context.fillText(roles[i][0], 22, y + rowH - 10);
     for (let d = 0; d < 4; d++) {
       const px = leftStart + d * colW + colW / 2;
-      drawSvgCharacter(context, px / 32, (y + rowH * .78) / 32, 32, time, {
+      drawSvgCharacter(context, px / 46, (y + rowH * .78) / 46, 46, time, {
         isBot: roles[i][2], profession: roles[i][1], dirX: directions[d].x, dirY: directions[d].y,
         animState: i % 3 === 0 ? "walk" : i % 3 === 1 ? "work" : "idle",
         fillColor: "#38bdf8", label: "", cargo: i === 2 ? { color: "#d6a64b" } : null, workProfile: i % 3 === 1 ? {color:"#fbbf24"} : null
@@ -979,7 +979,7 @@ function drawCharacterPreviewGallery(context, vw, vh, time) {
       const mode = ["repair","supply","logistics"][Math.floor(i / 3)];
       const tier = (i % 3) + 1;
       const rx = rightStart + d * colW + colW / 2;
-      drawSvgDrone(context, rx / 32, (y + rowH * .78) / 32, 32, time, mode.toUpperCase(), mode, i * .3, "", {loaded:mode!=="repair",color:mode==="supply"?"#86efac":"#fbbf24"}, {
+      drawSvgDrone(context, rx / 46, (y + rowH * .78) / 46, 46, time, mode.toUpperCase(), mode, i * .3, "", {loaded:mode!=="repair",color:mode==="supply"?"#86efac":"#fbbf24"}, {
         tier, altitude: 1.4, dirX: directions[d].x, dirY: directions[d].y
       });
       context.fillStyle = "#8ea6b6"; context.textAlign = "center";
