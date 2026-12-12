@@ -46,6 +46,11 @@ let activeSaveSlot = 1;
 let state = loadGame(1) || createInitialState();
 const playerPreviewMode = new URLSearchParams(window.location.search).get("preview") === "player";
 window.__factoryPlayerPreviewMode = playerPreviewMode;
+if (playerPreviewMode) {
+  const previewStyle = document.createElement("style");
+  previewStyle.textContent = "#main-menu, #hud-top, #tutorial-box, #hud-controls, #hud-bottom, #joystick-zone, #btn-action, #minimap-panel, #factory-debug, #factory-debug-toggle, #menu-diagnostic { display:none !important; }";
+  document.head.append(previewStyle);
+}
 const playerPreviewActors = Array.from({ length: 8 }, () => ({}));
 
 
