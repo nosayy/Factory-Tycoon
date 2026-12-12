@@ -1,4 +1,5 @@
 import { BUILDINGS } from "../Data/buildings.js";
+import { drawItemSprite } from "./item-sprite-renderer.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
 import { isTileUnlocked, getBiomeMiningMultiplier } from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
 import { getBiomeRegionAt } from "../Data/planets.js";
@@ -492,55 +493,62 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.lineWidth = 2.5;
         ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
       }
-    } else if (b.type === "splitter") {
+    } else if (b.type === "splitter" || b.type === "merger") {
+      const splitter = b.type === "splitter";
       const dir = b.dir || { dx: 1, dy: 0 };
-      const right = { dx: -dir.dy, dy: dir.dx };
-      ctx.fillStyle = "rgba(12, 74, 110, 0.9)";
-      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.strokeStyle = isSelected ? "#ffffff" : "#38bdf8";
-      ctx.lineWidth = isSelected ? 2.8 : 1.6;
-      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
-
-      drawDirArrow(ctx, cx + dir.dx * tile * 0.14, cy + dir.dy * tile * 0.14, dir, tile * 0.18, "#bae6fd");
-      drawDirArrow(ctx, cx + right.dx * tile * 0.16, cy + right.dy * tile * 0.16, right, tile * 0.16, "#7dd3fc");
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.18))}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.fillText("ROZ", cx, py + tile * 0.24);
-      if (b.bufferItem) {
-        const itemColor = ITEMS[b.bufferItem]?.color || "#facc15";
-        const bob = Math.sin(animationTime * 6) * tile * 0.025;
-        ctx.fillStyle = itemColor;
-        ctx.beginPath(); ctx.roundRect(cx - tile * 0.11, cy - tile * 0.11 + bob, tile * 0.22, tile * 0.22, tile * 0.04); ctx.fill();
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
+      const side = { dx: -dir.dy, dy: dir.dx };
+      const accent = splitter ? "#38bdf8" : "#c084fc";
+      const top = (x, y, w, h) => {
+        ctx.beginPath();
+        ctx.moveTo(x, y - h * 0.5);
+        ctx.lineTo(x + w * 0.5, y);
+        ctx.lineTo(x, y + h * 0.5);
+        ctx.lineTo(x - w * 0.5, y);
+        ctx.closePath();
+      };
+      // Low-profile 2.5D steel plinth, chamfered housing and visible port collars.
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,.32)";
+      top(cx, cy + tile * .17, tile * .9, tile * .52); ctx.fill();
+      ctx.fillStyle = "#263746";
+      top(cx, cy + tile * .09, tile * .88, tile * .5); ctx.fill();
+      ctx.fillStyle = "#64798a";
+      top(cx, cy + tile * .025, tile * .78, tile * .44); ctx.fill();
+      ctx.fillStyle = splitter ? "#164e63" : "#4c1d95";
+      top(cx, cy - tile * .035, tile * .62, tile * .36); ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = Math.max(1.5, tile * .025);
+      top(cx, cy - tile * .035, tile * .62, tile * .36); ctx.stroke();
+      // Port collars sit on the actual incoming/outgoing tile axes.
+      const ports = splitter
+        ? [{ dx: -dir.dx, dy: -dir.dy, output: false }, { dx: dir.dx, dy: dir.dy, output: true }, { dx: side.dx, dy: side.dy, output: true }]
+        : [{ dx: -dir.dx, dy: -dir.dy, output: false }, { dx: -side.dx, dy: -side.dy, output: false }, { dx: side.dx, dy: side.dy, output: false }, { dx: dir.dx, dy: dir.dy, output: true }];
+      for (const port of ports) {
+        const pxPort = cx + port.dx * tile * .31;
+        const pyPort = cy + port.dy * tile * .31;
+        ctx.fillStyle = "#101923";
+        ctx.beginPath(); ctx.ellipse(pxPort, pyPort, tile * .105, tile * .075, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = port.output ? "#a5f3fc" : "#94a3b8";
+        ctx.lineWidth = Math.max(1.5, tile * .022);
+        ctx.stroke();
+        ctx.fillStyle = port.output ? "#38bdf8" : "#64748b";
+        ctx.beginPath(); ctx.ellipse(pxPort, pyPort, tile * .045, tile * .032, 0, 0, Math.PI * 2); ctx.fill();
       }
-      // Actual item movement remains visible on belts without extra diagnostic pulses.
-      if (b.splitFilter) {
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = `800 ${Math.max(7, Math.floor(tile * .12))}px system-ui,sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(splitter ? "SPLIT" : "MERGE", cx, cy + tile * .015);
+      const buffered = b.bufferItem;
+      if (buffered) {
+        const bob = Math.sin(animationTime * 6 + (splitter ? 0 : 1)) * tile * .025;
+        drawItemSprite(ctx, buffered, cx, cy - tile * .22 + bob, tile * .29);
+      }
+      if (splitter && b.splitFilter) {
         ctx.fillStyle = "#fde68a";
-        ctx.font = `800 ${Math.max(7, Math.floor(tile * 0.13))}px system-ui, sans-serif`;
-        ctx.fillText("FIL", cx, py + tile * 0.78);
+        ctx.font = `800 ${Math.max(6, Math.floor(tile * .09))}px system-ui,sans-serif`;
+        ctx.fillText("FILTER", cx, cy + tile * .28);
       }
-    } else if (b.type === "merger") {
-      const dir = b.dir || { dx: 1, dy: 0 };
-      ctx.fillStyle = "rgba(59, 7, 100, 0.9)";
-      ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.strokeStyle = isSelected ? "#ffffff" : "#c084fc";
-      ctx.lineWidth = isSelected ? 2.8 : 1.6;
-      ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
-
-      drawDirArrow(ctx, cx + dir.dx * tile * 0.14, cy + dir.dy * tile * 0.14, dir, tile * 0.2, "#f3e8ff");
-      ctx.fillStyle = "#f8fafc";
-      ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.18))}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.fillText("ZLU", cx, py + tile * 0.24);
-      if (b.bufferItem) {
-        const itemColor = ITEMS[b.bufferItem]?.color || "#facc15";
-        const bob = Math.sin(animationTime * 6 + 1) * tile * 0.025;
-        ctx.fillStyle = itemColor;
-        ctx.beginPath(); ctx.roundRect(cx - tile * 0.11, cy - tile * 0.11 + bob, tile * 0.22, tile * 0.22, tile * 0.04); ctx.fill();
-        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.stroke();
-      }
-      // Keep splitter/merger sprites clean; belt cargo shows the real material flow.
+      ctx.restore();
     } else if (b.type === "logistics_office") {
       ctx.fillStyle = "rgba(120, 53, 15, 0.9)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
@@ -705,15 +713,15 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       ctx.beginPath();
       ctx.ellipse(tile * 0.025, tile * 0.045, tile * 0.16, tile * 0.12, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = meta.color;
-      ctx.beginPath();
-      ctx.roundRect(-tile * 0.105, -tile * 0.105, tile * 0.21, tile * 0.21, tile * 0.045);
-      ctx.fill();
-      ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = Math.max(1, tile * 0.018);
-      ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,0.52)";
-      ctx.fillRect(-tile * 0.065, -tile * 0.075, tile * 0.13, tile * 0.025);
+      if (!drawItemSprite(ctx, it.id, 0, -tile * 0.035, tile * 0.42)) {
+        ctx.fillStyle = meta.color;
+        ctx.beginPath();
+        ctx.roundRect(-tile * 0.105, -tile * 0.105, tile * 0.21, tile * 0.21, tile * 0.045);
+        ctx.fill();
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = Math.max(1, tile * 0.018);
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }
