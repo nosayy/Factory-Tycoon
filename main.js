@@ -108,21 +108,22 @@ if (window.__factoryDebugMode === true) {
     return setDebugCamera((minX + maxX) / 2, (minY + maxY) / 2, 0.9);
   };
 
-  const qaColonistIds = new Set();
+  const qaVisualColonists = [];
+  Object.defineProperty(state, "__qaVisualColonists", {
+    configurable: true,
+    enumerable: false,
+    value: qaVisualColonists
+  });
   window.__factoryDebugPopulateBotsNearCamera = () => {
-    if (!Array.isArray(state.colony?.colonists)) return 0;
-    state.colony.colonists = state.colony.colonists.filter(colonist => !qaColonistIds.has(colonist.id));
-    qaColonistIds.clear();
+    qaVisualColonists.length = 0;
     const hub = state.hub || { x: 10, y: 8, w: 2, h: 2 };
     const centerX = hub.x + (hub.w || 2) / 2;
     const centerY = hub.y + (hub.h || 2) / 2;
     const professions = ["botanist", "miner", "technician", "engineer", "logistician", "scout", "medic", "entertainer"];
     for (let index = 0; index < 12; index++) {
       const angle = (Math.PI * 2 * index) / 12;
-      const id = "qa-visual-colonist-" + index;
-      qaColonistIds.add(id);
-      state.colony.colonists.push({
-        id,
+      qaVisualColonists.push({
+        id: "qa-visual-colonist-" + index,
         name: "QA-" + String(index + 1).padStart(2, "0"),
         profession: professions[index % professions.length],
         morale: 82,
@@ -130,14 +131,13 @@ if (window.__factoryDebugMode === true) {
         __qaPosition: { x: centerX + Math.cos(angle) * 3.2, y: centerY + Math.sin(angle) * 2.6 }
       });
     }
-    return qaColonistIds.size;
+    return qaVisualColonists.length;
   };
 
   window.__factoryDebugClearQaBots = () => {
-    if (!Array.isArray(state.colony?.colonists)) return false;
-    state.colony.colonists = state.colony.colonists.filter(colonist => !qaColonistIds.has(colonist.id));
-    qaColonistIds.clear();
-    return true;
+    const removed = qaVisualColonists.length;
+    qaVisualColonists.length = 0;
+    return removed;
   };
 
   window.__factoryDebugVisitFullMap = () => setDebugCamera((Number(state.mapSize) || 80) / 2, (Number(state.mapSize) || 80) / 2, 0.6);
