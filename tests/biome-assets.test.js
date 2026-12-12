@@ -39,3 +39,24 @@ test("industrial decoration SVG atlas contains five shared-style isometric props
     assert.ok(svg.includes(token), `industrial props need shared ${token} styling`);
   }
 });
+
+
+test("character SVG atlas has all nine actor types in four isometric directions", async () => {
+  const svg = await readAtlas("../Assets/character-sprite-atlas.svg");
+  assert.match(svg, /<svg[^>]*width="512"[^>]*height="1440"/);
+  assert.equal((svg.match(/<g transform="translate\(/g) || []).length, 36);
+  for (const token of ["#38bdf8", "#86efac", "#fbbf24", "#67e8f9", "#c4b5fd", "#f97316", "#fb7185", "#fda4af", "#a78bfa"]) {
+    assert.ok(svg.includes(token), `character atlas is missing role palette ${token}`);
+  }
+  assert.ok(svg.includes('linearGradient id="armor"'));
+  assert.ok(svg.includes('linearGradient id="light"'));
+});
+
+test("drone SVG atlas contains repair, supply and logistics variants at three tiers and four directions", async () => {
+  const svg = await readAtlas("../Assets/drone-sprite-atlas.svg");
+  assert.match(svg, /<svg[^>]*width="512"[^>]*height="1440"/);
+  assert.equal((svg.match(/<g transform="translate\(/g) || []).length, 36);
+  for (const token of ["#67e8f9", "#86efac", "#fbbf24"]) assert.ok(svg.includes(token));
+  assert.ok(svg.includes('linearGradient id="armor"'));
+  assert.ok(svg.includes('linearGradient id="light"'));
+});
