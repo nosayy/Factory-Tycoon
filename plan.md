@@ -1,3 +1,11 @@
+## Redizajn hráča a kolonistov — 12. 12. 2026
+
+- [x] Hráč má samostatnú siluetu astronauta: uzavretá prilba s tmavým priezorom, skafander, hrudný panel, rukavice a batoh podpory života.
+- [x] Osem profesií kolonistov má ľudské hlavy s viditeľnou tvárou alebo vlasmi, ľudské ruky a farebne odlíšené pracovné oblečenie. Odstránený robotický vzhľad predchádzajúcich pracovných sprite-ov.
+- [x] Zachované 4 izometrické smery a 9 × 4 atlasové rozloženie; renderer a profesijné mapovanie ostávajú kompatibilné.
+- [x] Zvýšená verzia URL atlasu na character-human-v2 kvôli cache prehliadača.
+- [~] Treba vizuálne potvrdiť v Chromium screenshote priamo v hre (hráč + rôzne profesie kolonistov pri HUB-e). Atlas je commitnutý, ale screenshotová kontrola tohto redizajnu ešte nie je potvrdená.
+
 ## Vizuálna konzistencia, terén a animácie — 12. 12. 2026
 
 - [x] Odstránené duplicitné ploché 2D kresby Výkupne, Expedície, Centrálnej pece a štartovacieho modulu. Tieto objekty teraz používajú priamo izometrické SVG sprite fázy zo spoločného atlasu; ponechaný je iba jemný kontaktný tieň, stavový indikátor a čitateľný názov.
