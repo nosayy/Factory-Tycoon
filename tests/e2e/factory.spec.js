@@ -111,6 +111,7 @@ async function openSeededManagementGame(page, scenario) {
       state.furnaceSite.completed = true;
       state.launchPad.completed = true;
       state.research.archaeologyData = 3;
+      state.research.unlocked.basic_automation = false;
       state.credits = 5000;
       for (const node of Object.values(RESEARCH_NODES)) {
         for (const [itemId, quantity] of Object.entries(node.cost || {})) {
