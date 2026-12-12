@@ -661,3 +661,5 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - Zachované sú dva `requestAnimationFrame` cykly pred každou snímkou, aby sa po zmene debug kamery zachytil už vykreslený obraz; pevné časové pauzy sa do screenshotového testu nepridávajú.
 - Zachovaný je jeden samostatný záber robotov (`00d-robot-workers.png`); ostatných 9 snímok zostáva bez QA botov. Po robotickom zábere sa QA boti odstránia.
 - Overenie rýchlosti: predchádzajúca verzia screenshot tour trvala 21 sekúnd + približne 1 sekundu upload; nová verzia sa musí zmerať v CI po tomto commite. Nepovažovať staré meranie za výsledok novej optimalizácie.
+
+- Oprava CI po neúspešnom behu: screenshotový aj zvyšný Chromium E2E krok sú teraz podmienené úspešnou inštaláciou Chromium (`steps.install_chromium.outcome == 'success'`). Ak nový commit zruší predchádzajúci beh počas inštalácie prehliadača, CI už nespustí screenshot test bez nainštalovaného prehliadača a nebude hlásiť zavádzajúcu sekundárnu chybu. Samostatné unit testy, lint a build ostávajú oddelené od browser krokov.
