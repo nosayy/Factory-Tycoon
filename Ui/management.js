@@ -275,6 +275,15 @@ export function setupManagementUi(state) {
 
   closeDrawer();
 
+  // Delegate tab clicks from the drawer root. The nav stays mounted while its
+  // content changes, and delegation remains reliable if the header is rebuilt.
+  panel.addEventListener("click", (event) => {
+    const tabButton = event.target?.closest?.("[data-mgmt-tab]");
+    if (!tabButton || !panel.contains(tabButton)) return;
+    activeTab = tabButton.getAttribute("data-mgmt-tab") || "overview";
+    renderDrawer();
+  });
+
   triggerBtn.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -1174,12 +1183,6 @@ export function setupManagementUi(state) {
         closeDrawer();
       });
 
-      headerEl.querySelectorAll("[data-mgmt-tab]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          activeTab = btn.getAttribute("data-mgmt-tab") || "overview";
-          renderDrawer();
-        });
-      });
     }
 
     // Keep the navigation DOM stable while changing tabs. Replacing the whole
