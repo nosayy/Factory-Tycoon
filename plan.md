@@ -878,3 +878,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Efekty sú iba vykresľovacie, bez zásahu do simulácie, save dát alebo herného ticku. Všetky sú kreslené na viditeľných budovách a zachovávajú pôvodný SVG sprite.
 - [x] Pridané unit testy pre pokrytie ambientných a špeciálnych animácií; screenshotový scenár `03-building-animations.png` je zaradený do rýchlej vizuálnej QA fázy CI.
 - [ ] Vizuálne potvrdiť finálny screenshot animácií a prípadne doladiť prekrytie efektov na skutočných budovách. Samotné doplnenie kódu nie je dôkazom vizuálneho schválenia.
+
+
+## 12. 12. 2026 — Zjemnenie výberových obrysov objektov
+- [x] V `Render/world-layer-renderer.js` odstránené ostré biele výberové obdĺžniky okolo skladov, pásov a budov; nahradené tlmeným tmavým okrajom, ktorý nevyzerá ako biela nálepka a stále zachováva čitateľnosť výberu.
+- [x] Zjednotená hrúbka vybraných okrajov na jemnejšiu úroveň; bežné farebné identifikačné línie budov zostali zachované.
+- [x] Kontrola zdrojového súboru potvrdila, že v týchto výberových vetvách už nezostali priame biele obrysy.
+- [ ] Vizuálne potvrdiť vzhľad v reálnom hernom screenshote 390×844 a skontrolovať výber objektov dotykom; lokálny Chromium/Playwright v tomto prostredí stále nie je dostupný.
