@@ -22,7 +22,7 @@ import {
   drawDirArrow
 } from "./machine-renderer.js?v=special-geometry-v2";
 import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
-import { drawBuildingAmbientAnimation } from "./building-animation-renderer.js?v=building-ambient-v1";
+import { drawBuildingAmbientAnimation, drawSpecialStructureAmbientAnimation } from "./building-animation-renderer.js?v=building-ambient-v2";
 import {
   getBuildingSpriteIndex,
   getBuildingSpriteBounds,
@@ -147,15 +147,19 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
   drawHubPerimeter(ctx, tile, state.hub, animationTime);
   // HUB — centrálna základňa s dokovacím prstencom, jadrom a skladovým stavom.
   drawHubStructure(ctx, tile, state.hub, state.hub?.storage, animationTime, state);
+  drawSpecialStructureAmbientAnimation(ctx, "hub", state.hub, tile, animationTime, state);
 
   // Centrálna pec mení siluetu podľa skutočne dodaných materiálov.
   const f = state.furnaceSite;
   drawFurnaceSiteStructure(ctx,tile,f,animationTime);
+  drawSpecialStructureAmbientAnimation(ctx, "furnace", f, tile, animationTime, { stage: f?.stage });
 
   // Expedícia a obchod sú dve odlišné budovy s odlišnou funkciou.
   const expeditionMission = state.expeditionPad?.mission || {};
   drawExpeditionCenter(ctx,tile,state.expeditionPad,expeditionMission,animationTime);
+  drawSpecialStructureAmbientAnimation(ctx, "expedition", state.expeditionPad, tile, animationTime, { mission: expeditionMission });
   drawMarketPost(ctx,tile,state.marketPost,animationTime);
+  drawSpecialStructureAmbientAnimation(ctx, "market", state.marketPost, tile, animationTime);
 
   // Štartovací modul rastie po jednej viditeľnej etape za každú kampaňovú fázu.
   const lp = state.launchPad;
@@ -167,6 +171,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       ? "AETHEL-4 • PRIPRAVENÝ"
       : reqEntries.map(([k, r]) => `${k.split("_")[0].toUpperCase()}:${lp.delivered?.[k] || 0}/${r}`).join(" ");
     drawLaunchModuleStructure(ctx,tile,lp,lp.phaseIndex,lp.completed,line1,line2,animationTime);
+    drawSpecialStructureAmbientAnimation(ctx, "launch", lp, tile, animationTime, lp);
   }
 
   // Postavené budovy a pásy
