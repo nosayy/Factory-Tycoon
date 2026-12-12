@@ -959,7 +959,7 @@ function drawCharacterPreviewGallery(context, vw, vh, time) {
       drawSvgCharacter(context, px / 32, (y + rowH * .78) / 32, 32, time, {
         isBot: roles[i][2], profession: roles[i][1], dirX: directions[d].x, dirY: directions[d].y,
         animState: i % 3 === 0 ? "walk" : i % 3 === 1 ? "work" : "idle",
-        fillColor: "#38bdf8", label: "", workProfile: i % 3 === 1 ? {color:"#fbbf24"} : null
+        fillColor: "#38bdf8", label: "", cargo: i === 2 ? { color: "#d6a64b" } : null, workProfile: i % 3 === 1 ? {color:"#fbbf24"} : null
       });
       context.fillStyle = "#8ea6b6"; context.textAlign = "center";
       context.font = "700 8px system-ui,sans-serif";
