@@ -1,3 +1,17 @@
+## Vizuálna konzistencia, terén a animácie — 12. 12. 2026
+
+- [x] Odstránené duplicitné ploché 2D kresby Výkupne, Expedície, Centrálnej pece a štartovacieho modulu. Tieto objekty teraz používajú priamo izometrické SVG sprite fázy zo spoločného atlasu; ponechaný je iba jemný kontaktný tieň, stavový indikátor a čitateľný názov.
+- [x] Ložiská zmenšené z priemeru približne 0,68–0,79 dlaždice na 0,47–0,55 dlaždice podľa bohatosti; zostávajú v rámci jednej dlaždice a bez samostatných terčových kruhov.
+- [x] Pridaná ostrá, nízkokontrastná konštrukčná mriežka na súvislý povrch planéty, aby boli viditeľné hranice stavebných polí.
+- [x] Animácie už používajú spoločné state._animationTime, ktoré sa posúva cez ohraničené dt v hlavnej RAF slučke (max. 50 ms na krok); renderery tak nepoužívajú nezávislé časové zdroje.
+- [x] Drony používajú údaje letového profilu pre sklon, rýchlosť rotorov, opacity a mierku tieňa podľa letu.
+- [x] Opravené mobilné tlačidlo MANAŽMENT: text je bez zalomenia, s menším fontom a upraveným vnútorným odsadením.
+- [x] Debug tlačidlo je v bežnom režime skryté; zobrazí sa iba pri debug-mode. HUD vrstvy majú explicitne vyšší z-index než canvas.
+- [x] Playwright scenár pre mobilný záber kontroluje rozdiel obrazu Canvas medzi T=0 a T=1,5 s; prvý pracovný záber smeruje do /tmp/work-fix.png.
+- [~] Záverečný Chromium beh a vizuálna kontrola oboch nových screenshotov ešte čakajú na CI. Požadované výstupy: screenshots/01-gameplay-fixed.png, screenshots/02-preview-all.png.
+- [ ] Po CI otvoriť oba screenshoty a vizuálne potvrdiť perspektívu, mriežku, veľkosť ložísk, stav tlačidla MANAŽMENT a prekrytie HUD.
+- [ ] Skontrolovať aj prípadné ďalšie 2D dekorácie (ploty, lampy a potrubia) v plnom zábere mapy; ich jednotlivé SVG atlasové kresby ešte vyžadujú samostatnú kontrolu.
+
 ## Vizuálna oprava objektov a animácií — 12. 12. 2026
 
 - [~] Odstránené vonkajšie aury, kruhové richness indikátory, biome bonusové prstence a radarové kruhy okolo ložísk. Ložisko sa teraz zobrazuje priamo svojím minerálnym sprite; radar naďalej riadi jeho odhalenie.
