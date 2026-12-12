@@ -237,6 +237,8 @@ export function setupManagementUi(state) {
   const triggerBtn = ensureTriggerButton();
   let activeTab = "overview";
   let researchFilter = "all";
+  let logisticsView = "segments";
+  let logisticsBeltSearch = "";
   let detailMachineId = null;
   let lastHeaderHtml = "";
   let lastBodyHtml = "";
@@ -282,6 +284,20 @@ export function setupManagementUi(state) {
   // Delegate tab clicks from the drawer root. The nav stays mounted while its
   // content changes, and delegation remains reliable if the header is rebuilt.
   panel.addEventListener("click", (event) => {
+    const logisticsViewButton = event.target?.closest?.("[data-logistics-view]");
+    if (logisticsViewButton && panel.contains(logisticsViewButton)) {
+      logisticsView = logisticsViewButton.getAttribute("data-logistics-view") || "segments";
+      lastBodyHtml = "";
+      renderDrawer();
+      return;
+    }
+    const beltSearchButton = event.target?.closest?.("[data-belt-search-submit]");
+    if (beltSearchButton && panel.contains(beltSearchButton)) {
+      logisticsBeltSearch = String(panel.querySelector("#mgmt-belt-search")?.value || "").trim().toLowerCase();
+      lastBodyHtml = "";
+      renderDrawer();
+      return;
+    }
     const filterButton = event.target?.closest?.("[data-research-filter]");
     if (filterButton && panel.contains(filterButton)) {
       researchFilter = filterButton.getAttribute("data-research-filter") || "all";
@@ -916,57 +932,101 @@ export function setupManagementUi(state) {
   }
 
   function renderLogisticsTab() {
-    const belts = (state.placedBuildings || []).filter((b) => b.type === "belt");
-    const splitters = (state.placedBuildings || []).filter((b) => b.type === "splitter");
+    const buildings = state.placedBuildings || [];
+    const belts = buildings.filter((b) => b.type === "belt");
+    const splitters = buildings.filter((b) => b.type === "splitter");
     const smartRouting = Boolean(state.research?.unlocked?.smart_routing);
     const itemOptions = Object.values(ITEMS).map((item) => `<option value="${item.id}">${item.name}</option>`).join("");
-    // Pás stojí, keď prvý predmet došiel na koniec a cieľ ho neprijal.
-    const blocked = belts.filter((b) => (b.items?.[0]?.progress || 0) >= 1);
-    const inside = (r, x, y) => r && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+    const beltByCell = new Map(belts.map((b) => [`${b.x},${b.y}`, b]));
+    const machineByCell = new Map(buildings.filter((b) => b.type !== "belt" && b.type !== "splitter").map((b) => [`${b.x},${b.y}`, b]));
+    const inside = (r, x, y) => r && x >= r.x && x < r.x + (r.w || 1) && y >= r.y && y < r.y + (r.h || 1);
     const arrow = (d) => (d?.dx === 1 ? "→" : d?.dx === -1 ? "←" : d?.dy === 1 ? "↓" : "↑");
-
-    const rows = blocked.map((b) => {
+    const cell = (x, y) => `${x},${y}`;
+    const machineName = (b) => BUILDING_META[b.type]?.name || b.type;
+    const endpointName = (x, y, upstream) => {
+      const machine = machineByCell.get(cell(x, y));
+      if (machine) return machineName(machine);
+      if (inside(state.hub, x, y)) return "HUB";
+      if (state.furnaceSite?.completed && inside(state.furnaceSite, x, y)) return "Centrálna pec";
+      if (state.launchPad?.completed && inside(state.launchPad, x, y)) return "Štartovací modul";
+      return upstream ? "Neznámy zdroj" : "Nepripojený cieľ";
+    };
+    const visited = new Set();
+    const starts = belts.filter((b) => {
       const d = b.dir || { dx: 1, dy: 0 };
-      const x = b.x + d.dx;
-      const y = b.y + d.dy;
-      const receiver = state.placedBuildings.find((o) => o.x === x && o.y === y);
-      const receiverName = receiver
-        ? `${BUILDING_META[receiver.type]?.name || receiver.type} (${x}, ${y})`
-        : inside(state.hub, x, y)
-        ? `HUB (${x}, ${y})`
-        : state.furnaceSite?.completed && inside(state.furnaceSite, x, y)
-        ? `Centrálna pec (${x}, ${y})`
-        : !state.launchPad?.completed && inside(state.launchPad, x, y)
-        ? `Štartovací modul (${x}, ${y})`
-        : null;
-      const item = ITEMS[b.items[0].id]?.name || b.items[0].id;
-      const diagnosis = receiverName
-        ? `cieľ ${receiverName} predmet neprijíma — skontroluj smer vstupu, kompatibilitu a kapacitu`
-        : "na konci pásu nie je prijímacie zariadenie";
-      return `<div style="background:#1e293b;border:1px solid #fb923c;border-radius:10px;padding:12px;margin-bottom:10px;">
-        <div><b>Pás ${arrow(d)} (${b.x}, ${b.y})</b></div>
-        <div style="margin:6px 0;">${item}: ${diagnosis}</div>
-        <button type="button" data-focus-machine="${b.id}" style="background:#0369a1;color:#fff;border:1px solid #7dd3fc;border-radius:8px;padding:0 14px;">ZAMERAŤ</button>
-      </div>`;
+      return !beltByCell.has(cell(b.x - d.dx, b.y - d.dy));
+    });
+    const chains = [];
+    const trace = (first) => {
+      const chain = [];
+      let current = first;
+      while (current && !visited.has(current.id)) {
+        visited.add(current.id);
+        chain.push(current);
+        const d = current.dir || { dx: 1, dy: 0 };
+        current = beltByCell.get(cell(current.x + d.dx, current.y + d.dy));
+      }
+      return chain;
+    };
+    starts.forEach((b) => { const chain = trace(b); if (chain.length) chains.push(chain); });
+    belts.forEach((b) => { if (!visited.has(b.id)) { const chain = trace(b); if (chain.length) chains.push(chain); } });
+
+    const segmentCards = chains.map((chain, index) => {
+      const first = chain[0];
+      const last = chain[chain.length - 1];
+      const fd = first.dir || { dx: 1, dy: 0 };
+      const ld = last.dir || { dx: 1, dy: 0 };
+      const source = endpointName(first.x - fd.dx, first.y - fd.dy, true);
+      const target = endpointName(last.x + ld.dx, last.y + ld.dy, false);
+      const blocked = chain.some((b) => (b.items || []).some((item) => (Number(item.progress) || 0) >= 1));
+      const connected = source !== "Neznámy zdroj" && target !== "Nepripojený cieľ";
+      const label = `${source} → ${target}`;
+      const transported = chain.reduce((sum, b) => sum + (b.items?.length || 0), 0);
+      return `<article class="logistics-segment ${blocked ? "is-blocked" : connected ? "is-running" : "is-incomplete"}">
+        <div class="logistics-segment__top"><span>SEGMENT ${String(index + 1).padStart(2, "0")}</span><b>${blocked ? "BLOKOVANÝ" : connected ? "PREPOJENÝ" : "NEÚPLNÉ PREPOJENIE"}</b></div>
+        <h3>${label}</h3>
+        <div class="logistics-segment__flow"><span>${source}</span><i>⟶</i><span>${target}</span></div>
+        <div class="logistics-segment__meta"><span>${chain.length} pásov</span><span>${transported} predmetov v preprave</span></div>
+        ${blocked ? '<p class="logistics-segment__warning">Materiál čaká na výstupe. Skontroluj prijímacie zariadenie a jeho kapacitu.</p>' : ""}
+        <button type="button" data-focus-machine="${first.id}">ZAMERAŤ SEGMENT NA MAPE</button>
+      </article>`;
     }).join("");
 
-    const items = belts.reduce((sum, b) => sum + (b.items?.length || 0), 0);
-    const routingPanel = splitters.length ? `
-      <section style="margin:12px 0;padding:12px;border:1px solid #475569;border-radius:10px;background:#172554;">
-        <strong style="display:block;color:#bae6fd;margin-bottom:6px;">INTELIGENTNÉ ROZDEĽOVAČE • ${splitters.length}</strong>
-        <p style="font-size:11px;color:#cbd5e1;line-height:1.5;margin:4px 0 10px;">Po výskume Inteligentné triedenie toku môžeš vybrať jeden materiál pre bočnú vetvu. Všetky ostatné materiály pokračujú rovno. Ak je cieľ plný, predmet zostane bezpečne v rozdeľovači.</p>
-        ${splitters.map((b) => `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #334155;font-size:11px;color:#e2e8f0;">
-          <span><b>Rozdeľovač</b> (${b.x}, ${b.y})<small style="display:block;color:#94a3b8;">${b.splitFilter ? "Bočne: " + (ITEMS[b.splitFilter]?.name || b.splitFilter) : "Režim: striedavé rozdeľovanie"}</small></span>
-          <select data-split-filter="${b.id}" ${!smartRouting || window.coopManager?.role === "client" ? "disabled" : ""} style="max-width:145px;padding:7px;border-radius:7px;background:#0f172a;color:#fff;border:1px solid #64748b;">
-            <option value="">Striedavo</option>
-            ${itemOptions}
-          </select>
-        </label>`).join("")}
-        ${!smartRouting ? '<small style="color:#fbbf24;">Vyžaduje výskum Inteligentné triedenie toku.</small>' : window.coopManager?.role === "client" ? '<small style="color:#fbbf24;">Nastavenie filtrov môže meniť iba hostiteľ.</small>' : ""}
+    const filteredBelts = logisticsBeltSearch
+      ? belts.filter((b) => String(b.id).toLowerCase().includes(logisticsBeltSearch) || `${b.x},${b.y}`.includes(logisticsBeltSearch))
+      : [];
+    const beltDirectory = logisticsView === "belts" ? `
+      <section class="logistics-directory">
+        <label for="mgmt-belt-search">VYHĽADAŤ KONKRÉTNY PÁS</label>
+        <div><input id="mgmt-belt-search" type="search" value="${logisticsBeltSearch}" placeholder="ID pásu alebo súradnice X,Y"><button type="button" data-belt-search-submit>HĽADAŤ</button></div>
+        <small>Adresár sa načíta až po vyhľadaní, aby tisíce pásov nezaťažovali manažment.</small>
+        ${logisticsBeltSearch ? (filteredBelts.slice(0, 40).map((b) => {
+          const d = b.dir || { dx: 1, dy: 0 };
+          return `<article><span><b>${arrow(d)} PÁS ${b.x}, ${b.y}</b><small>ID: ${b.id}</small></span><button type="button" data-focus-machine="${b.id}">ZAMERAŤ</button></article>`;
+        }).join("") || '<p>Nenašiel sa žiadny pás.</p>') : ""}
+        ${filteredBelts.length > 40 ? `<small>Zobrazených prvých 40 z ${filteredBelts.length} výsledkov. Spresni vyhľadávanie.</small>` : ""}
       </section>` : "";
-    return `<div class="mgmt-logistics-summary"><article><small>PÁSY</small><strong>${belts.length}</strong></article><article><small>PREDMETY NA PÁSOCH</small><strong>${items}</strong></article><article><small>ZASEKNUTÉ</small><strong class="${blocked.length ? "is-warning" : "is-good"}">${blocked.length}</strong></article></div>
-      ${routingPanel}
-      ${rows || '<div style="color:#4ade80;">Žiadny pás nestojí.</div>'}`;
+
+    const routingPanel = splitters.length ? `
+      <section class="logistics-routing">
+        <strong>ROZDEĽOVAČE TOKU <span>${splitters.length}</span></strong>
+        <p>Vyber materiál pre bočnú vetvu. Ostatné materiály pokračujú rovno.</p>
+        ${splitters.map((b) => `<label><span>ROZDEĽOVAČ ${b.x}, ${b.y}<small>${b.splitFilter ? "Bočne: " + (ITEMS[b.splitFilter]?.name || b.splitFilter) : "Striedavé rozdeľovanie"}</small></span>
+          <select data-split-filter="${b.id}" ${!smartRouting || window.coopManager?.role === "client" ? "disabled" : ""}><option value="">Striedavo</option>${itemOptions}</select></label>`).join("")}
+        ${!smartRouting ? '<small>Vyžaduje výskum Inteligentné triedenie toku.</small>' : window.coopManager?.role === "client" ? '<small>Nastavenie filtrov môže meniť iba hostiteľ.</small>' : ""}
+      </section>` : "";
+
+    return `
+      <section class="logistics-console">
+        <header class="logistics-console__hero"><span>PRIEMYSELNÁ SIEŤ / LOGISTIKA</span><h2>PREPRAVNÉ TOKY</h2><p>Prehľad prepojených výrobných trás. Jednotlivé pásy sú dostupné v adresári.</p>
+          <div class="logistics-console__stats"><span><b>${chains.length}</b> SEGMENTOV</span><span><b>${belts.length}</b> PÁSOV V SIETI</span><span><b>${chains.filter((c) => c.some((b) => (b.items || []).some((item) => (Number(item.progress) || 0) >= 1))).length}</b> BLOKOVANÝCH TOKOV</span></div>
+        </header>
+        <nav class="logistics-view-tabs" aria-label="Zobrazenie logistiky">
+          <button type="button" data-logistics-view="segments" class="${logisticsView === "segments" ? "is-active" : ""}">FUNKČNÉ SEGMENTY</button>
+          <button type="button" data-logistics-view="belts" class="${logisticsView === "belts" ? "is-active" : ""}">ADRESÁR PÁSOV</button>
+        </nav>
+        ${logisticsView === "segments" ? (segmentCards || '<p class="logistics-empty">Zatiaľ nie sú položené žiadne prepravné pásy.</p>') + routingPanel : beltDirectory}
+      </section>`;
   }
 
   function renderResearchTab() {
