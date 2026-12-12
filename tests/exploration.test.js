@@ -334,7 +334,7 @@ test("volcanic terrain is safe outside authored lava features", () => {
 
   assert.equal(getPlayerTerrainSpeedMultiplier(state, 70.5, 66.5), 1);
   state.research.unlocked.thermal_suit = true;
-  assert.equal(getPlayerTerrainSpeedMultiplier(state, 28.5, 20.5), 1);
+  assert.equal(getPlayerTerrainSpeedMultiplier(state, 70.5, 66.5), 1);
 });
 
 
@@ -345,7 +345,7 @@ test("biome weather modifiers are separate from authored physical terrain featur
   const rustlands = [12.5, 12.5];
   const copperDunes = [62.5, 20.5];
   const siliconHighlands = [20.5, 4.5];
-  const carbonBasin = [44.5, 60.5];
+  const carbonBasin = [20.5, 60.5];
   const volcanicRift = [70.5, 66.5];
 
   assert.equal(getPlayerTerrainSpeedMultiplier(state, ...rustlands), 1, "rustlands ground is not divided into arbitrary speed tiles");

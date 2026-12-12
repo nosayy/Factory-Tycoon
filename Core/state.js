@@ -6,7 +6,7 @@ import { createBiomeEventState } from "./biome-events.js";
 
 export const MAP_SIZE = 80;
 const LEGACY_MAP_SIZE = 34;
-const WORLD_LAYOUT_VERSION = 3;
+const WORLD_LAYOUT_VERSION = 4;
 const migrateVersionTwoCoordinate = (value) => {
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) return value;

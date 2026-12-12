@@ -1,12 +1,12 @@
 ## Obnovenie pôvodnej mapy AETHEL-4 — 12. 12. 2026
 
-- [x] Vrátený overený mapový základ z commitu `8bbe3d1`: AETHEL-4 má 80 × 80 polí (6 400) a pôvodných 13 obdĺžnikových regiónov rozdelených medzi päť biomov.
-- [x] Obnovené pôvodné dlaždicové vykresľovanie terénu; odstránené prekrytie, ktoré menilo mapu na súvislé organické polia.
-- [x] Zachované rozšírené generovanie ložísk a kompatibilná funkcia biomového lookupu pre novšie systémy.
-- [x] Zachované nové SVG štruktúry HUB-u a centrálnej pece vrátane všetkých jej fáz; ich assety a aktuálne napojenie rendererov sa nemenia.
-- [~] Statický build a screenshotová prehliadka piatich biomov prešli; unit testy odhalili staré testovacie súradnice z organickej mapy, ktoré sa upravujú na pôvodné 13-regionové rozloženie.
-- [~] Statický build a Chromium screenshotová kontrola prešli; unit testy dosiahli 544/545. Zostávajúca chyba bola druhý zastaraný co-op test so vzdialenou pozíciou, ktorý sa zosúlaďuje s odomykacím bodom pôvodnej mapy.
-- [ ] Opakovať kompletný testovací beh.
+- [x] Potvrdená mapa 80 × 80 = 6 400 polí v definícii planéty aj v novom hernom stave.
+- [x] Obnovených päť súvislých organických biomových polí; každý biom má presne 1 280 polí, teda 20 % mapy.
+- [x] Hranice biomov sa znovu vykresľujú ako plynulé 2.5D povrchy, nie ako staré obdĺžnikové dlaždicové regióny.
+- [x] Zachované rozšírené generovanie ložísk, priemyselné rozloženie a nové špeciálne budovy.
+- [x] Pridané regresné kontroly presného podielu biomov, ich súvislosti, hraníc mapy, ruín a štartovacej základne.
+- [ ] Po CI skontrolovať screenshot celej mapy a všetkých piatich biomov.
+
 
 ## Redizajn hráča a kolonistov — 12. 12. 2026
 

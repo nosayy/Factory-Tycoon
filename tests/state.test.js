@@ -236,7 +236,7 @@ test("migrates default legacy drone labels to named robot callsigns", () => {
   assert.deepEqual(restored.drones.units.map((drone) => drone.name), ["ISKRA", "BLIK"]);
 });
 
-test("AETHEL-4 starts as an 80x80 map with 13 regions and all five biomes", () => {
+test("AETHEL-4 starts as an 80x80 map with five continuous biome fields", () => {
   const state = createInitialState();
   assert.equal(state.mapSize, 80);
   assert.equal(state.zones.length, 6);
@@ -245,7 +245,7 @@ test("AETHEL-4 starts as an 80x80 map with 13 regions and all five biomes", () =
     zone.x1 <= zone.x2 && zone.y1 <= zone.y2
   ));
   assert.equal(new Set(state.zones.map((zone) => zone.biome)).size, 5);
-  assert.equal(state.worldLayoutVersion, 3);
+  assert.equal(state.worldLayoutVersion, 4);
   assert.deepEqual([state.hub.x, state.hub.y], [10, 8]);
   assert.deepEqual([state.furnaceSite.x, state.furnaceSite.y], [14, 8]);
   for (let y = 0; y < 80; y++) for (let x = 0; x < 80; x++) {
@@ -253,7 +253,7 @@ test("AETHEL-4 starts as an 80x80 map with 13 regions and all five biomes", () =
   }
   assert.equal(new Set(Array.from({ length: 80 * 80 }, (_, i) =>
     getBiomeRegionAt("aethel-4", i % 80, Math.floor(i / 80)).id
-  )).size, 13);
+  )).size, 5);
   assert.ok(state.deposits.every((deposit) => deposit.x >= 0 && deposit.y >= 0 && deposit.x < 80 && deposit.y < 80));
   assert.ok(state.ruins.every((ruin) => ruin.x >= 0 && ruin.y >= 0 && ruin.x < 80 && ruin.y < 80));
   assert.ok(state.player.x >= 0 && state.player.x < 80);
