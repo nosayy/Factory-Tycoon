@@ -436,7 +436,7 @@ export function setupManagementUi(state) {
         </header>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;">
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">FLOTILA</small><strong style="display:block;font-size:22px;">${drones.length} / 2</strong></div>
-          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">STROJE V SERVISE</small><strong style="display:block;font-size:22px;">${drones.filter(d => d.targetBuildingId).length}</strong></div>
+          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">STROJE V SERVISE</small><strong style="display:block;font-size:22px;">${drones.filter(d => d.mode === "repair" && d.targetBuildingId).length}</strong></div>
         </div>
         ${drones.map((drone) => {
           const target = machines.find(b => b.id === drone.targetBuildingId);
