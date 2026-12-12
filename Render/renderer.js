@@ -230,7 +230,8 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     oy,
     vw,
     vh,
-    occupiedBoxes: []
+    occupiedBoxes: [],
+    pinLabelsToStructures: true
   };
 
   drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy, animationTime });

@@ -49,7 +49,7 @@ export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, titl
   const cx = px + pw / 2;
   const safeTile = Math.max(1, Number(tile) || 1);
   const labelWidth = Math.min(pw * 0.86, Math.max(safeTile * 1.15, String(title || "").length * safeTile * 0.105));
-  const labelHeight = Math.max(8, safeTile * 0.27);
+  const labelHeight = Math.max(7, safeTile * 0.22);
 
   ctx.save();
   // Ground contact only: special atlas sprites extend below their logical
@@ -68,14 +68,16 @@ export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, titl
   const labelX = cx - labelWidth / 2;
   const defaultLabelY = py + safeTile * 0.035;
   const belowLabelY = py + ph + safeTile * 0.18;
-  const labelBox = pickHudSafeLabelBox(
-    labelX,
-    defaultLabelY,
-    belowLabelY,
-    labelWidth,
-    labelHeight + (subtitleLines.length ? safeTile * 0.2 : 0),
-    options.hudLayout
-  );
+  const labelBox = options.hudLayout?.pinLabelsToStructures
+    ? { y: defaultLabelY, hidden: false }
+    : pickHudSafeLabelBox(
+      labelX,
+      defaultLabelY,
+      belowLabelY,
+      labelWidth,
+      labelHeight + (subtitleLines.length ? safeTile * 0.2 : 0),
+      options.hudLayout
+    );
   if (!labelBox.hidden) {
     const labelY = labelBox.y;
     ctx.fillStyle = "rgba(7, 15, 25, .88)";
@@ -87,7 +89,7 @@ export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, titl
     ctx.stroke();
 
     ctx.fillStyle = "#f8fafc";
-    ctx.font = `800 ${Math.max(7, Math.floor(safeTile * .145))}px system-ui, sans-serif`;
+    ctx.font = `800 ${Math.max(6, Math.floor(safeTile * .115))}px system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(title, cx, labelY + labelHeight * .52, labelWidth - safeTile * .12);

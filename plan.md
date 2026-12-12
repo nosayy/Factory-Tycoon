@@ -9,7 +9,7 @@
 - [x] Stavebný dock rozdelený na päť kategórií: Pásy, Ťažba, Výroba, Energia a Logistika; náhľad ceny upozorňuje na chýbajúce CR alebo materiály.
 - [x] Stavebný/demolačný dosah zväčšený na 5,5 políčka a zobrazený prerušovaným kruhom; náhľad mimo dosahu sa zafarbí načerveno a označí MIMO DOSAHU.
 - [ ] Overiť v Chromium na mobile/tablete, doladiť reálne prekrytia a kameru/štítky podľa herného screenshotu.
-- [ ] Skontrolovať ukotvenie plávajúcich štítkov budov voči svetovým súradniciam.
+- [x] Plávajúce štítky špeciálnych budov sú pevne ukotvené k ich svetovej pozícii; pri pohybe hráča sa už nepreskupujú podľa HUD kolízií. Zmenšená typografia a zachované tmavé pozadie s tenkým rámikom.
 
 ## Kompletná náhrada astronauta — 12. 12. 2026
 
