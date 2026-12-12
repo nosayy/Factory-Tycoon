@@ -116,7 +116,9 @@ const BUILDING_SVG_ASSETS = Object.freeze({
   9: "../Assets/Structures/recreation-hub-colony-center-2p5d.svg",
   10: "../Assets/Structures/clinic-medical-bay-2p5d.svg",
   11: "../Assets/Structures/logistics-office-dispatch-center-2p5d.svg",
-  12: "../Assets/Structures/nuclear-reactor-containment-core-2p5d.svg"
+  12: "../Assets/Structures/nuclear-reactor-containment-core-2p5d.svg",
+  13: "../Assets/Structures/conveyor-splitter-junction-2p5d.svg",
+  14: "../Assets/Structures/conveyor-merger-junction-2p5d.svg"
 });
 const buildingSvgImages = new Map();
 if (typeof Image !== "undefined") {

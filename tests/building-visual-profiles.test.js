@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getBuildingRenderRotation } from "../Render/machine-profiles.js";
-import { getBuildingAtlasSpriteTransform } from "../Render/visual-profiles.js";
+import { getBuildingAtlasSpriteTransform, getBuildingSpriteIndex } from "../Render/visual-profiles.js";
 
 test("building render rotation covers cardinal directions", () => {
   assert.equal(getBuildingRenderRotation({ dx: 1, dy: 0 }), 0);
@@ -61,4 +61,11 @@ test("conveyor elbow enters from the actual upstream side in all four output dir
       atExit.y - (belt.y + 0.5 + belt.dir.dy * 0.5) * 100) < 1e-6,
       "item must leave along the belt's output direction");
   }
+});
+
+
+test("all conveyor junctions and colony headquarters resolve to their dedicated sprite slots", () => {
+  assert.equal(getBuildingSpriteIndex("splitter"), 13);
+  assert.equal(getBuildingSpriteIndex("merger"), 14);
+  assert.equal(getBuildingSpriteIndex("hub"), 0);
 });

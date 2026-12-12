@@ -1078,3 +1078,14 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Vrták má správne rozmery 1 × 1 namiesto chybného 2 × 2; môže sa umiestniť priamo na jedno ložisko.
 - [x] Test rozmerov overuje dátovú definíciu aj výsledný footprint zo simulačného jadra.
 - [ ] Po commite potvrdiť výsledok v CI; vizuálna kontrola v mobilnom prehliadači ešte neprebehla.
+
+
+## Kompletný redizajn budov — piaty balík (12. 12. 2026)
+
+- [x] Rozdeľovač: nový 2.5D izometrický jednopolíčkový dopravníkový uzol s tromi ramenami a jasným smerovaním toku.
+- [x] Zlučovač: nový samostatný jednopolíčkový dopravníkový uzol s dvoma vstupmi a jedným výstupom; fialové akcenty ho odlišujú od rozdeľovača.
+- [x] HUB: kompletne prekreslené hlavné kolónne veliteľstvo s centrálnou presklenou kupolou, riadiacim jadrom, bočnými technologickými krídlami a izometrickou platformou.
+- [x] Rozdeľovač a zlučovač napojené na atlas indexy 13–14; existujúce mapovania 1–12 zachované. HUB používa aktualizovaný SVG cez existujúci špeciálny renderer.
+- [x] Doplnený test, že rozdeľovač, zlučovač a HUB smerujú na správne sprite indexy.
+- [ ] Po CI vizuálne skontrolovať screenshoty v hre; samotné SVG a mapovania sú commitnuté, ale mobilné screenshot QA ešte nie je potvrdené.
+- [ ] Ďalší balík: špeciálne stavby Mapy 1 — centrálna pec, expedícia a predajné miesto.
