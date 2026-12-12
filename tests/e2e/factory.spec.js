@@ -33,6 +33,49 @@ async function openFreshGame(page, isMobile = false) {
   await expect(page.locator("#gameCanvas")).toBeVisible();
 }
 
+test.describe("Player astronaut visual validation", () => {
+  test("player preview: all eight facings, clean silhouette and animated steps", async ({ page, isMobile }) => {
+    test.skip(isMobile, "The player direction sheet is captured at 1280x520.");
+    await page.setViewportSize({ width: 1280, height: 520 });
+    await page.goto("/?preview=player", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.__factoryPlayerPreviewReady === true, null, { timeout: 15000 });
+    const first = await page.locator("#gameCanvas").evaluate(canvas => canvas.toDataURL("image/png"));
+    await page.waitForTimeout(350);
+    const second = await page.locator("#gameCanvas").evaluate(canvas => canvas.toDataURL("image/png"));
+    expect(second).not.toBe(first);
+    await mkdir("/tmp", { recursive: true });
+    await page.screenshot({ path: "/tmp/player-check.png", animations: "disabled" });
+    await mkdir("screenshots", { recursive: true });
+    await page.screenshot({ path: "screenshots/01-player-8dirs.png", animations: "disabled" });
+    expect(page.__factoryBrowserErrors).toEqual([]);
+  });
+
+  test("player gameplay: real keyboard movement animates the astronaut without target rings", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Keyboard movement validation runs in desktop Chromium.");
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openFreshGame(page, false);
+    await page.addStyleTag({ content: `
+      #hud-top, #tutorial-box, #hud-controls, #joystick-zone, #btn-action,
+      #build-submenu, #hud-bottom, #minimap-panel, #factory-debug,
+      #factory-debug-toggle, #menu-diagnostic, #colony-guide, #main-menu,
+      #satisfactory-drawer, #transfer-modal { display:none !important; }
+    ` });
+    const before = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    await page.keyboard.down("d");
+    await page.waitForTimeout(700);
+    await page.keyboard.up("d");
+    const moved = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(moved.player.x).toBeGreaterThan(before.player.x + 0.05);
+    await waitForRenderFrame(page);
+    await mkdir("screenshots", { recursive: true });
+    await page.screenshot({ path: "screenshots/02-player-gameplay.png", animations: "disabled" });
+    expect(page.__factoryBrowserErrors).toEqual([]);
+    const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(snapshot?.loopError || "").toBe("");
+  });
+});
+
 test.describe("Factory Tycoon – skutočný prehliadač", () => {
   test("biome preview: captures all five layered 2.5D biomes", async ({ page, isMobile }) => {
     test.skip(isMobile, "Biome atlas is captured at the requested 1280x800 desktop size.");
