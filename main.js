@@ -750,5 +750,14 @@ function loop(now) {
 }
 
 updateHud();
-menuApi?.openMenu?.();
+if (window.__factoryBuildingPreviewMode === true) {
+  // A shareable visual inspection route: use a disposable fresh state and the
+  // same production renderer/atlas as gameplay, without opening the menu/HUD.
+  document.getElementById("main-menu")?.classList.add("hidden");
+  window.__factoryDebugVisitBuildingShowcase?.();
+  document.getElementById("tutorial-box")?.classList.add("hidden");
+  window.__factoryBuildingPreviewReady = true;
+} else {
+  menuApi?.openMenu?.();
+}
 requestAnimationFrame(loop);
