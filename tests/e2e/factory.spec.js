@@ -482,11 +482,11 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
 
     await page.locator("#btn-backpack").click();
     await expect(page.locator("#satisfactory-drawer")).toBeVisible();
-    const iron = page.locator('#satisfactory-drawer [data-select-item="iron_ore"]');
-    await expect(iron).toBeVisible();
-    await iron.click();
+    const copper = page.locator('#satisfactory-drawer [data-select-item="copper_ore"]');
+    await expect(copper).toBeVisible();
+    await copper.click();
     const selected = await page.evaluate(() => window.__factoryDebugSnapshot?.());
-    expect(selected.player.activeItem).toBe("iron_ore");
+    expect(selected.player.activeItem).toBe("copper_ore");
     await page.locator("#btn-close-inv").click();
   });
 
