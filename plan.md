@@ -1030,3 +1030,14 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Po dokončení aktuálneho CI skontrolovať konkrétny prvý zlyhaný scenár a opraviť jeho príčinu.
 
 - [x] Hot-path doplnené o cache viditeľných HUD obdĺžnikov; DOM merania a computed-style čítania už neprebiehajú pri každom vykreslenom frame, ale spolu s HUD synchronizáciou 10× za sekundu.
+
+
+## Kompletný redizajn budov — prvý balík (12. 12. 2026)
+
+- [x] Začatý nový jednotný redizajn všetkých budov bez výnimky; predchádzajúce grafické návrhy sa nepovažujú za finálne.
+- [x] Nový 2.5D izometrický SVG návrh vrtáka: pancierované telo, teleskopická ťažobná hlava, hydraulika, kovový podstavec a cyan pracovné svetlá.
+- [x] Nový 2.5D izometrický SVG návrh generátora: samostatná turbína, chladiace rebrá, energetické jadro, výfuky a zelené prevádzkové svetlá.
+- [x] Nový 2.5D izometrický SVG návrh tavnej pece: žeravá taviaca komora, žiaruvzdorné pancierovanie, komíny, prívodné potrubia a oranžové tepelné akcenty.
+- [x] Tri SVG sprite-y napojené do existujúceho building renderer atlas API; zachované existujúce indexy a fallback pri nedostupnom obrázku.
+- [ ] Spustiť unit testy, build a Chromium vizuálny záber; skontrolovať veľkosť, izometrický uhol, ostré hrany a zarovnanie v hre.
+- [ ] Pokračovať ďalšími tromi budovami; následne postupovať po trojiciach, kým nebude prekreslený celý katalóg vrátane HUB-u, špeciálnych stavieb a už predtým prekreslených objektov.

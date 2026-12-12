@@ -105,7 +105,32 @@ export function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alp
 
 export function drawIndustrialDecorationAtlas() { return false; }
 export function isBuildingAtlasReady() { return false; }
-export function drawBuildingAtlasSprite() { return false; }
+const BUILDING_SVG_ASSETS = Object.freeze({
+  1: "../Assets/Structures/miner-extractor-2p5d.svg",
+  2: "../Assets/Structures/smelter-foundry-2p5d.svg",
+  3: "../Assets/Structures/generator-power-core-2p5d.svg"
+});
+const buildingSvgImages = new Map();
+if (typeof Image !== "undefined") {
+  for (const [index, path] of Object.entries(BUILDING_SVG_ASSETS)) {
+    const image = new Image();
+    image.decoding = "async";
+    image.src = new URL(path, import.meta.url).href;
+    buildingSvgImages.set(Number(index), image);
+  }
+}
+export function drawBuildingAtlasSprite(ctx, index, x, y, width, height, alpha = 1) {
+  const image = buildingSvgImages.get(Number(index));
+  if (!image || !image.complete || !image.naturalWidth || !ctx?.drawImage) return false;
+  ctx.save();
+  ctx.globalAlpha *= Math.max(0, Math.min(1, Number(alpha) || 0));
+  ctx.drawImage(image, x, y, width, height);
+  ctx.restore();
+  return true;
+}
+export function isBuildingAtlasReady() {
+  return [...buildingSvgImages.values()].some((image) => image.complete && image.naturalWidth > 0);
+}
 
 const STRUCTURE_SVG_ASSETS = Object.freeze({
   hub: "../Assets/Structures/hub-main-colony-headquarters.svg",

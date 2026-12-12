@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>Miner extractor — industrial 2.5D isometric</title>
+<defs>
+ <linearGradient id="top" x2=".8" y2="1"><stop stop-color="#9fb4c0"/><stop offset=".48" stop-color="#536b7b"/><stop offset="1" stop-color="#263b4a"/></linearGradient>
+ <linearGradient id="side" x2="0" y2="1"><stop stop-color="#526a79"/><stop offset="1" stop-color="#172a38"/></linearGradient>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#d4e0e5"/><stop offset=".5" stop-color="#718796"/><stop offset="1" stop-color="#304554"/></linearGradient>
+ <linearGradient id="cyan" x2="0" y2="1"><stop stop-color="#d9ffff"/><stop offset=".45" stop-color="#42d9ee"/><stop offset="1" stop-color="#087eaa"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="13"/></filter>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="256" cy="414" rx="190" ry="48" fill="#07121c" opacity=".42" filter="url(#shadow)"/>
+<!-- heavy diamond foundation -->
+<path d="M256 332 451 408 256 487 61 408Z" fill="#182a37" stroke="#0a1721" stroke-width="9"/>
+<path d="M61 408v25l195 78v-24Z" fill="#263e4d" stroke="#101e29" stroke-width="6"/>
+<path d="M451 408v25l-195 78v-24Z" fill="#40596a" stroke="#101e29" stroke-width="6"/>
+<path d="M83 407 256 340 429 407 256 476Z" fill="#536b79" stroke="#b0c1c9" stroke-width="5"/>
+<path d="M111 407 256 351 401 407 256 464Z" fill="#253b49" stroke="#142631" stroke-width="4"/>
+<path d="M126 407 256 357 386 407" fill="none" stroke="#f4b64d" stroke-width="6" stroke-dasharray="14 10"/>
+<!-- lower rotating extraction collar -->
+<path d="M171 315 256 274 341 315v40l-85 43-85-43Z" fill="#182b39" stroke="#0c1a25" stroke-width="7"/>
+<path d="m171 315 85-41 85 41-85 44Z" fill="url(#top)" stroke="#101e29" stroke-width="5"/>
+<path d="M171 315v40l85 43v-39Z" fill="#344c5c"/>
+<path d="M341 315v40l-85 43v-39Z" fill="#243b4b"/>
+<!-- armored body -->
+<path d="M183 150 256 112 329 150v166l-73 38-73-38Z" fill="url(#steel)" stroke="#0c1923" stroke-width="9"/>
+<path d="M183 150 256 188v166l-73-38Z" fill="#526b7a" stroke="#1b2c38" stroke-width="4"/>
+<path d="M256 188 329 150v166l-73 38Z" fill="url(#side)" stroke="#101e29" stroke-width="4"/>
+<path d="m183 150 73-38 73 38-73 38Z" fill="#b7c7cf" stroke="#182a36" stroke-width="7"/>
+<!-- segmented side armor -->
+<g stroke="#182b38" stroke-width="4">
+ <path d="m195 164 49 25v47l-49-25Z" fill="#8398a4"/>
+ <path d="m195 245 49 25v42l-49-25Z" fill="#3c5667"/>
+ <path d="m268 189 48-25v48l-48 25Z" fill="#526b7a"/>
+ <path d="m268 270 48-25v42l-48 25Z" fill="#718694"/>
+</g>
+<!-- central telescopic drill assembly -->
+<path d="M221 147 256 128 291 147v111l-35 18-35-18Z" fill="#172a38" stroke="#0a1721" stroke-width="6"/>
+<path d="m230 153 26-14 26 14v84l-26 14-26-14Z" fill="#314b5b" stroke="#a9bbc4" stroke-width="4"/>
+<path d="m239 164 17-9 17 9v64l-17 9-17-9Z" fill="#0c1c28" stroke="#4c6878" stroke-width="4"/>
+<path d="M256 170v52" stroke="#5ee8f5" stroke-width="9" filter="url(#glow)"/>
+<path d="M256 250v77" stroke="#1a2c39" stroke-width="28" stroke-linecap="round"/>
+<path d="M256 250v77" stroke="url(#steel)" stroke-width="17" stroke-linecap="round"/>
+<path d="M256 311 225 357l31-12 31 12Z" fill="#a8bac3" stroke="#182a35" stroke-width="5"/>
+<path d="m256 345-13 27 13-7 13 7Z" fill="#5be4f3" stroke="#17303d" stroke-width="3" filter="url(#glow)"/>
+<!-- hydraulic side pistons -->
+<g stroke-linecap="round"><path d="M197 213 167 237v70" stroke="#101e29" stroke-width="19"/><path d="M197 213 167 237v70" stroke="#a4b7c1" stroke-width="9"/><path d="M315 213 345 237v70" stroke="#101e29" stroke-width="19"/><path d="M315 213 345 237v70" stroke="#8299a7" stroke-width="9"/></g>
+<g fill="#55e4f3" stroke="#102432" stroke-width="4"><circle cx="167" cy="306" r="10"/><circle cx="345" cy="306" r="10"/></g>
+<!-- top sensor and exhaust -->
+<path d="M238 119V78l18-13 18 13v41" fill="#405969" stroke="#101d28" stroke-width="6"/>
+<path d="M245 82h22M245 94h22" stroke="#5ce5f2" stroke-width="5"/>
+<path d="M256 65V38" stroke="#d7e5ea" stroke-width="7" stroke-linecap="round"/>
+<circle cx="256" cy="31" r="10" fill="#b8ffff" stroke="#168ca8" stroke-width="4" filter="url(#glow)"/>
+<!-- access panels, vents, hazard trim -->
+<path d="m190 284 35 18v24l-35-18Z" fill="#152a38" stroke="#a7bac4" stroke-width="4"/>
+<path d="m196 290 23 12" stroke="#58e2ef" stroke-width="5"/>
+<path d="m287 284 35-18v24l-35 18Z" fill="#142735" stroke="#93aab6" stroke-width="4"/>
+<g stroke="#b7c7ce" stroke-width="4"><path d="m294 277 22-11m-22 20 22-11m-22 20 22-11"/></g>
+<path d="M204 359 256 385 308 359" fill="none" stroke="#f2b34b" stroke-width="7"/>
+<g fill="#eaf7fa" stroke="#142631" stroke-width="3"><circle cx="197" cy="158" r="4"/><circle cx="315" cy="158" r="4"/><circle cx="197" cy="303" r="4"/><circle cx="315" cy="303" r="4"/></g>
+<path d="M108 409 256 468 404 409" fill="none" stroke="#6de9f4" stroke-width="4" opacity=".7"/>
+</svg>
