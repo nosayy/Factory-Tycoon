@@ -1,3 +1,15 @@
+## 2.5D SVG predmety a vizuál logistiky — 12. 12. 2026
+
+- [x] Vytvorený nový SVG atlas `Assets/item-sprite-atlas.svg` s 37 samostatnými bunkami pre všetky položky z `Data/items.js`: rudy, ingoty, kryštály, komponenty a zásoby kolónie. Každý sprite má samostatnú siluetu, objemové svetlo, farebný materiál a mäkký tieň.
+- [x] Pridaný `Render/item-sprite-renderer.js` a spoločná definícia rozloženia v `Render/textureAtlases.js`. Renderovanie položiek používa rovnaké atlasové bunky a identifikátory.
+- [x] Dopravníkový náklad už nepoužíva iba farebný štvorček: vykresľuje sa SVG sprite s kontaktným tieňom. Rovnaké sprite obrázky sú použité aj v kartách inventára a v bufferoch rozdeľovača/zlučovača.
+- [x] Rozdeľovač a zlučovač prekreslené na nízke 2.5D kovové telesá s podstavcom, horným krytom, portovými objímkami a odlíšenými vstupmi/výstupmi.
+- [x] Pridaný `?preview=logistics` s ukážkami priameho pásu, otočeného smeru, L zákruty, T vetvenia, kríženia, rozdeľovača, zlučovača a katalógom všetkých 37 položiek.
+- [x] Pridaný unit test, ktorý overuje 37 jedinečných sprite indexov a hranice atlasu. Pridaný Playwright desktop scenár pre logistický náhľad.
+- [~] CI a vizuálna kontrola screenshotov ešte čakajú na dokončenie po otvorení PR #2. Očakávané finálne cesty: `screenshots/01-logistics-preview.png` a `screenshots/02-gameplay-mobile.png`.
+- [~] Samostatný systém potrubí a kvapalín v aktuálnom dátovom modeli hry nie je implementovaný (neexistuje typ stavby pipe ani jeho simulácia). Potrubia preto nie sú predstierané ako funkčná herná mechanika; doplniť ich až spolu so skutočným fluid systémom.
+- PR #2: https://github.com/nosayy/Factory-Tycoon/pull/2 — otvorený, nezlúčený.
+
 ## Dokončenie SVG postáv a dronov — 12. 12. 2026
 
 - [x] Vytvorený samostatný SVG atlas hráča a AI pracovníkov: hráč + 8 profesií, každá vo 4 izometrických smeroch (JV, SV, SZ, JZ).
@@ -17,7 +29,7 @@
 
 ## Vizuálne dokončenie biomov — rozpracované
 
-- Vetva: `visual/biome-decoration-completion`; PR: #1 (draft, nezlučovať do `main`, kým nie sú dokončené otvorené body).
+- Vetva: `visual/biome-decoration-completion`; PR #1 je zlúčený do `main` (merge commit `f32bb23`).
 - SVG atlas prírodných dekorácií obsahuje 15 buniek — 3 varianty pre každý z 5 biomov. Výber je deterministický podľa súradníc; spoločné SVG osvetlenie a mäkké zemné tiene sú aplikované.
 - Pridaný samostatný päťbunkový SVG atlas priemyselných dekorácií: servisná lampa, plot, potrubie, debny a výstražná značka. V hre sa zobrazujú okolo HUB-u; ich skupina je radená podľa svetovej osi Y. V biome preview je samostatný katalógový riadok všetkých piatich prvkov.
 - Pridaný `?preview=biomes`: päť panelov s terénnymi materiálmi, povrchovými detailmi, vegetáciou/kryštálmi a ukážkovými budovami.
