@@ -38,7 +38,7 @@ test.describe("Player astronaut visual validation", () => {
     test.skip(isMobile, "The player direction sheet is captured at 1280x520.");
     await page.setViewportSize({ width: 1280, height: 520 });
     await page.goto("/?preview=player", { waitUntil: "domcontentloaded" });
-    await page.addStyleTag({ content: "#main-menu, #hud-top, #tutorial-box, #hud-controls, #factory-debug, #factory-debug-toggle { display:none !important; }" });
+    await page.addStyleTag({ content: "#main-menu, #hud-top, #tutorial-box, #hud-controls, #hud-bottom, #joystick-zone, #btn-action, #minimap-panel, #factory-debug, #factory-debug-toggle { display:none !important; }" });
     await page.waitForFunction(() => window.__factoryPlayerPreviewReady === true, null, { timeout: 15000 });
     const first = await page.locator("#gameCanvas").evaluate(canvas => canvas.toDataURL("image/png"));
     await page.waitForTimeout(350);
@@ -68,12 +68,12 @@ test.describe("Player astronaut visual validation", () => {
     const before = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     await page.keyboard.down("d");
     await page.waitForTimeout(700);
-    await page.keyboard.up("d");
     const moved = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(moved.player.x).toBeGreaterThan(before.player.x + 0.05);
     await waitForRenderFrame(page);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/02-player-gameplay.png", animations: "disabled" });
+    await page.keyboard.up("d");
     expect(page.__factoryBrowserErrors).toEqual([]);
     const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(snapshot?.loopError || "").toBe("");
