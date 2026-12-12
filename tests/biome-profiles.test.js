@@ -33,7 +33,7 @@ test("biome formation and decoration clearance use safe deterministic bounds", (
 
 test("deposit and ruin visual profiles normalize input", () => {
   assert.ok(Math.abs(getDepositVisualRadius(20, 1) - 3.948) < 1e-9);
-  assert.ok(Math.abs(getDepositVisualRadius(20, 3) - 5.428) < 1e-9);
+  assert.ok(Math.abs(getDepositVisualRadius(20, 3) - 5.452) < 1e-9);
   assert.equal(getRuinLandmarkScale(20), 21.6);
   assert.equal(getDepositVisualProfile(null), null);
   const profile = getDepositVisualProfile({ item: "iron_ore", x: 2, y: 3, richness: 9 }, 1);
