@@ -116,9 +116,11 @@ export function drawRuinAtlasSprite(ctx, ruin, cx, cy, size) {
   return true;
 }
 
-const BIOME_DECORATION_INDEX = Object.freeze({ strata: 0, dune: 1, crystal: 2, mire: 3, lava: 4 });
-export function getBiomeDecorationAtlasIndex(motif) {
-  return Object.prototype.hasOwnProperty.call(BIOME_DECORATION_INDEX, motif) ? BIOME_DECORATION_INDEX[motif] : 0;
+const BIOME_DECORATION_INDEX = Object.freeze({ strata: 0, dune: 3, crystal: 6, mire: 9, lava: 12 });
+export function getBiomeDecorationAtlasIndex(motif, variant = 0) {
+  const base = Object.prototype.hasOwnProperty.call(BIOME_DECORATION_INDEX, motif) ? BIOME_DECORATION_INDEX[motif] : 0;
+  const variation = Number.isFinite(Number(variant)) ? Math.abs(Math.floor(Number(variant))) % 3 : 0;
+  return base + variation;
 }
 const decorationAtlasLayout = TEXTURE_ATLASES.decorations;
 const decorationAtlasImage = typeof Image !== "undefined" ? new Image() : null;
@@ -134,15 +136,42 @@ if (decorationAtlasImage) {
   };
   decorationAtlasImage.src = new URL(decorationAtlasLayout.src, import.meta.url).href;
 }
-export function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alpha = 1) {
+export function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alpha = 1, variant = 0) {
   const source = decorationAtlasBitmap || (decorationAtlasImage?.complete && decorationAtlasImage.naturalWidth ? decorationAtlasImage : null);
-  const cell = getAtlasCellRect(decorationAtlasLayout, getBiomeDecorationAtlasIndex(motif));
+  const cell = getAtlasCellRect(decorationAtlasLayout, getBiomeDecorationAtlasIndex(motif, variant));
   if (!source || !cell) return false;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(sway);
   ctx.globalAlpha *= alpha;
   ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, -size / 2, -size, size, size);
+  ctx.restore();
+  return true;
+}
+
+const industrialDecorationAtlasLayout = TEXTURE_ATLASES.industrialDecorations;
+const industrialDecorationAtlasImage = typeof Image !== "undefined" ? new Image() : null;
+let industrialDecorationAtlasBitmap = null;
+if (industrialDecorationAtlasImage) {
+  industrialDecorationAtlasImage.decoding = "async";
+  industrialDecorationAtlasImage.onload = () => {
+    if (typeof createImageBitmap !== "function") return;
+    createImageBitmap(industrialDecorationAtlasImage).then((bitmap) => {
+      industrialDecorationAtlasBitmap?.close?.();
+      industrialDecorationAtlasBitmap = bitmap;
+    }).catch(() => {});
+  };
+  industrialDecorationAtlasImage.src = new URL(industrialDecorationAtlasLayout.src, import.meta.url).href;
+}
+
+export function drawIndustrialDecorationAtlas(ctx, type, cx, cy, size, alpha = 1) {
+  const index = ({ lamp: 0, fence: 1, pipe: 2, crates: 3, sign: 4 })[type];
+  const source = industrialDecorationAtlasBitmap || (industrialDecorationAtlasImage?.complete && industrialDecorationAtlasImage.naturalWidth ? industrialDecorationAtlasImage : null);
+  const cell = getAtlasCellRect(industrialDecorationAtlasLayout, index);
+  if (!source || !cell) return false;
+  ctx.save();
+  ctx.globalAlpha *= Math.max(0, Math.min(1, Number(alpha) || 0));
+  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, cx - size / 2, cy - size, size, size);
   ctx.restore();
   return true;
 }

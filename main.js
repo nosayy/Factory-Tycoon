@@ -25,12 +25,16 @@ import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, st
 import { getDaylight } from "./Core/environment.js";
 import {
   drawBuildingAtlasSprite,
+  drawBiomeDecorationAtlas,
+  drawIndustrialDecorationAtlas,
+  drawBiomeTerrainAtlas,
   isBuildingAtlasReady,
   drawSpecialStructureSprite,
   isSpecialStructureAtlasReady
 } from "./Render/atlas-renderer.js";
 import { getBuildingSpriteIndex } from "./Render/visual-profiles.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
+import { drawSvgCharacter, drawSvgDrone, areCharacterSpritesReady } from "./Render/character-sprite-renderer.js";
 import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js?v=debug-touch-copy-v3";
 
 const debugConsole = installDebugConsole();
@@ -72,6 +76,7 @@ if (window.__factoryDebugMode === true) {
     environmentElapsed: Number(state.environment?.elapsed) || 0,
     furnaceCompleted: Boolean(state.furnaceSite?.completed),
     colonistCount: Array.isArray(state.colony?.colonists) ? state.colony.colonists.length : 0,
+    droneCount: Array.isArray(state.drones?.units) ? state.drones.units.length : 0,
     placedBuildings: Array.isArray(state.placedBuildings) ? state.placedBuildings.length : 0,
     floatingButtons: floatingActionButtons.map(({ id, x, y, r }) => ({ id, x, y, r })),
     unlockedZones: Array.isArray(state.zones) ? state.zones.filter(zone => zone.unlocked).length : 0
@@ -95,6 +100,17 @@ if (window.__factoryDebugMode === true) {
   window.__factoryDebugClearQaBots = () => {
     state._qaBotPositions = [];
     return true;
+  };
+  window.__factoryDebugPopulateDronesNearCamera = () => {
+    const center = state.camera || { x: state.player?.x || 40, y: state.player?.y || 40 };
+    state.drones ||= { units: [], nextId: 1 };
+    state.drones.units = [
+      { id: "qa-drone-repair", name: "ISKRA", mode: "repair", battery: 96, visualTier: 1, qaRoute: { from: { x: center.x - 3, y: center.y - 1 }, to: { x: center.x + 2, y: center.y - 1 } } },
+      { id: "qa-drone-supply", name: "BLIK", mode: "supply", battery: 88, itemId: "iron_plate", visualTier: 2, qaRoute: { from: { x: center.x - 2, y: center.y + 1 }, to: { x: center.x + 2, y: center.y + 2 } } },
+      { id: "qa-drone-logistics", name: "VOLT", mode: "logistics", battery: 74, itemId: "copper_plate", visualTier: 3, qaRoute: { from: { x: center.x - 2, y: center.y + 3 }, to: { x: center.x + 3, y: center.y - 2 } } }
+    ];
+    state._qaDroneAnchor = { x: center.x, y: center.y };
+    return state.drones.units.length;
   };
   // Visual-tour seam: unlocks and frames one authored biome only for QA.
   // It is exposed solely under ?debug and never changes ordinary player saves.
@@ -643,6 +659,130 @@ function syncMachineAudio() {
 }
 
 
+
+function drawBiomePreviewGallery(context, vw, vh) {
+  if (!context) return;
+  const biomes = [
+    { id: "rustlands", name: "RUSTLANDS", motif: "strata", base: "#332820", accent: "#9b6840", buildings: ["hub", "smelter", "storage"] },
+    { id: "copper_dunes", name: "COPPER DUNES", motif: "dune", base: "#473021", accent: "#e28a45", buildings: ["miner", "refinery", "generator"] },
+    { id: "silicon_highlands", name: "SILICON HIGHLANDS", motif: "crystal", base: "#263848", accent: "#78d8ef", buildings: ["assembler", "research_station", "storage"] },
+    { id: "carbon_basin", name: "CARBON BASIN", motif: "mire", base: "#27322f", accent: "#8da18b", buildings: ["generator", "refinery", "logistics_office"] },
+    { id: "volcanic_rift", name: "VOLCANIC RIFT", motif: "lava", base: "#3e2528", accent: "#fb784a", buildings: ["nuclear_reactor", "smelter", "hub"] }
+  ];
+  const margin = 14, gap = 10, panelW = (vw - margin * 2 - gap * 4) / 5;
+  const panelY = 58, panelH = vh - 76;
+  context.save();
+  context.fillStyle = "rgba(7, 15, 23, .94)";
+  context.fillRect(0, 0, vw, vh);
+  context.fillStyle = "#e7f6fb";
+  context.font = "800 20px system-ui,sans-serif";
+  context.textAlign = "left";
+  context.fillText("AETHEL-4  /  BIOME ATLAS", margin, 30);
+  context.fillStyle = "#9bb6c3";
+  context.font = "600 10px system-ui,sans-serif";
+  context.textAlign = "right";
+  context.fillText("TERÉN • PRECHODY • DEKORÁCIE • PRIEMYSEL", vw - margin, 30);
+  const terrainColors = {
+    strata: ["#332820", "#49372a"], dune: ["#473021", "#68452b"],
+    crystal: ["#263848", "#355366"], mire: ["#27322f", "#3b4a3f"],
+    lava: ["#3e2528", "#5a3030"]
+  };
+  biomes.forEach((biome, index) => {
+    const x = margin + index * (panelW + gap);
+    context.fillStyle = "rgba(28, 43, 55, .88)";
+    context.fillRect(x, panelY, panelW, panelH);
+    context.strokeStyle = biome.accent + "aa";
+    context.lineWidth = 1.4;
+    context.strokeRect(x, panelY, panelW, panelH);
+    context.fillStyle = "#edf7fa";
+    context.font = "800 12px system-ui,sans-serif";
+    context.textAlign = "center";
+    context.fillText(biome.name, x + panelW / 2, panelY + 22);
+    const groundY = panelY + 42, groundH = panelH - 150;
+    const gradient = context.createLinearGradient(x, groundY, x + panelW, groundY + groundH);
+    gradient.addColorStop(0, terrainColors[biome.motif][0]);
+    gradient.addColorStop(1, terrainColors[biome.motif][1]);
+    context.fillStyle = gradient;
+    context.fillRect(x + 8, groundY, panelW - 16, groundH);
+    context.save();
+    context.beginPath();
+    context.rect(x + 8, groundY, panelW - 16, groundH);
+    context.clip();
+    const tile = Math.max(24, Math.min(42, panelW / 5.4));
+    for (let gy = 0; gy < groundH; gy += tile * .5) {
+      for (let gx = 0; gx < panelW - 16; gx += tile) {
+        const px = x + 8 + gx + ((Math.floor(gy / (tile * .5)) % 2) * tile * .5);
+        const py = groundY + gy;
+        context.fillStyle = ((Math.floor(gx / tile) + Math.floor(gy / tile)) % 2) ? "#ffffff0a" : "#0000000a";
+        context.beginPath();
+        context.moveTo(px, py + tile * .25);
+        context.lineTo(px + tile * .5, py);
+        context.lineTo(px + tile, py + tile * .25);
+        context.lineTo(px + tile * .5, py + tile * .5);
+        context.closePath();
+        context.fill();
+        drawBiomeTerrainAtlas(context, biome.motif, px, py, tile, Math.floor(gx / tile), Math.floor(gy / tile));
+      }
+    }
+    // A soft edge wash represents the transition band and keeps the terrain layers legible.
+    const edge = context.createLinearGradient(x + 8, groundY, x + panelW - 8, groundY + groundH);
+    edge.addColorStop(0, biome.accent + "18");
+    edge.addColorStop(.5, "rgba(0,0,0,0)");
+    edge.addColorStop(1, biome.accent + "12");
+    context.fillStyle = edge;
+    context.fillRect(x + 8, groundY, panelW - 16, groundH);
+    // Three authored SVG prop variants are mixed deterministically over each terrain sample.
+    for (let prop = 0; prop < 7; prop++) {
+      const px = x + 24 + ((prop * 37 + index * 19) % Math.max(40, panelW - 48));
+      const py = groundY + 42 + ((prop * 53 + index * 17) % Math.max(55, groundH - 70));
+      drawBiomeDecorationAtlas(context, biome.motif, px, py, tile * (1.1 + (prop % 3) * .16), Math.sin(prop * .7) * .025, .9, prop % 3);
+    }
+    // A faint industrial service path and two material nodes add scale and a readable surface layer.
+    context.strokeStyle = biome.accent + "66";
+    context.lineWidth = 5;
+    context.beginPath();
+    context.moveTo(x + 16, groundY + groundH * .72);
+    context.lineTo(x + panelW * .48, groundY + groundH * .61);
+    context.lineTo(x + panelW - 16, groundY + groundH * .72);
+    context.stroke();
+    context.fillStyle = biome.accent + "99";
+    for (let n = 0; n < 3; n++) {
+      const nx = x + 28 + n * (panelW - 56) / 2, ny = groundY + groundH * (.34 + (n % 2) * .25);
+      context.beginPath(); context.ellipse(nx, ny, 8, 4, -.2, 0, Math.PI * 2); context.fill();
+    }
+    context.restore();
+    // Industrial SVG props are shown as a compact inspection row as well as
+    // being scattered around the HUB in the live world renderer.
+    const industrialTypes = ["lamp", "fence", "pipe", "crates", "sign"];
+    const industrialY = groundY + groundH - 122;
+    industrialTypes.forEach((type, slot) => {
+      const px = x + panelW * (0.17 + slot * 0.165);
+      drawIndustrialDecorationAtlas(context, type, px, industrialY, Math.min(34, panelW * 0.15), 0.98);
+    });
+    context.fillStyle = "#b8cbd3";
+    context.font = "600 7px system-ui,sans-serif";
+    context.textAlign = "center";
+    context.fillText("LAMP • PLOT • POTRUBIE • DEBNY • ZNAČKA", x + panelW / 2, industrialY + 18);
+    // Two 2.5D buildings per biome sit on the same terrain stage as the props.
+    const buildingY = groundY + groundH - 64;
+    const buildingSize = Math.min(70, panelW * .34);
+    biome.buildings.slice(0, 2).forEach((type, slot) => {
+      const spriteIndex = getBuildingSpriteIndex(type);
+      if (spriteIndex !== null && spriteIndex !== undefined) {
+        drawBuildingAtlasSprite(context, spriteIndex, x + panelW * (.27 + slot * .46) - buildingSize / 2, buildingY - buildingSize * .78, buildingSize, buildingSize);
+      }
+    });
+    context.fillStyle = "#d8e8ed";
+    context.font = "700 9px system-ui,sans-serif";
+    context.textAlign = "center";
+    context.fillText("POVRCH  /  DETAIL  /  ATMOSFÉRA", x + panelW / 2, panelY + panelH - 83);
+    context.fillStyle = biome.accent;
+    context.font = "800 10px system-ui,sans-serif";
+    context.fillText("2.5D INDUSTRIAL BIOME", x + panelW / 2, panelY + panelH - 25);
+  });
+  context.restore();
+}
+
 function drawBuildingPreviewGallery(context, vw, vh) {
   if (!context || !isBuildingAtlasReady()) return;
   const items = [
@@ -783,6 +923,73 @@ function drawBuildingPreviewGallery(context, vw, vh) {
   context.restore();
 }
 
+
+function drawCharacterPreviewGallery(context, vw, vh, time) {
+  context.save();
+  context.fillStyle = "rgba(8, 17, 26, .94)";
+  context.fillRect(0, 0, vw, vh);
+  context.strokeStyle = "rgba(103, 232, 249, .13)";
+  context.lineWidth = 1;
+  const step = 32;
+  for (let x = -vh; x < vw + vh; x += step) {
+    context.beginPath(); context.moveTo(x, 0); context.lineTo(x - vh, vh); context.stroke();
+    context.beginPath(); context.moveTo(x, 0); context.lineTo(x + vh, vh); context.stroke();
+  }
+  context.fillStyle = "#e7f1f7"; context.textAlign = "center"; context.textBaseline = "middle";
+  context.font = "800 22px system-ui,sans-serif";
+  context.fillText("CHARACTER & DRONE SVG ATLAS", vw / 2, 28);
+  context.font = "600 10px system-ui,sans-serif";
+  context.fillStyle = "#9fb6c5";
+  context.fillText("2.5D • IZOMETRICKÉ SMERY • ANIMÁCIE • KONTAKTNÉ TIENE • ZJEDNOTENÉ MATERIÁLY", vw / 2, 49);
+  if (isBuildingAtlasReady()) {
+    drawBuildingAtlasSprite(context, getBuildingSpriteIndex("hub"), vw / 2 - 66, 54, 132, 132);
+  }
+  context.fillStyle = "#dbeafe";
+  context.font = "800 12px system-ui,sans-serif";
+  context.fillText("Hráč a AI pracovníci", vw * .25, 144);
+  context.fillText("Drony • úrovne MK-I až MK-III", vw * .75, 144);
+  const roles = [
+    ["PLAYER", "player", false], ["BOTANISTA", "botanist", true], ["BANÍK", "miner", true],
+    ["TECHNIK", "technician", true], ["INŽINIER", "engineer", true], ["LOGISTIK", "logistician", true],
+    ["PRIESKUMNÍK", "scout", true], ["MEDIK", "medic", true], ["ANIMÁTOR", "entertainer", true]
+  ];
+  const directions = [{x:0,y:1,label:"JV"},{x:1,y:0,label:"SV"},{x:0,y:-1,label:"SZ"},{x:-1,y:0,label:"JZ"}];
+  const rowTop = 170, rowH = Math.min(64, (vh - rowTop - 18) / 9);
+  const colW = vw * .118;
+  const leftStart = vw * .25 - colW * 2;
+  const rightStart = vw * .75 - colW * 2;
+  for (let i = 0; i < roles.length; i++) {
+    const y = rowTop + i * rowH;
+    context.fillStyle = i % 2 ? "rgba(255,255,255,.035)" : "rgba(255,255,255,.065)";
+    context.fillRect(14, y, vw * .47 - 18, rowH - 2);
+    context.fillRect(vw * .53 + 4, y, vw * .47 - 18, rowH - 2);
+    context.fillStyle = "#b8cbd7"; context.textAlign = "left";
+    context.font = "700 9px system-ui,sans-serif";
+    context.fillText(roles[i][0], 22, y + rowH - 10);
+    for (let d = 0; d < 4; d++) {
+      const px = leftStart + d * colW + colW / 2;
+      drawSvgCharacter(context, px / 46, (y + rowH * .78) / 46, 46, time, {
+        isBot: roles[i][2], profession: roles[i][1], dirX: directions[d].x, dirY: directions[d].y,
+        animState: i % 3 === 0 ? "walk" : i % 3 === 1 ? "work" : "idle",
+        fillColor: "#38bdf8", label: "", cargo: i === 2 ? { color: "#d6a64b" } : null, workProfile: i % 3 === 1 ? {color:"#fbbf24"} : null
+      });
+      context.fillStyle = "#8ea6b6"; context.textAlign = "center";
+      context.font = "700 8px system-ui,sans-serif";
+      context.fillText(directions[d].label, px, y + rowH - 7);
+      const mode = ["repair","supply","logistics"][Math.floor(i / 3)];
+      const tier = (i % 3) + 1;
+      const rx = rightStart + d * colW + colW / 2;
+      drawSvgDrone(context, rx / 46, (y + rowH * .78) / 46, 46, time, mode.toUpperCase(), mode, i * .3, "", {loaded:mode!=="repair",color:mode==="supply"?"#86efac":"#fbbf24"}, {
+        tier, altitude: 1.4, dirX: directions[d].x, dirY: directions[d].y
+      });
+      context.fillStyle = "#8ea6b6"; context.textAlign = "center";
+      context.fillText(directions[d].label, rx, y + rowH - 7);
+    }
+  }
+  if (areCharacterSpritesReady()) window.__factoryCharactersPreviewReady = true;
+  context.restore();
+}
+
 function loop(now) {
   // Na pozadí mobilný prehliadač často obmedzí RAF; simuláciu preto
   // úplne pozastavíme a po návrate nezaúčtujeme veľký časový skok.
@@ -814,7 +1021,14 @@ function loop(now) {
       resizeCanvas();
       const { vw, vh } = getCanvasViewport();
       renderGame(ctx, state, vw, vh, getGraphicsSettings());
-      if (window.__factoryBuildingPreviewMode === true) {
+      if (window.__factoryCharacterPreviewMode === true) {
+        drawCharacterPreviewGallery(ctx, vw, vh, now / 1000);
+      } else if (window.__factoryCharacterPreviewMode === true) {
+  document.getElementById("main-menu")?.classList.add("hidden");
+  document.getElementById("tutorial-box")?.classList.add("hidden");
+} else if (window.__factoryBiomePreviewMode === true) {
+        drawBiomePreviewGallery(ctx, vw, vh);
+      } else if (window.__factoryBuildingPreviewMode === true) {
         drawBuildingPreviewGallery(ctx, vw, vh);
       }
     }
@@ -904,7 +1118,12 @@ function loop(now) {
 }
 
 updateHud();
-if (window.__factoryBuildingPreviewMode === true) {
+if (window.__factoryBiomePreviewMode === true) {
+  document.getElementById("main-menu")?.classList.add("hidden");
+  document.getElementById("tutorial-box")?.classList.add("hidden");
+  window.__factoryDebugVisitBuildingShowcase?.();
+  window.__factoryBiomePreviewReady = true;
+} else if (window.__factoryBuildingPreviewMode === true) {
   // A shareable visual inspection route: use a disposable fresh state and the
   // same production renderer/atlas as gameplay, without opening the menu/HUD.
   document.getElementById("main-menu")?.classList.add("hidden");

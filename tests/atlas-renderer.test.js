@@ -10,6 +10,7 @@ import {
   drawResourceAtlasSprite,
   drawRuinAtlasSprite,
   drawBiomeDecorationAtlas,
+  drawIndustrialDecorationAtlas,
   drawBuildingAtlasSprite,
   getSpecialStructureAtlasIndex,
   drawSpecialStructureSprite
@@ -23,7 +24,9 @@ test("atlas index helpers resolve known entries and safe fallbacks", () => {
   assert.equal(getResourceAtlasIndex("unknown"), 14);
   assert.equal(getRuinAtlasIndex("volcanic_rift"), 4);
   assert.equal(getRuinAtlasIndex("unknown"), 0);
-  assert.equal(getBiomeDecorationAtlasIndex("mire"), 3);
+  assert.equal(getBiomeDecorationAtlasIndex("mire"), 9);
+  assert.equal(getBiomeDecorationAtlasIndex("mire", 1), 10);
+  assert.equal(getBiomeDecorationAtlasIndex("mire", 2), 11);
   assert.equal(getBiomeDecorationAtlasIndex("unknown"), 0);
 });
 
@@ -33,6 +36,7 @@ test("atlas draw helpers safely report unavailable image sources in non-browser 
   assert.equal(drawResourceAtlasSprite(ctx, "iron_ore", 0, 0, 4), false);
   assert.equal(drawRuinAtlasSprite(ctx, { biome: "rustlands" }, 0, 0, 8), false);
   assert.equal(drawBiomeDecorationAtlas(ctx, "strata", 0, 0, 8), false);
+  assert.equal(drawIndustrialDecorationAtlas(ctx, "lamp", 0, 0, 8), false);
   assert.equal(drawBuildingAtlasSprite(ctx, 0, 0, 0, 16, 16), false);
 });
 

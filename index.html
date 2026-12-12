@@ -170,11 +170,17 @@
     (() => {
       const params = new URLSearchParams(window.location.search);
       const buildingPreviewMode = params.get("preview") === "buildings";
-      const debugMode = params.has("debug") || buildingPreviewMode;
+      const biomePreviewMode = params.get("preview") === "biomes";
+      const characterPreviewMode = params.get("preview") === "characters";
+      const debugMode = params.has("debug") || buildingPreviewMode || biomePreviewMode || characterPreviewMode;
       document.documentElement.classList.toggle("debug-mode", debugMode);
       document.documentElement.classList.toggle("building-preview-mode", buildingPreviewMode);
+      document.documentElement.classList.toggle("biome-preview-mode", biomePreviewMode);
+      document.documentElement.classList.toggle("character-preview-mode", characterPreviewMode);
       window.__factoryDebugMode = debugMode;
       window.__factoryBuildingPreviewMode = buildingPreviewMode;
+      window.__factoryBiomePreviewMode = biomePreviewMode;
+      window.__factoryCharacterPreviewMode = characterPreviewMode;
       const status = () => document.getElementById("menu-diagnostic");
       const fallbackLog = (level, source, message) => {
         const list = document.getElementById("factory-debug-list");

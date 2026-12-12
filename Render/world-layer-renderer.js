@@ -22,7 +22,7 @@ import {
   drawMinerExtractionOverlay,
   drawDirArrow
 } from "./machine-renderer.js?v=special-geometry-v2";
-import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
+import { drawBuildingAtlasSprite, drawIndustrialDecorationAtlas } from "./atlas-renderer.js";
 import { drawBuildingAmbientAnimation, drawSpecialStructureAmbientAnimation } from "./building-animation-renderer.js?v=building-ambient-v2";
 import {
   getBuildingSpriteIndex,
@@ -49,6 +49,27 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
   for (const landmark of biomeLandmarks) {
     if (isTileUnlocked(state, landmark.x, landmark.y)) {
       drawBiomeLandmark(ctx, landmark.biome, landmark.x, landmark.y, tile, animationTime);
+    }
+  }
+
+  // Small service props make the starter industrial yard feel inhabited without
+  // competing with building silhouettes. Their positions are relative to the HUB.
+  const hub = state.hub;
+  if (hub && Number.isFinite(hub.x) && Number.isFinite(hub.y)) {
+    const props = [
+      { type: "lamp", x: hub.x - 1.2, y: hub.y + 2.9, size: 0.92 },
+      { type: "fence", x: hub.x + (hub.w || 2) + 1.0, y: hub.y + 2.9, size: 1.12 },
+      { type: "pipe", x: hub.x + 1.25, y: hub.y + 3.4, size: 1.12 },
+      { type: "crates", x: hub.x - 0.55, y: hub.y + 3.4, size: 0.96 },
+      { type: "sign", x: hub.x + (hub.w || 2) + 0.55, y: hub.y + 3.4, size: 0.9 }
+    ];
+    // The HUB's starter area is the industrial yard; keep its props visible
+    // even if an individual neighboring tile has not yet been surveyed.
+    if (isTileUnlocked(state, Math.floor(hub.x), Math.floor(hub.y))) {
+      for (const prop of props.sort((a, b) => a.y - b.y)) {
+        drawIndustrialDecorationAtlas(ctx, prop.type, (prop.x + 0.5) * tile,
+          (prop.y + 0.72) * tile, tile * prop.size, 0.94);
+      }
     }
   }
 

@@ -1,4 +1,5 @@
 import { getCharacterVisualUnit, getRobotWorkAnimationProfile } from "./visual-profiles.js";
+import { drawSvgCharacter } from "./character-sprite-renderer.js";
 import { getSmoothedAvatarDirection, getAvatarFacingPose, getAvatarWalkMotion } from "./character-profiles.js";
 
 function drawRobotEquipmentModule(ctx, unit, tile, profile) {
@@ -73,8 +74,14 @@ export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
       statusLabel = "",
       isBot = false,
       robotProfile = null,
-      workProfile = null
+      workProfile = null,
+      profession = "engineer",
+      cargo = null,
+      remote = false
     } = opts;
+    if (drawSvgCharacter(ctx, x, y, tile, nowSec, {
+      fillColor, label, dirX, dirY, animState, isBot, profession, robotProfile, workProfile, cargo, remote
+    })) return;
     const phase = nowSec * 14;
     const isWalking = animState === "walk";
     const isWorking = animState === "mine" || animState === "work";
