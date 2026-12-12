@@ -957,3 +957,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Do `Assets/PixelWorlds/Robots_Drones/` pridané originálne 1x PNG: `quadcopter_cargo_drone_1x.png` a `welding_drone_1x.png`.
 - [ ] Pokračovať importom vybraných priemyselných budov, strojov, surovín a terénnych dekorácií; zachovať originálne názvy a licenciu.
 - [ ] Následne vytvoriť samostatný herný preview/atlas a až po kontrole mierky, pivotu a kompozície pripojiť vhodné assety k rendereru. Dva importované drony zatiaľ ešte nie sú napojené na runtime vykresľovanie.
+
+
+## 12. 12. 2026 — Rozšírenie importu Pixel Worlds
+- [x] Importované ďalšie originálne PNG v mierke 1x: kryštálový klaster `Alien_Nature/glowing_cyan_crystal_cluster_1x.png`, oranžové kryštály `Alien_Nature/orange_crystal_shards_1x.png` a vzorka z mesačného povrchu `Moon_Surface/moon_sample_container_1x.png`.
+- [x] Zachované pôvodné názvy, adresárová štruktúra kategórií a transparentné PNG; žiadne automatické prefarbenie ani rozmazávanie.
+- [ ] Pokračovať v prenose 1x výrobných a základňových assetov (pec, rafinéria, ťažobná veža, dopravník, sklad a výskumná budova).
+- [ ] Po importovaní prvej ucelenej sady vytvoriť izometrický testovací náhľad a vyhodnotiť mierku/pivoty pred runtime výmenou.
