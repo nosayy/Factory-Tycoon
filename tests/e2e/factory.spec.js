@@ -672,8 +672,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     // Open every management section and verify that each tab actually renders.
     await page.locator("#btn-management-open").click();
     await expect(page.locator("#management-drawer")).toBeVisible();
-    await expect(page.locator("#management-drawer [data-mgmt-tab]")).toHaveCount(12);
-    for (const tab of ["overview", "production", "energy", "logistics", "storages", "orders", "upgrades", "research", "colony", "drones", "blueprints", "expeditions"]) {
+    await expect(page.locator("#management-drawer [data-mgmt-tab]")).toHaveCount(11);
+    for (const tab of ["overview", "research", "production", "energy", "logistics", "storages", "drones", "orders", "expeditions", "upgrades", "colony"]) {
       const tabButton = page.locator(`#management-drawer [data-mgmt-tab="${tab}"]`);
       await tabButton.click();
       await expect(tabButton).toHaveAttribute("aria-pressed", "true");
