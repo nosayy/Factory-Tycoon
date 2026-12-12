@@ -1101,3 +1101,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Ďalší balík podľa zdrojových tabúľ: rafinéria, jadrový reaktor a lis. Následne pokračovať ďalšími trojicami vrátane kolónnej infraštruktúry, logistiky a špeciálnych stavieb.
 - [ ] Po budovách samostatne previesť do herných sprite-ov ľudské profesie, astronauta a servisný/zásobovací/logistický dron; následne doplniť pohyblivé časti, svetlá, paru, dym a výrobné efekty.
 - Poznámka: predchádzajúce SVG balíky vznikli pred sprístupnením zdrojových JPG a neboli odvodené z týchto kresieb. Pri postupnom nahrádzaní sa za finálny vizuálny štandard považujú výhradne originálne koncepty v `screenshots/`; existujúce atlas mapovania a funkčné napojenia sa zachovávajú.
+
+
+## 12. 12. 2026 — Redizajn podľa zdrojových konceptov: druhý balík
+
+- [x] Rafinéria prekreslená podľa tabuľe kolónnej výroby: tri rozdielne procesné nádoby, priezory, prepojené potrubia, ventily a pumpa.
+- [x] Jadrový reaktor prekreslený podľa referencie: kruhová ochranná nádoba, segmentovaná kupola, zelené kontrolné priezory a dvojica chladiacich komínov.
+- [x] Lis prekreslený podľa referencie: masívny C-rám, hydraulický piest, pracovná plocha a samostatný výstupný pás s paletou.
+- [x] Zachované názvy SVG súborov a atlas indexy; herné definície, footprinty a napojenia rendereru nemeníme.
+- [ ] Vizuálne overiť druhý balík v hernom zobrazení a následne pokračovať ďalšou trojicou: skleník, obytná kupola a rekreačné centrum.

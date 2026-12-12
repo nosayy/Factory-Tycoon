@@ -1,40 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<title>Industrial assembler press — 2.5D isometric</title>
-<defs>
- <linearGradient id="top" x2=".8" y2="1"><stop stop-color="#c1cbd2"/><stop offset=".48" stop-color="#718796"/><stop offset="1" stop-color="#293f4d"/></linearGradient>
- <linearGradient id="side" x2="0" y2="1"><stop stop-color="#536d7b"/><stop offset="1" stop-color="#172a37"/></linearGradient>
- <linearGradient id="violet" x2="0" y2="1"><stop stop-color="#f0ddff"/><stop offset=".5" stop-color="#b78be8"/><stop offset="1" stop-color="#583b83"/></linearGradient>
- <filter id="shadow"><feGaussianBlur stdDeviation="13"/></filter><filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<ellipse cx="256" cy="425" rx="192" ry="43" fill="#07131c" opacity=".42" filter="url(#shadow)"/>
-<path d="M256 350 450 421 256 491 62 421Z" fill="#172a36" stroke="#091721" stroke-width="9"/><path d="M62 421v22l194 70v-22Z" fill="#2a4352" stroke="#111f2a" stroke-width="5"/><path d="M450 421v22l-194 70v-22Z" fill="#405a69" stroke="#111f2a" stroke-width="5"/>
-<path d="m89 420 167-62 167 62-167 62Z" fill="#647b86" stroke="#bac8ce" stroke-width="5"/><path d="m119 420 137-51 137 51-137 52Z" fill="#293f4d" stroke="#172a35" stroke-width="4"/>
-<!-- press frame -->
-<path d="M153 153 256 101 359 153v205l-103 52-103-52Z" fill="#1b303e" stroke="#0a1822" stroke-width="10"/>
-<path d="M153 153 256 205v205l-103-52Z" fill="#526b79" stroke="#142631" stroke-width="5"/><path d="M256 205 359 153v205l-103 52Z" fill="url(#side)" stroke="#101e29" stroke-width="5"/>
-<path d="m153 153 103-52 103 52-103 52Z" fill="#b7c5cc" stroke="#142631" stroke-width="7"/>
-<!-- reinforced corner pillars -->
-<path d="m166 164 30 15v165l-30-15Z" fill="url(#top)" stroke="#122430" stroke-width="5"/><path d="m316 179 30-15v165l-30 15Z" fill="#8498a3" stroke="#122430" stroke-width="5"/>
-<path d="m174 188 15 8v118l-15-8Z" fill="#d4e0e4"/><path d="m323 198 15-8v118l-15 8Z" fill="#263e4c"/>
-<!-- upper crossbeam -->
-<path d="m179 150 77-39 77 39-77 39Z" fill="#6d8290" stroke="#101f2a" stroke-width="6"/>
-<path d="M203 157 256 130l53 27v33l-53 27-53-27Z" fill="#283f4d" stroke="#172b37" stroke-width="5"/>
-<path d="M218 163 256 144l38 19v22l-38 19-38-19Z" fill="#a87bd8" stroke="#271e3c" stroke-width="5"/>
-<path d="M256 203v71" stroke="#152733" stroke-width="32"/><path d="M256 203v71" stroke="url(#violet)" stroke-width="18"/>
-<path d="M229 266h54v30h-54Z" fill="#c7a5ed" stroke="#2b2140" stroke-width="6"/><path d="M238 296v31h36v-31" fill="#8c66bd" stroke="#231b35" stroke-width="5"/>
-<!-- work table and assembly jig -->
-<path d="m182 307 74-37 74 37-74 38Z" fill="#a5b5be" stroke="#172b37" stroke-width="6"/>
-<path d="M182 307v27l74 38v-27Z" fill="#435b69" stroke="#142631" stroke-width="4"/><path d="M330 307v27l-74 38v-27Z" fill="#293f4d" stroke="#142631" stroke-width="4"/>
-<path d="m219 304 37-19 37 19-37 19Z" fill="#172b38" stroke="#a98bd1" stroke-width="4"/>
-<path d="M236 300h40v17h-40Z" fill="#d7c2f2" stroke="#3b2b53" stroke-width="4"/>
-<!-- robotic side manipulators -->
-<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M160 234h-27v-39l29-15M352 234h27v-39l-29-15" stroke="#111f2a" stroke-width="20"/><path d="M160 234h-27v-39l29-15M352 234h27v-39l-29-15" stroke="#9caeb8" stroke-width="11"/><path d="m133 195-15-15m258 15 15-15" stroke="#d2dce0" stroke-width="8"/></g>
-<circle cx="133" cy="234" r="12" fill="#b48ae4" stroke="#1b2939" stroke-width="5"/><circle cx="379" cy="234" r="12" fill="#b48ae4" stroke="#1b2939" stroke-width="5"/>
-<!-- side control housings -->
-<path d="m178 245 35 18v48l-35-18Z" fill="#263e4c" stroke="#0d1e29" stroke-width="5"/><path d="m299 263 35-18v48l-35 18Z" fill="#1d3341" stroke="#0d1e29" stroke-width="5"/>
-<path d="m186 258 19 10m-19 5 19 10m102-5 19-10m-19 25 19-10" stroke="#b78ce5" stroke-width="5"/>
-<!-- base energy rails -->
-<path d="M185 367 256 402 327 367" fill="none" stroke="#b58ae4" stroke-width="8" filter="url(#glow)"/>
-<path d="M110 421 256 477 402 421" fill="none" stroke="#a987d0" stroke-width="5" opacity=".8"/>
-<g fill="#eaf4f6" stroke="#142631" stroke-width="3"><circle cx="176" cy="161" r="5"/><circle cx="336" cy="161" r="5"/><circle cx="176" cy="348" r="5"/><circle cx="336" cy="348" r="5"/></g>
+<title>Lis — priemyselný C-rámový lis s výstupným pásom</title>
+<defs><linearGradient id="steel" x2="0" y2="1"><stop stop-color="#d8dfdf"/><stop offset=".5" stop-color="#89969a"/><stop offset="1" stop-color="#3e4c52"/></linearGradient><linearGradient id="dark" x2="0" y2="1"><stop stop-color="#65747a"/><stop offset="1" stop-color="#29373e"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="10"/></filter></defs>
+<ellipse cx="256" cy="427" rx="198" ry="40" fill="#17232a" opacity=".3" filter="url(#shadow)"/>
+<path d="M256 344 466 420 256 499 46 420Z" fill="#59646a" stroke="#29363d" stroke-width="8"/><path d="M46 420v18l210 78v-18Z" fill="#39454b"/><path d="M466 420v18l-210 78v-18Z" fill="#768186"/><path d="m73 420 183-69 183 69-183 69Z" fill="#aab2b0" stroke="#354148" stroke-width="5"/><path d="m95 420 161-60 161 60-161 60Z" fill="#616d70" stroke="#3a474c" stroke-width="3"/>
+<!-- rear conveyor -->
+<path d="m92 342 117-58 64 25-117 59Z" fill="#303d43" stroke="#26343a" stroke-width="6"/><path d="m92 342 64 26v28l-64-27Z" fill="#5d696e" stroke="#303d43" stroke-width="4"/><path d="m156 368 117-59v28l-117 59Z" fill="#3d4a50" stroke="#29373d" stroke-width="4"/><path d="m105 341 104-51 42 17-104 52Z" fill="#8a9698" stroke="#37454b" stroke-width="4"/><g fill="#b9c1c0" stroke="#39464c" stroke-width="2"><circle cx="128" cy="343" r="6"/><circle cx="157" cy="329" r="6"/><circle cx="186" cy="315" r="6"/><circle cx="215" cy="301" r="6"/></g>
+<!-- heavy C-frame -->
+<path d="M202 132h181v47H253v144h-51Z" fill="url(#steel)" stroke="#29363c" stroke-width="8"/>
+<path d="M253 179h130v-47h-130Z" fill="#c3cccc" stroke="#344148" stroke-width="5"/>
+<path d="M202 132h51v191h-51Z" fill="#66767b" stroke="#303e44" stroke-width="4"/>
+<path d="M253 179h130v-47h-130Z" fill="#9daaaa" stroke="#35434a" stroke-width="4"/>
+<path d="M202 323h181v39H202Z" fill="#48575d" stroke="#29373d" stroke-width="6"/>
+<path d="M202 323h51v39h-51Z" fill="#7d898c" stroke="#354249" stroke-width="3"/>
+<!-- hydraulic ram and press head -->
+<path d="M291 177h57v38h-57Z" fill="#34434a" stroke="#25343a" stroke-width="5"/>
+<path d="M303 214h33v56h-33Z" fill="url(#steel)" stroke="#29373d" stroke-width="5"/>
+<path d="M294 265h51v25h-51Z" fill="#596970" stroke="#27363d" stroke-width="5"/>
+<path d="M301 290h37v23h-37Z" fill="#b7c1c0" stroke="#303e44" stroke-width="4"/>
+<path d="M306 313h27v14h-27Z" fill="#e2b45a" stroke="#37444a" stroke-width="3"/>
+<!-- upper service block and vents -->
+<path d="m277 131 38-19 38 19-38 19Z" fill="#e0e5e3" stroke="#35434a" stroke-width="4"/>
+<path d="M288 131v-18h55v18" fill="#58686e" stroke="#2d3a40" stroke-width="4"/>
+<g stroke="#c6d0ce" stroke-width="4"><path d="M298 121h33m-33 7h33"/></g>
+<!-- laser guide and status -->
+<path d="M318 327v-18" stroke="#dce8e7" stroke-width="4"/><path d="M318 309v-23" stroke="#f08b59" stroke-width="3" stroke-dasharray="4 4"/>
+<rect x="354" y="193" width="21" height="32" rx="3" fill="#233940" stroke="#d1dcda" stroke-width="3"/><rect x="359" y="199" width="11" height="8" rx="2" fill="#74e4ad"/><circle cx="364" cy="216" r="3" fill="#e7b45b"/>
+<!-- side hydraulic hoses -->
+<path d="M278 195h-22v-18q0-12-12-12h-12" fill="none" stroke="#29383e" stroke-width="12"/><path d="M278 195h-22v-18q0-12-12-12h-12" fill="none" stroke="#c48b51" stroke-width="5"/>
+<path d="M348 194h24v-19" fill="none" stroke="#29383e" stroke-width="12"/><path d="M348 194h24v-19" fill="none" stroke="#b9c5c4" stroke-width="5"/>
+<!-- pallet and finished metal plate -->
+<path d="m322 369 55-27 56 27-56 28Z" fill="#6d5740" stroke="#303b40" stroke-width="5"/><path d="m322 369 55 28v18l-55-28Z" fill="#493e32" stroke="#303b40" stroke-width="4"/><path d="m377 397 56-28v18l-56 28Z" fill="#806449" stroke="#303b40" stroke-width="4"/>
+<path d="m339 358 38-19 39 19-39 19Z" fill="#aeb8b7" stroke="#38454a" stroke-width="4"/>
+<path d="m347 354 30-15 31 15-31 15Z" fill="#d8dfdc" stroke="#59676a" stroke-width="3"/>
+<!-- caution stripes and frame bolts -->
+<path d="M207 145h41m-41 10h41M263 340h107" stroke="#e7b858" stroke-width="5" stroke-dasharray="9 6"/>
+<g fill="#e3e9e7" stroke="#35434a" stroke-width="3"><circle cx="214" cy="143" r="5"/><circle cx="369" cy="143" r="5"/><circle cx="214" cy="342" r="5"/><circle cx="369" cy="342" r="5"/></g>
+<path d="M105 420 256 478 407 420" fill="none" stroke="#e3b45b" stroke-width="4" opacity=".8"/>
 </svg>
