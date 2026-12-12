@@ -599,6 +599,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     });
     expect(actionHit).toBe("btn-action");
     await page.locator("#btn-action").click();
+    // The initial action target is the nearby selling station. Close its transfer
+    // panel before opening the backpack; the modal intentionally hides HUD controls.
+    await expect(page.locator("#transfer-modal")).toBeVisible();
+    await page.locator("#btn-close-transfer").click();
 
     await page.locator("#btn-backpack").click();
     await expect(page.locator("#satisfactory-drawer")).toBeVisible();
