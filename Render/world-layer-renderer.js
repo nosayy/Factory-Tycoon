@@ -7,7 +7,6 @@ import { getDepositVisualProfile, getDepositVisualRadius } from "./biome-profile
 import { drawBiomeLandmark, drawOreDeposit } from "./biome-renderer.js";
 import {
   drawRuinLandmark,
-  drawRuinDiscoveryGroundSignal,
   drawHubStructure,
   drawFurnaceSiteStructure,
   drawExpeditionCenter,
@@ -116,7 +115,6 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
     if (!isTileUnlocked(state, ruin.x, ruin.y)) continue;
     const rx = (ruin.x + 0.5) * tile;
     const ry = (ruin.y + 0.5) * tile;
-    drawRuinDiscoveryGroundSignal(ctx, ruin, tile, rx, ry, animationTime);
     drawRuinLandmark(ctx, ruin, tile, rx, ry, animationTime);
   }
 
