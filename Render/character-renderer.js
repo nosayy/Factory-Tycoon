@@ -149,11 +149,16 @@ export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
       hudLayout = null
     } = opts;
     if (!isBot) {
-      drawPlayerCharacter(ctx, x, y, tile, nowSec, {
+      const playerOptions = {
         facingKey, dirX, dirY, animState, workProfile, mineProgress, label, hudLayout,
         forceWalk: opts.forceWalk === true
-      });
-      return;
+      };
+      // If the astronaut atlas is still loading or failed, keep the player visible
+      // with the existing vector character renderer instead of returning a blank frame.
+      if (drawPlayerCharacter(ctx, x, y, tile, nowSec, playerOptions)) return;
+      if (drawSvgCharacter(ctx, x, y, tile, nowSec, {
+        fillColor, label, dirX, dirY, facingKey, animState, isBot, profession, robotProfile, workProfile, cargo, remote, hudLayout
+      })) return;
     }
     // Human NPCs must bypass the legacy robot atlas; the player keeps its dedicated astronaut atlas.
     if (isBot) {

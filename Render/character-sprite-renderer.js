@@ -65,7 +65,7 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   const phase = previous ? previous.phase + (moving ? dt * speedWalkRate : 0) : 0;
   if (key) playerMotion.set(key, { x, y, time, angle, phase });
   const image = playerSheet;
-  if (!isPlayerSheetReady(image)) return true;
+  if (!isPlayerSheetReady(image)) return false;
 
   const frame = getPlayerSpriteFrame(direction, animation, animation === "idle" ? 0 : phase);
   const cx = x * tile;
