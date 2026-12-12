@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800">
+<title>Central Smelting Furnace — Active Smelting and Refining</title>
+<defs>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#7c8e99"/><stop offset=".45" stop-color="#405563"/><stop offset="1" stop-color="#1b2a35"/></linearGradient>
+ <linearGradient id="side" x2="1" y2="1"><stop stop-color="#526a79"/><stop offset="1" stop-color="#243744"/></linearGradient>
+ <linearGradient id="magma" x2="0" y2="1"><stop stop-color="#fffde0"/><stop offset=".18" stop-color="#fff18a"/><stop offset=".48" stop-color="#ffad28"/><stop offset=".78" stop-color="#f34b12"/><stop offset="1" stop-color="#7d2011"/></linearGradient>
+ <linearGradient id="ingot" x2="0" y2="1"><stop stop-color="#fff4a0"/><stop offset=".35" stop-color="#ff8d22"/><stop offset="1" stop-color="#b92e13"/></linearGradient>
+ <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="13" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="smoke"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<!-- isolated square foundation -->
+<path d="M500 650 850 475 500 300 150 475Z" fill="#263743" stroke="#101b24" stroke-width="10"/>
+<path d="M150 475v42l350 177v-44Z" fill="#172630" stroke="#101b24" stroke-width="7"/>
+<path d="M850 475v42L500 694v-44Z" fill="#354a58" stroke="#101b24" stroke-width="7"/>
+<path d="M182 475 500 316 818 475 500 634Z" fill="#405361" stroke="#8b9aa2" stroke-width="4"/>
+<path d="M218 475 500 334 782 475 500 616Z" fill="#243641" stroke="#111d26" stroke-width="4"/>
+<path d="M230 475 500 340 770 475" fill="none" stroke="#e78b22" stroke-width="8" stroke-dasharray="18 13"/>
+<!-- industrial furnace plinth -->
+<path d="M350 468 500 392 650 468v55l-150 76-150-76Z" fill="#172630" stroke="#0c151d" stroke-width="9"/>
+<path d="m350 468 150-76 150 76-150 77Z" fill="#647987" stroke="#111e28" stroke-width="6"/>
+<path d="M350 468v55l150 76v-54Z" fill="#2a3e4c" stroke="#111e28" stroke-width="5"/>
+<path d="M650 468v55l-150 76v-54Z" fill="#405766" stroke="#111e28" stroke-width="5"/>
+<!-- massive cylindrical blast furnace -->
+<path d="M370 260 500 194 630 260v206l-130 67-130-67Z" fill="url(#steel)" stroke="#0d1922" stroke-width="10"/>
+<path d="m370 260 130-66 130 66-130 67Z" fill="#8999a2" stroke="#0d1922" stroke-width="8"/>
+<path d="M370 260 500 327v206l-130-67Z" fill="#354b59" stroke="#111e28" stroke-width="6"/>
+<path d="M500 327 630 260v206l-130 67Z" fill="#263a47" stroke="#111e28" stroke-width="6"/>
+<!-- intact segmented titanium armor -->
+<g stroke="#111e28" stroke-width="5" stroke-linejoin="round">
+ <path d="m390 267 37-19 30 16v47l-67-34Z" fill="#82939d"/>
+ <path d="m468 228 32-16 32 16v52l-32 16-32-16Z" fill="#617786"/>
+ <path d="m543 248 66 34v47l-66-34Z" fill="#405766"/>
+ <path d="m390 344 52 27v63l-52-27Z" fill="#536b79"/>
+ <path d="m560 367 49-25v66l-49 25Z" fill="#536a79"/>
+ <path d="m390 423 54 28v42l-54-28Z" fill="#263b48"/>
+ <path d="m556 451 53-27v42l-53 27Z" fill="#647a88"/>
+</g>
+<!-- blindingly hot open central chamber -->
+<path d="M423 294 500 255 577 294v129l-77 39-77-39Z" fill="#101a22" stroke="#091219" stroke-width="10"/>
+<path d="m440 301 60-30 60 30v113l-60 31-60-31Z" fill="url(#magma)" stroke="#ff8c18" stroke-width="7" filter="url(#glow)"/>
+<path d="m457 310 43-22 43 22v94l-43 23-43-23Z" fill="#fff3a0"/>
+<path d="m472 321 28-14 28 14v70l-28 15-28-15Z" fill="#fffef0"/>
+<path d="M500 310v89M468 350l32 17 32-17" fill="none" stroke="#ff9d20" stroke-width="6" filter="url(#glow)"/>
+<!-- hot thermal vent slots -->
+<g stroke="#111d26" stroke-width="10" stroke-linecap="round">
+ <path d="M414 318v91M586 318v91M432 300v126M568 300v126"/>
+</g>
+<g stroke="#fff1a0" stroke-width="5" filter="url(#glow)"><path d="M414 332v60M586 332v60M432 325v75M568 325v75"/></g>
+<!-- crown and glowing upper ring -->
+<path d="m390 229 110-56 110 56-110 57Z" fill="#586e7c" stroke="#111d27" stroke-width="7"/>
+<path d="m414 228 86-43 86 43-86 44Z" fill="#1b2b35" stroke="#0d1821" stroke-width="5"/>
+<path d="m432 225 68-34 68 34-68 35Z" fill="none" stroke="#ff8b18" stroke-width="10" filter="url(#glow)"/>
+<path d="m467 211 33-17 33 17-33 17Z" fill="#fff9c1" stroke="#ffb02c" stroke-width="4"/>
+<!-- dual exhaust stacks -->
+<g stroke="#101c26" stroke-width="8">
+ <path d="M390 230V112l33-17 33 17v118l-33 17Z" fill="#3c5260"/>
+ <path d="M544 230V112l33-17 33 17v118l-33 17Z" fill="#293d4a"/>
+</g>
+<g fill="#83939c" stroke="#111d26" stroke-width="5"><path d="m390 112 33-17 33 17-33 17Z"/><path d="m544 112 33-17 33 17-33 17Z"/></g>
+<g stroke="#ff8c1d" stroke-width="7"><path d="M397 149h52M397 169h52M551 149h52M551 169h52"/></g>
+<!-- dense billowing dark smoke and ember-lit plumes -->
+<g fill="#17212a" opacity=".92" filter="url(#smoke)">
+ <ellipse cx="405" cy="72" rx="43" ry="27"/><ellipse cx="375" cy="48" rx="38" ry="25"/><ellipse cx="426" cy="31" rx="45" ry="26"/>
+ <ellipse cx="579" cy="70" rx="43" ry="28"/><ellipse cx="615" cy="44" rx="42" ry="26"/><ellipse cx="560" cy="25" rx="43" ry="26"/>
+</g>
+<g fill="none" stroke="#3b4142" stroke-width="18" stroke-linecap="round" opacity=".9">
+ <path d="M416 91c-34-23 13-34-10-60-8-10 3-20 13-27"/>
+ <path d="M566 91c34-23-13-34 10-60 8-10-3-20-13-27"/>
+</g>
+<g fill="#ff8b1c" filter="url(#glow)"><circle cx="388" cy="57" r="4"/><circle cx="431" cy="21" r="5"/><circle cx="598" cy="47" r="5"/><circle cx="557" cy="17" r="4"/></g>
+<!-- thick heated copper cooling pipes and energy conduits -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M370 302h-47v85h29v48h43" stroke="#101c25" stroke-width="25"/>
+ <path d="M370 302h-47v85h29v48h43" stroke="#b65a2b" stroke-width="15"/>
+ <path d="M630 302h47v85h-29v48h-43" stroke="#101c25" stroke-width="25"/>
+ <path d="M630 302h47v85h-29v48h-43" stroke="#ce7134" stroke-width="15"/>
+ <path d="M387 274h-45v-28h-20M613 274h45v-28h20" stroke="#101c25" stroke-width="19"/>
+ <path d="M387 274h-45v-28h-20M613 274h45v-28h20" stroke="#e58a37" stroke-width="10"/>
+</g>
+<g fill="#ff9a20" stroke="#682b14" stroke-width="3" filter="url(#glow)"><circle cx="323" cy="387" r="8"/><circle cx="677" cy="387" r="8"/><circle cx="342" cy="246" r="7"/><circle cx="658" cy="246" r="7"/></g>
+<g fill="none" stroke="#ff7c17" stroke-width="8" stroke-linecap="round" filter="url(#glow)"><path d="m370 442 30 16v28M630 442l-30 16v28M470 481v32M530 481v32"/></g>
+<!-- hot molten runoff / collection channels -->
+<path d="m450 484 50 25 50-25" fill="none" stroke="#ff8a19" stroke-width="9" filter="url(#glow)"/>
+<!-- front machinery panels -->
+<g stroke="#111d26" stroke-width="5"><path d="m366 442 34-17 28 14-34 18Z" fill="#647b88"/><path d="m572 439 34-17 28 14-34 18Z" fill="#536b79"/></g>
+<g fill="#fff09a" filter="url(#glow)"><rect x="385" y="440" width="15" height="6" rx="2"/><rect x="594" y="437" width="15" height="6" rx="2"/></g>
+<!-- left ore intake conveyor -->
+<g stroke="#101b24" stroke-width="8" stroke-linejoin="round">
+ <path d="M145 505 263 445 355 491 237 551Z" fill="#344b59"/>
+ <path d="M237 551v28l118-60v-28Z" fill="#1b2b36"/>
+</g>
+<g stroke="#9baab1" stroke-width="4" fill="none"><path d="m169 503 43 22m-19-45 43 22m-19-45 43 22m-19-45 43 22"/></g>
+<!-- incoming ore crates on left -->
+<g stroke="#101a22" stroke-width="5" stroke-linejoin="round">
+ <path d="m177 454 37-19 39 20-38 20Z" fill="#7a6040"/>
+ <path d="M177 454v36l38 20v-35Z" fill="#493b30"/>
+ <path d="m215 475 38-20v35l-38 20Z" fill="#5b4935"/>
+ <path d="m227 429 30-15 33 17-31 16Z" fill="#96734a"/>
+ <path d="M227 429v29l32 17v-28Z" fill="#59442f"/>
+ <path d="m259 446 31-15v29l-31 15Z" fill="#6e5438"/>
+</g>
+<g stroke="#d4a45c" stroke-width="4" fill="none"><path d="m187 462 27 14 29-15m-29 15v31M237 437l22 12 23-12m-23 12v23"/></g>
+<g fill="#9b8770" stroke="#211d19" stroke-width="2"><path d="m187 450 13-9 13 7-13 9Z"/><path d="m240 425 12-7 12 7-12 7Z"/></g>
+<!-- right hot ingot output conveyor -->
+<g stroke="#101b24" stroke-width="8" stroke-linejoin="round">
+ <path d="M645 491 737 445 855 505 763 551Z" fill="#344b59"/>
+ <path d="M645 491v28l118 60v-28Z" fill="#1b2b36"/>
+</g>
+<g stroke="#9baab1" stroke-width="4" fill="none"><path d="m669 479 43 22m-19-45 43 22m-19-45 43 22m-19-45 43 22"/></g>
+<g stroke="#743116" stroke-width="4" filter="url(#glow)">
+ <path d="m702 465 31-16 33 17-32 17Z" fill="url(#ingot)"/>
+ <path d="m741 486 31-16 33 17-32 17Z" fill="url(#ingot)"/>
+ <path d="m779 507 31-16 33 17-32 17Z" fill="url(#ingot)"/>
+</g>
+<g fill="none" stroke="#fff2a1" stroke-width="3"><path d="m710 464 23-12 24 13m-9 22 23-12 24 13m-9 22 23-12 24 13"/></g>
+<!-- conveyor rollers -->
+<g fill="#899aa4" stroke="#111d26" stroke-width="4"><circle cx="237" cy="551" r="10"/><circle cx="355" cy="491" r="9"/><circle cx="763" cy="551" r="10"/><circle cx="645" cy="491" r="9"/></g>
+<!-- flying sparks -->
+<g stroke="#ffb52e" stroke-width="4" stroke-linecap="round" filter="url(#glow)">
+ <path d="m340 205 12-18m-4 33 19-8m-48-2 7-15m330 8 15-17m-3 37 19-9m-45-24 8-15M475 158l-5-17m31 13 7-18m-57 26-11-12"/>
+</g>
+<g fill="#fff0a0" filter="url(#glow)"><circle cx="353" cy="185" r="4"/><circle cx="666" cy="191" r="4"/><circle cx="467" cy="142" r="3"/><circle cx="529" cy="137" r="3"/><circle cx="708" cy="216" r="3"/></g>
+<!-- warning lamps and pad details -->
+<g fill="#ffb02c" stroke="#4a2818" stroke-width="3" filter="url(#glow)"><circle cx="480" cy="573" r="6"/><circle cx="315" cy="489" r="5"/><circle cx="685" cy="489" r="5"/></g>
+<g fill="#aebbc2"><circle cx="250" cy="475" r="4"/><circle cx="750" cy="475" r="4"/><circle cx="500" cy="628" r="4"/></g>
+</svg>
