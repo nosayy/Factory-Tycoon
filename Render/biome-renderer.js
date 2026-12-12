@@ -112,8 +112,9 @@ export function drawBiomeVegetation(ctx, motif, px, py, tile, tx, ty, time) {
   const cx = px + tile * (0.28 + ((tx + ty) % 3) * 0.2);
   const baseY = py + tile * (0.72 - ((tx * 3 + ty) % 2) * 0.08);
   const scale = 0.72 + ((tx * 5 + ty * 7) % 4) * 0.1;
-  if (drawBiomeDecorationAtlas(ctx, motif, cx, baseY, tile * 0.9, profile.sway,
-    motif === "mire" ? 0.62 + profile.pulse * 0.2 : 0.52 + profile.pulse * 0.16)) return;
+  const decorationVariant = Math.abs((tx * 7 + ty * 11 + Math.floor(biomeTileNoise(tx, ty, 127) * 3))) % 3;
+  if (drawBiomeDecorationAtlas(ctx, motif, cx, baseY, tile * 0.9 * scale, profile.sway,
+    motif === "mire" ? 0.62 + profile.pulse * 0.2 : 0.52 + profile.pulse * 0.16, decorationVariant)) return;
   ctx.save();
   ctx.translate(cx, baseY);
   ctx.rotate(profile.sway);
