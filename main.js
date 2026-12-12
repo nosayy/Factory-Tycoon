@@ -155,7 +155,7 @@ if (window.__factoryDebugMode === true) {
       const w = Math.max(1, Number(definition.footprintW) || 1);
       const h = Math.max(1, Number(definition.footprintH) || 1);
       return {
-        id: `qa_showcase_${type}`, type, x: 27 + col * 4, y: 30 + row * 4,
+        id: `qa_showcase_${type}`, type, x: 27 + col * 4, y: 30 + row * 3,
         w, h, dir: { dx: 1, dy: 0 }, enabled: true,
         inputs: {}, outputs: {}, storage: {}, items: [],
         bufferOut: 0, bufferItem: null, bufferCount: 0,
@@ -163,21 +163,22 @@ if (window.__factoryDebugMode === true) {
         durability: 100, maxDurability: 100
       };
     });
-    state.hub.x = 26; state.hub.y = 50;
-    state.furnaceSite.x = 32; state.furnaceSite.y = 50;
+    state.hub.x = 26; state.hub.y = 46;
+    state.furnaceSite.x = 32; state.furnaceSite.y = 46;
     state.furnaceSite.completed = false;
     state.furnaceSite.deliveredIron = 2; state.furnaceSite.deliveredCoal = 1;
-    state.marketPost.x = 38; state.marketPost.y = 50;
-    state.expeditionPad.x = 44; state.expeditionPad.y = 50;
-    state.launchPad.x = 50; state.launchPad.y = 50;
+    state.marketPost.x = 38; state.marketPost.y = 46;
+    state.expeditionPad.x = 44; state.expeditionPad.y = 46;
+    state.launchPad.x = 50; state.launchPad.y = 46;
     state.launchPad.phaseIndex = 2; state.launchPad.completed = false;
-    state.player.x = 39; state.player.y = 47;
+    state.player.x = 38; state.player.y = 36;
     state.playerMoveTarget = null; state.playerPath = [];
     guideApi?.close?.();
     // The objective/tutorial card is useful during normal play, but obscures
     // the dedicated building inspection frame. Hide it only in this debug QA scene.
     document.getElementById("tutorial-box")?.classList.add("hidden");
-    state.camera = { x: 38, y: 33 };
+    state.cameraFocus = null;
+    state.camera = { x: 38, y: 36 };
     // Center the compact four-column catalogue and keep unique facilities on a separate lower row.
     state.zoom = 0.68;
     return true;
