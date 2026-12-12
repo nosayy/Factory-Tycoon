@@ -1379,3 +1379,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Identifikované dve zastarané očakávania testov: v Node prostredí nie je dostupný objekt Image, preto sa astronautský atlas nenačíta a renderer správne použije viditeľnú vektorovú zálohu.
 - [x] Testy upravené tak, aby overovali viditeľné vykreslenie náhradného astronauta namiesto zakazovania jeho tela a prilby.
 - [ ] Potvrdiť nový unit beh a samostatne vyriešiť zlyhania Chromium scenárov; posledný úplný beh mal 17 zlyhaní browser testov, prevažne timeouty pri kliknutí/tapnutí.
+
+
+## Oprava zastaraných E2E selektorov — 12. 12. 2026
+
+- [x] Chromium logy ukázali, že štyri herné scenáre hľadali neexistujúce `#btn-management`; skutočné tlačidlo v HTML má ID `#btn-management-open`.
+- [x] E2E selektory opravené na skutočné ID tlačidla Manažmentu. Predchádzajúce timeouty týchto scenárov preto neboli dôkazom nefunkčného manažmentu, ale chybou testovacieho selektora.
+- [ ] Opätovne spustiť browser suite a vyhodnotiť zostávajúce chyby nezávisle od tejto opravy.

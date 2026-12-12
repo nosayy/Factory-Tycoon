@@ -670,7 +670,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator("#colony-guide")).toBeHidden();
 
     // Open every management section and verify that each tab actually renders.
-    await page.locator("#btn-management").click();
+    await page.locator("#btn-management-open").click();
     await expect(page.locator("#management-drawer")).toBeVisible();
     await expect(page.locator("#management-drawer [data-mgmt-tab]")).toHaveCount(12);
     for (const tab of ["overview", "production", "energy", "logistics", "storages", "orders", "upgrades", "research", "colony", "drones", "blueprints", "expeditions"]) {
@@ -734,7 +734,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
   test("výskum: všetky karty sa dajú posúvať kolieskom, klávesnicou a na mobile", async ({ page, isMobile }) => {
     test.setTimeout(60_000);
     await openFreshGame(page, isMobile);
-    await page.locator("#btn-management").click();
+    await page.locator("#btn-management-open").click();
     await page.locator('#management-drawer [data-mgmt-tab="research"]').click();
 
     const list = page.locator("#mgmt-scroll-body .research-list");
@@ -881,7 +881,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator("#build-submenu")).toBeHidden();
 
     // Recruiting is an actual economy action, not merely a rendered control.
-    await page.locator("#btn-management").click();
+    await page.locator("#btn-management-open").click();
     const colonyTab = page.locator('#management-drawer [data-mgmt-tab="colony"]');
     await colonyTab.click();
     const recruit = page.locator('#mgmt-scroll-body [data-colony-recruit]');
@@ -954,7 +954,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#btn-backpack").click();
     await expect(page.locator("#satisfactory-drawer")).toBeVisible();
     await page.locator("#btn-close-inv").click();
-    await page.locator("#btn-management").click();
+    await page.locator("#btn-management-open").click();
     await expect(page.locator("#management-drawer")).toBeVisible();
     await page.locator("#btn-close-mgmt").click();
 
