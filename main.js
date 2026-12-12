@@ -68,6 +68,22 @@ if (window.__factoryDebugMode === true) {
     floatingButtons: floatingActionButtons.map(({ id, x, y, r }) => ({ id, x, y, r })),
     unlockedZones: Array.isArray(state.zones) ? state.zones.filter(zone => zone.unlocked).length : 0
   });
+  // Populate visible robot workers around the active QA camera for every screenshot.
+  // This state-only overlay is created exclusively in debug mode and is never saved.
+  window.__factoryDebugPopulateBotsNearCamera = () => {
+    const center = state.camera || { x: state.player?.x || 40, y: state.player?.y || 40 };
+    const radius = Number(state.zoom) < 0.35 ? 17 : 3.8;
+    const offsets = [
+      [-0.82, -0.62], [-0.28, -0.88], [0.32, -0.78], [0.82, -0.48],
+      [-0.92, 0.02], [-0.34, 0.12], [0.34, 0.18], [0.92, 0.12],
+      [-0.72, 0.72], [-0.12, 0.88], [0.52, 0.76], [0.96, 0.72]
+    ];
+    state._qaBotPositions = offsets.map(([x, y]) => ({
+      x: Math.max(1, Math.min(state.mapSize - 2, center.x + x * radius)),
+      y: Math.max(1, Math.min(state.mapSize - 2, center.y + y * radius))
+    }));
+    return state._qaBotPositions.length;
+  };
   // Visual-tour seam: unlocks and frames one authored biome only for QA.
   // It is exposed solely under ?debug and never changes ordinary player saves.
   window.__factoryDebugVisitBiome = (biomeId) => {
