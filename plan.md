@@ -777,3 +777,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Screenshoty sú primárny podklad pre priebežné vizuálne úpravy.
 - [x] Nečakať na celú Chromium regresiu pri každom grafickom commite.
 - [ ] Kompletný bug-fix/regresný audit zaradiť do samostatnej fázy pred vydaním; vtedy znovu prejsť evidované nálezy a nové chyby z reálneho hrania.
+
+
+## Vizuálny blok budov — úprava kompozície prehliadky — 12. 12. 2026
+- [x] Opravené rozloženie debug galérie budov v `main.js`: namiesto širokého 5×3 rozloženia je teraz 3×5, s väčšími rozostupmi a novým stredom kamery/zoomom, aby sa spodné rady nestrácali mimo záberu. Zmena sa týka iba `?preview=buildings`/debug showcase; normálna hra a uložené pozície budov sa nemenia.
+- [x] Spresnený predchádzajúci nález: dopravný pás nemá atlasový sprite, ale má vlastné procedurálne vykresľovanie v `Render/world-layer-renderer.js` (rovné segmenty, koľajnice, valčeky a 90° oblúk). Nie je to chýbajúci vizuál; treba ho posudzovať ako samostatný prvok pri vizuálnej kontrole.
+- [x] Pec už má štyri samostatné vizuálne stavebné stupne a štartovací modul má stupne odvodené od kampanových fáz; vykresľujú sa v `Render/structure-renderer.js` a používajú samostatné SVG bunky v `Assets/special-structure-atlas.svg`. Otvorená je ich vizuálna kvalita/čitateľnosť na screenshotoch, nie samotná existencia fáz.
+- [ ] Nový screenshot galérie skontrolovať vizuálne po vytvorení; bez čakania na kompletnú Chromium regresiu.
