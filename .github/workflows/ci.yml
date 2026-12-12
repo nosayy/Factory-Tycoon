@@ -78,7 +78,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: factory-tycoon-management-screenshots
-          path: screenshots/management-*.png
+          path: screenshots/management-*/**/*.png
           if-no-files-found: warn
           compression-level: 9
           retention-days: 7
