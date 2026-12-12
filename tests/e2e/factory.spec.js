@@ -33,7 +33,8 @@ async function openFreshGame(page, isMobile = false) {
   await expect(page.locator("#gameCanvas")).toBeVisible();
 }
 
-test.describe("Player astronaut visual validation", () => {\n  test.use({ video: "on" });
+test.describe("Player astronaut visual validation", () => {
+  test.use({ video: "on" });
   test("player preview: all eight facings, clean silhouette and animated steps", async ({ page, isMobile }) => {
     test.skip(isMobile, "The player direction sheet is captured at 1280x520.");
     await page.setViewportSize({ width: 1280, height: 520 });
