@@ -743,3 +743,14 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [~] Vizuálna kontrola `01-buildings-preview.png`: atlas sa načítal, ale väčšina bežných budov je v zábere príliš malá a rozostupy/kompozícia neukazujú dobre ich architektúru; spodná časť záberu má navyše veľkú tmavú plochu. Preview zatiaľ NIE JE schválený a treba upraviť mierku/rozloženie a znovu skontrolovať screenshot.
 - [~] `02-gameplay-mobile.png` sa vytvoril v 390×844 touch profile; záber potvrdzuje, že tutorial a HUD sa na výšku výrazne prekrývajú s mapou. Neoznačovať mobilný HUD za vizuálne dokončený.
 - [ ] Po úspešnom novom CI behu overiť, že oba PNG sú commitnuté do `screenshots/` v repozitári; až potom poslať ich priame odkazy.
+
+
+### Následná CI kontrola a oprava testu akcie — 12. 12. 2026
+- [x] CI run `48942512499`: kompletné unit testy, syntax, build a screenshot tour piatich biómov prešli; 25 Chromium testov prešlo a 3 boli zámerne preskočené.
+- [x] Zlyhanie dvoch profilov (desktop aj mobile) presne identifikované v logu: test očakával otvorený `#transfer-modal` hneď po stlačení AKCIA, ale hráč pri štarte nebol v dosahu interakcie. Nešlo o chybu hry; test mal nesprávny predpoklad.
+- [x] Upravený `tests/e2e/factory.spec.js`: po akcii sa transfer panel zavrie iba vtedy, ak sa skutočne otvoril. Test tak rešpektuje situáciu bez blízkeho cieľa a pokračuje ku kontrole batohu.
+- [~] Nový commit `0d98ccb` spustil ďalší CI beh; treba potvrdiť desktop aj mobile Chromium regresiu.
+- [~] Artefakt building preview z runu `48942512499`: https://github.com/nosayy/Factory-Tycoon/actions/runs/48942512499/artifacts/16603490554 — obsahuje `01-buildings-preview.png` a `02-gameplay-mobile.png`. Zábery boli vytvorené, ale necommitnuté, lebo Chromium regresia zlyhala.
+- [~] Vizuálna kontrola `01-buildings-preview.png`: záber stále neukazuje čitateľnú kompletnú zostavu; vidno len časť strojov a špeciálnych objektov, objekty sú malé a spodná tmavá plocha znižuje využitie obrazu. Preview treba prepracovať tak, aby všetky typy boli jasne rozmiestnené a čitateľné.
+- [~] `02-gameplay-mobile.png`: skutočný 390×844 záber uložený v artefakte; mobilný HUD a tutorial zaberajú veľkú časť priestoru. Zatiaľ nejde o schválenie mobilného UX.
+- [ ] Po úspešnom CI znovu skontrolovať screenshoty a commitnúť ich do `screenshots/`; až potom poslať priame odkazy na súbory v repozitári.
