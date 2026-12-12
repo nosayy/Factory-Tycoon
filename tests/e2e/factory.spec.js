@@ -727,7 +727,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     for (const category of ["belts", "mining", "production", "energy", "logistics"]) {
       await page.locator(`.cat-btn[data-cat="${category}"]`).click();
     }
-    await expect(page.locator('.cat-btn[data-cat="logistics"]')).toHaveClass(/active/);
+    await expect(page.locator('.cat-btn[data-cat="belts"]')).toHaveClass(/active/);
+    await expect(page.locator("#build-submenu")).toBeHidden();
     await page.locator("#btn-place").click();
     await expect(page.locator("#gameCanvas")).toBeVisible();
   });
