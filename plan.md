@@ -2,14 +2,15 @@
 
 - Vetva: `visual/biome-decoration-completion`; PR: #1 (draft, nezlučovať do `main`, kým nie sú dokončené otvorené body).
 - SVG atlas prírodných dekorácií obsahuje 15 buniek — 3 varianty pre každý z 5 biomov. Výber je deterministický podľa súradníc; spoločné SVG osvetlenie a mäkké zemné tiene sú aplikované.
+- Pridaný samostatný päťbunkový SVG atlas priemyselných dekorácií: servisná lampa, plot, potrubie, debny a výstražná značka. V hre sa zobrazujú okolo HUB-u; ich skupina je radená podľa svetovej osi Y. V biome preview je samostatný katalógový riadok všetkých piatich prvkov.
 - Pridaný `?preview=biomes`: päť panelov s terénnymi materiálmi, povrchovými detailmi, vegetáciou/kryštálmi a ukážkovými budovami.
-- Desktopový Playwright náhľad biomov, building preview, mobile gameplay a building-animation screenshot scenáre prešli v CI. JavaScript lint a statický build prešli. Unit testy: posledný dokončený beh pred opravou posledného testu 544/545; aktuálny beh po oprave ešte čaká na výsledok.
+- Desktopový Playwright náhľad biomov, building preview, mobile gameplay a building-animation screenshot scenáre prešli v CI. JavaScript lint, statický build a kompletná unit sada prešli v najnovšom dokončenom behu; po poslednej úprave y-sorting ešte beží nový CI beh.
 - Čerstvé screenshoty sú commitnuté vo vetve PR:
   - `screenshots/01-biomes-preview.png`
   - `screenshots/02-gameplay-mobile.png`
   - `screenshots/03-building-animations.png`
 - Screenshot náhľadu biomov bol otvorený a vizuálne skontrolovaný. Všetkých päť biomov má vlastnú farebnú identitu a terénny motív; opakovanie vrstevnicového vzoru je miestami výrazné.
-- **Stále nedokončené:** samostatný SVG katalóg a herné rozmiestnenie priemyselných dekorácií (lampy, ploty, kontajnery, potrubia, smerové značky). Aktuálny náhľad ukazuje priemyselné budovy, ale to nenahrádza dekoratívne props. Tiež ešte nie je potvrdený y-sorting dekorácií v celej hre ani všetky plynulé hranice biomov z viacerých uhlov/zoomov.
+- **Zostáva na vizuálne doladenie:** skontrolovať hustotu a rozmiestnenie priemyselných dekorácií na širšej ploche mapy (aktuálne sú ukotvené okolo HUB-u), ich vzájomné y-sorting poradie je implementované; globálne radenie voči všetkým budovám a objektom ešte nie je plne potvrdené. Plynulé hranice biomov treba ešte skontrolovať pri viacerých uhloch a úrovniach zoomu.
 - **Zistenia zo screenshotov odložené na UX/bug backlog:** mobilný portrét má príliš veľkú plochu HUD-u a tutoriálu; debug „húsenica“ sa zobrazuje aj v bežnej hre. Opraviť v samostatnom bloku, nie blokovať dokončenie atlasu.
 - **Ďalšie odložené chyby z predchádzajúcich kontrol:** import `triggerPlayerAction` v `controls.js` odkazuje na export, ktorý v `Core/simulation.js` chýba; plná herná regresia ostáva na predrelease kontrolu.
 - Vizuálne screenshoty nečakajú na nesúvisiacu regresnú sadu; neúspešné a neopravené testy sa evidujú v pláne. Hlavná vetva zostáva nedotknutá.
