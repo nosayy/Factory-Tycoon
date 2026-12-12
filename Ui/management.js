@@ -974,74 +974,102 @@ export function setupManagementUi(state) {
     const stock = state.hub?.storage || {};
     const inv = state.player?.inventory || {};
     const nodes = Object.values(RESEARCH_NODES);
-    const root = nodes.find((node) => !node.requires);
-    const branches = nodes.filter((node) => node.requires);
     const icons = {
-      basic_automation: "◉", advanced_mining: "⛏", alloy_smelting: "⚒",
+      basic_automation: "◈", advanced_mining: "⌖", alloy_smelting: "⚒",
       express_belts: "⇢", grid_optimization: "ϟ", maintenance_tech: "⌬",
-      exploration_radar: "⌖", thermal_suit: "♨", rare_metallurgy: "⚒", deep_core_engineering: "⌘", resilient_industry: "⬡", smart_routing: "⇄"
+      exploration_radar: "⌖", thermal_suit: "♨", rare_metallurgy: "⚒",
+      deep_core_engineering: "⌘", resilient_industry: "⬡", smart_routing: "⇄"
     };
-    const getNodeMarkup = (node, rootNode = false) => {
+    const total = nodes.length;
+    const completed = nodes.filter((node) => unlocked[node.id]).length;
+    const archaeology = Math.max(0, Number(state.research?.archaeologyData) || 0);
+    const surveyed = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"]
+      .filter((id) => (state.research?.surveyedBiomes || []).includes(id)).length;
+
+    const getNodeMarkup = (node) => {
       const isUnlocked = Boolean(unlocked[node.id]);
       const reqMet = canUnlockResearch(state, node.id);
       const canAfford = reqMet && Object.entries(node.cost).every(
-        ([k, q]) => (Number(stock[k]) || 0) + (Number(inv[k]) || 0) >= q
+        ([key, amount]) => (Number(stock[key]) || 0) + (Number(inv[key]) || 0) >= amount
       );
       const status = isUnlocked ? "researched" : reqMet ? "available" : "locked";
-      const costs = Object.entries(node.cost).map(([k, q]) => {
-        const available = (Number(stock[k]) || 0) + (Number(inv[k]) || 0);
-        const enough = available >= q;
-        return `<span class="research-cost-chip ${enough ? "is-enough" : "is-missing"}"><b>${enough ? "✓" : "!"}</b><strong>${q}×</strong> ${ITEMS[k]?.name || k}<small>${available}/${q}</small></span>`;
+      const costs = Object.entries(node.cost).map(([key, amount]) => {
+        const available = (Number(stock[key]) || 0) + (Number(inv[key]) || 0);
+        const enough = available >= amount;
+        return `<span class="research-cost-chip ${enough ? "is-enough" : "is-missing"}"><b>${enough ? "✓" : "!"}</b><strong>${amount}</strong><span>${ITEMS[key]?.name || key}</span></span>`;
       }).join("");
       const action = isUnlocked
-        ? `<span class="research-state researched">✓ VYSKÚMANÉ</span>`
+        ? `<span class="research-action research-action--done">✓ VÝSKUM DOKONČENÝ</span>`
         : !reqMet
         ? `<span class="research-state locked">${node.requiresLaunchPad && !state.launchPad?.completed
-            ? "◈ NAJPRV DOKONČI ŠTARTOVACÍ MODUL"
-            : `◈ VYŽADUJE: ${(Number(state.research?.archaeologyData) || 0) < (Number(node.requiresArchaeologyData) || 0) ? node.requiresArchaeologyData + " ARCHÍVNE DÁTA" : (RESEARCH_NODES[node.requires]?.name || "PREDCHÁDZAJÚCI VÝSKUM")}`}</span>`
-        : `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}>${canAfford ? "SPUSTIŤ VÝSKUM" : "CHÝBAJÚ MATERIÁLY"}</button>`;
+            ? "◈ VYŽADUJE DOKONČENÝ ŠTARTOVACÍ MODUL"
+            : `◈ VYŽADUJE: ${(archaeology < (Number(node.requiresArchaeologyData) || 0)) ? node.requiresArchaeologyData + " ARCHÍVNYCH DÁT" : (RESEARCH_NODES[node.requires]?.name || "PREDCHÁDZAJÚCI VÝSKUM")}`}</span>`
+        : `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}><span aria-hidden="true">ϟ</span>${canAfford ? "SPUSTIŤ VÝSKUM" : "CHÝBAJÚ MATERIÁLY"}</button>`;
       return `
-        <article class="research-node research-node--${status}${rootNode ? " research-node--root" : ""}" data-research-state="${status}">
-          <div class="research-node__top"><span class="research-node__icon">${icons[node.id] || "◇"}</span><span class="research-node__signal"></span><span class="research-node__status">${isUnlocked ? "DOKONČENÉ" : reqMet ? "DOSTUPNÉ" : "ZAMKNUTÉ"}</span></div>
-          <h3>${node.name.replace(/\s*\([^)]*\)/g, "")}</h3>
-          <p>${node.desc}</p>
-          <div class="research-node__cost"><span>POTREBNÉ MATERIÁLY</span><div class="research-cost-list">${costs}</div>${node.rewardCredits ? `<small class="research-reward">ODMENA ZA VÝSKUM: +${node.rewardCredits} CR</small>` : ""}</div>
+        <article class="research-node research-node--${status}" data-research-state="${status}">
+          <div class="research-node__heading">
+            <h3>${node.name.replace(/\\s*\\([^)]*\\)/g, "")}</h3>
+            <span class="research-node__status">${isUnlocked ? "DOKONČENÉ" : reqMet ? "DOSTUPNÉ" : "ZAMKNUTÉ"}</span>
+          </div>
+          <p class="research-node__description">${node.desc}</p>
+          <div class="research-node__materials">
+            <h4>POTREBNÉ MATERIÁLY</h4>
+            <div class="research-cost-list">${costs}</div>
+          </div>
+          ${node.rewardCredits ? `<div class="research-reward"><span aria-hidden="true">◉</span> ODMENA ZA VÝSKUM: +${node.rewardCredits} CR</div>` : ""}
           <div class="research-node__footer">${action}</div>
         </article>
       `;
     };
-    const total = nodes.length;
-    const completed = nodes.filter((node) => unlocked[node.id]).length;
+
+    const filteredNodes = nodes.filter((node) => {
+      const isUnlocked = Boolean(unlocked[node.id]);
+      const available = canUnlockResearch(state, node.id);
+      return researchFilter === "all" ||
+        (researchFilter === "researched" && isUnlocked) ||
+        (researchFilter === "available" && !isUnlocked && available) ||
+        (researchFilter === "locked" && !isUnlocked && !available);
+    });
+
+    const archiveHtml = `
+      <details class="research-archive">
+        <summary>ARCHÍVNE DÁTA A PRIESKUM BIÓMOV <span>${archaeology} DÁT · ${surveyed}/5 BIÓMOV</span></summary>
+        <div class="research-archive__content">
+          <p>Preskúmané lokality a objavené stopy na planéte AETHEL-4.</p>
+          <div class="research-archive__ruins">${(state.ruins || []).map((ruin) => {
+            const surveyedRuin = ruin.discovered && ruin.choice === "survey";
+            const restored = ruin.discovered && !surveyedRuin;
+            const biomeName = PLANETS[state.planetId || "aethel-4"]?.biomes?.[ruin.biome]?.name || ruin.biome;
+            return `<span class="research-archive__tag">${surveyedRuin ? "✓" : restored ? "◇" : "○"} ${ruin.name} · ${biomeName}</span>`;
+          }).join("")}</div>
+          ${BIOME_DISCOVERY_ORDER.map((biomeId) => {
+            const story = BIOME_DISCOVERY_STORIES[biomeId];
+            const found = story.clues.filter((clue) => (state.research?.biomeStoryClues || []).includes(clue.id));
+            return `<div class="research-archive__story"><strong>${story.title} · ${found.length}/${story.clues.length}</strong><p>${found.length === story.clues.length ? story.reveal.description : story.premise}</p></div>`;
+          }).join("")}
+        </div>
+      </details>`;
+
     return `
       <section class="research-console">
         <header class="research-console__hero">
-          
-          <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Vyber technológiu a over potrebné materiály na jej výskum.</p><small style="display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #d97706;border-radius:6px;color:#fbbf24;">ARCHÍVNE DÁTA: ${Math.max(0, Number(state.research?.archaeologyData) || 0)} • PRESKÚMANÉ: ${completed} / ${total} • ZMAPOVANÉ BIÓMY: ${["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].filter((id) => (state.research?.surveyedBiomes || []).includes(id)).length} / 5</small><div style="margin-top:8px;padding:8px;border:1px solid #334155;border-radius:8px;background:rgba(15,23,42,.48);">
-              <small style="display:block;margin-bottom:5px;color:#cbd5e1;font-weight:800;letter-spacing:.08em;">ARCHÍV LOKALÍT AETHEL-4</small>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px;">${(state.ruins || []).map((ruin) => { const surveyed = ruin.discovered && ruin.choice === "survey"; const restored = ruin.discovered && !surveyed; const biomeName = PLANETS[state.planetId || "aethel-4"]?.biomes?.[ruin.biome]?.name || ruin.biome; const status = surveyed ? "VEDECKY ZMAPOVANÁ" : restored ? "OBNOVENÁ" : "NEOBJAVENÁ"; const color = surveyed ? "#a5f3fc" : restored ? "#cbd5e1" : "#fcd34d"; return `<small style="padding:5px 7px;border:1px solid #334155;border-radius:5px;color:${color};"> ${surveyed ? "✓" : restored ? "◇" : "○"} <b>${ruin.name}</b><br><span style="color:#94a3b8;">${biomeName} · ${status}</span></small>`; }).join("")}</div>
-            </div>
-            <div style="margin-top:8px;padding:9px;border:1px solid #7c5b2a;border-radius:8px;background:rgba(69,45,17,.22);">
-              <small style="display:block;margin-bottom:6px;color:#fbbf24;font-weight:800;letter-spacing:.08em;">TERÉNNY DENNÍK • ZÁHADA AETHEL-4</small>
-              ${BIOME_DISCOVERY_ORDER.map((biomeId) => {
-                const story = BIOME_DISCOVERY_STORIES[biomeId];
-                const found = story.clues.filter((clue) => (state.research?.biomeStoryClues || []).includes(clue.id));
-                const complete = found.length === story.clues.length;
-                return `<div style="padding:7px 0;border-top:1px solid rgba(148,163,184,.16);">
-                  <div style="display:flex;justify-content:space-between;gap:8px;color:${complete ? "#86efac" : "#cbd5e1"};font-size:11px;font-weight:800;"><span>${story.title}</span><span>${found.length}/${story.clues.length}</span></div>
-                  <div style="margin-top:3px;color:#94a3b8;font-size:11px;line-height:1.45;">${complete ? story.reveal.description : story.premise}</div>
-                  <div style="margin-top:4px;display:grid;gap:3px;">${story.clues.map((clue) => {
-                    const discovered = (state.research?.biomeStoryClues || []).includes(clue.id);
-                    return `<small style="color:${discovered ? "#86efac" : "#64748b"};">${discovered ? "✓ " + clue.title + " — " + clue.description : "○ Neznáma stopa: " + (clue.source === "ruin" ? "preskúmaj ruinu" : "dokonči súvisiacu expedíciu")}</small>`;
-                  }).join("")}</div>
-                </div>`;
-              }).join("")}
-            </div>${state.biomeEvents?.activeBiome ? `<small style="display:inline-block;margin:6px 0 0 6px;padding:5px 8px;border:1px solid #22d3ee;border-radius:6px;color:#a5f3fc;">ANOMÁLIA: ${{rustlands:"ŽELEZNÝ DÁŽĎ",copper_dunes:"NABITÝ PIESOK",silicon_highlands:"KRYŠTÁLOVÁ REZONANCIA",carbon_basin:"RAŠELINOVÝ VÝRON",volcanic_rift:"TERMÁLNY VÝBOJ"}[state.biomeEvents.activeBiome]} • ${Math.ceil(Number(state.biomeEvents.activeRemaining)||0)} s</small>` : `<small style="display:inline-block;margin:6px 0 0 6px;padding:5px 8px;border:1px solid #475569;border-radius:6px;color:#94a3b8;">ĎALŠIA BIÓMOVÁ ANOMÁLIA ZA ${Math.ceil(Number(state.biomeEvents?.cooldown)||0)} s</small>`}</div>
-          <div class="research-progress"><strong>${completed}<small> / ${total}</small></strong><span>VÝSKUM DOKONČENÝ</span><div><i style="width:${Math.round(completed / Math.max(1,total) * 100)}%"></i></div></div>
+          <div class="research-console__emblem" aria-hidden="true">⚛</div>
+          <div class="research-console__intro">
+            <span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span>
+            <h2>TECHNOLOGICKÝ STROM</h2>
+            <p>Vyber technológiu a over potrebné materiály na jej výskum.</p>
+            <div class="research-console__stats"><span>ARCHÍVNE DÁTA: <b>${archaeology}</b></span><span>PRESKÚMANÉ: <b>${completed} / ${total}</b></span></div>
+          </div>
         </header>
-        <div class="research-list" role="region" tabindex="0" aria-label="Zoznam technológií – posúvaj zvisle a prejdi všetky karty">
-          ${nodes.filter((node) => researchFilter === "all" || (researchFilter === "researched" ? Boolean(unlocked[node.id]) : researchFilter === "available" ? !unlocked[node.id] && canUnlockResearch(state, node.id) : !unlocked[node.id] && !canUnlockResearch(state, node.id))).map((node) => getNodeMarkup(node, !node.requires)).join("") || '<div class="research-empty">V TOMTO FILTRI NIE SÚ ŽIADNE TECHNOLÓGIE.</div>'}
+        <div class="research-list" role="region" tabindex="0" aria-label="Zoznam technológií">
+          ${filteredNodes.map(getNodeMarkup).join("") || '<div class="research-empty">V TOMTO FILTRI NIE SÚ ŽIADNE TECHNOLÓGIE.</div>'}
+          ${archiveHtml}
         </div>
-        <footer class="research-legend" aria-label="Filter výskumu"><button type="button" data-research-filter="researched" class="${researchFilter === "researched" ? "is-active" : ""}"><i class="is-researched"></i>DOKONČENÉ</button><button type="button" data-research-filter="available" class="${researchFilter === "available" ? "is-active" : ""}"><i class="is-available"></i>DOSTUPNÉ</button><button type="button" data-research-filter="locked" class="${researchFilter === "locked" ? "is-active" : ""}"><i class="is-locked"></i>ZAMKNUTÉ</button></footer>
+        <footer class="research-legend" aria-label="Filter výskumu">
+          <button type="button" data-research-filter="researched" class="${researchFilter === "researched" ? "is-active" : ""}"><i class="is-researched"></i>DOKONČENÉ</button>
+          <button type="button" data-research-filter="available" class="${researchFilter === "available" ? "is-active" : ""}"><i class="is-available"></i>DOSTUPNÉ</button>
+          <button type="button" data-research-filter="locked" class="${researchFilter === "locked" ? "is-active" : ""}"><i class="is-locked"></i>ZAMKNUTÉ</button>
+        </footer>
       </section>
     `;
   }

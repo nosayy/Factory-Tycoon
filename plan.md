@@ -1274,3 +1274,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [~] Manažment: opravený shell na pevný header + posúvateľné telo; filtre výskumu sú oddelené v spodnom pevnom footeri podľa referencie. Navigácia ostáva vodorovne posúvateľná s plnými názvami.
 - [~] Opravené napojenie manažmentu na existujúce tlačidlo HUD, aby sa nevytváralo druhé duplicitné tlačidlo. Pri otvorení manažmentu sa skryje aj horný HUD, úloha a minimapa.
 - [ ] Vizuálne overiť na mobile screenshotom; následne samostatne dokončiť HUD/build mode podľa prvej referencie a hlavné menu podľa tretej referencie.
+
+
+## Manažment kolónie — zhoda s referenčnou fotografiou
+- [x] Výskumná obrazovka prerobená podľa `Assets/1797110121659.jpg`: kompaktná hlavička výskumu, emblém, prehľad dát, karty technológií, materiálové štítky, odmena a široké tlačidlo.
+- [x] Archív lokalít a príbehov presunutý do rozbaľovacej sekcie, aby nezaberali hlavnú výskumnú kartu.
+- [x] Horná navigácia je vodorovný touch-scroll s plnými názvami; spodné filtre sú tri veľké pevné tlačidlá.
+- [ ] Zostávajúce sekcie manažmentu (výroba, energia, logistika, sklady, drony, zákazky, expedície, blueprinty, centrála) vizuálne dorovnať k referenčnému systému.
+- [ ] Overiť screenshotom na mobilnom rozlíšení a skontrolovať funkčnosť všetkých akcií.
