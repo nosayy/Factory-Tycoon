@@ -791,3 +791,5 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Posunuté rozmiestnenie bežných budov v `main.js` z prvého radu `y=22` na `y=25` a kamera z `y=33` na `y=34`; zmena je izolovaná do QA showcase a nezasahuje normálnu hru.
 - [ ] Po vytvorení ďalšieho screenshotu skontrolovať, či je teraz kompletná zostava v zábere; následne doladiť mierku a popisky.
 - [ ] Dátový model `Data/buildings.js` definuje 14 staviteľných typov, každý zatiaľ s jedným vizuálnym profilom. Samostatné úrovne pre tieto budovy v dátach nie sú definované; špeciálne stavby majú samostatné etapy (pec 4, štartovací modul 5). Preview musí tieto reálne dostupné varianty ukázať alebo jasne uviesť, že bežné budovy zatiaľ nemajú úrovňové varianty.
+
+- [x] Do `Render/world-layer-renderer.js` doplnené popisky priamo pri svetových pozíciách budov; zobrazujú sa iba v `?preview=buildings`, nie počas bežného hrania. Používajú názvy z `Data/buildings.js` a rovnaké world-space súradnice ako budovy.
