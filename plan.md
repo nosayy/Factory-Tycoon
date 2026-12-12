@@ -1344,3 +1344,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Zachovať všetky herné akcie, požiadavky, náklady, upozornenia a stavy, ktoré hráč potrebuje na rozhodnutie.
 - [x] Kolónia a logistika bez úvodných odsekov, ktoré iba opakujú účel obrazovky.
 - [ ] Po úspešných kontrolách overiť každú kartu na mobilnom rozlíšení a upraviť prípadné pretečenie/prekrytie.
+
+
+## Oprava výskumu podľa referenčnej fotografie — 12. 12. 2026
+- [x] Vrátený predvolený filter DOSTUPNÉ; nie všetky technológie naraz.
+- [x] Hlavička obnovená podľa referencie: emblém, veľký názov AETHEL-4 / VÝSKUMNÁ DIVÍZIA a pod ním samostatný textový nadpis TECHNOLOGICKÝ STROM (nie lišta).
+- [x] Prvá dostupná technológia sa rozbalí; ďalšie technológie sú samostatné kompaktné riadky a rozbalia sa na požiadanie.
+- [x] Zoznam má vlastné posúvanie, spodné tri filtre zostávajú samostatne viditeľné.
+- [ ] Overiť screenshotom na Androide; dizajn sa nesmie meniť mimo dodanej referencie.

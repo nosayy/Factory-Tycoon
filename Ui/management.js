@@ -238,7 +238,7 @@ export function setupManagementUi(state) {
   const panel = ensurePanelElement();
   const triggerBtn = ensureTriggerButton();
   let activeTab = "overview";
-  let researchFilter = "all";
+  let researchFilter = "available";
   let logisticsView = "segments";
   let logisticsBeltSearch = "";
   let detailMachineId = null;
@@ -1074,8 +1074,8 @@ export function setupManagementUi(state) {
         <header class="research-console__hero">
           <div class="research-console__emblem" aria-hidden="true">⚛</div>
           <div class="research-console__intro">
-            <span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span>
-            <h2>TECHNOLOGICKÝ STROM</h2>
+            <h2>AETHEL-4 /<br>VÝSKUMNÁ DIVÍZIA</h2>
+            <h3 class="research-tree-title">TECHNOLOGICKÝ STROM</h3>
             <p>Vyber technológiu a over potrebné materiály na jej výskum.</p>
             <div class="research-console__stats"><span>ARCHÍVNE DÁTA: <b>${archaeology}</b></span><span>PRESKÚMANÉ: <b>${completed} / ${total}</b></span></div>
           </div>
