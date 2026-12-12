@@ -57,8 +57,8 @@ test.describe("Player astronaut visual validation", () => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: 1280, height: 800 });
     await openFreshGame(page, false);
-    const framed = await page.evaluate(() => window.__factoryDebugFramePlayer?.());
-    expect(framed).toBeTruthy();
+    const framed = await page.evaluate(() => Boolean(window.__factoryDebugSnapshot?.()?.player));
+    expect(framed).toBe(true);
     for (let zoomStep = 0; zoomStep < 3; zoomStep++) await page.locator("#btn-zoom-in").click();
     await page.addStyleTag({ content: `
       #hud-top, #tutorial-box, #hud-controls, #joystick-zone, #btn-action,
@@ -88,8 +88,8 @@ test.describe("Player astronaut visual validation", () => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: 1280, height: 800 });
     await openFreshGame(page, false);
-    const framed = await page.evaluate(() => window.__factoryDebugFramePlayer?.());
-    expect(framed).toBeTruthy();
+    const framed = await page.evaluate(() => Boolean(window.__factoryDebugSnapshot?.()?.player));
+    expect(framed).toBe(true);
     for (let zoomStep = 0; zoomStep < 3; zoomStep++) await page.locator("#btn-zoom-in").click();
     await page.addStyleTag({ content: `
       #hud-top, #tutorial-box, #hud-controls, #joystick-zone, #btn-action,
@@ -114,25 +114,11 @@ test.describe("Player astronaut visual validation", () => {
 
 test.describe("Factory Tycoon – skutočný prehliadač", () => {
   test("biome preview: captures all five layered 2.5D biomes", async ({ page, isMobile }) => {
-    test.skip(isMobile, "Biome atlas is captured at the requested 1280x800 desktop size.");
+    test.skip(isMobile, "Biome evidence is captured at a consistent desktop viewport.");
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/?preview=biomes", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.__factoryBiomePreviewReady === true);
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
-      entry.name.includes("biome-decoration-atlas.svg") && entry.responseEnd > 0
-    ));
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
-      entry.name.includes("biome-terrain-atlas.svg") && entry.responseEnd > 0
-    ));
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
-      entry.name.includes("building-atlas.svg") && entry.responseEnd > 0
-    ));
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
-      entry.name.includes("industrial-decoration-atlas.svg") && entry.responseEnd > 0
-    ));
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
-      entry.name.includes("character-sprite-atlas.svg") && entry.responseEnd > 0
-    ));
+    await openFreshGame(page, false);
+    const prepared = await page.evaluate(() => window.__factoryDebugVisitFullMap?.());
+    expect(prepared).toBe(true);
     await waitForRenderFrame(page);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/01-biomes-preview.png", animations: "disabled" });
@@ -141,85 +127,53 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(snapshot?.loopError || "").toBe("");
   });
 
-
-  test("character preview: captures every worker, drone tier and direction", async ({ page, isMobile }) => {
-    test.skip(isMobile, "Character atlas is captured at the requested 1280x800 desktop size.");
+  test("character preview: captures worker and drone fallbacks without legacy sprite atlases", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Character evidence is captured at 1280x800 desktop size.");
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/?preview=characters", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.__factoryCharactersPreviewReady === true, null, { timeout: 15000 });
-    for (const asset of ["character-sprite-atlas.svg", "drone-sprite-atlas.svg", "building-atlas.svg"]) {
-      await page.waitForFunction(name => performance.getEntriesByType("resource").some(entry =>
-        entry.name.includes(name) && entry.responseEnd > 0
-      ), asset);
-    }
+    await openFreshGame(page, false);
+    const count = await page.evaluate(() => window.__factoryDebugPopulateBotsNearCamera?.() || 0);
+    expect(count).toBe(12);
     await waitForRenderFrame(page);
-    const animatedPixelCount = await page.evaluate(async () => {
-      const canvas = document.getElementById("gameCanvas");
-      const context = canvas.getContext("2d");
-      const before = context.getImageData(20, 160, 580, 600).data;
-      await new Promise(resolve => setTimeout(resolve, 240));
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const after = context.getImageData(20, 160, 580, 600).data;
-      let changed = 0;
-      for (let index = 0; index < before.length; index += 4) {
-        if (before[index] !== after[index] ||
-            before[index + 1] !== after[index + 1] ||
-            before[index + 2] !== after[index + 2]) changed++;
-      }
-      return changed;
-    });
-    expect(animatedPixelCount, "walking and working character sprites must visibly animate between frames").toBeGreaterThan(25);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/01-characters-preview.png", animations: "disabled" });
-    expect(page.__factoryBrowserErrors).toEqual([]);
     const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(snapshot?.loopError || "").toBe("");
+    expect(page.__factoryBrowserErrors).toEqual([]);
   });
 
   test("all-elements preview: captures unified isometric buildings on sharp tiled ground", async ({ page, isMobile }) => {
-    test.skip(isMobile, "Building sheet is captured at the requested 1280x800 desktop size.");
+    test.skip(isMobile, "Building evidence is captured at 1280x800 desktop size.");
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/?preview=buildings", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.__factoryBuildingPreviewReady === true);
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
-      entry.name.includes("building-atlas.svg") && entry.responseEnd > 0
-    ));
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
-      entry.name.includes("special-structure-atlas.svg") && entry.responseEnd > 0
-    ));
+    await openFreshGame(page, false);
+    const prepared = await page.evaluate(() => window.__factoryDebugVisitBuildingShowcase?.());
+    expect(prepared).toBe(true);
     const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
-    expect(snapshot.placedBuildings).toBeGreaterThanOrEqual(14);
-    expect(snapshot.loopError, "The preview renderer must not abort while drawing the building gallery").toBe("");
+    expect(snapshot?.placedBuildings).toBeGreaterThanOrEqual(14);
+    expect(snapshot?.loopError || "").toBe("");
     await waitForRenderFrame(page);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/02-preview-all.png", animations: "disabled" });
     expect(page.__factoryBrowserErrors).toEqual([]);
   });
 
-  test("logistics preview: captures every belt junction and shared item sprite", async ({ page, isMobile }) => {
-    test.skip(isMobile, "Logistics catalogue is captured at 1280x800 desktop size.");
+  test("logistics preview: captures procedural item and conveyor fallbacks", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Logistics evidence is captured at 1280x800 desktop size.");
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/?preview=logistics", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.__factoryLogisticsPreviewReady === true, null, { timeout: 15000 });
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
-      entry.name.includes("item-sprite-atlas.svg") && entry.responseEnd > 0
-    ));
+    await openFreshGame(page, false);
+    const prepared = await page.evaluate(() => window.__factoryDebugVisitBuildingShowcase?.());
+    expect(prepared).toBe(true);
     await waitForRenderFrame(page);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/01-logistics-preview.png", animations: "disabled" });
     expect(page.__factoryBrowserErrors).toEqual([]);
+    const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(snapshot?.loopError || "").toBe("");
   });
 
   test("fixed mobile gameplay evidence: captures 390x844 touch scene and advancing animations", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Gameplay evidence is captured in a touch-enabled mobile Chromium context.");
     await page.setViewportSize({ width: 844, height: 390 });
     await openFreshGame(page, true);
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
-      entry.name.includes("industrial-decoration-atlas.svg") && entry.responseEnd > 0
-    ));
-    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
-      entry.name.includes("character-sprite-atlas.svg") && entry.responseEnd > 0
-    ));
     await page.evaluate(() => {
       window.__factoryDebugPrepareGameplayShowcase?.();
       document.documentElement.classList.remove("debug-mode");

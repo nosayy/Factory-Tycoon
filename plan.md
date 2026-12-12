@@ -952,3 +952,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] HUB používa nový samostatný SVG asset; zachované sú docking/operational overlaye, štítok zásob a procedurálny fallback počas načítania.
 - [x] Odstránený runtime odkaz na chýbajúci `special-structure-atlas.svg`. Pre štartovací modul, expedíciu, výkupňu a výskumnú stanicu je pridaný procedurálny fallback, aby ich odstránený atlas nenechal prázdne.
 - [ ] Zostáva samostatný audit ďalších starých atlasových ciest: `building-atlas.svg`, `industrial-decoration-atlas.svg`, `character-sprite-atlas.svg`, `drone-sprite-atlas.svg`, `ruin-landmark-atlas.svg`, `resource-deposit-atlas.svg` a `item-sprite-atlas.svg`. Tieto súbory nie sú v aktuálnom strome `Assets/`; pred odstránením odkazov treba potvrdiť náhradné vykreslenie a upraviť súvisiace testy.
+
+
+## 12. 12. 2026 — Odstránenie neplatných atlasových odkazov
+- [x] Registry textúr obsahuje iba dva existujúce atlasové súbory biomov: `biome-decoration-atlas.svg` a `biome-terrain-atlas.svg`.
+- [x] Odpojené staré chýbajúce atlasové súbory budov, dekorácií, postáv, dronov, ruín, surovín a predmetov.
+- [x] Budovy a HUB používajú procedurálne vykreslenie alebo nové samostatné SVG; ruiny a ložiská majú zachované procedurálne fallbacky; hráč používa samostatné astronaut PNG sprite sheety.
+- [x] Starý item atlas už nie je načítavaný; identifikátory predmetov si ponechávajú stabilné indexy pre fallback ikony.
+- [x] Build už nevyžaduje odstránený `building-atlas.svg`.
+- [x] Staré screenshot testy, ktoré čakali na neexistujúce atlasové súbory alebo neexistujúce preview hooky, boli prepísané na existujúce debug/gameplay cesty.
+- [ ] Po commite overiť celý GitHub Actions beh; samostatne skontrolovať vizuálne fallbacky postáv a dronov.

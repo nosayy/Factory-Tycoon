@@ -51,7 +51,7 @@ test("new HUB and furnace SVG assets replace the deleted special-structure atlas
   for (const [id, relativePath] of Object.entries(assets)) {
     assert.equal(getStructureSvgAssetPath(id), relativePath);
     const svg = await readFile(new URL(relativePath, import.meta.url), "utf8");
-    assert.match(svg, /^<svg\\s/);
+    assert.match(svg, /^<svg\s/);
     assert.match(svg, /viewBox=/);
   }
   assert.equal(getStructureSvgAssetPath("furnace_0"), null);
@@ -63,6 +63,6 @@ test("new HUB and furnace SVG assets replace the deleted special-structure atlas
 test("deleted special-structure atlas is no longer referenced by runtime renderers", async () => {
   const atlasRenderer = await readFile(new URL("../Render/atlas-renderer.js", import.meta.url), "utf8");
   const textureAtlases = await readFile(new URL("../Render/textureAtlases.js", import.meta.url), "utf8");
-  assert.doesNotMatch(atlasRenderer, /special-structure-atlas\\.svg/);
+  assert.doesNotMatch(atlasRenderer, /special-structure-atlas\.svg/);
   assert.doesNotMatch(textureAtlases, /specialStructures/);
 });

@@ -58,32 +58,7 @@ export function getResourceAtlasIndex(itemId) {
     : 14;
 }
 
-const resourceAtlasLayout = TEXTURE_ATLASES.resources;
-const resourceAtlasImage = typeof Image !== "undefined" ? new Image() : null;
-let resourceAtlasBitmap = null;
-if (resourceAtlasImage) {
-  resourceAtlasImage.decoding = "async";
-  resourceAtlasImage.onload = () => {
-    if (typeof createImageBitmap !== "function") return;
-    createImageBitmap(resourceAtlasImage).then((bitmap) => {
-      resourceAtlasBitmap?.close?.();
-      resourceAtlasBitmap = bitmap;
-    }).catch(() => {});
-  };
-  resourceAtlasImage.src = new URL(resourceAtlasLayout.src, import.meta.url).href;
-}
-
-export function drawResourceAtlasSprite(ctx, itemId, cx, cy, radius, alpha = 1) {
-  const source = resourceAtlasBitmap || (resourceAtlasImage?.complete && resourceAtlasImage.naturalWidth ? resourceAtlasImage : null);
-  const cell = getAtlasCellRect(resourceAtlasLayout, getResourceAtlasIndex(itemId));
-  if (!source || !cell) return false;
-  const size = radius * 2.12;
-  ctx.save();
-  ctx.globalAlpha *= alpha;
-  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, cx - size / 2, cy - size / 2, size, size);
-  ctx.restore();
-  return true;
-}
+export function drawResourceAtlasSprite() { return false; }
 
 const RUIN_ATLAS_INDEX = Object.freeze({
   rustlands: 0, copper_dunes: 1, silicon_highlands: 2, carbon_basin: 3, volcanic_rift: 4
@@ -93,28 +68,7 @@ export function getRuinAtlasIndex(biomeId) {
   return Object.prototype.hasOwnProperty.call(RUIN_ATLAS_INDEX, biomeId) ? RUIN_ATLAS_INDEX[biomeId] : 0;
 }
 
-const ruinAtlasLayout = TEXTURE_ATLASES.ruins;
-const ruinAtlasImage = typeof Image !== "undefined" ? new Image() : null;
-let ruinAtlasBitmap = null;
-if (ruinAtlasImage) {
-  ruinAtlasImage.decoding = "async";
-  ruinAtlasImage.onload = () => {
-    if (typeof createImageBitmap !== "function") return;
-    createImageBitmap(ruinAtlasImage).then((bitmap) => {
-      ruinAtlasBitmap?.close?.();
-      ruinAtlasBitmap = bitmap;
-    }).catch(() => {});
-  };
-  ruinAtlasImage.src = new URL(ruinAtlasLayout.src, import.meta.url).href;
-}
-
-export function drawRuinAtlasSprite(ctx, ruin, cx, cy, size) {
-  const source = ruinAtlasBitmap || (ruinAtlasImage?.complete && ruinAtlasImage.naturalWidth ? ruinAtlasImage : null);
-  const cell = getAtlasCellRect(ruinAtlasLayout, getRuinAtlasIndex(ruin?.biome));
-  if (!source || !cell) return false;
-  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, cx - size / 2, cy - size / 2, size, size);
-  return true;
-}
+export function drawRuinAtlasSprite() { return false; }
 
 const BIOME_DECORATION_INDEX = Object.freeze({ strata: 0, dune: 3, crystal: 6, mire: 9, lava: 12 });
 export function getBiomeDecorationAtlasIndex(motif, variant = 0) {
@@ -149,63 +103,9 @@ export function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alp
   return true;
 }
 
-const industrialDecorationAtlasLayout = TEXTURE_ATLASES.industrialDecorations;
-const industrialDecorationAtlasImage = typeof Image !== "undefined" ? new Image() : null;
-let industrialDecorationAtlasBitmap = null;
-if (industrialDecorationAtlasImage) {
-  industrialDecorationAtlasImage.decoding = "async";
-  industrialDecorationAtlasImage.onload = () => {
-    if (typeof createImageBitmap !== "function") return;
-    createImageBitmap(industrialDecorationAtlasImage).then((bitmap) => {
-      industrialDecorationAtlasBitmap?.close?.();
-      industrialDecorationAtlasBitmap = bitmap;
-    }).catch(() => {});
-  };
-  industrialDecorationAtlasImage.src = new URL(industrialDecorationAtlasLayout.src, import.meta.url).href;
-}
-
-export function drawIndustrialDecorationAtlas(ctx, type, cx, cy, size, alpha = 1) {
-  const index = ({ lamp: 0, fence: 1, pipe: 2, crates: 3, sign: 4 })[type];
-  const source = industrialDecorationAtlasBitmap || (industrialDecorationAtlasImage?.complete && industrialDecorationAtlasImage.naturalWidth ? industrialDecorationAtlasImage : null);
-  const cell = getAtlasCellRect(industrialDecorationAtlasLayout, index);
-  if (!source || !cell) return false;
-  ctx.save();
-  ctx.globalAlpha *= Math.max(0, Math.min(1, Number(alpha) || 0));
-  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, cx - size / 2, cy - size, size, size);
-  ctx.restore();
-  return true;
-}
-
-const buildingAtlasLayout = TEXTURE_ATLASES.buildings;
-const buildingAtlasImage = typeof Image !== "undefined" ? new Image() : null;
-let buildingAtlasBitmap = null;
-if (buildingAtlasImage) {
-  buildingAtlasImage.decoding = "async";
-  buildingAtlasImage.onload = () => {
-    if (typeof createImageBitmap !== "function") return;
-    createImageBitmap(buildingAtlasImage).then((bitmap) => {
-      buildingAtlasBitmap?.close?.();
-      buildingAtlasBitmap = bitmap;
-    }).catch(() => {
-      // Keep the decoded HTMLImageElement as a safe fallback on older devices.
-    });
-  };
-  buildingAtlasImage.src = new URL(buildingAtlasLayout.src, import.meta.url).href;
-}
-
-export function isBuildingAtlasReady() {
-  return Boolean(buildingAtlasBitmap || (buildingAtlasImage?.complete && buildingAtlasImage.naturalWidth));
-}
-
-export function drawBuildingAtlasSprite(ctx, index, x, y, width, height) {
-  const source = buildingAtlasBitmap ||
-    (buildingAtlasImage?.complete && buildingAtlasImage.naturalWidth ? buildingAtlasImage : null);
-  const cell = getAtlasCellRect(buildingAtlasLayout, index);
-  if (!source || !cell) return false;
-  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, x, y, width, height);
-  return true;
-}
-
+export function drawIndustrialDecorationAtlas() { return false; }
+export function isBuildingAtlasReady() { return false; }
+export function drawBuildingAtlasSprite() { return false; }
 
 const STRUCTURE_SVG_ASSETS = Object.freeze({
   hub: "../Assets/Structures/hub-main-colony-headquarters.svg",

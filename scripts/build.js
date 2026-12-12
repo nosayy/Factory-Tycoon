@@ -80,9 +80,6 @@ for (const requiredAsset of ["style.css", "lib/peerjs.min.js", "main.js"]) {
   }
 }
 
-if (!await exists(path.join(output, "Assets", "building-atlas.svg"))) {
-  throw new Error("Static build is missing the isometric building sprite atlas.");
-}
 
 const jsFiles = [
   path.join(output, "main.js"),

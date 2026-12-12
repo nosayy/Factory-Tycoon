@@ -31,34 +31,18 @@ test("vegetation SVG atlas contains five distinct biome-specific silhouettes", a
 });
 
 
-test("industrial decoration SVG atlas contains five shared-style isometric props", async () => {
-  const svg = await readAtlas("../Assets/industrial-decoration-atlas.svg");
-  assert.match(svg, /<svg[^>]*width="640"[^>]*height="128"/);
-  assert.equal((svg.match(/<g transform="translate\(/g) || []).length, 5);
-  for (const token of ["steel-lit", "amber-lit", "iso-light", "ground-blur"]) {
-    assert.ok(svg.includes(token), `industrial props need shared ${token} styling`);
+test("removed legacy sprite atlases are not referenced by runtime", async () => {
+  const texture = await readAtlas("../Render/textureAtlases.js");
+  const atlasRenderer = await readAtlas("../Render/atlas-renderer.js");
+  const actorRenderer = await readAtlas("../Render/character-sprite-renderer.js");
+  for (const legacy of [
+    "industrial-decoration-atlas.svg", "character-sprite-atlas.svg",
+    "drone-sprite-atlas.svg", "ruin-landmark-atlas.svg",
+    "resource-deposit-atlas.svg", "item-sprite-atlas.svg", "building-atlas.svg"
+  ]) {
+    assert.ok(!texture.includes(legacy), legacy + " must not be in the atlas registry");
+    assert.ok(!atlasRenderer.includes(legacy), legacy + " must not be requested by atlas rendering");
   }
-});
-
-
-test("character SVG atlas has all nine actor types in four isometric directions", async () => {
-  const svg = await readAtlas("../Assets/character-sprite-atlas.svg");
-  assert.match(svg, /<svg[^>]*width="512"[^>]*height="1440"/);
-  const spriteCells = [...svg.matchAll(/<g transform="translate\((\d+) (\d+)\)">/g)].map(([, x, y]) => `${x},${y}`);
-  assert.equal(new Set(spriteCells).size, 36);
-  for (const token of ["#38bdf8", "#86efac", "#fbbf24", "#5eead4", "#c4b5fd", "#f97316", "#fb7185", "#fda4af", "#a78bfa"]) {
-    assert.ok(svg.includes(token), `character atlas is missing role palette ${token}`);
-  }
-  assert.ok(svg.includes('linearGradient id="armor"'));
-  assert.ok(svg.includes('linearGradient id="light"'));
-});
-
-test("drone SVG atlas contains repair, supply and logistics variants at three tiers and four directions", async () => {
-  const svg = await readAtlas("../Assets/drone-sprite-atlas.svg");
-  assert.match(svg, /<svg[^>]*width="512"[^>]*height="1440"/);
-  const spriteCells = [...svg.matchAll(/<g transform="translate\((\d+) (\d+)\)">/g)].map(([, x, y]) => `${x},${y}`);
-  assert.equal(new Set(spriteCells).size, 36);
-  for (const token of ["#67e8f9", "#86efac", "#fbbf24"]) assert.ok(svg.includes(token));
-  assert.ok(svg.includes('linearGradient id="armor"'));
-  assert.ok(svg.includes('linearGradient id="light"'));
+  assert.match(actorRenderer, /export function drawSvgCharacter\(\) \{ return false; \}/);
+  assert.match(actorRenderer, /export function drawSvgDrone\(\) \{ return false; \}/);
 });

@@ -1,4 +1,3 @@
-import { TEXTURE_ATLASES, getAtlasCellRect } from "./textureAtlases.js";
 
 const ITEM_INDEX = Object.freeze({
   "iron_ore": 0,
@@ -39,33 +38,10 @@ const ITEM_INDEX = Object.freeze({
   "composite_panel": 35,
   "uranium_cell": 36
 });
-const atlas = TEXTURE_ATLASES.items;
-const image = typeof Image !== "undefined" ? new Image() : null;
-let bitmap = null;
-if (image) {
-  image.decoding = "async";
-  image.onload = () => {
-    if (typeof createImageBitmap !== "function") return;
-    createImageBitmap(image).then((next) => { bitmap?.close?.(); bitmap = next; }).catch(() => {});
-  };
-  image.src = new URL(atlas.src, import.meta.url).href;
-}
-
 export function getItemSpriteIndex(itemId) {
   return Object.prototype.hasOwnProperty.call(ITEM_INDEX, itemId) ? ITEM_INDEX[itemId] : -1;
 }
 
-export function drawItemSprite(ctx, itemId, cx, cy, size, alpha = 1) {
-  const source = bitmap || (image?.complete && image.naturalWidth ? image : null);
-  const cell = getAtlasCellRect(atlas, getItemSpriteIndex(itemId));
-  if (!source || !cell) return false;
-  ctx.save();
-  ctx.globalAlpha *= alpha;
-  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, cx - size / 2, cy - size / 2, size, size);
-  ctx.restore();
-  return true;
-}
+export function drawItemSprite() { return false; }
 
-export function areItemSpritesReady() {
-  return Boolean(bitmap || (image?.complete && image.naturalWidth));
-}
+export function areItemSpritesReady() { return false; }
