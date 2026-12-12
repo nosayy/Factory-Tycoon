@@ -21,7 +21,7 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
     const labels = ["BOT", "BAN", "TECH", "INZ", "LOG", "PR", "MED", "AN"];
     for (let index = 0; index < qaBots.length; index++) {
       const bot = qaBots[index];
-      if (bot.x < minTx - 1 || bot.x > maxTx + 1 || bot.y < minTy - 1 || bot.y > maxTy + 1 || (depthFilter && !depthFilter(bot.y))) continue;
+      if (bot.x < minTx - 1 || bot.x > maxTx + 1 || bot.y < minTy - 1 || bot.y > maxTy + 1 || (depthFilter && !depthFilter(bot.y, bot.x))) continue;
       const profession = professions[index % professions.length];
       const labelVisibility = getActorLabelVisibility(tile);
       drawEngineerAvatarSprite(ctx, bot.x, bot.y, tile, animationTime, {
@@ -80,7 +80,7 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
     const routeSample = sampleVisualRoute(route, activity.progress);
     const workerX = routeSample.x;
     const workerY = routeSample.y;
-    if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1 || (depthFilter && !depthFilter(workerY))) continue;
+    if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1 || (depthFilter && !depthFilter(workerY, workerX))) continue;
     const profession = colonist.profession || "botanist";
     const atWork = Boolean(workplace) && activity.atWork;
     const workAnimation = atWork ? "work" : workplace ? "walk" : "idle";
@@ -127,7 +127,7 @@ export function drawPlayerPath(ctx, state, tile) {
 
 export function drawPlayerAvatars(ctx, state, tile, animationTime, depthFilter = null) {
   const rp = state.remotePlayer;
-  if (rp && rp.active && (!depthFilter || depthFilter(rp.y))) {
+  if (rp && rp.active && (!depthFilter || depthFilter(rp.y, rp.x))) {
     const labelVisibility = getActorLabelVisibility(tile);
     drawEngineerAvatarSprite(ctx, rp.x, rp.y, tile, animationTime, {
       fillColor: "#f472b6",
@@ -143,7 +143,7 @@ export function drawPlayerAvatars(ctx, state, tile, animationTime, depthFilter =
   }
 
   const p = state.player;
-  if (!depthFilter || depthFilter(p.y)) drawEngineerAvatarSprite(ctx, p.x, p.y, tile, animationTime, {
+  if (!depthFilter || depthFilter(p.y, p.x)) drawEngineerAvatarSprite(ctx, p.x, p.y, tile, animationTime, {
     fillColor: "#38bdf8",
     strokeColor: "#f8fafc",
     dirX: p.dirX ?? 1,
