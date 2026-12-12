@@ -718,6 +718,7 @@ export function setupManagementUi(state) {
     const used = Number(state?.powerUsed) || 0;
     const effPct = Math.round((Number(state?.powerEfficiency ?? 1)) * 100);
     const delta = gen - used;
+    const loadPct = gen > 0 ? Math.max(0, Math.min(100, used / gen * 100)) : used > 0 ? 100 : 0;
     const powerGenMult = getResearchMultiplier(state, "powerGenMult");
 
     let netStatus = "STABILNÁ";
@@ -821,6 +822,7 @@ export function setupManagementUi(state) {
         </div>
       </div>
 
+      <div class="mgmt-energy-load"><div><span>ZAŤAŽENIE SIETE</span><strong>${loadPct.toFixed(0)}%</strong></div><i><b style="width:${loadPct}%;background:${loadPct >= 95 ? "#ef4444" : loadPct >= 75 ? "#f59e0b" : "#10b981"}"></b></i></div>
       <div style="background:#1e293b;padding:8px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);font-size:11px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
           <strong style="color:#7dd3fc;">BILANCIA PODĽA TYPU</strong>
@@ -868,7 +870,10 @@ export function setupManagementUi(state) {
         )
       )
       .join("");
-    return box("HUB", state.hub?.storage) + box("BATOH", state.player?.inventory) + storageBoxes;
+    const hubCount = Object.values(state.hub?.storage || {}).reduce((sum, qty) => sum + (Number(qty) || 0), 0);
+    const backpackCount = getTotalCarried(state?.player);
+    const backpackMax = Number(state?.player?.carryMax) || STARTER_CONFIG.carryMax || 12;
+    return box("HUB", state.hub?.storage, `<span class="mgmt-capacity">${hubCount} PREDMETOV</span>`) + box("BATOH", state.player?.inventory, `<span class="mgmt-capacity">${backpackCount} / ${backpackMax}</span>`) + storageBoxes;
   }
 
   function renderOrdersTab() {
@@ -954,7 +959,7 @@ export function setupManagementUi(state) {
         </label>`).join("")}
         ${!smartRouting ? '<small style="color:#fbbf24;">Vyžaduje výskum Inteligentné triedenie toku.</small>' : window.coopManager?.role === "client" ? '<small style="color:#fbbf24;">Nastavenie filtrov môže meniť iba hostiteľ.</small>' : ""}
       </section>` : "";
-    return `<div style="margin-bottom:10px;">Pásy: <b>${belts.length}</b> | Predmety na nich: <b>${items}</b> | Stojí: <b>${blocked.length}</b></div>
+    return `<div class="mgmt-logistics-summary"><article><small>PÁSY</small><strong>${belts.length}</strong></article><article><small>PREDMETY NA PÁSOCH</small><strong>${items}</strong></article><article><small>ZASEKNUTÉ</small><strong class="${blocked.length ? "is-warning" : "is-good"}">${blocked.length}</strong></article></div>
       ${routingPanel}
       ${rows || '<div style="color:#4ade80;">Žiadny pás nestojí.</div>'}`;
   }
