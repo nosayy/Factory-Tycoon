@@ -113,6 +113,32 @@ if (window.__factoryDebugMode === true) {
     state._qaDroneAnchor = { x: center.x, y: center.y };
     return state.drones.units.length;
   };
+
+  // Compact Map 1 screenshot fixture: keeps the real SVG structures, terrain,
+  // deposits and production state in one mobile-safe camera frame.
+  window.__factoryDebugPrepareGameplayShowcase = () => {
+    for (const zone of state.zones || []) zone.unlocked = true;
+    const explored = new Set(Array.isArray(state.exploredTiles) ? state.exploredTiles : []);
+    for (let y = 18; y <= 34; y++) for (let x = 9; x <= 27; x++) explored.add(y * state.mapSize + x);
+    state.exploredTiles = [...explored];
+    Object.assign(state.hub, { x: 13, y: 21 });
+    Object.assign(state.furnaceSite, { x: 17, y: 21, completed: true, deliveredIron: 4, deliveredCoal: 2 });
+    Object.assign(state.marketPost, { x: 21, y: 21 });
+    Object.assign(state.expeditionPad, { x: 13, y: 26 });
+    Object.assign(state.launchPad, { x: 18, y: 26, phaseIndex: 2, completed: false });
+    state.player.x = 18; state.player.y = 31;
+    state.playerMoveTarget = null; state.playerPath = [];
+    state.cameraFocus = null;
+    state.camera = { x: 18, y: 25 };
+    state.zoom = 0.88;
+    guideApi?.close?.();
+    document.getElementById("tutorial-box")?.classList.add("hidden");
+    state._qaBotPositions = [
+      { x: 15.2, y: 27.1 }, { x: 20.8, y: 27.8 }, { x: 17.2, y: 29.2 }
+    ];
+    window.__factoryDebugPopulateDronesNearCamera?.();
+    return true;
+  };
   // Visual-tour seam: unlocks and frames one authored biome only for QA.
   // It is exposed solely under ?debug and never changes ordinary player saves.
   window.__factoryDebugVisitBiome = (biomeId) => {
