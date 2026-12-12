@@ -8,15 +8,15 @@
  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d4faff" stop-opacity=".96"/><stop offset=".42" stop-color="#46b9d1" stop-opacity=".86"/><stop offset="1" stop-color="#0b4054" stop-opacity=".98"/></linearGradient>
  <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd18a"/><stop offset=".48" stop-color="#ef943e"/><stop offset="1" stop-color="#98491f"/></linearGradient>
  <pattern id="panel" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0H16M0 0V16" stroke="#d8e6e9" stroke-opacity=".13" stroke-width="2"/></pattern>
- <filter id="drop" x="-35%" y="-35%" width="170%" height="190%"><feDropShadow dx="0" dy="10" stdDeviation="7" flood-color="#02080d" flood-opacity=".62"/></filter>
+ <filter id="drop" x="-35%" y="-35%" width="170%" height="190%"><feDropShadow dx="0" dy="6" stdDeviation="3" flood-color="#02080d" flood-opacity=".48"/></filter>
  <g id="foundation" filter="url(#drop)">
   <path d="M38 258 200 177 362 258 200 340Z" fill="#263945" stroke="#9eafb7" stroke-width="4"/>
   <path d="M38 258 200 340 200 360 38 278Z" fill="#172832" stroke="#506672" stroke-width="3"/>
   <path d="M200 340 362 258 362 278 200 360Z" fill="#101f29" stroke="#435965" stroke-width="3"/>
-  <path d="M53 258 200 185 347 258 200 331Z" fill="url(#roof)" stroke="#d2dfe2" stroke-width="3"/>
+  <path d="M53 258 200 185 347 258 200 331Z" fill="url(#roof)" stroke="#91a4ad" stroke-width="2"/>
   <path d="M53 258 200 331 200 340 53 267Z" fill="#647b87"/><path d="M200 331 347 258 347 267 200 340Z" fill="#293e49"/>
-  <path d="M70 258 200 194 330 258 200 322Z" fill="#233743" stroke="#81959f" stroke-width="2"/>
-  <path d="M70 258 200 322 330 258" fill="none" stroke="#d2a052" stroke-width="3" stroke-dasharray="10 8"/>
+  <path d="M70 258 200 194 330 258 200 322Z" fill="#233743" stroke="#607783" stroke-width="1.5"/>
+  <path d="M70 258 200 322 330 258" fill="none" stroke="#bd965d" stroke-opacity=".48" stroke-width="2" stroke-dasharray="10 8"/>
  </g>
  <g id="statusLights"><circle cx="116" cy="285" r="5" fill="#9de9f5"/><circle cx="284" cy="285" r="5" fill="#9de9f5"/></g>
  <g id="window"><path d="M0 0 26 -13 26 17 0 30Z" fill="#102b38" stroke="#a8c0c9" stroke-width="3"/><path d="M4 3 22 -6V11L4 22Z" fill="url(#glass)"/></g>
