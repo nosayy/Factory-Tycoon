@@ -357,29 +357,6 @@ export function setupManagementUi(state) {
     `;
   }
 
-  function renderMoreTab() {
-    const items = [
-      ["orders", "Zákazky", "Aktívne objednávky a odmeny"],
-      ["drones", "Drony", "Servisné a logistické jednotky"],
-      ["expeditions", "Expedície", "Výpravy mimo základne"],
-      ["blueprints", "Plány", "Uložené výrobné zostavy"],
-      ["upgrades", "Vylepšenia", "Trvalé technologické bonusy"]
-    ];
-    return `
-      <section class="mgmt-more">
-        <h2>ĎALŠIE SYSTÉMY</h2>
-        <p>Vyber systém, ktorý chceš spravovať.</p>
-        <div class="mgmt-more__grid">
-          ${items.map(([id, title, description]) => `
-            <button type="button" class="mgmt-more__item" data-mgmt-tab="${id}">
-              <strong>${title}</strong><span>${description}</span><b aria-hidden="true">›</b>
-            </button>
-          `).join("")}
-        </div>
-      </section>
-    `;
-  }
-
   function renderColonyTab() {
     const colony = state.colony || { housing: 0, morale: 0, rations: 0, colonists: [] };
     const people = Array.isArray(colony.colonists) ? colony.colonists : [];
@@ -425,7 +402,7 @@ export function setupManagementUi(state) {
         ${rows || '<p style="color:#94a3b8;">Zatiaľ nemáš žiadnych kolonistov.</p>'}
         <button type="button" data-colony-expand ${client || Number(state.credits) < (180 + Math.max(0, (Number(colony.housing) || 3) - 3) * 60) || (Number(state.hub?.storage?.iron_plate) || 0) < 6 || (Number(state.hub?.storage?.wire_coil) || 0) < 4 ? "disabled" : ""} style="width:100%;padding:11px;border-radius:9px;border:1px solid #a78bfa;background:#4c1d95;color:white;font-weight:800;margin-top:8px;">ROZŠÍRIŤ OBYTNÝ MODUL — +2 MIESTA</button>
         <button type="button" data-colony-recruit ${client || people.length >= getColonyHousingCapacity(state) || Number(state.credits) < cost ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #38bdf8;background:#075985;color:white;font-weight:800;margin-top:8px;">VERBOVAŤ KOLONISTU — ${cost} CR</button>
-        <p style="font-size:11px;color:#94a3b8;line-height:1.5;margin-top:10px;">Botanik pestuje 1 dávku každých 30 s; pridelenie ku skleníku pridá ďalšiu dávku za cyklus. Každý kolonista spotrebuje 1 dávku za 60 s. Obytný modul pridá 2 miesta za 180 CR + 6 plátov + 4 drôty; Obytná kupola pridá ďalšie 2 miesta, vyžaduje Odolnú priemyselnú sieť, 320 CR, 1× Termálny kompozit a 1× Prizmatické pole (max. 3). Baníci zrýchľujú vrtáky, technici výrobu, inžinieri opravujú stroje a logisti zvyšujú dávku dronov o 2 kusy za cyklus (max. 2 v Logistickej kancelárii). Nedostatok jedla znižuje morálku a môže spôsobiť ochorenie; medik pridelený ku Klinike vylieči jedného chorého každých 30 s (max. dvaja medici). Pri obsadenosti bývania 90 % a viac klesá morálka o 3 body za zásobovací cyklus; pri obsadenosti do 50 % získava osada +1 bod. Rozšírenie obytných modulov alebo kupoly preto pomáha udržať pohodlie aj pri raste populácie.</p>
+        
       </section>
     `;
   }
@@ -462,9 +439,7 @@ export function setupManagementUi(state) {
     const active = mission.status === "active" ? `<div style="padding:12px;background:#422006;border:1px solid #a16207;border-radius:9px;margin-bottom:10px;"><strong>EXPEDÍCIA V TERÉNE</strong><div style="font-size:12px;margin-top:5px;">${EXPEDITION_MISSIONS[mission.missionId]?.name || mission.missionId} • Zostáva ${Math.ceil(Number(mission.remaining) || 0)} s</div><div style="height:7px;background:#713f12;border-radius:8px;margin-top:8px;overflow:hidden;"><div style="height:100%;width:${Math.max(0,Math.min(100,100*(1-(Number(mission.remaining)||0)/(Number(mission.duration) || EXPEDITION_MISSIONS[mission.missionId]?.duration || 1))))}%;background:#fbbf24;"></div></div></div>` : mission.status === "ready" ? `<div style="padding:12px;background:#14532d;border:1px solid #22c55e;border-radius:9px;margin-bottom:10px;"><strong>VÝPRAVA SA VRÁTILA</strong><p style="font-size:12px;margin:5px 0;">${EXPEDITION_MISSIONS[mission.missionId]?.name || "Expedícia"} – zásielka čaká na vyzdvihnutie.</p><button type="button" data-expedition-claim ${client ? "disabled" : ""} style="width:100%;padding:10px;border-radius:8px;background:#166534;color:white;border:1px solid #4ade80;font-weight:800;">VYZDVIHNÚŤ NÁKLAD</button></div>` : "";
     return `<section style="color:#e2e8f0;">
       <header style="padding:14px;background:linear-gradient(120deg,#164e63,#172554);border:1px solid #0e7490;border-radius:12px;margin-bottom:12px;">
-        <div style="font-size:10px;letter-spacing:1.5px;color:#67e8f9;font-weight:800;">AETHEL-4 / TERÉNNY PRIESKUM</div>
-        <h2 style="margin:5px 0;font-size:21px;">EXPEDIČNÉ CENTRUM</h2>
-        <p style="margin:0;color:#cbd5e1;font-size:12px;">Vyber výpravu podľa biómu. Každá má vlastné náklady, trvanie, zásielku a riziko počasia. Pridelení prieskumníci skrátia výpravy o 10 % za osobu (max. 2). Aktívni prieskumníci: ${assignedScouts}/2.</p>
+        <h2 style="margin:0;font-size:17px;">EXPEDÍCIE · PRIESKUMNÍCI ${assignedScouts}/2</h2>
       </header>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px;">
         <div style="padding:11px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">DOKONČENÉ VÝPRAVY</small><strong style="display:block;font-size:22px;">${Number(state.research?.expeditionsTotal) || 0}</strong></div>
@@ -472,7 +447,7 @@ export function setupManagementUi(state) {
       </div>
       ${active}
       ${cards}
-      <p style="font-size:11px;color:#94a3b8;line-height:1.5;">Výpravy sa spúšťajú iba v singleplayeri alebo na hostiteľovi, keď stojíš pri expedičnom centre. Počasie sa zaznamená pri odchode a riziko sa už počas výpravy nemení.</p>
+      
     </section>`;
   }
 
@@ -487,9 +462,7 @@ export function setupManagementUi(state) {
     return `
       <section style="color:#e2e8f0;">
         <header style="padding:14px;background:linear-gradient(120deg,#123047,#164e63);border:1px solid #0e7490;border-radius:12px;margin-bottom:12px;">
-          <div style="font-size:10px;letter-spacing:1.5px;color:#67e8f9;font-weight:800;">AUTONÓMNA ÚDRŽBA</div>
-          <h2 style="margin:5px 0;font-size:21px;">SERVISNÉ DRONY</h2>
-          <p style="margin:0;color:#cbd5e1;font-size:12px;">Priraď dron k stroju. Dron automaticky obnovuje jeho odolnosť a po práci sa dobíja v HUB-e.</p>
+          <h2 style="margin:0;font-size:17px;">DRONY</h2>
         </header>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;">
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">FLOTILA</small><strong style="display:block;font-size:22px;">${drones.length} / 2</strong></div>
@@ -531,7 +504,7 @@ export function setupManagementUi(state) {
           </article>`;
         }).join("") || '<p style="color:#94a3b8;">Zatiaľ nemáš servisný dron.</p>'}
         <button type="button" data-drone-buy ${client || drones.length >= 2 || Number(state.credits) < 220 || (Number(state.hub?.storage?.wire_coil) || 0) < 2 || (Number(state.hub?.storage?.power_coil) || 0) < 1 ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #22d3ee;background:#155e75;color:white;font-weight:800;">OBSTARAŤ DRON — 220 CR + 2 DRÔTOVÉ + 1 ENERGETICKÁ CIEVKA</button>
-        <p style="font-size:11px;color:#94a3b8;line-height:1.5;">Dron môže opravovať stroj, prevážať skladové zásoby do HUB-u alebo zásobovať vstup konkrétneho výrobného stroja. Každých 10 sekúnd prepraví najviac 5 kusov a spotrebuje 5 % batérie. Pri nízkej energii sa dobíja. Maximálne dva drony.</p>
+        
       </section>`;
   }
 
@@ -542,9 +515,7 @@ export function setupManagementUi(state) {
     return `
       <section style="color:#e2e8f0;">
         <header style="padding:14px;background:linear-gradient(120deg,#312e81,#1e3a8a);border:1px solid #6366f1;border-radius:12px;margin-bottom:12px;">
-          <div style="font-size:10px;letter-spacing:1.5px;color:#c4b5fd;font-weight:800;">KONŠTRUKČNÝ ARCHÍV</div>
-          <h2 style="margin:5px 0;font-size:21px;">FACTORY BLUEPRINTY</h2>
-          <p style="margin:0;color:#cbd5e1;font-size:12px;">Ulož rozloženie existujúcej továrne a postav jeho kópiu na inom mieste. Blueprint zachová typy budov, smer pásov a recepty lisov.</p>
+          <h2 style="margin:0;font-size:17px;">VÝROBNÉ PLÁNY</h2>
         </header>
         <div style="padding:12px;background:#172554;border-radius:9px;margin-bottom:12px;">
           <strong style="display:block;margin-bottom:8px;">ULOŽIŤ AKTUÁLNU ZOSTAVU</strong>
@@ -561,7 +532,7 @@ export function setupManagementUi(state) {
           </div>
           <button type="button" data-blueprint-deploy="${bp.id}" ${client || Number(state.credits) < bp.buildings.reduce((sum,b)=>sum+(BUILDINGS[b.type]?.cost || 0),0) ? "disabled" : ""} style="width:100%;padding:10px;margin-top:8px;border-radius:8px;background:#3730a3;color:white;border:1px solid #818cf8;font-weight:800;">POSTAVIŤ KÓPIU • ${bp.buildings.reduce((sum,b)=>sum+(BUILDINGS[b.type]?.cost || 0),0)} CR</button>
         </article>`).join("") || '<p style="color:#94a3b8;">Archív je prázdny. Ulož svoju prvú výrobnú zostavu.</p>'}
-        <p style="font-size:11px;color:#94a3b8;line-height:1.5;">Umiestnenie sa vykoná celé alebo vôbec: hra najprv skontroluje všetky polia, výskum, ložiská a kredity. Blueprinty neobsahujú zásoby ani rozpracovanú výrobu. Maximálne 12 zostáv.</p>
+        
       </section>`;
   }
 
@@ -1200,16 +1171,6 @@ export function setupManagementUi(state) {
     `;
   }
 
-  function renderPlaceholderTab(tabId) {
-    const tab = TABS.find((t) => t.id === tabId);
-    return `
-      <div style="background:#1e293b;padding:10px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);font-size:11px;line-height:1.45;">
-        <div style="font-weight:700;color:#fde047;margin-bottom:4px;">${tab?.label || tabId}</div>
-        <div style="color:#cbd5e1;">Pripravené na doplnenie ďalších funkcií.</div>
-      </div>
-    `;
-  }
-
   function renderSelectedBuildingContext() {
     const building = (state?.placedBuildings || []).find((item) => item.id === state?.selectedBuildingId);
     if (!building || ["miner", "generator", "smelter", "refinery", "assembler", "nuclear_reactor"].includes(building.type)) return "";
@@ -1297,7 +1258,7 @@ export function setupManagementUi(state) {
         ? renderBlueprintsTab()
         : activeTab === "expeditions"
         ? renderExpeditionsTab()
-        : renderPlaceholderTab(activeTab);
+        : "";
     const bodyHtml = renderSelectedBuildingContext() + tabBodyHtml;
 
     if (headerHtml !== lastHeaderHtml) {

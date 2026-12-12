@@ -1321,3 +1321,9 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Prvá dostupná technológia sa otvorí ako hlavná karta s opisom, materiálmi, odmenou a akciou; ostatné ostanú kompaktné.
 - [x] Vizuál hlavičky, rámovania, materiálových čipov a tlačidla je priblížený k dodanej referencii.
 - [ ] Po nasadení skontrolovať reálny vzhľad na Androide.
+
+
+## Regresný filter manažmentu — informačný balast (12. 12. 2026)
+- [x] Odstránené nepoužívané menu „Ďalšie systémy“ a prázdny placeholder.
+- [x] Odstránené dlhé návody a technické odseky z kolónie, dronov, expedícií a výrobných plánov; ovládanie a herné podmienky zostali.
+- [ ] Dokončiť kontrolu duplicitných štatistík a overiť všetky interakcie po nasadení.
