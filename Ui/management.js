@@ -11,16 +11,14 @@ import { BIOME_DISCOVERY_ORDER, BIOME_DISCOVERY_STORIES } from "../Data/biome-di
 import { getMachineOperationalStatus } from "../Render/renderer.js";
 
 const TABS = [
+  { id: "overview", label: "PREHĽAD" },
   { id: "research", label: "VÝSKUM" },
   { id: "production", label: "VÝROBA" },
   { id: "energy", label: "ENERGIA" },
   { id: "logistics", label: "LOGISTIKA" },
-  { id: "storages", label: "SKLADY" },
-  { id: "drones", label: "DRONY" },
-  { id: "orders", label: "ZÁKAZKY" },
-  { id: "expeditions", label: "EXPEDÍCIE" },
-  { id: "blueprints", label: "BLUEPRINTY" },
-  { id: "overview", label: "CENTRÁLA" }
+  { id: "storages", label: "ZÁSOBY" },
+  { id: "colony", label: "KOLÓNIA" },
+  { id: "more", label: "ĎALŠIE" }
 ];
 
 // Všetky čísla sa berú z Data/, aby manažment ukazoval to isté čo simulácia.
@@ -351,6 +349,29 @@ export function setupManagementUi(state) {
             <div><span>PREPOJENIE SIETE</span><strong>${state?.coopStatus || "Singleplayer"}</strong></div>
           </div>
         </section>
+      </section>
+    `;
+  }
+
+  function renderMoreTab() {
+    const items = [
+      ["orders", "Zákazky", "Aktívne objednávky a odmeny"],
+      ["drones", "Drony", "Servisné a logistické jednotky"],
+      ["expeditions", "Expedície", "Výpravy mimo základne"],
+      ["blueprints", "Plány", "Uložené výrobné zostavy"],
+      ["upgrades", "Vylepšenia", "Trvalé technologické bonusy"]
+    ];
+    return `
+      <section class="mgmt-more">
+        <h2>ĎALŠIE SYSTÉMY</h2>
+        <p>Vyber systém, ktorý chceš spravovať.</p>
+        <div class="mgmt-more__grid">
+          ${items.map(([id, title, description]) => `
+            <button type="button" class="mgmt-more__item" data-mgmt-tab="${id}">
+              <strong>${title}</strong><span>${description}</span><b aria-hidden="true">›</b>
+            </button>
+          `).join("")}
+        </div>
       </section>
     `;
   }
@@ -1235,7 +1256,7 @@ export function setupManagementUi(state) {
 
     const headerHtml = `
       <div class="mgmt-header__topline">
-        <div class="mgmt-header__brand"><span class="mgmt-brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 28 10v12l-12 7L4 22V10zM16 3v26M4 10l12 7 12-7M4 22l12-5 12 5"/><circle cx="16" cy="16" r="3"/></svg></span><span class="mgmt-brand-copy"><strong>MANAŽMENT KOLÓNIE</strong><small>INDUSTRIAL COMMAND INTERFACE</small></span></div>
+        <div class="mgmt-header__brand"><span class="mgmt-brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 28 10v12l-12 7L4 22V10zM16 3v26M4 10l12 7 12-7M4 22l12-5 12 5"/><circle cx="16" cy="16" r="3"/></svg></span><span class="mgmt-brand-copy"><strong>MANAŽMENT</strong></span></div>
         <button type="button" id="btn-close-mgmt" aria-label="Zavrieť manažment"><span>ZAVRIEŤ</span><b aria-hidden="true">×</b></button>
       </div>
       <nav class="mgmt-nav" aria-label="Sekcie manažmentu">
@@ -1244,7 +1265,9 @@ export function setupManagementUi(state) {
     `;
 
     const tabBodyHtml =
-      activeTab === "overview"
+      activeTab === "more"
+        ? renderMoreTab()
+        : activeTab === "overview"
         ? renderOverviewTab()
         : activeTab === "production"
         ? renderProductionTab()

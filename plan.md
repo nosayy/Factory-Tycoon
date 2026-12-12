@@ -1293,3 +1293,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 
 - [x] Management navigation: replaced custom touch-drag calculations with native Android horizontal scrolling; enlarged each navigation tab's full touch target to 88×76 px and icon tile to 38×38 px.
 - [ ] Verify navigation swipe and tab taps on Android device after deployment.
+
+
+## Management UI cleanup — 2026-12-12
+- [x] Hlavná navigácia zjednotená na Prehľad, Výskum, Výroba, Energia, Logistika, Zásoby a Kolónia.
+- [x] Menej používané systémy (Zákazky, Drony, Expedície, Plány, Vylepšenia) presunuté do sekcie Ďalšie; pôvodné obrazovky zostávajú dostupné.
+- [x] Skrátená hlavička a odstránený dlhý technický podnadpis; text už nemá zaberať miesto tlačidlu zatvorenia.
+- [x] Zjednotená veľkosť a rozloženie navigačných ikon pre dotykové ovládanie.
+- [ ] Overiť manažment na Android zariadení screenshot testom.
