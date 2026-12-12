@@ -14,7 +14,8 @@ import {
   drawExpeditionCenter,
   drawMarketPost,
   drawLaunchModuleStructure,
-  drawBuildingGroundIdentity
+  drawBuildingGroundIdentity,
+  getFurnaceConstructionStage
 } from "./structure-renderer.js?v=special-geometry-v2";
 import {
   drawProductionMachine,
@@ -152,7 +153,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
   // Centrálna pec mení siluetu podľa skutočne dodaných materiálov.
   const f = state.furnaceSite;
   drawFurnaceSiteStructure(ctx,tile,f,animationTime);
-  drawSpecialStructureAmbientAnimation(ctx, "furnace", f, tile, animationTime, { stage: f?.stage });
+  drawSpecialStructureAmbientAnimation(ctx, "furnace", f, tile, animationTime, { stage: getFurnaceConstructionStage(f) });
 
   // Expedícia a obchod sú dve odlišné budovy s odlišnou funkciou.
   const expeditionMission = state.expeditionPad?.mission || {};
