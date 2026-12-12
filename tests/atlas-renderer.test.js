@@ -23,7 +23,9 @@ test("atlas index helpers resolve known entries and safe fallbacks", () => {
   assert.equal(getResourceAtlasIndex("unknown"), 14);
   assert.equal(getRuinAtlasIndex("volcanic_rift"), 4);
   assert.equal(getRuinAtlasIndex("unknown"), 0);
-  assert.equal(getBiomeDecorationAtlasIndex("mire"), 3);
+  assert.equal(getBiomeDecorationAtlasIndex("mire"), 9);
+  assert.equal(getBiomeDecorationAtlasIndex("mire", 1), 10);
+  assert.equal(getBiomeDecorationAtlasIndex("mire", 2), 11);
   assert.equal(getBiomeDecorationAtlasIndex("unknown"), 0);
 });
 
