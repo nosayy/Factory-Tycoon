@@ -914,3 +914,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Skrátený a zjemnený drop shadow spoločnej podstavy budov (menší posun, menšie rozmazanie a nižšia nepriehľadnosť), aby objekty nepôsobili ako plávajúce nálepky.
 - [x] V `Assets/special-structure-atlas.svg` zmenšené rozmazanie kontaktného tieňa špeciálnych stavieb.
 - [ ] Vizuálne porovnať všetky atlasové budovy na reálnom hernom screenshote; úprava SVG zdrojov sama osebe ešte nie je vizuálne schválenie.
+
+
+## 12. 12. 2026 — Astronaut, ľudskí kolonisti a mobilné vizuálne QA
+- [x] Screenshotový artefakt z CI vizuálne skontrolovaný: `01-gameplay-fixed.png` ukazuje hráča v uzavretom astronautickom skafandri a kolonistu v ľudskom pracovnom odeve; `02-preview-all.png` potvrdzuje jednotný izometrický katalóg budov.
+- [x] Screenshot odhalil, že portrait kompozícia 390×844 necháva HUD príliš dominantný a zmenšuje hernú plochu. Mobilný showcase test bol preto prepnutý na landscape 844×390, aby zodpovedal zamýšľanému spôsobu hrania na tablete.
+- [ ] Po ďalšom CI behu skontrolovať nový landscape screenshot, čitateľnosť postáv a prekrytie HUD-u; následne opraviť zostávajúce vizuálne problémy.
+- [ ] CI beh `48954991480` skončil chybou v kompletnej testovacej sade, hoci syntax, build a oba screenshotové scenáre prešli. Pred označením tejto iterácie za hotovú treba identifikovať a opraviť konkrétne neúspešné testy.
