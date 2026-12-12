@@ -35,7 +35,7 @@ import {
 } from "./Render/atlas-renderer.js";
 import { getBuildingSpriteIndex } from "./Render/visual-profiles.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
-import { drawSvgCharacter, drawSvgDrone, areCharacterSpritesReady } from "./Render/character-sprite-renderer.js";
+import { drawSvgCharacter, drawSvgDrone, drawPlayerCharacter, areCharacterSpritesReady } from "./Render/character-sprite-renderer.js";
 import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js?v=debug-touch-copy-v3";
 
 const debugConsole = installDebugConsole();
@@ -44,6 +44,10 @@ const ctx = canvas ? canvas.getContext("2d") : null;
 
 let activeSaveSlot = 1;
 let state = loadGame(1) || createInitialState();
+const playerPreviewMode = new URLSearchParams(window.location.search).get("preview") === "player";
+window.__factoryPlayerPreviewMode = playerPreviewMode;
+const playerPreviewActors = Array.from({ length: 8 }, () => ({}));
+
 
 // Read-only snapshot for automated real-browser QA. It is exposed only when
 // the explicit ?debug flag is present; normal players get no test surface.
@@ -1144,6 +1148,36 @@ function drawCharacterPreviewGallery(context, vw, vh, time) {
   context.restore();
 }
 
+function drawPlayerPreviewGallery(context, vw, vh, time) {
+  const directions = [
+    { x: 0, y: -1, label: "S" }, { x: Math.SQRT1_2, y: -Math.SQRT1_2, label: "SV" },
+    { x: 1, y: 0, label: "V" }, { x: Math.SQRT1_2, y: Math.SQRT1_2, label: "JV" },
+    { x: 0, y: 1, label: "J" }, { x: -Math.SQRT1_2, y: Math.SQRT1_2, label: "JZ" },
+    { x: -1, y: 0, label: "Z" }, { x: -Math.SQRT1_2, y: -Math.SQRT1_2, label: "SZ" }
+  ];
+  context.save();
+  context.fillStyle = "#101923";
+  context.fillRect(0, 0, vw, vh);
+  context.fillStyle = "#e7f1f7"; context.textAlign = "center"; context.textBaseline = "middle";
+  context.font = "800 26px system-ui,sans-serif";
+  context.fillText("ASTRONAUT • 8-SMEROVÁ ANIMÁCIA", vw / 2, Math.max(34, vh * .1));
+  context.font = "500 12px system-ui,sans-serif"; context.fillStyle = "#91a9b8";
+  context.fillText("PREDOK • PROFIL • ZADNÁ ČASŤ • SAMOSTATNÉ KROKY", vw / 2, Math.max(58, vh * .1 + 26));
+  const top = vh * .19, cellW = vw / 8;
+  for (let i = 0; i < directions.length; i++) {
+    const d = directions[i], centerX = cellW * (i + .5);
+    context.fillStyle = i % 2 ? "rgba(255,255,255,.025)" : "rgba(255,255,255,.055)";
+    context.fillRect(i * cellW + 2, top, cellW - 4, vh * .68);
+    drawPlayerCharacter(context, centerX / 46, (top + vh * .42) / 46, 46, time, {
+      facingKey: playerPreviewActors[i], dirX: d.x, dirY: d.y, animState: "walk", forceWalk: true
+    });
+    context.fillStyle = "#d8e6ee"; context.font = "800 16px system-ui,sans-serif";
+    context.fillText(d.label, centerX, vh * .86);
+  }
+  context.restore();
+  window.__factoryPlayerPreviewReady = true;
+}
+
 function loop(now) {
   // Na pozadí mobilný prehliadač často obmedzí RAF; simuláciu preto
   // úplne pozastavíme a po návrate nezaúčtujeme veľký časový skok.
@@ -1167,7 +1201,7 @@ function loop(now) {
       Boolean(coopManager && (coopManager.connections?.length > 0 || coopManager.role === "client"));
     isPausedByUi = !isCoopActive && Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.());
 
-    if (!isPausedByUi && window.__factoryBuildingPreviewMode !== true && window.__factoryLogisticsPreviewMode !== true) {
+    if (!isPausedByUi && window.__factoryBuildingPreviewMode !== true && window.__factoryLogisticsPreviewMode !== true && window.__factoryPlayerPreviewMode !== true) {
       updateSimulation(state, dt);
     }
     if (coopManager && typeof coopManager.update === "function") {
