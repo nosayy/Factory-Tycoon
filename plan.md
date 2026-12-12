@@ -1206,3 +1206,5 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Vizuálne overiť mierku a čitateľnosť postáv v Chromium na mobile.
 
 - [x] Opravené poradie vykresľovania: ľudskí NPC kolonisti obchádzajú starý robotický SVG atlas, ktorý ich predtým mohol prekresliť späť na robotov. Hráč si ponecháva astronautský atlas.
+
+- [x] Kolonisti dostali šesť deterministických kombinácií odtieňa pokožky a vlasov; farby sa nemenia medzi snímkami ani pri prekreslení mapy. Profesijná farba ostáva na uniforme a pracovnom nástroji.

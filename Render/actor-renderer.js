@@ -38,6 +38,14 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
     medic: "MED",
     entertainer: "AN"
   };
+  const humanLooks = [
+    { skinColor: "#d9a27d", hairColor: "#49352d" },
+    { skinColor: "#8d5b43", hairColor: "#171717" },
+    { skinColor: "#efc6a4", hairColor: "#b77942" },
+    { skinColor: "#b97855", hairColor: "#29233b" },
+    { skinColor: "#e0ad86", hairColor: "#6b4935" },
+    { skinColor: "#a96f54", hairColor: "#3d3029" }
+  ];
   for (let index = 0; index < colonists.length; index++) {
     const colonist = colonists[index];
     const workplace = colonist.workBuildingId === "expedition_pad" ? state.expeditionPad : (state.placedBuildings || []).find((building) => building.id === colonist.workBuildingId);
@@ -47,7 +55,7 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
       y: home.y + home.h / 2 + 0.35 + (index % 3) * 0.12
     };
     const route = getColonistVisualRoute(state, colonist, home, workplace, colonistLayoutSignature);
-    // Robotický pracovník používa trasu okolo prekážok, nie priamku cez stroje.
+    // Kolonista používa trasu okolo prekážok, nie priamku cez stroje.
     const activity = getColonistActivityProfile(animationTime, index);
     const routeSample = sampleVisualRoute(route, activity.progress);
     const workerX = routeSample.x;
@@ -62,6 +70,8 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
     const labelVisibility = getActorLabelVisibility(tile);
     drawEngineerAvatarSprite(ctx, workerX, workerY, tile, animationTime, {
       fillColor: professionColors[profession] || "#cbd5e1",
+      ...humanLooks[index % humanLooks.length],
+      accentColor: professionColors[profession] || "#cbd5e1",
       strokeColor: "#0f172a",
       dirX: dx,
       dirY: dy,
