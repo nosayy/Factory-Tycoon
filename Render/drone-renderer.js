@@ -1,6 +1,8 @@
 import { getDroneVisualDimensions, getDroneVisualProfile } from "./visual-profiles.js";
+import { drawSvgDrone } from "./character-sprite-renderer.js";
 
 export function drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode, phase, statusLabel = "", cargo = null, flight = null) {
+    if (drawSvgDrone(ctx, x, y, tile, animationTime, name, mode, phase, statusLabel, cargo, flight || {})) return;
     const cx = x * tile;
     const bobScale = Number.isFinite(Number(flight?.bobScale)) ? Number(flight.bobScale) : 1;
     const cy = y * tile + Math.sin(animationTime * 5 + phase) * tile * 0.055 * bobScale;
