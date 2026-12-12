@@ -764,7 +764,7 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] **Mobilný portrait HUD/tutorial:** screenshot `02-gameplay-mobile.png` (390×844) ukazuje, že tutorial a HUD zaberajú priveľa priestoru a výrazne obmedzujú viditeľnú hraciu plochu. Treba upraviť rozloženie a mierku prvkov pre portrait; neblokuje to pokračovanie redizajnu budov.
 - [ ] **Mobilná čitateľnosť hernej plochy:** v rovnakom zábere treba neskôr doladiť pomer mapy, ovládacích prvkov a spodnej lišty. Súvisí s HUD bodom vyššie; finálne doladenie odložené do UX/bug-fix fázy.
 - [ ] **Budovy – preview kompozícia:** `01-buildings-preview.png` z runu `48942512499` neukazuje celú zostavu dostatočne čitateľne; objekty sú malé a spodná tmavá plocha zbytočne zaberá priestor. Toto nie je dôvod čakať na Chromium regresiu: opraviť priamo pri ďalšom grafickom bloku.
-- [ ] **Pokrytie sprite atlasu:** atlas má sprite pre hub a 14 ďalších typov, ale dátový zoznam obsahuje aj `belt`, ktorý v novom atlase nie je. Overiť a navrhnúť samostatné vizuálne riešenie pásu; skontrolovať aj špeciálne stavby a všetky úrovne/stavebné fázy.
+- [x] **Dopravníkový pás:** nemá samostatnú atlasovú bunku, pretože sa vykresľuje vlastným procedurálnym rendererom (`Render/world-layer-renderer.js`) vrátane rovných segmentov a 90° oblúkov. Nejde o potvrdený chýbajúci sprite; vizuálnu kvalitu pásov posúdiť spolu s továrenskou zostavou.
 
 ### Nálezy, ktoré už majú opravu alebo sa nepotvrdili ako otvorený bug
 - [x] **Minimapa – text zoomu:** redraw prepisoval stav zoomu; opravené v `Ui/minimap.js` a zaznamenané vyššie. Už to nie je otvorený bug.
