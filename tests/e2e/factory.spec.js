@@ -142,6 +142,9 @@ test.describe("Manažment kolónie – kompletná vizuálna kontrola", () => {
           await expect(drawer.locator('.research-legend [data-research-filter="available"]')).toHaveClass(/is-active/);
           await expect(drawer.locator(".research-list")).toBeVisible();
         }
+        if (id === "expeditions") {
+          await expect(drawer.locator("#mgmt-scroll-body")).not.toContainText(/Volcanic Rift|Rustlands|Copper Dunes|Silicon Highlands|Carbon Basin|storm|rain/);
+        }
         await waitForRenderFrame(page);
         await page.screenshot({
           path: `screenshots/management-${viewport}/${String(index + 1).padStart(2, "0")}-${id}.png`,
