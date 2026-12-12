@@ -65,6 +65,10 @@ jobs:
           if-no-files-found: ignore
           compression-level: 9
           retention-days: 3
+      - name: Reset visual screenshot output
+        run: |
+          rm -rf screenshots
+          mkdir -p screenshots
       - name: Run remaining real Chromium gameplay tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
         run: npx playwright test --grep-invert "visual tour"
