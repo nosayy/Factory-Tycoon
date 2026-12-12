@@ -22,6 +22,7 @@ import {
   drawDirArrow
 } from "./machine-renderer.js?v=special-geometry-v2";
 import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
+import { drawBuildingAmbientAnimation } from "./building-animation-renderer.js?v=building-ambient-v1";
 import {
   getBuildingSpriteIndex,
   getBuildingSpriteBounds,
@@ -231,6 +232,9 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       ctx.restore();
     }
     if (spriteDrawn) {
+      // Architectural sprites stay crisp; only small emissive/mechanical details move.
+      // Production machines already receive their dedicated motion layer in machine-renderer.
+      drawBuildingAmbientAnimation(ctx, b.type, px, py, tile, footprintW * tile, footprintH * tile, animationTime, b.x * 17 + b.y * 31);
       // Preserve live information on top of the authored sprite art.
       // The authored atlas sprite owns its lamps and emissive details.
       // Avoid adding a generic marker at the same position on every building.
