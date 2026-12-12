@@ -48,6 +48,9 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
       entry.name.includes("building-atlas.svg") && entry.responseEnd > 0
     ));
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
+      entry.name.includes("industrial-decoration-atlas.svg") && entry.responseEnd > 0
+    ));
     await waitForRenderFrame(page);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/01-biomes-preview.png", animations: "disabled" });
@@ -81,6 +84,9 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     test.skip(!isMobile, "Gameplay evidence is captured in a touch-enabled mobile Chromium context.");
     await page.setViewportSize({ width: 390, height: 844 });
     await openFreshGame(page, true);
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
+      entry.name.includes("industrial-decoration-atlas.svg") && entry.responseEnd > 0
+    ));
     await waitForRenderFrame(page);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/02-gameplay-mobile.png", animations: "disabled" });
