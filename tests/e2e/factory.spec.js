@@ -126,8 +126,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       entry.name.includes("character-sprite-atlas.svg") && entry.responseEnd > 0
     ));
     await page.evaluate(() => {
-      window.__factoryDebugPopulateBotsNearCamera?.();
-      window.__factoryDebugPopulateDronesNearCamera?.();
+      window.__factoryDebugPrepareGameplayShowcase?.();
       document.documentElement.classList.remove("debug-mode");
     });
     const actorSnapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
