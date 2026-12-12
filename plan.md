@@ -931,3 +931,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - Character walking now splits the existing SVG sprite at the hip line and swings its own leg pixels around the hip pivots; idle remains still with subtle body breathing. No game UI is hidden and no alternate placeholder limbs are drawn.
 - Commits: `dd8e7a3` (walk cycle cleanup), `728c3da` (leg pivot alignment).
 - Next visual priority: inspect and redraw the actual SVG atlas artwork (characters, buildings, decorations and resources) against the shared 2.5D camera; verify walk/work/idle and drone motion from fresh screenshots before marking this complete.
+
+
+## Pravidlo komunikácie a odovzdania vizuálnych opráv — 12. 12. 2026
+- [x] Používateľ výslovne požaduje, aby som sa neozýval s čiastočnými ani nedokončenými opravami. Priebežné commity, rozpracované animácie, čiastkové screenshoty a priebežné hlásenia neposielať na posúdenie.
+- [ ] Všetky SVG a animácie opravovať a priebežne kontrolovať samostatne v mojom dostupnom prostredí. Screenshoty si prezerať interne po každej významnej úprave; podľa nálezov pokračovať v opravách.
+- [ ] Za dokončené považovať až po vizuálnej kontrole finálnych screenshotov: jednotný 2.5D izometrický štýl budov, dekorácií a surovín; astronaut ako hráč; ľudskí kolonisti; prirodzené idle/walk/work animácie postáv a funkčné animácie strojov/dronov; bez bielych nálepkových obrysov, rozbitých vrstiev a rušivých efektov.
+- [ ] Overiť relevantné testy a finálny build. Ak sa niečo nepodarí overiť, nesmie sa to prezentovať ako hotové.
+- [ ] Používateľovi sa ozvať až po dokončení celého dohodnutého balíka opráv, s jedným finálnym výsledkom a finálnymi screenshotmi na posúdenie. Nepýtať si priebežné schválenie.
+- Toto pravidlo má prednosť pred bežným priebežným reportovaním. Žiadne ďalšie správy typu „pokračujem“, „našiel som chybu“ alebo oznamovanie čiastkových commitov.
