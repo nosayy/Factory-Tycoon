@@ -249,6 +249,9 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
   });
 
   test("nová hra, HUD, inventár, minimapa, sprievodca a uloženie/načítanie", async ({ page, isMobile }) => {
+    // This is the longest end-to-end journey and exercises many real UI panels.
+    // Give mobile Chromium enough time without weakening any assertions.
+    test.setTimeout(90_000);
     await openFreshGame(page, isMobile);
     await expect(page.locator("#hud-top")).toBeVisible();
     await expect(page.locator("#hud-bottom")).toBeHidden();
