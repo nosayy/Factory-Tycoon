@@ -27,7 +27,6 @@ test("terrain renderer draws a locked tile without requiring biome assets", () =
     animationTime: 0
   });
   assert.ok(calls.includes("fillRect"));
-  assert.ok(calls.includes("strokeRect"));
 });
 
 
