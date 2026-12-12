@@ -920,4 +920,5 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Screenshotový artefakt z CI vizuálne skontrolovaný: `01-gameplay-fixed.png` ukazuje hráča v uzavretom astronautickom skafandri a kolonistu v ľudskom pracovnom odeve; `02-preview-all.png` potvrdzuje jednotný izometrický katalóg budov.
 - [x] Screenshot odhalil, že portrait kompozícia 390×844 necháva HUD príliš dominantný a zmenšuje hernú plochu. Mobilný showcase test bol preto prepnutý na landscape 844×390, aby zodpovedal zamýšľanému spôsobu hrania na tablete.
 - [ ] Po ďalšom CI behu skontrolovať nový landscape screenshot, čitateľnosť postáv a prekrytie HUD-u; následne opraviť zostávajúce vizuálne problémy.
-- [ ] CI beh `48954991480` skončil chybou v kompletnej testovacej sade, hoci syntax, build a oba screenshotové scenáre prešli. Pred označením tejto iterácie za hotovú treba identifikovať a opraviť konkrétne neúspešné testy.
+- [x] Identifikované a opravené dve zastarané unit-test očakávania: paleta kolonistov už používa ľudský odtieň `#5eead4` namiesto starej robotickej tyrkysovej a polomer ložiska pre bohatstvo 3 je `5.452` pri veľkosti dlaždice 20.
+- [ ] Po oprave opätovne overiť kompletnú unit sadu aj Chromium gameplay testy; vizuálny screenshot v landscape zatiaľ stále ukazuje príliš dominantný pravý HUD a malú čitateľnosť vzdialeného kolonistu.
