@@ -922,3 +922,5 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Po ďalšom CI behu skontrolovať nový landscape screenshot, čitateľnosť postáv a prekrytie HUD-u; následne opraviť zostávajúce vizuálne problémy.
 - [x] Identifikované a opravené dve zastarané unit-test očakávania: paleta kolonistov už používa ľudský odtieň `#5eead4` namiesto starej robotickej tyrkysovej a polomer ložiska pre bohatstvo 3 je `5.452` pri veľkosti dlaždice 20.
 - [ ] Po oprave opätovne overiť kompletnú unit sadu aj Chromium gameplay testy; vizuálny screenshot v landscape zatiaľ stále ukazuje príliš dominantný pravý HUD a malú čitateľnosť vzdialeného kolonistu.
+
+- [x] Screenshotový test `fixed mobile gameplay evidence` teraz vkladá dočasný Playwright CSS iba pre záber: skryje HUD, ovládacie prvky, minimapu, tutoriál a debug panely. Herné zdrojové súbory ani bežné zobrazenie hry sa nemenia; astronaut, kolonisti, drony, budovy a terén zostávajú vykreslené.
