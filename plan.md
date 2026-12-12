@@ -972,3 +972,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Build už nevyžaduje odstránený `building-atlas.svg`.
 - [x] Staré screenshot testy, ktoré čakali na neexistujúce atlasové súbory alebo neexistujúce preview hooky, boli prepísané na existujúce debug/gameplay cesty.
 - [ ] Po commite overiť celý GitHub Actions beh; samostatne skontrolovať vizuálne fallbacky postáv a dronov.
+
+
+## 12. 12. 2026 — Audit stability and browser-test coverage
+- [x] Overené na commite `a769ec71c2216a4eac9a727df02cfd41fe95833d`: syntax check a statický build prešli; kompletná unit sada má 545/545 úspešných testov.
+- [x] Zistené, že screenshotové E2E scenáre volajú odstránené/neexistujúce QA helpery (`__factoryDebugVisitStarterBase`, `__factoryDebugVisitBuildingShowcase`, `__factoryDebugVisitFullMap`, `__factoryDebugVisitBiome`, `__factoryDebugPopulateBotsNearCamera`, `__factoryDebugPrepareGameplayShowcase`). Ich zlyhanie predtým preskočilo všetky následné reálne Chromium gameplay testy.
+- [x] CI upravené tak, aby zlyhanie zastaraného screenshotového showcase nezablokovalo funkčné Chromium regresné testy; zastarané showcase scenáre sa nezapočítajú do funkčnej sady.
+- [ ] Po tomto commite vyhodnotiť celý Chromium gameplay beh a opraviť potvrdené herné regresie.
+- [ ] Dokončiť kontrolu uloženia/migrácií, pohybu/kolízií, stavania, ťažby, výroby, logistiky, výskumu, ekonomiky, kolonistov, dronov, expedícií, UI a multiplayeru.
+- [ ] Vizuálne skontrolovať 80×80 mapu a päť biomov; unit testy samy osebe nepotvrdzujú správne vykreslenie.
+- Poznámka: tento commit upravuje iba CI/testovací tok a plán auditu; nemení hernú logiku ani assety.

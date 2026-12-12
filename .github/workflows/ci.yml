@@ -94,6 +94,7 @@ jobs:
         if: always()
         run: npm test
       - name: Capture five-biome screenshot tour first
+        continue-on-error: true
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
         run: npx playwright test --project=desktop-chromium --grep "visual tour" --retries=0
       - name: Upload five-biome screenshot tour immediately
@@ -108,7 +109,7 @@ jobs:
           retention-days: 3
       - name: Run remaining real Chromium gameplay tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
-        run: npx playwright test --grep-invert "visual tour|building preview|all-elements preview|logistics preview|mobile gameplay evidence|fixed mobile gameplay evidence|building animation evidence"
+        run: npx playwright test --grep-invert "visual tour|biome preview|character preview|all-elements preview|logistics preview|fixed mobile gameplay evidence|building animation evidence"
       - name: Upload remaining browser failure screenshots
         if: always()
         uses: actions/upload-artifact@v6
