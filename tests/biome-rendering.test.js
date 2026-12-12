@@ -469,7 +469,7 @@ test("each authored biome ruin uses its own landmark atlas cell", () => {
 
 test("five biome decoration atlas cells are distinct and deterministic", () => {
   assert.deepEqual(
-    ["strata", "dune", "crystal", "mire", "lava"].map(getBiomeDecorationAtlasIndex),
+    ["strata", "dune", "crystal", "mire", "lava"].map((motif) => getBiomeDecorationAtlasIndex(motif)),
     [0, 3, 6, 9, 12]
   );
   assert.deepEqual(
