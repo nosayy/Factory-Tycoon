@@ -3293,3 +3293,14 @@ html.building-preview-mode #gameCanvas {
 /* Isolated logistics and shared item-atlas inspection route. */
 .logistics-preview-mode body > :not(#gameCanvas) { display:none !important; }
 .logistics-preview-mode #gameCanvas { display:block !important; }
+
+
+/* Debug affordances are never part of ordinary gameplay HUD. */
+#factory-debug-toggle { display: none; }
+html.debug-mode #factory-debug-toggle { display: flex; }
+
+/* Keep all interactive HUD layers above map labels and canvas effects. */
+#hud-top { z-index: 60; }
+#hud-controls { z-index: 65; }
+#tutorial-box { z-index: 55; }
+#btn-management { white-space: nowrap !important; }
