@@ -1,3 +1,11 @@
+## Vizuálna oprava objektov a animácií — 12. 12. 2026
+
+- [~] Odstránené vonkajšie aury, kruhové richness indikátory, biome bonusové prstence a radarové kruhy okolo ložísk. Ložisko sa teraz zobrazuje priamo svojím minerálnym sprite; radar naďalej riadi jeho odhalenie.
+- [~] Odstránený prerušovaný cyan perimeter a orbitálna animácia okolo HUB-u, ktoré pôsobili ako veľký target ring. HUB sprite, dokovacie a prevádzkové prekrytia zostali zachované.
+- [ ] Overiť výsledok na reálnych Chromium screenshotoch 390×844 (T=0 a T=1.5 s), skontrolovať ostré hrany/izometrický uhol, všetky budovy a animácie; potom opraviť zvyšné nesúlady.
+- [ ] Vytvoriť a vizuálne skontrolovať `screenshots/01-gameplay-fixed.png` a `screenshots/02-preview-all.png`; screenshot QA nie je potvrdené, kým obrázky nie sú otvorené a skontrolované.
+- **Overenie:** zmeny sú commitnuté do `main`; v tomto prostredí zatiaľ nie je dostupná Codex pracovná relácia ani lokálny Chromium/Playwright. Neoznačovať vizuálnu kontrolu ani finálny QA za hotové, kým neprebehne skutočný beh.
+
 ## 2.5D SVG predmety a vizuál logistiky — 12. 12. 2026
 
 - [x] Vytvorený nový SVG atlas `Assets/item-sprite-atlas.svg` s 37 samostatnými bunkami pre všetky položky z `Data/items.js`: rudy, ingoty, kryštály, komponenty a zásoby kolónie. Každý sprite má samostatnú siluetu, objemové svetlo, farebný materiál a mäkký tieň.
