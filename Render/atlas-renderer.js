@@ -207,50 +207,111 @@ export function drawBuildingAtlasSprite(ctx, index, x, y, width, height) {
 }
 
 
-const SPECIAL_STRUCTURE_ATLAS_INDEX = Object.freeze({
-  furnace_0: 0, furnace_1: 1, furnace_2: 2, furnace_3: 3,
-  launch_module_0: 4, launch_module_1: 5, launch_module_2: 6,
-  launch_module_3: 7, launch_module_4: 8,
-  expedition_center: 9, market_post: 10, research_station: 11
+const STRUCTURE_SVG_ASSETS = Object.freeze({
+  hub: "../Assets/Structures/hub-main-colony-headquarters.svg",
+  furnace_1: "../Assets/Structures/central-smelting-furnace-repair-phase-1.svg",
+  furnace_2: "../Assets/Structures/central-smelting-furnace-operational-phase-2.svg",
+  furnace_3: "../Assets/Structures/central-smelting-furnace-active-smelting.svg"
 });
+const structureSvgImages = new Map();
 
-export function getSpecialStructureAtlasIndex(structureId) {
-  return Object.prototype.hasOwnProperty.call(SPECIAL_STRUCTURE_ATLAS_INDEX, structureId)
-    ? SPECIAL_STRUCTURE_ATLAS_INDEX[structureId]
-    : null;
+if (typeof Image !== "undefined") {
+  for (const [structureId, path] of Object.entries(STRUCTURE_SVG_ASSETS)) {
+    const image = new Image();
+    image.decoding = "async";
+    image.src = new URL(path, import.meta.url).href;
+    structureSvgImages.set(structureId, image);
+  }
 }
 
-const specialStructureAtlasLayout = TEXTURE_ATLASES.specialStructures;
-const specialStructureAtlasImage = typeof Image !== "undefined" ? new Image() : null;
-let specialStructureAtlasBitmap = null;
-if (specialStructureAtlasImage) {
-  specialStructureAtlasImage.decoding = "async";
-  specialStructureAtlasImage.onload = () => {
-    if (typeof createImageBitmap !== "function") return;
-    createImageBitmap(specialStructureAtlasImage).then((bitmap) => {
-      specialStructureAtlasBitmap?.close?.();
-      specialStructureAtlasBitmap = bitmap;
-    }).catch(() => {
-      // Keep the decoded SVG Image as a fallback on mobile browsers.
-    });
-  };
-  specialStructureAtlasImage.src = new URL(specialStructureAtlasLayout.src, import.meta.url).href;
+export function getStructureSvgAssetPath(structureId) {
+  return STRUCTURE_SVG_ASSETS[structureId] || null;
 }
 
 export function isSpecialStructureAtlasReady() {
-  return Boolean(specialStructureAtlasBitmap ||
-    (specialStructureAtlasImage?.complete && specialStructureAtlasImage.naturalWidth));
+  return [...structureSvgImages.values()].some((image) => image.complete && image.naturalWidth > 0);
+}
+
+export function drawStructureSvgSprite(ctx, structureId, x, y, width, height, alpha = 1) {
+  const image = structureSvgImages.get(structureId);
+  if (!image || !image.complete || !image.naturalWidth || !ctx?.drawImage) return false;
+  ctx.save();
+  ctx.globalAlpha *= Math.max(0, Math.min(1, Number(alpha) || 0));
+  ctx.drawImage(image, x, y, width, height);
+  ctx.restore();
+  return true;
+}
+
+function drawProceduralSpecialStructureSprite(ctx, structureId, x, y, width, height, alpha = 1) {
+  if (!ctx?.save || !ctx?.beginPath || !ctx?.moveTo || !ctx?.lineTo || !ctx?.fill || !ctx?.stroke) return false;
+  const cx = x + width * 0.5;
+  const baseY = y + height * 0.79;
+  const baseRx = width * 0.46;
+  const baseRy = height * 0.16;
+  const stage = Number(String(structureId).match(/_(\\d+)$/)?.[1] || 0);
+  ctx.save();
+  ctx.globalAlpha *= Math.max(0, Math.min(1, Number(alpha) || 0));
+  ctx.fillStyle = "#182b38";
+  ctx.strokeStyle = "#718493";
+  ctx.lineWidth = Math.max(1.2, width * 0.012);
+  ctx.beginPath();
+  ctx.moveTo(cx, baseY - baseRy);
+  ctx.lineTo(cx + baseRx, baseY);
+  ctx.lineTo(cx, baseY + baseRy);
+  ctx.lineTo(cx - baseRx, baseY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  if (String(structureId).startsWith("launch_module_")) {
+    const bodyW = width * (0.25 + Math.min(stage, 4) * 0.012);
+    const bodyH = height * (0.34 + Math.min(stage, 4) * 0.035);
+    const bodyY = baseY - baseRy - bodyH * 0.82;
+    ctx.fillStyle = "#344b5c";
+    ctx.fillRect(cx - bodyW * 0.5, bodyY, bodyW, bodyH);
+    ctx.strokeStyle = "#9aabba";
+    ctx.strokeRect(cx - bodyW * 0.5, bodyY, bodyW, bodyH);
+    ctx.fillStyle = stage >= 2 ? "#67e8f9" : "#64748b";
+    ctx.fillRect(cx - bodyW * 0.28, bodyY + bodyH * 0.24, bodyW * 0.56, bodyH * 0.12);
+    ctx.fillStyle = "#1e3442";
+    ctx.fillRect(cx - bodyW * 0.7, baseY - baseRy * 0.6, bodyW * 0.16, baseRy * 1.4);
+    ctx.fillRect(cx + bodyW * 0.54, baseY - baseRy * 0.6, bodyW * 0.16, baseRy * 1.4);
+    if (stage >= 3) {
+      ctx.strokeStyle = "#67e8f9";
+      ctx.beginPath(); ctx.moveTo(cx, bodyY); ctx.lineTo(cx, bodyY - height * 0.12); ctx.stroke();
+    }
+  } else if (structureId === "expedition_center") {
+    const bw = width * 0.42, bh = height * 0.28, by = baseY - baseRy - height * 0.23;
+    ctx.fillStyle = "#344b5c";
+    ctx.fillRect(cx - bw / 2, by, bw, bh);
+    ctx.strokeStyle = "#8da2b2"; ctx.strokeRect(cx - bw / 2, by, bw, bh);
+    ctx.fillStyle = "#67e8f9"; ctx.fillRect(cx - bw * 0.31, by + bh * 0.2, bw * 0.62, bh * 0.12);
+    ctx.strokeStyle = "#94a3b8"; ctx.beginPath(); ctx.moveTo(cx, by); ctx.lineTo(cx, by - height * 0.16); ctx.stroke();
+    ctx.fillStyle = "#67e8f9"; ctx.beginPath(); ctx.arc(cx, by - height * 0.16, Math.max(2, width * 0.018), 0, Math.PI * 2); ctx.fill();
+  } else if (structureId === "market_post") {
+    const bw = width * 0.38, bh = height * 0.22, by = baseY - baseRy - height * 0.19;
+    ctx.fillStyle = "#59452d"; ctx.fillRect(cx - bw / 2, by, bw, bh);
+    ctx.strokeStyle = "#d6a85e"; ctx.strokeRect(cx - bw / 2, by, bw, bh);
+    ctx.fillStyle = "#e7b85f";
+    ctx.beginPath(); ctx.moveTo(cx - bw * 0.62, by); ctx.lineTo(cx, by - height * 0.11); ctx.lineTo(cx + bw * 0.62, by); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#fff1bd"; ctx.font = "bold 10px system-ui"; ctx.textAlign = "center"; ctx.fillText("CR", cx, by + bh * 0.66);
+  } else if (structureId === "research_station") {
+    const domeY = baseY - baseRy - height * 0.24;
+    ctx.fillStyle = "#1d4054"; ctx.strokeStyle = "#67e8f9";
+    ctx.beginPath(); ctx.ellipse(cx, domeY, width * 0.22, height * 0.15, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, domeY - height * 0.15); ctx.lineTo(cx, domeY - height * 0.29); ctx.stroke();
+    ctx.fillStyle = "#a5f3fc"; ctx.beginPath(); ctx.arc(cx, domeY - height * 0.29, Math.max(2, width * 0.02), 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.restore();
+    return false;
+  }
+  ctx.restore();
+  return true;
 }
 
 export function drawSpecialStructureSprite(ctx, structureId, x, y, width, height, alpha = 1) {
-  const index = getSpecialStructureAtlasIndex(structureId);
-  const source = specialStructureAtlasBitmap ||
-    (specialStructureAtlasImage?.complete && specialStructureAtlasImage.naturalWidth ? specialStructureAtlasImage : null);
-  const cell = getAtlasCellRect(specialStructureAtlasLayout, index);
-  if (!source || !cell || !ctx?.drawImage) return false;
-  ctx.save();
-  ctx.globalAlpha *= Math.max(0, Math.min(1, Number(alpha) || 0));
-  ctx.drawImage(source, cell.x, cell.y, cell.width, cell.height, x, y, width, height);
-  ctx.restore();
-  return true;
+  if (getStructureSvgAssetPath(structureId)) {
+    return drawStructureSvgSprite(ctx, structureId, x, y, width, height, alpha);
+  }
+  return drawProceduralSpecialStructureSprite(ctx, structureId, x, y, width, height, alpha);
 }

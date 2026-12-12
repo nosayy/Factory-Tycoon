@@ -945,3 +945,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Na žiadosť používateľa odstránený celý nepripojený adresár `Assets/PixelWorlds/` vrátane šiestich importovaných PNG, katalógu výberu a licenčného súboru.
 - [x] Odstránené boli iba assety z tejto experimentálnej knižnice; produkčné SVG atlasové súbory, renderery, existujúce animácie a herné dáta zostali nedotknuté.
 - [x] Assety Pixel Worlds neboli zapojené do runtime vykresľovania, preto ich odstránenie nemení vzhľad ani herné správanie.
+
+
+## 12. 12. 2026 — Integrácia samostatných SVG špeciálnych stavieb
+- [x] Centrálna pec používa samostatné SVG podľa hernej fázy: fáza 1 = oprava/výstavba, fáza 2 = plná prevádzka, fáza 3 = aktívne tavenie; počiatočné stavenisko má ľahký procedurálny základ.
+- [x] HUB používa nový samostatný SVG asset; zachované sú docking/operational overlaye, štítok zásob a procedurálny fallback počas načítania.
+- [x] Odstránený runtime odkaz na chýbajúci `special-structure-atlas.svg`. Pre štartovací modul, expedíciu, výkupňu a výskumnú stanicu je pridaný procedurálny fallback, aby ich odstránený atlas nenechal prázdne.
+- [ ] Zostáva samostatný audit ďalších starých atlasových ciest: `building-atlas.svg`, `industrial-decoration-atlas.svg`, `character-sprite-atlas.svg`, `drone-sprite-atlas.svg`, `ruin-landmark-atlas.svg`, `resource-deposit-atlas.svg` a `item-sprite-atlas.svg`. Tieto súbory nie sú v aktuálnom strome `Assets/`; pred odstránením odkazov treba potvrdiť náhradné vykreslenie a upraviť súvisiace testy.

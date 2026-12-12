@@ -12,7 +12,7 @@ import {
   drawBiomeDecorationAtlas,
   drawIndustrialDecorationAtlas,
   drawBuildingAtlasSprite,
-  getSpecialStructureAtlasIndex,
+  getStructureSvgAssetPath,
   drawSpecialStructureSprite
 } from "../Render/atlas-renderer.js";
 
@@ -41,18 +41,28 @@ test("atlas draw helpers safely report unavailable image sources in non-browser 
 });
 
 
-test("core facilities have dedicated SVG atlas cells, including all construction phases", () => {
-  assert.deepEqual(
-    ["furnace_0", "furnace_1", "furnace_2", "furnace_3", "launch_module_0", "launch_module_1", "launch_module_2", "launch_module_3", "launch_module_4", "expedition_center", "market_post", "research_station"].map(getSpecialStructureAtlasIndex),
-    Array.from({ length: 12 }, (_, index) => index)
-  );
-  assert.equal(getSpecialStructureAtlasIndex("unknown"), null);
-  assert.equal(drawSpecialStructureSprite({}, "furnace_0", 0, 0, 32, 32), false);
+test("new HUB and furnace SVG assets replace the deleted special-structure atlas", async () => {
+  const assets = {
+    hub: "../Assets/Structures/hub-main-colony-headquarters.svg",
+    furnace_1: "../Assets/Structures/central-smelting-furnace-repair-phase-1.svg",
+    furnace_2: "../Assets/Structures/central-smelting-furnace-operational-phase-2.svg",
+    furnace_3: "../Assets/Structures/central-smelting-furnace-active-smelting.svg"
+  };
+  for (const [id, relativePath] of Object.entries(assets)) {
+    assert.equal(getStructureSvgAssetPath(id), relativePath);
+    const svg = await readFile(new URL(relativePath, import.meta.url), "utf8");
+    assert.match(svg, /^<svg\\s/);
+    assert.match(svg, /viewBox=/);
+  }
+  assert.equal(getStructureSvgAssetPath("furnace_0"), null);
+  assert.equal(getStructureSvgAssetPath("launch_module_0"), null);
+  assert.equal(getStructureSvgAssetPath("unknown"), null);
+  assert.equal(drawSpecialStructureSprite({}, "furnace_1", 0, 0, 32, 32), false);
 });
 
-test("special facility platforms match the shared industrial building footprint", async () => {
-  const svg = await readFile(new URL("../Assets/special-structure-atlas.svg", import.meta.url), "utf8");
-  assert.match(svg, /ellipse cx="160" cy="268" rx="126" ry="24"/);
-  assert.match(svg, /stroke-dasharray="11 8"/);
-  assert.match(svg, /M27 216 160 283v19L27 235z/);
+test("deleted special-structure atlas is no longer referenced by runtime renderers", async () => {
+  const atlasRenderer = await readFile(new URL("../Render/atlas-renderer.js", import.meta.url), "utf8");
+  const textureAtlases = await readFile(new URL("../Render/textureAtlases.js", import.meta.url), "utf8");
+  assert.doesNotMatch(atlasRenderer, /special-structure-atlas\\.svg/);
+  assert.doesNotMatch(textureAtlases, /specialStructures/);
 });

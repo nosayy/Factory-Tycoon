@@ -18,15 +18,8 @@ export const TEXTURE_ATLASES = Object.freeze({
     cellWidth: 400,
     cellHeight: 400,
     count: 15
-  }),
-  specialStructures: Object.freeze({
-    src: "../Assets/special-structure-atlas.svg?v=facility-iso-v2",
-    columns: 4,
-    rows: 3,
-    cellWidth: 320,
-    cellHeight: 320,
-    count: 12
   })
+
 });
 
 export function getAtlasCellRect(atlas, index) {

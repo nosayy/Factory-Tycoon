@@ -1,6 +1,6 @@
 import { ITEMS } from "../Data/items.js";
 import { getSpecialStructureTileBounds } from "../Data/specialStructureGeometry.js?v=special-geometry-v1";
-import { drawBuildingAtlasSprite, drawRuinAtlasSprite, drawSpecialStructureSprite } from "./atlas-renderer.js";
+import { drawBuildingAtlasSprite, drawRuinAtlasSprite, drawSpecialStructureSprite, drawStructureSvgSprite } from "./atlas-renderer.js";
 import { drawSpecialStructureAmbientAnimation } from "./building-animation-renderer.js";
 import { getRuinLandmarkScale } from "./biome-profiles.js";
 import { getDroneDockPoint, getDroneRoutePoints, getDroneFlightProfile, pickHudSafeLabelBox } from "./visual-profiles.js";
@@ -146,16 +146,54 @@ export function getLaunchModuleVisualStage(module) {
   return module?.completed ? 4 : Math.max(0, Math.min(3, Math.floor(Number(module?.phaseIndex) || 0)));
 }
 
+function drawFurnaceFoundation(ctx, tile, bounds) {
+  const cx = bounds.x + bounds.width / 2;
+  const top = bounds.y + bounds.height * 0.53;
+  const rx = bounds.width * 0.46;
+  const ry = Math.max(tile * 0.2, bounds.height * 0.2);
+  ctx.save();
+  ctx.fillStyle = "rgba(12, 24, 34, .94)";
+  ctx.strokeStyle = "#8293a0";
+  ctx.lineWidth = Math.max(1.5, tile * 0.055);
+  ctx.beginPath();
+  ctx.moveTo(cx, top - ry);
+  ctx.lineTo(cx + rx, top);
+  ctx.lineTo(cx, top + ry);
+  ctx.lineTo(cx - rx, top);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "#d6a36a";
+  ctx.lineWidth = Math.max(1, tile * 0.025);
+  ctx.setLineDash([tile * 0.14, tile * 0.09]);
+  ctx.beginPath();
+  ctx.moveTo(cx, top - ry * 0.72);
+  ctx.lineTo(cx + rx * 0.78, top);
+  ctx.lineTo(cx, top + ry * 0.72);
+  ctx.lineTo(cx - rx * 0.78, top);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.setLineDash([]);
+  for (const [dx, dy] of [[0, -ry * .68], [rx * .78, 0], [0, ry * .68], [-rx * .78, 0]]) {
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath();
+    ctx.arc(cx + dx, top + dy, Math.max(1.5, tile * .035), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function drawFurnaceSiteStructure(ctx, tile, furnace, time, hudLayout = null) {
   if (!furnace) return;
   const stage = getFurnaceConstructionStage(furnace);
-  const labels = ["STAVENISKO", "KONŠTRUKCIA PECE", "TAKMER HOTOVÁ", "CENTRÁLNA PEC"];
+  const labels = ["STAVENISKO", "OPRAVA A VÝSTAVBA", "PLNÁ PREVÁDZKA", "AKTÍVNE TAVENIE"];
   const colors = ["#d6a36a", "#94a3b8", "#fdba74", "#fb923c"];
   drawWorldStructure(ctx, tile, furnace, "rgba(12, 24, 34, .18)", colors[stage], labels[stage], [
     `Fe ${furnace.deliveredIron || 0}/${furnace.requiredIron || 4} • C ${furnace.deliveredCoal || 0}/${furnace.requiredCoal || 2}`
   ], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 }, hudLayout });
   const bounds = getSpecialStructureRenderBounds("furnaceSite", tile, furnace);
-  if (bounds) drawSpecialStructureSprite(ctx, `furnace_${stage}`, bounds.x, bounds.y, bounds.width, bounds.height);
+  if (bounds && stage === 0) drawFurnaceFoundation(ctx, tile, bounds);
+  else if (bounds) drawSpecialStructureSprite(ctx, `furnace_${stage}`, bounds.x, bounds.y, bounds.width, bounds.height);
   drawSpecialStructureAmbientAnimation(ctx, "furnace", furnace, tile, time, { stage });
   drawStructureStatusLight(ctx, furnace.x * tile + tile * 1.48, furnace.y * tile + tile * .98, tile,
     stage === 3 ? "#fb923c" : stage === 2 ? "#fdba74" : "#cbd5e1", time, 0.2);
@@ -645,7 +683,8 @@ export function drawHubStructure(ctx, tile, hub, storage, time, state = null, hu
   const cx = x + w / 2, cy = y + h / 2;
   const pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
   const material = getHubVisualProfile();
-  if (drawBuildingAtlasSprite(ctx, 0, x - tile * 0.34, y - tile * 0.34, w + tile * 0.68, h + tile * 0.68)) {
+  if (drawStructureSvgSprite(ctx, "hub", x - tile * 0.34, y - tile * 0.34, w + tile * 0.68, h + tile * 0.68) ||
+      drawBuildingAtlasSprite(ctx, 0, x - tile * 0.34, y - tile * 0.34, w + tile * 0.68, h + tile * 0.68)) {
     drawHubAtlasDockingOverlay(ctx, tile, hub, state, time);
     drawHubAtlasAccessRamp(ctx, tile, hub, material);
     drawHubAtlasOperationalOverlay(ctx, tile, hub, storage, time);
