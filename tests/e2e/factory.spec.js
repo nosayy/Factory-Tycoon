@@ -44,6 +44,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     ));
     const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(snapshot.placedBuildings).toBeGreaterThanOrEqual(14);
+    expect(snapshot.loopError, "The preview renderer must not abort while drawing the building gallery").toBe("");
     await waitForRenderFrame(page);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/01-buildings-preview.png", animations: "disabled" });
