@@ -55,7 +55,7 @@ test("character SVG atlas has all nine actor types in four isometric directions"
 test("drone SVG atlas contains repair, supply and logistics variants at three tiers and four directions", async () => {
   const svg = await readAtlas("../Assets/drone-sprite-atlas.svg");
   assert.match(svg, /<svg[^>]*width="512"[^>]*height="1440"/);
-  assert.equal((svg.match(/<g transform="translate\\((?:0|128|256|384) (?:0|160|320|480|640|800|960|1120|1280)\\)">/g) || []).length, 36);
+  assert.equal((svg.match(/<g transform="translate\((?:0|128|256|384) (?:0|160|320|480|640|800|960|1120|1280)\)">/g) || []).length, 36);
   for (const token of ["#67e8f9", "#86efac", "#fbbf24"]) assert.ok(svg.includes(token));
   assert.ok(svg.includes('linearGradient id="armor"'));
   assert.ok(svg.includes('linearGradient id="light"'));
