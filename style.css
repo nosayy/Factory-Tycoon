@@ -3397,3 +3397,35 @@ html.debug-mode #factory-debug-mark-input {
   pointer-events: auto !important;
   touch-action: auto !important;
 }
+
+
+/* Reliable touch and keyboard interaction for debug issue notes and report copy. */
+html.debug-mode #factory-debug-panel #factory-debug-mark-form,
+html.debug-mode #factory-debug-panel #factory-debug-copy-fallback {
+  position: relative !important;
+  z-index: 10030 !important;
+  pointer-events: auto !important;
+  touch-action: pan-y !important;
+}
+html.debug-mode #factory-debug-panel #factory-debug-mark-input,
+html.debug-mode #factory-debug-panel #factory-debug-copy-text {
+  display: block !important;
+  position: relative !important;
+  z-index: 10031 !important;
+  pointer-events: auto !important;
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+  touch-action: auto !important;
+  opacity: 1 !important;
+  font-size: 16px !important;
+}
+html.debug-mode #factory-debug-panel #factory-debug-mark-input {
+  min-height: 44px !important;
+  background: #0f172a !important;
+  color: #fff !important;
+}
+html.debug-mode #factory-debug-panel #factory-debug-mark-form.hidden,
+html.debug-mode #factory-debug-panel #factory-debug-copy-fallback.hidden {
+  display: none !important;
+}
