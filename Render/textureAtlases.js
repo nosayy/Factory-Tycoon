@@ -3,7 +3,7 @@
  * Cell coordinates are expressed in source pixels, never screen pixels.
  */
 export const TEXTURE_ATLASES = Object.freeze({
-  decorations: Object.freeze({ src: "../Assets/biome-decoration-atlas.svg", columns: 5, rows: 1, cellWidth: 128, cellHeight: 128, count: 5 }),
+  decorations: Object.freeze({ src: "../Assets/biome-decoration-atlas.svg?v=biome-variants-v2", columns: 15, rows: 1, cellWidth: 128, cellHeight: 128, count: 15 }),
   ruins: Object.freeze({ src: "../Assets/ruin-landmark-atlas.svg", columns: 5, rows: 1, cellWidth: 160, cellHeight: 160, count: 5 }),
   resources: Object.freeze({ src: "../Assets/resource-deposit-atlas.svg", columns: 15, rows: 1, cellWidth: 128, cellHeight: 128, count: 15 }),
   terrain: Object.freeze({ src: "../Assets/biome-terrain-atlas.svg", columns: 5, rows: 1, cellWidth: 256, cellHeight: 256, count: 5 }),
