@@ -10,7 +10,7 @@ const rareVeins = [
   ["copper_dunes", "malachite", 60, 25, 52],
   ["silicon_highlands", "prism_shard", 33, 9, 68],
   ["carbon_basin", "sulfur_crystal", 15, 64, 58],
-  ["volcanic_rift", "geothermal_core", 30, 29, 95]
+  ["volcanic_rift", "geothermal_core", 69, 64, 95]
 ];
 
 test("each biome contains a distinct high-grade rare vein with a matching resource definition", () => {
