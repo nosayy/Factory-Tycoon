@@ -4,6 +4,7 @@
 - [x] Pridaný nový vlastný SVG atlas Factory Tycoon: 8 izometrických smerov, samostatné idle/walk/run riadky a dva striedajúce sa kroky pre pohyb.
 - [x] Nový dizajn má biely modulárny skafander, tmavý panoramatický priezor, oranžové bezpečnostné prvky, nový batoh podpory života, hrudný panel, rukavice a ťažké topánky.
 - [x] Renderer používa nový atlas a zachováva existujúce mapovanie smerov, pivot, tieň, menovku a pracovný lúč.
+- [x] Opravené rozloženie všetkých 48 snímok: 16 stĺpcov × 3 animačné riadky, bez prekrývania; zdrojové súradnice zodpovedajú ôsmim smerom a dvom krokom.
 - [ ] Vizuálne skontrolovať atlas v hre a upraviť proporcie/pozície podľa reálneho screenshotu.
 - [ ] Po úspešnej kontrole odstrániť nepoužívané staré astronautské PNG/JSON zdroje.
 
