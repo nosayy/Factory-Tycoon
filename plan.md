@@ -636,3 +636,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Zachované oba projekty (desktop aj mobile), všetky testy, retry pri zlyhaní aj samostatný screenshot tour.
 - [ ] Po CI behu overiť stabilitu, výsledné trvanie a či paralelizácia nespôsobila timeouty; ak áno, upraviť počet workerov alebo označiť konkrétne závislé testy.
 - Poznámka: v repozitári momentálne nie je `package-lock.json`, preto sa zatiaľ nemení `npm install` na `npm ci` ani sa nezapína setup-node npm cache (cache vyžaduje lockfile).
+
+
+## 12. 12. 2026 — Robotickí pracovníci vo všetkých QA screenshotoch
+
+- [x] Screenshot tour pred každým záberom vytvorí 12 dočasných QA robotických pracovníkov okolo aktuálnej kamery; pokrýva štart, detail základne, showcase budov, celú mapu aj všetkých päť biómov.
+- [x] `Render/actor-renderer.js`: doplnené vykreslenie QA botov s rozdielnymi farbami, profesiami, menovkami a stavmi práce/pohybu. Bežní kolonisti sa vykresľujú nezmenene.
+- [x] `main.js`: `__factoryDebugPopulateBotsNearCamera` je dostupný iba v debug QA režime; pozície sú dočasné v pamäti a neukladajú sa do herných save slotov.
+- [x] `tests/e2e/factory.spec.js`: každý screenshot vyžaduje potvrdenie, že bolo pripravených presne 12 botov; screenshoty sa naďalej zachytávajú bez pevných časových prestojov.
+- [ ] Čaká na Chromium CI: vizuálne skontrolovať, či sú boti viditeľní a neprekrývajú dôležité budovy/terén v každom zábere.
