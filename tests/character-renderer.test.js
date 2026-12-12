@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { drawEngineerAvatarSprite } from "../Render/character-renderer.js";
+import { getPlayerSpriteDirection, getPlayerSpriteFrame } from "../Render/character-sprite-renderer.js";
 
 function createCanvasSpy() {
   const calls = [];
@@ -17,19 +18,28 @@ function createCanvasSpy() {
   return { ctx, calls };
 }
 
-test("worker avatar renderer draws a complete canvas silhouette", () => {
+test("player sprite directions map all eight screen headings to authored rows", () => {
+  const headings = [
+    [0, "E"], [Math.PI / 4, "SE"], [Math.PI / 2, "S"], [Math.PI * 3 / 4, "SW"],
+    [Math.PI, "W"], [-Math.PI * 3 / 4, "NW"], [-Math.PI / 2, "N"], [-Math.PI / 4, "NE"]
+  ];
+  for (const [angle, expected] of headings) assert.equal(getPlayerSpriteDirection(angle), expected);
+});
+
+test("player sprite frame selection respects direction rows and animation lengths", () => {
+  assert.deepEqual(getPlayerSpriteFrame("S", "idle"), { x: 0, y: 0, width: 256, height: 256 });
+  assert.deepEqual(getPlayerSpriteFrame("SE", "walk", 11), { x: 2816, y: 1792, width: 256, height: 256 });
+  assert.deepEqual(getPlayerSpriteFrame("NW", "run", 9), { x: 256, y: 768, width: 256, height: 256 });
+  assert.deepEqual(getPlayerSpriteFrame("E", "walk", 12), { x: 0, y: 1536, width: 256, height: 256 });
+});
+
+test("player renderer uses the sprite path without procedural limb drawing", () => {
   const { ctx, calls } = createCanvasSpy();
   assert.doesNotThrow(() => drawEngineerAvatarSprite(ctx, 2, 3, 16, 1.25, {
-    fillColor: "#38bdf8",
-    strokeColor: "#e2e8f0",
-    dirX: 1,
-    dirY: 0,
-    animState: "walk"
+    dirX: 1, dirY: 0, animState: "walk"
   }));
-  assert.ok(calls.includes("save"));
-  assert.ok(calls.includes("restore"));
-  assert.ok(calls.includes("roundRect"));
-  assert.ok(calls.includes("arc"));
+  assert.equal(calls.includes("roundRect"), false);
+  assert.equal(calls.includes("arc"), false);
 });
 
 test("working robot uses distinct animated tools and contact effects", () => {
