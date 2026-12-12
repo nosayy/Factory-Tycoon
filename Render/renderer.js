@@ -228,13 +228,24 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
   // One shared world-depth seam: actors behind the nearest structure are
   // painted first; foreground actors are painted after the building layer.
-  const depthAnchors = [
-    ...(state.placedBuildings || []).map((b) => Number(b.y) + Math.max(1, Number(b.h) || 1) * 0.78),
-    ...[state.hub, state.furnaceSite, state.expeditionPad, state.marketPost, state.launchPad]
-      .filter(Boolean).map((b) => Number(b.y) + Math.max(1, Number(b.h) || 1) * 0.78)
-  ].filter(Number.isFinite);
-  const depthThreshold = depthAnchors.length ? Math.min(...depthAnchors) : -Infinity;
-  const isForegroundActor = (worldY) => Number(worldY) > depthThreshold;
+  const depthStructures = [
+    ...(state.placedBuildings || []),
+    ...[state.hub, state.furnaceSite, state.expeditionPad, state.marketPost, state.launchPad].filter(Boolean)
+  ].map((building) => ({
+    x: Number(building.x), y: Number(building.y),
+    w: Math.max(1, Number(building.w) || 1), h: Math.max(1, Number(building.h) || 1)
+  })).filter((building) => Number.isFinite(building.x) && Number.isFinite(building.y));
+  const isForegroundActor = (worldY, worldX) => {
+    let nearest = null, nearestDistance = Infinity;
+    for (const building of depthStructures) {
+      const dx = Math.max(building.x - worldX, 0, worldX - (building.x + building.w));
+      const dy = Math.max(building.y - worldY, 0, worldY - (building.y + building.h));
+      const distance = Math.hypot(dx, dy);
+      if (distance < nearestDistance) { nearestDistance = distance; nearest = building; }
+    }
+    if (!nearest || nearestDistance > 2.4) return true;
+    return worldY > nearest.y + nearest.h * 0.62;
+  };
   drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, (y) => !isForegroundActor(y));
   drawPlayerAvatars(ctx, state, tile, animationTime, (y) => !isForegroundActor(y));
   const drawDrones = (foreground) => {
@@ -253,7 +264,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const battery = Math.max(0, Math.min(100, Number(drone.battery) || 0));
     const cargo = getDroneCargoVisualProfile(drone.mode, drone.itemId, flight.phase, battery);
     const statusLabel = battery < 5 ? "NABÍJA SA" : drone.mode === "repair" ? (flight.docked ? "SERVIS" : "LETÍ K STROJU") : (flight.docked ? "NAKLADÁ / VYKLADÁ" : cargo.loaded ? "PREVÁŽA NÁKLAD" : "VRACIA SA PRÁZDNY");
-    if (isForegroundActor(flight.y) === foreground) {
+    if (isForegroundActor(flight.y, flight.x) === foreground) {
       drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo, { ...flight, tier: drone.visualTier || drone.level || drone.tier || drone.upgradeLevel || 1, dirX: to.x - from.x, dirY: to.y - from.y });
     }
     }
