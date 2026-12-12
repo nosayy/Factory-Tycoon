@@ -51,6 +51,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
       entry.name.includes("industrial-decoration-atlas.svg") && entry.responseEnd > 0
     ));
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
+      entry.name.includes("character-sprite-atlas.svg") && entry.responseEnd > 0
+    ));
+    await page.evaluate(() => window.__factoryDebugPopulateBotsNearCamera?.());
     await waitForRenderFrame(page);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/01-biomes-preview.png", animations: "disabled" });
@@ -59,6 +63,24 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(snapshot?.loopError || "").toBe("");
   });
 
+
+  test("character preview: captures every worker, drone tier and direction", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Character atlas is captured at the requested 1280x800 desktop size.");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/?preview=characters", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.__factoryCharactersPreviewReady === true, null, { timeout: 15000 });
+    for (const asset of ["character-sprite-atlas.svg", "drone-sprite-atlas.svg", "building-atlas.svg"]) {
+      await page.waitForFunction(name => performance.getEntriesByType("resource").some(entry =>
+        entry.name.includes(name) && entry.responseEnd > 0
+      ), asset);
+    }
+    await waitForRenderFrame(page);
+    await mkdir("screenshots", { recursive: true });
+    await page.screenshot({ path: "screenshots/01-characters-preview.png", animations: "disabled" });
+    expect(page.__factoryBrowserErrors).toEqual([]);
+    const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(snapshot?.loopError || "").toBe("");
+  });
 
   test("building preview: captures the unified isometric building set", async ({ page, isMobile }) => {
     test.skip(isMobile, "Building sheet is captured at the requested 1280x800 desktop size.");
