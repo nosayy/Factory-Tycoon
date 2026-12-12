@@ -627,3 +627,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Vizuálne otvorených všetkých päť záberov biómov. Rustlands: kamenný štrk čitateľný; Copper Dunes: pieskové zrná a zvlnené pásy viditeľné; Silicon Highlands: variabilnejšie minerálne úlomky po oprave; Carbon Basin: tmavý prach a organické zvlnené stopy; Volcanic Rift: tmavý popol/čadič a výrazná lávová rieka.
 - [x] Zachytených 9 súborov: 00-start-area.png, 00b-starter-base-detail.png, 00c-all-buildings-showcase.png, 00-full-map.png a 01-rustlands.png až 05-volcanic-rift.png.
 - Screenshot artefakt: https://github.com/nosayy/Factory-Tycoon/actions/runs/48936740820/artifacts/16600991162.
+
+
+## 12. 12. 2026 — Paralelizácia Chromium E2E testov
+
+- [x] `playwright.config.js`: `fullyParallel: true`; nezávislé testy používajú vlastné Playwright kontexty a môžu bežať súbežne.
+- [x] CI workers zvýšené z 1 na 2, aby sa využili dve dostupné jadrá štandardného GitHub-hosted runnera bez zbytočného preťaženia Chromium.
+- [x] Zachované oba projekty (desktop aj mobile), všetky testy, retry pri zlyhaní aj samostatný screenshot tour.
+- [ ] Po CI behu overiť stabilitu, výsledné trvanie a či paralelizácia nespôsobila timeouty; ak áno, upraviť počet workerov alebo označiť konkrétne závislé testy.
+- Poznámka: v repozitári momentálne nie je `package-lock.json`, preto sa zatiaľ nemení `npm install` na `npm ci` ani sa nezapína setup-node npm cache (cache vyžaduje lockfile).
