@@ -385,10 +385,11 @@ export function setupManagementUi(state) {
   function renderExpeditionsTab() {
     const mission = state.expeditionPad?.mission || { status: "idle", completedRuns: 0 };
     const records = state.research?.expeditionsCompleted || {};
-    const biomeNames = {
-      rustlands: "Rustlands", copper_dunes: "Copper Dunes",
-      silicon_highlands: "Silicon Highlands", carbon_basin: "Carbon Basin",
-      volcanic_rift: "Volcanic Rift"
+    const biomeNames = Object.fromEntries(
+      Object.entries(PLANETS[state.planetId || "aethel-4"]?.biomes || {}).map(([id, biome]) => [id, biome.name])
+    );
+    const weatherNames = {
+      clear: "jasno", wind: "vietor", rain: "dážď", storm: "búrka"
     };
     const client = window.coopManager?.role === "client";
     const assignedScouts = Math.min(2, (state.colony?.colonists || []).filter((p) => p.profession === "scout" && p.workBuildingId === "expedition_pad").length);
@@ -403,7 +404,7 @@ export function setupManagementUi(state) {
       return `<article style="padding:12px;background:#172554;border:1px solid #334155;border-radius:10px;margin-bottom:9px;">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;"><strong>${contract.name}</strong><span style="font-size:10px;color:#67e8f9;white-space:nowrap;">${biomeNames[contract.biome] || contract.biome}</span></div>
         <p style="font-size:11px;color:#cbd5e1;line-height:1.45;margin:7px 0;">${contract.description}</p>
-        <div style="font-size:11px;color:#94a3b8;line-height:1.6;">Trvanie: <strong>${expeditionDuration} s</strong> • Odmeny: <strong>+${contract.credits} CR</strong><br>Materiály: ${costs}<br>Získané suroviny: ${rewards}<br>Dokončené v bióme: <strong>${count}</strong>${contract.weatherRisk.length ? "<br>Rizikové počasie: " + contract.weatherRisk.join(", ") + " (strata " + Math.round(contract.riskLoss * 100) + " %)" : ""}</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.6;">Trvanie: <strong>${expeditionDuration} s</strong> • Odmeny: <strong>+${contract.credits} CR</strong><br>Materiály: ${costs}<br>Získané suroviny: ${rewards}<br>Dokončené v bióme: <strong>${count}</strong>${contract.weatherRisk.length ? "<br>Rizikové počasie: " + contract.weatherRisk.map((weather) => weatherNames[weather] || weather).join(", ") + " (strata " + Math.round(contract.riskLoss * 100) + " %)" : ""}</div>
         <button type="button" data-expedition-start="${contract.id}" ${client || mission.status !== "idle" || !ready || !unlocked || !affordable ? "disabled" : ""} style="width:100%;padding:10px;margin-top:9px;border-radius:8px;border:1px solid #0e7490;background:#155e75;color:white;font-weight:800;">VYSLIŤ EXPEDÍCIU</button>
         ${!unlocked ? '<small style="display:block;color:#fbbf24;margin-top:5px;">Najprv odomkni tento bióm.</small>' : ""}
         ${!ready ? '<small style="display:block;color:#fbbf24;margin-top:5px;">Vyžaduje Štartovací modul, Termálnu ochranu a 2 archívne dáta.</small>' : ""}
@@ -996,7 +997,7 @@ export function setupManagementUi(state) {
         <details class="research-node research-node--${status}" data-research-state="${status}" ${node.id === firstAvailableNodeId ? "open" : ""}>
           <summary class="research-node__summary">
             <div class="research-node__heading">
-              <h3>${node.name.replace(/\\s*\\([^)]*\\)/g, "")}</h3>
+              <h3>${node.name.replace(/\s*\([^)]*\)/g, "")}</h3>
               <span class="research-node__status">${isUnlocked ? "DOKONČENÉ" : reqMet ? "DOSTUPNÉ" : "ZAMKNUTÉ"}</span>
             </div>
             <span class="research-node__expand" aria-hidden="true">⌄</span>
