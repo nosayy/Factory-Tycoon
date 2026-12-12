@@ -1012,3 +1012,5 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Doplnený prenos inventára hostiteľa pre vykreslenie jeho nosených surovín u hosťa; pohybové pakety aktualizujú aj carry item/count.
 - [x] Rozšírený test opätovného pripojenia o kontrolu dynamického sveta a inventára hostiteľa.
 - [ ] Po CI overiť stabilitu payloadu a neskôr zmerať reálnu sieťovú záťaž pri väčšom počte budov a kolonistov.
+
+- [x] Prvý test novej pece odhalil iba chybný očakávaný zostatok v regresnom teste (po dvoch spracovaných železných rudách zostáva 1 z pôvodných 3); opravené očakávanie, logika pece ostáva zachovaná.

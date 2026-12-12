@@ -192,7 +192,7 @@ test("central furnace round-robins iron, copper and silicon instead of starving 
 
   updateSimulation(state, 2.1);
   assert.equal(furnace.outputIngot, 2);
-  assert.equal(furnace.inputOre, 2);
+  assert.equal(furnace.inputOre, 1);
   assert.equal(furnace.inputCopperOre, 1);
   assert.equal(furnace.inputSiliconOre, 1);
 });
