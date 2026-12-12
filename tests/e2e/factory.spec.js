@@ -74,22 +74,21 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
       ), asset);
     }
     await waitForRenderFrame(page);
-    const characterPixelsBefore = await page.evaluate(() => {
+    const animatedPixelCount = await page.evaluate(async () => {
       const canvas = document.getElementById("gameCanvas");
-      return Array.from(canvas.getContext("2d").getImageData(20, 160, 580, 600).data);
+      const context = canvas.getContext("2d");
+      const before = context.getImageData(20, 160, 580, 600).data;
+      await new Promise(resolve => setTimeout(resolve, 240));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const after = context.getImageData(20, 160, 580, 600).data;
+      let changed = 0;
+      for (let index = 0; index < before.length; index += 4) {
+        if (before[index] !== after[index] ||
+            before[index + 1] !== after[index + 1] ||
+            before[index + 2] !== after[index + 2]) changed++;
+      }
+      return changed;
     });
-    await page.waitForTimeout(240);
-    await waitForRenderFrame(page);
-    const characterPixelsAfter = await page.evaluate(() => {
-      const canvas = document.getElementById("gameCanvas");
-      return Array.from(canvas.getContext("2d").getImageData(20, 160, 580, 600).data);
-    });
-    let animatedPixelCount = 0;
-    for (let index = 0; index < characterPixelsBefore.length; index += 4) {
-      if (characterPixelsBefore[index] !== characterPixelsAfter[index] ||
-          characterPixelsBefore[index + 1] !== characterPixelsAfter[index + 1] ||
-          characterPixelsBefore[index + 2] !== characterPixelsAfter[index + 2]) animatedPixelCount++;
-    }
     expect(animatedPixelCount, "walking and working character sprites must visibly animate between frames").toBeGreaterThan(25);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/01-characters-preview.png", animations: "disabled" });
@@ -180,23 +179,23 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const prepared = await page.evaluate(() => window.__factoryDebugVisitBuildingShowcase?.());
     expect(prepared).toBe(true);
     await waitForRenderFrame(page);
-    const buildingPixelsBefore = await page.evaluate(() => {
+    // Compare the visible facility region in-page so CI transfers only a
+    // scalar result rather than megabytes of canvas pixel arrays.
+    const animatedBuildingPixels = await page.evaluate(async () => {
       const canvas = document.getElementById("gameCanvas");
-      return Array.from(canvas.getContext("2d").getImageData(220, 130, 560, 230).data);
+      const context = canvas.getContext("2d");
+      const before = context.getImageData(220, 130, 560, 230).data;
+      await new Promise(resolve => setTimeout(resolve, 900));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const after = context.getImageData(220, 130, 560, 230).data;
+      let changed = 0;
+      for (let index = 0; index < before.length; index += 4) {
+        if (before[index] !== after[index] ||
+            before[index + 1] !== after[index + 1] ||
+            before[index + 2] !== after[index + 2]) changed++;
+      }
+      return changed;
     });
-    // Let the building loops advance through a complete visible phase.
-    await page.waitForTimeout(900);
-    await waitForRenderFrame(page);
-    const buildingPixelsAfter = await page.evaluate(() => {
-      const canvas = document.getElementById("gameCanvas");
-      return Array.from(canvas.getContext("2d").getImageData(220, 130, 560, 230).data);
-    });
-    let animatedBuildingPixels = 0;
-    for (let index = 0; index < buildingPixelsBefore.length; index += 4) {
-      if (buildingPixelsBefore[index] !== buildingPixelsAfter[index] ||
-          buildingPixelsBefore[index + 1] !== buildingPixelsAfter[index + 1] ||
-          buildingPixelsBefore[index + 2] !== buildingPixelsAfter[index + 2]) animatedBuildingPixels++;
-    }
     expect(animatedBuildingPixels, "building ambient and production effects must change visible pixels").toBeGreaterThan(5);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/03-building-animations.png", animations: "disabled" });
