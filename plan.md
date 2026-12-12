@@ -1204,3 +1204,5 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Hráč naďalej používa samostatné 8-smerové astronaut sprite sheets; zmena sa týka iba NPC workerov.
 - [x] Testy upravené na ľudskú tvár a pracovný odev; simulačné roly, trasy a drony sa nemenia.
 - [ ] Vizuálne overiť mierku a čitateľnosť postáv v Chromium na mobile.
+
+- [x] Opravené poradie vykresľovania: ľudskí NPC kolonisti obchádzajú starý robotický SVG atlas, ktorý ich predtým mohol prekresliť späť na robotov. Hráč si ponecháva astronautský atlas.

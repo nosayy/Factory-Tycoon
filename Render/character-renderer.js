@@ -118,10 +118,17 @@ export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
       });
       return;
     }
+    // Human NPCs must bypass the legacy robot atlas; the player keeps its dedicated astronaut atlas.
+    if (isBot) {
+      drawHumanColonist(ctx, x, y, tile, nowSec, {
+        ...opts, fillColor, strokeColor, dirX, dirY, animState, label, statusLabel,
+        workProfile, mineProgress, hudLayout
+      });
+      return;
+    }
     if (drawSvgCharacter(ctx, x, y, tile, nowSec, {
       fillColor, label, dirX, dirY, facingKey, animState, isBot, profession, robotProfile, workProfile, cargo, remote, hudLayout
     })) return;
-    if (isBot) { drawHumanColonist(ctx, x, y, tile, nowSec, { ...opts, fillColor, strokeColor, dirX, dirY, animState, label, statusLabel, workProfile, mineProgress, hudLayout }); return; }
     const phase = nowSec * 14;
     const isWalking = animState === "walk";
     const isWorking = animState === "mine" || animState === "work";
