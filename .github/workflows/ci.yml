@@ -72,7 +72,7 @@ jobs:
             git add screenshots/01-biomes-preview.png screenshots/02-gameplay-mobile.png screenshots/03-building-animations.png
             if ! git diff --cached --quiet; then
               git commit -m "Update biome, building and mobile gameplay screenshots"
-              git push
+              git push origin HEAD:"${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
             fi
           else
             echo "Visual evidence incomplete; screenshots were not committed."
