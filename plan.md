@@ -8,8 +8,8 @@
 - [x] Opravené mobilné tlačidlo MANAŽMENT: text je bez zalomenia, s menším fontom a upraveným vnútorným odsadením.
 - [x] Debug tlačidlo je v bežnom režime skryté; zobrazí sa iba pri debug-mode. HUD vrstvy majú explicitne vyšší z-index než canvas.
 - [x] Playwright scenár pre mobilný záber kontroluje rozdiel obrazu Canvas medzi T=0 a T=1,5 s; prvý pracovný záber smeruje do /tmp/work-fix.png.
-- [~] Záverečný Chromium beh a vizuálna kontrola oboch nových screenshotov ešte čakajú na CI. Požadované výstupy: screenshots/01-gameplay-fixed.png, screenshots/02-preview-all.png.
-- [ ] Po CI otvoriť oba screenshoty a vizuálne potvrdiť perspektívu, mriežku, veľkosť ložísk, stav tlačidla MANAŽMENT a prekrytie HUD.
+- [~] Prvý Chromium beh vytvoril screenshoty, no ukázal, že mobilný QA záber rámuje iba malú časť mapy. Pridaný kompaktný fixture, ktorý umiestni HUB, pec, výkupňu, expedíciu a modul do jedného záberu; nový screenshotový beh čaká na CI. Požadované výstupy: screenshots/01-gameplay-fixed.png, screenshots/02-preview-all.png.
+- [ ] Po CI otvoriť oba screenshoty a vizuálne potvrdiť perspektívu, mriežku, veľkosť ložísk, stav tlačidla MANAŽMENT a prekrytie HUD. Prvý záber odhalil priveľkú plochu tutoriálu a preplnené štítky QA pracovníkov; nový fixture skrýva tutoriál a znižuje počet QA pracovníkov.
 - [ ] Skontrolovať aj prípadné ďalšie 2D dekorácie (ploty, lampy a potrubia) v plnom zábere mapy; ich jednotlivé SVG atlasové kresby ešte vyžadujú samostatnú kontrolu.
 
 ## Vizuálna oprava objektov a animácií — 12. 12. 2026
