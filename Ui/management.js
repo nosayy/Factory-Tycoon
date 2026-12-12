@@ -326,8 +326,6 @@ export function setupManagementUi(state) {
   function renderOverviewTab() {
     const val = computeFactoryValuation(state);
     const effPct = Math.round((Number(state?.powerEfficiency ?? 1)) * 100);
-    const carried = getTotalCarried(state?.player);
-    const carryMax = Number(state?.player?.carryMax) || STARTER_CONFIG.carryMax || 12;
 
     return `
       <section class="mgmt-overview">
@@ -335,24 +333,14 @@ export function setupManagementUi(state) {
           <div class="mgmt-overview__identity">
             <span class="mgmt-overview__eyebrow">AETHEL-4 / CENTRÁLNY DISPEČING</span>
             <h2>STAV KOLÓNIE</h2>
-            <p>Ekonomika, infraštruktúra a prevádzková kondícia základne na jednom mieste.</p>
           </div>
           <div class="mgmt-overview__world"><span>SEKTOROVÁ MAPA</span><strong>${val.unlockedZones}<i>/</i>${val.totalZones}</strong><small>SPRÍSTUPNENÉ ZÓNY</small></div>
         </header>
         <div class="mgmt-overview__metrics">
           <article class="mgmt-metric mgmt-metric--credits"><span>KREDITNÁ REZERVA</span><strong>${Number(state?.credits) || 0}<small>CR</small></strong><i>LIKVIDNÉ PROSTRIEDKY</i></article>
-          <article class="mgmt-metric mgmt-metric--value"><span>HODNOTA KOLÓNIE</span><strong>${val.totalValue}<small>CR</small></strong><i>CELKOVÝ MAJETOK</i></article>
           <article class="mgmt-metric mgmt-metric--buildings"><span>INFRAŠTRUKTÚRA</span><strong>${val.buildingsCount}<small>STROJOV</small></strong><i>INVESTÍCIA ${val.buildingsValue} CR</i></article>
           <article class="mgmt-metric mgmt-metric--power"><span>ENERGETICKÁ SIEŤ</span><strong>${effPct}<small>%</small></strong><i>${Number(state?.powerUsed) || 0} / ${Number(state?.powerGenerated) || 0} MW</i></article>
         </div>
-        <section class="mgmt-overview__status">
-          <div class="mgmt-overview__status-head"><span>PREVÁDZKOVÝ PROFIL</span><strong>${state?.planetName || "AETHEL-4"}</strong></div>
-          <div class="mgmt-overview__status-grid">
-            <div><span>HUB / SKLADOVÁ HODNOTA</span><strong>${val.hubItemsValue} CR</strong></div>
-            <div><span>OSOBNÝ INVENTÁR</span><strong>${carried} / ${carryMax} <small>• ${val.carriedValue} CR</small></strong></div>
-            <div><span>PREPOJENIE SIETE</span><strong>${state?.coopStatus || "Singleplayer"}</strong></div>
-          </div>
-        </section>
       </section>
     `;
   }
