@@ -64,6 +64,21 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(page.__factoryBrowserErrors).toEqual([]);
   });
 
+  test("building animation evidence: captures animated production and service buildings", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Building animation evidence is captured at a consistent desktop viewport.");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openFreshGame(page, false);
+    const prepared = await page.evaluate(() => window.__factoryDebugVisitBuildingShowcase?.());
+    expect(prepared).toBe(true);
+    await waitForRenderFrame(page);
+    // Let the ambient loops reach a visibly different phase without delaying
+    // the rest of the screenshot tour or waiting on unrelated regression tests.
+    await page.waitForTimeout(900);
+    await mkdir("screenshots", { recursive: true });
+    await page.screenshot({ path: "screenshots/03-building-animations.png", animations: "disabled" });
+    expect(page.__factoryBrowserErrors).toEqual([]);
+  });
+
   test("visual tour: captures all five biome regions", async ({ page, isMobile }) => {
     test.skip(isMobile, "Biome evidence is captured at a consistent desktop viewport.");
     await openFreshGame(page, false);
