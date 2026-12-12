@@ -1,3 +1,12 @@
+## Kompletná náhrada astronauta — 12. 12. 2026
+
+- [x] Odstránený runtime odkaz na pôvodný externý Grab3D astronautský atlas z vykresľovania hráča.
+- [x] Pridaný nový vlastný SVG atlas Factory Tycoon: 8 izometrických smerov, samostatné idle/walk/run riadky a dva striedajúce sa kroky pre pohyb.
+- [x] Nový dizajn má biely modulárny skafander, tmavý panoramatický priezor, oranžové bezpečnostné prvky, nový batoh podpory života, hrudný panel, rukavice a ťažké topánky.
+- [x] Renderer používa nový atlas a zachováva existujúce mapovanie smerov, pivot, tieň, menovku a pracovný lúč.
+- [ ] Vizuálne skontrolovať atlas v hre a upraviť proporcie/pozície podľa reálneho screenshotu.
+- [ ] Po úspešnej kontrole odstrániť nepoužívané staré astronautské PNG/JSON zdroje.
+
 ## Astronaut – dokončenie čitateľnosti obleku — 12. 12. 2026
 
 - [x] Pridaná jemná časová odlesková linka na priezore a pulzujúca kontrolka podpory života na hrudnom/bočnom module astronauta. Efekty sú kreslené priamo nad existujúcim 8-smerovým sprite atlasom a používajú spoločný čas renderovania; nepridávajú entity ani časovače.

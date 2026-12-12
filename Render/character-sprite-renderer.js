@@ -3,21 +3,18 @@ import { pickHudSafeLabelBox } from "./visual-profiles.js";
 const playerMotion = new WeakMap();
 const PLAYER_DIRECTION_ROWS = Object.freeze({ S:0, SW:1, W:2, NW:3, N:4, NE:5, E:6, SE:7 });
 const PLAYER_FRAME_SIZE = 256;
+const PLAYER_ANIMATION_ROWS = Object.freeze({ idle:0, walk:1, run:2 });
 const PLAYER_PIVOT_Y = 0.8125;
 const PLAYER_FPS = 12;
 
-function loadPlayerSheet(name) {
+function loadPlayerSheet() {
   if (typeof Image === "undefined") return null;
   const image = new Image();
   image.decoding = "async";
-  image.src = new URL(`../Assets/Characters/Astronaut/astronaut_iso_${name}.png`, import.meta.url).href;
+  image.src = new URL("../Assets/Characters/Astronaut/factory-astronaut-atlas.svg", import.meta.url).href;
   return image;
 }
-const playerSheets = Object.freeze({
-  idle: loadPlayerSheet("idle"),
-  walk: loadPlayerSheet("walk"),
-  run: loadPlayerSheet("run")
-});
+const playerSheet = loadPlayerSheet();
 
 export function getPlayerDirectionName(dx, dy) {
   const x = Number(dx) || 0, y = Number(dy) || 0;
@@ -32,18 +29,18 @@ export function getPlayerSpriteDirection(angle) {
 }
 
 export function getPlayerSpriteFrame(direction, animation, frame = 0) {
-  const row = PLAYER_DIRECTION_ROWS[direction] ?? PLAYER_DIRECTION_ROWS.S;
-  const count = animation === "walk" ? 12 : animation === "run" ? 8 : 1;
-  const column = ((Math.floor(Number(frame) || 0) % count) + count) % count;
-  return { x: column * PLAYER_FRAME_SIZE, y: row * PLAYER_FRAME_SIZE, width: PLAYER_FRAME_SIZE, height: PLAYER_FRAME_SIZE };
+  const directionIndex = PLAYER_DIRECTION_ROWS[direction] ?? 0;
+  const row = PLAYER_ANIMATION_ROWS[animation] ?? 0;
+  const step = animation === "idle" ? 0 : ((Math.floor(Number(frame) || 0) % 2) + 2) % 2;
+  return { x: (directionIndex * 2 + step) * PLAYER_FRAME_SIZE, y: row * PLAYER_FRAME_SIZE, width: PLAYER_FRAME_SIZE, height: PLAYER_FRAME_SIZE };
 }
 
 function isPlayerSheetReady(image) {
-  return Boolean(image?.complete && image.naturalWidth >= PLAYER_FRAME_SIZE && image.naturalHeight >= PLAYER_FRAME_SIZE * 8);
+  return Boolean(image?.complete && image.naturalWidth >= PLAYER_FRAME_SIZE * 16 && image.naturalHeight >= PLAYER_FRAME_SIZE * 3);
 }
 
 export function arePlayerSpritesReady() {
-  return Object.values(playerSheets).every(isPlayerSheetReady);
+  return isPlayerSheetReady(playerSheet);
 }
 
 /** Draw the player from authored 8-way isometric astronaut sprite sheets. */
@@ -67,10 +64,10 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   const speedWalkRate = distance > 0.0005 ? Math.min(20, Math.max(7.5, speed * 4.8)) : PLAYER_FPS;
   const phase = previous ? previous.phase + (moving ? dt * speedWalkRate : 0) : 0;
   if (key) playerMotion.set(key, { x, y, time, angle, phase });
-  const image = playerSheets[animation];
+  const image = playerSheet;
   if (!isPlayerSheetReady(image)) return true;
 
-  const frame = getPlayerSpriteFrame(direction, animation, phase);
+  const frame = getPlayerSpriteFrame(direction, animation, animation === "idle" ? 0 : phase);
   const cx = x * tile;
   const groundY = y * tile + tile * 0.16;
   const size = tile * 1.6;
