@@ -195,7 +195,6 @@ export function drawFurnaceSiteStructure(ctx, tile, furnace, time, hudLayout = n
   if (bounds) {
     const rendered = drawSpecialStructureSprite(ctx, `furnace_${stage}`, bounds.x, bounds.y, bounds.width, bounds.height);
     if (!rendered && stage === 0) drawFurnaceFoundation(ctx, tile, bounds);
-    else if (!rendered && stage > 0) drawFurnaceFoundation(ctx, tile, bounds);
   }
   drawSpecialStructureAmbientAnimation(ctx, "furnace", furnace, tile, time, { stage });
   drawStructureStatusLight(ctx, furnace.x * tile + tile * 1.48, furnace.y * tile + tile * .98, tile,
