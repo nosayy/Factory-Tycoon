@@ -38,10 +38,13 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   const cx = x * tile, groundY = y * tile + tile * 0.16;
   const gait = moving ? Math.sin(phase) : 0;
   const counter = moving ? Math.cos(phase) : 0;
-  const bob = moving ? (1 + Math.cos(phase * 2)) * tile * 0.018 : Math.sin(time * 2.2) * tile * 0.006;
-  const step = scale * 0.19 * gait;
-  const strideDepth = scale * 0.055 * gait * fy;
-  const armSwing = scale * 0.13 * gait;
+  // A full stride is driven by travelled world distance, not frame rate.
+  // Lift each boot during its forward swing and let the torso absorb the impact.
+  const bob = moving ? (1 + Math.cos(phase * 2)) * tile * 0.026 : Math.sin(time * 2.2) * tile * 0.006;
+  const step = scale * 0.25 * gait;
+  const strideDepth = scale * 0.075 * gait * fy;
+  const footLift = moving ? scale * 0.075 * Math.max(0, Math.sin(phase)) : 0;
+  const armSwing = scale * 0.23 * gait;
   const work = options.animState === "work" || options.animState === "mine";
   const workPulse = 0.5 + 0.5 * Math.sin(time * 13);
   ctx.save();
@@ -78,20 +81,23 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   }
   // Individually animated legs and boots, drawn before the torso.
   const leg = (sign, z) => {
-    const strideX = side ? 0 : sign * step * 0.58;
-    const strideY = side ? sign * step * 0.58 : sign * strideDepth;
+    const strideX = side ? sign * step * 0.34 : sign * step * 0.82;
+    const strideY = side ? sign * step * 0.48 : sign * strideDepth;
+    const lifting = moving ? scale * 0.075 * Math.max(0, sign * Math.sin(phase)) : 0;
     ctx.save();
     ctx.translate(sign * scale * 0.105, scale * 0.27);
-    ctx.rotate((moving ? gait * sign : 0) * 0.24);
+    // Rotate from the hip so the boot follows a clear pendulum arc instead
+    // of sliding sideways as a detached rectangle.
+    ctx.rotate((moving ? gait * sign : 0) * 0.43);
     ctx.fillStyle = z ? "#334b5b" : "#1c303d";
     ctx.strokeStyle = "#142633";
     ctx.lineWidth = Math.max(1, tile * 0.018);
     ctx.beginPath();
-    ctx.roundRect(-scale * 0.075 + strideX * 0.12, -scale * 0.01 + strideY, scale * 0.15, scale * 0.43, scale * 0.045);
+    ctx.roundRect(-scale * 0.075 + strideX * 0.12, -scale * 0.01 + strideY - lifting, scale * 0.15, scale * 0.43, scale * 0.045);
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#172a36";
     ctx.beginPath();
-    ctx.roundRect(-scale * 0.09 + strideX, scale * 0.32 + strideY, scale * 0.19, scale * 0.12, scale * 0.04);
+    ctx.roundRect(-scale * 0.09 + strideX, scale * 0.32 + strideY - lifting, scale * 0.19, scale * 0.12, scale * 0.04);
     ctx.fill();
     ctx.restore();
   };
@@ -123,13 +129,19 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
     const isToolArm = sign === (facingRight ? 1 : -1);
     const reach = work && isToolArm ? scale * (0.25 + workPulse * 0.09) : 0;
     const swing = moving ? -armSwing * sign : 0;
+    const shoulderX = sign * scale * 0.19;
+    const shoulderY = -scale * 0.37;
+    const elbowX = sign * scale * 0.29 + swing * 0.52;
+    const elbowY = -scale * 0.20 + (moving ? armSwing * sign * 0.16 : 0);
     const handX = sign * scale * 0.36 + swing + (side && isToolArm ? fx * reach : 0);
-    const handY = -scale * 0.18 + (moving ? armSwing * sign * 0.3 : 0) - (work && isToolArm ? reach * 0.55 : 0);
+    const handY = -scale * 0.18 + (moving ? armSwing * sign * 0.34 : 0) - (work && isToolArm ? reach * 0.55 : 0);
     ctx.strokeStyle = "#d4e0e6";
     ctx.lineWidth = scale * 0.105;
     ctx.lineCap = "round";
+    ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(sign * scale * 0.19, -scale * 0.37);
+    ctx.moveTo(shoulderX, shoulderY);
+    ctx.lineTo(elbowX, elbowY);
     ctx.lineTo(handX, handY);
     ctx.stroke();
     ctx.fillStyle = "#263b49";
