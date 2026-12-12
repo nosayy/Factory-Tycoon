@@ -3506,3 +3506,5 @@ body.build-mode #btn-cancel-move {order:7;}
 body.build-mode #hud-bottom .cat-btn {flex:1 0 auto;min-width:62px;padding:6px 9px;font-size:8px;}
 body.build-mode #build-submenu .build-btn {flex:0 0 auto;min-width:104px;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;}
 #build-preview-cost.out-of-range {color:#f87171;}
+
+body.build-mode #btn-place:disabled {opacity:.3 !important;filter:grayscale(1);box-shadow:none !important;cursor:not-allowed;}

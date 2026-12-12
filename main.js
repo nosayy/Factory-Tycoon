@@ -411,9 +411,17 @@ function updateHud() {
     if (name) name.textContent = def?.name || (type === "demolish" ? "Demontáž" : "Vyber budovu");
     if (effect) effect.textContent = def?.description || (type === "demolish" ? "Vyber objekt na rozobratie" : "Umiestnenie na mriežku AETHEL-4");
     if (range) { range.textContent = state.hoverTile ? (inRange ? "DOSAH: V DOSAHU" : "MIMO DOSAHU") : "DOSAH: 5,5 POLÍČKA"; range.classList.toggle("out-of-range", Boolean(state.hoverTile) && !inRange); }
+    const placeButton = document.getElementById("btn-place");
+    const stock = state.hub?.storage || {};
+    const missingMaterials = Object.entries(def?.requiredMaterials || {}).some(([id, qty]) => (Number(stock[id]) || 0) < qty);
+    const outsideRange = !state.hoverTile || !state.player || Math.hypot(state.player.x - (state.hoverTile.x + 0.5), state.player.y - (state.hoverTile.y + 0.5)) > 5.5;
+    if (placeButton) {
+      placeButton.disabled = Boolean(state.buildMode && (outsideRange || !def && type !== "demolish" || (def && Number(state.credits) < Number(def.cost || 0)) || missingMaterials));
+      placeButton.title = outsideRange ? "Mimo stavebného dosahu (5,5 políčka)" : missingMaterials ? "Chýbajú materiály v HUB-e" : "Potvrdiť umiestnenie";
+    }
     if (cost) {
       const stock = state.hub?.storage || {};
-      const missing = Object.entries(def?.requiredMaterials || {}).some(([id, qty]) => (Number(stock[id]) || 0) < qty);
+      const missing = missingMaterials;
       cost.textContent = def ? `${def.cost || 0} CR${missing ? " • CHÝBA MATERIÁL" : ""}` : "— CR";
       cost.classList.toggle("out-of-range", Boolean(def) && (Number(state.credits) < Number(def.cost || 0) || missing));
     }
