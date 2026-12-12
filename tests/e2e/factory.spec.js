@@ -14,8 +14,6 @@ async function waitForRenderFrame(page) {
 }
 
 async function captureVisual(page, path) {
-  const botCount = await page.evaluate(() => window.__factoryDebugPopulateBotsNearCamera?.() || 0);
-  expect(botCount, "QA bot overlay must populate every screenshot scene").toBe(12);
   await waitForRenderFrame(page);
   await page.screenshot({ path, fullPage: false, animations: "disabled" });
 }
@@ -47,6 +45,11 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const buildingShowcasePrepared = await page.evaluate(() => window.__factoryDebugVisitBuildingShowcase?.());
     expect(buildingShowcasePrepared).toBe(true);
     await captureVisual(page, "test-results/biome-tour/00c-all-buildings-showcase.png");
+    // Keep the main visual tour clean; use one dedicated frame to inspect QA workers.
+    const botCount = await page.evaluate(() => window.__factoryDebugPopulateBotsNearCamera?.() || 0);
+    expect(botCount, "Dedicated QA worker frame must populate 12 bots").toBe(12);
+    await captureVisual(page, "test-results/biome-tour/00d-robot-workers.png");
+    await page.evaluate(() => window.__factoryDebugClearQaBots?.());
     const fullMapPrepared = await page.evaluate(() => window.__factoryDebugVisitFullMap?.());
     expect(fullMapPrepared, "Could not frame the complete 80x80 map").toBe(true);
     await captureVisual(page, "test-results/biome-tour/00-full-map.png");
