@@ -43,6 +43,15 @@ export function drawSvgCharacter(ctx, x, y, tile, time, options = {}) {
   ctx.translate(cx, groundY + bob);
   if (walking) ctx.rotate(Math.sin(time * 14) * 0.035);
   ctx.drawImage(characterImage, cell.x, cell.y, cell.width, cell.height, -size * 0.5, -size * 1.22, size, size * 1.22);
+  if (walking) {
+    const stride = Math.sin(time * 14) * size * 0.075;
+    ctx.strokeStyle = "#263746"; ctx.lineWidth = size * 0.075; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-size * .13, -size * .22); ctx.lineTo(-size * .14 + stride, -size * .035);
+    ctx.moveTo(size * .13, -size * .22); ctx.lineTo(size * .14 - stride, -size * .035); ctx.stroke();
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = size * .045;
+    ctx.beginPath(); ctx.moveTo(-size * .14 + stride, -size * .035); ctx.lineTo(-size * .22 + stride, -size * .02);
+    ctx.moveTo(size * .14 - stride, -size * .035); ctx.lineTo(size * .06 - stride, -size * .02); ctx.stroke();
+  }
   if (working) {
     const pulse = 0.5 + 0.5 * Math.sin(time * 18);
     ctx.strokeStyle = options.workProfile?.color || options.robotProfile?.accent || "#fbbf24";
@@ -126,6 +135,7 @@ export function drawSvgDrone(ctx, x, y, tile, time, name, mode, phase, statusLab
     ctx.strokeStyle = mode === "repair" ? "#67e8f9" : mode === "supply" ? "#86efac" : "#fbbf24";
     ctx.strokeRect(cx - width / 2, tagY, width, font + 5);
     ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, cx, tagY + (font + 5) / 2);
+    if (statusLabel) { ctx.font = `700 ${Math.max(7, font - 2)}px system-ui,sans-serif`; ctx.fillStyle = "rgba(5,20,32,.82)"; ctx.fillRect(cx - width / 2, tagY + font + 7, width, font + 2); ctx.fillStyle = "#dbeafe"; ctx.fillText(statusLabel, cx, tagY + font + 8 + (font + 2) / 2); }
   }
   return true;
 }
