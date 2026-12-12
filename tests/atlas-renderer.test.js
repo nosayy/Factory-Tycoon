@@ -54,8 +54,15 @@ test("new HUB and furnace SVG assets replace the deleted special-structure atlas
     assert.match(svg, /^<svg\s/);
     assert.match(svg, /viewBox=/);
   }
+  for (let stage = 0; stage <= 4; stage += 1) {
+    const relativePath = `../Assets/Structures/launch-module-phase-${stage}.svg`;
+    assert.equal(getStructureSvgAssetPath(`launch_module_${stage}`), relativePath);
+    const svg = await readFile(new URL(relativePath, import.meta.url), "utf8");
+    assert.match(svg, /<title>Štartovací modul kolónie/);
+    assert.match(svg, /viewBox=/);
+  }
   assert.equal(getStructureSvgAssetPath("furnace_0"), null);
-  assert.equal(getStructureSvgAssetPath("launch_module_0"), null);
+
   assert.equal(getStructureSvgAssetPath("unknown"), null);
   assert.equal(drawSpecialStructureSprite({}, "furnace_1", 0, 0, 32, 32), false);
 });

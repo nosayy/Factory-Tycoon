@@ -1136,3 +1136,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Logistická kancelária: doplnené detaily smerovania, antény a nakladacie indikátory bez zmeny proporcií.
 - [x] Zmeny zostávajú v doplnkových SVG vrstvách; atlasové indexy, rozmery a herná logika sa nemenia.
 - [ ] Vizuálne potvrdiť v Chromium screenshote; ďalší blok: HUB, centrálna pec a štartovací modul.
+
+
+## Špeciálne stavby — štartovací modul, 12. 12. 2026
+
+- [x] Nahradený procedurálny obdĺžnikový fallback štartovacieho modulu piatimi samostatnými 2.5D SVG fázami (základ, nosná konštrukcia, energetické jadro, zostavy, pripravený modul).
+- [x] Každá fáza má konzistentnú izometrickú základňu, oceľovú konštrukciu, servisné prvky a postupne dokončovanú centrálnu kapsulu.
+- [x] Všetkých päť fáz je priamo namapovaných na existujúce ID `launch_module_0..4`; existujúce vykresľovanie, progres a hitboxy ostávajú bez zmeny.
+- [x] Rozšírený atlasový test overuje mapovanie aj prítomnosť všetkých piatich SVG súborov.
+- [ ] Vizuálne porovnať fázy s referenčnou tabuľou v screenshots a potvrdiť v Chromium náhľade.
+- [ ] Ďalší blok: samostatne skontrolovať a doladiť HUB a všetky štyri stavy centrálnej pece podľa referenčných fotografií.

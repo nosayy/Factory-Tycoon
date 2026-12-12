@@ -146,7 +146,12 @@ const STRUCTURE_SVG_ASSETS = Object.freeze({
   hub: "../Assets/Structures/hub-main-colony-headquarters.svg",
   furnace_1: "../Assets/Structures/central-smelting-furnace-repair-phase-1.svg",
   furnace_2: "../Assets/Structures/central-smelting-furnace-operational-phase-2.svg",
-  furnace_3: "../Assets/Structures/central-smelting-furnace-active-smelting.svg"
+  furnace_3: "../Assets/Structures/central-smelting-furnace-active-smelting.svg",
+  launch_module_0: "../Assets/Structures/launch-module-phase-0.svg",
+  launch_module_1: "../Assets/Structures/launch-module-phase-1.svg",
+  launch_module_2: "../Assets/Structures/launch-module-phase-2.svg",
+  launch_module_3: "../Assets/Structures/launch-module-phase-3.svg",
+  launch_module_4: "../Assets/Structures/launch-module-phase-4.svg"
 });
 const structureSvgImages = new Map();
 
