@@ -29,7 +29,9 @@ jobs:
         run: npm test
       - name: Detect installed Playwright version
         id: playwright_version
-        run: echo "version=$(node -p \"require('@playwright/test/package.json').version\")" >> "$GITHUB_OUTPUT"
+        run: |
+          PLAYWRIGHT_VERSION=$(node -p "require('@playwright/test/package.json').version")
+          echo "version=$PLAYWRIGHT_VERSION" >> "$GITHUB_OUTPUT"
       - name: Restore cached Playwright Chromium
         id: playwright_cache
         uses: actions/cache@v4
@@ -62,7 +64,7 @@ jobs:
           compression-level: 9
           retention-days: 3
       - name: Run remaining real Chromium gameplay tests
-        if: steps.install_chromium.outcome == 'success'
+        if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
         run: npx playwright test --grep-invert "visual tour"
       - name: Upload remaining browser failure screenshots
         if: always()
