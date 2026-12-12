@@ -11,6 +11,9 @@ concurrency:
   group: factory-tycoon-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   checks:
     runs-on: ubuntu-latest
