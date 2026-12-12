@@ -718,8 +718,10 @@ export class CoopManager {
       rp.animState = typeof msg.animState === "string" ? msg.animState.slice(0, 24) : "idle";
       rp.mineProgress = Number.isFinite(msg.mineProgress) ? Math.max(0, Math.min(1, msg.mineProgress)) : 0;
       rp.inventory = rp.inventory || {};
-      rp.carryCount = getTotalCarried(rp);
-      rp.carryItem = Object.keys(rp.inventory).find((itemId) => (Number(rp.inventory[itemId]) || 0) > 0) || null;
+      rp.carryCount = Number.isFinite(msg.carryCount) ? Math.max(0, Math.floor(msg.carryCount)) : getTotalCarried(rp);
+      rp.carryItem = typeof msg.carryItem === "string" && msg.carryItem
+        ? msg.carryItem
+        : (msg.carryItem === null ? null : Object.keys(rp.inventory).find((itemId) => (Number(rp.inventory[itemId]) || 0) > 0) || null);
       return;
     }
 
@@ -738,6 +740,46 @@ export class CoopManager {
 
       if (Array.isArray(s.exploredTiles)) {
         this.state.exploredTiles = [...new Set(s.exploredTiles.map((value) => Math.floor(Number(value))).filter((value) => Number.isSafeInteger(value) && value >= 0 && value < Math.pow(Math.max(1, Number(this.state.mapSize) || 34), 2)))].slice(-Math.pow(Math.max(1, Number(this.state.mapSize) || 34), 2));
+      }
+      if (s.environment && typeof s.environment === "object") {
+        this.state.environment = { ...this.state.environment, ...s.environment };
+      }
+      if (s.biomeEvents && typeof s.biomeEvents === "object") {
+        this.state.biomeEvents = { ...this.state.biomeEvents, ...s.biomeEvents };
+      }
+      if (s.colony && typeof s.colony === "object") {
+        this.state.colony = {
+          ...this.state.colony,
+          ...s.colony,
+          colonists: Array.isArray(s.colony.colonists) ? s.colony.colonists.map((colonist) => ({ ...colonist })) : this.state.colony?.colonists || []
+        };
+      }
+      if (s.drones && typeof s.drones === "object") {
+        this.state.drones = {
+          ...this.state.drones,
+          ...s.drones,
+          units: Array.isArray(s.drones.units) ? s.drones.units.map((drone) => ({ ...drone })) : this.state.drones?.units || []
+        };
+      }
+      if (Array.isArray(s.blueprints)) {
+        this.state.blueprints = s.blueprints.map((blueprint) => ({ ...blueprint }));
+      }
+      if (Array.isArray(s.ruins)) {
+        const discoveredById = new Map(s.ruins.map((ruin) => [ruin.id, ruin]));
+        this.state.ruins = (this.state.ruins || []).map((ruin) => {
+          const synced = discoveredById.get(ruin.id);
+          return synced ? { ...ruin, discovered: Boolean(synced.discovered), choice: synced.choice || null } : ruin;
+        });
+      }
+      if (s.expeditionPad && typeof s.expeditionPad === "object") {
+        this.state.expeditionPad = {
+          ...this.state.expeditionPad,
+          ...s.expeditionPad,
+          mission: { ...(this.state.expeditionPad?.mission || {}), ...(s.expeditionPad.mission || {}) }
+        };
+      }
+      if (s.campaign && typeof s.campaign === "object") {
+        this.state.campaign = { ...this.state.campaign, ...s.campaign };
       }
 
       if (Array.isArray(s.zones)) {
@@ -767,19 +809,33 @@ export class CoopManager {
         };
       }
 
-      if (s.research?.unlocked) {
-        this.state.research = this.state.research || {};
-        this.state.research.unlocked = { ...s.research.unlocked };
-        if (this.state.player) {
-          this.state.player.carryMax = getExpectedCarryMax(this.state);
-        }
+      if (s.research && typeof s.research === "object") {
+        this.state.research = {
+          ...this.state.research,
+          ...s.research,
+          unlocked: { ...(this.state.research?.unlocked || {}), ...(s.research.unlocked || {}) },
+          expeditionsCompleted: { ...(this.state.research?.expeditionsCompleted || {}), ...(s.research.expeditionsCompleted || {}) },
+          surveyedBiomes: Array.isArray(s.research.surveyedBiomes) ? [...s.research.surveyedBiomes] : this.state.research?.surveyedBiomes || [],
+          biomeStoryClues: Array.isArray(s.research.biomeStoryClues) ? [...s.research.biomeStoryClues] : this.state.research?.biomeStoryClues || []
+        };
+        if (this.state.player) this.state.player.carryMax = getExpectedCarryMax(this.state);
       }
 
       if (s.orders && typeof s.orders === "object") {
         this.state.orders = {
+          ...this.state.orders,
+          ...s.orders,
           activeId: s.orders.activeId ?? null,
-          completed: Number(s.orders.completed) || 0
+          completed: Number(s.orders.completed) || 0,
+          completedIds: Array.isArray(s.orders.completedIds) ? [...s.orders.completedIds] : this.state.orders?.completedIds || []
         };
+      }
+
+      if (this.state.remotePlayer && s.hostPlayerInventory && typeof s.hostPlayerInventory === "object") {
+        this.state.remotePlayer.inventory = { ...s.hostPlayerInventory };
+        this.state.remotePlayer.carryMax = Number(s.hostPlayerCarryMax) || this.state.remotePlayer.carryMax || 12;
+        this.state.remotePlayer.carryCount = getTotalCarried(this.state.remotePlayer);
+        this.state.remotePlayer.carryItem = Object.keys(this.state.remotePlayer.inventory).find((itemId) => (Number(this.state.remotePlayer.inventory[itemId]) || 0) > 0) || null;
       }
 
       if (this.state.player && s.remotePlayerInventory && typeof s.remotePlayerInventory === "object") {
@@ -961,11 +1017,33 @@ export class CoopManager {
       logisticsTier: s.upgrades?.logisticsTier || 1,
       zones: s.zones.map((z) => ({ id: z.id, unlocked: Boolean(z.unlocked) })),
       exploredTiles: Array.isArray(s.exploredTiles) ? s.exploredTiles : [],
+      environment: { ...(s.environment || {}) },
+      biomeEvents: { ...(s.biomeEvents || {}) },
+      colony: {
+        ...(s.colony || {}),
+        colonists: Array.isArray(s.colony?.colonists) ? s.colony.colonists.map((colonist) => ({ ...colonist })) : []
+      },
+      drones: {
+        ...(s.drones || {}),
+        units: Array.isArray(s.drones?.units) ? s.drones.units.map((drone) => ({ ...drone })) : []
+      },
+      blueprints: Array.isArray(s.blueprints) ? s.blueprints.map((blueprint) => ({ ...blueprint })) : [],
+      ruins: Array.isArray(s.ruins) ? s.ruins.map((ruin) => ({ id: ruin.id, discovered: Boolean(ruin.discovered), choice: ruin.choice || null })) : [],
+      expeditionPad: { ...(s.expeditionPad || {}), mission: { ...(s.expeditionPad?.mission || {}) } },
       hub: { storage: { ...(s.hub?.storage || {}) } },
       furnaceSite: { ...s.furnaceSite },
-      launchPad: { ...s.launchPad },
-      research: { unlocked: { ...(s.research?.unlocked || {}) } },
-      orders: { ...(s.orders || { activeId: null, completed: 0 }) },
+      launchPad: { ...s.launchPad, delivered: { ...(s.launchPad?.delivered || {}) }, totalDelivered: { ...(s.launchPad?.totalDelivered || {}) } },
+      research: {
+        ...(s.research || {}),
+        unlocked: { ...(s.research?.unlocked || {}) },
+        expeditionsCompleted: { ...(s.research?.expeditionsCompleted || {}) },
+        surveyedBiomes: [...(s.research?.surveyedBiomes || [])],
+        biomeStoryClues: [...(s.research?.biomeStoryClues || [])]
+      },
+      campaign: { ...(s.campaign || {}) },
+      orders: { ...(s.orders || { activeId: null, completed: 0 }), completedIds: [...(s.orders?.completedIds || [])] },
+      hostPlayerInventory: { ...(s.player?.inventory || {}) },
+      hostPlayerCarryMax: Number(s.player?.carryMax) || 12,
       remotePlayerInventory: { ...(s.remotePlayer?.inventory || {}) },
       remoteCarryMax: Number(s.remotePlayer?.carryMax) || 12,
       remoteUpgrades: { ...(s.remotePlayer?.upgrades || { backpackTier: 1, exosuitTier: 1 }) },

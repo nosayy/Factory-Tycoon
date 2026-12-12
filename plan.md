@@ -1004,3 +1004,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Nahradené pevné poradie férovým kruhovým výberom receptov; poradie sa posúva po každom vyrobenom ingote/waferi a zachováva sa v save stave.
 - [x] Pridaný regresný test so súčasným prísunom všetkých troch rúd.
 - [ ] Potvrdiť testy a pokračovať auditom co-op synchronizácie a výkonu.
+
+
+## 12. 12. 2026 — Rozšírenie autoritatívnej Co-op synchronizácie
+- [x] Audit potvrdil, že periodický snapshot synchronizoval budovy, sklad, pec, výskumné odomknutia a ekonomiku, ale vynechával dynamické počasie, kolonistov, drony, expedície, ruiny, plány, kampaň a časť výskumného postupu.
+- [x] Snapshot teraz posiela a klient aplikuje tieto dynamické údaje; pevné definície ruín ostávajú lokálne a synchronizuje sa iba ich stav objavenia.
+- [x] Doplnený prenos inventára hostiteľa pre vykreslenie jeho nosených surovín u hosťa; pohybové pakety aktualizujú aj carry item/count.
+- [x] Rozšírený test opätovného pripojenia o kontrolu dynamického sveta a inventára hostiteľa.
+- [ ] Po CI overiť stabilitu payloadu a neskôr zmerať reálnu sieťovú záťaž pri väčšom počte budov a kolonistov.

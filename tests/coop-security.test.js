@@ -413,6 +413,17 @@ test("host accepts a replacement guest connection and restores the authoritative
   hostState.remotePlayer.carryMax = 20;
   hostState.remotePlayer.upgrades = { backpackTier: 2, exosuitTier: 3 };
   hostState.credits = 4321;
+  hostState.environment.weather = "storm";
+  hostState.colony.morale = 41;
+  hostState.colony.colonists[0].name = "Mira";
+  hostState.drones.units = [{ id: "drone-1", status: "working", x: 8, y: 9 }];
+  hostState.blueprints = [{ id: "bp-1", type: "smelter", x: 7, y: 8 }];
+  hostState.ruins[0].discovered = true;
+  hostState.ruins[0].choice = "survey";
+  hostState.expeditionPad.mission = { status: "active", missionId: "survey-rustlands", remaining: 42 };
+  hostState.research.surveyedBiomes = ["rustlands"];
+  hostState.campaign.chapterTwoCompleted = true;
+  hostState.player.inventory.iron_ore = 5;
   hostState.placedBuildings.push({
     id: "saved-smelter", type: "smelter", x: 8, y: 9,
     dir: { dx: 0, dy: 1 }, inputs: { copper_ore: 2 }, outputs: { copper_ingot: 1 }
@@ -467,6 +478,17 @@ test("host accepts a replacement guest connection and restores the authoritative
   assert.equal(clientState.upgrades.exosuitTier, 3);
   assert.equal(clientState.player.speed, 5.7);
   assert.deepEqual(clientState.placedBuildings[0], hostState.placedBuildings[0]);
+  assert.equal(clientState.environment.weather, "storm");
+  assert.equal(clientState.colony.morale, 41);
+  assert.equal(clientState.colony.colonists[0].name, "Mira");
+  assert.deepEqual(clientState.drones.units, hostState.drones.units);
+  assert.deepEqual(clientState.blueprints, hostState.blueprints);
+  assert.equal(clientState.ruins[0].discovered, true);
+  assert.equal(clientState.ruins[0].choice, "survey");
+  assert.equal(clientState.expeditionPad.mission.missionId, "survey-rustlands");
+  assert.deepEqual(clientState.research.surveyedBiomes, ["rustlands"]);
+  assert.equal(clientState.campaign.chapterTwoCompleted, true);
+  assert.equal(clientState.remotePlayer.inventory.iron_ore, 5);
 });
 
 
