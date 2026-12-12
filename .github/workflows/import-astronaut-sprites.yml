@@ -1,0 +1,35 @@
+name: Import astronaut sprites (temporary)
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-astronaut-sprites.yml"
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and extract CC0 astronaut sprite pack
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/astronaut
+          curl -fL --retry 3 'https://grab3d.com/dl/2d/character-sprites/character-sprites-8-directions-astronaut.zip' -o /tmp/astronaut.zip
+          unzip -q /tmp/astronaut.zip -d /tmp/astronaut
+          find /tmp/astronaut -maxdepth 5 -type f | head -80
+          mkdir -p Assets/Characters/Astronaut
+          cp -R /tmp/astronaut/character-sprites-8-directions-astronaut/sheets/2x/. Assets/Characters/Astronaut/
+          cp /tmp/astronaut/character-sprites-8-directions-astronaut/LICENSE.txt Assets/Characters/Astronaut/LICENSE.txt
+          cp /tmp/astronaut/character-sprites-8-directions-astronaut/README.md Assets/Characters/Astronaut/README-source.md
+      - name: Commit imported sprite sheets
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/Characters/Astronaut
+          git commit -m "Add CC0 eight-direction astronaut sprite sheets" || exit 0
+          git push origin main
