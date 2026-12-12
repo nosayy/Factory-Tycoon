@@ -304,24 +304,30 @@ export function installDebugConsole() {
     summary.textContent = "Označenie uložené v reporte: " + description;
     return true;
   };
-  markButton?.addEventListener("click", () => {
+  const openMarkForm = () => {
     if (!markForm || !markInput) return;
-    const opening = markForm.classList.contains("hidden");
-    markForm.classList.toggle("hidden", !opening);
-    if (opening) {
-      markInput.focus();
+    markForm.classList.remove("hidden");
+    markForm.style.display = "flex";
+    markForm.style.pointerEvents = "auto";
+    markInput.disabled = false;
+    markInput.readOnly = false;
+    markInput.removeAttribute("readonly");
+    markInput.value = "";
+    requestAnimationFrame(() => {
       markForm.scrollIntoView?.({ block: "nearest" });
-    } else {
-      markInput.value = "";
-    }
-  });
-  // Handle a physical touch/click on SAVE directly; form submit remains for Enter on keyboards.
-  const markSaveButton = root.querySelector("#factory-debug-mark-save");
-  markSaveButton?.addEventListener("click", (event) => {
+      markInput.focus({ preventScroll: true });
+    });
+  };
+  markButton?.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    saveIssueMarker();
+    if (markForm?.classList.contains("hidden")) openMarkForm();
+    else closeMarkForm();
   });
+  // Keep the text field interactive on touch screens even when the game canvas
+  // has global touch/selection suppression rules.
+  markInput?.addEventListener("pointerdown", (event) => event.stopPropagation());
+  markInput?.addEventListener("touchstart", (event) => event.stopPropagation(), { passive: true });
   markInput?.addEventListener("input", () => {
     if (summary?.textContent === "Najprv napíš, čo sa pokazilo.") summary.textContent = "Stlač ULOŽIŤ OZNAČENIE a problém sa pridá do reportu.";
   });
@@ -329,7 +335,11 @@ export function installDebugConsole() {
     event.preventDefault();
     saveIssueMarker();
   });
-  markCancel?.addEventListener("click", closeMarkForm);
+  markCancel?.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeMarkForm();
+  });
   markInput?.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -383,12 +393,29 @@ export function installDebugConsole() {
     copyFallbackText.setSelectionRange(0, copyFallbackText.value.length);
     summary.textContent = "Text reportu je označený. Podrž označený text a vyber Kopírovať.";
   };
-  copyButton?.addEventListener("click", () => {
+  copyButton?.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
     const output = JSON.stringify(store.getReport(), null, 2);
-    // Keep this attempt synchronous inside the tap; async clipboard rejection can lose Android user activation.
+    // Start the modern clipboard write directly in the trusted tap handler.
+    let clipboardWrite = null;
+    try {
+      if (navigator.clipboard?.writeText && window.isSecureContext) {
+        clipboardWrite = navigator.clipboard.writeText(output);
+      }
+    } catch (_) {}
+    if (clipboardWrite) {
+      clipboardWrite.then(() => {
+        copyFallback?.classList.add("hidden");
+        summary.textContent = "Kompletný JSON report skopírovaný do schránky.";
+      }).catch(() => showCopyFallback(output));
+      return;
+    }
+    // Legacy synchronous copy is retained for browsers that expose it.
     const temporary = document.createElement("textarea");
     temporary.value = output;
     temporary.setAttribute("aria-label", "Diagnostický report na skopírovanie");
+    temporary.setAttribute("readonly", "");
     temporary.style.cssText = "position:fixed;left:8px;top:8px;width:2px;height:2px;opacity:.01;z-index:2147483647;";
     document.body.appendChild(temporary);
     temporary.focus({ preventScroll: true });
@@ -400,17 +427,8 @@ export function installDebugConsole() {
     if (copied) {
       copyFallback?.classList.add("hidden");
       summary.textContent = "Kompletný JSON report skopírovaný do schránky.";
-      return;
-    }
-    // Show a visible selectable field immediately while the tap is still active.
-    showCopyFallback(output);
-    if (navigator.clipboard?.writeText && window.isSecureContext) {
-      navigator.clipboard.writeText(output).then(() => {
-        copyFallback?.classList.add("hidden");
-        summary.textContent = "Kompletný JSON report skopírovaný do schránky.";
-      }).catch(() => {
-        // The visible selected text remains available for Android's native Copy menu.
-      });
+    } else {
+      showCopyFallback(output);
     }
   });
   root.querySelector("#factory-debug-copy-select")?.addEventListener("click", () => {
