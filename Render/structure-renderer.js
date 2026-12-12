@@ -192,8 +192,11 @@ export function drawFurnaceSiteStructure(ctx, tile, furnace, time, hudLayout = n
     `Fe ${furnace.deliveredIron || 0}/${furnace.requiredIron || 4} • C ${furnace.deliveredCoal || 0}/${furnace.requiredCoal || 2}`
   ], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 }, hudLayout });
   const bounds = getSpecialStructureRenderBounds("furnaceSite", tile, furnace);
-  if (bounds && stage === 0) drawFurnaceFoundation(ctx, tile, bounds);
-  else if (bounds) drawSpecialStructureSprite(ctx, `furnace_${stage}`, bounds.x, bounds.y, bounds.width, bounds.height);
+  if (bounds) {
+    const rendered = drawSpecialStructureSprite(ctx, `furnace_${stage}`, bounds.x, bounds.y, bounds.width, bounds.height);
+    if (!rendered && stage === 0) drawFurnaceFoundation(ctx, tile, bounds);
+    else if (!rendered && stage > 0) drawFurnaceFoundation(ctx, tile, bounds);
+  }
   drawSpecialStructureAmbientAnimation(ctx, "furnace", furnace, tile, time, { stage });
   drawStructureStatusLight(ctx, furnace.x * tile + tile * 1.48, furnace.y * tile + tile * .98, tile,
     stage === 3 ? "#fb923c" : stage === 2 ? "#fdba74" : "#cbd5e1", time, 0.2);

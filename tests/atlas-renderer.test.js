@@ -44,6 +44,7 @@ test("atlas draw helpers safely report unavailable image sources in non-browser 
 test("new HUB and furnace SVG assets replace the deleted special-structure atlas", async () => {
   const assets = {
     hub: "../Assets/Structures/hub-main-colony-headquarters.svg",
+    furnace_0: "../Assets/Structures/central-smelting-furnace-foundation-site.svg",
     furnace_1: "../Assets/Structures/central-smelting-furnace-repair-phase-1.svg",
     furnace_2: "../Assets/Structures/central-smelting-furnace-operational-phase-2.svg",
     furnace_3: "../Assets/Structures/central-smelting-furnace-active-smelting.svg"
@@ -53,6 +54,10 @@ test("new HUB and furnace SVG assets replace the deleted special-structure atlas
     const svg = await readFile(new URL(relativePath, import.meta.url), "utf8");
     assert.match(svg, /^<svg\s/);
     assert.match(svg, /viewBox=/);
+    if (id === "furnace_0") {
+      assert.match(svg, /stavenisko a základová platforma/i);
+      assert.match(svg, /starter pylons/);
+    }
     if (id === "hub") {
       assert.match(svg, /<title>HUB/);
       assert.match(svg, /url\(#solar\)/);
@@ -77,7 +82,7 @@ test("new HUB and furnace SVG assets replace the deleted special-structure atlas
     assert.match(svg, /viewBox=/);
     assert.match(svg, /<title>/);
   }
-  assert.equal(getStructureSvgAssetPath("furnace_0"), null);
+
 
   assert.equal(getStructureSvgAssetPath("unknown"), null);
   assert.equal(drawSpecialStructureSprite({}, "furnace_1", 0, 0, 32, 32), false);

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Centrálna pec — stavenisko a základová platforma</title>
+<defs>
+ <linearGradient id="concrete" x2="0" y2="1"><stop stop-color="#89979d"/><stop offset=".48" stop-color="#596a73"/><stop offset="1" stop-color="#293b46"/></linearGradient>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#b9c5c9"/><stop offset="1" stop-color="#43545e"/></linearGradient>
+ <linearGradient id="hazard" x2="0" y2="1"><stop stop-color="#ffdc68"/><stop offset="1" stop-color="#bd781b"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="17"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="512" cy="839" rx="350" ry="78" fill="#050b10" opacity=".42" filter="url(#shadow)"/>
+<!-- massive four-sided foundation, matching the furnace's isometric pad -->
+<path d="M512 520 850 690 512 858 174 690Z" fill="#172832" stroke="#0d1921" stroke-width="16"/>
+<path d="M174 690v44l338 169v-45Z" fill="#263a45" stroke="#101c24" stroke-width="7"/>
+<path d="M850 690v44L512 903v-45Z" fill="#3a4e59" stroke="#101c24" stroke-width="7"/>
+<path d="M205 690 512 536 819 690 512 844Z" fill="url(#concrete)" stroke="#aab7bb" stroke-width="8"/>
+<path d="M245 690 512 556 779 690 512 824Z" fill="#354a55" stroke="#172832" stroke-width="7"/>
+<path d="M280 690 512 574 744 690 512 806Z" fill="#253b47" stroke="#71838d" stroke-width="5"/>
+<!-- reinforced foundation grid -->
+<g fill="none" stroke="#a9b7bd" stroke-width="9" opacity=".88">
+ <path d="M337 662 512 750 687 662M337 718 512 630 687 718"/>
+ <path d="M395 632 395 749M453 603 453 778M512 574 512 807M571 603 571 778M629 632 629 749"/>
+</g>
+<g fill="#e1b34d" stroke="#24333c" stroke-width="5">
+ <circle cx="512" cy="574" r="13"/><circle cx="744" cy="690" r="13"/><circle cx="512" cy="806" r="13"/><circle cx="280" cy="690" r="13"/>
+</g>
+<!-- perimeter hazard paint -->
+<path d="M244 690 512 824 780 690" fill="none" stroke="#f4b52d" stroke-width="13" stroke-dasharray="27 18"/>
+<path d="M512 575 512 806" stroke="#e5b34b" stroke-width="7" stroke-dasharray="18 15" opacity=".7"/>
+<!-- anchor bolts and raised mounting plates -->
+<g fill="url(#steel)" stroke="#1b2c36" stroke-width="7">
+ <path d="m453 625 59-30 59 30-59 30Z"/><path d="m453 625v25l59 30v-25Z"/><path d="m571 625v25l-59 30v-25Z"/>
+ <path d="m335 690 42-21 42 21-42 21Z"/><path d="m335 690v22l42 21v-22Z"/><path d="m419 690v22l-42 21v-22Z"/>
+ <path d="m605 690 42-21 42 21-42 21Z"/><path d="m605 690v22l42 21v-22Z"/><path d="m689 690v22l-42 21v-22Z"/>
+</g>
+<!-- four exposed starter pylons / rebar cages -->
+<g stroke="#172832" stroke-width="7" stroke-linejoin="round">
+ <path d="M342 588 365 577 388 588 388 652 365 664 342 652Z" fill="#667a84"/>
+ <path d="M636 588 659 577 682 588 682 652 659 664 636 652Z" fill="#455b68"/>
+ <path d="M459 520 481 509 503 520 503 584 481 595 459 584Z" fill="#647985"/>
+ <path d="M521 520 543 509 565 520 565 584 543 595 521 584Z" fill="#455b68"/>
+</g>
+<g fill="none" stroke="#e3ae3c" stroke-width="8"><path d="M352 600v43m13-50v57m13-50v43M646 600v43m13-50v57m13-50v43M469 532v43m12-50v57m12-50v43M531 532v43m12-50v57m12-50v43"/></g>
+<!-- temporary gantry rails and lifting frame -->
+<g fill="none" stroke="#d6a12e" stroke-width="13" stroke-linejoin="round">
+ <path d="M280 568 280 690M744 568 744 690M280 568 512 458 744 568"/>
+ <path d="M318 550 318 668M706 550 706 668M318 550 512 458 706 550"/>
+</g>
+<g stroke="#25343c" stroke-width="7" fill="#aab6b9"><path d="M497 460h30v95h-30Z"/><path d="m483 555 58 0-29 34Z"/></g>
+<path d="M512 588v58" stroke="#e3ad3d" stroke-width="8" stroke-dasharray="12 9"/>
+<!-- materials staged at the front edge -->
+<g stroke="#172832" stroke-width="7">
+ <path d="m225 744 50-25 50 25-50 25Z" fill="#c2944b"/><path d="M225 744v50l50 25v-50Z" fill="#75552e"/><path d="m275 769 50-25v50l-50 25Z" fill="#9c7139"/>
+ <path d="m699 744 50-25 50 25-50 25Z" fill="#c2944b"/><path d="M699 744v50l50 25v-50Z" fill="#75552e"/><path d="m749 769 50-25v50l-50 25Z" fill="#9c7139"/>
+</g>
+<g fill="none" stroke="#e9c57c" stroke-width="6"><path d="m239 750 36 18 36-18m-36 18v40M713 750l36 18 36-18m-36 18v40"/></g>
+<!-- welding and work-zone status beacons -->
+<g fill="#f7c64b" filter="url(#glow)"><circle cx="280" cy="568" r="9"/><circle cx="744" cy="568" r="9"/><circle cx="512" cy="458" r="11"/></g>
+<g stroke="#f7c64b" stroke-width="7" stroke-linecap="round"><path d="m385 551 12-17m-3 27 20-8m207-2 12-17m-3 27 20-8"/></g>
+</svg>

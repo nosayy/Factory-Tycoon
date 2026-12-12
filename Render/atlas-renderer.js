@@ -144,6 +144,7 @@ export function isBuildingAtlasReady() {
 
 const STRUCTURE_SVG_ASSETS = Object.freeze({
   hub: "../Assets/Structures/hub-main-colony-headquarters.svg",
+  furnace_0: "../Assets/Structures/central-smelting-furnace-foundation-site.svg",
   furnace_1: "../Assets/Structures/central-smelting-furnace-repair-phase-1.svg",
   furnace_2: "../Assets/Structures/central-smelting-furnace-operational-phase-2.svg",
   furnace_3: "../Assets/Structures/central-smelting-furnace-active-smelting.svg",
