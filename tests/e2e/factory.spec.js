@@ -51,6 +51,41 @@ test.describe("Player astronaut visual validation", () => {
     expect(page.__factoryBrowserErrors).toEqual([]);
   });
 
+  test("player movement video: records a complete eight-direction walking cycle", async ({ page, isMobile }) => {
+    test.skip(isMobile, "The review video is recorded in desktop Chromium.");
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openFreshGame(page, false);
+    const framed = await page.evaluate(() => window.__factoryDebugFramePlayer?.());
+    expect(framed).toBeTruthy();
+    for (let zoomStep = 0; zoomStep < 3; zoomStep++) await page.locator("#btn-zoom-in").click();
+    await page.addStyleTag({ content: `
+      #hud-top, #tutorial-box, #hud-controls, #joystick-zone, #btn-action,
+      #build-submenu, #hud-bottom, #minimap-panel, #factory-debug,
+      #factory-debug-toggle, #menu-diagnostic, #colony-guide, #main-menu,
+      #satisfactory-drawer, #transfer-modal { display:none !important; }
+    ` });
+    await page.waitForTimeout(250);
+    const video = page.video();
+    expect(video, "Playwright video recording must be enabled for this visual review").toBeTruthy();
+    const directions = [
+      ["d"], ["d", "s"], ["s"], ["a", "s"],
+      ["a"], ["a", "w"], ["w"], ["d", "w"]
+    ];
+    for (const keys of directions) {
+      for (const key of keys) await page.keyboard.down(key);
+      await page.waitForTimeout(520);
+      for (const key of keys) await page.keyboard.up(key);
+      await page.waitForTimeout(100);
+    }
+    await page.waitForTimeout(250);
+    await mkdir("screenshots", { recursive: true });
+    await video.saveAs("screenshots/03-player-movement-review.webm");
+    const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(snapshot?.loopError || "").toBe("");
+    expect(page.__factoryBrowserErrors).toEqual([]);
+  });
+
   test("player gameplay: real keyboard movement animates the astronaut without target rings", async ({ page, isMobile }) => {
     test.skip(isMobile, "Keyboard movement validation runs in desktop Chromium.");
     test.setTimeout(60_000);
