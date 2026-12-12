@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { RESEARCH_NODES } from "../../Data/research.js";
 import { mkdir } from "node:fs/promises";
 
 async function activate(locator, isMobile = false) {
@@ -96,6 +97,52 @@ test.describe("Player astronaut visual validation", () => {
 });
 
 
+
+
+async function openSeededManagementGame(page, scenario) {
+  await page.goto("/?debug=1", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
+  await expect(page.locator("#main-menu")).toBeVisible();
+  const saved = await page.evaluate(async (kind) => {
+    const { createInitialState, saveGame } = await import("/Core/state.js");
+    const { RESEARCH_NODES } = await import("/Data/research.js");
+    const state = createInitialState();
+    if (kind === "research") {
+      state.furnaceSite.completed = true;
+      state.launchPad.completed = true;
+      state.research.archaeologyData = 3;
+      state.credits = 5000;
+      for (const node of Object.values(RESEARCH_NODES)) {
+        for (const [itemId, quantity] of Object.entries(node.cost || {})) {
+          state.hub.storage[itemId] = (Number(state.hub.storage[itemId]) || 0) + quantity;
+        }
+      }
+    } else if (kind === "drones") {
+      state.credits = 1000;
+      state.hub.storage.wire_coil = 4;
+      state.hub.storage.power_coil = 2;
+      state.placedBuildings.push(
+        { id: "qa-warehouse", type: "storage", x: 13, y: 13, storage: { iron_plate: 12, iron_ore: 12, ration_pack: 12 } },
+        { id: "qa-smelter", type: "smelter", x: 15, y: 13, durability: 50, inputs: {}, outputs: {} }
+      );
+    }
+    return saveGame(state, 1);
+  }, scenario);
+  expect(saved, "Could not seed the management test save").toBe(true);
+  await activate(page.locator('[data-menu-go="continue"]'));
+  const slot = page.locator('#continue-save-slots [data-save-slot="1"]');
+  await expect(slot).toBeEnabled();
+  await activate(slot);
+  await expect(page.locator("#main-menu")).toBeHidden({ timeout: 10_000 });
+  const guideClose = page.locator("#btn-guide-close");
+  if (await guideClose.isVisible().catch(() => false)) await activate(guideClose);
+  await expect(page.locator("#gameCanvas")).toBeVisible();
+  const openButton = page.locator("#btn-management-open, #btn-management").first();
+  await expect(openButton).toBeVisible();
+  await activate(openButton);
+  await expect(page.locator("#management-drawer")).toBeVisible();
+}
+
 test.describe("Manažment kolónie – kompletná vizuálna kontrola", () => {
   const tabs = [
     ["overview", "PREHĽAD"],
@@ -164,6 +211,70 @@ test.describe("Manažment kolónie – kompletná vizuálna kontrola", () => {
       expect(snapshot?.loopError || "").toBe("");
     });
   }
+});
+
+
+test.describe("Manažment kolónie – skutočné akcie výskumu a dronov", () => {
+  test("research screen unlocks every technology in order when the HUB has all required materials", async ({ page, isMobile }) => {
+    test.skip(isMobile, "The seeded progression test runs in desktop Chromium.");
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSeededManagementGame(page, "research");
+    const drawer = page.locator("#management-drawer");
+    await drawer.locator('[data-mgmt-tab="research"]').click();
+    await expect(drawer.locator('[data-unlock-research="basic_automation"]')).toBeEnabled();
+    await expect(drawer.locator(".research-node h3").first()).toHaveText("Základná automatizácia");
+
+    for (let index = 0; index < Object.keys(RESEARCH_NODES).length; index++) {
+      const id = Object.keys(RESEARCH_NODES)[index];
+      const action = drawer.locator('[data-unlock-research="' + id + '"]');
+      await expect(action, id + " must become available in prerequisite order").toBeEnabled();
+      await action.click();
+      await expect(drawer.locator('[data-unlock-research="' + id + '"]')).toHaveCount(0);
+      if (index + 1 < Object.keys(RESEARCH_NODES).length) {
+        const nextId = Object.keys(RESEARCH_NODES)[index + 1];
+        await expect(drawer.locator('[data-unlock-research="' + nextId + '"]')).toBeEnabled();
+      }
+    }
+    await expect(drawer.locator("[data-unlock-research]")).toHaveCount(0);
+    expect(page.__factoryBrowserErrors).toEqual([]);
+  });
+
+  test("drone controls buy the fleet and assign service, logistics, production and colony supply", async ({ page, isMobile }) => {
+    test.skip(isMobile, "The seeded drone interaction test runs in desktop Chromium.");
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSeededManagementGame(page, "drones");
+    const drawer = page.locator("#management-drawer");
+    await drawer.locator('[data-mgmt-tab="drones"]').click();
+
+    await drawer.locator("[data-drone-buy]").click();
+    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("ISKRA");
+    await drawer.locator("[data-drone-buy]").click();
+    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("2 / 2");
+    await expect(drawer.locator("[data-drone-buy]")).toBeDisabled();
+
+    await drawer.locator('[data-drone-target="drone-1"]').selectOption("qa-smelter");
+    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("STROJE V SERVISE");
+    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("1");
+
+    await drawer.locator('[data-drone-mode="drone-1"]').selectOption("supply");
+    await drawer.locator('[data-drone-storage="drone-1"]').selectOption("qa-warehouse");
+    await drawer.locator('[data-drone-supply-target="drone-1"]').selectOption("qa-smelter");
+    await drawer.locator('[data-drone-supply-item="drone-1"]').selectOption("iron_ore");
+    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("Zásobuje: Tavná pec");
+
+    await drawer.locator('[data-drone-mode="drone-2"]').selectOption("logistics");
+    await drawer.locator('[data-drone-storage="drone-2"]').selectOption("qa-warehouse");
+    await drawer.locator('[data-drone-item="drone-2"]').selectOption("iron_plate");
+    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("Logistika → HUB: Konštrukčný plát");
+
+    await drawer.locator('[data-drone-mode="drone-2"]').selectOption("colony_supply");
+    await drawer.locator('[data-drone-storage="drone-2"]').selectOption("qa-warehouse");
+    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("Zásobuje kolóniu potravinami");
+    await expect(drawer.locator(".mgmt-scroll-body")).toContainText("STROJE V SERVISE");
+    expect(page.__factoryBrowserErrors).toEqual([]);
+  });
 });
 
 test.describe("Factory Tycoon – skutočný prehliadač", () => {
