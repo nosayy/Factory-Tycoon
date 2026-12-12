@@ -17,10 +17,12 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   const dt = previous ? Math.max(0.001, Math.min(0.1, time - previous.time)) : 1 / 60;
   const dx = previous ? x - previous.x : Number(options.dirX) || 0;
   const dy = previous ? y - previous.y : Number(options.dirY) || 0;
+  const velocityX = dx / dt, velocityY = dy / dt;
   const distance = Math.hypot(dx, dy);
-  const moving = options.forceWalk === true || distance > 0.0008;
+  const speed = Math.hypot(velocityX, velocityY);
+  const moving = options.forceWalk === true || speed > 0.05;
   let angle = previous?.angle ?? Math.atan2(Number(options.dirY) || 0, Number(options.dirX) || 0);
-  if (moving && distance > 0.0008) angle = Math.atan2(dy, dx);
+  if (moving && speed > 0.05) angle = Math.atan2(velocityY, velocityX);
   else if (!previous && Math.hypot(Number(options.dirX) || 0, Number(options.dirY) || 0) > 0.001) {
     angle = Math.atan2(Number(options.dirY), Number(options.dirX));
   }
