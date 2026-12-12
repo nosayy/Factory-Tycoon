@@ -3288,3 +3288,8 @@ html.building-preview-mode #gameCanvas {
 /* Full-screen character and drone atlas inspection mode. */
 .character-preview-mode body > :not(#gameCanvas) { display: none !important; }
 .character-preview-mode #gameCanvas { display: block !important; }
+
+
+/* Isolated logistics and shared item-atlas inspection route. */
+.logistics-preview-mode body > :not(#gameCanvas) { display:none !important; }
+.logistics-preview-mode #gameCanvas { display:block !important; }
