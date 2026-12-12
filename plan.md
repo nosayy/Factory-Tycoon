@@ -581,3 +581,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 
 - .github/workflows/ci.yml: pridaná concurrency skupina s cancel-in-progress, aby každý nový commit na rovnakej vetve automaticky zrušil staršie redundantné CI behy. Predtým sa pri každom malom commite hromadili samostatné Chromium testy a súperili o runner; odteraz má prednosť najnovší stav kódu.
 - Commit CI concurrency: 13ba6bd5cd68049504f8fc97121e926b9e36485f. Nový beh musí potvrdiť, že staršie behy sú zrušené a najnovší dokončí testy a upload screenshotov.
+
+
+## 12. 12. 2026 — Zmenšenie CI screenshotov
+
+- [x] CI artefakt už neukladá celé `test-results/` ani `playwright-report/`; ukladá iba PNG screenshoty z `test-results/**/*.png`.
+- [x] Upload používa kompresiu úrovne 9 a retenciu 3 dni. Trace, video a HTML reporty sa neprikladajú, pretože posledné balíky zbytočne narástli približne na 100–221 MB.
+- [~] Staré GitHub Actions artefakty treba nechať expirovať; dostupné pripojenie umožňuje ich zoznam a kontrolu, nie priame mazanie. V repozitári sa screenshoty ako zdrojové súbory nenachádzajú.
