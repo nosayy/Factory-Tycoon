@@ -63,7 +63,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       { type: "crates", x: hub.x - 0.8, y: hub.y + (hub.h || 2) + 1.0, size: 0.96 },
       { type: "sign", x: hub.x + 0.45, y: hub.y - 1.15, size: 0.9 }
     ];
-    for (const prop of props) {
+    for (const prop of props.sort((a, b) => a.y - b.y)) {
       const tx = Math.floor(prop.x), ty = Math.floor(prop.y);
       if (!isTileUnlocked(state, tx, ty)) continue;
       const blocked = (state.deposits || []).some((d) => d.x === tx && d.y === ty) ||
