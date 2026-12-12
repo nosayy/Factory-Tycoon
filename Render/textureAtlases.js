@@ -5,7 +5,7 @@
 export const TEXTURE_ATLASES = Object.freeze({
   decorations: Object.freeze({ src: "../Assets/biome-decoration-atlas.svg?v=biome-variants-v2", columns: 15, rows: 1, cellWidth: 128, cellHeight: 128, count: 15 }),
   industrialDecorations: Object.freeze({ src: "../Assets/industrial-decoration-atlas.svg?v=industrial-props-v1", columns: 5, rows: 1, cellWidth: 128, cellHeight: 128, count: 5 }),
-  characters: Object.freeze({ src: "../Assets/character-sprite-atlas.svg?v=character-human-v2", columns: 4, rows: 9, cellWidth: 128, cellHeight: 160, count: 36 }),
+  characters: Object.freeze({ src: "../Assets/character-sprite-atlas.svg?v=character-human-v3", columns: 4, rows: 9, cellWidth: 128, cellHeight: 160, count: 36 }),
   drones: Object.freeze({ src: "../Assets/drone-sprite-atlas.svg?v=drone-iso-v1", columns: 4, rows: 9, cellWidth: 128, cellHeight: 160, count: 36 }),
   ruins: Object.freeze({ src: "../Assets/ruin-landmark-atlas.svg", columns: 5, rows: 1, cellWidth: 160, cellHeight: 160, count: 5 }),
   resources: Object.freeze({ src: "../Assets/resource-deposit-atlas.svg", columns: 15, rows: 1, cellWidth: 128, cellHeight: 128, count: 15 }),
