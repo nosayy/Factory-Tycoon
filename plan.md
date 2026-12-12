@@ -1400,6 +1400,6 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Node.js 24 zostáva nastavený v GitHub Actions.
 - [x] Playwright Test aktualizovaný z rozsahu `^1.56.1` na presnú stabilnú verziu `1.66.0` (aktuálna stabilná verzia overená 12. 12. 2026).
 - [x] E2E test manažmentu zosúladený s aktuálnymi 11 kartami; odstránený zastaraný odkaz na `blueprints`, ktoré už v manažmente nie sú.
-- [x] Kontrola potvrdila, že workflow už používa aktuálne hlavné verzie `actions/checkout@v7`, `actions/setup-node@v7` a `actions/upload-artifact@v6`; Chromium cache používa `actions/cache@v4`.
+- [x] Workflow používa aktuálne hlavné verzie `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v6` a `actions/cache@v5` (Node.js 24 runtime).
 - [ ] Po aktualizácii Playwrightu potvrdiť kompatibilitu v CI a skontrolovať nové Chromium screenshoty.
 - [ ] Repozitár nemá `package-lock.json`; preto npm inštalácia nie je plne reprodukovateľná. Doplniť a commitnúť lockfile v samostatnom kroku po vygenerovaní npm  lockfile pod Node.js 24.
