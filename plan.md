@@ -614,3 +614,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] package-manager-cache: false: vypnuté automatické npm cache správanie setup-node, keďže workflow ho nepotrebuje.
 - [~] Čaká sa na nový CI beh: overiť kompatibilitu checkout/setup/upload, úspešnosť testov a vytvorenie PNG-only artefaktu.
 - Commit workflow: 94fd448285da1cda22cf28817513ddf7e67d5941.
+
+
+## 12. 12. 2026 — Oddelenie rýchleho screenshot tour od dlhej Chromium regresie
+
+- [x] .github/workflows/ci.yml: Chromium QA najskôr samostatne spustí iba desktopový test visual tour bez retry; po jeho dokončení okamžite nahrá artefakt factory-tycoon-biome-screenshots.
+- [x] Screenshotový balík obsahuje zábery z test-results/biome-tour/**/*.png (9 plánovaných záberov) a má kompresiu 9 a retenciu 3 dni.
+- [x] Až po nahratí screenshotov sa spustia ostatné desktopové a mobilné E2E testy cez --grep-invert "visual tour". Ich prípadné PNG dôkazy sa ukladajú oddelene.
+- [x] Cieľ: vizuálna kontrola biómov už nebude čakať na dokončenie celej funkčnej regresie; testy hry sa nevynechávajú ani neskracujú.
+- Workflow commit: d8ea4cd10d00502e6bb6f7886aa6f032967ccccf.
+- [~] Čaká na CI: potvrdiť, že samostatný screenshot tour dokončí a artefakt sa objaví ešte pred zvyškom E2E; potom otvoriť nové screenshoty a overiť Silicon Highlands.
