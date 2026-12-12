@@ -286,9 +286,10 @@ export function setupMinimap(getState) {
     const region = getBiomeRegionAt(state.planetId, px, py);
     const zone = region && (state.zones || []).find((candidate) => candidate.id === region.zoneId && candidate.unlocked);
     const locationLabel = `POZÍCIA ${px + 1}:${py + 1} • ${region && zone ? region.biome.replaceAll("_", " ").toUpperCase() : "NEZNÁMY SEKTOR"}`;
+    const zoomLabel = open ? ` • ZOOM ${mapZoom.toFixed(1)}×` : "";
     setStatus(waypoint
-      ? `CIEĽ ${waypoint.x + 1}:${waypoint.y + 1} • ${locationLabel}`
-      : locationLabel);
+      ? `CIEĽ ${waypoint.x + 1}:${waypoint.y + 1} • ${locationLabel}${zoomLabel}`
+      : `${locationLabel}${zoomLabel}`);
     return g;
   }
 
