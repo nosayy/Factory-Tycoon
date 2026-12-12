@@ -588,3 +588,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] CI artefakt už neukladá celé `test-results/` ani `playwright-report/`; ukladá iba PNG screenshoty z `test-results/**/*.png`.
 - [x] Upload používa kompresiu úrovne 9 a retenciu 3 dni. Trace, video a HTML reporty sa neprikladajú, pretože posledné balíky zbytočne narástli približne na 100–221 MB.
 - [~] Staré GitHub Actions artefakty treba nechať expirovať; dostupné pripojenie umožňuje ich zoznam a kontrolu, nie priame mazanie. V repozitári sa screenshoty ako zdrojové súbory nenachádzajú.
+
+
+## 12. 12. 2026 — Vizuálna kontrola povrchov a Silicon Highlands
+
+- [x] Skontrolované reálne Chromium screenshoty z artefaktu `16599513312`: Rustlands, Silicon Highlands a Volcanic Rift. Rustlands má už nepravidelnejšie kamenné úlomky; Volcanic Rift má čitateľnú čadičovú štruktúru a dominantnú lávovú žilu.
+- [~] Silicon Highlands boli stále tvorené príliš podobnými trojuholníkovými značkami. Povrchové zrná sú upravené na tri odlišné nepravidelné minerálne úlomky s jemnou svetlou žilkou; čaká sa na nový screenshot po zmene.
+- [x] Nový render úlomkov je deterministický cez existujúce varianty vzoriek; nemení kolízie, zdroje ani hernú logiku.
+- [~] CI upload je zúžený iba na `test-results/**/*.png`, kompresia 9 a retencia 3 dni. Čaká na prvý dokončený beh po zmene workflow, aby sa potvrdila nová veľkosť balíka.
