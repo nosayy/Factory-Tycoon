@@ -234,8 +234,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.fillText(String(total), cx, py + tile * 0.94);
       }
       if (isSelected) {
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = Math.max(2, tile * 0.035);
+        ctx.strokeStyle = "rgba(8, 18, 28, .92)";
+        ctx.lineWidth = Math.max(1.5, tile * 0.028);
         ctx.strokeRect(px - tile * 0.1, py - tile * 0.1, tile * 1.2, tile * 1.2);
       }
       ctx.restore();
@@ -438,8 +438,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       }
       ctx.restore();
       if (isSelected) {
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(8, 18, 28, .92)";
+        ctx.lineWidth = 1.6;
         ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
       }
     } else if (b.type === "splitter" || b.type === "merger") {
@@ -501,8 +501,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
     } else if (b.type === "logistics_office") {
       ctx.fillStyle = "rgba(120, 53, 15, 0.9)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.strokeStyle = isSelected ? "#ffffff" : "#fbbf24";
-      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeStyle = isSelected ? "rgba(8, 18, 28, .92)" : "#fbbf24";
+      ctx.lineWidth = isSelected ? 2.1 : 1.6;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
       ctx.strokeStyle = "#fde68a";
       ctx.lineWidth = Math.max(1, tile * 0.045);
@@ -524,8 +524,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
     } else if (b.type === "recreation_hub") {
       ctx.fillStyle = "rgba(76, 29, 149, 0.88)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.strokeStyle = isSelected ? "#ffffff" : "#c4b5fd";
-      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeStyle = isSelected ? "rgba(8, 18, 28, .92)" : "#c4b5fd";
+      ctx.lineWidth = isSelected ? 2.1 : 1.6;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
       ctx.save();ctx.translate(cx,cy-tile*.04);ctx.rotate(animationTime*.9);
       ctx.strokeStyle="#ede9fe";ctx.lineWidth=Math.max(1.5,tile*.045);
@@ -541,8 +541,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
     } else if (b.type === "clinic") {
       ctx.fillStyle = "rgba(136, 19, 55, 0.88)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.strokeStyle = isSelected ? "#ffffff" : "#fb7185";
-      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeStyle = isSelected ? "rgba(8, 18, 28, .92)" : "#fb7185";
+      ctx.lineWidth = isSelected ? 2.1 : 1.6;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
       const medPulse=.72+.28*Math.sin(animationTime*3.6);
       ctx.fillStyle="#ffe4e6";ctx.globalAlpha=medPulse;
@@ -556,7 +556,7 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       // Obytná kupola: vrstvený prstenec, sklenená strecha a obytné svetlá.
       ctx.fillStyle = "rgba(8,47,73,.96)";
       ctx.beginPath(); ctx.roundRect(px+3,py+3,tile-6,tile-6,tile*.14); ctx.fill();
-      ctx.strokeStyle = isSelected ? "#fff" : "#67e8f9"; ctx.lineWidth = isSelected ? 2.8 : 1.8; ctx.stroke();
+      ctx.strokeStyle = isSelected ? "rgba(8, 18, 28, .92)" : "#67e8f9"; ctx.lineWidth = isSelected ? 2.1 : 1.8; ctx.stroke();
       ctx.fillStyle = "rgba(103,232,249,.22)";
       ctx.beginPath(); ctx.ellipse(cx,cy-tile*.03,tile*.34,tile*.27,0,Math.PI,Math.PI*2); ctx.fill();
       ctx.strokeStyle = "#cffafe"; ctx.lineWidth = Math.max(1.5,tile*.045);
@@ -567,8 +567,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
     } else if (b.type === "greenhouse") {
       ctx.fillStyle = "rgba(54, 83, 20, 0.88)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.strokeStyle = isSelected ? "#ffffff" : "#a3e635";
-      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeStyle = isSelected ? "rgba(8, 18, 28, .92)" : "#a3e635";
+      ctx.lineWidth = isSelected ? 2.1 : 1.6;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
       const sway=Math.sin(animationTime*2.2+cx*.02)*tile*.035;
       ctx.strokeStyle="rgba(217,249,157,.9)";ctx.lineWidth=Math.max(1,tile*.035);
@@ -585,8 +585,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       const total = Object.values(b.storage || {}).reduce((s, v) => s + (Number(v) || 0), 0);
       ctx.fillStyle = "rgba(17, 94, 89, 0.9)";
       ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
-      ctx.strokeStyle = isSelected ? "#ffffff" : "#2dd4bf";
-      ctx.lineWidth = isSelected ? 2.8 : 1.6;
+      ctx.strokeStyle = isSelected ? "rgba(8, 18, 28, .92)" : "#2dd4bf";
+      ctx.lineWidth = isSelected ? 2.1 : 1.6;
       ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
 
       drawDirArrow(ctx, cx, cy + tile * 0.18, b.dir, tile * 0.16, "#ccfbf1");
@@ -618,8 +618,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
         ctx.globalAlpha = 0.85;
         ctx.fillRect(px + 3, py + 3, tile - 6, tile - 6);
         ctx.globalAlpha = 1;
-        ctx.strokeStyle = isSelected ? "#ffffff" : "#e2e8f0";
-        ctx.lineWidth = isSelected ? 2.8 : 1.5;
+        ctx.strokeStyle = isSelected ? "rgba(8, 18, 28, .92)" : "#e2e8f0";
+        ctx.lineWidth = isSelected ? 2.1 : 1.5;
         ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
         if (b.type !== "generator") drawDirArrow(ctx, cx, cy, b.dir, tile * 0.22, "#0f172a");
       }
