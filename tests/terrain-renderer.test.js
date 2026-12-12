@@ -62,6 +62,6 @@ test("unlocked biome terrain does not draw visible tile grid outlines", () => {
     maxTy: 8,
     animationTime: 0
   });
-  assert.ok(calls.includes("fillRect"), "the terrain tile should render");
+  assert.ok(calls.includes("fill"), "the continuous biome surface should render");
   assert.ok(!calls.includes("strokeRect"), "unlocked terrain should not show a square tile border");
 });

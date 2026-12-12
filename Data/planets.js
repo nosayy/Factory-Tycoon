@@ -185,7 +185,8 @@ function biomeFieldNoise(x, y, seed) {
 
 export function getBiomeFieldRegionAt(planetId, x, y) {
   const planet = PLANETS[planetId || "aethel-4"];
-  const regions = planet?.worldRegions || [];
+  if (!planet) return null;
+  const regions = planet.worldRegions || [];
   const worldX = Number(x);
   const worldY = Number(y);
   const mapSize = Number(planet?.mapSize) || 80;
