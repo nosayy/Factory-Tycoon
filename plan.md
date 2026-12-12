@@ -596,3 +596,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [~] Silicon Highlands boli stále tvorené príliš podobnými trojuholníkovými značkami. Povrchové zrná sú upravené na tri odlišné nepravidelné minerálne úlomky s jemnou svetlou žilkou; čaká sa na nový screenshot po zmene.
 - [x] Nový render úlomkov je deterministický cez existujúce varianty vzoriek; nemení kolízie, zdroje ani hernú logiku.
 - [~] CI upload je zúžený iba na `test-results/**/*.png`, kompresia 9 a retencia 3 dni. Čaká na prvý dokončený beh po zmene workflow, aby sa potvrdila nová veľkosť balíka.
+
+
+## 12. 12. 2026 — Zrýchlenie Chromium screenshot tour
+
+- [x] `tests/e2e/factory.spec.js`: screenshotový test už nepoužíva pevné čakania 500–700 ms medzi zábermi. Po každom presunutí QA kamery čaká iba na dva `requestAnimationFrame` cykly, aby sa nový obraz stihol vykresliť.
+- [x] Screenshoty používajú `animations: "disabled"`, takže prechodné animácie nezdržujú zachytávanie a nemenia testované herné správanie.
+- [x] Zachovaných všetkých 9 záberov: úvodná oblasť, detail základne, prehľad budov, celá mapa a päť biómov. Mobilný projekt screenshotový tour naďalej preskakuje; samostatné mobilné funkčné testy ostávajú zachované.
+- [~] Časová úspora sa musí potvrdiť v novom CI behu; screenshoty po zmene treba vizuálne skontrolovať.
+- Commit: `c181030e870cffcf98f3835a4f465a5b49e3d911`.
