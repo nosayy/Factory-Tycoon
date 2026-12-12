@@ -104,7 +104,8 @@ export function drawSvgDrone(ctx, x, y, tile, time, name, mode, phase, statusLab
   const groundY = (y + altitude) * tile + tile * 0.18;
   const hover = Math.sin(time * 5 + phase) * tile * 0.045;
   const size = tile * (0.98 + tier * 0.055);
-  const heading = Number.isFinite(Number(flight.heading)) ? Number(flight.heading) : Math.atan2(Number(flight.dirY) || 0, Number(flight.dirX) || 0);\n  const tilt = Math.max(-0.13, Math.min(0.13, Math.sin(heading) * 0.13));
+  const heading = Number.isFinite(Number(flight.heading)) ? Number(flight.heading) : Math.atan2(Number(flight.dirY) || 0, Number(flight.dirX) || 0);
+  const tilt = Math.max(-0.13, Math.min(0.13, Math.sin(heading) * 0.13));
   ctx.save();
   ctx.fillStyle = "rgba(2,8,15,.3)";
   ctx.beginPath(); ctx.ellipse(cx, groundY, size * 0.37 * (1 - Math.min(.35, altitude * .025)), tile * .09, 0, 0, Math.PI * 2); ctx.fill();
