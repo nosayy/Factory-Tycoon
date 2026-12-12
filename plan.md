@@ -593,9 +593,9 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 ## 12. 12. 2026 — Vizuálna kontrola povrchov a Silicon Highlands
 
 - [x] Skontrolované reálne Chromium screenshoty z artefaktu `16599513312`: Rustlands, Silicon Highlands a Volcanic Rift. Rustlands má už nepravidelnejšie kamenné úlomky; Volcanic Rift má čitateľnú čadičovú štruktúru a dominantnú lávovú žilu.
-- [~] Silicon Highlands boli stále tvorené príliš podobnými trojuholníkovými značkami. Povrchové zrná sú upravené na tri odlišné nepravidelné minerálne úlomky s jemnou svetlou žilkou; čaká sa na nový screenshot po zmene.
+- [x] Silicon Highlands: nový screenshot po úprave potvrdil tri odlišné nepravidelné minerálne siluety a jemné žilky. Opakovanie rovnakého trojuholníka je menej nápadné; kryštálové ložiská ostávajú vizuálne dominantné.
 - [x] Nový render úlomkov je deterministický cez existujúce varianty vzoriek; nemení kolízie, zdroje ani hernú logiku.
-- [~] CI upload je zúžený iba na `test-results/**/*.png`, kompresia 9 a retencia 3 dni. Čaká na prvý dokončený beh po zmene workflow, aby sa potvrdila nová veľkosť balíka.
+- [x] Nový artefakt factory-tycoon-biome-screenshots obsahuje iba 9 PNG záberov, veľkosť 7 524 218 bajtov, retencia 3 dni (do 15. 12. 2026). ZIP bol stiahnutý a rozbalený na lokálnu vizuálnu kontrolu.
 
 
 ## 12. 12. 2026 — Zrýchlenie Chromium screenshot tour
@@ -603,7 +603,7 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] `tests/e2e/factory.spec.js`: screenshotový test už nepoužíva pevné čakania 500–700 ms medzi zábermi. Po každom presunutí QA kamery čaká iba na dva `requestAnimationFrame` cykly, aby sa nový obraz stihol vykresliť.
 - [x] Screenshoty používajú `animations: "disabled"`, takže prechodné animácie nezdržujú zachytávanie a nemenia testované herné správanie.
 - [x] Zachovaných všetkých 9 záberov: úvodná oblasť, detail základne, prehľad budov, celá mapa a päť biómov. Mobilný projekt screenshotový tour naďalej preskakuje; samostatné mobilné funkčné testy ostávajú zachované.
-- [~] Časová úspora sa musí potvrdiť v novom CI behu; screenshoty po zmene treba vizuálne skontrolovať.
+- [x] Nový samostatný screenshot tour dokončil úspešne a odovzdal všetkých 9 PNG. Presná časová úspora zatiaľ nie je vyhodnotená, ale artefakt je dostupný pred dokončením zvyšnej Chromium regresie.
 - Commit: `c181030e870cffcf98f3835a4f465a5b49e3d911`.
 
 
@@ -623,4 +623,7 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Až po nahratí screenshotov sa spustia ostatné desktopové a mobilné E2E testy cez --grep-invert "visual tour". Ich prípadné PNG dôkazy sa ukladajú oddelene.
 - [x] Cieľ: vizuálna kontrola biómov už nebude čakať na dokončenie celej funkčnej regresie; testy hry sa nevynechávajú ani neskracujú.
 - Workflow commit: d8ea4cd10d00502e6bb6f7886aa6f032967ccccf.
-- [~] Čaká na CI: potvrdiť, že samostatný screenshot tour dokončí a artefakt sa objaví ešte pred zvyškom E2E; potom otvoriť nové screenshoty a overiť Silicon Highlands.
+- [x] CI beh 48936740820: screenshot tour aj okamžitý upload dokončené úspešne; artefakt ID 16600991162 je dostupný ešte počas behu zvyšných Chromium E2E testov. Testy hry, syntax a build už prešli; zvyšná E2E regresia stále beží.
+- [x] Vizuálne otvorených všetkých päť záberov biómov. Rustlands: kamenný štrk čitateľný; Copper Dunes: pieskové zrná a zvlnené pásy viditeľné; Silicon Highlands: variabilnejšie minerálne úlomky po oprave; Carbon Basin: tmavý prach a organické zvlnené stopy; Volcanic Rift: tmavý popol/čadič a výrazná lávová rieka.
+- [x] Zachytených 9 súborov: 00-start-area.png, 00b-starter-base-detail.png, 00c-all-buildings-showcase.png, 00-full-map.png a 01-rustlands.png až 05-volcanic-rift.png.
+- Screenshot artefakt: https://github.com/nosayy/Factory-Tycoon/actions/runs/48936740820/artifacts/16600991162.
