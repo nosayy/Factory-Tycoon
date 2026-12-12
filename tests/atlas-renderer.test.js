@@ -78,7 +78,7 @@ test("new HUB and furnace SVG assets replace the deleted special-structure atlas
   })) {
     assert.equal(getStructureSvgAssetPath(id), relativePath);
     const svg = await readFile(new URL(relativePath, import.meta.url), "utf8");
-    assert.match(svg, /^<svg\\s/);
+    assert.match(svg, /^<svg\s/);
     assert.match(svg, /viewBox=/);
     assert.match(svg, /<title>/);
   }
