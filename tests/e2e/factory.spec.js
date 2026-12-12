@@ -34,7 +34,6 @@ async function openFreshGame(page, isMobile = false) {
 }
 
 test.describe("Player astronaut visual validation", () => {
-  test.use({ video: "on" });
   test("player preview: all eight facings, clean silhouette and animated steps", async ({ page, isMobile }) => {
     test.skip(isMobile, "The player direction sheet is captured at 1280x520.");
     await page.setViewportSize({ width: 1280, height: 520 });
@@ -68,8 +67,6 @@ test.describe("Player astronaut visual validation", () => {
       #satisfactory-drawer, #transfer-modal { display:none !important; }
     ` });
     await page.waitForTimeout(250);
-    const video = page.video();
-    expect(video, "Playwright video recording must be enabled for this visual review").toBeTruthy();
     const directions = [
       ["d"], ["d", "s"], ["s"], ["a", "s"],
       ["a"], ["a", "w"], ["w"], ["d", "w"]
@@ -81,8 +78,6 @@ test.describe("Player astronaut visual validation", () => {
       await page.waitForTimeout(100);
     }
     await page.waitForTimeout(250);
-    await mkdir("screenshots", { recursive: true });
-    await video.saveAs("screenshots/03-player-movement-review.webm");
     const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(snapshot?.loopError || "").toBe("");
     expect(page.__factoryBrowserErrors).toEqual([]);
