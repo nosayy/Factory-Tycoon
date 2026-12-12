@@ -39,9 +39,11 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   const gait = moving ? Math.sin(phase) : 0;
   const counter = moving ? Math.cos(phase) : 0;
   const bob = moving ? (1 + Math.cos(phase * 2)) * tile * 0.018 : Math.sin(time * 2.2) * tile * 0.006;
-  const step = scale * 0.19 * gait;
-  const strideDepth = scale * 0.055 * gait * fy;
-  const armSwing = scale * 0.13 * gait;
+  // A stride is projected along the actual facing vector, not along a fixed
+  // screen axis. This is important for diagonal and side-facing movement.
+  const stride = scale * 0.205;
+  const lateralX = -fy, lateralY = fx;
+  const armSwing = scale * 0.16 * gait;
   const work = options.animState === "work" || options.animState === "mine";
   const workPulse = 0.5 + 0.5 * Math.sin(time * 13);
   ctx.save();
@@ -76,26 +78,42 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
     ctx.fillStyle = "#f59e0b";
     ctx.fillRect(side ? backpackSide * scale * 0.22 - scale * 0.055 : -scale * 0.045, -scale * 0.46, scale * 0.09, scale * 0.12);
   }
-  // Individually animated legs and boots, drawn before the torso.
-  const leg = (sign, z) => {
-    const strideX = side ? 0 : sign * step * 0.58;
-    const strideY = side ? sign * step * 0.58 : sign * strideDepth;
+  // Articulated hip-knee-ankle gait. Each foot travels forward/back along
+  // the current heading, while the hips stay separated across the body.
+  const leg = (sign, farSide) => {
+    const legPhase = phase + (sign > 0 ? Math.PI : 0);
+    const swing = moving ? Math.sin(legPhase) : 0;
+    const lift = moving ? Math.max(0, Math.cos(legPhase)) * scale * 0.075 : 0;
+    const hipX = lateralX * sign * scale * 0.105;
+    const hipY = scale * 0.255 + lateralY * sign * scale * 0.105;
+    const kneeX = hipX + fx * swing * stride * 0.48;
+    const kneeY = hipY + scale * 0.19 - lift * 0.35;
+    const ankleX = hipX + fx * swing * stride - fx * lift * 0.18;
+    const ankleY = hipY + scale * 0.405 - lift + fy * swing * stride * 0.35;
     ctx.save();
-    ctx.translate(sign * scale * 0.105, scale * 0.27);
-    ctx.rotate((moving ? gait * sign : 0) * 0.24);
-    ctx.fillStyle = z ? "#334b5b" : "#1c303d";
-    ctx.strokeStyle = "#142633";
-    ctx.lineWidth = Math.max(1, tile * 0.018);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = farSide ? "#334b5b" : "#1c303d";
+    ctx.lineWidth = scale * 0.135;
     ctx.beginPath();
-    ctx.roundRect(-scale * 0.075 + strideX * 0.12, -scale * 0.01 + strideY, scale * 0.15, scale * 0.43, scale * 0.045);
-    ctx.fill(); ctx.stroke();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(kneeX, kneeY);
+    ctx.lineTo(ankleX, ankleY);
+    ctx.stroke();
+    // Boot toe points in the direction the astronaut is travelling.
+    ctx.save();
+    ctx.translate(ankleX + fx * scale * 0.045, ankleY + fy * scale * 0.045);
+    ctx.rotate(Math.atan2(fy, fx) - Math.PI / 2);
     ctx.fillStyle = "#172a36";
+    ctx.strokeStyle = "#142633";
+    ctx.lineWidth = Math.max(1, tile * 0.014);
     ctx.beginPath();
-    ctx.roundRect(-scale * 0.09 + strideX, scale * 0.32 + strideY, scale * 0.19, scale * 0.12, scale * 0.04);
-    ctx.fill();
+    ctx.roundRect(-scale * 0.085, -scale * 0.055, scale * 0.17, scale * 0.15, scale * 0.045);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
     ctx.restore();
   };
-  leg(-1, 0); leg(1, 1);
+  leg(-1, false); leg(1, true);
   // Torso, shoulder armor and chest controls.
   ctx.fillStyle = "#b9c9d2";
   ctx.strokeStyle = "#344b59";
@@ -122,14 +140,17 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   const arm = (sign) => {
     const isToolArm = sign === (facingRight ? 1 : -1);
     const reach = work && isToolArm ? scale * (0.25 + workPulse * 0.09) : 0;
+    // Arms counter-swing to the opposite leg, projected into the same heading.
     const swing = moving ? -armSwing * sign : 0;
-    const handX = sign * scale * 0.36 + swing + (side && isToolArm ? fx * reach : 0);
-    const handY = -scale * 0.18 + (moving ? armSwing * sign * 0.3 : 0) - (work && isToolArm ? reach * 0.55 : 0);
+    const shoulderX = lateralX * sign * scale * 0.19;
+    const shoulderY = -scale * 0.35 + lateralY * sign * scale * 0.07;
+    const handX = shoulderX + fx * swing + (work && isToolArm ? fx * reach : 0);
+    const handY = shoulderY + fy * swing - (work && isToolArm ? reach * 0.55 : 0);
     ctx.strokeStyle = "#d4e0e6";
     ctx.lineWidth = scale * 0.105;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(sign * scale * 0.19, -scale * 0.37);
+    ctx.moveTo(shoulderX, shoulderY);
     ctx.lineTo(handX, handY);
     ctx.stroke();
     ctx.fillStyle = "#263b49";
