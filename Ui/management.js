@@ -1275,6 +1275,37 @@ export function setupManagementUi(state) {
       lastHeaderHtml = headerHtml;
       headerEl.innerHTML = headerHtml;
 
+      // Native touch scrolling on phones plus mouse drag and wheel on desktop.
+      const nav = headerEl.querySelector(".mgmt-nav");
+      if (nav && !nav.dataset.scrollReady) {
+        nav.dataset.scrollReady = "true";
+        let dragStartX = 0;
+        let dragStartScroll = 0;
+        let dragged = false;
+        nav.addEventListener("pointerdown", (event) => {
+          if (event.pointerType !== "mouse" || event.button !== 0 || event.target.closest("button")) return;
+          dragStartX = event.clientX;
+          dragStartScroll = nav.scrollLeft;
+          dragged = false;
+          nav.setPointerCapture?.(event.pointerId);
+        });
+        nav.addEventListener("pointermove", (event) => {
+          if (!nav.hasPointerCapture?.(event.pointerId)) return;
+          const delta = event.clientX - dragStartX;
+          if (Math.abs(delta) > 4) dragged = true;
+          if (dragged) nav.scrollLeft = dragStartScroll - delta;
+        });
+        nav.addEventListener("pointerup", (event) => {
+          if (nav.hasPointerCapture?.(event.pointerId)) nav.releasePointerCapture(event.pointerId);
+        });
+        nav.addEventListener("wheel", (event) => {
+          if (Math.abs(event.deltaY) > Math.abs(event.deltaX) && nav.scrollWidth > nav.clientWidth) {
+            nav.scrollLeft += event.deltaY;
+            event.preventDefault();
+          }
+        }, { passive: false });
+      }
+
       headerEl.querySelector("#btn-close-mgmt")?.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();

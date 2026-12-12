@@ -3699,3 +3699,36 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
 .logistics-routing select{max-width:145px;min-width:0;padding:7px;border:1px solid #476175;border-radius:6px;background:#091723;color:#eaf8ff;font-size:10px}
 .logistics-routing>small{display:block;margin-top:8px;color:#f8c46b;font-size:10px}
 .logistics-empty{padding:16px;border:1px dashed #3b586a;border-radius:9px;color:#a9bfcc;text-align:center;font-size:11px}
+
+
+/* Reliable horizontal management navigation on touch screens and narrow viewports. */
+#management-drawer, #mgmt-header, #mgmt-header .mgmt-nav { min-width:0 !important; }
+#mgmt-header { width:100%; max-width:100%; overflow:visible !important; }
+#mgmt-header .mgmt-nav {
+  display:flex !important; flex:0 0 auto !important; width:100% !important;
+  max-width:100% !important; min-width:0 !important; box-sizing:border-box;
+  flex-wrap:nowrap !important; justify-content:flex-start !important;
+  overflow-x:auto !important; overflow-y:hidden !important;
+  touch-action:pan-x !important; -webkit-overflow-scrolling:touch !important;
+  overscroll-behavior-x:contain; scroll-behavior:smooth;
+  scrollbar-width:thin !important;
+  scrollbar-color:rgba(87,207,239,.75) rgba(9,24,36,.45) !important;
+  padding:2px 2px 9px; cursor:grab;
+}
+#mgmt-header .mgmt-nav:active { cursor:grabbing; }
+#mgmt-header .mgmt-nav__tab {
+  display:flex !important; flex:0 0 82px !important; width:82px !important;
+  min-width:82px !important; max-width:82px !important; min-height:62px !important;
+  flex-direction:column !important; justify-content:center !important;
+  align-items:center !important; gap:4px !important; padding:5px 3px !important;
+  white-space:nowrap !important;
+}
+#mgmt-header .mgmt-nav__glyph { display:grid !important; width:27px !important; height:27px !important; flex:0 0 27px !important; }
+#mgmt-header .mgmt-nav__label { display:block !important; max-width:100%; white-space:nowrap !important; font-size:8px !important; }
+#mgmt-header .mgmt-nav::-webkit-scrollbar { display:block !important; height:4px; }
+#mgmt-header .mgmt-nav::-webkit-scrollbar-track { background:rgba(9,24,36,.45); border-radius:4px; }
+#mgmt-header .mgmt-nav::-webkit-scrollbar-thumb { background:rgba(87,207,239,.75); border-radius:4px; }
+@media(max-width:480px) {
+  #mgmt-header .mgmt-nav { gap:5px !important; }
+  #mgmt-header .mgmt-nav__tab { flex-basis:76px !important; width:76px !important; min-width:76px !important; max-width:76px !important; }
+}
