@@ -84,6 +84,10 @@ if (window.__factoryDebugMode === true) {
     }));
     return state._qaBotPositions.length;
   };
+  window.__factoryDebugClearQaBots = () => {
+    state._qaBotPositions = [];
+    return true;
+  };
   // Visual-tour seam: unlocks and frames one authored biome only for QA.
   // It is exposed solely under ?debug and never changes ordinary player saves.
   window.__factoryDebugVisitBiome = (biomeId) => {
