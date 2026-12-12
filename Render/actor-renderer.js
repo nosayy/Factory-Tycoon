@@ -55,9 +55,11 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
       y: home.y + home.h / 2 + 0.35 + (index % 3) * 0.12
     };
     const route = getColonistVisualRoute(state, colonist, home, workplace, colonistLayoutSignature);
-    // Kolonista používa trasu okolo prekážok, nie priamku cez stroje.
+    // QA-only actors use explicit world positions and never enter saved game data.
     const activity = getColonistActivityProfile(animationTime, index);
-    const routeSample = sampleVisualRoute(route, activity.progress);
+    const routeSample = colonist.__qaPosition
+      ? { ...colonist.__qaPosition, dx: 1, dy: 0 }
+      : sampleVisualRoute(route, activity.progress);
     const workerX = routeSample.x;
     const workerY = routeSample.y;
     if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1) continue;
