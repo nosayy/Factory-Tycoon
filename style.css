@@ -3732,3 +3732,24 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
   #mgmt-header .mgmt-nav { gap:5px !important; }
   #mgmt-header .mgmt-nav__tab { flex-basis:76px !important; width:76px !important; min-width:76px !important; max-width:76px !important; }
 }
+
+
+/* Mobile WebView: override the drawer-wide pan-y rule specifically for nav and its tabs. */
+#management-drawer #mgmt-header .mgmt-nav,
+#management-drawer #mgmt-header .mgmt-nav * {
+  touch-action: pan-x !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#management-drawer #mgmt-header .mgmt-nav {
+  overflow-x: scroll !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  scroll-snap-type: none !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+#management-drawer #mgmt-header .mgmt-nav__tab { flex: 0 0 76px !important; }

@@ -1275,31 +1275,62 @@ export function setupManagementUi(state) {
       lastHeaderHtml = headerHtml;
       headerEl.innerHTML = headerHtml;
 
-      // Native touch scrolling on phones plus mouse drag and wheel on desktop.
+      // Explicitly handle horizontal gestures: mobile WebViews sometimes keep
+      // the drawer's inherited pan-y gesture even when the nav has overflow-x.
       const nav = headerEl.querySelector(".mgmt-nav");
       if (nav && !nav.dataset.scrollReady) {
         nav.dataset.scrollReady = "true";
-        let dragStartX = 0;
-        let dragStartScroll = 0;
-        let dragged = false;
+        let startX = 0;
+        let startY = 0;
+        let startLeft = 0;
+        let trackingTouch = false;
+        let horizontalGesture = false;
+
+        nav.addEventListener("touchstart", (event) => {
+          if (event.touches.length !== 1) { trackingTouch = false; return; }
+          const touch = event.touches[0];
+          startX = touch.clientX;
+          startY = touch.clientY;
+          startLeft = nav.scrollLeft;
+          trackingTouch = true;
+          horizontalGesture = false;
+        }, { passive: true });
+
+        nav.addEventListener("touchmove", (event) => {
+          if (!trackingTouch || event.touches.length !== 1) return;
+          const touch = event.touches[0];
+          const dx = touch.clientX - startX;
+          const dy = touch.clientY - startY;
+          if (!horizontalGesture && Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            horizontalGesture = true;
+          }
+          if (horizontalGesture) {
+            event.preventDefault();
+            nav.scrollLeft = startLeft - dx;
+          }
+        }, { passive: false });
+        nav.addEventListener("touchend", () => { trackingTouch = false; }, { passive: true });
+        nav.addEventListener("touchcancel", () => { trackingTouch = false; }, { passive: true });
+
+        let mouseX = 0;
+        let mouseLeft = 0;
+        let mouseDown = false;
         nav.addEventListener("pointerdown", (event) => {
           if (event.pointerType !== "mouse" || event.button !== 0 || event.target.closest("button")) return;
-          dragStartX = event.clientX;
-          dragStartScroll = nav.scrollLeft;
-          dragged = false;
+          mouseDown = true;
+          mouseX = event.clientX;
+          mouseLeft = nav.scrollLeft;
           nav.setPointerCapture?.(event.pointerId);
         });
         nav.addEventListener("pointermove", (event) => {
-          if (!nav.hasPointerCapture?.(event.pointerId)) return;
-          const delta = event.clientX - dragStartX;
-          if (Math.abs(delta) > 4) dragged = true;
-          if (dragged) nav.scrollLeft = dragStartScroll - delta;
+          if (!mouseDown) return;
+          nav.scrollLeft = mouseLeft - (event.clientX - mouseX);
         });
-        nav.addEventListener("pointerup", (event) => {
-          if (nav.hasPointerCapture?.(event.pointerId)) nav.releasePointerCapture(event.pointerId);
-        });
+        const stopMouseDrag = () => { mouseDown = false; };
+        nav.addEventListener("pointerup", stopMouseDrag);
+        nav.addEventListener("pointercancel", stopMouseDrag);
         nav.addEventListener("wheel", (event) => {
-          if (Math.abs(event.deltaY) > Math.abs(event.deltaX) && nav.scrollWidth > nav.clientWidth) {
+          if (nav.scrollWidth > nav.clientWidth && Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
             nav.scrollLeft += event.deltaY;
             event.preventDefault();
           }
