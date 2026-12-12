@@ -3527,3 +3527,30 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
 
 /* Unified management summary cards for power, logistics and inventory */
 .mgmt-energy-load{padding:9px 10px;border:1px solid rgba(56,189,248,.32);background:linear-gradient(180deg,rgba(17,39,58,.92),rgba(6,17,29,.96));}.mgmt-energy-load>div{display:flex;justify-content:space-between;align-items:center;color:#91b5c8;font-size:9px;font-weight:900;letter-spacing:.1em}.mgmt-energy-load strong{font-size:15px;color:#d9f7ff}.mgmt-energy-load>i{display:block;height:7px;margin-top:7px;overflow:hidden;background:#0a1a29;border:1px solid rgba(120,160,185,.24)}.mgmt-energy-load>i>b{display:block;height:100%;box-shadow:0 0 9px currentColor;transition:width .2s}.mgmt-logistics-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}.mgmt-logistics-summary article{min-width:0;padding:9px 7px;border:1px solid rgba(56,189,248,.28);background:linear-gradient(180deg,rgba(19,39,58,.92),rgba(6,17,29,.96))}.mgmt-logistics-summary small{display:block;min-height:20px;color:#8daabc;font-size:8px;font-weight:900;letter-spacing:.06em;overflow-wrap:anywhere}.mgmt-logistics-summary strong{display:block;color:#e5faff;font-size:17px;font-variant-numeric:tabular-nums}.mgmt-logistics-summary .is-warning{color:#f87171}.mgmt-logistics-summary .is-good{color:#34d399}.mgmt-capacity{padding:5px 7px;border:1px solid rgba(56,189,248,.35);background:rgba(5,25,40,.75);color:#9feaff;font-size:9px;font-weight:900;white-space:nowrap}#mgmt-scroll-body [data-focus-machine]{clip-path:polygon(0 0,92% 0,100% 25%,100% 100%,8% 100%,0 75%);border-radius:0!important;box-shadow:0 0 10px rgba(56,189,248,.13)}#mgmt-scroll-body [data-toggle-machine],#mgmt-scroll-body [data-repair-machine],#mgmt-scroll-body [data-detail-machine]{min-height:34px!important;padding:5px 8px!important;font-size:9px!important}
+
+
+/* Reference-aligned management layout: persistent header, scrollable content, anchored research filters. */
+#management-drawer {
+  width: min(760px, calc(100vw - 16px - var(--safe-left) - var(--safe-right)));
+  max-width: 760px;
+  padding: 10px;
+  gap: 7px;
+  background: linear-gradient(180deg, rgba(10,27,42,.985), rgba(4,13,24,.995));
+  border: 1px solid rgba(88,190,224,.55);
+  border-radius: 7px 17px;
+}
+#mgmt-header { flex: 0 0 auto; gap: 7px; }
+#mgmt-scroll-body { flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#mgmt-footer { flex: 0 0 auto; min-height: 0; padding-top: 5px; border-top: 1px solid rgba(85,160,190,.22); }
+#mgmt-footer[hidden] { display: none !important; }
+#mgmt-footer .research-legend { position: static; bottom: auto; margin: 0; }
+#mgmt-header .mgmt-nav { display: flex; flex-flow: row nowrap; overflow-x: auto; overflow-y: hidden; gap: 6px; padding: 1px 1px 7px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+#mgmt-header .mgmt-nav::-webkit-scrollbar { display: none; }
+#mgmt-header .mgmt-nav__tab { flex: 0 0 auto; min-width: max-content; min-height: 43px; padding: 6px 10px; }
+#mgmt-header .mgmt-nav__label { overflow: visible; text-overflow: clip; white-space: nowrap; }
+#mgmt-header .mgmt-nav__tab.is-active { border-color: #62dfff; color: #eafaff; box-shadow: inset 0 -2px #62dfff, 0 0 12px rgba(56,189,248,.13); }
+@media (max-width: 480px) {
+  #management-drawer { left: calc(7px + var(--safe-left)); right: calc(7px + var(--safe-right)); width: auto; padding: 8px; }
+  #mgmt-header .mgmt-nav__tab { min-height: 42px; padding: 5px 8px; }
+  #mgmt-header .mgmt-nav__label { font-size: 9px; }
+}

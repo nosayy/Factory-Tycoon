@@ -172,7 +172,7 @@ function formatStockMap(mapObj) {
 }
 
 function ensureTriggerButton() {
-  let btn = document.getElementById("btn-management");
+  let btn = document.getElementById("btn-management-open") || document.getElementById("btn-management");
   if (btn) return btn;
 
   btn = document.createElement("button");
@@ -199,6 +199,9 @@ function setGameplayHudHidden(hidden) {
   const ids = [
     "joystick-zone",
     "btn-action",
+    "hud-top",
+    "task-collapse",
+    "minimap-panel",
     "hud-controls",
     "tutorial-box",
     "build-submenu",
@@ -242,12 +245,14 @@ export function setupManagementUi(state) {
   function ensureShell() {
     let headerEl = panel.querySelector("#mgmt-header");
     let scrollEl = panel.querySelector("#mgmt-scroll-body");
-    if (!headerEl || !scrollEl) {
-      panel.innerHTML = `<div id="mgmt-header"></div><div id="mgmt-scroll-body"></div>`;
+    let footerEl = panel.querySelector("#mgmt-footer");
+    if (!headerEl || !scrollEl || !footerEl) {
+      panel.innerHTML = `<div id="mgmt-header"></div><div id="mgmt-scroll-body"></div><div id="mgmt-footer" hidden></div>`;
       headerEl = panel.querySelector("#mgmt-header");
       scrollEl = panel.querySelector("#mgmt-scroll-body");
+      footerEl = panel.querySelector("#mgmt-footer");
     }
-    return { headerEl, scrollEl };
+    return { headerEl, scrollEl, footerEl };
   }
 
   function closeDrawer() {
@@ -1129,7 +1134,7 @@ export function setupManagementUi(state) {
   function renderDrawer() {
     if (!panel || panel.classList.contains("hidden") || panel.style.display === "none") return;
 
-    const { headerEl, scrollEl } = ensureShell();
+    const { headerEl, scrollEl, footerEl } = ensureShell();
     panel.classList.toggle("management-drawer--research", activeTab === "research");
 
     const tabIcons = {"research":"<svg viewBox=\"0 0 24 24\"><path d=\"M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/></svg>","production":"<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V9l8-5 8 5v11M8 20v-6h8v6M2 9l10-6 10 6\"/></svg>","energy":"<svg viewBox=\"0 0 24 24\"><path d=\"m13 2-9 12h7l-1 8 10-13h-7z\"/></svg>","logistics":"<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h12M11 3l4 4-4 4M21 17H9m4-4-4 4 4 4\"/></svg>","storages":"<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h18v14H3zM3 7l2-4h14l2 4M8 11h8M8 15h8\"/></svg>","drones":"<svg viewBox=\"0 0 24 24\"><path d=\"M12 9V4m-5 5-3-3m13 3 3-3M5 14h14l2 5H3z\"/><circle cx=\"12\" cy=\"13\" r=\"2\"/></svg>","orders":"<svg viewBox=\"0 0 24 24\"><path d=\"M7 3h10l4 4v14H3V3zM7 3v5h10V3M7 13h10M7 17h7\"/></svg>","expeditions":"<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v6m9 3h-6m-3 9v-6M3 12h6\"/></svg>","blueprints":"<svg viewBox=\"0 0 24 24\"><path d=\"M4 4h16v16H4zM4 9h16M9 4v16m6-16v16\"/></svg>","overview":"<svg viewBox=\"0 0 24 24\"><path d=\"M3 20h18M5 17V8l7-5 7 5v9M9 17v-5h6v5\"/></svg>"};
@@ -1190,6 +1195,8 @@ export function setupManagementUi(state) {
 
     }
 
+    if (activeTab !== "research") footerEl.hidden = true;
+
     // Keep the navigation DOM stable while changing tabs. Replacing the whole
     // header on every selection caused pointer targets to detach mid-click.
     headerEl.querySelectorAll("[data-mgmt-tab]").forEach((btn) => {
@@ -1204,6 +1211,14 @@ export function setupManagementUi(state) {
       lastBodyHtml = bodyHtml;
       lastRenderedTab = activeTab;
       scrollEl.innerHTML = bodyHtml;
+      const researchFooter = scrollEl.querySelector(".research-legend");
+      footerEl.innerHTML = "";
+      if (activeTab === "research" && researchFooter) {
+        footerEl.appendChild(researchFooter);
+        footerEl.hidden = false;
+      } else {
+        footerEl.hidden = true;
+      }
       scrollEl.scrollTop = prevScrollTop;
 
 

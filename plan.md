@@ -1266,3 +1266,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Výskumné karty zobrazujú reálny stav zásob z HUB-u a batoha, farebné materiálové štítky a tri funkčné filtre.
 - [x] Energia má vizuálny ukazovateľ zaťaženia siete; logistika má samostatné súhrnné počítadlá; skladové karty ukazujú počet predmetov a kapacitu batoha.
 - [ ] Vizuálne skontrolovať všetky záložky na reálnom mobile/tablete a doladiť jednotlivé karty.
+
+
+## Referenčný redizajn obrazoviek — 12. 12. 2026
+
+- [x] Načítané tri nové podklady z `Assets`: mobilný HUD/build mode, manažment kolónie a hlavné menu.
+- [~] Manažment: opravený shell na pevný header + posúvateľné telo; filtre výskumu sú oddelené v spodnom pevnom footeri podľa referencie. Navigácia ostáva vodorovne posúvateľná s plnými názvami.
+- [~] Opravené napojenie manažmentu na existujúce tlačidlo HUD, aby sa nevytváralo druhé duplicitné tlačidlo. Pri otvorení manažmentu sa skryje aj horný HUD, úloha a minimapa.
+- [ ] Vizuálne overiť na mobile screenshotom; následne samostatne dokončiť HUD/build mode podľa prvej referencie a hlavné menu podľa tretej referencie.
