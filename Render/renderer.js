@@ -246,7 +246,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     if (!nearest || nearestDistance > 2.4) return true;
     return worldY > nearest.y + nearest.h * 0.62;
   };
-  drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, (y) => !isForegroundActor(y));
+  drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, (y, x) => !isForegroundActor(y, x));
   drawPlayerAvatars(ctx, state, tile, animationTime, (y) => !isForegroundActor(y));
   const drawDrones = (foreground) => {
     for (let index = 0; index < (state.drones?.units || []).length; index++) {
@@ -275,7 +275,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   drawBuildPreview(ctx, state, tile);
   drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, isForegroundActor);
   drawPlayerPath(ctx, state, tile);
-  drawPlayerAvatars(ctx, state, tile, animationTime, isForegroundActor);
+  drawPlayerAvatars(ctx, state, tile, animationTime, (y, x) => isForegroundActor(y, x));
   drawDrones(true);
 
   drawFogAndDiscovery(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy);
