@@ -658,11 +658,29 @@ function drawBuildingPreviewGallery(context, vw, vh) {
   const panelW = vw - margin * 2;
   const panelH = vh - margin * 2;
   context.save();
-  context.fillStyle = "rgba(7, 16, 24, .78)";
+  context.fillStyle = "rgba(7, 16, 24, .90)";
   context.fillRect(panelX, panelY, panelW, panelH);
   context.strokeStyle = "rgba(126, 171, 190, .8)";
   context.lineWidth = 1.5;
   context.strokeRect(panelX, panelY, panelW, panelH);
+  context.save();
+  context.beginPath();
+  context.rect(panelX + 1, panelY + 1, panelW - 2, panelH - 2);
+  context.clip();
+  context.strokeStyle = "rgba(112, 167, 190, .11)";
+  context.lineWidth = 1;
+  const gridStep = 44;
+  for (let offset = -panelH; offset < panelW + panelH; offset += gridStep) {
+    context.beginPath();
+    context.moveTo(panelX + offset, panelY);
+    context.lineTo(panelX + offset + panelH * .5, panelY + panelH);
+    context.stroke();
+    context.beginPath();
+    context.moveTo(panelX + offset + panelH * .5, panelY);
+    context.lineTo(panelX + offset, panelY + panelH);
+    context.stroke();
+  }
+  context.restore();
 
   context.fillStyle = "#e7f6fb";
   context.font = "800 18px system-ui,sans-serif";
@@ -686,7 +704,7 @@ function drawBuildingPreviewGallery(context, vw, vh) {
     const row = Math.floor(index / cols);
     const cellX = panelX + col * cellW;
     const cellY = gridTop + row * cellH;
-    context.fillStyle = "rgba(31, 51, 65, .42)";
+    context.fillStyle = "rgba(31, 51, 65, .62)";
     context.fillRect(cellX + 5, cellY + 4, cellW - 10, cellH - 8);
     context.strokeStyle = "rgba(113, 157, 176, .26)";
     context.lineWidth = 1;
@@ -750,7 +768,7 @@ function drawBuildingPreviewGallery(context, vw, vh) {
       ["market_post", "VÝKUPŇA"], ["research_station", "VÝSKUM"]
     ];
     const variantW = panelW / variants.length;
-    const spriteSize = Math.min(48, panelH * .075, variantW * .52);
+    const spriteSize = Math.min(56, panelH * .075, variantW * .58);
     for (let index = 0; index < variants.length; index++) {
       const [id, label] = variants[index];
       const centerX = panelX + variantW * (index + .5);
