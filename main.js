@@ -1108,12 +1108,11 @@ function loop(now) {
       resizeCanvas();
       const { vw, vh } = getCanvasViewport();
       renderGame(ctx, state, vw, vh, getGraphicsSettings());
-      if (window.__factoryCharacterPreviewMode === true) {
-        drawCharacterPreviewGallery(ctx, vw, vh, now / 1000);
+      if (window.__factoryLogisticsPreviewMode === true) {
+        drawLogisticsPreviewGallery(ctx, vw, vh, now / 1000);
       } else if (window.__factoryCharacterPreviewMode === true) {
-  document.getElementById("main-menu")?.classList.add("hidden");
-  document.getElementById("tutorial-box")?.classList.add("hidden");
-} else if (window.__factoryBiomePreviewMode === true) {
+        drawCharacterPreviewGallery(ctx, vw, vh, now / 1000);
+      } else if (window.__factoryBiomePreviewMode === true) {
         drawBiomePreviewGallery(ctx, vw, vh);
       } else if (window.__factoryBuildingPreviewMode === true) {
         drawBuildingPreviewGallery(ctx, vw, vh);
