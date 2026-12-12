@@ -86,6 +86,24 @@ if (window.__factoryDebugMode === true) {
     floatingButtons: floatingActionButtons.map(({ id, x, y, r }) => ({ id, x, y, r })),
     unlockedZones: Array.isArray(state.zones) ? state.zones.filter(zone => zone.unlocked).length : 0
   });
+  // Player-only visual QA seam: frame the astronaut on an open, revealed tile.
+  // This is available only in disposable ?debug browser runs and never touches saves.
+  window.__factoryDebugFramePlayer = () => {
+    const x = Math.min(state.mapSize - 3, 16.5);
+    const y = Math.min(state.mapSize - 3, 17.5);
+    state.player.x = x; state.player.y = y;
+    state.player.dirX = 1; state.player.dirY = 0; state.player.animState = "idle";
+    state.playerMoveTarget = null; state.playerPath = [];
+    state.cameraFocus = null; state.camera = { x, y }; state.zoom = 1.35;
+    const explored = new Set(Array.isArray(state.exploredTiles) ? state.exploredTiles : []);
+    for (let ty = Math.floor(y) - 5; ty <= Math.ceil(y) + 5; ty++) {
+      for (let tx = Math.floor(x) - 5; tx <= Math.ceil(x) + 5; tx++) {
+        if (tx >= 0 && ty >= 0 && tx < state.mapSize && ty < state.mapSize) explored.add(ty * state.mapSize + tx);
+      }
+    }
+    state.exploredTiles = [...explored];
+    return { x, y };
+  };
   // Populate visible robot workers around the active QA camera for every screenshot.
   // This state-only overlay is created exclusively in debug mode and is never saved.
   window.__factoryDebugPopulateBotsNearCamera = () => {
