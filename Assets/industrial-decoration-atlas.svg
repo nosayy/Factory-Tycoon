@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="128" viewBox="0 0 640 128">
+<defs>
+ <linearGradient id="steel-lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".42" stop-color="#9eafbf"/><stop offset="1" stop-color="#263746"/></linearGradient>
+ <linearGradient id="amber-lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+ <linearGradient id="iso-light" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".52" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#07111b" stop-opacity=".28"/></linearGradient>
+ <filter id="ground-blur" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<!-- service lamp -->
+<g transform="translate(0 0)">
+ <ellipse cx="64" cy="111" rx="43" ry="9" fill="#03080d" opacity=".48" filter="url(#ground-blur)"/>
+ <path d="M22 104 64 82 106 104 64 124Z" fill="#172a39" stroke="#71889b" stroke-width="2"/>
+ <path d="M22 104 64 124 64 118 22 98Z" fill="#0c1722"/><path d="M64 124 106 104 106 98 64 118Z" fill="#263e50"/>
+ <path d="M61 94V36L66 32V94Z" fill="url(#steel-lit)" stroke="#263746" stroke-width="2"/>
+ <path d="M48 38 64 26 81 36 65 47Z" fill="#243b4d" stroke="#a8bdcd" stroke-width="2"/>
+ <path d="M48 38 48 28 64 18 81 28 81 38 65 48Z" fill="#40596c" stroke="#172a39" stroke-width="2"/>
+ <path d="M48 28 64 18 81 28 65 38Z" fill="url(#amber-lit)" stroke="#f8d477" stroke-width="2"/>
+ <circle cx="64" cy="29" r="5" fill="#fff3c4"/><path d="M42 47 86 47" stroke="#d7e4ec" stroke-width="2" opacity=".65"/>
+ <rect x="0" y="0" width="128" height="128" fill="url(#iso-light)" opacity=".55"/>
+</g>
+<!-- perimeter fence -->
+<g transform="translate(128 0)">
+ <ellipse cx="64" cy="112" rx="47" ry="8" fill="#03080d" opacity=".45" filter="url(#ground-blur)"/>
+ <path d="M17 99 64 122 111 99" fill="none" stroke="#526a7b" stroke-width="7" stroke-linecap="round"/>
+ <path d="M22 96V42L30 37V100ZM98 100V42L106 37V96Z" fill="url(#steel-lit)" stroke="#1b2b39" stroke-width="2"/>
+ <path d="M26 50 102 50M26 73 102 73" stroke="#b8c8d3" stroke-width="7" stroke-linecap="round"/>
+ <path d="M26 50 64 69 102 50M26 73 64 92 102 73" fill="none" stroke="#344b5d" stroke-width="3"/>
+ <path d="M26 50 64 69 102 50" fill="none" stroke="#e1edf4" stroke-width="2" opacity=".6"/>
+ <rect x="0" y="0" width="128" height="128" fill="url(#iso-light)" opacity=".55"/>
+</g>
+<!-- insulated pipe assembly -->
+<g transform="translate(256 0)">
+ <ellipse cx="64" cy="111" rx="45" ry="8" fill="#03080d" opacity=".48" filter="url(#ground-blur)"/>
+ <path d="M17 100 64 123 111 100" fill="none" stroke="#263d4f" stroke-width="9" stroke-linecap="round"/>
+ <path d="M24 96V64Q24 54 34 54H51V33" fill="none" stroke="#263746" stroke-width="15" stroke-linejoin="round"/>
+ <path d="M24 96V64Q24 54 34 54H51V33" fill="none" stroke="url(#steel-lit)" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M75 91V67Q75 57 85 57H102V43" fill="none" stroke="#263746" stroke-width="15" stroke-linejoin="round"/>
+ <path d="M75 91V67Q75 57 85 57H102V43" fill="none" stroke="#8ba3b4" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M17 95H31M44 52H58M68 90H82M95 55H109" stroke="#f59e0b" stroke-width="3"/>
+ <path d="M46 34H57M97 43H108" stroke="#dbe7ef" stroke-width="3"/>
+ <rect x="0" y="0" width="128" height="128" fill="url(#iso-light)" opacity=".55"/>
+</g>
+<!-- stacked cargo crates -->
+<g transform="translate(384 0)">
+ <ellipse cx="64" cy="112" rx="46" ry="9" fill="#03080d" opacity=".48" filter="url(#ground-blur)"/>
+ <path d="M18 98 64 122 110 98 64 75Z" fill="#1b2d3b" stroke="#6b8495" stroke-width="2"/>
+ <path d="M23 76 54 60 85 76 54 93Z" fill="#52697a" stroke="#1d2d3b" stroke-width="2"/>
+ <path d="M23 76V102L54 118V93Z" fill="#344b5d" stroke="#1d2d3b" stroke-width="2"/>
+ <path d="M54 93 85 76V102L54 118Z" fill="#243b4d" stroke="#1d2d3b" stroke-width="2"/>
+ <path d="M49 57 76 43 103 57 76 72Z" fill="#657f90" stroke="#1d2d3b" stroke-width="2"/>
+ <path d="M49 57V80L76 95V72Z" fill="#40596c" stroke="#1d2d3b" stroke-width="2"/>
+ <path d="M76 72 103 57V80L76 95Z" fill="#2c4354" stroke="#1d2d3b" stroke-width="2"/>
+ <path d="M23 76 54 93 85 76M49 57 76 72 103 57" fill="none" stroke="#d3a66d" stroke-width="3"/>
+ <rect x="0" y="0" width="128" height="128" fill="url(#iso-light)" opacity=".55"/>
+</g>
+<!-- warning direction sign -->
+<g transform="translate(512 0)">
+ <ellipse cx="64" cy="112" rx="40" ry="8" fill="#03080d" opacity=".48" filter="url(#ground-blur)"/>
+ <path d="M22 103 64 124 106 103 64 82Z" fill="#172a39" stroke="#71889b" stroke-width="2"/>
+ <path d="M62 105V46L68 42V108Z" fill="url(#steel-lit)" stroke="#263746" stroke-width="2"/>
+ <path d="M36 40 64 23 92 40 64 57Z" fill="#f59e0b" stroke="#263746" stroke-width="3"/>
+ <path d="M36 40V67L64 84V57Z" fill="#9a5c1f" stroke="#263746" stroke-width="3"/>
+ <path d="M64 57 92 40V67L64 84Z" fill="#c47b2d" stroke="#263746" stroke-width="3"/>
+ <path d="M63 33 55 48H71Z" fill="#172a39"/><circle cx="63" cy="52" r="2" fill="#172a39"/>
+ <path d="M43 40 64 52 85 40" fill="none" stroke="#ffe0a0" stroke-width="2"/>
+ <rect x="0" y="0" width="128" height="128" fill="url(#iso-light)" opacity=".55"/>
+</g>
+</svg>
