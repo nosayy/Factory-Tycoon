@@ -1110,3 +1110,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Lis prekreslený podľa referencie: masívny C-rám, hydraulický piest, pracovná plocha a samostatný výstupný pás s paletou.
 - [x] Zachované názvy SVG súborov a atlas indexy; herné definície, footprinty a napojenia rendereru nemeníme.
 - [ ] Vizuálne overiť druhý balík v hernom zobrazení a následne pokračovať ďalšou trojicou: skleník, obytná kupola a rekreačné centrum.
+
+
+## 12. 12. 2026 — Redizajn podľa zdrojových konceptov: tretí balík
+
+- [x] Skleník: zachovaná pôvodná kupolová silueta, hydroponické záhony a zavlažovanie; doplnené jemné odlesky skla a drobné technologické detaily.
+- [x] Obytná kupola: zachovaná obytná sklenená kupola, vstupná komora a spodný prstenec; doplnené jemné odlesky a svetelné detaily, ktoré naznačujú obývaný interiér.
+- [x] Rekreačné centrum: zachovaná charakteristická strecha, hlavný vstup a terasa; doplnené decentné teplé svetlá a detaily posedenia.
+- [x] Úpravy sú iba doplnkové vrstvy v SVG; vonkajšie siluety, proporcie, existujúce atlasové mapovanie a herné napojenia ostávajú nezmenené.
+- [ ] Vizuálne overiť tento balík v hernom Chromium screenshote; následne pokračovať skladom, klinikou a logistickou kanceláriou.

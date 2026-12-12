@@ -34,4 +34,9 @@
 <path d="M114 380h-14v-25h14" fill="none" stroke="#aebfc5" stroke-width="7"/>
 <path d="M256 386 256 430" stroke="#82e6a8" stroke-width="6" filter="url(#glow)"/>
 <path d="M110 420 256 477 402 420" fill="none" stroke="#6fe49b" stroke-width="5" opacity=".75"/>
+
+<!-- restrained source-faithful finish: glass reflections, bed labels and irrigation details -->
+<g fill="none" stroke="#e4fff0" stroke-linecap="round" opacity=".72"><path d="M171 202q18-44 48-57" stroke-width="4"/><path d="M285 145q28 10 43 40" stroke-width="3"/><path d="M190 333l18 8m16 7 18 8m49-7 18-8m-3 23 18-8" stroke="#a8eac0" stroke-width="3"/></g>
+<g fill="#e7fff0" opacity=".78"><circle cx="185" cy="248" r="3"/><circle cx="327" cy="244" r="3"/><circle cx="242" cy="187" r="2.5"/></g>
+<g fill="none" stroke="#d6e8df" stroke-width="3" opacity=".75"><path d="M114 396h35m-29 6h23"/><path d="M360 387h28"/></g>
 </svg>
