@@ -21,6 +21,7 @@ function directionColumn(dx, dy) {
   return y >= 0 ? 0 : 2;
 }
 function ready(image) { return Boolean(image?.complete && image.naturalWidth > 0); }
+export function areCharacterSpritesReady() { return ready(characterImage) && ready(droneImage); }
 
 export function drawSvgCharacter(ctx, x, y, tile, time, options = {}) {
   if (!ready(characterImage)) return false;
