@@ -732,3 +732,6 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Až po čistej vizuálnej kontrole označiť redizajn budov ako dokončený.
 
 **Dôležitá poznámka k predchádzajúcemu CI:** screenshot tour prešiel a nový záber budov odstránil panel Kapitoly 0. Zvyšná Chromium regresia však zlyhala na minimapovom teste zoomu (`#minimap-status`); príčina bola v tom, že periodický redraw prepísal zoom text. Oprava je súčasťou tohto bloku a musí sa znovu potvrdiť.
+- [x] Doplnené aj skutočné zachytávanie `requestfailed` v Playwright `beforeEach` (predchádzajúci hook zachytával `pageerror` a `console.error`, ale listener sieťových zlyhaní sa do súboru nedostal).
+- [x] CI pred každým novým screenshotovým behom vykoná `rm -rf screenshots` a vytvorí čistý priečinok; staré obrázky tak neovplyvnia výsledok ani commit.
+- [~] Nové zmeny čakajú na opakovaný Chromium beh; screenshoty sa musia vytvoriť nanovo a následne manuálne vizuálne skontrolovať.
