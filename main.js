@@ -1211,7 +1211,9 @@ function loop(now) {
       resizeCanvas();
       const { vw, vh } = getCanvasViewport();
       renderGame(ctx, state, vw, vh, getGraphicsSettings());
-      if (window.__factoryLogisticsPreviewMode === true) {
+      if (window.__factoryPlayerPreviewMode === true) {
+        drawPlayerPreviewGallery(ctx, vw, vh, now / 1000);
+      } else if (window.__factoryLogisticsPreviewMode === true) {
         drawLogisticsPreviewGallery(ctx, vw, vh, now / 1000);
       } else if (window.__factoryCharacterPreviewMode === true) {
         drawCharacterPreviewGallery(ctx, vw, vh, now / 1000);
