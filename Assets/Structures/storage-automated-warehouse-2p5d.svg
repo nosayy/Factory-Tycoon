@@ -40,4 +40,8 @@
 <path d="m301 224 54-25" stroke="#e9b65f" stroke-width="6"/>
 <path d="M110 420 256 477 402 420" fill="none" stroke="#58d8d0" stroke-width="5" opacity=".75"/>
 <g fill="#eaf7f9" stroke="#142631" stroke-width="3"><circle cx="139" cy="211" r="5"/><circle cx="373" cy="211" r="5"/><circle cx="139" cy="361" r="5"/><circle cx="373" cy="361" r="5"/></g>
+
+<!-- warehouse finishing: rack labels, loading lamps and subtle metal edge highlights -->
+<g fill="none" stroke="#dce8e8" stroke-width="3" opacity=".7"><path d="M149 220v-18h44m114-4h39v18"/><path d="M156 301h48m-48 9h48m95-9h43m-43 9h43"/></g>
+<g fill="#f3c86b" stroke="#34434a" stroke-width="2"><circle cx="170" cy="214" r="5"/><circle cx="339" cy="214" r="5"/><circle cx="185" cy="330" r="4"/><circle cx="321" cy="330" r="4"/></g>
 </svg>

@@ -1127,3 +1127,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Aktualizované testy pozície ťažobného bodu na stred 1×1 vrtáka; explicitne uložené otočené/rozšírené rozmery ostávajú rešpektované.
 - [x] Zastaraný test očakávajúci 2×2 vrták zmenený na 1×1 podľa používateľom potvrdeného návrhu.
 - [ ] Overiť kompletný CI beh po commite; predchádzajúci beh mal tri chyby súvisiace s očakávaniami vrtáka.
+
+
+## 12. 12. 2026 — Redizajn podľa zdrojových konceptov: štvrtý balík
+
+- [x] Sklad: doplnené jemné nakladacie a stavové svetlá, kovové zvýraznenia a detaily regálov bez zmeny obrysu budovy.
+- [x] Klinika: doplnené decentné zdravotnícke značenie a svetelné prvky, zachovaná pôvodná hmota a vstup.
+- [x] Logistická kancelária: doplnené detaily smerovania, antény a nakladacie indikátory bez zmeny proporcií.
+- [x] Zmeny zostávajú v doplnkových SVG vrstvách; atlasové indexy, rozmery a herná logika sa nemenia.
+- [ ] Vizuálne potvrdiť v Chromium screenshote; ďalší blok: HUB, centrálna pec a štartovací modul.
