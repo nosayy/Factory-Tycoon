@@ -1358,3 +1358,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Ukladanie aktuálnej zostavy a archív uložených plánov sú dostupné priamo v Režime výstavby cez tlačidlo PLÁNY.
 - [x] Plán sa umiestňuje na aktuálnu pozíciu stavebného kurzora; pôvodné kontroly ceny, kolízií, odomknutých polí a oprávnení hostiteľa zostávajú v simulácii.
 - [ ] Overiť na Androide otvorenie panelu, uloženie plánu a jeho umiestnenie na mape.
+
+## Manažment — screenshot regresná kontrola (12. 12. 2026)
+- [x] Pridaná automatická prehliadková kontrola všetkých 11 sekcií manažmentu.
+- [x] Každá sekcia sa zachytí samostatne v desktopovom aj mobilnom (landscape) Chromium zobrazení.
+- [x] Výskum má automatické kontroly nadpisu TECHNOLOGICKÝ STROM, troch filtrov a predvoleného filtra DOSTUPNÉ.
+- [ ] Prejsť vytvorené screenshoty a opraviť každú odchýlku od referenčnej fotografie; Android zariadenie nie je priamo dostupné na vzdialené ovládanie.
+

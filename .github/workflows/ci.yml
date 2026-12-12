@@ -70,6 +70,19 @@ jobs:
           if-no-files-found: ignore
           compression-level: 9
           retention-days: 7
+      - name: Capture every management section on desktop and mobile
+        if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
+        run: npx playwright test --grep "captures and checks every management tab" --retries=0
+      - name: Upload complete management screenshot review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: factory-tycoon-management-screenshots
+          path: screenshots/management-*.png
+          if-no-files-found: warn
+          compression-level: 9
+          retention-days: 7
+
       - name: Commit visual evidence independently of regression tests
         if: always()
         run: |
