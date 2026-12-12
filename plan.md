@@ -807,3 +807,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [~] Mobilný portrait záber stále ukazuje veľký HUD/tutorial a obmedzenú plochu mapy. Je to evidovaný odložený UX nález; neblokuje dokončenie SVG katalógu budov.
 
 **Výsledok:** SVG katalóg a náhľad všetkých dostupných typov aj špeciálnych stavebných etáp sú vizuálne schválené podľa aktuálneho screenshotu. Ďalšie kroky sa vracajú k zostávajúcej grafike Mapy 1; kompletný regresný/herný audit zostáva v samostatnej fáze pred vydaním.
+
+
+## 12. 12. 2026 — Ambientné animácie budov
+- [x] Pridaný samostatný `Render/building-animation-renderer.js`: jemné, vizuálne-only animácie kupoly habitatov, pestovateľských svetiel skleníka, skenovania skladu, hologramu rekreačného centra, pulzu kliniky, antény logistiky a toku smerovačov.
+- [x] Animácie sú vykresľované priamo v canvas vrstve existujúceho SVG sprite; bez particle objektov, timerov, zásahu do simulácie alebo ukladania do save.
+- [x] Existujúce špecifické animácie výrobných strojov (ťažobný vrták, generátor, pec, rafinéria, assembler, reaktor) zostávajú v ich samostatnej vrstve; HUB, pec a štartovací modul si ponechávajú vlastné štrukturálne efekty.
+- [ ] Vizuálne doladiť intenzitu a umiestnenie efektov na desktop/mobile screenshotoch; potom rozšíriť animácie iba tam, kde budova pôsobí staticky.
+- Poznámka k výkonu: efekty používajú niekoľko canvas primitív na viditeľnú budovu, bez ďalších DOM elementov a bez samostatného herného ticku.
