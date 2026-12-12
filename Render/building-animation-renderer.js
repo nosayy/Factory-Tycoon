@@ -129,3 +129,115 @@ export function drawBuildingAmbientAnimation(ctx, type, px, py, tile, width, hei
   ctx.restore();
   return true;
 }
+
+
+// Motion accents for the four unique Map 1 facilities. They are deliberately
+// drawn after the authored special-structure sprites so every effect remains visible.
+export function drawSpecialStructureAmbientAnimation(ctx, kind, rect, tile, time, state = null) {
+  if (!rect || !(tile > 0)) return false;
+  const x = rect.x * tile;
+  const y = rect.y * tile;
+  const w = Math.max(1, Number(rect.w) || 1) * tile;
+  const h = Math.max(1, Number(rect.h) || 1) * tile;
+  const cx = x + w * 0.5;
+  const pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  if (kind === "hub") {
+    // Docking guidance rotates slowly around the central command core.
+    const angle = time * 0.34;
+    ctx.globalAlpha = 0.42;
+    ctx.strokeStyle = "#7dd3fc";
+    ctx.lineWidth = Math.max(1.2, tile * 0.018);
+    ctx.setLineDash([tile * 0.11, tile * 0.075]);
+    ctx.beginPath();
+    ctx.ellipse(cx, y + h * 0.69, w * 0.64, h * 0.27, angle * 0.08, angle, angle + Math.PI * 1.45);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = 0; i < 3; i++) {
+      const a = angle + i * Math.PI * 2 / 3;
+      const px = cx + Math.cos(a) * w * 0.62;
+      const py = y + h * 0.69 + Math.sin(a) * h * 0.25;
+      ctx.globalAlpha = 0.35 + pulse * 0.55;
+      ctx.fillStyle = "#a5f3fc";
+      ctx.beginPath(); ctx.arc(px, py, Math.max(1.5, tile * 0.025), 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (kind === "furnace") {
+    // Heat shimmer and two drifting embers rise from the working chimney.
+    const stage = Math.max(0, Math.min(3, Number(state?.stage) || 0));
+    if (stage >= 2) {
+      for (let i = 0; i < 3; i++) {
+        const travel = (time * (0.17 + i * 0.035) + i * 0.34) % 1;
+        const sx = x + tile * (0.64 + i * 0.075) + Math.sin(time * 1.7 + i) * tile * 0.025;
+        const sy = y + tile * (0.5 - travel * 0.32);
+        ctx.globalAlpha = (1 - travel) * (0.22 + pulse * 0.18);
+        ctx.fillStyle = i === 1 ? "#fde68a" : "#fb923c";
+        ctx.beginPath(); ctx.arc(sx, sy, tile * (0.025 + (1 - travel) * 0.012), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 0.18 + pulse * 0.12;
+      ctx.strokeStyle = "#fdba74";
+      ctx.lineWidth = Math.max(1, tile * 0.012);
+      ctx.beginPath();
+      ctx.ellipse(x + tile * 0.49, y + tile * 1.27, tile * (0.23 + pulse * 0.025), tile * 0.1, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (kind === "expedition") {
+    // Active expeditions send a visible beacon pulse; idle radar keeps a soft sweep.
+    const mission = state?.mission || {};
+    const active = mission.status === "active";
+    const ready = mission.status === "ready";
+    const color = ready ? "#86efac" : active ? "#fbbf24" : "#67e8f9";
+    const phase = (time * (active ? 0.8 : 0.42)) % 1;
+    ctx.globalAlpha = 0.42 * (1 - phase);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.2, tile * 0.025);
+    ctx.beginPath();
+    ctx.ellipse(x + tile * 1.08, y + tile * 0.38, tile * (0.2 + phase * 0.36), tile * (0.09 + phase * 0.16), 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 0.75 + pulse * 0.2;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x + tile * 1.08, y + tile * 0.38, tile * 0.035, 0, Math.PI * 2); ctx.fill();
+  } else if (kind === "market") {
+    // The trade counter animates its weighing needle and passing credit tokens.
+    const needle = Math.sin(time * 1.7) * 0.34;
+    ctx.strokeStyle = "#fde68a";
+    ctx.lineWidth = Math.max(1.5, tile * 0.025);
+    ctx.beginPath();
+    ctx.moveTo(x + tile * 0.52, y + tile * 1.53);
+    ctx.lineTo(x + tile * (0.52 + needle * 0.22), y + tile * 1.43);
+    ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const travel = (time * 0.2 + i / 3) % 1;
+      const tx = x + tile * (0.34 + travel * 0.62);
+      const ty = y + tile * 1.72 - Math.sin(travel * Math.PI) * tile * 0.035;
+      ctx.globalAlpha = 0.24 + (1 - travel) * 0.55;
+      ctx.fillStyle = "#fcd34d";
+      ctx.beginPath(); ctx.arc(tx, ty, tile * 0.022, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (kind === "launch") {
+    // Charging coils emit travelling arcs; the finished module gets a wider halo.
+    const completed = Boolean(state?.completed);
+    const radius = tile * (completed ? 0.62 : 0.38);
+    ctx.globalAlpha = 0.2 + pulse * 0.22;
+    ctx.strokeStyle = completed ? "#86efac" : "#67e8f9";
+    ctx.lineWidth = Math.max(1.2, tile * 0.02);
+    ctx.setLineDash([tile * 0.08, tile * 0.065]);
+    ctx.beginPath();
+    ctx.ellipse(cx, y + tile * 1.02, radius, radius * 0.3, 0, time * 0.5, time * 0.5 + Math.PI * 1.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = 0; i < 2; i++) {
+      const a = time * 1.2 + i * Math.PI;
+      ctx.globalAlpha = 0.55 + pulse * 0.35;
+      ctx.fillStyle = completed ? "#bbf7d0" : "#a5f3fc";
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * radius, y + tile * 1.02 + Math.sin(a) * radius * 0.3, tile * 0.025, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+  return true;
+}
