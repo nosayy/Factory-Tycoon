@@ -18,6 +18,7 @@ import { setupColonyGuide } from "./Ui/guide.js";
 import { CoopManager } from "./Coop/coopManager.js";
 import { setupMobile } from "./Ui/mobile.js";
 import { setupMinimap } from "./Ui/minimap.js";
+import { BUILDINGS } from "./Data/buildings.js";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, stopAmbientAudio } from "./Core/audio.js";

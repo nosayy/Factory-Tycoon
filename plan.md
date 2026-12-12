@@ -10,6 +10,7 @@
 - [x] Stavebný/demolačný dosah zväčšený na 5,5 políčka a zobrazený prerušovaným kruhom; náhľad mimo dosahu sa zafarbí načerveno a označí MIMO DOSAHU.
 - [ ] Overiť v Chromium na mobile/tablete, doladiť reálne prekrytia a kameru/štítky podľa herného screenshotu.
 - [x] Plávajúce štítky špeciálnych budov sú pevne ukotvené k ich svetovej pozícii; pri pohybe hráča sa už nepreskupujú podľa HUD kolízií. Zmenšená typografia a zachované tmavé pozadie s tenkým rámikom.
+- [x] Doplnený import katalógu budov pre živú kartu stavebného plánu v HUD.
 
 ## Kompletná náhrada astronauta — 12. 12. 2026
 
