@@ -1014,3 +1014,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Po CI overiť stabilitu payloadu a neskôr zmerať reálnu sieťovú záťaž pri väčšom počte budov a kolonistov.
 
 - [x] Prvý test novej pece odhalil iba chybný očakávaný zostatok v regresnom teste (po dvoch spracovaných železných rudách zostáva 1 z pôvodných 3); opravené očakávanie, logika pece ostáva zachovaná.
+
+
+## 12. 12. 2026 — Odľahčenie hlavnej hernej slučky
+- [x] Odstránené opakované meranie veľkosti canvasu a prepisovanie jeho transformácie z každej snímky; rozmery canvasu sa menia cez resize/orientation/graphics udalosti.
+- [x] Meranie bezpečných okrajov HUD sa obnovuje každých 250 ms namiesto každej snímky.
+- [x] DOM HUD sa synchronizuje 10× za sekundu a minimapa 5× za sekundu; samotné vykresľovanie a simulácia zostávajú v plnej frekvencii.
+- [ ] Overiť Chromium gameplay testy a zmerať FPS/čas snímky na tablete; zníženie práce DOM je optimalizácia, nie zatiaľ potvrdené číslo FPS.

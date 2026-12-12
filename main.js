@@ -453,6 +453,9 @@ let lastTime = performance.now();
 let diagnosticTimer = 0;
 let saveTimer = 0;
 let uiSyncTimer = 0;
+let layoutSyncTimer = 0;
+let hudSyncTimer = 0;
+let minimapSyncTimer = 0;
 const machineAudioLevels = new Map();
 const beltAudioLevels = new Map();
 let machineAudioPrimed = false;
@@ -529,6 +532,9 @@ function loop(now) {
   const rawFrameDelta = Math.max(0.001, (now - lastTime) / 1000);
   const dt = Math.min(0.05, rawFrameDelta);
   lastTime = now;
+  layoutSyncTimer += dt;
+  hudSyncTimer += dt;
+  minimapSyncTimer += dt;
 
   // Keep pause state in the animation-loop scope so every loop section can read it.
   let isPausedByUi = false;
@@ -546,12 +552,24 @@ function loop(now) {
       coopManager.update(dt);
     }
     if (ctx) {
-      resizeCanvas();
       const { vw, vh } = getCanvasViewport();
+      // Canvas dimensions are updated by resize/orientation events, not every frame.
+      // HUD safe-area measurements only need refreshing when the layout can change.
+      if (layoutSyncTimer >= 0.25) {
+        layoutSyncTimer = 0;
+        updateDisplayLayout(vw, vh);
+      }
       renderGame(ctx, state, vw, vh, { ...getGraphicsSettings(), hudRects: collectVisibleHudRects() });
     }
-    updateHud();
-    minimapApi?.update?.();
+    // DOM-heavy HUD and minimap work is intentionally decoupled from the render FPS.
+    if (hudSyncTimer >= 0.1) {
+      hudSyncTimer = 0;
+      updateHud();
+    }
+    if (minimapSyncTimer >= 0.2) {
+      minimapSyncTimer = 0;
+      minimapApi?.update?.();
+    }
   } catch (err) {
     fatalError = `Loop: ${err?.message || err}`;
   debugConsole.add("error", fatalError, "loop-setup");
