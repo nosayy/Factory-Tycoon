@@ -1301,3 +1301,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Skrátená hlavička a odstránený dlhý technický podnadpis; text už nemá zaberať miesto tlačidlu zatvorenia.
 - [x] Zjednotená veľkosť a rozloženie navigačných ikon pre dotykové ovládanie.
 - [ ] Overiť manažment na Android zariadení screenshot testom.
+
+
+## Výskum — prehľadnejšie rozbaliteľné technológie (12. 12. 2026)
+- [x] Zoznam technológií už nezobrazuje všetky opisy, materiály a tlačidlá naraz.
+- [x] Každá technológia má kompaktný riadok s názvom a stavom; požiadavky a spustenie sa zobrazia až po rozbalení konkrétnej položky.
+- [x] Materiály sú usporiadané do čitateľnej dvojstĺpcovej mriežky na mobile.
+- [ ] Po nasadení overiť rozbalenie kariet, filtre a spustenie výskumu na Android zariadení.

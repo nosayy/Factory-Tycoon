@@ -1087,11 +1087,14 @@ export function setupManagementUi(state) {
             : `◈ VYŽADUJE: ${(archaeology < (Number(node.requiresArchaeologyData) || 0)) ? node.requiresArchaeologyData + " ARCHÍVNYCH DÁT" : (RESEARCH_NODES[node.requires]?.name || "PREDCHÁDZAJÚCI VÝSKUM")}`}</span>`
         : `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}><span aria-hidden="true">ϟ</span>${canAfford ? "SPUSTIŤ VÝSKUM" : "CHÝBAJÚ MATERIÁLY"}</button>`;
       return `
-        <article class="research-node research-node--${status}" data-research-state="${status}">
-          <div class="research-node__heading">
-            <h3>${node.name.replace(/\\s*\\([^)]*\\)/g, "")}</h3>
-            <span class="research-node__status">${isUnlocked ? "DOKONČENÉ" : reqMet ? "DOSTUPNÉ" : "ZAMKNUTÉ"}</span>
-          </div>
+        <details class="research-node research-node--${status}" data-research-state="${status}">
+          <summary class="research-node__summary">
+            <div class="research-node__heading">
+              <h3>${node.name.replace(/\\s*\\([^)]*\\)/g, "")}</h3>
+              <span class="research-node__status">${isUnlocked ? "DOKONČENÉ" : reqMet ? "DOSTUPNÉ" : "ZAMKNUTÉ"}</span>
+            </div>
+            <span class="research-node__expand" aria-hidden="true">⌄</span>
+          </summary>
           <p class="research-node__description">${node.desc}</p>
           <div class="research-node__materials">
             <h4>POTREBNÉ MATERIÁLY</h4>
@@ -1099,7 +1102,7 @@ export function setupManagementUi(state) {
           </div>
           ${node.rewardCredits ? `<div class="research-reward"><span aria-hidden="true">◉</span> ODMENA ZA VÝSKUM: +${node.rewardCredits} CR</div>` : ""}
           <div class="research-node__footer">${action}</div>
-        </article>
+        </details>
       `;
     };
 
