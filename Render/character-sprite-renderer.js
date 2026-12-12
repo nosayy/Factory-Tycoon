@@ -80,8 +80,22 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   ctx.save();
   ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
   ctx.beginPath();
-  ctx.ellipse(cx, groundY + tile * 0.015, tile * 0.27, tile * 0.075, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + tile * 0.04, groundY + tile * 0.02, tile * 0.28, tile * 0.078, 0, 0, Math.PI * 2);
   ctx.fill();
+  // Life-support backpack thruster puff trails behind the movement direction.
+  if (moving) {
+    const flicker = 0.65 + 0.35 * Math.sin(time * 38);
+    const backX = cx - Math.cos(angle) * tile * 0.2;
+    const backY = groundY - size * 0.34 - Math.sin(angle) * tile * 0.05;
+    ctx.fillStyle = `rgba(125, 211, 252, ${0.2 * flicker})`;
+    ctx.beginPath();
+    ctx.ellipse(backX, backY, tile * 0.1, tile * 0.06 * flicker + tile * 0.02, angle, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = `rgba(240, 249, 255, ${0.5 * flicker})`;
+    ctx.beginPath();
+    ctx.ellipse(backX, backY, tile * 0.04, tile * 0.025, angle, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(
     image,
@@ -117,6 +131,12 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
       ctx.lineTo(endX + Math.cos(sa) * len, endY + Math.sin(sa) * len);
       ctx.stroke();
     }
+    // Glowing impact point at the beam tip.
+    ctx.fillStyle = options.workProfile?.color || "#fbbf24";
+    ctx.globalAlpha = 0.25 + pulse * 0.3;
+    ctx.beginPath();
+    ctx.ellipse(endX, endY, tile * 0.09, tile * 0.05, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.globalAlpha = 1;
   }
   ctx.restore();
