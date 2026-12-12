@@ -436,7 +436,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#btn-close-mgmt").click();
   });
 
-  test("skutočný pohyb k ložisku, ručná ťažba a výber suroviny v batohu", async ({ page, isMobile }) => {
+  test("skutočný pohyb k ložisku, ručná ťažba a výber dostupnej suroviny v batohu", async ({ page, isMobile }) => {
     // This journey includes real movement, mining ticks and inventory UI; allow
     // extra headroom on shared CI runners without slowing successful runs.
     test.setTimeout(60_000);
@@ -483,10 +483,12 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#btn-backpack").click();
     await expect(page.locator("#satisfactory-drawer")).toBeVisible();
     const copper = page.locator('#satisfactory-drawer [data-select-item="copper_ore"]');
-    await expect(copper).toBeVisible();
-    await copper.click();
+    await expect(copper).toBeDisabled();
+    const iron = page.locator('#satisfactory-drawer [data-select-item="iron_ore"]');
+    await expect(iron).toBeEnabled();
+    await iron.click();
     const selected = await page.evaluate(() => window.__factoryDebugSnapshot?.());
-    expect(selected.player.activeItem).toBe("copper_ore");
+    expect(selected.player.activeItem).toBe("iron_ore");
     await page.locator("#btn-close-inv").click();
   });
 
