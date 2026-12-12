@@ -1,7 +1,7 @@
 import { getBuildingFootprint, canPlaceBuilding, getBuildingAt } from "../Core/simulation.js";
 import { getBuildingSpriteIndex } from "./visual-profiles.js";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
-import { drawBuildingAtlasSprite, isBuildingAtlasReady } from "./atlas-renderer.js";
+import { drawBuildingAtlasSprite, isBuildingAtlasReady } from "./atlas-renderer.js?v=atlas-debug-fix-20261212";
 import { drawDirArrow } from "./machine-renderer.js";
 
 export function drawBuildPreview(ctx, state, tile) {

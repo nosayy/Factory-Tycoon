@@ -319,7 +319,11 @@ export function installDebugConsole() {
   const markSaveButton = root.querySelector("#factory-debug-mark-save");
   markSaveButton?.addEventListener("click", (event) => {
     event.preventDefault();
+    event.stopPropagation();
     saveIssueMarker();
+  });
+  markInput?.addEventListener("input", () => {
+    if (summary?.textContent === "Najprv napíš, čo sa pokazilo.") summary.textContent = "Stlač ULOŽIŤ OZNAČENIE a problém sa pridá do reportu.";
   });
   markForm?.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -373,48 +377,48 @@ export function installDebugConsole() {
     }
     copyFallbackText.value = output;
     copyFallback.classList.remove("hidden");
-    copyFallbackText.focus();
+    copyFallbackText.removeAttribute("readonly");
+    copyFallbackText.focus({ preventScroll: true });
     copyFallbackText.select();
     copyFallbackText.setSelectionRange(0, copyFallbackText.value.length);
-    summary.textContent = "Automatické kopírovanie je blokované. Podrž text reportu a vyber Kopírovať.";
+    summary.textContent = "Text reportu je označený. Podrž označený text a vyber Kopírovať.";
   };
-  copyButton?.addEventListener("click", async () => {
+  copyButton?.addEventListener("click", () => {
     const output = JSON.stringify(store.getReport(), null, 2);
-    try {
-      if (navigator.clipboard?.writeText && window.isSecureContext) {
-        await navigator.clipboard.writeText(output);
-        copyFallback?.classList.add("hidden");
-        summary.textContent = "Kompletný JSON report skopírovaný do schránky.";
-        return;
-      }
-    } catch (_) {
-      // Continue with the legacy copy command, then expose a selectable field.
-    }
-    let copied = false;
+    // Keep this attempt synchronous inside the tap; async clipboard rejection can lose Android user activation.
     const temporary = document.createElement("textarea");
     temporary.value = output;
-    temporary.setAttribute("readonly", "");
     temporary.setAttribute("aria-label", "Diagnostický report na skopírovanie");
-    temporary.style.cssText = "position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0;";
+    temporary.style.cssText = "position:fixed;left:8px;top:8px;width:2px;height:2px;opacity:.01;z-index:2147483647;";
     document.body.appendChild(temporary);
-    temporary.focus();
+    temporary.focus({ preventScroll: true });
     temporary.select();
     temporary.setSelectionRange(0, temporary.value.length);
+    let copied = false;
     try { copied = Boolean(document.execCommand?.("copy")); } catch (_) {}
     temporary.remove();
     if (copied) {
       copyFallback?.classList.add("hidden");
       summary.textContent = "Kompletný JSON report skopírovaný do schránky.";
-    } else {
-      showCopyFallback(output);
+      return;
+    }
+    // Show a visible selectable field immediately while the tap is still active.
+    showCopyFallback(output);
+    if (navigator.clipboard?.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(output).then(() => {
+        copyFallback?.classList.add("hidden");
+        summary.textContent = "Kompletný JSON report skopírovaný do schránky.";
+      }).catch(() => {
+        // The visible selected text remains available for Android's native Copy menu.
+      });
     }
   });
   root.querySelector("#factory-debug-copy-select")?.addEventListener("click", () => {
     if (!copyFallbackText) return;
-    copyFallbackText.focus();
+    copyFallbackText.focus({ preventScroll: true });
     copyFallbackText.select();
     copyFallbackText.setSelectionRange(0, copyFallbackText.value.length);
-    summary.textContent = "Text reportu je označený. Podrž ho a zvoľ Kopírovať.";
+    summary.textContent = "Celý report je označený. Podrž text a zvoľ Kopírovať.";
   });
   root.querySelector("#factory-debug-copy-close")?.addEventListener("click", () => {
     copyFallback?.classList.add("hidden");

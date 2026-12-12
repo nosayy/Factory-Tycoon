@@ -1,6 +1,6 @@
 import { ITEMS } from "../Data/items.js";
 import { getSpecialStructureTileBounds } from "../Data/specialStructureGeometry.js?v=special-geometry-v1";
-import { drawBuildingAtlasSprite, drawRuinAtlasSprite, drawSpecialStructureSprite, drawStructureSvgSprite } from "./atlas-renderer.js";
+import { drawBuildingAtlasSprite, drawRuinAtlasSprite, drawSpecialStructureSprite, drawStructureSvgSprite } from "./atlas-renderer.js?v=atlas-debug-fix-20261212";
 import { drawSpecialStructureAmbientAnimation } from "./building-animation-renderer.js";
 import { getRuinLandmarkScale } from "./biome-profiles.js";
 import { getDroneDockPoint, getDroneRoutePoints, getDroneFlightProfile, pickHudSafeLabelBox } from "./visual-profiles.js";
@@ -39,7 +39,7 @@ import {
   drawMachineStatusIndicator,
   drawSpriteMachineActivity,
   drawProductionMachineUnrotated
-} from "./machine-renderer.js";
+} from "./machine-renderer.js?v=atlas-debug-fix-20261212";
 
 export function drawWorldStructure(ctx, tile, rect, fillColor, borderColor, title, subtitleLines = [], options = {}) {
   const px = rect.x * tile;

@@ -8,7 +8,7 @@ import {
   applyClientCoopAck,
   isBuildingUnlocked
 } from "./Core/simulation.js";
-import { renderGame, floatingActionButtons } from "./Render/renderer.js";
+import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=atlas-debug-fix-20261212";
 import { setupControls } from "./Ui/controls.js";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
@@ -23,7 +23,7 @@ import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, stopAmbientAudio } from "./Core/audio.js";
 import { getDaylight } from "./Core/environment.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
-import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js";
+import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js?v=debug-controls-fix-20261212";
 
 const debugConsole = installDebugConsole();
 const canvas = document.getElementById("gameCanvas");

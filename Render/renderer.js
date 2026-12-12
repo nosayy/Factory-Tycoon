@@ -10,7 +10,7 @@ import { drawEngineerAvatarSprite } from "./character-renderer.js?v=robot-equipm
 import { drawDroneAvatarSprite } from "./drone-renderer.js?v=robot-equipment-v2";
 import { drawColonists, drawPlayerPath, drawPlayerAvatars } from "./actor-renderer.js";
 import { drawWorldLayer } from "./world-layer-renderer.js?v=belt-square-elbow-v13";
-import { drawBuildPreview } from "./build-preview-renderer.js";
+import { drawBuildPreview } from "./build-preview-renderer.js?v=atlas-debug-fix-20261212";
 import { drawFogAndDiscovery } from "./fog-renderer.js";
 import { drawWeatherOverlay } from "./weather-renderer.js";
 import { MAP_SIZE, getTileSize } from "../Core/state.js";
@@ -102,13 +102,13 @@ import {
   drawRuinAtlasSprite,
   drawBiomeDecorationAtlas,
   drawBuildingAtlasSprite
-} from "./atlas-renderer.js";
+} from "./atlas-renderer.js?v=atlas-debug-fix-20261212";
 export {
   getBiomeTerrainAtlasIndex,
   getResourceAtlasIndex,
   getRuinAtlasIndex,
   getBiomeDecorationAtlasIndex
-} from "./atlas-renderer.js";
+} from "./atlas-renderer.js?v=atlas-debug-fix-20261212";
 
 
 export const floatingActionButtons = [];
@@ -186,7 +186,7 @@ import {
   getHubPerimeterVisualProfile,
   drawHubPerimeter,
   drawHubStructure
-} from "./structure-renderer.js";
+} from "./structure-renderer.js?v=atlas-debug-fix-20261212";
 export {
   getFurnaceConstructionStage,
   getLaunchModuleVisualStage,
@@ -198,7 +198,7 @@ export {
   getBuildingGroundIdentity,
   getBuildingGroundApron,
   getHubPerimeterVisualProfile
-} from "./structure-renderer.js";
+} from "./structure-renderer.js?v=atlas-debug-fix-20261212";
 
 export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
   const animationTime = performance.now() * 0.001;

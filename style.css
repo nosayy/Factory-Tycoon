@@ -3368,3 +3368,32 @@ html.debug-mode #factory-debug-toggle { display: flex; }
   font-weight: 700;
   touch-action: manipulation;
 }
+
+
+/* Debug controls: keep the diagnostic report selectable on touch devices. */
+html.debug-mode #factory-debug,
+html.debug-mode #factory-debug * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+html.debug-mode #factory-debug-panel,
+html.debug-mode #factory-debug-list,
+html.debug-mode #factory-debug-copy-fallback {
+  pointer-events: auto !important;
+  touch-action: pan-y !important;
+}
+html.debug-mode #factory-debug-copy-text {
+  min-height: 120px !important;
+  height: 150px !important;
+  overflow: auto !important;
+  white-space: pre !important;
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+  touch-action: pan-y !important;
+}
+html.debug-mode #factory-debug-mark-input {
+  pointer-events: auto !important;
+  touch-action: auto !important;
+}

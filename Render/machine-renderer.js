@@ -1,6 +1,6 @@
 import { BUILDINGS } from "../Data/buildings.js";
 import { ITEMS } from "../Data/items.js";
-import { drawBuildingAtlasSprite } from "./atlas-renderer.js";
+import { drawBuildingAtlasSprite } from "./atlas-renderer.js?v=atlas-debug-fix-20261212";
 import { getBuildingSpriteBounds, getBuildingSpriteIndex, getMinerConveyorLinkProfile } from "./visual-profiles.js";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
 import {
