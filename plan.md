@@ -885,3 +885,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Zjednotená hrúbka vybraných okrajov na jemnejšiu úroveň; bežné farebné identifikačné línie budov zostali zachované.
 - [x] Kontrola zdrojového súboru potvrdila, že v týchto výberových vetvách už nezostali priame biele obrysy.
 - [ ] Vizuálne potvrdiť vzhľad v reálnom hernom screenshote 390×844 a skontrolovať výber objektov dotykom; lokálny Chromium/Playwright v tomto prostredí stále nie je dostupný.
+
+
+## 12. 12. 2026 — Jemnejšie atlasové hrany a kontaktné tiene
+- [x] V `Assets/building-atlas.svg` znížený kontrast hornej hrany spoločnej podstavy, vnútorného obrysu a prerušovaného servisného pásu. Izometrické bevel hrany a materiálové rozlíšenie zostávajú zachované.
+- [x] Skrátený a zjemnený drop shadow spoločnej podstavy budov (menší posun, menšie rozmazanie a nižšia nepriehľadnosť), aby objekty nepôsobili ako plávajúce nálepky.
+- [x] V `Assets/special-structure-atlas.svg` zmenšené rozmazanie kontaktného tieňa špeciálnych stavieb.
+- [ ] Vizuálne porovnať všetky atlasové budovy na reálnom hernom screenshote; úprava SVG zdrojov sama osebe ešte nie je vizuálne schválenie.
