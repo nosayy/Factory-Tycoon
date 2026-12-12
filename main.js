@@ -19,6 +19,7 @@ import { CoopManager } from "./Coop/coopManager.js";
 import { setupMobile } from "./Ui/mobile.js";
 import { setupMinimap } from "./Ui/minimap.js";
 import { BUILDINGS } from "./Data/buildings.js";
+import { getBiomeRegionAt } from "./Data/planets.js";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, stopAmbientAudio } from "./Core/audio.js";
@@ -79,6 +80,81 @@ if (window.__factoryDebugMode === true) {
     state.credits = Math.max(Number(state.credits) || 0, 9999);
     return true;
   };
+
+  const setDebugCamera = (x, y, zoom = 1) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+    state.camera = { x, y };
+    state.cameraFocus = null;
+    state.playerMoveTarget = null;
+    state.playerPath = [];
+    state.hoverTile = null;
+    state.zoom = Math.max(0.6, Math.min(1.8, zoom));
+    return true;
+  };
+
+  window.__factoryDebugVisitStarterBase = () => {
+    const hub = state.hub || { x: 10, y: 8, w: 2, h: 2 };
+    return setDebugCamera(hub.x + (hub.w || 2) / 2, hub.y + (hub.h || 2) / 2, 1.2);
+  };
+
+  window.__factoryDebugVisitBuildingShowcase = () => {
+    const structures = [state.hub, state.furnaceSite, state.expeditionPad, state.marketPost, state.launchPad,
+      ...(state.placedBuildings || [])].filter(item => item && Number.isFinite(Number(item.x)) && Number.isFinite(Number(item.y)));
+    if (!structures.length) return false;
+    const minX = Math.min(...structures.map(item => Number(item.x)));
+    const minY = Math.min(...structures.map(item => Number(item.y)));
+    const maxX = Math.max(...structures.map(item => Number(item.x) + Math.max(1, Number(item.w) || 1)));
+    const maxY = Math.max(...structures.map(item => Number(item.y) + Math.max(1, Number(item.h) || 1)));
+    return setDebugCamera((minX + maxX) / 2, (minY + maxY) / 2, 0.9);
+  };
+
+  const qaColonistIds = new Set();
+  window.__factoryDebugPopulateBotsNearCamera = () => {
+    if (!Array.isArray(state.colony?.colonists)) return 0;
+    state.colony.colonists = state.colony.colonists.filter(colonist => !qaColonistIds.has(colonist.id));
+    qaColonistIds.clear();
+    const hub = state.hub || { x: 10, y: 8, w: 2, h: 2 };
+    const centerX = hub.x + (hub.w || 2) / 2;
+    const centerY = hub.y + (hub.h || 2) / 2;
+    const professions = ["botanist", "miner", "technician", "engineer", "logistician", "scout", "medic", "entertainer"];
+    for (let index = 0; index < 12; index++) {
+      const angle = (Math.PI * 2 * index) / 12;
+      const id = "qa-visual-colonist-" + index;
+      qaColonistIds.add(id);
+      state.colony.colonists.push({
+        id,
+        name: "QA-" + String(index + 1).padStart(2, "0"),
+        profession: professions[index % professions.length],
+        morale: 82,
+        sick: false,
+        __qaPosition: { x: centerX + Math.cos(angle) * 3.2, y: centerY + Math.sin(angle) * 2.6 }
+      });
+    }
+    return qaColonistIds.size;
+  };
+
+  window.__factoryDebugClearQaBots = () => {
+    if (!Array.isArray(state.colony?.colonists)) return false;
+    state.colony.colonists = state.colony.colonists.filter(colonist => !qaColonistIds.has(colonist.id));
+    qaColonistIds.clear();
+    return true;
+  };
+
+  window.__factoryDebugVisitFullMap = () => setDebugCamera((Number(state.mapSize) || 80) / 2, (Number(state.mapSize) || 80) / 2, 0.6);
+
+  window.__factoryDebugVisitBiome = (biomeId) => {
+    const size = Number(state.mapSize) || 80;
+    let xTotal = 0, yTotal = 0, count = 0;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (getBiomeRegionAt(state.planetId, x, y)?.biome !== biomeId) continue;
+        xTotal += x + 0.5;
+        yTotal += y + 0.5;
+        count++;
+      }
+    }
+    return count > 0 && setDebugCamera(xTotal / count, yTotal / count, 1.0);
+  };
 }
 let fatalError = "";
 try {
@@ -123,7 +199,7 @@ function resetGame(slot = activeSaveSlot) {
   managementApi?.closeDrawer?.();
   transferApi?.closeModal?.();
   document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
-  document.querySelector('.cat-btn[data-cat="move"]')?.classList.add("active");
+  document.querySelector('.cat-btn[data-cat="belts"]')?.classList.add("active");
   document.getElementById("build-submenu")?.classList.add("hidden");
   lastAutoUnlocked = null;
   state.statusMessage = "Spustená nová hra na Aethel-4";
