@@ -20,7 +20,12 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop-chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "mobile-chromium", use: { ...devices["Pixel 7"], defaultBrowserType: "chromium", viewport: { width: 844, height: 390 } } }
+    { name: "mobile-chromium", use: { ...devices["Pixel 7"], defaultBrowserType: "chromium", viewport: { width: 844, height: 390 } } },
+    {
+      name: "player-video",
+      grep: /player movement video/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, video: "on" }
+    }
   ],
   webServer: {
     command: "npm run dev",
