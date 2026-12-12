@@ -55,7 +55,9 @@ jobs:
           mkdir -p screenshots
       - name: Capture astronaut directions, gameplay and full movement video before regression tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
-        run: npx playwright test --grep "player preview|player gameplay|player movement video" --retries=0
+        run: |
+          npx playwright test --project=desktop-chromium --grep "player preview: all eight facings|player gameplay: real keyboard movement" --retries=0
+          npx playwright test --project=player-video --retries=0
       - name: Upload requested visual evidence immediately
         if: always()
         uses: actions/upload-artifact@v6
