@@ -48,6 +48,8 @@ export function setupControls(canvas, state, options = {}) {
   let buildMode = false;
   state.buildMode = false;
   const btnBuildMode = document.getElementById("btn-build-mode");
+  const btnBuildExit = document.getElementById("btn-build-exit");
+  const btnDemolishTool = document.getElementById("btn-demolish-tool");
   function setBuildMode(enabled) {
     buildMode = Boolean(enabled);
     state.buildMode = buildMode;
@@ -84,6 +86,14 @@ export function setupControls(canvas, state, options = {}) {
     options.onBuildModeChange?.(buildMode);
   }
   btnBuildMode?.addEventListener("click", () => setBuildMode(!buildMode));
+  btnBuildExit?.addEventListener("click", () => setBuildMode(false));
+  btnDemolishTool?.addEventListener("click", () => {
+    if (!buildMode) return;
+    state.movingBuildingId = null;
+    state.selectedTool = "demolish";
+    state._explicitBuildingSelect = false;
+    ensurePreviewTile();
+  });
 
 
   function toCanvasCoords(clientX, clientY) {

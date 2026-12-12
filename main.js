@@ -412,21 +412,6 @@ function updateHud() {
     if (range) { range.textContent = state.hoverTile ? (inRange ? "DOSAH: V DOSAHU" : "MIMO DOSAHU") : "DOSAH: 5,5 POLÍČKA"; range.classList.toggle("out-of-range", Boolean(state.hoverTile) && !inRange); }
     if (cost) cost.textContent = def ? `${def.cost || 0} CR` : "— CR";
   }
-  const taskSummary = document.getElementById("task-summary");
-  const currentTask = getTutorialPrompt(state).text || "Preskúmaj AETHEL-4";
-  if (taskSummary) taskSummary.textContent = currentTask.replace(/\\s+/g, " ").slice(0, 68) + (currentTask.length > 68 ? "…" : "");
-  const buildCard = document.getElementById("build-preview-card");
-  if (buildCard) {
-    buildCard.classList.toggle("active", Boolean(state.buildMode));
-    const type = state.movingBuildingId ? state.placedBuildings?.find(b => b.id === state.movingBuildingId)?.type : state.selectedTool;
-    const def = type && BUILDINGS[type];
-    const inRange = Boolean(state.hoverTile && state.player && Math.hypot(state.player.x - state.hoverTile.x, state.player.y - state.hoverTile.y) <= 5.5);
-    const name = document.getElementById("build-preview-name"), effect = document.getElementById("build-preview-effect"), range = document.getElementById("build-preview-range"), cost = document.getElementById("build-preview-cost");
-    if (name) name.textContent = def?.name || (type === "demolish" ? "Demontáž" : "Vyber budovu");
-    if (effect) effect.textContent = def?.description || (type === "demolish" ? "Vyber objekt na rozobratie" : "Umiestnenie na mriežku AETHEL-4");
-    if (range) { range.textContent = state.hoverTile ? (inRange ? "DOSAH: V DOSAHU" : "MIMO DOSAHU") : "DOSAH: 5,5 POLÍČKA"; range.classList.toggle("out-of-range", Boolean(state.hoverTile) && !inRange); }
-    if (cost) cost.textContent = def ? `${def.cost || 0} CR` : "— CR";
-  }
 
   if (elOrder) {
     const activeOrder = state.orders?.activeId

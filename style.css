@@ -3494,3 +3494,10 @@ body.build-mode #build-submenu {display:flex !important;position:fixed;left:50%;
 body.build-mode #btn-place:disabled {opacity:.35;filter:grayscale(1);}
 @media (max-width:699px) { #hud-top {height:39px;} #hud-top .hud-pill {padding:3px 6px;font-size:9px;} .task-collapse {top:calc(49px + var(--safe-top));width:calc(100vw - 94px - var(--safe-left) - var(--safe-right));} .build-preview-card {top:calc(48px + var(--safe-top));width:calc(100vw - 170px);} #btn-build-mode {width:74px;height:74px;right:calc(12px + var(--safe-right));bottom:calc(12px + var(--safe-bottom));} #joystick-zone {width:96px;height:96px;left:calc(10px + var(--safe-left));} #btn-action {right:calc(18px + var(--safe-right)) !important;bottom:calc(94px + var(--safe-bottom)) !important;} }
 @media (max-height:460px) and (orientation:landscape) { #hud-top {height:34px;} #btn-build-mode {width:62px;height:62px;bottom:calc(7px + var(--safe-bottom));} #joystick-zone {width:82px;height:82px;bottom:calc(7px + var(--safe-bottom)) !important;} #btn-action {bottom:calc(74px + var(--safe-bottom)) !important;} body.build-mode #build-submenu {bottom:calc(44px + var(--safe-bottom));min-height:54px;} body.build-mode #hud-bottom {bottom:calc(4px + var(--safe-bottom));height:34px;} }
+
+/* Dedicated Build Mode exit and demolition tool */
+#btn-demolish-tool,#btn-build-exit {display:none !important;}
+body.build-mode #hud-controls #btn-demolish-tool,body.build-mode #hud-controls #btn-build-exit {display:flex !important;}
+body.build-mode #btn-demolish-tool {order:3;background:rgba(61,20,24,.96) !important;border-color:rgba(239,68,68,.8) !important;color:#fca5a5 !important;}
+body.build-mode #btn-build-exit {order:6;background:rgba(61,20,24,.96) !important;border-color:rgba(239,68,68,.8) !important;color:#fca5a5 !important;}
+body.build-mode #btn-cancel-move {order:7;}

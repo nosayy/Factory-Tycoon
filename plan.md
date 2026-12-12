@@ -5,6 +5,7 @@
 - [x] Hlavné ovládanie presunuté do úzkeho pravého doku; joystick ostáva v ľavej palcovej zóne a Build Mode má samostatné rozloženie.
 - [x] Pridaná plávajúca karta stavebného plánu a prémiové skosené kovové panely, farebné akcenty a hmatová odozva.
 - [x] Build Mode má voľné ťahanie kamery a pinch zoom (existujúce ovládanie zachované); po návrate do hry sa kamera plynulo vracia na hráča.
+- [x] Pridané samostatné tlačidlá BÚRAŤ a SPÄŤ v stavebnom nástrojovom stĺpci.
 - [x] Stavebný/demolačný dosah zväčšený na 5,5 políčka a zobrazený prerušovaným kruhom; náhľad mimo dosahu sa zafarbí načerveno a označí MIMO DOSAHU.
 - [ ] Overiť v Chromium na mobile/tablete, doladiť reálne prekrytia a samostatné kategórie stavebného docku.
 - [ ] Skontrolovať ukotvenie plávajúcich štítkov budov voči svetovým súradniciam.
