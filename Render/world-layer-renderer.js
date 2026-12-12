@@ -1,8 +1,7 @@
 import { BUILDINGS } from "../Data/buildings.js";
 import { drawItemSprite } from "./item-sprite-renderer.js";
 import { ITEMS, LAUNCH_PHASES } from "../Data/items.js";
-import { isTileUnlocked, getBiomeMiningMultiplier } from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
-import { getBiomeRegionAt } from "../Data/planets.js";
+import { isTileUnlocked } from "../Core/simulation.js?v=continuous-terrain-hazards-v1";
 import { getActiveLaunchRequirement, getResearchMultiplier } from "../Core/logistics.js";
 import { getDepositVisualProfile, getDepositVisualRadius } from "./biome-profiles.js";
 import { drawBiomeLandmark, drawOreDeposit } from "./biome-renderer.js";
@@ -102,15 +101,13 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
       dep.y + 0.5 - (state.player?.y ?? 0)
     ) <= radarRange;
     if (!inUnlockedZone && !radarDetected) continue;
-    const itemMeta = ITEMS[dep.item] || { color: "#94a3b8" };
     const cx = (dep.x + 0.5) * tile;
     const cy = (dep.y + 0.5) * tile;
-    const depositVisual = getDepositVisualProfile(dep, animationTime);
+    const depositVisual = getDepositVisualProfile(dep);
     const r = getDepositVisualRadius(tile, depositVisual.richness);
     // Deposits are embedded in the terrain: no floating aura, target ring,
     // richness circle or radar halo. Their actual mineral silhouette carries
     // the visual identity; radar only controls whether the deposit is visible.
-    const biomeMiningBonus = getBiomeMiningMultiplier(state, dep);
     const depositAlpha = inUnlockedZone ? 1 : (radarDetected ? 0.82 : 0.65);
     drawOreDeposit(ctx, dep.item, cx, cy, r, tile, animationTime, depositAlpha);
   }
