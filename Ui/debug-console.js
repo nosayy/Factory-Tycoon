@@ -285,8 +285,8 @@ export function installDebugConsole() {
   };
   // Debug menu entry is available only when the page was explicitly opened with ?debug.
   document.getElementById("btn-menu-debug")?.addEventListener("click", () => openPanel(true));
-  toggle.addEventListener("click", () => openPanel(panel.classList.contains("hidden")));
-  root.querySelector("#factory-debug-close")?.addEventListener("click", () => openPanel(false));
+  // Open/close is handled by the early capture listener in index.html so the
+  // console remains operable even if this module partially fails to initialize.
   root.querySelector("#factory-debug-clear")?.addEventListener("click", () => store.clear());
   const closeMarkForm = () => {
     markForm?.classList.add("hidden");

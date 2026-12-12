@@ -990,3 +990,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Minimapa dostala prístupný názov priamo na canvas; panel si ponecháva vlastný dynamický názov.
 - [x] Ukladanie teraz zapisuje aj `worldLayoutVersion`; predtým ho save payload vynechával a po načítaní sa opakovane zobrazovala hláška o migrácii mapy.
 - [ ] Znovu spustiť browser suite a potvrdiť opravy; pokračovať v audite co-op synchronizácie, pece, výkonu a vizuálu mapy.
+
+
+## 12. 12. 2026 — Oprava ovládania debug konzoly
+- [x] Druhý Chromium beh potvrdil, že unit testy, build, syntax a astronaut pohyb prešli; funkčný E2E beh zlyhal iba pri otvorení debug panela.
+- [x] Príčina: debug panel mal dva nezávislé režimy inicializácie. Zachytávací fallback v `index.html` prestal obsluhovať tlačidlá hneď, ako sa diagnostický modul označil za nainštalovaný; modulový handler sa v reálnom prehliadačovom behu neprejavil správne.
+- [x] Ovládanie otvorenia/zatvorenia presunuté do jedného skorého capture handlera; diagnostický modul naďalej vlastní obsah reportu, označenia a kopírovanie.
+- [ ] Opätovne spustiť Chromium regresné testy a následne pokračovať v overení hernej logiky.
