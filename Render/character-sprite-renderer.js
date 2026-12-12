@@ -1,5 +1,181 @@
 import { TEXTURE_ATLASES, getAtlasCellRect } from "./textureAtlases.js";
 
+
+const playerMotion = new WeakMap();
+const PLAYER_DIRECTIONS = Object.freeze(["S","SV","V","JV","J","JZ","Z","SZ"]);
+export function getPlayerDirectionName(dx, dy) {
+  const x = Number(dx) || 0, y = Number(dy) || 0;
+  if (Math.hypot(x, y) < 0.001) return "V";
+  const sector = (Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8;
+  return ["V","JV","J","JZ","Z","SZ","S","SV"][sector];
+}
+
+/** Draw the human-controlled astronaut as an articulated 8-way character. */
+export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
+  const key = options.facingKey && typeof options.facingKey === "object" ? options.facingKey : null;
+  const previous = key ? playerMotion.get(key) : null;
+  const dt = previous ? Math.max(0.001, Math.min(0.1, time - previous.time)) : 1 / 60;
+  const dx = previous ? x - previous.x : Number(options.dirX) || 0;
+  const dy = previous ? y - previous.y : Number(options.dirY) || 0;
+  const distance = Math.hypot(dx, dy);
+  const moving = options.forceWalk === true || distance > 0.0008;
+  let angle = previous?.angle ?? Math.atan2(Number(options.dirY) || 0, Number(options.dirX) || 0);
+  if (moving && distance > 0.0008) angle = Math.atan2(dy, dx);
+  else if (!previous && Math.hypot(Number(options.dirX) || 0, Number(options.dirY) || 0) > 0.001) {
+    angle = Math.atan2(Number(options.dirY), Number(options.dirX));
+  }
+  const phase = (previous?.phase || 0) + (moving ? (options.forceWalk ? dt * 8 : distance * Math.PI * 2 / 0.78) : 0);
+  if (key) playerMotion.set(key, { x, y, time, angle, phase });
+  const sector = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
+  const facingAngle = sector * Math.PI / 4;
+  const fx = Math.cos(facingAngle), fy = Math.sin(facingAngle);
+  const front = fy > 0.35;
+  const back = fy < -0.35;
+  const side = Math.abs(fx) > 0.72;
+  const scale = Math.max(18, tile * 0.92);
+  const cx = x * tile, groundY = y * tile + tile * 0.16;
+  const gait = moving ? Math.sin(phase) : 0;
+  const counter = moving ? Math.cos(phase) : 0;
+  const bob = moving ? (1 + Math.cos(phase * 2)) * tile * 0.018 : Math.sin(time * 2.2) * tile * 0.006;
+  const step = scale * 0.19 * gait;
+  const strideDepth = scale * 0.055 * gait * fy;
+  const armSwing = scale * 0.13 * gait;
+  const work = options.animState === "work" || options.animState === "mine";
+  const workPulse = 0.5 + 0.5 * Math.sin(time * 13);
+  ctx.save();
+  ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+  ctx.beginPath();
+  ctx.ellipse(cx, groundY + scale * 0.08, scale * 0.31, scale * 0.085, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.translate(cx, groundY - bob);
+  const facingRight = fx >= 0;
+  const backpackSide = side ? (facingRight ? -1 : 1) : 0;
+  // Jetpack is behind the suit: always visible from rear and in profile.
+  if (back || side || Math.abs(fy) < 0.35) {
+    ctx.fillStyle = "#263b49";
+    ctx.strokeStyle = "#142633";
+    ctx.lineWidth = Math.max(1, tile * 0.025);
+    ctx.beginPath();
+    if (side) ctx.roundRect(backpackSide * scale * 0.22 - scale * 0.11, -scale * 0.72, scale * 0.22, scale * 0.55, scale * 0.055);
+    else ctx.roundRect(-scale * 0.28, -scale * 0.72, scale * 0.56, scale * 0.54, scale * 0.07);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#78909d";
+    ctx.fillRect(side ? backpackSide * scale * 0.22 - scale * 0.07 : -scale * 0.19, -scale * 0.64, side ? scale * 0.14 : scale * 0.38, scale * 0.09);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(side ? backpackSide * scale * 0.22 - scale * 0.055 : -scale * 0.045, -scale * 0.46, scale * 0.09, scale * 0.12);
+  }
+  // Individually animated legs and boots, drawn before the torso.
+  const leg = (sign, z) => {
+    const strideX = side ? 0 : sign * step * 0.58;
+    const strideY = side ? sign * step * 0.58 : sign * strideDepth;
+    ctx.save();
+    ctx.translate(sign * scale * 0.105, scale * 0.27);
+    ctx.rotate((moving ? gait * sign : 0) * 0.24);
+    ctx.fillStyle = z ? "#334b5b" : "#1c303d";
+    ctx.strokeStyle = "#142633";
+    ctx.lineWidth = Math.max(1, tile * 0.018);
+    ctx.beginPath();
+    ctx.roundRect(-scale * 0.075 + strideX * 0.12, -scale * 0.01 + strideY, scale * 0.15, scale * 0.43, scale * 0.045);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#172a36";
+    ctx.beginPath();
+    ctx.roundRect(-scale * 0.09 + strideX, scale * 0.32 + strideY, scale * 0.19, scale * 0.12, scale * 0.04);
+    ctx.fill();
+    ctx.restore();
+  };
+  leg(-1, 0); leg(1, 1);
+  // Torso, shoulder armor and chest controls.
+  ctx.fillStyle = "#b9c9d2";
+  ctx.strokeStyle = "#344b59";
+  ctx.lineWidth = Math.max(1.2, tile * 0.028);
+  ctx.beginPath();
+  ctx.roundRect(-scale * 0.245, -scale * 0.48, scale * 0.49, scale * 0.69, scale * 0.105);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#718795";
+  ctx.fillRect(-scale * 0.205, -scale * 0.42, scale * 0.41, scale * 0.11);
+  if (front || (!back && !side)) {
+    ctx.fillStyle = "#123447";
+    ctx.fillRect(-scale * 0.115, -scale * 0.12, scale * 0.23, scale * 0.16);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(-scale * 0.065, -scale * 0.075, scale * 0.13, scale * 0.035);
+    ctx.fillStyle = "#fbbf24";
+    ctx.beginPath(); ctx.arc(0, scale * 0.095, scale * 0.025, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.fillStyle = "#263b49";
+    ctx.fillRect(-scale * 0.12, -scale * 0.24, scale * 0.24, scale * 0.28);
+    ctx.strokeStyle = "#78909d";
+    ctx.beginPath(); ctx.moveTo(-scale * 0.09, -scale * 0.16); ctx.lineTo(scale * 0.09, -scale * 0.16); ctx.stroke();
+  }
+  // Arms counter-swing against the legs; the working hand reaches forward.
+  const arm = (sign) => {
+    const isToolArm = sign === (facingRight ? 1 : -1);
+    const reach = work && isToolArm ? scale * (0.25 + workPulse * 0.09) : 0;
+    const swing = moving ? -armSwing * sign : 0;
+    const handX = sign * scale * 0.36 + swing + (side && isToolArm ? fx * reach : 0);
+    const handY = -scale * 0.18 + (moving ? armSwing * sign * 0.3 : 0) - (work && isToolArm ? reach * 0.55 : 0);
+    ctx.strokeStyle = "#d4e0e6";
+    ctx.lineWidth = scale * 0.105;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(sign * scale * 0.19, -scale * 0.37);
+    ctx.lineTo(handX, handY);
+    ctx.stroke();
+    ctx.fillStyle = "#263b49";
+    ctx.beginPath(); ctx.arc(handX, handY, scale * 0.067, 0, Math.PI * 2); ctx.fill();
+    return { x: handX, y: handY, active: isToolArm };
+  };
+  const leftHand = arm(-1), rightHand = arm(1);
+  // Helmet silhouette and directional visor: no white outer stroke or glow.
+  ctx.fillStyle = "#dce6eb";
+  ctx.strokeStyle = "#344b59";
+  ctx.lineWidth = Math.max(1.2, tile * 0.027);
+  ctx.beginPath(); ctx.arc(0, -scale * 0.67, scale * 0.235, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  if (front) {
+    ctx.fillStyle = "#0c293a";
+    ctx.beginPath(); ctx.ellipse(0, -scale * 0.61, scale * 0.17, scale * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#54c9e8";
+    ctx.beginPath(); ctx.ellipse(-scale * 0.035, -scale * 0.64, scale * 0.07, scale * 0.025, -0.2, 0, Math.PI * 2); ctx.fill();
+  } else if (side) {
+    const sign = facingRight ? 1 : -1;
+    ctx.fillStyle = "#0c293a";
+    ctx.beginPath(); ctx.ellipse(sign * scale * 0.14, -scale * 0.66, scale * 0.075, scale * 0.145, sign * 0.16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#54c9e8";
+    ctx.beginPath(); ctx.ellipse(sign * scale * 0.17, -scale * 0.69, scale * 0.026, scale * 0.055, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (!back) {
+    ctx.fillStyle = "#0c293a";
+    ctx.beginPath(); ctx.ellipse(fx * scale * 0.105, -scale * 0.62 + fy * scale * 0.045, scale * 0.14, scale * 0.075, fx * 0.3, 0, Math.PI * 2); ctx.fill();
+  }
+  // Rear helmet cap has no visor; a seam and radio fitting identify the back.
+  if (back) {
+    ctx.strokeStyle = "#718795";
+    ctx.lineWidth = Math.max(1, tile * 0.02);
+    ctx.beginPath(); ctx.arc(0, -scale * 0.67, scale * 0.15, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke();
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(-scale * 0.035, -scale * 0.69, scale * 0.07, scale * 0.06);
+  }
+  if (work) {
+    const hand = facingRight ? rightHand : leftHand;
+    ctx.strokeStyle = options.workProfile?.color || "#fbbf24";
+    ctx.lineWidth = Math.max(1.5, tile * 0.035);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(hand.x, hand.y);
+    ctx.lineTo(hand.x + fx * scale * (0.22 + workPulse * 0.12), hand.y + fy * scale * (0.22 + workPulse * 0.12));
+    ctx.stroke();
+    ctx.fillStyle = "#fff1b8";
+    ctx.beginPath(); ctx.arc(hand.x + fx * scale * 0.28, hand.y + fy * scale * 0.28, scale * (0.025 + workPulse * 0.018), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  if (options.label) {
+    ctx.save();
+    ctx.font = `700 ${Math.max(8, Math.floor(tile * 0.17))}px system-ui,sans-serif`;
+    ctx.textAlign = "center"; ctx.fillStyle = "#e6f1f5";
+    ctx.fillText(options.label, cx, groundY - scale * 1.08);
+    ctx.restore();
+  }
+  return true;
+}
+
 function loadAtlas(layout) {
   if (typeof Image === "undefined") return null;
   const image = new Image();
