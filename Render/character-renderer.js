@@ -61,6 +61,37 @@ function drawRobotEquipmentModule(ctx, unit, tile, profile) {
   ctx.restore();
 }
 
+function drawHumanColonist(ctx, x, y, tile, time, options = {}) {
+  const { fillColor = "#477b91", strokeColor = "#dbeafe", dirX = 1, dirY = 0, animState = "idle", label = "", statusLabel = "", workProfile = null, mineProgress = 0, hudLayout = null } = options;
+  const unit = getCharacterVisualUnit(tile, false);
+  const facing = getAvatarFacingPose(dirX, dirY);
+  const walking = animState === "walk" || animState === "run";
+  const working = animState === "mine" || animState === "work";
+  const gait = walking ? Math.sin(time * 10) : 0;
+  const cx = x * tile, cy = y * tile - (walking ? Math.abs(gait) * unit * .025 : 0);
+  const stride = gait * unit * .22, skin = options.skinColor || "#d9a27d", hair = options.hairColor || "#49352d";
+  const accent = workProfile?.color || options.accentColor || "#67e8f9";
+  ctx.save(); ctx.fillStyle = "rgba(0,0,0,.32)"; ctx.beginPath(); ctx.ellipse(cx,y*tile+unit*1.08,unit*.72,unit*.23,0,0,Math.PI*2); ctx.fill();
+  ctx.save(); ctx.translate(cx,cy); if(facing.mirrorX)ctx.scale(-1,1); ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.strokeStyle="#263746";ctx.lineWidth=unit*.22;ctx.beginPath();ctx.moveTo(-unit*.17,unit*.38);ctx.lineTo(-unit*.2+stride,unit*.92);ctx.moveTo(unit*.17,unit*.38);ctx.lineTo(unit*.2-stride,unit*.92);ctx.stroke();
+  ctx.strokeStyle="#c5d0d5";ctx.lineWidth=unit*.12;ctx.beginPath();ctx.moveTo(-unit*.2+stride,unit*.92);ctx.lineTo(-unit*.39+stride,unit*.98);ctx.moveTo(unit*.2-stride,unit*.92);ctx.lineTo(unit*.01-stride,unit*.98);ctx.stroke();
+  ctx.fillStyle=fillColor;ctx.strokeStyle=strokeColor;ctx.lineWidth=Math.max(1.2,tile*.035);ctx.beginPath();ctx.roundRect(-unit*.43,-unit*.42,unit*.86,unit*.91,unit*.19);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#d7e3e7";ctx.beginPath();ctx.moveTo(-unit*.14,-unit*.39);ctx.lineTo(0,-unit*.19);ctx.lineTo(unit*.14,-unit*.39);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#1e3442";ctx.fillRect(-unit*.31,-unit*.12,unit*.62,unit*.18);ctx.fillStyle=accent;ctx.fillRect(-unit*.23,-unit*.065,unit*.46,unit*.045);
+  const lift=working?unit*(.22+.06*Math.sin(time*13)):0,leftX=-unit*.55-stride*.45,rightX=unit*.55+stride*.45,leftY=unit*.12+stride*.25,rightY=unit*.1-stride*.25-lift;
+  ctx.strokeStyle=fillColor;ctx.lineWidth=unit*.2;ctx.beginPath();ctx.moveTo(-unit*.34,-unit*.24);ctx.lineTo(leftX,leftY);ctx.moveTo(unit*.34,-unit*.24);ctx.lineTo(rightX,rightY);ctx.stroke();
+  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(leftX,leftY,unit*.105,0,Math.PI*2);ctx.arc(rightX,rightY,unit*.105,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=skin;ctx.strokeStyle="#5b463b";ctx.lineWidth=Math.max(1,tile*.022);ctx.beginPath();ctx.arc(0,-unit*.62,unit*.29,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle=hair;ctx.beginPath();ctx.arc(0,-unit*.72,unit*.29,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#d6e0e5";ctx.strokeStyle="#738792";ctx.beginPath();ctx.arc(0,-unit*.7,unit*.34,Math.PI,Math.PI*2);ctx.lineTo(unit*.34,-unit*.62);ctx.lineTo(-unit*.34,-unit*.62);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle="#263746";ctx.fillRect(-unit*.12,-unit*.59,unit*.045,unit*.035);ctx.fillRect(unit*.075,-unit*.59,unit*.045,unit*.035);
+  ctx.strokeStyle="#7b5140";ctx.lineWidth=Math.max(1,tile*.018);ctx.beginPath();ctx.moveTo(-unit*.055,-unit*.48);ctx.quadraticCurveTo(0,-unit*.44,unit*.055,-unit*.48);ctx.stroke();
+  if(working){ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1.4,tile*.025);ctx.beginPath();ctx.moveTo(rightX,rightY);ctx.lineTo(rightX+unit*.34,rightY-unit*.08);ctx.stroke();ctx.globalAlpha=.5+.5*Math.sin(time*15);ctx.fillStyle="#fff1a8";ctx.beginPath();ctx.arc(rightX+unit*.35,rightY-unit*.08,unit*.06,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+  if(mineProgress>0){ctx.strokeStyle="#fde047";ctx.lineWidth=Math.max(2,tile*.06);ctx.beginPath();ctx.arc(0,-unit*.08,unit*1.12,-Math.PI/2,-Math.PI/2+Math.PI*2*mineProgress);ctx.stroke();}
+  ctx.restore();
+  if(label||statusLabel){const font=Math.max(8,Math.floor(tile*.18));ctx.save();ctx.font="700 "+font+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";const width=Math.max(ctx.measureText(label).width+10,statusLabel?ctx.measureText(statusLabel).width+10:0);const h=font+6;const safe=pickHudSafeLabelBox(cx-width/2,cy-unit*1.2-h,y*tile+unit*1.25,width,h,hudLayout);if(!safe.hidden){ctx.fillStyle="rgba(5,18,28,.9)";ctx.fillRect(cx-width/2,safe.y,width,h);ctx.strokeStyle=accent;ctx.strokeRect(cx-width/2,safe.y,width,h);ctx.fillStyle="#f8fafc";ctx.fillText(label,cx,safe.y+h/2);if(statusLabel){ctx.font="800 "+Math.max(7,font-1)+"px system-ui,sans-serif";ctx.fillStyle=accent;ctx.fillText(statusLabel,cx,safe.y+h+font*.55);}}ctx.restore();}
+  ctx.restore(); return true;
+}
 export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
     const {
       fillColor,
@@ -90,6 +121,7 @@ export function drawEngineerAvatarSprite(ctx, x, y, tile, nowSec, opts = {}) {
     if (drawSvgCharacter(ctx, x, y, tile, nowSec, {
       fillColor, label, dirX, dirY, facingKey, animState, isBot, profession, robotProfile, workProfile, cargo, remote, hudLayout
     })) return;
+    if (isBot) { drawHumanColonist(ctx, x, y, tile, nowSec, { ...opts, fillColor, strokeColor, dirX, dirY, animState, label, statusLabel, workProfile, mineProgress, hudLayout }); return; }
     const phase = nowSec * 14;
     const isWalking = animState === "walk";
     const isWorking = animState === "mine" || animState === "work";

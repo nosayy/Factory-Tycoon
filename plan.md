@@ -1195,3 +1195,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Animácie sú kreslené priamo na canvas bez vytvárania ďalších objektov alebo časovačov; zachované hitboxy a progres.
 - [x] Pridaný test odlišnosti všetkých piatich animačných stavov.
 - [ ] Čaká na CI a Chromium vizuálny náhľad.
+
+
+## Kolonisti — ľudské postavy, 12. 12. 2026
+
+- [x] Kolonisti vykresľovaní cez NPC worker path už nemajú robotickú siluetu: majú ľudskú tvár, vlasy, ochrannú prilbu, pracovný overal, topánky a ruky.
+- [x] Zachovaný profesijný farebný pás, meno, stav, chôdza, pracovná póza a kontaktný efekt nástroja.
+- [x] Hráč naďalej používa samostatné 8-smerové astronaut sprite sheets; zmena sa týka iba NPC workerov.
+- [x] Testy upravené na ľudskú tvár a pracovný odev; simulačné roly, trasy a drony sa nemenia.
+- [ ] Vizuálne overiť mierku a čitateľnosť postáv v Chromium na mobile.
