@@ -54,7 +54,13 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
       entry.name.includes("character-sprite-atlas.svg") && entry.responseEnd > 0
     ));
-    await page.evaluate(() => window.__factoryDebugPopulateBotsNearCamera?.());
+    await page.evaluate(() => {
+      window.__factoryDebugPopulateBotsNearCamera?.();
+      window.__factoryDebugPopulateDronesNearCamera?.();
+    });
+    const actorSnapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(actorSnapshot?.droneCount).toBe(3);
+    expect(actorSnapshot?.colonistCount).toBeGreaterThan(0);
     await waitForRenderFrame(page);
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/01-biomes-preview.png", animations: "disabled" });
