@@ -41,18 +41,20 @@ export function drawSvgCharacter(ctx, x, y, tile, time, options = {}) {
   ctx.ellipse(cx, groundY, size * 0.36, tile * 0.105, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.translate(cx, groundY + bob);
-  // Keep the authored sprite intact: the old renderer painted extra stick legs
-  // over the SVG feet, making every walk cycle look doubled and disconnected.
-  // Split only the existing lower-leg pixels from the same atlas cell and swing
-  // them around their hips; no substitute geometry or white outlines are added.
   const sourceScale = size / cell.width;
-  const legTop = 108;
-  const legHeight = Math.max(1, cell.height - legTop);
+  const legTop = 106;
+  const legHeight = cell.height - legTop;
   const gait = walking ? Math.sin(time * 9.5) : 0;
+  // Draw the authored upper-body SVG once, then swing its two separate trouser
+  // and boot shapes from the hip pivots. No extra stick legs are painted over it.
+  ctx.drawImage(
+    characterImage, cell.x, cell.y, cell.width, legTop,
+    -size * 0.5, -size * 1.22, size, legTop * sourceScale
+  );
   const drawLeg = (sx, sw, pivotX, direction) => {
     ctx.save();
     ctx.translate((pivotX - 64) * sourceScale, (legTop - cell.height) * sourceScale);
-    ctx.rotate(gait * direction * 0.19);
+    ctx.rotate(gait * direction * 0.22);
     ctx.drawImage(
       characterImage,
       cell.x + sx, cell.y + legTop, sw, legHeight,
@@ -61,12 +63,8 @@ export function drawSvgCharacter(ctx, x, y, tile, time, options = {}) {
     );
     ctx.restore();
   };
-  ctx.drawImage(
-    characterImage, cell.x, cell.y, cell.width, legTop,
-    -size * 0.5, -size * 1.22, size, legTop * sourceScale
-  );
   drawLeg(40, 24, 52, 1);
-  drawLeg(64, 24, 76, -1);
+  drawLeg(64, 28, 76, -1);
   if (working) {
     const pulse = 0.5 + 0.5 * Math.sin(time * 18);
     ctx.strokeStyle = options.workProfile?.color || options.robotProfile?.accent || "#fbbf24";
