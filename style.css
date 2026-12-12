@@ -3284,3 +3284,7 @@ html.building-preview-mode #gameCanvas {
 /* Dedicated five-biome visual inspection route; gameplay UI stays untouched. */
 .biome-preview-mode body > :not(#gameCanvas) { display: none !important; }
 .biome-preview-mode #gameCanvas { display: block !important; }
+
+/* Full-screen character and drone atlas inspection mode. */
+.character-preview-mode body > :not(#gameCanvas) { display: none !important; }
+.character-preview-mode #gameCanvas { display: block !important; }
