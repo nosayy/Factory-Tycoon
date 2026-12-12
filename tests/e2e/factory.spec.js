@@ -117,7 +117,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
 
   test("fixed mobile gameplay evidence: captures 390x844 touch scene and advancing animations", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Gameplay evidence is captured in a touch-enabled mobile Chromium context.");
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 844, height: 390 });
     await openFreshGame(page, true);
     await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
       entry.name.includes("industrial-decoration-atlas.svg") && entry.responseEnd > 0
