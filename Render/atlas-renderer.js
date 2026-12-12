@@ -116,9 +116,11 @@ export function drawRuinAtlasSprite(ctx, ruin, cx, cy, size) {
   return true;
 }
 
-const BIOME_DECORATION_INDEX = Object.freeze({ strata: 0, dune: 1, crystal: 2, mire: 3, lava: 4 });
-export function getBiomeDecorationAtlasIndex(motif) {
-  return Object.prototype.hasOwnProperty.call(BIOME_DECORATION_INDEX, motif) ? BIOME_DECORATION_INDEX[motif] : 0;
+const BIOME_DECORATION_INDEX = Object.freeze({ strata: 0, dune: 3, crystal: 6, mire: 9, lava: 12 });
+export function getBiomeDecorationAtlasIndex(motif, variant = 0) {
+  const base = Object.prototype.hasOwnProperty.call(BIOME_DECORATION_INDEX, motif) ? BIOME_DECORATION_INDEX[motif] : 0;
+  const variation = Number.isFinite(Number(variant)) ? Math.abs(Math.floor(Number(variant))) % 3 : 0;
+  return base + variation;
 }
 const decorationAtlasLayout = TEXTURE_ATLASES.decorations;
 const decorationAtlasImage = typeof Image !== "undefined" ? new Image() : null;
@@ -134,9 +136,9 @@ if (decorationAtlasImage) {
   };
   decorationAtlasImage.src = new URL(decorationAtlasLayout.src, import.meta.url).href;
 }
-export function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alpha = 1) {
+export function drawBiomeDecorationAtlas(ctx, motif, cx, cy, size, sway = 0, alpha = 1, variant = 0) {
   const source = decorationAtlasBitmap || (decorationAtlasImage?.complete && decorationAtlasImage.naturalWidth ? decorationAtlasImage : null);
-  const cell = getAtlasCellRect(decorationAtlasLayout, getBiomeDecorationAtlasIndex(motif));
+  const cell = getAtlasCellRect(decorationAtlasLayout, getBiomeDecorationAtlasIndex(motif, variant));
   if (!source || !cell) return false;
   ctx.save();
   ctx.translate(cx, cy);
