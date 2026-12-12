@@ -1257,3 +1257,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Pohyb nástroja a pracovné efekty sú odvodené od času vykresľovania; nemenia simuláciu, pracovné trasy ani ekonomiku.
 - [x] Pridané testy rozlíšenia pracovných nástrojov a deterministickej animácie.
 - [ ] Vizuálne potvrdiť detaily pri reálnom mobilnom zoome a overiť celý CI beh.
+
+
+## Manažment kolónie — mobilné sci-fi rozhranie, 12. 12. 2026
+
+- [x] Hlavička manažmentu má vlastnú SVG identitu kolónie a výrazné tlačidlo ZAVRIEŤ; odstránený obrazový placeholder z výskumu.
+- [x] Navigácia je jednoradová horizontálne posúvateľná lišta s desiatimi plnými názvami sekcií a monochromatickými SVG ikonami.
+- [ ] Výskumné karty, filtre a spodná lišta; kontrola výroby, energie, logistiky a skladov na reálnom mobile/tablete.

@@ -11,18 +11,16 @@ import { BIOME_DISCOVERY_ORDER, BIOME_DISCOVERY_STORIES } from "../Data/biome-di
 import { getMachineOperationalStatus } from "../Render/renderer.js";
 
 const TABS = [
-  { id: "overview", label: "Prehľad" },
-  { id: "production", label: "Výroba" },
-  { id: "energy", label: "Energia" },
-  { id: "logistics", label: "Logistika" },
-  { id: "storages", label: "Sklady" },
-  { id: "orders", label: "Objednávky" },
-  { id: "upgrades", label: "Vylepšenia" },
-  { id: "research", label: "Výskum" },
-  { id: "colony", label: "Kolónia" },
-  { id: "drones", label: "Drony" },
-  { id: "blueprints", label: "Blueprinty" },
-  { id: "expeditions", label: "Expedície" }
+  { id: "research", label: "VÝSKUM" },
+  { id: "production", label: "VÝROBA" },
+  { id: "energy", label: "ENERGIA" },
+  { id: "logistics", label: "LOGISTIKA" },
+  { id: "storages", label: "SKLADY" },
+  { id: "drones", label: "DRONY" },
+  { id: "orders", label: "ZÁKAZKY" },
+  { id: "expeditions", label: "EXPEDÍCIE" },
+  { id: "blueprints", label: "BLUEPRINTY" },
+  { id: "overview", label: "CENTRÁLA" }
 ];
 
 // Všetky čísla sa berú z Data/, aby manažment ukazoval to isté čo simulácia.
@@ -235,6 +233,7 @@ export function setupManagementUi(state) {
   const panel = ensurePanelElement();
   const triggerBtn = ensureTriggerButton();
   let activeTab = "overview";
+  let researchFilter = "all";
   let detailMachineId = null;
   let lastHeaderHtml = "";
   let lastBodyHtml = "";
@@ -278,6 +277,13 @@ export function setupManagementUi(state) {
   // Delegate tab clicks from the drawer root. The nav stays mounted while its
   // content changes, and delegation remains reliable if the header is rebuilt.
   panel.addEventListener("click", (event) => {
+    const filterButton = event.target?.closest?.("[data-research-filter]");
+    if (filterButton && panel.contains(filterButton)) {
+      researchFilter = filterButton.getAttribute("data-research-filter") || "all";
+      lastBodyHtml = "";
+      renderDrawer();
+      return;
+    }
     const tabButton = event.target?.closest?.("[data-mgmt-tab]");
     if (!tabButton || !panel.contains(tabButton)) return;
     activeTab = tabButton.getAttribute("data-mgmt-tab") || "overview";
@@ -997,7 +1003,7 @@ export function setupManagementUi(state) {
     return `
       <section class="research-console">
         <header class="research-console__hero">
-          <img class="research-console__machine" src="Assets/research-station.svg" alt="" aria-hidden="true" loading="eager" />
+          
           <div><span class="research-eyebrow">AETHEL-4 / VÝSKUMNÁ DIVÍZIA</span><h2>TECHNOLOGICKÝ STROM</h2><p>Vyber technológiu a over potrebné materiály na jej výskum.</p><small style="display:inline-block;margin-top:6px;padding:5px 8px;border:1px solid #d97706;border-radius:6px;color:#fbbf24;">ARCHÍVNE DÁTA: ${Math.max(0, Number(state.research?.archaeologyData) || 0)} • ZMAPOVANÉ BIÓMY: ${["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"].filter((id) => (state.research?.surveyedBiomes || []).includes(id)).length} / 5</small><div style="margin-top:8px;padding:8px;border:1px solid #334155;border-radius:8px;background:rgba(15,23,42,.48);">
               <small style="display:block;margin-bottom:5px;color:#cbd5e1;font-weight:800;letter-spacing:.08em;">ARCHÍV LOKALÍT AETHEL-4</small>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px;">${(state.ruins || []).map((ruin) => { const surveyed = ruin.discovered && ruin.choice === "survey"; const restored = ruin.discovered && !surveyed; const biomeName = PLANETS[state.planetId || "aethel-4"]?.biomes?.[ruin.biome]?.name || ruin.biome; const status = surveyed ? "VEDECKY ZMAPOVANÁ" : restored ? "OBNOVENÁ" : "NEOBJAVENÁ"; const color = surveyed ? "#a5f3fc" : restored ? "#cbd5e1" : "#fcd34d"; return `<small style="padding:5px 7px;border:1px solid #334155;border-radius:5px;color:${color};"> ${surveyed ? "✓" : restored ? "◇" : "○"} <b>${ruin.name}</b><br><span style="color:#94a3b8;">${biomeName} · ${status}</span></small>`; }).join("")}</div>
@@ -1119,26 +1125,18 @@ export function setupManagementUi(state) {
     const { headerEl, scrollEl } = ensureShell();
     panel.classList.toggle("management-drawer--research", activeTab === "research");
 
-    const tabMeta = {
-      overview: ["◈", "CENTRÁLA"], production: ["⚙", "VÝROBA"],
-      energy: ["ϟ", "ENERGIA"], logistics: ["⇢", "LOGISTIKA"], colony: ["♙", "KOLÓNIA"], drones: ["✧", "DRONY"], blueprints: ["▦", "BLUEPRINTY"], expeditions: ["⌖", "EXPEDÍCIE"],
-      storages: ["▤", "SKLADY"], orders: ["◆", "ZÁKAZKY"],
-      upgrades: ["⌬", "MODULY"], research: ["⌖", "VÝSKUM"]
-    };
-    const tabsHtml = TABS.map((t) => {
-      const [glyph, shortLabel] = tabMeta[t.id] || ["◇", t.label.toUpperCase()];
-      return `
+    const tabIcons = {"research":"<svg viewBox=\"0 0 24 24\"><path d=\"M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/></svg>","production":"<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V9l8-5 8 5v11M8 20v-6h8v6M2 9l10-6 10 6\"/></svg>","energy":"<svg viewBox=\"0 0 24 24\"><path d=\"m13 2-9 12h7l-1 8 10-13h-7z\"/></svg>","logistics":"<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h12M11 3l4 4-4 4M21 17H9m4-4-4 4 4 4\"/></svg>","storages":"<svg viewBox=\"0 0 24 24\"><path d=\"M3 7h18v14H3zM3 7l2-4h14l2 4M8 11h8M8 15h8\"/></svg>","drones":"<svg viewBox=\"0 0 24 24\"><path d=\"M12 9V4m-5 5-3-3m13 3 3-3M5 14h14l2 5H3z\"/><circle cx=\"12\" cy=\"13\" r=\"2\"/></svg>","orders":"<svg viewBox=\"0 0 24 24\"><path d=\"M7 3h10l4 4v14H3V3zM7 3v5h10V3M7 13h10M7 17h7\"/></svg>","expeditions":"<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v6m9 3h-6m-3 9v-6M3 12h6\"/></svg>","blueprints":"<svg viewBox=\"0 0 24 24\"><path d=\"M4 4h16v16H4zM4 9h16M9 4v16m6-16v16\"/></svg>","overview":"<svg viewBox=\"0 0 24 24\"><path d=\"M3 20h18M5 17V8l7-5 7 5v9M9 17v-5h6v5\"/></svg>"};
+    const tabsHtml = TABS.map((t) => `
         <button type="button" class="mgmt-nav__tab mgmt-nav__tab--${t.id}" data-mgmt-tab="${t.id}" aria-pressed="false">
-          <span class="mgmt-nav__glyph" aria-hidden="true">${glyph}</span>
-          <span class="mgmt-nav__label">${shortLabel}</span>
+          <span class="mgmt-nav__glyph" aria-hidden="true">${tabIcons[t.id] || tabIcons.overview}</span>
+          <span class="mgmt-nav__label">${t.label}</span>
         </button>
-      `;
-    }).join("");
+      `).join("");
 
     const headerHtml = `
       <div class="mgmt-header__topline">
-        <div class="mgmt-header__brand"><span>AT / 04</span><strong>MANAŽMENT KOLÓNIE</strong><small>INDUSTRIAL COMMAND INTERFACE</small></div>
-        <button type="button" id="btn-close-mgmt" aria-label="Zavrieť manažment">ZAVRIEŤ <span aria-hidden="true">×</span></button>
+        <div class="mgmt-header__brand"><span class="mgmt-brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 28 10v12l-12 7L4 22V10zM16 3v26M4 10l12 7 12-7M4 22l12-5 12 5"/><circle cx="16" cy="16" r="3"/></svg></span><span class="mgmt-brand-copy"><strong>MANAŽMENT KOLÓNIE</strong><small>INDUSTRIAL COMMAND INTERFACE</small></span></div>
+        <button type="button" id="btn-close-mgmt" aria-label="Zavrieť manažment"><span>ZAVRIEŤ</span><b aria-hidden="true">×</b></button>
       </div>
       <nav class="mgmt-nav" aria-label="Sekcie manažmentu">
         ${tabsHtml}
