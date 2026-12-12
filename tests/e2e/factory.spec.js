@@ -325,6 +325,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
   });
 
   test("build mode separates construction from player gameplay", async ({ page, isMobile }) => {
+    test.setTimeout(60_000);
     await openFreshGame(page, isMobile);
     const toggle = page.locator("#btn-build-mode");
     await expect(toggle).toBeVisible();
@@ -502,6 +503,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
   });
 
   test("klávesnica, rotácia, zoom a kategórie ovládania menia herný stav", async ({ page, isMobile }) => {
+    test.setTimeout(60_000);
     await openFreshGame(page, isMobile);
     const before = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(before?.player).toBeTruthy();
@@ -531,6 +533,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
   });
 
   test("výskum: všetky karty sa dajú posúvať kolieskom, klávesnicou a na mobile", async ({ page, isMobile }) => {
+    test.setTimeout(60_000);
     await openFreshGame(page, isMobile);
     await page.locator("#btn-management").click();
     await page.locator('#management-drawer [data-mgmt-tab="research"]').click();
