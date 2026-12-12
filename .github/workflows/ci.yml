@@ -25,11 +25,23 @@ jobs:
           package-manager-cache: false
       - name: Install dependencies
         run: npm install
-      - name: Install Chromium for real-browser tests
-        id: install_chromium
-        run: npx playwright install --with-deps chromium
       - name: Run complete game test suite
         run: npm test
+      - name: Detect installed Playwright version
+        id: playwright_version
+        run: echo "version=$(node -p \"require('@playwright/test/package.json').version\")" >> "$GITHUB_OUTPUT"
+      - name: Restore cached Playwright Chromium
+        id: playwright_cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright_version.outputs.version }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-chromium-
+      - name: Install Chromium only when cache is missing
+        id: install_chromium
+        if: steps.playwright_cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
       - name: Check JavaScript syntax
         if: always()
         run: npm run lint
@@ -37,7 +49,7 @@ jobs:
         if: always()
         run: npm run build
       - name: Capture five-biome screenshot tour first
-        if: steps.install_chromium.outcome == 'success'
+        if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
         run: npx playwright test --project=desktop-chromium --grep "visual tour" --retries=0
       - name: Upload five-biome screenshot tour immediately
         if: always()
