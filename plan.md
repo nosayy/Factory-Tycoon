@@ -1308,3 +1308,9 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Každá technológia má kompaktný riadok s názvom a stavom; požiadavky a spustenie sa zobrazia až po rozbalení konkrétnej položky.
 - [x] Materiály sú usporiadané do čitateľnej dvojstĺpcovej mriežky na mobile.
 - [ ] Po nasadení overiť rozbalenie kariet, filtre a spustenie výskumu na Android zariadení.
+
+
+## Manažment — návrat všetkých sekcií do hlavnej lišty (12. 12. 2026)
+- [x] Drony, Zákazky, Expedície, Plány a Vylepšenia sú späť ako samostatné položky v hlavnej posúvateľnej lište.
+- [x] Odstránená karta „Ďalšie“ z hlavnej navigácie; sekcie sa už neskrývajú v druhej úrovni.
+- [ ] Po nasadení overiť posúvanie celej lišty a otvorenie všetkých 12 sekcií na Androide.

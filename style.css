@@ -3907,3 +3907,10 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
 .research-node__footer .research-action{width:100%;min-height:44px}
 .research-reward,.research-state{margin-top:8px;padding:9px;border-radius:6px;font-size:10px}
 @media(max-width:480px){.research-node__summary{min-height:60px;padding:11px}.research-node__heading h3{font-size:13px}.research-cost-list{grid-template-columns:repeat(2,minmax(0,1fr))}.research-cost-chip{padding:7px 6px}}
+
+
+/* Keep every management destination in the main horizontally swipeable icon rail. */
+#management-drawer #mgmt-header .mgmt-nav{display:flex;flex-flow:row nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-x;gap:7px}
+#management-drawer #mgmt-header .mgmt-nav::-webkit-scrollbar{display:none}
+#management-drawer #mgmt-header .mgmt-nav__tab{flex:0 0 76px;min-width:76px}
+#management-drawer #mgmt-header .mgmt-nav__tab--upgrades{flex-basis:88px;min-width:88px}

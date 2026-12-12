@@ -17,8 +17,12 @@ const TABS = [
   { id: "energy", label: "ENERGIA" },
   { id: "logistics", label: "LOGISTIKA" },
   { id: "storages", label: "ZÁSOBY" },
-  { id: "colony", label: "KOLÓNIA" },
-  { id: "more", label: "ĎALŠIE" }
+  { id: "drones", label: "DRONY" },
+  { id: "orders", label: "ZÁKAZKY" },
+  { id: "expeditions", label: "EXPEDÍCIE" },
+  { id: "blueprints", label: "PLÁNY" },
+  { id: "upgrades", label: "VYLEPŠENIA" },
+  { id: "colony", label: "KOLÓNIA" }
 ];
 
 // Všetky čísla sa berú z Data/, aby manažment ukazoval to isté čo simulácia.
@@ -1268,9 +1272,7 @@ export function setupManagementUi(state) {
     `;
 
     const tabBodyHtml =
-      activeTab === "more"
-        ? renderMoreTab()
-        : activeTab === "overview"
+      activeTab === "overview"
         ? renderOverviewTab()
         : activeTab === "production"
         ? renderProductionTab()
