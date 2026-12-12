@@ -735,3 +735,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Doplnené aj skutočné zachytávanie `requestfailed` v Playwright `beforeEach` (predchádzajúci hook zachytával `pageerror` a `console.error`, ale listener sieťových zlyhaní sa do súboru nedostal).
 - [x] CI pred každým novým screenshotovým behom vykoná `rm -rf screenshots` a vytvorí čistý priečinok; staré obrázky tak neovplyvnia výsledok ani commit.
 - [~] Nové zmeny čakajú na opakovaný Chromium beh; screenshoty sa musia vytvoriť nanovo a následne manuálne vizuálne skontrolovať.
+
+### Následná kontrola screenshotov a oprava mobilného E2E — 12. 12. 2026
+- [x] Stiahnuté a skontrolované artefakty z CI runu `48941799866`; screenshoty boli vytvorené, ale neboli commitnuté do `main`, pretože commit krok mal podmienku `success()` a jeden nesúvisiaci mobilný E2E scenár zlyhal.
+- [x] Zlyhanie mobilného scenára identifikované zo screenshotu: kliknutie na `#btn-action` správne otvorilo panel výkupne, ktorý zámerne skryje HUD tlačidlá. Test následne nesprávne očakával viditeľný batoh bez zatvorenia výkupne.
+- [x] Opravený test `portrait 390x844`: po akcii teraz overí otvorený `#transfer-modal`, zavrie ho cez `#btn-close-transfer` a až potom testuje batoh. Ide o opravu poradia testu, nie zmenu herného správania.
+- [~] Vizuálna kontrola `01-buildings-preview.png`: atlas sa načítal, ale väčšina bežných budov je v zábere príliš malá a rozostupy/kompozícia neukazujú dobre ich architektúru; spodná časť záberu má navyše veľkú tmavú plochu. Preview zatiaľ NIE JE schválený a treba upraviť mierku/rozloženie a znovu skontrolovať screenshot.
+- [~] `02-gameplay-mobile.png` sa vytvoril v 390×844 touch profile; záber potvrdzuje, že tutorial a HUD sa na výšku výrazne prekrývajú s mapou. Neoznačovať mobilný HUD za vizuálne dokončený.
+- [ ] Po úspešnom novom CI behu overiť, že oba PNG sú commitnuté do `screenshots/` v repozitári; až potom poslať ich priame odkazy.
