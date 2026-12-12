@@ -924,3 +924,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Po oprave opätovne overiť kompletnú unit sadu aj Chromium gameplay testy; vizuálny screenshot v landscape zatiaľ stále ukazuje príliš dominantný pravý HUD a malú čitateľnosť vzdialeného kolonistu.
 
 - [x] Screenshotový test `fixed mobile gameplay evidence` teraz vkladá dočasný Playwright CSS iba pre záber: skryje HUD, ovládacie prvky, minimapu, tutoriál a debug panely. Herné zdrojové súbory ani bežné zobrazenie hry sa nemenia; astronaut, kolonisti, drony, budovy a terén zostávajú vykreslené.
+
+
+## Visual repair — character animation follow-up (2026-12-12)
+- Removed the extra canvas-drawn stick legs that were visibly overpainting the authored character SVG feet.
+- Character walking now splits the existing SVG sprite at the hip line and swings its own leg pixels around the hip pivots; idle remains still with subtle body breathing. No game UI is hidden and no alternate placeholder limbs are drawn.
+- Commits: `dd8e7a3` (walk cycle cleanup), `728c3da` (leg pivot alignment).
+- Next visual priority: inspect and redraw the actual SVG atlas artwork (characters, buildings, decorations and resources) against the shared 2.5D camera; verify walk/work/idle and drone motion from fresh screenshots before marking this complete.
