@@ -5,7 +5,7 @@
  <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#ffe29a"/><stop offset=".45" stop-color="#f28a2e"/><stop offset="1" stop-color="#8f3518"/></linearGradient>
  <linearGradient id="cyan" x2="1" y2="1"><stop stop-color="#c5fbff"/><stop offset=".5" stop-color="#27b7d1"/><stop offset="1" stop-color="#07506a"/></linearGradient>
  <linearGradient id="violet" x2="1" y2="1"><stop stop-color="#e9ddff"/><stop offset=".5" stop-color="#8b5bd1"/><stop offset="1" stop-color="#30204f"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
  <g id="feet" fill="#172735" stroke="#718493" stroke-width="4"><path d="M75 250h30v35H75zM215 250h30v35h-30z"/></g>
  <g id="base"><ellipse cx="160" cy="268" rx="126" ry="24" fill="#02070c" opacity=".5" filter="url(#shadow)"/><path d="M27 216 160 150 293 216 160 283Z" fill="#263947" stroke="#8095a2" stroke-width="5"/><path d="M27 216 160 283v19L27 235zM160 283l133-67v19l-133 67z" fill="#142431" stroke="#435866" stroke-width="3"/><path d="m39 216 121-58 121 58-121 59z" fill="#3c5260" stroke="#b6c4ca" stroke-width="3"/><path d="M39 216 160 275 281 216" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="11 8"/><path d="M61 216 160 168 259 216" fill="none" stroke="#91a5b0" stroke-width="2.5"/></g>
 </defs>
