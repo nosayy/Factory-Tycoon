@@ -653,3 +653,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Boti sa zobrazia iba na jednom samostatnom zábere `00d-robot-workers.png`, ktorý slúži na kontrolu ich vzhľadu, profesií a animácií.
 - [x] Po samostatnom zábere sa QA bot pozície vymažú ešte pred pokračovaním na celú mapu a biómy; nemení sa herný save ani bežná hra.
 - [ ] Po CI overiť, že vzniklo 10 PNG záberov a iba `00d-robot-workers.png` obsahuje QA botov.
+
+
+## Zrýchlenie všetkých screenshotových testov
+- Audit vyhľadávania v repozitári: jediný priamy `page.screenshot()` je centralizovaný v `tests/e2e/factory.spec.js` cez `captureVisual()`; teda screenshotové zábery sa optimalizujú na jednom mieste a nie je potrebné meniť nesúvisiace herné testy.
+- Prvé načítanie hry pre vizuálnu prehliadku používa `waitUntil: "domcontentloaded"` namiesto čakania na kompletný `load`. Test následne čaká na konkrétny diagnostický stav menu a viditeľnosť herného UI, takže sa neobetuje kontrola pripravenosti.
+- Zachované sú dva `requestAnimationFrame` cykly pred každou snímkou, aby sa po zmene debug kamery zachytil už vykreslený obraz; pevné časové pauzy sa do screenshotového testu nepridávajú.
+- Zachovaný je jeden samostatný záber robotov (`00d-robot-workers.png`); ostatných 9 snímok zostáva bez QA botov. Po robotickom zábere sa QA boti odstránia.
+- Overenie rýchlosti: predchádzajúca verzia screenshot tour trvala 21 sekúnd + približne 1 sekundu upload; nová verzia sa musí zmerať v CI po tomto commite. Nepovažovať staré meranie za výsledok novej optimalizácie.
