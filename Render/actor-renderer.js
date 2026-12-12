@@ -12,7 +12,7 @@ export function getActorLabelVisibility(tile) {
 }
 
 export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, hudLayout = null) {
-  const colonists = state.colony?.colonists || [];
+  const colonists = [...(state.colony?.colonists || []), ...(state.__qaVisualColonists || [])];
   const colonistLayoutSignature = [
     [state.hub,state.furnaceSite,state.expeditionPad,state.marketPost,state.launchPad].map((r) => r ? [r.x,r.y,r.w||1,r.h||1].join(":") : "-").join(","),
     (state.zones || []).map((z) => z.id + (z.unlocked ? "1" : "0")).join(","),
