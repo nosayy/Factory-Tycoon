@@ -61,7 +61,10 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: factory-tycoon-visual-evidence
-          path: screenshots/*.png\n            screenshots/*.webm\n            test-results/**/*.webm
+          path: |
+            screenshots/*.png
+            screenshots/*.webm
+            test-results/**/*.webm
           if-no-files-found: ignore
           compression-level: 9
           retention-days: 7
