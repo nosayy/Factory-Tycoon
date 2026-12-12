@@ -51,7 +51,7 @@ test.describe("Player astronaut visual validation", () => {
     expect(page.__factoryBrowserErrors).toEqual([]);
   });
 
-  test("player movement video: records a complete eight-direction walking cycle", async ({ page, isMobile }) => {
+  // Review artifact: retain a real browser recording so gait can be inspected frame by frame.\n  test("player movement video: records a complete eight-direction walking cycle", async ({ page, isMobile }) => {
     test.skip(isMobile, "The review video is recorded in desktop Chromium.");
     test.setTimeout(60_000);
     await page.setViewportSize({ width: 1280, height: 800 });
