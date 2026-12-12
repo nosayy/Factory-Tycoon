@@ -244,7 +244,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
   for (let index = 0; index < (state.drones?.units || []).length; index++) {
     const drone = state.drones.units[index];
-    const route = getDroneRoutePoints(state, drone);
+    const route = drone.qaRoute || getDroneRoutePoints(state, drone);
     const from = route.from;
     const to = route.to;
     const cycle = ((animationTime / 5.5 + index * 0.37) % 2);
@@ -257,7 +257,7 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const battery = Math.max(0, Math.min(100, Number(drone.battery) || 0));
     const cargo = getDroneCargoVisualProfile(drone.mode, drone.itemId, flight.phase, battery);
     const statusLabel = battery < 5 ? "NABÍJA SA" : drone.mode === "repair" ? (flight.docked ? "SERVIS" : "LETÍ K STROJU") : (flight.docked ? "NAKLADÁ / VYKLADÁ" : cargo.loaded ? "PREVÁŽA NÁKLAD" : "VRACIA SA PRÁZDNY");
-    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo, { ...flight, tier: drone.level || drone.tier || drone.upgradeLevel || 1, dirX: to.x - from.x, dirY: to.y - from.y });
+    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo, { ...flight, tier: drone.visualTier || drone.level || drone.tier || drone.upgradeLevel || 1, dirX: to.x - from.x, dirY: to.y - from.y });
   }
 
   drawFogAndDiscovery(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy);
