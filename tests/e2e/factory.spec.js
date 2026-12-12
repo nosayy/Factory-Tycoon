@@ -14,6 +14,8 @@ async function waitForRenderFrame(page) {
 }
 
 async function captureVisual(page, path) {
+  const botCount = await page.evaluate(() => window.__factoryDebugPopulateBotsNearCamera?.() || 0);
+  expect(botCount, "QA bot overlay must populate every screenshot scene").toBe(12);
   await waitForRenderFrame(page);
   await page.screenshot({ path, fullPage: false, animations: "disabled" });
 }
