@@ -132,6 +132,17 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const actorSnapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(actorSnapshot?.droneCount).toBe(3);
     expect(actorSnapshot?.colonistCount).toBeGreaterThan(0);
+    // Screenshot-only cleanup: hide interface chrome so the evidence focuses
+    // on the astronaut, human colonists, drones, buildings and terrain.
+    // This style is injected by Playwright only and never enters game assets.
+    await page.addStyleTag({ content: `
+      #hud-top, #tutorial-box, #hud-controls, #joystick-zone, #btn-action,
+      #build-submenu, #hud-bottom, #minimap-panel, #factory-debug,
+      #factory-debug-toggle, #menu-diagnostic, #colony-guide, #main-menu,
+      #satisfactory-drawer, #transfer-modal {
+        display: none !important;
+      }
+    ` });
     await waitForRenderFrame(page);
     const firstFrame = await page.evaluate(() => document.querySelector("#gameCanvas")?.toDataURL("image/png"));
     await page.screenshot({ path: "/tmp/work-fix.png", animations: "disabled" });
