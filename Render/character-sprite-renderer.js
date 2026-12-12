@@ -34,7 +34,7 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   const front = fy > 0.35;
   const back = fy < -0.35;
   const side = Math.abs(fx) > 0.72;
-  const scale = Math.max(18, tile * 0.92);
+  const scale = Math.max(18, tile * (Number(options.sizeMultiplier) || 0.92));
   const cx = x * tile, groundY = y * tile + tile * 0.16;
   const gait = moving ? Math.sin(phase) : 0;
   const counter = moving ? Math.cos(phase) : 0;
@@ -58,11 +58,21 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
     ctx.strokeStyle = "#142633";
     ctx.lineWidth = Math.max(1, tile * 0.025);
     ctx.beginPath();
-    if (side) ctx.roundRect(backpackSide * scale * 0.22 - scale * 0.11, -scale * 0.72, scale * 0.22, scale * 0.55, scale * 0.055);
-    else ctx.roundRect(-scale * 0.28, -scale * 0.72, scale * 0.56, scale * 0.54, scale * 0.07);
+    if (side) {
+      ctx.roundRect(backpackSide * scale * 0.22 - scale * 0.13, -scale * 0.76, scale * 0.26, scale * 0.62, scale * 0.055);
+    } else {
+      ctx.roundRect(-scale * 0.34, -scale * 0.91, scale * 0.68, scale * 0.78, scale * 0.07);
+    }
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#78909d";
-    ctx.fillRect(side ? backpackSide * scale * 0.22 - scale * 0.07 : -scale * 0.19, -scale * 0.64, side ? scale * 0.14 : scale * 0.38, scale * 0.09);
+    ctx.fillRect(side ? backpackSide * scale * 0.22 - scale * 0.085 : -scale * 0.24, -scale * 0.79, side ? scale * 0.17 : scale * 0.48, scale * 0.09);
+    ctx.fillStyle = "#0e7490";
+    if (back) {
+      ctx.fillRect(-scale * 0.23, -scale * 0.62, scale * 0.12, scale * 0.34);
+      ctx.fillRect(scale * 0.11, -scale * 0.62, scale * 0.12, scale * 0.34);
+    } else {
+      ctx.fillRect(side ? backpackSide * scale * 0.22 - scale * 0.075 : -scale * 0.045, -scale * 0.62, side ? scale * 0.15 : scale * 0.09, scale * 0.2);
+    }
     ctx.fillStyle = "#f59e0b";
     ctx.fillRect(side ? backpackSide * scale * 0.22 - scale * 0.055 : -scale * 0.045, -scale * 0.46, scale * 0.09, scale * 0.12);
   }
