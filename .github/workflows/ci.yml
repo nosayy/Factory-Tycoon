@@ -53,7 +53,7 @@ jobs:
           mkdir -p screenshots
       - name: Capture requested building and mobile screenshots before regression tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
-        run: npx playwright test --grep "building preview|mobile gameplay evidence" --retries=0
+        run: npx playwright test --grep "building preview|mobile gameplay evidence|building animation evidence" --retries=0
       - name: Upload requested visual evidence immediately
         if: always()
         uses: actions/upload-artifact@v6
