@@ -81,7 +81,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(snapshot?.loopError || "").toBe("");
   });
 
-  test("building preview: captures the unified isometric building set", async ({ page, isMobile }) => {
+  test("all-elements preview: captures unified isometric buildings on sharp tiled ground", async ({ page, isMobile }) => {
     test.skip(isMobile, "Building sheet is captured at the requested 1280x800 desktop size.");
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/?preview=buildings", { waitUntil: "domcontentloaded" });
@@ -97,7 +97,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(snapshot.loopError, "The preview renderer must not abort while drawing the building gallery").toBe("");
     await waitForRenderFrame(page);
     await mkdir("screenshots", { recursive: true });
-    await page.screenshot({ path: "screenshots/01-buildings-preview.png", animations: "disabled" });
+    await page.screenshot({ path: "screenshots/02-preview-all.png", animations: "disabled" });
     expect(page.__factoryBrowserErrors).toEqual([]);
   });
 
@@ -115,7 +115,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(page.__factoryBrowserErrors).toEqual([]);
   });
 
-  test("mobile gameplay evidence: captures real 390x844 touch layout", async ({ page, isMobile }) => {
+  test("fixed mobile gameplay evidence: captures 390x844 touch scene and advancing animations", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Gameplay evidence is captured in a touch-enabled mobile Chromium context.");
     await page.setViewportSize({ width: 390, height: 844 });
     await openFreshGame(page, true);
@@ -128,13 +128,19 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.evaluate(() => {
       window.__factoryDebugPopulateBotsNearCamera?.();
       window.__factoryDebugPopulateDronesNearCamera?.();
+      document.documentElement.classList.remove("debug-mode");
     });
     const actorSnapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(actorSnapshot?.droneCount).toBe(3);
     expect(actorSnapshot?.colonistCount).toBeGreaterThan(0);
     await waitForRenderFrame(page);
+    const firstFrame = await page.evaluate(() => document.querySelector("#gameCanvas")?.toDataURL("image/png"));
+    await page.screenshot({ path: "/tmp/work-fix.png", animations: "disabled" });
+    await page.waitForTimeout(1500);
+    const laterFrame = await page.evaluate(() => document.querySelector("#gameCanvas")?.toDataURL("image/png"));
+    expect(laterFrame).not.toBe(firstFrame);
     await mkdir("screenshots", { recursive: true });
-    await page.screenshot({ path: "screenshots/02-gameplay-mobile.png", animations: "disabled" });
+    await page.screenshot({ path: "screenshots/01-gameplay-fixed.png", animations: "disabled" });
     expect(page.__factoryBrowserErrors).toEqual([]);
     const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(snapshot?.loopError || "").toBe("");

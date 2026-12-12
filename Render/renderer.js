@@ -201,7 +201,7 @@ export {
 } from "./structure-renderer.js?v=special-geometry-v2";
 
 export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
-  const animationTime = performance.now() * 0.001;
+  const animationTime = Number.isFinite(state?._animationTime) ? state._animationTime : performance.now() * 0.001;
   const p = state.player;
   const rp = state.remotePlayer;
   const previewTile = state.hoverTile;

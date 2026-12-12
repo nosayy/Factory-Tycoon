@@ -108,7 +108,15 @@ html, body {
 #btn-management {
   order: 2;
   border-color: #38bdf8 !important;
-  font-size: 10.5px !important;
+  font-size: 10px !important;
+  letter-spacing: -0.035em;
+  padding-inline: 3px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  line-height: 1;
+  z-index: 20;
 }
 
 #btn-rotate { order: 3; }
@@ -3293,3 +3301,14 @@ html.building-preview-mode #gameCanvas {
 /* Isolated logistics and shared item-atlas inspection route. */
 .logistics-preview-mode body > :not(#gameCanvas) { display:none !important; }
 .logistics-preview-mode #gameCanvas { display:block !important; }
+
+
+/* Debug affordances are never part of ordinary gameplay HUD. */
+#factory-debug-toggle { display: none; }
+html.debug-mode #factory-debug-toggle { display: flex; }
+
+/* Keep all interactive HUD layers above map labels and canvas effects. */
+#hud-top { z-index: 60; }
+#hud-controls { z-index: 65; }
+#tutorial-box { z-index: 55; }
+#btn-management { white-space: nowrap !important; }

@@ -28,6 +28,27 @@ export function drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy
   drawContinuousBiomeBackground({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy });
   drawWorldSpaceBiomeDetails({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy });
 
+  // Aethel-4 construction grid: crisp, low-contrast tile seams make footprints
+  // and free buildable cells readable without adding selection rings or blur.
+  if (tile >= 16) {
+    ctx.save();
+    ctx.lineWidth = Math.max(0.55, Math.min(1, tile * 0.012));
+    ctx.strokeStyle = "rgba(8, 18, 24, 0.24)";
+    ctx.beginPath();
+    for (let tx = minTx; tx <= maxTx + 1; tx++) {
+      const x = ox + tx * tile;
+      ctx.moveTo(Math.round(x) + 0.5, oy + minTy * tile);
+      ctx.lineTo(Math.round(x) + 0.5, oy + (maxTy + 1) * tile);
+    }
+    for (let ty = minTy; ty <= maxTy + 1; ty++) {
+      const y = oy + ty * tile;
+      ctx.moveTo(ox + minTx * tile, Math.round(y) + 0.5);
+      ctx.lineTo(ox + (maxTx + 1) * tile, Math.round(y) + 0.5);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
   for (let ty = minTy; ty <= maxTy; ty++) {
     for (let tx = minTx; tx <= maxTx; tx++) {
       const unlocked = isTileUnlocked(state, tx, ty);
