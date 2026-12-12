@@ -3652,3 +3652,50 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
   #mgmt-footer .research-legend { gap:4px; }
   #mgmt-footer .research-legend button { min-height:40px; font-size:8px; gap:4px; }
 }
+
+
+/* Logistics: show connected production routes first, individual belts only on demand. */
+.logistics-console{display:flex;flex-direction:column;gap:12px;color:#e5edf5}
+.logistics-console__hero{padding:14px;border:1px solid #36566b;border-radius:12px;background:linear-gradient(135deg,rgba(13,42,60,.96),rgba(17,29,43,.96))}
+.logistics-console__hero>span,.logistics-segment__top>span,.logistics-directory>label{font-size:9px;letter-spacing:1.2px;color:#67d8f4;font-weight:800}
+.logistics-console__hero h2{margin:5px 0;color:#e8faff;font-size:17px;letter-spacing:.7px}
+.logistics-console__hero p{margin:0;color:#a8bdca;font-size:11px;line-height:1.5}
+.logistics-console__stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.logistics-console__stats span{padding:8px 5px;border:1px solid #29475b;border-radius:7px;background:#102638;text-align:center;font-size:8px;letter-spacing:.4px;color:#9eb8c8}
+.logistics-console__stats b{display:block;color:#e9fbff;font-size:17px;margin-bottom:3px}
+.logistics-view-tabs{display:flex;gap:7px;padding:4px;border:1px solid #2e4658;border-radius:9px;background:#0d1b28}
+.logistics-view-tabs button{flex:1;min-height:36px;border:1px solid transparent;border-radius:6px;background:transparent;color:#91a9b9;font-size:10px;font-weight:800;letter-spacing:.4px}
+.logistics-view-tabs button.is-active{background:#123d53;border-color:#28bde5;color:#d9f8ff}
+.logistics-segment{padding:12px;margin:0;border:1px solid #315064;border-left:3px solid #24b8dc;border-radius:10px;background:linear-gradient(110deg,#142c3c,#111e2c)}
+.logistics-segment.is-blocked{border-left-color:#f59e0b}
+.logistics-segment.is-incomplete{border-left-color:#778899}
+.logistics-segment__top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logistics-segment__top b{font-size:9px;color:#64e3b1;letter-spacing:.5px}
+.logistics-segment.is-blocked .logistics-segment__top b{color:#ffc16a}
+.logistics-segment.is-incomplete .logistics-segment__top b{color:#aab8c5}
+.logistics-segment h3{margin:9px 0 10px;font-size:15px;color:#f0f8fc}
+.logistics-segment__flow{display:flex;align-items:center;gap:8px;padding:9px;background:#0c1b27;border:1px solid #294354;border-radius:7px}
+.logistics-segment__flow span{flex:1;min-width:0;font-size:11px;font-weight:700;color:#c5e8f3}
+.logistics-segment__flow span:last-child{text-align:right}
+.logistics-segment__flow i{color:#43d5f3;font-style:normal}
+.logistics-segment__meta{display:flex;justify-content:space-between;gap:8px;margin:9px 0;color:#8faaba;font-size:10px}
+.logistics-segment__warning{margin:8px 0;color:#ffc16a;font-size:10px;line-height:1.4}
+.logistics-segment>button,.logistics-directory article button{min-height:34px;padding:0 12px;border:1px solid #2788a8;border-radius:6px;background:#10445b;color:#e4faff;font-size:10px;font-weight:800}
+.logistics-directory{padding:13px;border:1px solid #345064;border-radius:10px;background:#122536}
+.logistics-directory>label{display:block;margin-bottom:8px}
+.logistics-directory>div{display:flex;gap:7px}
+.logistics-directory input{flex:1;min-width:0;height:38px;padding:0 10px;border:1px solid #456276;border-radius:6px;background:#091723;color:#f2fbff;font-size:12px}
+.logistics-directory>div button{padding:0 12px;border:1px solid #2788a8;border-radius:6px;background:#10445b;color:#e4faff;font-weight:800;font-size:10px}
+.logistics-directory>small{display:block;margin-top:8px;color:#91aaba;font-size:10px;line-height:1.4}
+.logistics-directory article{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #2b4354}
+.logistics-directory article span{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#d9edf5}
+.logistics-directory article small{font-size:9px;color:#829cac}
+.logistics-routing{padding:12px;border:1px solid #344d60;border-radius:10px;background:#102131}
+.logistics-routing>strong{display:flex;justify-content:space-between;color:#9cecff;font-size:11px}
+.logistics-routing>strong span{color:#dcebf2}
+.logistics-routing>p{margin:6px 0 10px;color:#93aaba;font-size:10px;line-height:1.4}
+.logistics-routing label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #2b4354;color:#dcebf2;font-size:10px}
+.logistics-routing label small{display:block;margin-top:3px;color:#849eaf;font-size:9px}
+.logistics-routing select{max-width:145px;min-width:0;padding:7px;border:1px solid #476175;border-radius:6px;background:#091723;color:#eaf8ff;font-size:10px}
+.logistics-routing>small{display:block;margin-top:8px;color:#f8c46b;font-size:10px}
+.logistics-empty{padding:16px;border:1px dashed #3b586a;border-radius:9px;color:#a9bfcc;text-align:center;font-size:11px}
