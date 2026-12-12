@@ -8,7 +8,7 @@ export const TEXTURE_ATLASES = Object.freeze({
   resources: Object.freeze({ src: "../Assets/resource-deposit-atlas.svg", columns: 15, rows: 1, cellWidth: 128, cellHeight: 128, count: 15 }),
   terrain: Object.freeze({ src: "../Assets/biome-terrain-atlas.svg", columns: 5, rows: 1, cellWidth: 256, cellHeight: 256, count: 5 }),
   buildings: Object.freeze({
-    src: "../Assets/building-atlas.svg",
+    src: "../Assets/building-atlas.svg?v=unified-isometric-v1",
     columns: 3,
     rows: 5,
     cellWidth: 400,
