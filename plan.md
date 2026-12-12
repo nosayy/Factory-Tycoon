@@ -4,7 +4,8 @@
 - [x] Obnovené pôvodné dlaždicové vykresľovanie terénu; odstránené prekrytie, ktoré menilo mapu na súvislé organické polia.
 - [x] Zachované rozšírené generovanie ložísk a kompatibilná funkcia biomového lookupu pre novšie systémy.
 - [x] Zachované nové SVG štruktúry HUB-u a centrálnej pece vrátane všetkých jej fáz; ich assety a aktuálne napojenie rendererov sa nemenia.
-- [ ] Overiť celý testovací a Chromium screenshot beh po obnove mapy.
+- [~] Statický build a screenshotová prehliadka piatich biomov prešli; unit testy odhalili staré testovacie súradnice z organickej mapy, ktoré sa upravujú na pôvodné 13-regionové rozloženie.
+- [ ] Dokončiť celý testovací beh po zosúladení testovacích súradníc.
 
 ## Redizajn hráča a kolonistov — 12. 12. 2026
 

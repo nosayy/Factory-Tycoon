@@ -344,8 +344,8 @@ test("biome weather modifiers are separate from authored physical terrain featur
 
   const rustlands = [12.5, 12.5];
   const copperDunes = [62.5, 20.5];
-  const siliconHighlands = [30.5, 8.5];
-  const carbonBasin = [14.5, 64.5];
+  const siliconHighlands = [20.5, 4.5];
+  const carbonBasin = [44.5, 60.5];
   const volcanicRift = [70.5, 66.5];
 
   assert.equal(getPlayerTerrainSpeedMultiplier(state, ...rustlands), 1, "rustlands ground is not divided into arbitrary speed tiles");
@@ -544,14 +544,14 @@ test("factory blueprints preserve layout and deploy atomically at a valid locati
   assert.equal(blueprint.buildings.length, 2);
   assert.equal(blueprint.width, 3);
   state.zones.find((zone) => zone.id === "south_industrial_zone").unlocked = true;
-  assert.equal(deployFactoryBlueprint(state, blueprint.id, 20, 41), true, `Blueprint deploy rejected: ${state.statusMessage}; unlocked=${state.zones.filter((zone) => zone.unlocked).map((zone) => zone.id).join(",")}`);
+  assert.equal(deployFactoryBlueprint(state, blueprint.id, 71, 40), true, `Blueprint deploy rejected: ${state.statusMessage}; unlocked=${state.zones.filter((zone) => zone.unlocked).map((zone) => zone.id).join(",")}`);
   assert.equal(state.placedBuildings.length, 4);
   assert.equal(state.credits, 335);
-  assert.equal(state.placedBuildings[2].x, 20);
-  assert.equal(state.placedBuildings[2].y, 41);
-  assert.equal(state.placedBuildings[3].x, 22);
+  assert.equal(state.placedBuildings[2].x, 71);
+  assert.equal(state.placedBuildings[2].y, 40);
+  assert.equal(state.placedBuildings[3].x, 73);
   const countBefore = state.placedBuildings.length;
-  assert.equal(deployFactoryBlueprint(state, blueprint.id, 20, 41), false);
+  assert.equal(deployFactoryBlueprint(state, blueprint.id, 71, 40), false);
   assert.equal(state.placedBuildings.length, countBefore);
 });
 
@@ -885,8 +885,8 @@ test("ruin saves restore discovery choices but never override authoritative site
 
   assert.equal(restoredLab.discovered, true);
   assert.equal(restoredLab.choice, "survey");
-  assert.equal(restoredLab.x, 40);
-  assert.equal(restoredLab.y, 7);
+  assert.equal(restoredLab.x, 20);
+  assert.equal(restoredLab.y, 3);
   assert.equal(restoredLab.rewardCredits, 100);
   assert.equal(restoredLab.salvageItem, "silicon_wafer");
   assert.equal(restoredLab.salvageQuantity, 2);

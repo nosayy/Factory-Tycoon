@@ -7,10 +7,10 @@ import { getBiomeRegionAt, getPlanetDeposits, PLANETS } from "../Data/planets.js
 
 const rareVeins = [
   ["rustlands", "nickel_ore", 13, 15, 48],
-  ["copper_dunes", "malachite", 60, 25, 52],
-  ["silicon_highlands", "prism_shard", 33, 9, 68],
-  ["carbon_basin", "sulfur_crystal", 15, 64, 58],
-  ["volcanic_rift", "geothermal_core", 69, 64, 95]
+  ["copper_dunes", "malachite", 24, 15, 52],
+  ["silicon_highlands", "prism_shard", 17, 4, 68],
+  ["carbon_basin", "sulfur_crystal", 4, 19, 58],
+  ["volcanic_rift", "geothermal_core", 30, 29, 95]
 ];
 
 test("each biome contains a distinct high-grade rare vein with a matching resource definition", () => {
@@ -66,9 +66,9 @@ test("rare biome deposits are added to existing saves without resetting player p
 test("industrial connection between the northern and southern plateaus contains a mineable iron vein", () => {
   const state = createInitialState();
   const expected = [
-    ["dep_rust_industrial_1", 29, 43],
-    ["dep_rust_industrial_2", 30, 43],
-    ["dep_rust_industrial_3", 29, 44]
+    ["dep_rust_industrial_1", 52, 40],
+    ["dep_rust_industrial_2", 53, 40],
+    ["dep_rust_industrial_3", 52, 41]
   ];
   for (const [id, x, y] of expected) {
     const deposit = state.deposits.find((entry) => entry.id === id);
@@ -85,7 +85,7 @@ test("industrial connection between the northern and southern plateaus contains 
 test("every map region has at least one resource deposit and all story ruins match their native biome", () => {
   const state = createInitialState();
   const planet = PLANETS["aethel-4"];
-  assert.equal(planet.worldRegions.length, 5);
+  assert.equal(planet.worldRegions.length, 13);
   for (const region of planet.worldRegions) {
     const deposits = state.deposits.filter((deposit) => {
       const owner = getBiomeRegionAt("aethel-4", deposit.x, deposit.y);
