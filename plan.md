@@ -1314,3 +1314,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Drony, Zákazky, Expedície, Plány a Vylepšenia sú späť ako samostatné položky v hlavnej posúvateľnej lište.
 - [x] Odstránená karta „Ďalšie“ z hlavnej navigácie; sekcie sa už neskrývajú v druhej úrovni.
 - [ ] Po nasadení overiť posúvanie celej lišty a otvorenie všetkých 12 sekcií na Androide.
+
+
+## Výskum — návrat k referenčnej karte technológie (12. 12. 2026)
+- [x] Predvolený filter je Dostupné, takže obrazovka nezačína stenou všetkých zamknutých technológií.
+- [x] Prvá dostupná technológia sa otvorí ako hlavná karta s opisom, materiálmi, odmenou a akciou; ostatné ostanú kompaktné.
+- [x] Vizuál hlavičky, rámovania, materiálových čipov a tlačidla je priblížený k dodanej referencii.
+- [ ] Po nasadení skontrolovať reálny vzhľad na Androide.

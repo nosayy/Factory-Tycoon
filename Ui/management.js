@@ -238,7 +238,7 @@ export function setupManagementUi(state) {
   const panel = ensurePanelElement();
   const triggerBtn = ensureTriggerButton();
   let activeTab = "overview";
-  let researchFilter = "all";
+  let researchFilter = "available";
   let logisticsView = "segments";
   let logisticsBeltSearch = "";
   let detailMachineId = null;
@@ -1070,6 +1070,7 @@ export function setupManagementUi(state) {
     const archaeology = Math.max(0, Number(state.research?.archaeologyData) || 0);
     const surveyed = ["rustlands", "copper_dunes", "silicon_highlands", "carbon_basin", "volcanic_rift"]
       .filter((id) => (state.research?.surveyedBiomes || []).includes(id)).length;
+    const firstAvailableNodeId = nodes.find((node) => !unlocked[node.id] && canUnlockResearch(state, node.id))?.id;
 
     const getNodeMarkup = (node) => {
       const isUnlocked = Boolean(unlocked[node.id]);
@@ -1091,7 +1092,7 @@ export function setupManagementUi(state) {
             : `◈ VYŽADUJE: ${(archaeology < (Number(node.requiresArchaeologyData) || 0)) ? node.requiresArchaeologyData + " ARCHÍVNYCH DÁT" : (RESEARCH_NODES[node.requires]?.name || "PREDCHÁDZAJÚCI VÝSKUM")}`}</span>`
         : `<button type="button" class="research-action" data-unlock-research="${node.id}" ${canAfford ? "" : "disabled"}><span aria-hidden="true">ϟ</span>${canAfford ? "SPUSTIŤ VÝSKUM" : "CHÝBAJÚ MATERIÁLY"}</button>`;
       return `
-        <details class="research-node research-node--${status}" data-research-state="${status}">
+        <details class="research-node research-node--${status}" data-research-state="${status}" ${node.id === firstAvailableNodeId ? "open" : ""}>
           <summary class="research-node__summary">
             <div class="research-node__heading">
               <h3>${node.name.replace(/\\s*\\([^)]*\\)/g, "")}</h3>
