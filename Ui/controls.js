@@ -61,8 +61,15 @@ export function setupControls(canvas, state, options = {}) {
     state.buildMode = buildMode;
     if (buildMode) {
       activeCategory = "belts";
-      state.selectedTool = isBuildingUnlocked(state, "belt") ? "belt" : "move";
-      renderSubmenu("belts");
+      const beltsUnlocked = isBuildingUnlocked(state, "belt");
+      state.selectedTool = beltsUnlocked ? "belt" : "move";
+      if (beltsUnlocked) {
+        renderSubmenu("belts");
+      } else if (submenuEl) {
+        // Keep construction tools inaccessible until the starter progression unlocks them.
+        submenuEl.classList.add("hidden");
+        submenuEl.innerHTML = "";
+      }
       document.querySelectorAll(".cat-btn").forEach((el) => el.classList.toggle("active", el.dataset.cat === "belts"));
       state.input.joyX = 0; state.input.joyY = 0;
       if (state.input.keys) state.input.keys.clear();

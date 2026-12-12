@@ -12,7 +12,7 @@ export function getActorLabelVisibility(tile) {
 }
 
 export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, hudLayout = null) {
-  const colonists = state.colony?.colonists || [];
+  const colonists = [...(state.colony?.colonists || []), ...(state.__qaVisualColonists || [])];
   const colonistLayoutSignature = [
     [state.hub,state.furnaceSite,state.expeditionPad,state.marketPost,state.launchPad].map((r) => r ? [r.x,r.y,r.w||1,r.h||1].join(":") : "-").join(","),
     (state.zones || []).map((z) => z.id + (z.unlocked ? "1" : "0")).join(","),
@@ -55,9 +55,11 @@ export function drawColonists(ctx, state, tile, animationTime, minTx, maxTx, min
       y: home.y + home.h / 2 + 0.35 + (index % 3) * 0.12
     };
     const route = getColonistVisualRoute(state, colonist, home, workplace, colonistLayoutSignature);
-    // Kolonista používa trasu okolo prekážok, nie priamku cez stroje.
+    // QA-only actors use explicit world positions and never enter saved game data.
     const activity = getColonistActivityProfile(animationTime, index);
-    const routeSample = sampleVisualRoute(route, activity.progress);
+    const routeSample = colonist.__qaPosition
+      ? { ...colonist.__qaPosition, dx: 1, dy: 0 }
+      : sampleVisualRoute(route, activity.progress);
     const workerX = routeSample.x;
     const workerY = routeSample.y;
     if (workerX < minTx - 1 || workerX > maxTx + 1 || workerY < minTy - 1 || workerY > maxTy + 1) continue;

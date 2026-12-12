@@ -1,3 +1,13 @@
+
+## Stabilizácia HUD, výskumu a vizuálneho QA — 13. 12. 2026
+
+- [~] Oprava Build Mode: odstránené orezávanie pevne umiestneného tlačidla stavania rodičovským HUD dockom; v úzkom landscape rozložení sa pravý dock presúva pod minimapu a akčné tlačidlo dostáva samostatnú zónu. Pri zamknutej automatizácii sa nezobrazí stavebný podpanel a výber nástroja zostane na pohybe.
+- [~] Výskum sa po otvorení zobrazuje celý (filter „všetko“), nie iba dostupné technológie.
+- [~] Opravené uloženie ručnej debug poznámky: tlačidlo ULOŽIŤ teraz skutočne spúšťa rovnakú validáciu a zápis ako odoslanie formulára.
+- [~] Doplnené debug-only vizuálne QA kamery pre štartovaciu základňu, prehľad budov, celú mapu a jednotlivé biómy; doplnená dočasná skupina 12 vizuálnych QA kolonistov, ktorá sa po snímke odstráni.
+- [~] E2E selektory zosúladené s aktuálnymi piatimi kategóriami Build Mode (Pásy, Ťažba, Výroba, Energia, Logistika); mobilný test plávajúcej akcie používa skutočný dotyk.
+- [ ] Čaká na Chromium CI: potvrdiť Build Mode hit-testing na desktope/mobile, landscape zóny ovládania, výskumný zoznam, debug poznámky a screenshot tour. Neoznačiť ako hotové pred výsledkom CI.
+
 ## AETHEL-4 — prémiový HUD a Build Mode — 12. 12. 2026
 
 - [x] Horný HUD zjednotený do jedného horizontálneho sci-fi pásu: AETHEL-4, kredity, energia, ruda a ingoty s monochromatickými SVG ikonami.

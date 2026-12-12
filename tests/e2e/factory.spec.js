@@ -598,7 +598,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(rotate).toBeTruthy();
     const canvas = page.locator("#gameCanvas");
     const bounds = await canvas.boundingBox();
-    await page.mouse.click(bounds.x + rotate.x, bounds.y + rotate.y);
+    if (isMobile) await canvas.tap({ position: { x: rotate.x, y: rotate.y } });
+    else await page.mouse.click(bounds.x + rotate.x, bounds.y + rotate.y);
     await expect.poll(async () => (await page.evaluate(() => window.__factoryDebugSnapshot())).buildDir).not.toEqual(before.buildDir);
   });
 
@@ -723,10 +724,11 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const zoomed = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(zoomed.zoom).toBeGreaterThan(rotated.zoom);
 
-    for (const category of ["demolish", "move", "buildings", "logistics", "move"]) {
+    for (const category of ["belts", "mining", "production", "energy", "logistics"]) {
       await page.locator(`.cat-btn[data-cat="${category}"]`).click();
     }
-    await expect(page.locator('.cat-btn[data-cat="move"]')).toHaveClass(/active/);
+    await expect(page.locator('.cat-btn[data-cat="belts"]')).toHaveClass(/active/);
+    await expect(page.locator("#build-submenu")).toBeHidden();
     await page.locator("#btn-place").click();
     await expect(page.locator("#gameCanvas")).toBeVisible();
   });
@@ -874,7 +876,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await activate(page.locator("#btn-build-mode"), isMobile);
     // Automation is deliberately locked at the start; the UI must not allow
     // a player to enter a construction submenu before repairing the furnace.
-    await page.locator('.cat-btn[data-cat="buildings"]').click();
+    await page.locator('.cat-btn[data-cat="belts"]').click();
     const locked = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(locked.selectedTool).toBe("move");
     expect(locked.furnaceCompleted).toBe(false);

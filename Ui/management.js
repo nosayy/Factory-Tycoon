@@ -237,7 +237,7 @@ export function setupManagementUi(state) {
   const panel = ensurePanelElement();
   const triggerBtn = ensureTriggerButton();
   let activeTab = "overview";
-  let researchFilter = "available";
+  let researchFilter = "all";
   let logisticsView = "segments";
   let logisticsBeltSearch = "";
   let detailMachineId = null;
