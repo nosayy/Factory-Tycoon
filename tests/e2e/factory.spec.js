@@ -95,6 +95,74 @@ test.describe("Player astronaut visual validation", () => {
   });
 });
 
+
+test.describe("Manažment kolónie – kompletná vizuálna kontrola", () => {
+  const tabs = [
+    ["overview", "PREHĽAD"],
+    ["research", "VÝSKUM"],
+    ["production", "VÝROBA"],
+    ["energy", "ENERGIA"],
+    ["logistics", "LOGISTIKA"],
+    ["storages", "ZÁSOBY"],
+    ["drones", "DRONY"],
+    ["orders", "ZÁKAZKY"],
+    ["expeditions", "EXPEDÍCIE"],
+    ["upgrades", "VYLEPŠENIA"],
+    ["colony", "KOLÓNIA"]
+  ];
+
+  for (const viewport of ["desktop", "mobile-landscape"]) {
+    test(`captures and checks every management tab – ${viewport}`, async ({ page, isMobile }) => {
+      test.setTimeout(90_000);
+      test.skip(viewport === "mobile-landscape" && !isMobile, "Touch layout is captured in the mobile Chromium project.");
+      test.skip(viewport === "desktop" && isMobile, "Desktop layout is captured in desktop Chromium.");
+      await page.setViewportSize(viewport === "desktop"
+        ? { width: 1440, height: 900 }
+        : { width: 844, height: 390 });
+      await openFreshGame(page, isMobile);
+      const openButton = page.locator("#btn-management-open, #btn-management").first();
+      await expect(openButton).toBeVisible();
+      await activate(openButton, isMobile);
+      const drawer = page.locator("#management-drawer");
+      await expect(drawer).toBeVisible();
+      const nav = drawer.locator(".mgmt-nav");
+      await expect(nav.locator("[data-mgmt-tab]")).toHaveCount(tabs.length);
+      await mkdir(`screenshots/management-${viewport}`, { recursive: true });
+
+      for (let index = 0; index < tabs.length; index++) {
+        const [id, label] = tabs[index];
+        const tab = nav.locator(`[data-mgmt-tab="${id}"]`);
+        await tab.scrollIntoViewIfNeeded();
+        await activate(tab, isMobile);
+        await expect(tab).toHaveAttribute("aria-pressed", "true");
+        await expect(drawer.locator("#mgmt-scroll-body")).not.toBeEmpty();
+        if (id === "research") {
+          await expect(drawer.getByText("TECHNOLOGICKÝ STROM", { exact: true })).toBeVisible();
+          await expect(drawer.locator(".research-legend [data-research-filter]")).toHaveCount(3);
+          await expect(drawer.locator('.research-legend [data-research-filter="available"]')).toHaveClass(/is-active/);
+          await expect(drawer.locator(".research-list")).toBeVisible();
+        }
+        await waitForRenderFrame(page);
+        await page.screenshot({
+          path: `screenshots/management-${viewport}/${String(index + 1).padStart(2, "0")}-${id}.png`,
+          animations: "disabled"
+        });
+      }
+
+      const navMetrics = await nav.evaluate(el => ({
+        clientWidth: el.clientWidth,
+        scrollWidth: el.scrollWidth,
+        tabCount: el.querySelectorAll("[data-mgmt-tab]").length
+      }));
+      expect(navMetrics.tabCount).toBe(tabs.length);
+      expect(navMetrics.clientWidth).toBeGreaterThan(0);
+      expect(page.__factoryBrowserErrors).toEqual([]);
+      const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+      expect(snapshot?.loopError || "").toBe("");
+    });
+  }
+});
+
 test.describe("Factory Tycoon – skutočný prehliadač", () => {
   test("biome preview: captures all five layered 2.5D biomes", async ({ page, isMobile }) => {
     test.skip(isMobile, "Biome evidence is captured at a consistent desktop viewport.");
