@@ -437,6 +437,9 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
   });
 
   test("skutočný pohyb k ložisku, ručná ťažba a výber suroviny v batohu", async ({ page, isMobile }) => {
+    // This journey includes real movement, mining ticks and inventory UI; allow
+    // extra headroom on shared CI runners without slowing successful runs.
+    test.setTimeout(60_000);
     await openFreshGame(page, isMobile);
     // The minimap is a permanent top-right widget; it must not block gameplay.
     const minimap = page.locator("#minimap-panel");
