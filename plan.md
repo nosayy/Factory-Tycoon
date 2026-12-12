@@ -1218,3 +1218,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Zachované trasy, batéria, náklad, mená, režimy a existujúce ovládanie dronov.
 - [x] Pridaný regresný test odlišných animačných profilov troch typov dronov.
 - [ ] Po CI vizuálne potvrdiť čitateľnosť animácií pri bežnom hernom priblížení na mobile.
+
+
+## Kolonisti — profesijné pracovné nástroje, 12. 12. 2026
+
+- [x] Ľudskí kolonisti teraz pri práci používajú odlišné animované nástroje podľa profesie: vrták, kľúč, zváračku, skener, zdravotnícky nástroj a prepravný kontajner.
+- [x] Pohyb nástroja a pracovné efekty sú odvodené od času vykresľovania; nemenia simuláciu, pracovné trasy ani ekonomiku.
+- [x] Pridané testy rozlíšenia pracovných nástrojov a deterministickej animácie.
+- [ ] Vizuálne potvrdiť detaily pri reálnom mobilnom zoome a overiť celý CI beh.

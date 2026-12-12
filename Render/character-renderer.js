@@ -61,7 +61,7 @@ function drawRobotEquipmentModule(ctx, unit, tile, profile) {
   ctx.restore();
 }
 
-function drawHumanColonist(ctx, x, y, tile, time, options = {}) {
+export function drawHumanColonist(ctx, x, y, tile, time, options = {}) {
   const { fillColor = "#477b91", strokeColor = "#dbeafe", dirX = 1, dirY = 0, animState = "idle", label = "", statusLabel = "", workProfile = null, mineProgress = 0, hudLayout = null } = options;
   const unit = getCharacterVisualUnit(tile, false);
   const facing = getAvatarFacingPose(dirX, dirY);
@@ -86,7 +86,44 @@ function drawHumanColonist(ctx, x, y, tile, time, options = {}) {
   ctx.fillStyle="#d6e0e5";ctx.strokeStyle="#738792";ctx.beginPath();ctx.arc(0,-unit*.7,unit*.34,Math.PI,Math.PI*2);ctx.lineTo(unit*.34,-unit*.62);ctx.lineTo(-unit*.34,-unit*.62);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle="#263746";ctx.fillRect(-unit*.12,-unit*.59,unit*.045,unit*.035);ctx.fillRect(unit*.075,-unit*.59,unit*.045,unit*.035);
   ctx.strokeStyle="#7b5140";ctx.lineWidth=Math.max(1,tile*.018);ctx.beginPath();ctx.moveTo(-unit*.055,-unit*.48);ctx.quadraticCurveTo(0,-unit*.44,unit*.055,-unit*.48);ctx.stroke();
-  if(working){ctx.strokeStyle=accent;ctx.lineWidth=Math.max(1.4,tile*.025);ctx.beginPath();ctx.moveTo(rightX,rightY);ctx.lineTo(rightX+unit*.34,rightY-unit*.08);ctx.stroke();ctx.globalAlpha=.5+.5*Math.sin(time*15);ctx.fillStyle="#fff1a8";ctx.beginPath();ctx.arc(rightX+unit*.35,rightY-unit*.08,unit*.06,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+  if(working){
+    const tool = workProfile?.tool || "utility";
+    const toolX = rightX + unit * .12;
+    const toolY = rightY - unit * .06;
+    const swing = Math.sin(time * (tool === "drill" ? 19 : 12)) * .055;
+    ctx.save(); ctx.translate(toolX, toolY);
+    ctx.rotate(tool === "welder" ? swing * 1.8 : tool === "wrench" ? swing : 0);
+    ctx.strokeStyle = accent; ctx.fillStyle = workProfile?.panel || "#17384a";
+    ctx.lineWidth = Math.max(1.5, tile * .035); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(unit * .3, -unit * .08); ctx.stroke();
+    if (tool === "drill") {
+      const spin = time * 18;
+      ctx.save(); ctx.translate(unit * .34, -unit * .08); ctx.rotate(spin);
+      ctx.beginPath(); ctx.moveTo(-unit*.09,-unit*.09); ctx.lineTo(unit*.11,0); ctx.lineTo(-unit*.09,unit*.09); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    } else if (tool === "wrench") {
+      ctx.beginPath(); ctx.arc(unit*.34,-unit*.08,unit*.12,-Math.PI*.78,Math.PI*.78); ctx.stroke();
+    } else if (tool === "welder") {
+      ctx.beginPath(); ctx.moveTo(unit*.29,-unit*.17); ctx.lineTo(unit*.39,0); ctx.lineTo(unit*.29,unit*.04); ctx.stroke();
+    } else if (tool === "scanner" || tool === "survey_scanner") {
+      const scan = .35 + .65 * (0.5 + 0.5 * Math.sin(time * 4));
+      ctx.globalAlpha = scan; ctx.beginPath(); ctx.arc(unit*.3,-unit*.08,unit*(tool === "survey_scanner" ? .27 : .17),-.9,.9); ctx.stroke();
+      if (tool === "survey_scanner") { ctx.beginPath(); ctx.arc(unit*.3,-unit*.08,unit*.36,-.7,.7); ctx.stroke(); }
+    } else if (tool === "medical") {
+      ctx.fillRect(unit*.25,-unit*.17,unit*.2,unit*.2);
+      ctx.strokeStyle="#fff1f2"; ctx.lineWidth=Math.max(1.5,tile*.04);
+      ctx.beginPath();ctx.moveTo(unit*.35,-unit*.14);ctx.lineTo(unit*.35,unit*.0);ctx.moveTo(unit*.28,-unit*.07);ctx.lineTo(unit*.42,-unit*.07);ctx.stroke();
+    } else if (tool === "cargo") {
+      ctx.strokeRect(unit*.24,-unit*.18,unit*.22,unit*.18);
+      ctx.beginPath();ctx.moveTo(unit*.35,-unit*.18);ctx.lineTo(unit*.35,0);ctx.stroke();
+    } else {
+      ctx.beginPath();ctx.arc(unit*.34,-unit*.08,unit*.1,0,Math.PI*2);ctx.stroke();
+    }
+    if (tool === "welder" || tool === "drill") {
+      ctx.globalAlpha=.45+.55*Math.sin(time*17)**2; ctx.fillStyle="#fff1a8";
+      ctx.beginPath();ctx.arc(unit*.43,-unit*.08,unit*.065,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore(); ctx.globalAlpha=1;
+  }
   if(mineProgress>0){ctx.strokeStyle="#fde047";ctx.lineWidth=Math.max(2,tile*.06);ctx.beginPath();ctx.arc(0,-unit*.08,unit*1.12,-Math.PI/2,-Math.PI/2+Math.PI*2*mineProgress);ctx.stroke();}
   ctx.restore();
   if(label||statusLabel){const font=Math.max(8,Math.floor(tile*.18));ctx.save();ctx.font="700 "+font+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";const width=Math.max(ctx.measureText(label).width+10,statusLabel?ctx.measureText(statusLabel).width+10:0);const h=font+6;const safe=pickHudSafeLabelBox(cx-width/2,cy-unit*1.2-h,y*tile+unit*1.25,width,h,hudLayout);if(!safe.hidden){ctx.fillStyle="rgba(5,18,28,.9)";ctx.fillRect(cx-width/2,safe.y,width,h);ctx.strokeStyle=accent;ctx.strokeRect(cx-width/2,safe.y,width,h);ctx.fillStyle="#f8fafc";ctx.fillText(label,cx,safe.y+h/2);if(statusLabel){ctx.font="800 "+Math.max(7,font-1)+"px system-ui,sans-serif";ctx.fillStyle=accent;ctx.fillText(statusLabel,cx,safe.y+h+font*.55);}}ctx.restore();}

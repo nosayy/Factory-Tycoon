@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { drawColonists, drawPlayerPath, drawPlayerAvatars, getActorLabelVisibility } from "../Render/actor-renderer.js";
+import { drawHumanColonist } from "../Render/character-renderer.js";
 
 function createCanvasSpy() {
   const calls = [];
@@ -39,4 +40,40 @@ test("actor labels scale with zoom to avoid crowding at overview distance", () =
   assert.deepEqual(getActorLabelVisibility(24), { name: true, status: false });
   assert.deepEqual(getActorLabelVisibility(32), { name: true, status: true });
   assert.deepEqual(getActorLabelVisibility(Number.NaN), { name: false, status: false });
+});
+
+
+test("human colonist professions render distinct animated hand tools", () => {
+  const renderTool = (tool, time = 1.25) => {
+    const { ctx, calls } = createCanvasSpy();
+    drawHumanColonist(ctx, 3, 4, 32, time, {
+      animState: "work",
+      workProfile: { color: "#67e8f9", panel: "#164e63", tool },
+      label: "COLONIST",
+      statusLabel: "WORKING"
+    });
+    return calls;
+  };
+  const drill = renderTool("drill");
+  const wrench = renderTool("wrench");
+  const scanner = renderTool("scanner");
+  const medical = renderTool("medical");
+  assert.ok(drill.includes("rotate"));
+  assert.ok(wrench.includes("arc"));
+  assert.ok(scanner.includes("arc"));
+  assert.ok(medical.includes("fillRect"));
+  assert.notDeepEqual(drill, wrench);
+  assert.notDeepEqual(scanner, medical);
+});
+
+test("human colonist work animation is deterministic for the same simulation time", () => {
+  const render = () => {
+    const { ctx, calls } = createCanvasSpy();
+    drawHumanColonist(ctx, 2, 2, 28, 3.5, {
+      animState: "work",
+      workProfile: { color: "#fbbf24", tool: "welder" }
+    });
+    return calls;
+  };
+  assert.deepEqual(render(), render());
 });
