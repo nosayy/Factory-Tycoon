@@ -1327,3 +1327,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Odstránené nepoužívané menu „Ďalšie systémy“ a prázdny placeholder.
 - [x] Odstránené dlhé návody a technické odseky z kolónie, dronov, expedícií a výrobných plánov; ovládanie a herné podmienky zostali.
 - [ ] Dokončiť kontrolu duplicitných štatistík a overiť všetky interakcie po nasadení.
+
+
+## Výskum — dynamický dlhý zoznam technológií (12. 12. 2026)
+- [x] Predvolený filter zobrazuje všetky technológie, nielen práve dostupné.
+- [x] Zoznam sa generuje priamo z RESEARCH_NODES; počet a dĺžka sa automaticky prispôsobia počtu kariet v hre.
+- [x] Každá technológia má vlastný riadok/kartu na celú šírku; odstránené stláčanie kariet do malého viacstĺpcového priestoru.
+- [x] Zoznam sa rozťahuje podľa obsahu a má sa posúvať ako dlhá stránka manažmentu; detail karty sa otvára samostatne.
+- [ ] Overiť na Android zariadení, že sa dá pohodlne prejsť až na poslednú technológiu a spustiť výskum.
