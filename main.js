@@ -59,6 +59,7 @@ if (window.__factoryDebugMode === true) {
       keys: Array.from(state.input?.keys || [])
     },
     statusMessage: state.statusMessage,
+    loopError: fatalError,
     interactionTarget: getPlayerInteractionTarget(state)?.kind || null,
     isMoving: Boolean(state.playerMoveTarget || state.playerPath?.length),
     environmentElapsed: Number(state.environment?.elapsed) || 0,
@@ -179,7 +180,7 @@ if (window.__factoryDebugMode === true) {
     document.getElementById("tutorial-box")?.classList.add("hidden");
     state.cameraFocus = null;
     state.camera = { x: 38, y: 35 };
-    // Use iso-aligned rows (x grows as y falls across columns) and a separate lower facility row.
+    // Keep the buildable catalogue above a separate row of unique facilities.
     state.zoom = 0.68;
     return true;
   };
