@@ -29,3 +29,13 @@ test("vegetation SVG atlas contains five distinct biome-specific silhouettes", a
   }
   assert.ok((svg.match(/<path/g) || []).length >= 10);
 });
+
+
+test("industrial decoration SVG atlas contains five shared-style isometric props", async () => {
+  const svg = await readAtlas("../Assets/industrial-decoration-atlas.svg");
+  assert.match(svg, /<svg[^>]*width="640"[^>]*height="128"/);
+  assert.equal((svg.match(/<g transform="translate\(/g) || []).length, 5);
+  for (const token of ["steel-lit", "amber-lit", "iso-light", "ground-blur"]) {
+    assert.ok(svg.includes(token), `industrial props need shared ${token} styling`);
+  }
+});
