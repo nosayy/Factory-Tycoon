@@ -167,6 +167,36 @@ test("partial electricity scales machine production proportionally", () => {
 });
 
 
+test("central furnace round-robins iron, copper and silicon instead of starving later ores", () => {
+  const state = createInitialState();
+  const furnace = state.furnaceSite;
+  furnace.completed = true;
+  furnace.inputOre = 3;
+  furnace.inputCopperOre = 2;
+  furnace.inputSiliconOre = 2;
+
+  updateSimulation(state, 2.1);
+  assert.equal(furnace.outputIngot, 1);
+  assert.equal(furnace.outputCopperIngot, 0);
+  assert.equal(furnace.outputSiliconWafer, 0);
+  assert.equal(furnace.smeltCursor, 1);
+
+  updateSimulation(state, 2.1);
+  assert.equal(furnace.outputCopperIngot, 1);
+  assert.equal(furnace.outputSiliconWafer, 0);
+  assert.equal(furnace.smeltCursor, 2);
+
+  updateSimulation(state, 2.1);
+  assert.equal(furnace.outputSiliconWafer, 1);
+  assert.equal(furnace.smeltCursor, 0);
+
+  updateSimulation(state, 2.1);
+  assert.equal(furnace.outputIngot, 2);
+  assert.equal(furnace.inputOre, 2);
+  assert.equal(furnace.inputCopperOre, 1);
+  assert.equal(furnace.inputSiliconOre, 1);
+});
+
 test("smelter round-robins mixed ores without mixing recipe timers", () => {
   const state = createInitialState();
   state.placedBuildings = [

@@ -2348,29 +2348,32 @@ export function updateSimulation(state, dt) {
 
   const f = state.furnaceSite;
   if (f.completed) {
-    const activeOreKey =
-      (f.inputOre || 0) > 0
-        ? "iron_ore"
-        : (f.inputCopperOre || 0) > 0
-        ? "copper_ore"
-        : (f.inputSiliconOre || 0) > 0
-        ? "silicon_ore"
-        : null;
-    const recipe = activeOreKey ? SMELTER_RECIPES[activeOreKey] : null;
+    const furnaceRecipes = [
+      { ore: "iron_ore", input: "inputOre", output: "outputIngot" },
+      { ore: "copper_ore", input: "inputCopperOre", output: "outputCopperIngot" },
+      { ore: "silicon_ore", input: "inputSiliconOre", output: "outputSiliconWafer" }
+    ];
+    const cursor = ((Math.floor(Number(f.smeltCursor) || 0) % furnaceRecipes.length) + furnaceRecipes.length) % furnaceRecipes.length;
+    let activeRecipe = null;
+    let activeIndex = -1;
+    for (let step = 0; step < furnaceRecipes.length; step++) {
+      const index = (cursor + step) % furnaceRecipes.length;
+      const candidate = furnaceRecipes[index];
+      if ((Number(f[candidate.input]) || 0) > 0 && SMELTER_RECIPES[candidate.ore]) {
+        activeRecipe = candidate;
+        activeIndex = index;
+        break;
+      }
+    }
+
+    const recipe = activeRecipe ? SMELTER_RECIPES[activeRecipe.ore] : null;
     if (recipe) {
-      f.smeltTimer = (f.smeltTimer || 0) + dt * eff;
+      f.smeltTimer = (Number(f.smeltTimer) || 0) + dt * eff;
       if (f.smeltTimer >= recipe.time) {
         f.smeltTimer = 0;
-        if (activeOreKey === "iron_ore") {
-          f.inputOre -= 1;
-          f.outputIngot = (f.outputIngot || 0) + 1;
-        } else if (activeOreKey === "copper_ore") {
-          f.inputCopperOre -= 1;
-          f.outputCopperIngot = (f.outputCopperIngot || 0) + 1;
-        } else if (activeOreKey === "silicon_ore") {
-          f.inputSiliconOre -= 1;
-          f.outputSiliconWafer = (f.outputSiliconWafer || 0) + 1;
-        }
+        f[activeRecipe.input] = Math.max(0, (Number(f[activeRecipe.input]) || 0) - 1);
+        f[activeRecipe.output] = (Number(f[activeRecipe.output]) || 0) + 1;
+        f.smeltCursor = (activeIndex + 1) % furnaceRecipes.length;
       }
     } else {
       f.smeltTimer = 0;

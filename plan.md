@@ -997,3 +997,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Príčina: debug panel mal dva nezávislé režimy inicializácie. Zachytávací fallback v `index.html` prestal obsluhovať tlačidlá hneď, ako sa diagnostický modul označil za nainštalovaný; modulový handler sa v reálnom prehliadačovom behu neprejavil správne.
 - [x] Ovládanie otvorenia/zatvorenia presunuté do jedného skorého capture handlera; diagnostický modul naďalej vlastní obsah reportu, označenia a kopírovanie.
 - [ ] Opätovne spustiť Chromium regresné testy a následne pokračovať v overení hernej logiky.
+
+
+## 12. 12. 2026 — Oprava centrálnej pece
+- [x] Audit simulačnej logiky potvrdil chybu: centrálna pec vždy vyberala železo pred meďou a kremíkom. Pri trvalom prísune železa sa ostatné suroviny nikdy nespracovali.
+- [x] Nahradené pevné poradie férovým kruhovým výberom receptov; poradie sa posúva po každom vyrobenom ingote/waferi a zachováva sa v save stave.
+- [x] Pridaný regresný test so súčasným prísunom všetkých troch rúd.
+- [ ] Potvrdiť testy a pokračovať auditom co-op synchronizácie a výkonu.

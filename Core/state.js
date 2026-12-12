@@ -211,6 +211,7 @@ export function createInitialState() {
       outputCopperIngot: 0,
       outputSiliconWafer: 0,
       smeltTimer: 0,
+      smeltCursor: 0,
       smeltDuration: 1.6
     },
 
