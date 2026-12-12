@@ -950,3 +950,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Pred trvalou výmenou existujúcej grafiky porovnať pixel-art mierku, pivot (spodný stred), 64×32 dlaždicu, osvetlenie a ostrosť s aktuálnou kamerou. Nemiešať natrvalo pixel-art props s hladkými SVG budovami bez jednotného vizuálneho prechodu.
 - [ ] Zachovať súčasného astronauta a ľudských kolonistov, kým nebude k dispozícii kompatibilný animovaný character pack; tento ZIP neobsahuje kompletný smerový animovaný set ľudí.
 - Technická poznámka: v tejto relácii je dostupný GitHub zápis textových súborov, nie priame binárne nahrávanie PNG z lokálneho ZIP-u. Preto sa katalóg a licencia commitli, ale binárny import a runtime integrácia ešte nie sú vykonané.
+
+
+## 12. 12. 2026 — Binárny import prvých Pixel Worlds assetov
+- [x] Overený priamy binárny import PNG cez Git GitHub API (base64 blob), bez obchádzania cez PR.
+- [x] Do `Assets/PixelWorlds/Robots_Drones/` pridané originálne 1x PNG: `quadcopter_cargo_drone_1x.png` a `welding_drone_1x.png`.
+- [ ] Pokračovať importom vybraných priemyselných budov, strojov, surovín a terénnych dekorácií; zachovať originálne názvy a licenciu.
+- [ ] Následne vytvoriť samostatný herný preview/atlas a až po kontrole mierky, pivotu a kompozície pripojiť vhodné assety k rendereru. Dva importované drony zatiaľ ešte nie sú napojené na runtime vykresľovanie.
