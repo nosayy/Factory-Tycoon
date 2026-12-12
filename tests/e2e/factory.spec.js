@@ -19,7 +19,7 @@ async function captureVisual(page, path) {
 }
 
 async function openFreshGame(page, isMobile = false) {
-  await page.goto("/?debug=1");
+  await page.goto("/?debug=1", { waitUntil: "domcontentloaded" });
   await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
   await expect(page.locator("#main-menu")).toBeVisible();
   await activate(page.locator('[data-menu-go="new"]'), isMobile);
