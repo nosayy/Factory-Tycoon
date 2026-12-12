@@ -663,3 +663,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - Overenie rýchlosti: predchádzajúca verzia screenshot tour trvala 21 sekúnd + približne 1 sekundu upload; nová verzia sa musí zmerať v CI po tomto commite. Nepovažovať staré meranie za výsledok novej optimalizácie.
 
 - Oprava CI po neúspešnom behu: screenshotový aj zvyšný Chromium E2E krok sú teraz podmienené úspešnou inštaláciou Chromium (`steps.install_chromium.outcome == 'success'`). Ak nový commit zruší predchádzajúci beh počas inštalácie prehliadača, CI už nespustí screenshot test bez nainštalovaného prehliadača a nebude hlásiť zavádzajúcu sekundárnu chybu. Samostatné unit testy, lint a build ostávajú oddelené od browser krokov.
+
+
+## CI — Cache Chromium pre screenshotovými a E2E testami
+
+- [x] Pred browser testami sa najprv spustia nezávislé Node/unit testy; ich výsledok už nezávisí od toho, či sa Chromium podarí nainštalovať.
+- [x] GitHub Actions ukladá Playwright Chromium do cache `~/.cache/ms-playwright`; cache kľúč obsahuje OS a presnú nainštalovanú verziu Playwright.
+- [x] Pri cache hit sa Chromium znovu neinštaluje. Pri cache miss sa vykoná inštalácia vrátane systémových závislostí a následne sa cache uloží pre ďalšie behy.
+- [x] Screenshot tour aj zvyšné Chromium E2E testy sa spustia pri platnej cache alebo po úspešnej čerstvej inštalácii.
+- [ ] Po prvom úspešnom CI behu overiť cache miss a pri nasledujúcom behu cache hit; porovnať čas prípravy prehliadača a celkový čas workflow.
+- Workflow: `.github/workflows/ci.yml`; zmena commitnutá do main.
