@@ -3983,3 +3983,47 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
  #management-drawer .research-node__status{padding:5px 7px;font-size:8px}
  #management-drawer .research-cost-chip{min-height:40px;padding:7px 8px}
 }
+
+/* Mobile HUD interaction fix: the floating Build Mode button is fixed inside
+   this dock. A clip-path on the parent clipped its hit area outside the dock. */
+#hud-controls {
+  clip-path: none !important;
+  overflow: visible !important;
+  border-radius: 8px;
+}
+
+/* Landscape tablets/phones: keep the right dock below the minimap and above
+   the bottom action zone. The action button sits left of the dock. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #hud-controls {
+    top: calc(128px + var(--safe-top)) !important;
+    right: calc(7px + var(--safe-right)) !important;
+    width: 58px !important;
+    gap: 3px !important;
+    padding: 3px !important;
+  }
+  #hud-controls button {
+    width: 48px !important;
+    min-height: 31px !important;
+    height: 31px !important;
+    padding: 2px !important;
+    gap: 1px !important;
+    font-size: 7px !important;
+  }
+  #hud-controls button svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  #btn-action {
+    right: calc(82px + var(--safe-right)) !important;
+    bottom: calc(74px + var(--safe-bottom)) !important;
+    width: 64px !important;
+    height: 32px !important;
+  }
+  #btn-build-mode {
+    right: calc(10px + var(--safe-right)) !important;
+    bottom: calc(7px + var(--safe-bottom)) !important;
+    width: 62px !important;
+    height: 62px !important;
+  }
+}
