@@ -754,3 +754,26 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [~] Vizuálna kontrola `01-buildings-preview.png`: záber stále neukazuje čitateľnú kompletnú zostavu; vidno len časť strojov a špeciálnych objektov, objekty sú malé a spodná tmavá plocha znižuje využitie obrazu. Preview treba prepracovať tak, aby všetky typy boli jasne rozmiestnené a čitateľné.
 - [~] `02-gameplay-mobile.png`: skutočný 390×844 záber uložený v artefakte; mobilný HUD a tutorial zaberajú veľkú časť priestoru. Zatiaľ nejde o schválenie mobilného UX.
 - [ ] Po úspešnom CI znovu skontrolovať screenshoty a commitnúť ich do `screenshots/`; až potom poslať priame odkazy na súbory v repozitári.
+
+
+## Zoznam nájdených problémov odložených na neskorší bug-fix — 12. 12. 2026
+
+**Pravidlo práce od tohto bodu:** pri aktuálnom dokončovaní Mapy 1 sa pokračuje podľa screenshotov a vizuálnej kontroly. Kompletné unit/Chromium regresie a rozsiahle ladenie bugov nie sú podmienkou pokračovania grafických úloh. Opravovať sa budú iba chyby, ktoré priamo bránia zobrazeniu alebo posúdeniu práve upravovanej grafiky. Zvyšné nálezy sa zhromažďujú tu na neskorší spoločný bug-fix pred vydaním/pri finálnom hernom teste.
+
+### Otvorené nálezy z vizuálnej kontroly
+- [ ] **Mobilný portrait HUD/tutorial:** screenshot `02-gameplay-mobile.png` (390×844) ukazuje, že tutorial a HUD zaberajú priveľa priestoru a výrazne obmedzujú viditeľnú hraciu plochu. Treba upraviť rozloženie a mierku prvkov pre portrait; neblokuje to pokračovanie redizajnu budov.
+- [ ] **Mobilná čitateľnosť hernej plochy:** v rovnakom zábere treba neskôr doladiť pomer mapy, ovládacích prvkov a spodnej lišty. Súvisí s HUD bodom vyššie; finálne doladenie odložené do UX/bug-fix fázy.
+- [ ] **Budovy – preview kompozícia:** `01-buildings-preview.png` z runu `48942512499` neukazuje celú zostavu dostatočne čitateľne; objekty sú malé a spodná tmavá plocha zbytočne zaberá priestor. Toto nie je dôvod čakať na Chromium regresiu: opraviť priamo pri ďalšom grafickom bloku.
+- [ ] **Pokrytie sprite atlasu:** atlas má sprite pre hub a 14 ďalších typov, ale dátový zoznam obsahuje aj `belt`, ktorý v novom atlase nie je. Overiť a navrhnúť samostatné vizuálne riešenie pásu; skontrolovať aj špeciálne stavby a všetky úrovne/stavebné fázy.
+
+### Nálezy, ktoré už majú opravu alebo sa nepotvrdili ako otvorený bug
+- [x] **Minimapa – text zoomu:** redraw prepisoval stav zoomu; opravené v `Ui/minimap.js` a zaznamenané vyššie. Už to nie je otvorený bug.
+- [x] **Inventár – výber položky s nulovým množstvom:** nebolo možné zmysluplne vybrať prázdnu rudu; opravené deaktivovaním nulových položiek a testom.
+- [x] **Akcia/výkupňa v Chromium teste:** test predpokladal otvorenie transfer panelu aj vtedy, keď hráč nemal blízky interakčný cieľ. Opravený test v commite `0d98ccb`; herná logika sa nemenila.
+- [x] **Import `triggerPlayerAction` v `Ui/controls.js`:** pri staršej diagnostike bol nahlásený chýbajúci export. Aktuálna verzia `Core/simulation.js` však obsahuje `export function triggerPlayerAction`; po opätovnej kontrole to preto neevidovať ako potvrdený otvorený bug.
+- [x] **Staršie unit-test nálezy (blueprint/Fog of War):** v historických CI behoch sa objavili zlyhania, ale novšia kompletná unit sada v runoch `48939951805` a `48942512499` prešla. Nepovažovať ich za aktuálne potvrdené chyby bez nového reprodukovateľného nálezu.
+
+### Testovacia politika
+- [x] Screenshoty sú primárny podklad pre priebežné vizuálne úpravy.
+- [x] Nečakať na celú Chromium regresiu pri každom grafickom commite.
+- [ ] Kompletný bug-fix/regresný audit zaradiť do samostatnej fázy pred vydaním; vtedy znovu prejsť evidované nálezy a nové chyby z reálneho hrania.
