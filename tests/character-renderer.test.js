@@ -28,9 +28,9 @@ test("player sprite directions map all eight screen headings to authored rows", 
 
 test("player sprite frame selection respects direction rows and animation lengths", () => {
   assert.deepEqual(getPlayerSpriteFrame("S", "idle"), { x: 0, y: 0, width: 256, height: 256 });
-  assert.deepEqual(getPlayerSpriteFrame("SE", "walk", 11), { x: 2816, y: 1792, width: 256, height: 256 });
-  assert.deepEqual(getPlayerSpriteFrame("NW", "run", 9), { x: 256, y: 768, width: 256, height: 256 });
-  assert.deepEqual(getPlayerSpriteFrame("E", "walk", 12), { x: 0, y: 1536, width: 256, height: 256 });
+  assert.deepEqual(getPlayerSpriteFrame("SE", "walk", 11), { x: 3840, y: 256, width: 256, height: 256 });
+  assert.deepEqual(getPlayerSpriteFrame("NW", "run", 9), { x: 1792, y: 512, width: 256, height: 256 });
+  assert.deepEqual(getPlayerSpriteFrame("E", "walk", 12), { x: 3072, y: 256, width: 256, height: 256 });
 });
 
 test("player renderer uses the sprite path without procedural limb drawing", () => {
