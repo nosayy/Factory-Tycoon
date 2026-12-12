@@ -1275,43 +1275,10 @@ export function setupManagementUi(state) {
       lastHeaderHtml = headerHtml;
       headerEl.innerHTML = headerHtml;
 
-      // Explicitly handle horizontal gestures: mobile WebViews sometimes keep
-      // the drawer's inherited pan-y gesture even when the nav has overflow-x.
+      // Let the browser handle touch scrolling natively for stable, direct finger tracking.
       const nav = headerEl.querySelector(".mgmt-nav");
       if (nav && !nav.dataset.scrollReady) {
         nav.dataset.scrollReady = "true";
-        let startX = 0;
-        let startY = 0;
-        let startLeft = 0;
-        let trackingTouch = false;
-        let horizontalGesture = false;
-
-        nav.addEventListener("touchstart", (event) => {
-          if (event.touches.length !== 1) { trackingTouch = false; return; }
-          const touch = event.touches[0];
-          startX = touch.clientX;
-          startY = touch.clientY;
-          startLeft = nav.scrollLeft;
-          trackingTouch = true;
-          horizontalGesture = false;
-        }, { passive: true });
-
-        nav.addEventListener("touchmove", (event) => {
-          if (!trackingTouch || event.touches.length !== 1) return;
-          const touch = event.touches[0];
-          const dx = touch.clientX - startX;
-          const dy = touch.clientY - startY;
-          if (!horizontalGesture && Math.abs(dx) > 5 && Math.abs(dx) > Math.abs(dy) * 1.15) {
-            horizontalGesture = true;
-          }
-          if (horizontalGesture) {
-            event.preventDefault();
-            nav.scrollLeft = startLeft - dx;
-          }
-        }, { passive: false });
-        nav.addEventListener("touchend", () => { trackingTouch = false; }, { passive: true });
-        nav.addEventListener("touchcancel", () => { trackingTouch = false; }, { passive: true });
-
         let mouseX = 0;
         let mouseLeft = 0;
         let mouseDown = false;

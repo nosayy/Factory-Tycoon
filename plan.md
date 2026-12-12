@@ -1290,3 +1290,6 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Jednotlivé pásy sú oddelené v adresári s vyhľadávaním podľa ID alebo súradníc; výsledky sú limitované na 40.
 - [x] Rozdeľovače zostávajú v kontexte logistiky a zachovávajú existujúce nastavovanie filtrov.
 - [ ] Overiť reálne smerovanie pri odbočkách, viacnásobných vstupoch a prepojení HUB/pec; doladiť podľa screenshotu.
+
+- [x] Management navigation: replaced custom touch-drag calculations with native Android horizontal scrolling; enlarged each navigation tab's full touch target to 88×76 px and icon tile to 38×38 px.
+- [ ] Verify navigation swipe and tab taps on Android device after deployment.

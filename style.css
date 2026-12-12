@@ -3753,3 +3753,60 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
   max-width: 100% !important;
 }
 #management-drawer #mgmt-header .mgmt-nav__tab { flex: 0 0 76px !important; }
+
+
+/* Management navigation: generous touch targets and native Android swipe scrolling. */
+#management-drawer #mgmt-header .mgmt-nav {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 7px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  touch-action: pan-x !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-x: contain !important;
+  scroll-behavior: auto !important;
+  scroll-snap-type: none !important;
+  justify-content: flex-start !important;
+  scrollbar-width: thin;
+}
+#management-drawer #mgmt-header .mgmt-nav__tab {
+  box-sizing: border-box !important;
+  flex: 0 0 88px !important;
+  width: 88px !important;
+  min-width: 88px !important;
+  max-width: 88px !important;
+  min-height: 76px !important;
+  padding: 8px 5px 7px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  touch-action: pan-x !important;
+  -webkit-tap-highlight-color: transparent;
+}
+#management-drawer #mgmt-header .mgmt-nav__glyph {
+  width: 38px !important;
+  height: 38px !important;
+  flex: 0 0 38px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+#management-drawer #mgmt-header .mgmt-nav__glyph svg {
+  width: 25px !important;
+  height: 25px !important;
+}
+#management-drawer #mgmt-header .mgmt-nav__label {
+  display: block !important;
+  max-width: 100% !important;
+  font-size: 9px !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+  pointer-events: none;
+}
+#management-drawer #mgmt-header .mgmt-nav * {
+  -webkit-user-select: none;
+  user-select: none;
+}
