@@ -10,6 +10,7 @@ import {
   drawResourceAtlasSprite,
   drawRuinAtlasSprite,
   drawBiomeDecorationAtlas,
+  drawIndustrialDecorationAtlas,
   drawBuildingAtlasSprite,
   getSpecialStructureAtlasIndex,
   drawSpecialStructureSprite
@@ -35,6 +36,7 @@ test("atlas draw helpers safely report unavailable image sources in non-browser 
   assert.equal(drawResourceAtlasSprite(ctx, "iron_ore", 0, 0, 4), false);
   assert.equal(drawRuinAtlasSprite(ctx, { biome: "rustlands" }, 0, 0, 8), false);
   assert.equal(drawBiomeDecorationAtlas(ctx, "strata", 0, 0, 8), false);
+  assert.equal(drawIndustrialDecorationAtlas(ctx, "lamp", 0, 0, 8), false);
   assert.equal(drawBuildingAtlasSprite(ctx, 0, 0, 0, 16, 16), false);
 });
 
