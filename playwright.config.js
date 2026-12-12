@@ -2,13 +2,14 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  fullyParallel: false,
+  // E2E cases use isolated Playwright contexts, so run independent journeys in parallel.
+  fullyParallel: true,
+  // Two workers match the standard GitHub-hosted runner without overloading Chromium.
   // Keep the entire browser suite bounded so CI always reaches artifact upload.
-  // Individual long gameplay journeys retain their own explicit test timeout.
   globalTimeout: process.env.CI ? 12 * 60 * 1000 : 0,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  workers: process.env.CI ? 2 : undefined,
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   outputDir: "test-results",
   use: {
