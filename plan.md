@@ -1352,3 +1352,9 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Prvá dostupná technológia sa rozbalí; ďalšie technológie sú samostatné kompaktné riadky a rozbalia sa na požiadanie.
 - [x] Zoznam má vlastné posúvanie, spodné tri filtre zostávajú samostatne viditeľné.
 - [ ] Overiť screenshotom na Androide; dizajn sa nesmie meniť mimo dodanej referencie.
+
+## Plány výrobných zostáv — presun do režimu výstavby (12. 12. 2026)
+- [x] Odstránená samostatná sekcia PLÁNY z Manažmentu kolónie.
+- [x] Ukladanie aktuálnej zostavy a archív uložených plánov sú dostupné priamo v Režime výstavby cez tlačidlo PLÁNY.
+- [x] Plán sa umiestňuje na aktuálnu pozíciu stavebného kurzora; pôvodné kontroly ceny, kolízií, odomknutých polí a oprávnení hostiteľa zostávajú v simulácii.
+- [ ] Overiť na Androide otvorenie panelu, uloženie plánu a jeho umiestnenie na mape.

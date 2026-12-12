@@ -1,7 +1,7 @@
 import { getTotalCarried } from "../Core/state.js";
 import { BUILDINGS } from "../Data/buildings.js";
 import { PLANETS } from "../Data/planets.js";
-import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, assignColonistWorkplace, getColonyHousingCapacity, getColonyHousingComfort, getColonistWorkContribution, isBuildingUnderLoad, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, saveFactoryBlueprint, deployFactoryBlueprint, EXPEDITION_MISSIONS, startExpedition, claimExpeditionReward } from "../Core/simulation.js";
+import { buyUpgrade, setAssemblerRecipe, unlockResearch, repairBuilding, canUnlockResearch, getBiomeMiningMultiplier, recruitColonist, assignColonistProfession, expandColonyHousing, assignColonistWorkplace, getColonyHousingCapacity, getColonyHousingComfort, getColonistWorkContribution, isBuildingUnderLoad, COLONIST_PROFESSIONS, purchaseServiceDrone, assignServiceDrone, assignLogisticsDrone, assignProductionDrone, assignColonySupplyDrone, EXPEDITION_MISSIONS, startExpedition, claimExpeditionReward } from "../Core/simulation.js";
 import { ITEMS, SMELTER_RECIPES, REFINERY_RECIPES, ASSEMBLER_RECIPES, STARTER_CONFIG } from "../Data/items.js";
 import { ORDERS, markOrderCompleted } from "../Data/orders.js";
 import { RESEARCH_NODES } from "../Data/research.js";
@@ -20,7 +20,6 @@ const TABS = [
   { id: "drones", label: "DRONY" },
   { id: "orders", label: "ZÁKAZKY" },
   { id: "expeditions", label: "EXPEDÍCIE" },
-  { id: "blueprints", label: "PLÁNY" },
   { id: "upgrades", label: "VYLEPŠENIA" },
   { id: "colony", label: "KOLÓNIA" }
 ];
@@ -474,34 +473,6 @@ export function setupManagementUi(state) {
           </article>`;
         }).join("") || '<p style="color:#94a3b8;">Zatiaľ nemáš servisný dron.</p>'}
         <button type="button" data-drone-buy ${client || drones.length >= 2 || Number(state.credits) < 220 || (Number(state.hub?.storage?.wire_coil) || 0) < 2 || (Number(state.hub?.storage?.power_coil) || 0) < 1 ? "disabled" : ""} style="width:100%;padding:12px;border-radius:9px;border:1px solid #22d3ee;background:#155e75;color:white;font-weight:800;">OBSTARAŤ DRON — 220 CR + 2 DRÔTOVÉ + 1 ENERGETICKÁ CIEVKA</button>
-        
-      </section>`;
-  }
-
-  function renderBlueprintsTab() {
-    const blueprints = state.blueprints || [];
-    const buildings = state.placedBuildings || [];
-    const client = window.coopManager?.role === "client";
-    return `
-      <section style="color:#e2e8f0;">
-        <header style="padding:14px;background:linear-gradient(120deg,#312e81,#1e3a8a);border:1px solid #6366f1;border-radius:12px;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:17px;">VÝROBNÉ PLÁNY</h2>
-        </header>
-        <div style="padding:12px;background:#172554;border-radius:9px;margin-bottom:12px;">
-          <strong style="display:block;margin-bottom:8px;">ULOŽIŤ AKTUÁLNU ZOSTAVU</strong>
-          <small style="display:block;color:#94a3b8;margin-bottom:8px;">Zachytí všetky ${buildings.length} umiestnené budovy v ich vzájomných pozíciách.</small>
-          <input data-blueprint-name maxlength="32" placeholder="Názov blueprintu" value="Výrobná zostava" style="box-sizing:border-box;width:100%;padding:9px;border-radius:7px;background:#0f172a;color:#e2e8f0;border:1px solid #475569;margin-bottom:8px;">
-          <button type="button" data-blueprint-save ${client || !buildings.length || blueprints.length >= 12 ? "disabled" : ""} style="width:100%;padding:10px;border-radius:8px;background:#4338ca;color:white;border:1px solid #818cf8;font-weight:800;">ULOŽIŤ BLUEPRINT</button>
-        </div>
-        <strong style="display:block;margin:10px 0;color:#c4b5fd;">ULOŽENÉ ZOSTAVY (${blueprints.length}/12)</strong>
-        ${blueprints.map(bp => `<article style="padding:11px;background:#172554;border:1px solid #334155;border-radius:9px;margin-bottom:9px;">
-          <strong>${bp.name}</strong><small style="display:block;color:#94a3b8;margin:4px 0 8px;">${bp.buildings.length} budov • ${bp.width} × ${bp.height} polí</small>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-            <label style="font-size:11px;color:#94a3b8;">X <input type="number" data-blueprint-x="${bp.id}" value="15" min="0" max="${(state.mapSize || 34)-1}" style="width:100%;box-sizing:border-box;padding:8px;background:#0f172a;color:white;border:1px solid #475569;border-radius:6px;"></label>
-            <label style="font-size:11px;color:#94a3b8;">Y <input type="number" data-blueprint-y="${bp.id}" value="15" min="0" max="${(state.mapSize || 34)-1}" style="width:100%;box-sizing:border-box;padding:8px;background:#0f172a;color:white;border:1px solid #475569;border-radius:6px;"></label>
-          </div>
-          <button type="button" data-blueprint-deploy="${bp.id}" ${client || Number(state.credits) < bp.buildings.reduce((sum,b)=>sum+(BUILDINGS[b.type]?.cost || 0),0) ? "disabled" : ""} style="width:100%;padding:10px;margin-top:8px;border-radius:8px;background:#3730a3;color:white;border:1px solid #818cf8;font-weight:800;">POSTAVIŤ KÓPIU • ${bp.buildings.reduce((sum,b)=>sum+(BUILDINGS[b.type]?.cost || 0),0)} CR</button>
-        </article>`).join("") || '<p style="color:#94a3b8;">Archív je prázdny. Ulož svoju prvú výrobnú zostavu.</p>'}
         
       </section>`;
   }
@@ -1213,8 +1184,6 @@ export function setupManagementUi(state) {
         ? renderColonyTab()
         : activeTab === "drones"
         ? renderDronesTab()
-        : activeTab === "blueprints"
-        ? renderBlueprintsTab()
         : activeTab === "expeditions"
         ? renderExpeditionsTab()
         : "";
@@ -1340,15 +1309,6 @@ export function setupManagementUi(state) {
         if (itemId) assignProductionDrone(state, droneId, storageId, select.value, itemId); else renderDrawer();
       }));
       scrollEl.querySelectorAll("[data-drone-target]").forEach((select) => select.addEventListener("change", () => { assignServiceDrone(state, select.getAttribute("data-drone-target"), select.value || null); renderDrawer(); }));
-      scrollEl.querySelector("[data-blueprint-save]")?.addEventListener("click", () => { saveFactoryBlueprint(state, scrollEl.querySelector("[data-blueprint-name]")?.value); renderDrawer(); });
-      scrollEl.querySelectorAll("[data-blueprint-deploy]").forEach((button) => button.addEventListener("click", () => {
-        const id = button.getAttribute("data-blueprint-deploy");
-        const x = Number(scrollEl.querySelector("[data-blueprint-x='" + id + "']")?.value);
-        const y = Number(scrollEl.querySelector("[data-blueprint-y='" + id + "']")?.value);
-        deployFactoryBlueprint(state, id, x, y);
-        renderDrawer();
-      }));
-
       scrollEl.querySelectorAll("[data-expedition-start]").forEach((btn) => btn.addEventListener("click", () => {
         startExpedition(state, btn.getAttribute("data-expedition-start"));
         renderDrawer();

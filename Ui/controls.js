@@ -7,6 +7,8 @@ import {
   startMoveSelectedBuilding,
   cancelMoveSelectedBuilding,
   sellSelectedBuilding,
+  saveFactoryBlueprint,
+  deployFactoryBlueprint,
   distToRect,
   isBuildingUnlocked,
   getPlayerInteractionTarget,
@@ -190,6 +192,49 @@ export function setupControls(canvas, state, options = {}) {
         state.selectedTool = item.tool;
       }
     });
+
+    // Blueprints are construction tools, not colony-management content.
+    const blueprintToggle = document.createElement("button");
+    blueprintToggle.type = "button";
+    blueprintToggle.className = "build-btn build-blueprints-toggle";
+    blueprintToggle.textContent = "PLÁNY";
+    blueprintToggle.setAttribute("aria-expanded", "false");
+    const blueprintPanel = document.createElement("section");
+    blueprintPanel.className = "build-blueprints-panel";
+    blueprintPanel.hidden = true;
+    blueprintPanel.style.cssText = "flex:1 0 100%;width:100%;box-sizing:border-box;padding:10px;background:rgba(12,24,38,.96);border:1px solid #3b6478;border-radius:10px;color:#e2e8f0;";
+    blueprintPanel.innerHTML = '<div style="display:flex;gap:7px;align-items:center;margin-bottom:8px;"><input data-build-blueprint-name maxlength="32" value="Výrobná zostava" aria-label="Názov plánu" placeholder="Názov plánu" style="min-width:0;flex:1;padding:9px;border-radius:7px;background:#0b1722;color:#fff;border:1px solid #496579;"><button type="button" data-build-blueprint-save style="padding:9px 12px;border-radius:7px;background:#087e91;color:white;border:1px solid #39c7d7;font-weight:800;">ULOŽIŤ</button></div><div data-build-blueprint-list></div>';
+    function renderBlueprintList() {
+      const list = blueprintPanel.querySelector("[data-build-blueprint-list]");
+      const blueprints = Array.isArray(state.blueprints) ? state.blueprints : [];
+      const client = typeof window !== "undefined" && window.coopManager?.role === "client";
+      list.innerHTML = blueprints.length ? blueprints.map((bp) => {
+        const cost = (bp.buildings || []).reduce((sum, b) => sum + (BUILDINGS[b.type]?.cost || 0), 0);
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #294354;"><div style="min-width:0;"><strong style="display:block;font-size:12px;">' + bp.name + '</strong><small style="color:#9bb0bf;">' + bp.buildings.length + ' budov · ' + bp.width + ' × ' + bp.height + ' · ' + cost + ' CR</small></div><button type="button" data-build-blueprint-place="' + bp.id + '" ' + (client || Number(state.credits) < cost ? "disabled" : "") + ' style="flex:0 0 auto;padding:9px;border-radius:7px;background:#164e63;color:white;border:1px solid #22b8cf;font-weight:800;">POLOŽIŤ</button></div>';
+      }).join("") : '<p style="margin:4px 0;color:#9bb0bf;font-size:12px;">Zatiaľ nemáš uložený žiadny plán.</p>';
+      list.querySelectorAll("[data-build-blueprint-place]").forEach((button) => button.addEventListener("click", () => {
+        ensurePreviewTile();
+        const target = state.hoverTile;
+        if (target && deployFactoryBlueprint(state, button.getAttribute("data-build-blueprint-place"), target.x, target.y)) {
+          blueprintPanel.hidden = true;
+          blueprintToggle.setAttribute("aria-expanded", "false");
+          blueprintToggle.classList.remove("active");
+        }
+      }));
+    }
+    blueprintToggle.addEventListener("click", () => {
+      const open = blueprintPanel.hidden;
+      blueprintPanel.hidden = !open;
+      blueprintToggle.setAttribute("aria-expanded", String(open));
+      blueprintToggle.classList.toggle("active", open);
+      if (open) renderBlueprintList();
+    });
+    blueprintPanel.querySelector("[data-build-blueprint-save]").addEventListener("click", () => {
+      saveFactoryBlueprint(state, blueprintPanel.querySelector("[data-build-blueprint-name]").value);
+      renderBlueprintList();
+    });
+    submenuEl.appendChild(blueprintToggle);
+    submenuEl.appendChild(blueprintPanel);
   }
 
   const btnCancelMove = document.getElementById("btn-cancel-move");
