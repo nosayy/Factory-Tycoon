@@ -35,7 +35,7 @@ import {
 } from "./Render/atlas-renderer.js";
 import { getBuildingSpriteIndex } from "./Render/visual-profiles.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
-import { drawSvgCharacter, drawSvgDrone, drawPlayerCharacter, areCharacterSpritesReady } from "./Render/character-sprite-renderer.js";
+import { drawSvgCharacter, drawSvgDrone, drawPlayerCharacter, areCharacterSpritesReady, arePlayerSpritesReady } from "./Render/character-sprite-renderer.js";
 import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js?v=debug-touch-copy-v3";
 
 const debugConsole = installDebugConsole();
@@ -1198,7 +1198,7 @@ function drawPlayerPreviewGallery(context, vw, vh, time) {
     context.fillText(d.label, centerX, vh * .86);
   }
   context.restore();
-  window.__factoryPlayerPreviewReady = true;
+  window.__factoryPlayerPreviewReady = arePlayerSpritesReady();
 }
 
 function loop(now) {
