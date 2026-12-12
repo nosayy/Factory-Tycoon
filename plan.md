@@ -605,3 +605,12 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Zachovaných všetkých 9 záberov: úvodná oblasť, detail základne, prehľad budov, celá mapa a päť biómov. Mobilný projekt screenshotový tour naďalej preskakuje; samostatné mobilné funkčné testy ostávajú zachované.
 - [~] Časová úspora sa musí potvrdiť v novom CI behu; screenshoty po zmene treba vizuálne skontrolovať.
 - Commit: `c181030e870cffcf98f3835a4f465a5b49e3d911`.
+
+
+## 12. 12. 2026 — Aktualizácia GitHub Actions / Node.js 24
+
+- [x] .github/workflows/ci.yml: actions/checkout@v4 → @v7, actions/setup-node@v4 → @v7, actions/upload-artifact@v4 → @v6. Tieto aktuálne hlavné verzie používajú runtime Node.js 24 a odstraňujú upozornenie o zastaranom Node.js 20.
+- [x] Runtime samotnej hry a testov ostáva Node.js 22 (node-version: 22); aktualizácia runtime JavaScript Actions neznamená automatický prechod projektu na Node.js 24.
+- [x] package-manager-cache: false: vypnuté automatické npm cache správanie setup-node, keďže workflow ho nepotrebuje.
+- [~] Čaká sa na nový CI beh: overiť kompatibilitu checkout/setup/upload, úspešnosť testov a vytvorenie PNG-only artefaktu.
+- Commit workflow: 94fd448285da1cda22cf28817513ddf7e67d5941.
