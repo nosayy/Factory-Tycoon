@@ -1,4 +1,4 @@
-import { getBuildingFootprint, canPlaceBuilding, getBuildingAt } from "../Core/simulation.js";
+import { getBuildingFootprint, canPlaceBuilding, getBuildingAt, isPlayerWithinBuildRange } from "../Core/simulation.js";
 import { getBuildingSpriteIndex } from "./visual-profiles.js";
 import { getBuildingRenderRotation } from "./machine-profiles.js";
 import { drawBuildingAtlasSprite, isBuildingAtlasReady } from "./atlas-renderer.js?v=atlas-debug-fix-20261212";
@@ -13,6 +13,16 @@ export function drawBuildPreview(ctx, state, tile) {
     ? state.selectedTool
     : null;
 
+  if (state.buildMode && state.player) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.82)";
+    ctx.fillStyle = "rgba(56, 189, 248, 0.035)";
+    ctx.lineWidth = Math.max(1.2, tile * 0.025);
+    ctx.setLineDash([tile * 0.16, tile * 0.11]);
+    ctx.beginPath();
+    ctx.arc(state.player.x * tile, state.player.y * tile, tile * 5.5, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+  }
   if (previewTile && previewType) {
     const movingBuilding = state.movingBuildingId
       ? state.placedBuildings.find((b) => b.id === state.movingBuildingId)
@@ -21,7 +31,8 @@ export function drawBuildPreview(ctx, state, tile) {
     const footprint = movingBuilding
       ? { w: Math.max(1, Number(movingBuilding.w) || 1), h: Math.max(1, Number(movingBuilding.h) || 1) }
       : getBuildingFootprint(previewType, previewDir);
-    const valid = canPlaceBuilding(state, previewType, previewTile.x, previewTile.y, state.movingBuildingId, previewDir);
+    const withinRange = isPlayerWithinBuildRange(state, previewTile.x, previewTile.y);
+    const valid = withinRange && canPlaceBuilding(state, previewType, previewTile.x, previewTile.y, state.movingBuildingId, previewDir);
     const px = previewTile.x * tile;
     const py = previewTile.y * tile;
     const previewWidth = footprint.w * tile;
@@ -64,12 +75,13 @@ export function drawBuildPreview(ctx, state, tile) {
     ctx.fillStyle = valid ? "#bbf7d0" : "#fecaca";
     ctx.font = `800 ${Math.max(8, Math.floor(tile * 0.17))}px system-ui, sans-serif`;
     ctx.textAlign = "left";
-    ctx.fillText(`${footprint.w}×${footprint.h}`, px + 5, py + Math.max(11, tile * 0.22));
+    ctx.fillText(withinRange ? `${footprint.w}×${footprint.h}` : "MIMO DOSAHU", px + 5, py + Math.max(11, tile * 0.22));
   } else if (previewTile && state.selectedTool === "demolish") {
     const targetB = getBuildingAt(state, previewTile.x, previewTile.y);
     const px = previewTile.x * tile;
     const py = previewTile.y * tile;
-    ctx.fillStyle = targetB && typeof targetB === "object" ? "rgba(239, 68, 68, 0.3)" : "rgba(148, 163, 184, 0.15)";
+    const withinRange = isPlayerWithinBuildRange(state, previewTile.x, previewTile.y);
+    ctx.fillStyle = withinRange && targetB && typeof targetB === "object" ? "rgba(239, 68, 68, 0.3)" : "rgba(148, 163, 184, 0.15)";
     ctx.fillRect(px + 2, py + 2, tile - 4, tile - 4);
     ctx.strokeStyle = "#f87171";
     ctx.lineWidth = 2;

@@ -33,3 +33,12 @@ test("minimap is permanently pinned in the upper-right without a quick-access to
   assert.match(minimap, /addEventListener\("wheel"/);
   assert.match(minimap, /pinchZoom\*d\/pinchDistance/);
 });
+
+
+test("AETHEL-4 HUD defines a compact tactical resource strip and separate build-mode presentation", () => {
+  assert.match(css, /#hud-top[\s\S]*?height:42px/);
+  assert.match(css, /body\.build-mode #hud-controls/);
+  assert.match(css, /body\.build-mode #build-submenu/);
+  assert.match(css, /\.task-collapse/);
+  assert.match(css, /\.build-preview-card/);
+});

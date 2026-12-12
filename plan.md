@@ -1,3 +1,14 @@
+## AETHEL-4 — prémiový HUD a Build Mode — 12. 12. 2026
+
+- [x] Horný HUD zjednotený do jedného horizontálneho sci-fi pásu: AETHEL-4, kredity, energia, ruda a ingoty s monochromatickými SVG ikonami.
+- [x] Úloha má kompaktný rozbaľovací riadok a samostatný detail.
+- [x] Hlavné ovládanie presunuté do úzkeho pravého doku; joystick ostáva v ľavej palcovej zóne a Build Mode má samostatné rozloženie.
+- [x] Pridaná plávajúca karta stavebného plánu a prémiové skosené kovové panely, farebné akcenty a hmatová odozva.
+- [x] Build Mode má voľné ťahanie kamery a pinch zoom (existujúce ovládanie zachované); po návrate do hry sa kamera plynulo vracia na hráča.
+- [x] Stavebný/demolačný dosah zväčšený na 5,5 políčka a zobrazený prerušovaným kruhom; náhľad mimo dosahu sa zafarbí načerveno a označí MIMO DOSAHU.
+- [ ] Overiť v Chromium na mobile/tablete, doladiť reálne prekrytia a samostatné kategórie stavebného docku.
+- [ ] Skontrolovať ukotvenie plávajúcich štítkov budov voči svetovým súradniciam.
+
 ## Kompletná náhrada astronauta — 12. 12. 2026
 
 - [x] Odstránený runtime odkaz na pôvodný externý Grab3D astronautský atlas z vykresľovania hráča.

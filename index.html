@@ -37,27 +37,31 @@
     </div>
   </section>
 
-  <div id="hud-top">
-    <div class="hud-pill"><strong>PLANÉTA:</strong> <span id="hud-planet">AETHEL-4</span></div>
-    <div class="hud-pill"><strong>KREDITY:</strong> <span id="hud-credits">150</span> CR</div>
-    <div class="hud-pill"><strong>HUB RUDA:</strong> <span id="hud-hub-ore">0</span> | <strong>INGOTY:</strong> <span id="hud-hub-ingot">0</span></div>
-    <div class="hud-pill"><strong>ENERGIA:</strong> <span id="hud-power">0 / 0 MW</span></div>
+  <div id="hud-top" aria-label="Stav planéty">
+    <div class="hud-pill hud-planet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 9h16.4M5 15h14M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5S9.6 5.9 12 3.5Z"/></svg><span id="hud-planet">AETHEL-4</span></div>
+    <div class="hud-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5c-.8-.8-1.8-1.2-3.1-1.2-1.5 0-2.5.7-2.5 1.8 0 3 6.2 1.1 6.2 4.5 0 1.3-1.3 2.3-3.2 2.3-1.4 0-2.6-.5-3.5-1.4M12 5.5v13"/></svg><span id="hud-credits">150</span><small>CR</small></div>
+    <div class="hud-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3.8 18h16.4L12 3Z"/><path d="M8 15h8M10 11h4"/></svg><span id="hud-power">0 / 0 MW</span></div>
+    <div class="hud-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 8 8-4 8 4-8 4-8-4Z"/><path d="m4 12 8 4 8-4M4 16l8 4 8-4"/></svg><span id="hud-hub-ore">0</span><small>RUDA</small></div>
+    <div class="hud-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14v10H5zM8 4v3m8-3v3M8 17v3m8-3v3M5 10H2m3 4H2m17-4h3m-3 4h3"/></svg><span id="hud-hub-ingot">0</span><small>INGOTY</small></div>
     <div id="hud-order" class="hud-pill hidden"></div>
   </div>
+  <button id="task-collapse" class="task-collapse" type="button" aria-expanded="false"><span class="task-kicker">KAPITOLA 1</span><span id="task-summary">AKTUÁLNY CIEĽ</span><span class="task-chevron">⌄</span></button>
 
-  <div id="tutorial-box">
-    <div id="tutorial-step">CIEĽ</div>
-    <div id="tutorial-text">Choď k železnej rude, nazbieraj ju a odnes na rozostavanú Pec (alebo do HUB-u).</div>
-  </div>
+  <div id="tutorial-box" class="task-detail collapsed"><div id="tutorial-step">CIEĽ</div><div id="tutorial-text">Choď k železnej rude, nazbieraj ju a odnes na rozostavanú Pec (alebo do HUB-u).</div></div>
 
+  <section id="build-preview-card" class="build-preview-card" aria-live="polite">
+    <div class="build-preview-kicker">STAVEBNÝ PLÁN</div><strong id="build-preview-name">Vyber budovu</strong>
+    <span id="build-preview-effect">Umiestnenie na mriežku AETHEL-4</span>
+    <div class="build-preview-meta"><span id="build-preview-range">DOSAH: 5,5 POLÍČKA</span><span id="build-preview-cost">— CR</span></div>
+  </section>
   <div id="hud-controls">
     <button id="btn-backpack" type="button" aria-label="Otvoriť batoh" title="Batoh a inventár">🎒 BATOH <span id="hud-inv">0 / 10</span></button>
     <button id="btn-guide" type="button" aria-label="Otvoriť sprievodcu" title="Pomoc a sprievodca">? POMOC</button>
     <button id="btn-menu-toggle" type="button">MENU</button>
-    <button id="btn-build-mode" type="button" aria-pressed="false" title="Prepnúť do režimu stavania">🏗️ STAVAŤ</button>
+    <button id="btn-build-mode" type="button" aria-pressed="false" title="Prepnúť do režimu stavania"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6M8 10h.01M16 10h.01"/></svg><span>STAVAŤ</span></button>
     <button id="btn-cancel-move" type="button" class="hidden">ZRUŠIŤ PRESUN</button>
-    <button id="btn-rotate" type="button">OTOČIŤ (R)</button>
-    <button id="btn-place" type="button">POLOŽIŤ</button>
+    <button id="btn-rotate" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.5-3"/></svg><span>OTOČIŤ</span></button>
+    <button id="btn-place" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>POSTAVIŤ</span></button>
     <button id="btn-zoom-in" type="button">+</button>
     <button id="btn-zoom-out" type="button">−</button>
   </div>
@@ -155,10 +159,10 @@
   <div id="build-submenu" class="hidden"></div>
 
   <div id="hud-bottom">
-    <button class="cat-btn active" data-cat="move" type="button">POHYB</button>
-    <button class="cat-btn" data-cat="buildings" type="button">BUDOVY</button>
+    <button class="cat-btn active" data-cat="move" type="button">PÁSY</button>
+    <button class="cat-btn" data-cat="buildings" type="button">ŤAŽBA / VÝROBA</button>
     <button class="cat-btn" data-cat="logistics" type="button">LOGISTIKA</button>
-    <button class="cat-btn" data-cat="demolish" type="button">ZBÚRAŤ</button>
+    <button class="cat-btn" data-cat="demolish" type="button">ENERGIA / BÚRANIE</button>
   </div>
 
   <div id="satisfactory-drawer" class="hidden"></div>
@@ -166,6 +170,13 @@
 
   <script>
     (() => {
+      const taskToggle = document.getElementById("task-collapse");
+      taskToggle?.addEventListener("click", () => {
+        const expanded = taskToggle.getAttribute("aria-expanded") !== "true";
+        taskToggle.setAttribute("aria-expanded", String(expanded));
+        document.getElementById("tutorial-box")?.classList.toggle("collapsed", !expanded);
+        taskToggle.classList.toggle("expanded", expanded);
+      });
       const debugMode = new URLSearchParams(window.location.search).has("debug");
       document.documentElement.classList.toggle("debug-mode", debugMode);
       window.__factoryDebugMode = debugMode;

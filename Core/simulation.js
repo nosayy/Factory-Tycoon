@@ -606,7 +606,7 @@ export function revealBiomeLandingTiles(state, zone, radius = 2.15) {
   return revealExploredTiles(state, Number(zone.padX) + 0.5, Number(zone.padY) + 0.5, radius);
 }
 
-const BUILD_ACTION_RANGE = 3.2;
+const BUILD_ACTION_RANGE = 5.5;
 
 export function isPlayerWithinBuildRange(state, tx, ty, player = state?.player) {
   return Boolean(player) && Number.isFinite(player.x) && Number.isFinite(player.y) &&
