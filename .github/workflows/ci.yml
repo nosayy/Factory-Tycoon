@@ -68,6 +68,27 @@ jobs:
       - name: Run remaining real Chromium gameplay tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
         run: npx playwright test --grep-invert "visual tour"
+      - name: Commit clean visual QA screenshots
+        if: success()
+        run: |
+          test -s screenshots/01-buildings-preview.png
+          test -s screenshots/02-gameplay-mobile.png
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots/01-buildings-preview.png screenshots/02-gameplay-mobile.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Update building preview and mobile gameplay screenshots"
+            git push
+          fi
+      - name: Upload visual QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: factory-tycoon-visual-evidence
+          path: screenshots/*.png
+          if-no-files-found: ignore
+          compression-level: 9
+          retention-days: 7
       - name: Upload remaining browser failure screenshots
         if: always()
         uses: actions/upload-artifact@v6
