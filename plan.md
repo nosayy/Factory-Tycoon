@@ -784,3 +784,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Spresnený predchádzajúci nález: dopravný pás nemá atlasový sprite, ale má vlastné procedurálne vykresľovanie v `Render/world-layer-renderer.js` (rovné segmenty, koľajnice, valčeky a 90° oblúk). Nie je to chýbajúci vizuál; treba ho posudzovať ako samostatný prvok pri vizuálnej kontrole.
 - [x] Pec už má štyri samostatné vizuálne stavebné stupne a štartovací modul má stupne odvodené od kampanových fáz; vykresľujú sa v `Render/structure-renderer.js` a používajú samostatné SVG bunky v `Assets/special-structure-atlas.svg`. Otvorená je ich vizuálna kvalita/čitateľnosť na screenshotoch, nie samotná existencia fáz.
 - [ ] Nový screenshot galérie skontrolovať vizuálne po vytvorení; bez čakania na kompletnú Chromium regresiu.
+
+
+## Budovy — druhá iterácia náhľadu — 12. 12. 2026
+- [x] Screenshot z CI artefaktu `16603816009` vizuálne skontrolovaný. Potvrdil, že špeciálne objekty sú čitateľné, ale bežná galéria budov bola stále čiastočne odrezaná horným okrajom.
+- [x] Posunuté rozmiestnenie bežných budov v `main.js` z prvého radu `y=22` na `y=25` a kamera z `y=33` na `y=34`; zmena je izolovaná do QA showcase a nezasahuje normálnu hru.
+- [ ] Po vytvorení ďalšieho screenshotu skontrolovať, či je teraz kompletná zostava v zábere; následne doladiť mierku a popisky.
+- [ ] Dátový model `Data/buildings.js` definuje 14 staviteľných typov, každý zatiaľ s jedným vizuálnym profilom. Samostatné úrovne pre tieto budovy v dátach nie sú definované; špeciálne stavby majú samostatné etapy (pec 4, štartovací modul 5). Preview musí tieto reálne dostupné varianty ukázať alebo jasne uviesť, že bežné budovy zatiaľ nemajú úrovňové varianty.
