@@ -673,3 +673,8 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Screenshot tour aj zvyšné Chromium E2E testy sa spustia pri platnej cache alebo po úspešnej čerstvej inštalácii.
 - [ ] Po prvom úspešnom CI behu overiť cache miss a pri nasledujúcom behu cache hit; porovnať čas prípravy prehliadača a celkový čas workflow.
 - Workflow: `.github/workflows/ci.yml`; zmena commitnutá do main.
+
+
+- [x] Spresnenie cache pre čisté GitHub runner prostredie: systémové knižnice pre Chromium sa pripravujú samostatným krokom `playwright install-deps chromium`; samotný browser sa inštaluje príkazom `playwright install chromium` iba pri cache miss. Cache hit teda preskočí opätovné stiahnutie prehliadača, pričom nový runner má stále pripravené systémové knižnice.
+- [x] Prvý overovací beh `48938299188`: Node testy, lint, build, screenshot tour aj zvyšné Chromium E2E testy skončili úspešne. Browser cache sa vytvorila po cache miss; ďalší beh musí potvrdiť cache hit.
+- [ ] V nasledujúcom CI behu overiť cache hit a potvrdiť, že krok inštalácie samotného Chromium je preskočený.
