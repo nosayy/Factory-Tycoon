@@ -20,6 +20,7 @@ import { setupMobile } from "./Ui/mobile.js";
 import { setupMinimap } from "./Ui/minimap.js?v=dual-view-1";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
+import { drawItemSprite, areItemSpritesReady } from "./Render/item-sprite-renderer.js";
 import { BUILDINGS } from "./Data/buildings.js";
 import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, stopAmbientAudio } from "./Core/audio.js";
 import { getDaylight } from "./Core/environment.js";
@@ -924,6 +925,92 @@ function drawBuildingPreviewGallery(context, vw, vh) {
 }
 
 
+function drawLogisticsPreviewGallery(context, vw, vh, time) {
+  context.save();
+  context.fillStyle = "#0a141e";
+  context.fillRect(0, 0, vw, vh);
+  context.fillStyle = "#e2edf5";
+  context.font = "800 22px system-ui,sans-serif";
+  context.textAlign = "left";
+  context.fillText("LOGISTICS / 2.5D MATERIAL FLOW", 24, 34);
+  context.fillStyle = "#8fa8b9";
+  context.font = "11px system-ui,sans-serif";
+  context.fillText("DOPRAVNÍKY • ZÁKRUTY • ROZBOČENIE • ZLUČOVANIE", 25, 53);
+  const samples = [
+    { label: "PRIAMY", kind: "straight" }, { label: "OTOČENÝ", kind: "rotated" },
+    { label: "L 90°", kind: "elbow" }, { label: "T SPOJ", kind: "tee" },
+    { label: "KRÍŽENIE", kind: "cross" }, { label: "ROZDEĽOVAČ", kind: "split" },
+    { label: "ZLUČOVAČ", kind: "merge" }
+  ];
+  const sampleW = (vw - 48) / samples.length;
+  const top = 78;
+  for (let i = 0; i < samples.length; i++) {
+    const x = 24 + i * sampleW;
+    const cx = x + sampleW / 2;
+    const cy = top + 64;
+    context.fillStyle = "rgba(255,255,255,.035)";
+    context.fillRect(x + 2, top, sampleW - 5, 116);
+    context.fillStyle = "#a9bdcb";
+    context.font = "700 9px system-ui,sans-serif";
+    context.textAlign = "center";
+    context.fillText(samples[i].label, cx, top + 14);
+    context.save();
+    context.translate(cx, cy + 10);
+    context.fillStyle = "rgba(0,0,0,.35)";
+    context.beginPath(); context.ellipse(0, 12, 39, 19, 0, 0, Math.PI * 2); context.fill();
+    context.fillStyle = "#33495a";
+    context.beginPath(); context.moveTo(0,-29); context.lineTo(42,0); context.lineTo(0,29); context.lineTo(-42,0); context.closePath(); context.fill();
+    context.strokeStyle = "#8da2b2"; context.lineWidth = 2;
+    const path = samples[i].kind;
+    context.strokeStyle = "#1a2936"; context.lineWidth = 24; context.lineCap = "square"; context.lineJoin = "miter";
+    context.beginPath();
+    if (path === "straight" || path === "rotated") { context.moveTo(-36,0); context.lineTo(36,0); }
+    else if (path === "elbow") { context.moveTo(-36,0); context.lineTo(0,0); context.lineTo(0,-27); }
+    else if (path === "tee" || path === "split" || path === "merge") { context.moveTo(-35,0); context.lineTo(35,0); context.moveTo(0,0); context.lineTo(0,-27); }
+    else { context.moveTo(-35,0); context.lineTo(35,0); context.moveTo(0,-27); context.lineTo(0,27); }
+    context.stroke();
+    context.strokeStyle = "#71899b"; context.lineWidth = 2;
+    context.beginPath();
+    if (path === "straight" || path === "rotated") { context.moveTo(-36,-9); context.lineTo(36,-9); context.moveTo(-36,9); context.lineTo(36,9); }
+    else if (path === "elbow") { context.moveTo(-36,-9); context.lineTo(-9,-9); context.lineTo(-9,-27); context.moveTo(-36,9); context.lineTo(9,9); context.lineTo(9,-27); }
+    else { context.moveTo(-35,-9); context.lineTo(35,-9); context.moveTo(-35,9); context.lineTo(35,9); if(path!=="cross"){context.moveTo(-9,0);context.lineTo(-9,-27);context.moveTo(9,0);context.lineTo(9,-27);} else {context.moveTo(-9,-27);context.lineTo(-9,27);context.moveTo(9,-27);context.lineTo(9,27);} }
+    context.stroke();
+    context.strokeStyle = "#38bdf8"; context.lineWidth = 3;
+    context.beginPath(); context.moveTo(-26,0); context.lineTo(25,0); context.stroke();
+    if (path === "rotated") { context.rotate(Math.PI/2); }
+    const phase = (time * .65 + i * .13) % 1;
+    context.fillStyle = "#fbbf24";
+    context.beginPath(); context.roundRect(-20 + phase * 40, -7, 13, 14, 3); context.fill();
+    context.restore();
+    context.fillStyle = "#6e8799"; context.font = "9px system-ui,sans-serif";
+    context.fillText("MK-I  /  MK-II", cx, top + 108);
+  }
+  const dividerY = 218;
+  context.strokeStyle = "rgba(148,163,184,.2)"; context.beginPath(); context.moveTo(24, dividerY); context.lineTo(vw - 24, dividerY); context.stroke();
+  context.fillStyle = "#dbe8f0"; context.textAlign = "left"; context.font = "800 15px system-ui,sans-serif";
+  context.fillText("KATALÓG SUROVÍN A PRODUKTOV", 24, dividerY + 25);
+  context.fillStyle = "#7f98aa"; context.font = "10px system-ui,sans-serif";
+  context.fillText("Jedna SVG definícia pre pohybujúci sa náklad aj inventár", 24, dividerY + 42);
+  const entries = Object.entries(ITEMS);
+  const columns = vw < 600 ? 5 : 8;
+  const cellW = (vw - 40) / columns;
+  const cellH = Math.min(88, (vh - dividerY - 58) / Math.ceil(entries.length / columns));
+  for (let i = 0; i < entries.length; i++) {
+    const [id, meta] = entries[i];
+    const col = i % columns, row = Math.floor(i / columns);
+    const x = 20 + col * cellW, y = dividerY + 52 + row * cellH;
+    context.fillStyle = row % 2 ? "rgba(255,255,255,.025)" : "rgba(255,255,255,.05)";
+    context.fillRect(x + 2, y + 1, cellW - 4, cellH - 3);
+    drawItemSprite(context, id, x + cellW / 2, y + cellH * .43, Math.min(48, cellH * .62));
+    context.fillStyle = "#c5d5df"; context.textAlign = "center";
+    context.font = "700 9px system-ui,sans-serif";
+    const name = meta.name.length > 19 ? meta.name.slice(0, 17) + "…" : meta.name;
+    context.fillText(name, x + cellW / 2, y + cellH - 8);
+  }
+  if (areItemSpritesReady()) window.__factoryLogisticsPreviewReady = true;
+  context.restore();
+}
+
 function drawCharacterPreviewGallery(context, vw, vh, time) {
   context.save();
   context.fillStyle = "rgba(8, 17, 26, .94)";
@@ -1011,7 +1098,7 @@ function loop(now) {
       Boolean(coopManager && (coopManager.connections?.length > 0 || coopManager.role === "client"));
     isPausedByUi = !isCoopActive && Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.());
 
-    if (!isPausedByUi && window.__factoryBuildingPreviewMode !== true) {
+    if (!isPausedByUi && window.__factoryBuildingPreviewMode !== true && window.__factoryLogisticsPreviewMode !== true) {
       updateSimulation(state, dt);
     }
     if (coopManager && typeof coopManager.update === "function") {
