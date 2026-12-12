@@ -707,3 +707,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Inventár už nedovoľuje vyberať položky s nulovým množstvom; automatický test overuje deaktivovanú prázdnu položku a dostupnú železnú rudu.
 - [x] Screenshoty biomov ostávajú bez workerov zámerne, aby terén a budovy ostali čitateľné.
 - [x] Screenshotový artefakt: https://github.com/nosayy/Factory-Tycoon/actions/runs/48939951805/artifacts/16602201936.
+
+
+## 12. 12. 2026 — Čistenie showcase budov pre vizuálne QA
+
+- **Východiskové CI:** run `48939951805`, úspešný; artefakt [16602201936](https://github.com/nosayy/Factory-Tycoon/actions/runs/48939951805/artifacts/16602201936).
+- **Presná adresa screenshotov:** https://github.com/nosayy/Factory-Tycoon/actions/runs/48939951805/artifacts/16602201936 — `00c-all-buildings-showcase.png`, `00b-starter-base-detail.png` a ostatné zábery v balíku.
+- **Vizuálny nález:** v `00c-all-buildings-showcase.png` ostal viditeľný panel cieľa/tutoriálu Kapitola 0, hoci sprievodca bol zatvorený. Panel zakrýval ľavú časť kontrolnej scény a znižoval čitateľnosť rozloženia.
+- **Oprava:** `main.js` — iba debug helper `__factoryDebugVisitBuildingShowcase` skryje `#tutorial-box`; bežný herný tutoriál ani normálne uložené hry sa nemenia. `tests/e2e/factory.spec.js` teraz pred screenshotom explicitne overí, že panel je skrytý.
+- **Testy a CI:** nové commity `acdc8a6` a `ae1e0d5`; nový CI beh čaká. Po ňom prezrieť nový showcase screenshot a skontrolovať, či sú budovy kompletne v zábere.
+- **Výsledok:** [~] Oprava a regresná kontrola commitnuté; vizuálne potvrdenie čaká na nový artefakt.
