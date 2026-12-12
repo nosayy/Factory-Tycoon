@@ -35,16 +35,27 @@ jobs:
       - name: Build static game
         if: always()
         run: npm run build
-      - name: Run real Chromium gameplay tests
+      - name: Capture five-biome screenshot tour first
         if: always()
-        run: npm run test:e2e
-      - name: Upload browser evidence
+        run: npx playwright test --project=desktop-chromium --grep "visual tour" --retries=0
+      - name: Upload five-biome screenshot tour immediately
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: factory-tycoon-browser-evidence
-          # Keep only visual evidence. Traces, videos and HTML reports made
-          # these artifacts grow to 100–220 MB without helping screenshot QA.
+          name: factory-tycoon-biome-screenshots
+          path: |
+            test-results/biome-tour/**/*.png
+          if-no-files-found: ignore
+          compression-level: 9
+          retention-days: 3
+      - name: Run remaining real Chromium gameplay tests
+        if: always()
+        run: npx playwright test --grep-invert "visual tour"
+      - name: Upload remaining browser failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: factory-tycoon-browser-failure-evidence
           path: |
             test-results/**/*.png
           if-no-files-found: ignore
