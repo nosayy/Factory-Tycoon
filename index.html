@@ -172,15 +172,18 @@
       const buildingPreviewMode = params.get("preview") === "buildings";
       const biomePreviewMode = params.get("preview") === "biomes";
       const characterPreviewMode = params.get("preview") === "characters";
-      const debugMode = params.has("debug") || buildingPreviewMode || biomePreviewMode || characterPreviewMode;
+      const logisticsPreviewMode = params.get("preview") === "logistics";
+      const debugMode = params.has("debug") || buildingPreviewMode || biomePreviewMode || characterPreviewMode || logisticsPreviewMode;
       document.documentElement.classList.toggle("debug-mode", debugMode);
       document.documentElement.classList.toggle("building-preview-mode", buildingPreviewMode);
       document.documentElement.classList.toggle("biome-preview-mode", biomePreviewMode);
       document.documentElement.classList.toggle("character-preview-mode", characterPreviewMode);
+      document.documentElement.classList.toggle("logistics-preview-mode", logisticsPreviewMode);
       window.__factoryDebugMode = debugMode;
       window.__factoryBuildingPreviewMode = buildingPreviewMode;
       window.__factoryBiomePreviewMode = biomePreviewMode;
       window.__factoryCharacterPreviewMode = characterPreviewMode;
+      window.__factoryLogisticsPreviewMode = logisticsPreviewMode;
       const status = () => document.getElementById("menu-diagnostic");
       const fallbackLog = (level, source, message) => {
         const list = document.getElementById("factory-debug-list");

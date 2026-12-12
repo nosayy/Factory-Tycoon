@@ -9,6 +9,7 @@ export const TEXTURE_ATLASES = Object.freeze({
   drones: Object.freeze({ src: "../Assets/drone-sprite-atlas.svg?v=drone-iso-v1", columns: 4, rows: 9, cellWidth: 128, cellHeight: 160, count: 36 }),
   ruins: Object.freeze({ src: "../Assets/ruin-landmark-atlas.svg", columns: 5, rows: 1, cellWidth: 160, cellHeight: 160, count: 5 }),
   resources: Object.freeze({ src: "../Assets/resource-deposit-atlas.svg", columns: 15, rows: 1, cellWidth: 128, cellHeight: 128, count: 15 }),
+  items: Object.freeze({ src: "../Assets/item-sprite-atlas.svg?v=item-iso-v1", columns: 5, rows: 8, cellWidth: 160, cellHeight: 160, count: 37 }),
   terrain: Object.freeze({ src: "../Assets/biome-terrain-atlas.svg", columns: 5, rows: 1, cellWidth: 256, cellHeight: 256, count: 5 }),
   buildings: Object.freeze({
     src: "../Assets/building-atlas.svg?v=unified-isometric-v1",

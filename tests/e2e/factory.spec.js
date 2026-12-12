@@ -101,6 +101,20 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(page.__factoryBrowserErrors).toEqual([]);
   });
 
+  test("logistics preview: captures every belt junction and shared item sprite", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Logistics catalogue is captured at 1280x800 desktop size.");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/?preview=logistics", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.__factoryLogisticsPreviewReady === true, null, { timeout: 15000 });
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
+      entry.name.includes("item-sprite-atlas.svg") && entry.responseEnd > 0
+    ));
+    await waitForRenderFrame(page);
+    await mkdir("screenshots", { recursive: true });
+    await page.screenshot({ path: "screenshots/01-logistics-preview.png", animations: "disabled" });
+    expect(page.__factoryBrowserErrors).toEqual([]);
+  });
+
   test("mobile gameplay evidence: captures real 390x844 touch layout", async ({ page, isMobile }) => {
     test.skip(!isMobile, "Gameplay evidence is captured in a touch-enabled mobile Chromium context.");
     await page.setViewportSize({ width: 390, height: 844 });

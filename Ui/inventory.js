@@ -11,6 +11,7 @@ import { RESEARCH_NODES } from "../Data/research.js";
 import { getTotalCarried } from "../Core/state.js";
 import { buyUpgrade, cycleAssemblerRecipe, craftManualRecipe, getBiomeMiningMultiplier } from "../Core/simulation.js";
 import { getActiveLaunchRequirement } from "../Core/logistics.js";
+import { getItemSpriteIndex } from "../Render/item-sprite-renderer.js";
 
 function setGameplayOverlaysHidden(hidden) {
   const ids = [
@@ -177,7 +178,7 @@ export function setupInventoryUi(state) {
         return `
           <button type="button" data-select-item="${itemId}" ${qty <= 0 ? "disabled" : ""} aria-pressed="${isActive}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px;border-radius:8px;border:1px solid ${isActive ? "#38bdf8" : "rgba(148,163,184,0.22)"};background:${isActive ? "#0c4a6e" : "#1e293b"};color:#f8fafc;text-align:left;cursor:${qty > 0 ? "pointer" : "not-allowed"};opacity:${qty > 0 ? "1" : "0.55"};font-size:10.5px;">
             <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:4px;">
-              <span style="font-weight:700;color:${meta.color || "#f8fafc"};">${meta.name}</span>
+              <span style="display:flex;align-items:center;gap:6px;min-width:0;font-weight:700;color:${meta.color || "#f8fafc"};"><span aria-hidden="true" style="width:28px;height:28px;flex:0 0 28px;background-image:url(./Assets/item-sprite-atlas.svg?v=item-iso-v1);background-repeat:no-repeat;background-size:140px 224px;background-position:-${(getItemSpriteIndex(itemId) % 5) * 28}px -${Math.floor(getItemSpriteIndex(itemId) / 5) * 28}px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));"></span><span>${meta.name}</span></span>
               <strong>${qty}×</strong>
             </div>
             <span style="color:#94a3b8;font-size:9.5px;">Predaj: ${meta.sellPrice || 0} CR</span>
