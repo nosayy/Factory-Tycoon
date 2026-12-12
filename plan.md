@@ -678,3 +678,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Spresnenie cache pre čisté GitHub runner prostredie: systémové knižnice pre Chromium sa pripravujú samostatným krokom `playwright install-deps chromium`; samotný browser sa inštaluje príkazom `playwright install chromium` iba pri cache miss. Cache hit teda preskočí opätovné stiahnutie prehliadača, pričom nový runner má stále pripravené systémové knižnice.
 - [x] Prvý overovací beh `48938299188`: Node testy, lint, build, screenshot tour aj zvyšné Chromium E2E testy skončili úspešne. Browser cache sa vytvorila po cache miss; ďalší beh musí potvrdiť cache hit.
 - [ ] V nasledujúcom CI behu overiť cache hit a potvrdiť, že krok inštalácie samotného Chromium je preskočený.
+
+## 12. 12. 2026 — Stabilizácia CI po zrýchlení screenshotov
+
+- [x] Potvrdený cache hit Playwright Chromium: prehliadač sa obnovil z cache a krok jeho opätovnej inštalácie sa preskočil.
+- [x] Screenshot tour prešiel za 25 sekúnd; artefakt 10 PNG bol odovzdaný samostatne ešte pred zvyšnou regresiou.
+- [x] Ostatné automatické kontroly v behu `48938707226`: unit testy, lint a build prešli; mobilné E2E scenáre prešli.
+- [x] Diagnostikované jediné zlyhanie desktopovej cesty ťažba → batoh: test klikal na železnú rudu, ktorá už bola predvolene aktívna, takže neoveroval skutočnú zmenu výberu. Test teraz vyberá medenú rudu a kontroluje zmenu `activeItem`.
+- [x] Pre túto dlhšiu cestu pohyb → ručná ťažba → inventár je nastavený samostatný 60-sekundový limit; úspešný beh sa tým nespomaľuje.
+- [x] Screenshoty biomov zostávajú zámerne bez workerov, aby bola viditeľná grafika terénu a budov. Nepridávať botov do týchto záberov.
+- [ ] Spustiť a potvrdiť nový kompletný CI beh po úprave desktopového testu. Až po úspechu uzavrieť optimalizáciu screenshotových testov.
