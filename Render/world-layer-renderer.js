@@ -8,7 +8,6 @@ import { drawBiomeLandmark, drawOreDeposit } from "./biome-renderer.js";
 import {
   drawRuinLandmark,
   drawRuinDiscoveryGroundSignal,
-  drawHubPerimeter,
   drawHubStructure,
   drawFurnaceSiteStructure,
   drawExpeditionCenter,
@@ -121,11 +120,8 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
     drawRuinLandmark(ctx, ruin, tile, rx, ry, animationTime);
   }
 
-  // HUB — perimeter guidance is drawn on the ground, behind the building sprite.
-  drawHubPerimeter(ctx, tile, state.hub, animationTime);
   // HUB — centrálna základňa s dokovacím prstencom, jadrom a skladovým stavom.
   drawHubStructure(ctx, tile, state.hub, state.hub?.storage, animationTime, state);
-  drawSpecialStructureAmbientAnimation(ctx, "hub", state.hub, tile, animationTime, state);
 
   // Centrálna pec mení siluetu podľa skutočne dodaných materiálov.
   const f = state.furnaceSite;
