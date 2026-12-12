@@ -111,7 +111,7 @@ function groundHash(x, y, seed = 0) {
 }
 
 const GROUND_MATERIALS = {
-  strata: { density: 0.78, colors: ["#a97850", "#76513a", "#c08b60"], shape: "gravel" },
+  strata: { density: 0.66, colors: ["#a97850", "#76513a", "#c08b60"], shape: "gravel" },
   dune: { density: 0.68, colors: ["#e2ad70", "#b87943", "#f0c58e"], shape: "sand" },
   crystal: { density: 0.62, colors: ["#8bc9d9", "#4e879d", "#d2f3f8"], shape: "mineral" },
   mire: { density: 0.58, colors: ["#73836b", "#1c2825", "#a0a98a"], shape: "carbon" },
@@ -134,9 +134,11 @@ export function getGroundTextureSamples(motif, minX, maxX, minY, maxY, spacing =
       const jitterX = groundHash(gx, gy, seed + 1) / 4294967295;
       const jitterY = groundHash(gx, gy, seed + 2) / 4294967295;
       samples.push({
-        x: (gx + 0.18 + jitterX * 0.64) * spacing,
-        y: (gy + 0.18 + jitterY * 0.64) * spacing,
-        size: 0.035 + (groundHash(gx, gy, seed + 3) / 4294967295) * 0.075,
+        x: (gx + 0.03 + jitterX * 0.94) * spacing,
+        y: (gy + 0.03 + jitterY * 0.94) * spacing,
+        size: 0.045 + (groundHash(gx, gy, seed + 3) / 4294967295) * 0.12,
+        angle: (groundHash(gx, gy, seed + 5) / 4294967295) * Math.PI * 2,
+        stretch: 0.72 + (groundHash(gx, gy, seed + 6) / 4294967295) * 0.72,
         variant: Math.floor((groundHash(gx, gy, seed + 4) / 4294967295) * 3)
       });
     }
@@ -158,15 +160,24 @@ function drawGroundMaterial(ctx, region, motif, tile, ox, oy, minTx, maxTx, minT
   for (const sample of samples) {
     const x = ox + sample.x * tile;
     const y = oy + sample.y * tile;
-    const radius = Math.max(0.65, tile * sample.size);
+    const radius = Math.max(0.8, tile * sample.size);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(sample.angle || 0);
+    ctx.scale(sample.stretch || 1, 1 / Math.sqrt(sample.stretch || 1));
     ctx.fillStyle = material.colors[sample.variant];
     ctx.strokeStyle = material.colors[(sample.variant + 1) % material.colors.length];
     if (material.shape === "gravel" || material.shape === "basalt") {
+      // Irregular, rotated chips with varied proportions read as loose stone,
+      // not as repeated tiny diamonds stamped on a hidden grid.
+      const cut = sample.variant === 1 ? 0.42 : 0.68;
       ctx.beginPath();
-      ctx.moveTo(x - radius * 1.4, y + radius * 0.25);
-      ctx.lineTo(x - radius * 0.35, y - radius * (sample.variant === 1 ? 1.1 : 0.65));
-      ctx.lineTo(x + radius * 1.2, y - radius * 0.2);
-      ctx.lineTo(x + radius * 0.55, y + radius * 0.8);
+      ctx.moveTo(-radius * 1.35, radius * 0.18);
+      ctx.lineTo(-radius * 0.42, -radius * (0.95 + cut * 0.2));
+      ctx.lineTo(radius * 0.72, -radius * 0.72);
+      ctx.lineTo(radius * 1.28, radius * 0.12);
+      ctx.lineTo(radius * 0.42, radius * 0.88);
+      ctx.lineTo(-radius * 0.78, radius * 0.72);
       ctx.closePath();
       ctx.fill();
       if (material.shape === "basalt" && sample.variant === 2) {
@@ -178,28 +189,29 @@ function drawGroundMaterial(ctx, region, motif, tile, ox, oy, minTx, maxTx, minT
       }
     } else if (material.shape === "sand") {
       ctx.beginPath();
-      ctx.ellipse(x, y, radius * 1.8, radius * 0.62, -0.18 + sample.variant * 0.12, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, radius * 1.8, radius * 0.62, 0, 0, Math.PI * 2);
       ctx.fill();
     } else if (material.shape === "mineral") {
       ctx.beginPath();
-      ctx.moveTo(x, y - radius * 1.2);
-      ctx.lineTo(x + radius * 0.75, y + radius * 0.65);
-      ctx.lineTo(x - radius * 0.7, y + radius * 0.55);
+      ctx.moveTo(0, -radius * 1.35);
+      ctx.lineTo(radius * 0.82, radius * 0.58);
+      ctx.lineTo(-radius * 0.68, radius * 0.82);
       ctx.closePath();
       ctx.fill();
     } else {
       ctx.beginPath();
-      ctx.ellipse(x, y, radius * 1.45, radius * 0.7, sample.variant * 0.45, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, radius * 1.45, radius * 0.7, 0, 0, Math.PI * 2);
       ctx.fill();
       if (sample.variant === 2) {
         ctx.strokeStyle = "#9aa58a";
         ctx.lineWidth = Math.max(0.45, tile * 0.008);
         ctx.beginPath();
-        ctx.moveTo(x - radius, y);
-        ctx.lineTo(x + radius * 1.3, y - radius * 0.25);
+        ctx.moveTo(-radius, 0);
+        ctx.lineTo(radius * 1.3, -radius * 0.25);
         ctx.stroke();
       }
     }
+    ctx.restore();
   }
   ctx.restore();
 }
