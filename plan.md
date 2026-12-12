@@ -6,9 +6,9 @@
 - [x] Rozdeľovač a zlučovač prekreslené na nízke 2.5D kovové telesá s podstavcom, horným krytom, portovými objímkami a odlíšenými vstupmi/výstupmi.
 - [x] Pridaný `?preview=logistics` s ukážkami priameho pásu, otočeného smeru, L zákruty, T vetvenia, kríženia, rozdeľovača, zlučovača a katalógom všetkých 37 položiek.
 - [x] Pridaný unit test, ktorý overuje 37 jedinečných sprite indexov a hranice atlasu. Pridaný Playwright desktop scenár pre logistický náhľad.
-- [~] CI a vizuálna kontrola screenshotov ešte čakajú na dokončenie po otvorení PR #2. Očakávané finálne cesty: `screenshots/01-logistics-preview.png` a `screenshots/02-gameplay-mobile.png`.
+- [x] Playwright desktop logistický náhľad a mobilný gameplay screenshot prešli; oba obrázky boli vytvorené v Chromium artefakte a commitnuté do `screenshots/01-logistics-preview.png` a `screenshots/02-gameplay-mobile.png`. Po vylepšení 2.5D pásových ukážok sa screenshoty obnovujú v následnom CI behu.
 - [~] Samostatný systém potrubí a kvapalín v aktuálnom dátovom modeli hry nie je implementovaný (neexistuje typ stavby pipe ani jeho simulácia). Potrubia preto nie sú predstierané ako funkčná herná mechanika; doplniť ich až spolu so skutočným fluid systémom.
-- PR #2: https://github.com/nosayy/Factory-Tycoon/pull/2 — otvorený, nezlúčený.
+- PR #2: https://github.com/nosayy/Factory-Tycoon/pull/2 — zlúčený do `main` (merge commit `e76df850`). Prvý kompletný unit beh mal 548 úspešných testov a jednu chybu v novom teste (chýbajúce `async` pri callbacku s `await`); oprava je v tejto následnej vetve a čaká na potvrdenie CI.
 
 ## Dokončenie SVG postáv a dronov — 12. 12. 2026
 

@@ -5,7 +5,7 @@ import { ITEMS } from "../Data/items.js";
 import { TEXTURE_ATLASES, getAtlasCellRect } from "../Render/textureAtlases.js";
 import { getItemSpriteIndex } from "../Render/item-sprite-renderer.js";
 
-test("every inventory item has one unique cell in the shared SVG atlas", () => {
+test("every inventory item has one unique cell in the shared SVG atlas", async () => {
   const ids = Object.keys(ITEMS);
   const indices = ids.map(getItemSpriteIndex);
   assert.equal(ids.length, 37);
