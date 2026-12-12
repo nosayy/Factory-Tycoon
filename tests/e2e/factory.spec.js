@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
 
 async function activate(locator, isMobile = false) {
   if (isMobile) await locator.tap();
@@ -33,6 +34,32 @@ async function openFreshGame(page, isMobile = false) {
 }
 
 test.describe("Factory Tycoon – skutočný prehliadač", () => {
+  test("building preview: captures the unified isometric building set", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Building sheet is captured at the requested 1280x800 desktop size.");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/?preview=buildings", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => window.__factoryBuildingPreviewReady === true);
+    await page.waitForFunction(() => Array.from(document.images).some(image =>
+      image.src.includes("building-atlas.svg") && image.complete && image.naturalWidth > 0
+    ));
+    const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(snapshot.placedBuildings).toBeGreaterThanOrEqual(14);
+    await waitForRenderFrame(page);
+    await mkdir("screenshots", { recursive: true });
+    await page.screenshot({ path: "screenshots/01-buildings-preview.png", animations: "disabled" });
+    expect(page.__factoryBrowserErrors).toEqual([]);
+  });
+
+  test("mobile gameplay evidence: captures real 390x844 touch layout", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Gameplay evidence is captured in a touch-enabled mobile Chromium context.");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openFreshGame(page, true);
+    await waitForRenderFrame(page);
+    await mkdir("screenshots", { recursive: true });
+    await page.screenshot({ path: "screenshots/02-gameplay-mobile.png", animations: "disabled" });
+    expect(page.__factoryBrowserErrors).toEqual([]);
+  });
+
   test("visual tour: captures all five biome regions", async ({ page, isMobile }) => {
     test.skip(isMobile, "Biome evidence is captured at a consistent desktop viewport.");
     await openFreshGame(page, false);
