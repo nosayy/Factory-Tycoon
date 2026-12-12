@@ -34,6 +34,7 @@ import {
 } from "./Render/atlas-renderer.js";
 import { getBuildingSpriteIndex } from "./Render/visual-profiles.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
+import { drawSvgCharacter, drawSvgDrone, areCharacterSpritesReady } from "./Render/character-sprite-renderer.js";
 import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js?v=debug-touch-copy-v3";
 
 const debugConsole = installDebugConsole();
@@ -910,6 +911,73 @@ function drawBuildingPreviewGallery(context, vw, vh) {
   context.restore();
 }
 
+
+function drawCharacterPreviewGallery(context, vw, vh, time) {
+  context.save();
+  context.fillStyle = "rgba(8, 17, 26, .94)";
+  context.fillRect(0, 0, vw, vh);
+  context.strokeStyle = "rgba(103, 232, 249, .13)";
+  context.lineWidth = 1;
+  const step = 32;
+  for (let x = -vh; x < vw + vh; x += step) {
+    context.beginPath(); context.moveTo(x, 0); context.lineTo(x - vh, vh); context.stroke();
+    context.beginPath(); context.moveTo(x, 0); context.lineTo(x + vh, vh); context.stroke();
+  }
+  context.fillStyle = "#e7f1f7"; context.textAlign = "center"; context.textBaseline = "middle";
+  context.font = "800 22px system-ui,sans-serif";
+  context.fillText("CHARACTER & DRONE SVG ATLAS", vw / 2, 28);
+  context.font = "600 10px system-ui,sans-serif";
+  context.fillStyle = "#9fb6c5";
+  context.fillText("2.5D • IZOMETRICKÉ SMERY • ANIMÁCIE • KONTAKTNÉ TIENE • ZJEDNOTENÉ MATERIÁLY", vw / 2, 49);
+  if (isBuildingAtlasReady()) {
+    drawBuildingAtlasSprite(context, getBuildingSpriteIndex("hub"), vw / 2 - 48, 62, 96, 96);
+  }
+  context.fillStyle = "#dbeafe";
+  context.font = "800 12px system-ui,sans-serif";
+  context.fillText("Hráč a AI pracovníci", vw * .25, 144);
+  context.fillText("Drony • úrovne MK-I až MK-III", vw * .75, 144);
+  const roles = [
+    ["PLAYER", "player", false], ["BOTANISTA", "botanist", true], ["BANÍK", "miner", true],
+    ["TECHNIK", "technician", true], ["INŽINIER", "engineer", true], ["LOGISTIK", "logistician", true],
+    ["PRIESKUMNÍK", "scout", true], ["MEDIK", "medic", true], ["ANIMÁTOR", "entertainer", true]
+  ];
+  const directions = [{x:0,y:1,label:"JV"},{x:1,y:0,label:"SV"},{x:0,y:-1,label:"SZ"},{x:-1,y:0,label:"JZ"}];
+  const rowTop = 170, rowH = Math.min(64, (vh - rowTop - 18) / 9);
+  const colW = vw * .118;
+  const leftStart = vw * .25 - colW * 2;
+  const rightStart = vw * .75 - colW * 2;
+  for (let i = 0; i < roles.length; i++) {
+    const y = rowTop + i * rowH;
+    context.fillStyle = i % 2 ? "rgba(255,255,255,.035)" : "rgba(255,255,255,.065)";
+    context.fillRect(14, y, vw * .47 - 18, rowH - 2);
+    context.fillRect(vw * .53 + 4, y, vw * .47 - 18, rowH - 2);
+    context.fillStyle = "#b8cbd7"; context.textAlign = "left";
+    context.font = "700 9px system-ui,sans-serif";
+    context.fillText(roles[i][0], 22, y + rowH - 10);
+    for (let d = 0; d < 4; d++) {
+      const px = leftStart + d * colW + colW / 2;
+      drawSvgCharacter(context, px / 32, (y + rowH * .78) / 32, 32, time, {
+        isBot: roles[i][2], profession: roles[i][1], dirX: directions[d].x, dirY: directions[d].y,
+        animState: i % 3 === 0 ? "walk" : i % 3 === 1 ? "work" : "idle",
+        fillColor: "#38bdf8", label: "", workProfile: i % 3 === 1 ? {color:"#fbbf24"} : null
+      });
+      context.fillStyle = "#8ea6b6"; context.textAlign = "center";
+      context.font = "700 8px system-ui,sans-serif";
+      context.fillText(directions[d].label, px, y + rowH - 7);
+      const mode = ["repair","supply","logistics"][Math.floor(i / 3)];
+      const tier = (i % 3) + 1;
+      const rx = rightStart + d * colW + colW / 2;
+      drawSvgDrone(context, rx / 32, (y + rowH * .78) / 32, 32, time, mode.toUpperCase(), mode, i * .3, "", {loaded:mode!=="repair",color:mode==="supply"?"#86efac":"#fbbf24"}, {
+        tier, altitude: 1.4, dirX: directions[d].x, dirY: directions[d].y
+      });
+      context.fillStyle = "#8ea6b6"; context.textAlign = "center";
+      context.fillText(directions[d].label, rx, y + rowH - 7);
+    }
+  }
+  if (areCharacterSpritesReady()) window.__factoryCharactersPreviewReady = true;
+  context.restore();
+}
+
 function loop(now) {
   // Na pozadí mobilný prehliadač často obmedzí RAF; simuláciu preto
   // úplne pozastavíme a po návrate nezaúčtujeme veľký časový skok.
@@ -941,7 +1009,12 @@ function loop(now) {
       resizeCanvas();
       const { vw, vh } = getCanvasViewport();
       renderGame(ctx, state, vw, vh, getGraphicsSettings());
-      if (window.__factoryBiomePreviewMode === true) {
+      if (window.__factoryCharacterPreviewMode === true) {
+        drawCharacterPreviewGallery(ctx, vw, vh, now / 1000);
+      } else if (window.__factoryCharacterPreviewMode === true) {
+  document.getElementById("main-menu")?.classList.add("hidden");
+  document.getElementById("tutorial-box")?.classList.add("hidden");
+} else if (window.__factoryBiomePreviewMode === true) {
         drawBiomePreviewGallery(ctx, vw, vh);
       } else if (window.__factoryBuildingPreviewMode === true) {
         drawBuildingPreviewGallery(ctx, vw, vh);
