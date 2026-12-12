@@ -51,12 +51,12 @@ export function drawSvgCharacter(ctx, x, y, tile, time, options = {}) {
   const gait = walking ? Math.sin(time * 9.5) : 0;
   const drawLeg = (sx, sw, pivotX, direction) => {
     ctx.save();
-    ctx.translate((pivotX - 64) * sourceScale, -(cell.height * sourceScale) * 0.13);
+    ctx.translate((pivotX - 64) * sourceScale, (legTop - cell.height) * sourceScale);
     ctx.rotate(gait * direction * 0.19);
     ctx.drawImage(
       characterImage,
       cell.x + sx, cell.y + legTop, sw, legHeight,
-      (sx - 64) * sourceScale, (legTop - cell.height) * sourceScale,
+      (sx - pivotX) * sourceScale, 0,
       sw * sourceScale, legHeight * sourceScale
     );
     ctx.restore();
