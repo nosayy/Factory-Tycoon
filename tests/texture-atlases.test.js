@@ -6,10 +6,10 @@ test("only retained biome atlases are registered as image-backed texture atlases
   assert.deepEqual(Object.keys(TEXTURE_ATLASES), ["decorations", "terrain"]);
   assert.equal(TEXTURE_ATLASES.decorations.count, 15);
   assert.equal(TEXTURE_ATLASES.terrain.count, 5);
-  assert.equal(getAtlasCellRect(TEXTURE_ATLASES.decorations, 14), {
+  assert.deepEqual(getAtlasCellRect(TEXTURE_ATLASES.decorations, 14), {
     x: 1792, y: 0, width: 128, height: 128
   });
-  assert.equal(getAtlasCellRect(TEXTURE_ATLASES.terrain, 4), {
+  assert.deepEqual(getAtlasCellRect(TEXTURE_ATLASES.terrain, 4), {
     x: 1024, y: 0, width: 256, height: 256
   });
 });

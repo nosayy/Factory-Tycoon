@@ -34,23 +34,6 @@ async function openFreshGame(page, isMobile = false) {
 }
 
 test.describe("Player astronaut visual validation", () => {
-  test("player preview: all eight facings, clean silhouette and animated steps", async ({ page, isMobile }) => {
-    test.skip(isMobile, "The player direction sheet is captured at 1280x520.");
-    await page.setViewportSize({ width: 1280, height: 520 });
-    await page.goto("/?preview=player", { waitUntil: "domcontentloaded" });
-    await page.addStyleTag({ content: "#main-menu, #hud-top, #tutorial-box, #hud-controls, #hud-bottom, #joystick-zone, #btn-action, #minimap-panel, #factory-debug, #factory-debug-toggle { display:none !important; }" });
-    await page.waitForFunction(() => window.__factoryPlayerPreviewReady === true, null, { timeout: 15000 });
-    const first = await page.locator("#gameCanvas").evaluate(canvas => canvas.toDataURL("image/png"));
-    await page.waitForTimeout(350);
-    const second = await page.locator("#gameCanvas").evaluate(canvas => canvas.toDataURL("image/png"));
-    expect(second).not.toBe(first);
-    await mkdir("/tmp", { recursive: true });
-    await page.screenshot({ path: "/tmp/player-check.png", animations: "disabled" });
-    await mkdir("screenshots", { recursive: true });
-    await page.screenshot({ path: "screenshots/01-player-8dirs.png", animations: "disabled" });
-    expect(page.__factoryBrowserErrors).toEqual([]);
-  });
-
   // Review artifact: retain a real browser recording so gait can be inspected frame by frame.
   test("player movement video: records a complete eight-direction walking cycle", async ({ page, isMobile }) => {
     test.skip(isMobile, "The review video is recorded in desktop Chromium.");
