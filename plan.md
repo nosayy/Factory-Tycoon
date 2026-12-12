@@ -1183,3 +1183,15 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Zachovaný existujúci progres dodávania železa a uhlia, názvy stavov, rozmery a herné interakcie; procedurálny základ zostáva iba ako bezpečný fallback pri oneskorenom načítaní SVG.
 - [x] Regresný test overuje aj nový asset staveniska.
 - [ ] Po CI overiť načítanie SVG a Chromium screenshot celej postupnosti.
+
+
+## Štartovací modul — animácie jednotlivých fáz, 12. 12. 2026
+
+- [x] Fáza 0: pomalý sken prázdneho štartovacieho lôžka.
+- [x] Fáza 1: pohyb servisného výťahu po portálovej konštrukcii.
+- [x] Fáza 2: pulzujúce sústredné kruhy energetického jadra.
+- [x] Fáza 3: postupne sa pohybujúce stavové svetlá po nosníkoch.
+- [x] Fáza 4: stabilný zelený navigačný maják s obiehajúcim svetlom.
+- [x] Animácie sú kreslené priamo na canvas bez vytvárania ďalších objektov alebo časovačov; zachované hitboxy a progres.
+- [x] Pridaný test odlišnosti všetkých piatich animačných stavov.
+- [ ] Čaká na CI a Chromium vizuálny náhľad.

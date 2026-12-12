@@ -241,24 +241,76 @@ export function drawSpecialStructureAmbientAnimation(ctx, kind, rect, tile, time
     ctx.arc(pulseX, pulseY, Math.max(1.5, tile * 0.024), 0, Math.PI * 2);
     ctx.fill();
   } else if (kind === "launch") {
-    // Thruster core glow & charging energy motes rising along the gantry.
+    // The five construction states have distinct, low-cost motion cues.
     const completed = Boolean(state?.completed);
-    const color = completed ? "#86efac" : "#67e8f9";
-    ctx.globalAlpha = 0.25 + pulse * 0.25;
+    const stage = Math.max(0, Math.min(4, Number(state?.stage) || 0));
+    const color = completed ? "#86efac" : stage >= 2 ? "#67e8f9" : "#c4b5fd";
+    const coreY = y + tile * (stage >= 3 ? 0.78 : 1.02);
+    ctx.globalAlpha = 0.2 + pulse * (stage >= 2 ? 0.34 : 0.18);
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.ellipse(cx, y + tile * 1.15, tile * (0.28 + pulse * 0.04), tile * 0.11, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, y + h * 0.78, tile * (0.22 + pulse * 0.035), tile * 0.095, 0, 0, Math.PI * 2);
     ctx.fill();
-    for (let i = 0; i < 3; i++) {
-      const climb = (time * 0.35 + i / 3) % 1;
-      const side = i % 2 === 0 ? -1 : 1;
-      const px = cx + side * tile * (0.34 - climb * 0.18);
-      const py = y + tile * (1.28 - climb * 0.54);
-      ctx.globalAlpha = (1 - climb) * 0.72;
-      ctx.fillStyle = completed ? "#bbf7d0" : "#a5f3fc";
+
+    if (stage === 0) {
+      // Foundation survey: a scanning beam sweeps across the empty launch cradle.
+      const sweep = (time * 0.32) % 1;
+      const beamX = x + w * (0.27 + sweep * 0.46);
+      ctx.globalAlpha = 0.7;
+      ctx.strokeStyle = "#fcd34d";
+      ctx.lineWidth = Math.max(1.2, tile * 0.018);
       ctx.beginPath();
-      ctx.arc(px, py, Math.max(1.3, tile * 0.022), 0, Math.PI * 2);
+      ctx.moveTo(beamX, y + tile * 0.72);
+      ctx.lineTo(beamX, y + tile * 1.42);
+      ctx.stroke();
+    } else if (stage === 1) {
+      // Construction: a service lift climbs and lowers between gantry rails.
+      const lift = (0.5 + 0.5 * Math.sin(time * 0.9)) * 0.42;
+      const liftY = y + tile * (1.12 - lift);
+      ctx.globalAlpha = 0.86;
+      ctx.strokeStyle = "#f5c46b";
+      ctx.lineWidth = Math.max(1.5, tile * 0.035);
+      ctx.strokeRect(cx - tile * 0.12, liftY, tile * 0.24, tile * 0.12);
+      ctx.beginPath();
+      ctx.moveTo(cx, liftY - tile * 0.18);
+      ctx.lineTo(cx, liftY);
+      ctx.stroke();
+    } else if (stage === 2) {
+      // Power core: concentric rings pulse around the newly installed reactor.
+      for (let i = 0; i < 2; i++) {
+        ctx.globalAlpha = 0.2 + pulse * 0.5;
+        ctx.strokeStyle = i ? "#d9fbff" : "#38bdf8";
+        ctx.lineWidth = Math.max(1.2, tile * 0.018);
+        ctx.beginPath();
+        ctx.ellipse(cx, coreY, tile * (0.11 + pulse * 0.035 + i * 0.07), tile * (0.055 + pulse * 0.015 + i * 0.025), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (stage === 3) {
+      // Final assemblies: sequential gantry status lamps travel upward.
+      for (let i = 0; i < 4; i++) {
+        const travel = (time * 0.42 + i * 0.25) % 1;
+        ctx.globalAlpha = 0.35 + (1 - travel) * 0.6;
+        ctx.fillStyle = i % 2 ? "#fef08a" : "#67e8f9";
+        ctx.beginPath();
+        ctx.arc(cx + (i % 2 ? 1 : -1) * tile * 0.27, y + tile * (1.22 - travel * 0.72), Math.max(1.3, tile * 0.025), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // Ready module: stable beacon with a slow orbiting guidance light.
+      const angle = time * 0.8;
+      ctx.globalAlpha = 0.82;
+      ctx.fillStyle = "#bbf7d0";
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(angle) * tile * 0.22, y + tile * 0.45 + Math.sin(angle) * tile * 0.06, Math.max(1.6, tile * 0.03), 0, Math.PI * 2);
       ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        const a = angle + i * Math.PI * 2 / 3;
+        ctx.globalAlpha = 0.32 + pulse * 0.3;
+        ctx.strokeStyle = "#86efac";
+        ctx.beginPath();
+        ctx.arc(cx, y + tile * 0.78, tile * (0.18 + i * 0.045), a, a + 0.48);
+        ctx.stroke();
+      }
     }
   }
 

@@ -209,7 +209,7 @@ export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, complet
     { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 }, hudLayout });
   const bounds = getSpecialStructureRenderBounds("launchPad", tile, module);
   if (bounds) drawSpecialStructureSprite(ctx, `launch_module_${stage}`, bounds.x, bounds.y, bounds.width, bounds.height);
-  drawSpecialStructureAmbientAnimation(ctx, "launch", module, tile, time, { completed });
+  drawSpecialStructureAmbientAnimation(ctx, "launch", module, tile, time, { completed, stage });
   drawStructureStatusLight(ctx, module.x * tile + tile * 2.28, module.y * tile + tile * .98, tile,
     completed ? "#86efac" : stage >= 2 ? "#67e8f9" : "#c4b5fd", time, 1.1);
 }
