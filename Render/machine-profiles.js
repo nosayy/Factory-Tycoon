@@ -419,8 +419,8 @@ export function getMinerExtractionVisualProfile(building, deposit, timeSeconds =
   const time = Number.isFinite(Number(timeSeconds)) ? Math.max(0, Number(timeSeconds)) : 0;
   const active = building.enabled !== false && Number(building.durability ?? 100) > 0 && buffer < bufferMax;
   const richness = Number.isFinite(Number(deposit?.richness)) ? Math.max(1, Math.min(3, Math.round(Number(deposit.richness)))) : 1;
-  const footprintW = Math.max(1, Number.isFinite(Number(building.w)) ? Number(building.w) : Number(BUILDINGS.miner?.footprintW) || 2);
-  const footprintH = Math.max(1, Number.isFinite(Number(building.h)) ? Number(building.h) : Number(BUILDINGS.miner?.footprintH) || 2);
+  const footprintW = Math.max(1, Number.isFinite(Number(building.w)) ? Number(building.w) : Number(BUILDINGS.miner?.footprintW) || 1);
+  const footprintH = Math.max(1, Number.isFinite(Number(building.h)) ? Number(building.h) : Number(BUILDINGS.miner?.footprintH) || 1);
   const x = Number.isFinite(Number(building.x)) ? Number(building.x) : 0;
   const y = Number.isFinite(Number(building.y)) ? Number(building.y) : 0;
   return {

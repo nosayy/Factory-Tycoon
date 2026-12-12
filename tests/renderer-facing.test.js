@@ -664,14 +664,14 @@ test("miner extraction visual follows real cycle progress and output buffer", ()
   assert.ok(working.rotation > 0);
   assert.deepEqual(
     [working.footprintW, working.footprintH, working.centerX, working.centerY],
-    [2, 2, 9, 11]
+    [1, 1, 8.5, 10.5]
   );
   const rotated = getMinerExtractionVisualProfile({
     type: "miner", x: 8, y: 10, w: 3, h: 2, timer: 0.5, bufferOut: 0
   }, deposit, 1);
   assert.deepEqual([rotated.footprintW, rotated.footprintH, rotated.centerX, rotated.centerY], [3, 2, 9.5, 11]);
   const legacy = getMinerExtractionVisualProfile({ type: "miner", x: 4, y: 5 }, deposit, 1);
-  assert.deepEqual([legacy.centerX, legacy.centerY], [5, 6]);
+  assert.deepEqual([legacy.centerX, legacy.centerY], [4.5, 5.5]);
   const full = getMinerExtractionVisualProfile({ type: "miner", timer: 0.2, bufferOut: 999 }, deposit, 3);
   assert.equal(full.active, false);
   assert.equal(full.bufferRatio, 1);
@@ -684,8 +684,8 @@ test("miner extraction visual follows real cycle progress and output buffer", ()
   assert.equal(malformed.item, "iron_ore");
 });
 
-test("mining rig occupies a full 2x2 industrial footprint like other heavy machines", () => {
-  assert.equal(BUILDINGS.miner.footprintW, 2);
-  assert.equal(BUILDINGS.miner.footprintH, 2);
+test("mining rig occupies a compact 1x1 footprint", () => {
+  assert.equal(BUILDINGS.miner.footprintW, 1);
+  assert.equal(BUILDINGS.miner.footprintH, 1);
   assert.equal(BUILDINGS.miner.powerUse, 4);
 });

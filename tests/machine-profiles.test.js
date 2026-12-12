@@ -27,7 +27,7 @@ test("machine status and extraction profiles reflect disabled, waiting and activ
   const extraction = getMinerExtractionVisualProfile(miner, deposit, 2);
   assert.equal(extraction.active, true);
   assert.equal(extraction.richness, 2);
-  assert.equal(extraction.centerX, 3);
+  assert.equal(extraction.centerX, 2.5);
   assert.equal(getMinerExtractionVisualProfile({ type: "smelter" }, deposit), null);
 });
 

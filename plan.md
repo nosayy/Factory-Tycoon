@@ -1119,3 +1119,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Rekreačné centrum: zachovaná charakteristická strecha, hlavný vstup a terasa; doplnené decentné teplé svetlá a detaily posedenia.
 - [x] Úpravy sú iba doplnkové vrstvy v SVG; vonkajšie siluety, proporcie, existujúce atlasové mapovanie a herné napojenia ostávajú nezmenené.
 - [ ] Vizuálne overiť tento balík v hernom Chromium screenshote; následne pokračovať skladom, klinikou a logistickou kanceláriou.
+
+
+## Oprava regresných testov vrtáka — 12. 12. 2026
+
+- [x] Opravený fallback pôdorysu ťažobného profilu: pri starších uložených stavbách bez explicitného `w/h` sa teraz používa definícia 1×1, nie zastaraný fallback 2×2.
+- [x] Aktualizované testy pozície ťažobného bodu na stred 1×1 vrtáka; explicitne uložené otočené/rozšírené rozmery ostávajú rešpektované.
+- [x] Zastaraný test očakávajúci 2×2 vrták zmenený na 1×1 podľa používateľom potvrdeného návrhu.
+- [ ] Overiť kompletný CI beh po commite; predchádzajúci beh mal tri chyby súvisiace s očakávaniami vrtáka.
