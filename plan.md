@@ -1,3 +1,20 @@
+## Dokončenie SVG postáv a dronov — 12. 12. 2026
+
+- [x] Vytvorený samostatný SVG atlas hráča a AI pracovníkov: hráč + 8 profesií, každá vo 4 izometrických smeroch (JV, SV, SZ, JZ).
+- [x] Vytvorený SVG atlas dronov: servisný, zásobovací a logistický typ; tri vizuálne úrovne MK-I až MK-III; štyri izometrické smery.
+- [x] Zjednotená priemyselná paleta, ľavé horné nasvietenie, kovové gradienty, jemné obrysy a čisté siluety. SVG atlas sa používa v hlavnom rendereri; pôvodné kreslenie ostáva ako fallback pri načítaní atlasu.
+- [x] Postavy: samostatný kontaktný tieň na zemi, pohupovanie a krok pri chôdzi, pracovný pohyb ruky/nástroja, pulz pracovného svetla a ukážka neseného nákladu.
+- [x] Drony: samostatný tieň ukotvený na skutočnej pozícii na zemi, letová výška oddelená od tieňa, rotujúce vrtule, hover, náklon podľa smeru letu, záves/náklad a pulzujúca kontrolka.
+- [x] Renderovanie aktérov rozdelené na zadnú a prednú vrstvu podľa najbližšej budovy a svetovej osi Y; screenshot potvrdzuje prekrytie drona za HUB-om.
+- [x] Pridaný ?preview=characters: vzorový HUB na porovnanie mierky, 9 typov postáv × 4 smery a 9 variantov dronov × 4 smery.
+- [x] Mobilný QA fixture vytvorí 12 AI pracovníkov a tri drony s oddelenými trasami iba v debug režime; do bežnej hry ani uložených dát sa fixture nezapisuje.
+- [x] Finálne screenshoty v repozitári: screenshots/01-characters-preview.png, screenshots/02-gameplay-mobile.png. Staré screenshoty boli odstránené; v priečinku zostali iba tieto dva finálne obrázky.
+- [x] Playwright vizuálne scenáre prešli: desktop 1280×800 a mobil 390×844 s dotykom. Kontrola zachytila pageerror, console.error, requestfailed; mobilný debug snapshot nemal loopError.
+- [x] JavaScript lint, statický build a unit testy prešli: 548/548.
+- [x] Päťbiomový vizuálny screenshot tour v CI prešiel.
+- Poznámka k rozsahu: samostatný plný regresný beh celej hry ostáva na predrelease kontrolu podľa skoršieho rozhodnutia; uvedené vizuálne testy a unit testy sú dokončené.
+- Súvisiaci PR: #1 — vizuálne dokončenie biomov, postáv a dronov.
+
 ## Vizuálne dokončenie biomov — rozpracované
 
 - Vetva: `visual/biome-decoration-completion`; PR: #1 (draft, nezlučovať do `main`, kým nie sú dokončené otvorené body).
