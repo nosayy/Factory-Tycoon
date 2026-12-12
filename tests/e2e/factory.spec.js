@@ -55,6 +55,7 @@ test.describe("Player astronaut visual validation", () => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: 1280, height: 800 });
     await openFreshGame(page, false);
+    for (let zoomStep = 0; zoomStep < 4; zoomStep++) await page.locator("#btn-zoom-in").click();
     await page.addStyleTag({ content: `
       #hud-top, #tutorial-box, #hud-controls, #joystick-zone, #btn-action,
       #build-submenu, #hud-bottom, #minimap-panel, #factory-debug,
