@@ -44,6 +44,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await captureVisual(page, "test-results/biome-tour/00b-starter-base-detail.png");
     const buildingShowcasePrepared = await page.evaluate(() => window.__factoryDebugVisitBuildingShowcase?.());
     expect(buildingShowcasePrepared).toBe(true);
+    await expect(page.locator("#tutorial-box")).toBeHidden();
     await captureVisual(page, "test-results/biome-tour/00c-all-buildings-showcase.png");
     // Keep the main visual tour clean; use one dedicated frame to inspect QA workers.
     const botCount = await page.evaluate(() => window.__factoryDebugPopulateBotsNearCamera?.() || 0);
