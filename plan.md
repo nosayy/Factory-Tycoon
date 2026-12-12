@@ -717,3 +717,18 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - **Oprava:** `main.js` — iba debug helper `__factoryDebugVisitBuildingShowcase` skryje `#tutorial-box`; bežný herný tutoriál ani normálne uložené hry sa nemenia. `tests/e2e/factory.spec.js` teraz pred screenshotom explicitne overí, že panel je skrytý.
 - **Testy a CI:** nové commity `acdc8a6` a `ae1e0d5`; nový CI beh čaká. Po ňom prezrieť nový showcase screenshot a skontrolovať, či sú budovy kompletne v zábere.
 - **Výsledok:** [~] Oprava a regresná kontrola commitnuté; vizuálne potvrdenie čaká na nový artefakt.
+
+## 12. 12. 2026 — Jednotný SVG redizajn budov a samostatný preview režim
+
+- [~] Prvá redizajnovaná verzia `Assets/building-atlas.svg`: všetkých 15 buniek používa spoločný základ, rovnaký kotviaci bod spodnej podstavy, konzistentné oceľové materiály, ľavé/svetlé a pravé/tmavšie steny, sklo, oranžové výstražné prvky a spoločné SVG definície (`linearGradient`, `pattern`, `feDropShadow`, znovupoužiteľné symboly).
+- [x] Cache-busting pre nový atlas v `Render/textureAtlases.js`.
+- [x] Pridaný URL režim `?preview=buildings`; používa skutočný herný Canvas renderer a QA rozostavenie existujúcich typov budov bez zásahu do uložených hier.
+- [x] Preview má čistý fullscreen záber bez menu, HUD a tutorial panelu.
+- [x] Playwright scenáre pripravené na `1280×800` building preview a dotykový mobil `390×844`; zachytávajú `pageerror`, `console.error` aj `requestfailed`.
+- [x] Screenshoty sa ukladajú do nového `screenshots/` ako `01-buildings-preview.png` a `02-gameplay-mobile.png`; po úspešnom celom Chromium QA ich workflow automaticky commitne a zároveň nahrá artefakt.
+- [x] Opravená regresia minimapy: pravidelné prekreslenie už neprepisuje stav zoomu textom pozície.
+- [~] Čaká na nový CI: skontrolovať screenshoty, presné zarovnanie všetkých budov, viewBox/ořez, čitateľnosť na teréne a konzolové chyby. Zmeny atlasu zatiaľ nie sú vizuálne schválené.
+- [ ] Po prvej vizuálnej kontrole doplniť/opraviť jednotlivé siluety a mierku; osobitne preveriť špeciálne stavby a všetky konštrukčné fázy/varianty.
+- [ ] Až po čistej vizuálnej kontrole označiť redizajn budov ako dokončený.
+
+**Dôležitá poznámka k predchádzajúcemu CI:** screenshot tour prešiel a nový záber budov odstránil panel Kapitoly 0. Zvyšná Chromium regresia však zlyhala na minimapovom teste zoomu (`#minimap-status`); príčina bola v tom, že periodický redraw prepísal zoom text. Oprava je súčasťou tohto bloku a musí sa znovu potvrdiť.
