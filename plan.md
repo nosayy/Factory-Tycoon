@@ -1372,3 +1372,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [ ] Počkať na CI a vyhodnotiť nové testy výskumu spolu s kompletnou sadou.
 - [ ] Dokončiť automatické UI scenáre všetkých akcií Manažmentu: výskum, drony, logistika, zákazky, expedície, energia, sklady, vylepšenia a kolónia.
 - [ ] Skontrolovať screenshoty po každej sekcii na desktope a mobile landscape; následne opraviť potvrdené chyby a zopakovať test.
+
+
+## Regresné testy vykreslenia hráča — 12. 12. 2026
+
+- [x] Identifikované dve zastarané očakávania testov: v Node prostredí nie je dostupný objekt Image, preto sa astronautský atlas nenačíta a renderer správne použije viditeľnú vektorovú zálohu.
+- [x] Testy upravené tak, aby overovali viditeľné vykreslenie náhradného astronauta namiesto zakazovania jeho tela a prilby.
+- [ ] Potvrdiť nový unit beh a samostatne vyriešiť zlyhania Chromium scenárov; posledný úplný beh mal 17 zlyhaní browser testov, prevažne timeouty pri kliknutí/tapnutí.

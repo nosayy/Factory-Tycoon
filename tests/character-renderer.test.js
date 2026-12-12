@@ -33,13 +33,13 @@ test("player sprite frame selection respects direction rows and animation length
   assert.deepEqual(getPlayerSpriteFrame("E", "walk", 12), { x: 3072, y: 256, width: 256, height: 256 });
 });
 
-test("player renderer uses the sprite path without procedural limb drawing", () => {
+test("player renderer keeps a visible astronaut fallback while the sprite atlas is unavailable", () => {
   const { ctx, calls } = createCanvasSpy();
   assert.doesNotThrow(() => drawEngineerAvatarSprite(ctx, 2, 3, 16, 1.25, {
     dirX: 1, dirY: 0, animState: "walk"
   }));
-  assert.equal(calls.includes("roundRect"), false);
-  assert.equal(calls.includes("arc"), false);
+  assert.ok(calls.includes("roundRect"), "the fallback draws the astronaut suit");
+  assert.ok(calls.includes("arc"), "the fallback draws the helmet and visor");
 });
 
 test("human colonists show faces and workwear while performing tasks", () => {

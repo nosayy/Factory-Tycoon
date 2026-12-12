@@ -25,14 +25,14 @@ test("actor renderer safely handles empty colony and player path", () => {
   assert.equal(calls.length, 0);
 });
 
-test("actor renderer draws the local player through the shared avatar sprite", () => {
+test("actor renderer keeps the local player visible while the astronaut atlas is unavailable", () => {
   const { ctx, calls } = createCanvasSpy();
   drawPlayerAvatars(ctx, {
     remotePlayer: null,
     player: { x: 2, y: 3, dirX: 1, dirY: 0, animState: "idle" }
   }, 16, 1.5);
-  assert.equal(calls.includes("roundRect"), false);
-  assert.equal(calls.includes("arc"), false);
+  assert.ok(calls.includes("roundRect"), "the visible vector fallback draws the astronaut body");
+  assert.ok(calls.includes("arc"), "the visible vector fallback draws the helmet and shadow");
 });
 
 test("actor labels scale with zoom to avoid crowding at overview distance", () => {
