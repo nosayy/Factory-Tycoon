@@ -55,7 +55,7 @@ jobs:
           mkdir -p screenshots
       - name: Capture final logistics and mobile gameplay screenshots before regression tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
-        run: npx playwright test --grep "logistics preview|mobile gameplay evidence" --retries=0
+        run: npx playwright test --grep "fixed mobile gameplay evidence|all-elements preview" --retries=0
       - name: Upload requested visual evidence immediately
         if: always()
         uses: actions/upload-artifact@v6
@@ -68,12 +68,12 @@ jobs:
       - name: Commit visual evidence independently of regression tests
         if: always()
         run: |
-          if [ -s screenshots/01-logistics-preview.png ] && [ -s screenshots/02-gameplay-mobile.png ]; then
+          if [ -s screenshots/02-preview-all.png ] && [ -s screenshots/01-gameplay-fixed.png ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A screenshots/
             if ! git diff --cached --quiet; then
-              git commit -m "Update final character and mobile gameplay screenshots"
+              git commit -m "Update fixed gameplay and all-elements preview screenshots"
               git push origin HEAD:"${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
             fi
           else
@@ -103,7 +103,7 @@ jobs:
           retention-days: 3
       - name: Run remaining real Chromium gameplay tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
-        run: npx playwright test --grep-invert "visual tour|building preview|logistics preview|mobile gameplay evidence|building animation evidence"
+        run: npx playwright test --grep-invert "visual tour|building preview|all-elements preview|logistics preview|mobile gameplay evidence|fixed mobile gameplay evidence|building animation evidence"
       - name: Upload remaining browser failure screenshots
         if: always()
         uses: actions/upload-artifact@v6
