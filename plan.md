@@ -578,3 +578,6 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - playright.config.js: nastavený CI globalTimeout 12 minút. Predchádzajúce behy ostali visieť vo fáze Chromium E2E a nevyprodukovali artefakt; globálny limit zabezpečí ukončenie test runnera a vykonanie následného upload kroku pred 20-minútovým limitom jobu.
 - Nový commit: 0f8f2e294a6c3485ec3bdf41d06a0d53166417db. Čaká na CI; nesmie sa označiť ako vizuálne potvrdený, kým nebudú nové screenshoty.
 - Ďalší krok: skontrolovať CI beh pre tento commit, stiahnuť nový artefakt, porovnať Rustlands a Silicon Highlands s predchádzajúcimi zábermi a opraviť zostávajúce chyby.
+
+- .github/workflows/ci.yml: pridaná concurrency skupina s cancel-in-progress, aby každý nový commit na rovnakej vetve automaticky zrušil staršie redundantné CI behy. Predtým sa pri každom malom commite hromadili samostatné Chromium testy a súperili o runner; odteraz má prednosť najnovší stav kódu.
+- Commit CI concurrency: 13ba6bd5cd68049504f8fc97121e926b9e36485f. Nový beh musí potvrdiť, že staršie behy sú zrušené a najnovší dokončí testy a upload screenshotov.
