@@ -25,6 +25,8 @@ import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, st
 import { getDaylight } from "./Core/environment.js";
 import {
   drawBuildingAtlasSprite,
+  drawBiomeDecorationAtlas,
+  drawBiomeTerrainAtlas,
   isBuildingAtlasReady,
   drawSpecialStructureSprite,
   isSpecialStructureAtlasReady
@@ -643,6 +645,118 @@ function syncMachineAudio() {
 }
 
 
+
+function drawBiomePreviewGallery(context, vw, vh) {
+  if (!context) return;
+  const biomes = [
+    { id: "rustlands", name: "RUSTLANDS", motif: "strata", base: "#332820", accent: "#9b6840", buildings: ["hub", "smelter", "storage"] },
+    { id: "copper_dunes", name: "COPPER DUNES", motif: "dune", base: "#473021", accent: "#e28a45", buildings: ["miner", "refinery", "generator"] },
+    { id: "silicon_highlands", name: "SILICON HIGHLANDS", motif: "crystal", base: "#263848", accent: "#78d8ef", buildings: ["assembler", "research_station", "storage"] },
+    { id: "carbon_basin", name: "CARBON BASIN", motif: "mire", base: "#27322f", accent: "#8da18b", buildings: ["generator", "refinery", "logistics_office"] },
+    { id: "volcanic_rift", name: "VOLCANIC RIFT", motif: "lava", base: "#3e2528", accent: "#fb784a", buildings: ["nuclear_reactor", "smelter", "hub"] }
+  ];
+  const margin = 14, gap = 10, panelW = (vw - margin * 2 - gap * 4) / 5;
+  const panelY = 58, panelH = vh - 76;
+  context.save();
+  context.fillStyle = "rgba(7, 15, 23, .94)";
+  context.fillRect(0, 0, vw, vh);
+  context.fillStyle = "#e7f6fb";
+  context.font = "800 20px system-ui,sans-serif";
+  context.textAlign = "left";
+  context.fillText("AETHEL-4  /  BIOME ATLAS", margin, 30);
+  context.fillStyle = "#9bb6c3";
+  context.font = "600 10px system-ui,sans-serif";
+  context.textAlign = "right";
+  context.fillText("TERÉN • PRECHODY • DEKORÁCIE • PRIEMYSEL", vw - margin, 30);
+  const terrainColors = {
+    strata: ["#332820", "#49372a"], dune: ["#473021", "#68452b"],
+    crystal: ["#263848", "#355366"], mire: ["#27322f", "#3b4a3f"],
+    lava: ["#3e2528", "#5a3030"]
+  };
+  biomes.forEach((biome, index) => {
+    const x = margin + index * (panelW + gap);
+    context.fillStyle = "rgba(28, 43, 55, .88)";
+    context.fillRect(x, panelY, panelW, panelH);
+    context.strokeStyle = biome.accent + "aa";
+    context.lineWidth = 1.4;
+    context.strokeRect(x, panelY, panelW, panelH);
+    context.fillStyle = "#edf7fa";
+    context.font = "800 12px system-ui,sans-serif";
+    context.textAlign = "center";
+    context.fillText(biome.name, x + panelW / 2, panelY + 22);
+    const groundY = panelY + 42, groundH = panelH - 150;
+    const gradient = context.createLinearGradient(x, groundY, x + panelW, groundY + groundH);
+    gradient.addColorStop(0, terrainColors[biome.motif][0]);
+    gradient.addColorStop(1, terrainColors[biome.motif][1]);
+    context.fillStyle = gradient;
+    context.fillRect(x + 8, groundY, panelW - 16, groundH);
+    context.save();
+    context.beginPath();
+    context.rect(x + 8, groundY, panelW - 16, groundH);
+    context.clip();
+    const tile = Math.max(24, Math.min(42, panelW / 5.4));
+    for (let gy = 0; gy < groundH; gy += tile * .5) {
+      for (let gx = 0; gx < panelW - 16; gx += tile) {
+        const px = x + 8 + gx + ((Math.floor(gy / (tile * .5)) % 2) * tile * .5);
+        const py = groundY + gy;
+        context.fillStyle = ((Math.floor(gx / tile) + Math.floor(gy / tile)) % 2) ? "#ffffff0a" : "#0000000a";
+        context.beginPath();
+        context.moveTo(px, py + tile * .25);
+        context.lineTo(px + tile * .5, py);
+        context.lineTo(px + tile, py + tile * .25);
+        context.lineTo(px + tile * .5, py + tile * .5);
+        context.closePath();
+        context.fill();
+        drawBiomeTerrainAtlas(context, biome.motif, px, py, tile, Math.floor(gx / tile), Math.floor(gy / tile));
+      }
+    }
+    // A soft edge wash represents the transition band and keeps the terrain layers legible.
+    const edge = context.createLinearGradient(x + 8, groundY, x + panelW - 8, groundY + groundH);
+    edge.addColorStop(0, biome.accent + "18");
+    edge.addColorStop(.5, "rgba(0,0,0,0)");
+    edge.addColorStop(1, biome.accent + "12");
+    context.fillStyle = edge;
+    context.fillRect(x + 8, groundY, panelW - 16, groundH);
+    // Three authored SVG prop variants are mixed deterministically over each terrain sample.
+    for (let prop = 0; prop < 7; prop++) {
+      const px = x + 24 + ((prop * 37 + index * 19) % Math.max(40, panelW - 48));
+      const py = groundY + 42 + ((prop * 53 + index * 17) % Math.max(55, groundH - 70));
+      drawBiomeDecorationAtlas(context, biome.motif, px, py, tile * (1.1 + (prop % 3) * .16), Math.sin(prop * .7) * .025, .9, prop % 3);
+    }
+    // A faint industrial service path and two material nodes add scale and a readable surface layer.
+    context.strokeStyle = biome.accent + "66";
+    context.lineWidth = 5;
+    context.beginPath();
+    context.moveTo(x + 16, groundY + groundH * .72);
+    context.lineTo(x + panelW * .48, groundY + groundH * .61);
+    context.lineTo(x + panelW - 16, groundY + groundH * .72);
+    context.stroke();
+    context.fillStyle = biome.accent + "99";
+    for (let n = 0; n < 3; n++) {
+      const nx = x + 28 + n * (panelW - 56) / 2, ny = groundY + groundH * (.34 + (n % 2) * .25);
+      context.beginPath(); context.ellipse(nx, ny, 8, 4, -.2, 0, Math.PI * 2); context.fill();
+    }
+    context.restore();
+    // Two 2.5D buildings per biome sit on the same terrain stage as the props.
+    const buildingY = groundY + groundH - 64;
+    const buildingSize = Math.min(70, panelW * .34);
+    biome.buildings.slice(0, 2).forEach((type, slot) => {
+      const spriteIndex = getBuildingSpriteIndex(type);
+      if (spriteIndex !== null && spriteIndex !== undefined) {
+        drawBuildingAtlasSprite(context, spriteIndex, x + panelW * (.27 + slot * .46) - buildingSize / 2, buildingY - buildingSize * .78, buildingSize, buildingSize);
+      }
+    });
+    context.fillStyle = "#d8e8ed";
+    context.font = "700 9px system-ui,sans-serif";
+    context.textAlign = "center";
+    context.fillText("POVRCH  /  DETAIL  /  ATMOSFÉRA", x + panelW / 2, panelY + panelH - 83);
+    context.fillStyle = biome.accent;
+    context.font = "800 10px system-ui,sans-serif";
+    context.fillText("2.5D INDUSTRIAL BIOME", x + panelW / 2, panelY + panelH - 25);
+  });
+  context.restore();
+}
+
 function drawBuildingPreviewGallery(context, vw, vh) {
   if (!context || !isBuildingAtlasReady()) return;
   const items = [
@@ -814,7 +928,9 @@ function loop(now) {
       resizeCanvas();
       const { vw, vh } = getCanvasViewport();
       renderGame(ctx, state, vw, vh, getGraphicsSettings());
-      if (window.__factoryBuildingPreviewMode === true) {
+      if (window.__factoryBiomePreviewMode === true) {
+        drawBiomePreviewGallery(ctx, vw, vh);
+      } else if (window.__factoryBuildingPreviewMode === true) {
         drawBuildingPreviewGallery(ctx, vw, vh);
       }
     }
@@ -904,7 +1020,12 @@ function loop(now) {
 }
 
 updateHud();
-if (window.__factoryBuildingPreviewMode === true) {
+if (window.__factoryBiomePreviewMode === true) {
+  document.getElementById("main-menu")?.classList.add("hidden");
+  document.getElementById("tutorial-box")?.classList.add("hidden");
+  window.__factoryDebugVisitBuildingShowcase?.();
+  window.__factoryBiomePreviewReady = true;
+} else if (window.__factoryBuildingPreviewMode === true) {
   // A shareable visual inspection route: use a disposable fresh state and the
   // same production renderer/atlas as gameplay, without opening the menu/HUD.
   document.getElementById("main-menu")?.classList.add("hidden");
