@@ -42,6 +42,9 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
       entry.name.includes("building-atlas.svg") && entry.responseEnd > 0
     ));
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
+      entry.name.includes("special-structure-atlas.svg") && entry.responseEnd > 0
+    ));
     const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(snapshot.placedBuildings).toBeGreaterThanOrEqual(14);
     expect(snapshot.loopError, "The preview renderer must not abort while drawing the building gallery").toBe("");
