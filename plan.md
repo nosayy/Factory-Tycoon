@@ -1208,3 +1208,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Opravené poradie vykresľovania: ľudskí NPC kolonisti obchádzajú starý robotický SVG atlas, ktorý ich predtým mohol prekresliť späť na robotov. Hráč si ponecháva astronautský atlas.
 
 - [x] Kolonisti dostali šesť deterministických kombinácií odtieňa pokožky a vlasov; farby sa nemenia medzi snímkami ani pri prekreslení mapy. Profesijná farba ostáva na uniforme a pracovnom nástroji.
+
+
+## Drony — profesijné animácie, 12. 12. 2026
+
+- [x] Servisný dron má pohyblivé výklopné rameno s pulzujúcim servisným hrotom.
+- [x] Zásobovací dron má vlastný jemný výkyv závesu nákladu; logistický dron má samostatný pulzujúci navigačný maják.
+- [x] Pohyby sú deterministicky odvodené od spoločného času vykresľovania; nevznikajú nové timery ani simulačné jednotky.
+- [x] Zachované trasy, batéria, náklad, mená, režimy a existujúce ovládanie dronov.
+- [x] Pridaný regresný test odlišných animačných profilov troch typov dronov.
+- [ ] Po CI vizuálne potvrdiť čitateľnosť animácií pri bežnom hernom priblížení na mobile.

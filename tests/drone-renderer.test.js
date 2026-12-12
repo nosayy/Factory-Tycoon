@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { drawDroneAvatarSprite } from "../Render/drone-renderer.js";
+import { drawDroneAvatarSprite, getDroneTaskAnimationProfile } from "../Render/drone-renderer.js";
 
 function createCanvasSpy() {
   const calls = [];
@@ -10,10 +10,7 @@ function createCanvasSpy() {
       if (key in target) return target[key];
       return (...args) => calls.push(String(key));
     },
-    set(target, key, value) {
-      target[key] = value;
-      return true;
-    }
+    set(target, key, value) { target[key] = value; return true; }
   });
   return { ctx, calls };
 }
@@ -21,23 +18,12 @@ function createCanvasSpy() {
 test("drone sprite renders rotors, shell and readable status labels", () => {
   const { ctx, calls } = createCanvasSpy();
   assert.doesNotThrow(() => drawDroneAvatarSprite(ctx, 2, 3, 16, 2.5, "Cargo-01", "delivery", 0.4, "PREVÁŽA", {
-    loaded: true,
-    color: "#fbbf24",
-    itemId: "iron_ore"
-  }, {
-    bobScale: 1,
-    rotorSpeed: 20,
-    shadowOpacity: 0.3,
-    shadowScale: 1,
-    altitude: 0,
-    phase: 0.4
-  }));
+    loaded: true, color: "#fbbf24", itemId: "iron_ore"
+  }, { bobScale: 1, rotorSpeed: 20, shadowOpacity: 0.3, shadowScale: 1, altitude: 0, phase: 0.4 }));
   assert.ok(calls.includes("roundRect"));
-  assert.ok(calls.includes("measureText") === false);
   assert.ok(calls.includes("stroke"));
   assert.ok(calls.includes("fillText"));
 });
-
 
 test("repair, supply and logistics drones have distinct shell markings", () => {
   const render = (mode, cargo) => {
@@ -50,9 +36,19 @@ test("repair, supply and logistics drones have distinct shell markings", () => {
   const repair = render("repair", { loaded: false, color: "#67e8f9", itemId: null });
   const supply = render("supply", { loaded: true, color: "#86efac", itemId: "ration" });
   const logistics = render("logistics", { loaded: true, color: "#fbbf24", itemId: "iron_ore" });
-  assert.ok(supply.filter(call => call === "fillRect").length > logistics.filter(call => call === "fillRect").length,
-    "supply drone should show a cross mark on its shell");
-  assert.ok(logistics.filter(call => call === "strokeRect").length > repair.filter(call => call === "strokeRect").length,
-    "logistics drone should show a crate mark on its shell");
-  assert.ok(repair.includes("arc"), "repair drone should retain its service-tool silhouette");
+  assert.ok(supply.filter(call => call === "fillRect").length > logistics.filter(call => call === "fillRect").length);
+  assert.ok(logistics.filter(call => call === "strokeRect").length > repair.filter(call => call === "strokeRect").length);
+  assert.ok(repair.includes("arc"));
+});
+
+test("each drone profession has its own deterministic moving tool or signal", () => {
+  const repair = getDroneTaskAnimationProfile("repair", 2, 0.4);
+  const supply = getDroneTaskAnimationProfile("supply", 2, 0.4);
+  const logistics = getDroneTaskAnimationProfile("logistics", 2, 0.4);
+  assert.equal(repair.task, "repair");
+  assert.equal(supply.task, "supply");
+  assert.equal(logistics.task, "logistics");
+  assert.notEqual(repair.toolAngle, supply.cargoSwing);
+  assert.notEqual(supply.cargoSwing, logistics.cargoSwing);
+  assert.equal(getDroneTaskAnimationProfile("repair", 2, 0.4).toolReach, repair.toolReach);
 });

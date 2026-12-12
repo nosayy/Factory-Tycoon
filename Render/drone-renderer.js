@@ -1,6 +1,16 @@
 import { getDroneVisualDimensions, getDroneVisualProfile, pickHudSafeLabelBox } from "./visual-profiles.js";
 import { drawSvgDrone } from "./character-sprite-renderer.js";
 
+/** Deterministic task motion keeps each drone role readable without simulation timers. */
+export function getDroneTaskAnimationProfile(mode, time, phase = 0) {
+  const t = Number.isFinite(Number(time)) ? Number(time) : 0;
+  const p = Number.isFinite(Number(phase)) ? Number(phase) : 0;
+  const pulse = 0.5 + 0.5 * Math.sin(t * 6 + p);
+  if (mode === "repair") return { task: "repair", pulse, toolReach: 0.28 + pulse * 0.18, toolAngle: Math.sin(t * 3.2 + p) * 0.32 };
+  if (mode === "supply" || mode === "colony_supply") return { task: "supply", pulse, cargoSwing: Math.sin(t * 7 + p) * 0.045, beacon: pulse };
+  return { task: "logistics", pulse, cargoSwing: Math.sin(t * 5.2 + p) * 0.025, beacon: 0.35 + pulse * 0.65 };
+}
+
 export function drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode, phase, statusLabel = "", cargo = null, flight = null) {
     if (drawSvgDrone(ctx, x, y, tile, animationTime, name, mode, phase, statusLabel, cargo, flight || {})) return;
     const cx = x * tile;
@@ -13,8 +23,9 @@ export function drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode
     const rotorSpeed = Number.isFinite(Number(flight?.rotorSpeed)) ? Number(flight.rotorSpeed) : 20;
     const visual = getDroneVisualProfile(mode);
     const droneColor = visual.color;
-    const hoverPulse = 0.5 + 0.5 * Math.sin(animationTime * 6 + phase);
-    const cargoSwing = Math.sin(animationTime * 7 + phase) * tile * 0.035;
+    const taskMotion = getDroneTaskAnimationProfile(mode, animationTime, phase);
+    const hoverPulse = taskMotion.pulse;
+    const cargoSwing = (taskMotion.cargoSwing ?? Math.sin(animationTime * 7 + phase) * 0.035) * tile;
     ctx.save();
     ctx.globalAlpha = Number.isFinite(Number(flight?.shadowOpacity)) ? Number(flight.shadowOpacity) : 0.28;
     ctx.fillStyle = "#020617";
@@ -84,6 +95,34 @@ export function drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode
       ctx.stroke();
     }
     ctx.restore();
+    // Role-specific moving hardware: repair arm, supply winch, or logistics beacon.
+    if (taskMotion.task === "repair") {
+      const armX = cx + bodyW * 0.78;
+      const armY = cy + bodyH * 0.52;
+      const reach = tile * taskMotion.toolReach;
+      ctx.save();
+      ctx.translate(armX, armY);
+      ctx.rotate(taskMotion.toolAngle);
+      ctx.strokeStyle = "#cffafe";
+      ctx.lineWidth = Math.max(1.5, tile * 0.035);
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(reach, reach * 0.42); ctx.stroke();
+      ctx.strokeStyle = droneColor;
+      ctx.beginPath(); ctx.moveTo(reach, reach * 0.42); ctx.lineTo(reach * 1.24, reach * 0.18); ctx.lineTo(reach * 1.42, reach * 0.5); ctx.stroke();
+      ctx.globalAlpha = 0.35 + taskMotion.pulse * 0.55;
+      ctx.fillStyle = "#a5f3fc";
+      ctx.beginPath(); ctx.arc(reach * 1.42, reach * 0.5, Math.max(1.5, tile * 0.035), 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (taskMotion.task === "logistics") {
+      const beaconY = cy - bodyH * 1.22;
+      ctx.save();
+      ctx.globalAlpha = 0.35 + taskMotion.beacon * 0.65;
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath(); ctx.arc(cx, beaconY, Math.max(2, tile * 0.045), 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = Math.max(1, tile * 0.018);
+      ctx.beginPath(); ctx.arc(cx, beaconY, tile * (0.07 + taskMotion.beacon * 0.035), 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     if (visual.cargo) {
       const cargoY = cy + bodyH * 0.78 + cargoSwing;
       ctx.strokeStyle = "#dbeafe"; ctx.lineWidth = Math.max(1,tile*.025);
