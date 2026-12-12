@@ -943,49 +943,90 @@ function drawLogisticsPreviewGallery(context, vw, vh, time) {
     { label: "ZLUČOVAČ", kind: "merge" }
   ];
   const sampleW = (vw - 48) / samples.length;
-  const top = 78;
+  const top = 72;
+  const trackPaths = {
+    straight: [[-48, 23], [48, -23]],
+    rotated: [[-23, -48], [23, 48]],
+    elbow: [[-48, 23], [0, 0], [0, -48]],
+    tee: [[-48, 23], [0, 0], [48, -23], [0, 0], [0, -48]],
+    cross: [[-48, 23], [48, -23], [0, -48], [0, 48]],
+    split: [[-48, 23], [0, 0], [48, -23], [0, 0], [0, -48]],
+    merge: [[-48, 23], [0, 0], [48, -23], [0, 0], [0, 48]]
+  };
+  const strokeTrack = (points, offset, width, color) => {
+    context.beginPath();
+    for (let i = 0; i < points.length; i++) {
+      const prev = points[Math.max(0, i - 1)];
+      const next = points[Math.min(points.length - 1, i + 1)];
+      const dx = next[0] - prev[0], dy = next[1] - prev[1];
+      const length = Math.max(1, Math.hypot(dx, dy));
+      const nx = -dy / length, ny = dx / length;
+      const x = points[i][0] + nx * offset;
+      const y = points[i][1] + ny * offset;
+      if (i === 0) context.moveTo(x, y); else context.lineTo(x, y);
+    }
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.stroke();
+  };
   for (let i = 0; i < samples.length; i++) {
     const x = 24 + i * sampleW;
     const cx = x + sampleW / 2;
-    const cy = top + 64;
+    const cy = top + 74;
     context.fillStyle = "rgba(255,255,255,.035)";
-    context.fillRect(x + 2, top, sampleW - 5, 116);
-    context.fillStyle = "#a9bdcb";
-    context.font = "700 9px system-ui,sans-serif";
+    context.fillRect(x + 2, top, sampleW - 5, 150);
+    context.fillStyle = "#b8cbd7";
+    context.font = "800 9px system-ui,sans-serif";
     context.textAlign = "center";
-    context.fillText(samples[i].label, cx, top + 14);
+    context.fillText(samples[i].label, cx, top + 15);
     context.save();
-    context.translate(cx, cy + 10);
-    context.fillStyle = "rgba(0,0,0,.35)";
-    context.beginPath(); context.ellipse(0, 12, 39, 19, 0, 0, Math.PI * 2); context.fill();
-    context.fillStyle = "#33495a";
-    context.beginPath(); context.moveTo(0,-29); context.lineTo(42,0); context.lineTo(0,29); context.lineTo(-42,0); context.closePath(); context.fill();
-    context.strokeStyle = "#8da2b2"; context.lineWidth = 2;
-    const path = samples[i].kind;
-    context.strokeStyle = "#1a2936"; context.lineWidth = 24; context.lineCap = "square"; context.lineJoin = "miter";
-    context.beginPath();
-    if (path === "straight" || path === "rotated") { context.moveTo(-36,0); context.lineTo(36,0); }
-    else if (path === "elbow") { context.moveTo(-36,0); context.lineTo(0,0); context.lineTo(0,-27); }
-    else if (path === "tee" || path === "split" || path === "merge") { context.moveTo(-35,0); context.lineTo(35,0); context.moveTo(0,0); context.lineTo(0,-27); }
-    else { context.moveTo(-35,0); context.lineTo(35,0); context.moveTo(0,-27); context.lineTo(0,27); }
-    context.stroke();
-    context.strokeStyle = "#71899b"; context.lineWidth = 2;
-    context.beginPath();
-    if (path === "straight" || path === "rotated") { context.moveTo(-36,-9); context.lineTo(36,-9); context.moveTo(-36,9); context.lineTo(36,9); }
-    else if (path === "elbow") { context.moveTo(-36,-9); context.lineTo(-9,-9); context.lineTo(-9,-27); context.moveTo(-36,9); context.lineTo(9,9); context.lineTo(9,-27); }
-    else { context.moveTo(-35,-9); context.lineTo(35,-9); context.moveTo(-35,9); context.lineTo(35,9); if(path!=="cross"){context.moveTo(-9,0);context.lineTo(-9,-27);context.moveTo(9,0);context.lineTo(9,-27);} else {context.moveTo(-9,-27);context.lineTo(-9,27);context.moveTo(9,-27);context.lineTo(9,27);} }
-    context.stroke();
-    context.strokeStyle = "#38bdf8"; context.lineWidth = 3;
-    context.beginPath(); context.moveTo(-26,0); context.lineTo(25,0); context.stroke();
-    if (path === "rotated") { context.rotate(Math.PI/2); }
-    const phase = (time * .65 + i * .13) % 1;
-    context.fillStyle = "#fbbf24";
-    context.beginPath(); context.roundRect(-20 + phase * 40, -7, 13, 14, 3); context.fill();
+    context.translate(cx, cy);
+    // Isometric ground plate with a bevelled edge and soft contact shadow.
+    context.fillStyle = "rgba(0,0,0,.42)";
+    context.beginPath(); context.ellipse(0, 21, 54, 25, 0, 0, Math.PI * 2); context.fill();
+    context.beginPath(); context.moveTo(0,-38); context.lineTo(55,0); context.lineTo(0,38); context.lineTo(-55,0); context.closePath();
+    context.fillStyle = "#1c2c39"; context.fill();
+    context.strokeStyle = "#536a7b"; context.lineWidth = 1.5; context.stroke();
+    const kind = samples[i].kind;
+    const paths = kind === "cross"
+      ? [[[-48,23],[48,-23]],[[-23,-48],[23,48]]]
+      : kind === "tee" || kind === "split"
+        ? [[[-48,23],[48,-23]],[[0,0],[0,-48]]]
+        : kind === "merge"
+          ? [[[-48,23],[0,0],[48,-23]],[[0,48],[0,0]]]
+          : [trackPaths[kind]];
+    for (const points of paths) {
+      strokeTrack(points, 7, 29, "#0b121a");
+      strokeTrack(points, 3, 25, "#42596a");
+      strokeTrack(points, 0, 18, "#1c2b37");
+      strokeTrack(points, -8, 3.5, "#a9bdcb");
+      strokeTrack(points, 8, 3.5, "#70889a");
+      // Repeating roller caps give the belt a visible mechanical rhythm.
+      for (let n = 0; n < 4; n++) {
+        const p = points[0], q = points[points.length - 1];
+        const t = (n + .5) / 4;
+        const rx = p[0] + (q[0] - p[0]) * t;
+        const ry = p[1] + (q[1] - p[1]) * t;
+        context.fillStyle = "#9aafbd";
+        context.beginPath(); context.ellipse(rx, ry, 2.4, 5, Math.atan2(q[1]-p[1],q[0]-p[0]), 0, Math.PI*2); context.fill();
+      }
+    }
+    if (kind === "split" || kind === "merge") {
+      context.fillStyle = kind === "split" ? "#164e63" : "#4c1d95";
+      context.beginPath(); context.moveTo(0,-17); context.lineTo(19,-4); context.lineTo(0,9); context.lineTo(-19,-4); context.closePath(); context.fill();
+      context.strokeStyle = kind === "split" ? "#67e8f9" : "#d8b4fe"; context.lineWidth = 2; context.stroke();
+    }
+    const phase = (time * .62 + i * .13) % 1;
+    const cargoPath = trackPaths[kind] || trackPaths.straight;
+    const p0 = cargoPath[0], p1 = cargoPath[cargoPath.length - 1];
+    drawItemSprite(context, i % 2 ? "copper_ore" : "iron_ore", p0[0] + (p1[0]-p0[0])*phase, p0[1] + (p1[1]-p0[1])*phase - 5, 22);
     context.restore();
-    context.fillStyle = "#6e8799"; context.font = "9px system-ui,sans-serif";
-    context.fillText("MK-I  /  MK-II", cx, top + 108);
+    context.fillStyle = "#8ea5b5"; context.font = "700 9px system-ui,sans-serif";
+    context.fillText("MK-I  •  MK-II  •  MK-III", cx, top + 143);
   }
-  const dividerY = 218;
+  const dividerY = 235;
   context.strokeStyle = "rgba(148,163,184,.2)"; context.beginPath(); context.moveTo(24, dividerY); context.lineTo(vw - 24, dividerY); context.stroke();
   context.fillStyle = "#dbe8f0"; context.textAlign = "left"; context.font = "800 15px system-ui,sans-serif";
   context.fillText("KATALÓG SUROVÍN A PRODUKTOV", 24, dividerY + 25);
