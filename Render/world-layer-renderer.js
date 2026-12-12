@@ -107,54 +107,12 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
     const cy = (dep.y + 0.5) * tile;
     const depositVisual = getDepositVisualProfile(dep, animationTime);
     const r = getDepositVisualRadius(tile, depositVisual.richness);
+    // Deposits are embedded in the terrain: no floating aura, target ring,
+    // richness circle or radar halo. Their actual mineral silhouette carries
+    // the visual identity; radar only controls whether the deposit is visible.
     const biomeMiningBonus = getBiomeMiningMultiplier(state, dep);
-    if (biomeMiningBonus > 1 && inUnlockedZone) {
-      const region = getBiomeRegionAt(state.planetId, dep.x, dep.y);
-      const zone = region && (state.zones || []).find((item) => item.id === region.zoneId && item.unlocked);
-      ctx.save();
-      const biomeRingColors = {
-        rustlands: "#d7a36c",
-        copper_dunes: "#f4b56b",
-        silicon_highlands: "#8be9f5",
-        carbon_basin: "#a3e6b5",
-        volcanic_rift: "#fb8b62"
-      };
-      ctx.strokeStyle = biomeRingColors[zone?.biome] || "#fb8b62";
-      ctx.globalAlpha = 0.9;
-      ctx.lineWidth = Math.max(1.5, tile * 0.045);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.8, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    if (radarDetected && !inUnlockedZone) {
-      ctx.save();
-      ctx.strokeStyle = "rgba(34, 211, 238, 0.9)";
-      ctx.fillStyle = "rgba(34, 211, 238, 0.12)";
-      ctx.setLineDash([Math.max(3, tile * 0.08), Math.max(2, tile * 0.05)]);
-      ctx.lineWidth = Math.max(1.5, tile * 0.035);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-    }
-
-    ctx.fillStyle = itemMeta.color;
-    ctx.globalAlpha = (inUnlockedZone ? 0.2 : 0.1) + depositVisual.pulse * 0.06;
-    ctx.beginPath(); ctx.arc(cx, cy, r * (1.55 + depositVisual.pulse * 0.12), 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
-    drawOreDeposit(ctx, dep.item, cx, cy, r, tile, animationTime, inUnlockedZone ? 1 : .65);
-    ctx.strokeStyle = radarDetected && !inUnlockedZone ? "#67e8f9" : "rgba(248,250,252,.72)";
-    ctx.lineWidth = Math.max(1,tile*.025);
-    for (let ring = 0; ring < depositVisual.ringCount; ring++) {
-      const ringRadius = r * (1.38 + ring * 0.22);
-      ctx.globalAlpha = (inUnlockedZone ? 0.72 : 0.38) * (1 - ring * 0.12);
-      ctx.beginPath(); ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
+    const depositAlpha = inUnlockedZone ? 1 : (radarDetected ? 0.82 : 0.65);
+    drawOreDeposit(ctx, dep.item, cx, cy, r, tile, animationTime, depositAlpha);
   }
 
   // Päť archeologických lokalít má vlastné siluety a čitateľný stav objavu.
