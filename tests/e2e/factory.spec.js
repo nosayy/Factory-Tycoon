@@ -5,6 +5,19 @@ async function activate(locator, isMobile = false) {
   else await locator.click();
 }
 
+async function waitForRenderFrame(page) {
+  // Camera/debug visit helpers update the scene synchronously. Two animation
+  // frames let the renderer present the new view without fixed 500–700 ms sleeps.
+  await page.evaluate(() => new Promise(resolve => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  }));
+}
+
+async function captureVisual(page, path) {
+  await waitForRenderFrame(page);
+  await page.screenshot({ path, fullPage: false, animations: "disabled" });
+}
+
 async function openFreshGame(page, isMobile = false) {
   await page.goto("/?debug=1");
   await expect(page.locator("#menu-diagnostic")).toContainText("menu sú spustené", { timeout: 15_000 });
@@ -24,20 +37,17 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     test.skip(isMobile, "Biome evidence is captured at a consistent desktop viewport.");
     await openFreshGame(page, false);
     // Capture the real first-play view before the QA camera visits other areas.
-    // This is the primary visual check for the starter HUB, furnace and access lanes.
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: "test-results/biome-tour/00-start-area.png", fullPage: false });
+    // Camera helpers are synchronous; wait for presentation frames instead of sleeping.
+    await captureVisual(page, "test-results/biome-tour/00-start-area.png");
     const starterBasePrepared = await page.evaluate(() => window.__factoryDebugVisitStarterBase?.());
     expect(starterBasePrepared).toBe(true);
-    await page.screenshot({ path: "test-results/biome-tour/00b-starter-base-detail.png", fullPage: false });
+    await captureVisual(page, "test-results/biome-tour/00b-starter-base-detail.png");
     const buildingShowcasePrepared = await page.evaluate(() => window.__factoryDebugVisitBuildingShowcase?.());
     expect(buildingShowcasePrepared).toBe(true);
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: "test-results/biome-tour/00c-all-buildings-showcase.png", fullPage: false });
+    await captureVisual(page, "test-results/biome-tour/00c-all-buildings-showcase.png");
     const fullMapPrepared = await page.evaluate(() => window.__factoryDebugVisitFullMap?.());
     expect(fullMapPrepared, "Could not frame the complete 80x80 map").toBe(true);
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: "test-results/biome-tour/00-full-map.png", fullPage: false });
+    await captureVisual(page, "test-results/biome-tour/00-full-map.png");
     const biomes = [
       ["rustlands", "01-rustlands"],
       ["copper_dunes", "02-copper-dunes"],
@@ -48,8 +58,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     for (const [biome, filename] of biomes) {
       const prepared = await page.evaluate(id => window.__factoryDebugVisitBiome?.(id), biome);
       expect(prepared, `Could not frame biome ${biome}`).toBe(true);
-      await page.waitForTimeout(500);
-      await page.screenshot({ path: `test-results/biome-tour/${filename}.png`, fullPage: false });
+      await captureVisual(page, `test-results/biome-tour/${filename}.png`);
     }
     expect(page.__factoryBrowserErrors).toEqual([]);
   });
