@@ -645,3 +645,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] `main.js`: `__factoryDebugPopulateBotsNearCamera` je dostupný iba v debug QA režime; pozície sú dočasné v pamäti a neukladajú sa do herných save slotov.
 - [x] `tests/e2e/factory.spec.js`: každý screenshot vyžaduje potvrdenie, že bolo pripravených presne 12 botov; screenshoty sa naďalej zachytávajú bez pevných časových prestojov.
 - [ ] Čaká na Chromium CI: vizuálne skontrolovať, či sú boti viditeľní a neprekrývajú dôležité budovy/terén v každom zábere.
+
+
+## 12. 12. 2026 — Čisté herné screenshoty, samostatný záber robotov
+
+- [x] Odstránené automatické vkladanie 12 QA botov pred každým screenshotom. Štart, detail základne, prehľad budov, celá mapa a všetkých päť biómov zostávajú bez testovacích postáv, aby nezakrývali geometriu a vizuál.
+- [x] Boti sa zobrazia iba na jednom samostatnom zábere `00d-robot-workers.png`, ktorý slúži na kontrolu ich vzhľadu, profesií a animácií.
+- [x] Po samostatnom zábere sa QA bot pozície vymažú ešte pred pokračovaním na celú mapu a biómy; nemení sa herný save ani bežná hra.
+- [ ] Po CI overiť, že vzniklo 10 PNG záberov a iba `00d-robot-workers.png` obsahuje QA botov.
