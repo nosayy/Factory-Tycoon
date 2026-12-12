@@ -1130,7 +1130,7 @@ function loop(now) {
   const dt = Math.min(0.05, rawFrameDelta);
   lastTime = now;
 
-  // Keep pause state in the animation-loop scope so every loop section can read it.
+  state._animationTime = (Number(state._animationTime) || 0) + dt;\n\n  // Keep pause state in the animation-loop scope so every loop section can read it.
   let isPausedByUi = false;
 
   try {
