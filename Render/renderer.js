@@ -226,23 +226,19 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
 
   drawTerrainTiles({ ctx, state, tile, ox, oy, minTx, maxTx, minTy, maxTy, animationTime });
 
-  drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy);
-
-  drawBuildPreview(ctx, state, tile);
-
-  drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy);
-  drawPlayerPath(ctx, state, tile);
-  drawPlayerAvatars(ctx, state, tile, animationTime);
-
-  // Drony majú vlastnú čitateľnú siluetu a pohybujú sa medzi skutočným zdrojom a cieľom.
-  const hubPoint = {
-    x: (state.hub?.x || 10) + (state.hub?.w || 2) / 2,
-    y: (state.hub?.y || 8) + (state.hub?.h || 2) / 2
-  };
-  const drawDroneAvatar = (x, y, name, mode, phase, statusLabel = "", cargo = null, flight = null) =>
-    drawDroneAvatarSprite(ctx, x, y, tile, animationTime, name, mode, phase, statusLabel, cargo, flight);;
-
-  for (let index = 0; index < (state.drones?.units || []).length; index++) {
+  // One shared world-depth seam: actors behind the nearest structure are
+  // painted first; foreground actors are painted after the building layer.
+  const depthAnchors = [
+    ...(state.placedBuildings || []).map((b) => Number(b.y) + Math.max(1, Number(b.h) || 1) * 0.78),
+    ...[state.hub, state.furnaceSite, state.expeditionPad, state.marketPost, state.launchPad]
+      .filter(Boolean).map((b) => Number(b.y) + Math.max(1, Number(b.h) || 1) * 0.78)
+  ].filter(Number.isFinite);
+  const depthThreshold = depthAnchors.length ? Math.min(...depthAnchors) : -Infinity;
+  const isForegroundActor = (worldY) => Number(worldY) > depthThreshold;
+  drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, (y) => !isForegroundActor(y));
+  drawPlayerAvatars(ctx, state, tile, animationTime, (y) => !isForegroundActor(y));
+  const drawDrones = (foreground) => {
+    for (let index = 0; index < (state.drones?.units || []).length; index++) {
     const drone = state.drones.units[index];
     const route = drone.qaRoute || getDroneRoutePoints(state, drone);
     const from = route.from;
@@ -257,8 +253,19 @@ export function renderGame(ctx, state, vw, vh, graphicsSettings = {}) {
     const battery = Math.max(0, Math.min(100, Number(drone.battery) || 0));
     const cargo = getDroneCargoVisualProfile(drone.mode, drone.itemId, flight.phase, battery);
     const statusLabel = battery < 5 ? "NABÍJA SA" : drone.mode === "repair" ? (flight.docked ? "SERVIS" : "LETÍ K STROJU") : (flight.docked ? "NAKLADÁ / VYKLADÁ" : cargo.loaded ? "PREVÁŽA NÁKLAD" : "VRACIA SA PRÁZDNY");
-    drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo, { ...flight, tier: drone.visualTier || drone.level || drone.tier || drone.upgradeLevel || 1, dirX: to.x - from.x, dirY: to.y - from.y });
-  }
+    if (isForegroundActor(flight.y) === foreground) {
+      drawDroneAvatar(x, y, drone.name, drone.mode, index * 1.7, statusLabel, cargo, { ...flight, tier: drone.visualTier || drone.level || drone.tier || drone.upgradeLevel || 1, dirX: to.x - from.x, dirY: to.y - from.y });
+    }
+    }
+  };
+
+  drawDrones(false);
+  drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, maxTx, minTy, maxTy);
+  drawBuildPreview(ctx, state, tile);
+  drawColonists(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy, isForegroundActor);
+  drawPlayerPath(ctx, state, tile);
+  drawPlayerAvatars(ctx, state, tile, animationTime, isForegroundActor);
+  drawDrones(true);
 
   drawFogAndDiscovery(ctx, state, tile, animationTime, minTx, maxTx, minTy, maxTy);
 
