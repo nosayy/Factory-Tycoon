@@ -1166,3 +1166,11 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Pridané testy existencie a mapovania oboch samostatných SVG assetov.
 - [ ] Vizuálne overiť ich veľkosť a čitateľnosť priamo v hernej scéne na mobile/Chromium.
 - [ ] Nasleduje kontrola štyroch fáz centrálnej pece a jej napojenia na postup dodávania materiálov.
+
+
+## Kontrola špeciálnych stavieb a CI — 12. 12. 2026
+
+- [x] Potvrdené štyri herné stavy centrálnej pece: 0 — stavenisko/základ, 1 — prvá dodávka a oprava s lešením a žeriavmi, 2 — dokončená prevádzková pec, 3 — aktívne tavenie s dopravníkmi a žeravou produkciou.
+- [x] Stav 0 sa zámerne kreslí ako samostatný procedurálny izometrický základ; stavy 1–3 používajú tri samostatné SVG assety. Logika progresu sa nemení.
+- [x] CI odhalilo chybný escapovaný regulárny výraz v novom teste expedície/výkupne; opravený test kontroluje skutočný otvárací SVG tag. Nešlo o chybu herných assetov.
+- [ ] Po oprave opätovne overiť celý unit a Chromium beh; existujúce browser regresie ostávajú otvorené, kým neprejdú.
