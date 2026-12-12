@@ -862,20 +862,14 @@ export function setupManagementUi(state) {
   function renderStoragesTab() {
     const box = (title, stock, extraHtml = "") => {
       const rows = Object.entries(stock || {}).filter(([, q]) => Number(q) > 0);
-      let total = 0;
-      const html = rows.map(([id, q]) => {
-        const value = (ITEMS[id]?.sellPrice || 0) * q;
-        total += value;
-        return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #334155;">
-          <span>${ITEMS[id]?.name || id}</span><span><b>${q}×</b> (${value} CR)</span></div>`;
-      }).join("");
+      const html = rows.map(([id, q]) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #334155;"><span>${ITEMS[id]?.name || id}</span><span><b>${q}×</b></span></div>`).join("");
       return `<div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
           <span style="color:#7dd3fc;font-weight:700;">${title}</span>
           ${extraHtml}
         </div>
         ${html || '<div style="color:#94a3b8;">Prázdne</div>'}
-        <div style="margin-top:8px;">Spolu: <b>${total} CR</b></div></div>`;
+</div>`;
     };
     const storages = (state.placedBuildings || []).filter((b) => b.type === "storage");
     const storageBoxes = storages
