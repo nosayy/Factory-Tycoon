@@ -53,15 +53,15 @@ jobs:
         run: |
           rm -rf screenshots
           mkdir -p screenshots
-      - name: Capture final astronaut direction and gameplay screenshots before regression tests
+      - name: Capture astronaut directions, gameplay and full movement video before regression tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
-        run: npx playwright test --grep "player preview|player gameplay" --retries=0
+        run: npx playwright test --grep "player preview|player gameplay|player movement video" --retries=0
       - name: Upload requested visual evidence immediately
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: factory-tycoon-visual-evidence
-          path: screenshots/*.png
+          path: screenshots/*.png\n            screenshots/*.webm
           if-no-files-found: ignore
           compression-level: 9
           retention-days: 7
