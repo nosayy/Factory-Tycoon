@@ -57,20 +57,19 @@ export function drawWorldLayer(ctx, state, tile, ox, oy, animationTime, minTx, m
   const hub = state.hub;
   if (hub && Number.isFinite(hub.x) && Number.isFinite(hub.y)) {
     const props = [
-      { type: "lamp", x: hub.x - 1.25, y: hub.y + 0.1, size: 0.92 },
-      { type: "fence", x: hub.x + (hub.w || 2) + 1.0, y: hub.y + 0.15, size: 1.12 },
-      { type: "pipe", x: hub.x + 1.15, y: hub.y + (hub.h || 2) + 1.15, size: 1.12 },
-      { type: "crates", x: hub.x - 0.8, y: hub.y + (hub.h || 2) + 1.0, size: 0.96 },
-      { type: "sign", x: hub.x + 0.45, y: hub.y - 1.15, size: 0.9 }
+      { type: "lamp", x: hub.x - 1.2, y: hub.y + 2.9, size: 0.92 },
+      { type: "fence", x: hub.x + (hub.w || 2) + 1.0, y: hub.y + 2.9, size: 1.12 },
+      { type: "pipe", x: hub.x + 1.25, y: hub.y + 3.4, size: 1.12 },
+      { type: "crates", x: hub.x - 0.55, y: hub.y + 3.4, size: 0.96 },
+      { type: "sign", x: hub.x + (hub.w || 2) + 0.55, y: hub.y + 3.4, size: 0.9 }
     ];
-    for (const prop of props.sort((a, b) => a.y - b.y)) {
-      const tx = Math.floor(prop.x), ty = Math.floor(prop.y);
-      if (!isTileUnlocked(state, tx, ty)) continue;
-      const blocked = (state.deposits || []).some((d) => d.x === tx && d.y === ty) ||
-        (state.ruins || []).some((r) => r.x === tx && r.y === ty);
-      if (blocked) continue;
-      drawIndustrialDecorationAtlas(ctx, prop.type, (prop.x + 0.5) * tile,
-        (prop.y + 0.72) * tile, tile * prop.size, 0.94);
+    // The HUB's starter area is the industrial yard; keep its props visible
+    // even if an individual neighboring tile has not yet been surveyed.
+    if (isTileUnlocked(state, Math.floor(hub.x), Math.floor(hub.y))) {
+      for (const prop of props.sort((a, b) => a.y - b.y)) {
+        drawIndustrialDecorationAtlas(ctx, prop.type, (prop.x + 0.5) * tile,
+          (prop.y + 0.72) * tile, tile * prop.size, 0.94);
+      }
     }
   }
 
