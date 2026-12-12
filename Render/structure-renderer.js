@@ -136,210 +136,59 @@ export function getLaunchModuleVisualStage(module) {
 }
 
 export function drawFurnaceSiteStructure(ctx, tile, furnace, time) {
+  if (!furnace) return;
   const stage = getFurnaceConstructionStage(furnace);
-  const labels = [
-    "STAVENISKO",
-    "KONŠTRUKCIA PECE",
-    "TAKMER HOTOVÁ",
-    "CENTRÁLNA PEC"
-  ];
-  const fill = ["rgba(120,72,35,.28)","rgba(100,116,139,.34)","rgba(154,72,24,.4)","rgba(194,65,12,.42)"][stage];
-  const edge = ["#d6a36a","#cbd5e1","#fdba74","#fb923c"][stage];
-  drawWorldStructure(ctx,tile,furnace,fill,edge,labels[stage],[
-    `Fe ${furnace.deliveredIron||0}/${furnace.requiredIron||4} • C ${furnace.deliveredCoal||0}/${furnace.requiredCoal||2}`
+  const labels = ["STAVENISKO", "KONŠTRUKCIA PECE", "TAKMER HOTOVÁ", "CENTRÁLNA PEC"];
+  const colors = ["#d6a36a", "#94a3b8", "#fdba74", "#fb923c"];
+  drawWorldStructure(ctx, tile, furnace, "rgba(12, 24, 34, .18)", colors[stage], labels[stage], [
+    `Fe ${furnace.deliveredIron || 0}/${furnace.requiredIron || 4} • C ${furnace.deliveredCoal || 0}/${furnace.requiredCoal || 2}`
   ], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
-  const x=furnace.x*tile,y=furnace.y*tile,w=furnace.w*tile,h=furnace.h*tile;
-  ctx.save();
-  ctx.lineCap="round";ctx.lineJoin="round";
-  // Four visible support shoes replace the old full-width grey foundation slab.
-  ctx.fillStyle="#172536";
-  for (const xx of [.22,.68]) {
-    ctx.beginPath();
-    ctx.roundRect(x+tile*xx,y+tile*1.52,tile*.1,tile*.19,tile*.025);
-    ctx.fill();
-  }
-  ctx.fillStyle="#64748b";
-  ctx.fillRect(x+tile*.24,y+tile*1.55,tile*.06,tile*.035);
-  ctx.fillRect(x+tile*.7,y+tile*1.55,tile*.06,tile*.035);
-  if(stage===0){
-    // Počiatočné stavenisko: výkopy, drevené podpery a žeriavové lešenie.
-    ctx.strokeStyle="#c08457";ctx.lineWidth=Math.max(2,tile*.055);
-    for(const xx of [.28,.72]){ctx.beginPath();ctx.moveTo(x+tile*xx,y+tile*.68);ctx.lineTo(x+tile*xx,y+tile*1.58);ctx.stroke();}
-    ctx.beginPath();ctx.moveTo(x+tile*.22,y+tile*.72);ctx.lineTo(x+tile*.78,y+tile*.72);ctx.moveTo(x+tile*.28,y+tile*1.08);ctx.lineTo(x+tile*.72,y+tile*1.08);ctx.stroke();
-    ctx.fillStyle="#d97706";ctx.fillRect(x+tile*.38,y+tile*1.28,tile*.24,tile*.14);
-    ctx.strokeStyle="#fbbf24";ctx.setLineDash([tile*.08,tile*.06]);ctx.strokeRect(x+tile*.12,y+tile*.55,w-tile*.24,tile*.95);ctx.setLineDash([]);
-  }else if(stage===1){
-    // Prvá dodávka materiálu: oceľový skelet a nosníky pece.
-    ctx.fillStyle="#475569";ctx.fillRect(x+tile*.23,y+tile*.82,tile*.54,tile*.72);
-    ctx.strokeStyle="#cbd5e1";ctx.lineWidth=Math.max(2,tile*.05);
-    ctx.strokeRect(x+tile*.23,y+tile*.82,tile*.54,tile*.72);
-    ctx.beginPath();ctx.moveTo(x+tile*.23,y+tile*1.02);ctx.lineTo(x+tile*.77,y+tile*1.02);
-    ctx.moveTo(x+tile*.23,y+tile*1.34);ctx.lineTo(x+tile*.77,y+tile*1.34);
-    ctx.moveTo(x+tile*.23,y+tile*.82);ctx.lineTo(x+tile*.77,y+tile*1.54);
-    ctx.moveTo(x+tile*.77,y+tile*.82);ctx.lineTo(x+tile*.23,y+tile*1.54);ctx.stroke();
-    ctx.fillStyle="#94a3b8";ctx.fillRect(x+tile*.39,y+tile*.66,tile*.22,tile*.16);
-  }else{
-    // Takmer hotová a hotová pec: žiaruvzdorné telo, komín, dvierka a žiara.
-    ctx.fillStyle=stage===3?"#7c2d12":"#713f12";
-    ctx.fillRect(x+tile*.2,y+tile*.88,tile*.6,tile*.66);
-    ctx.strokeStyle="#fdba74";ctx.lineWidth=Math.max(2,tile*.045);ctx.strokeRect(x+tile*.2,y+tile*.88,tile*.6,tile*.66);
-    ctx.fillStyle="#292524";ctx.fillRect(x+tile*.37,y+tile*1.12,tile*.26,tile*.34);
-    const glow=.55+.35*Math.sin(time*4);
-    ctx.fillStyle="#fb923c";ctx.globalAlpha=glow;ctx.fillRect(x+tile*.4,y+tile*1.17,tile*.2,tile*.24);ctx.globalAlpha=1;
-    ctx.fillStyle="#57534e";ctx.fillRect(x+tile*.58,y+tile*.45,tile*.16,tile*.48);
-    ctx.fillStyle="#94a3b8";ctx.fillRect(x+tile*.55,y+tile*.42,tile*.22,tile*.08);
-    if(stage===3){
-      ctx.fillStyle="#334155";ctx.fillRect(x+tile*.22,y+tile*.72,tile*.56,tile*.12);
-      ctx.strokeStyle="#f97316";ctx.lineWidth=Math.max(2,tile*.04);ctx.beginPath();ctx.arc(x+tile*.5,y+tile*1.3,tile*.22,Math.PI,Math.PI*2);ctx.stroke();
-      ctx.fillStyle="#fdba74";ctx.globalAlpha=.5+.4*Math.sin(time*3);ctx.beginPath();ctx.arc(x+tile*.5,y+tile*1.3,tile*.12,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-    }else{
-      ctx.strokeStyle="#fbbf24";ctx.lineWidth=Math.max(2,tile*.04);ctx.setLineDash([tile*.07,tile*.05]);ctx.strokeRect(x+tile*.15,y+tile*.62,w-tile*.3,tile*.94);ctx.setLineDash([]);
-    }
-  }
-  const spriteBounds = getSpecialStructureRenderBounds("furnaceSite", tile, furnace);
-  drawSpecialStructureSprite(ctx, `furnace_${stage}`, spriteBounds.x, spriteBounds.y, spriteBounds.width, spriteBounds.height);
-  drawStructureStatusLight(ctx, x + tile * 2.52, y + tile * .92, tile, stage === 3 ? "#fb923c" : stage === 2 ? "#fdba74" : "#cbd5e1", time, 0.2);
-  ctx.restore();
+  const bounds = getSpecialStructureRenderBounds("furnaceSite", tile, furnace);
+  if (bounds) drawSpecialStructureSprite(ctx, `furnace_${stage}`, bounds.x, bounds.y, bounds.width, bounds.height);
+  drawStructureStatusLight(ctx, furnace.x * tile + tile * 2.52, furnace.y * tile + tile * .92, tile,
+    stage === 3 ? "#fb923c" : stage === 2 ? "#fdba74" : "#cbd5e1", time, 0.2);
 }
 
 export function drawLaunchModuleStructure(ctx, tile, module, phaseIndex, completed, phaseText, detailText, time) {
+  if (!module) return;
   const stage = getLaunchModuleVisualStage({ completed, phaseIndex });
-  const titles=["ZÁKLADNÝ TRUP","KONŠTRUKCIA MODULU","ENERGETICKÉ JADRO","ŠTARTOVACIE ZOSTAVY","MODUL PRIPRAVENÝ"];
-  drawWorldStructure(ctx,tile,module,completed?"rgba(22,163,74,.4)":"rgba(91,33,182,.34)",completed?"#86efac":"#c4b5fd",titles[stage],[phaseText], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
-  const x=module.x*tile,y=module.y*tile,w=module.w*tile;
-  ctx.save();
-  ctx.lineJoin="round";
-  // Separate launch-frame anchor feet keep the module grounded without a broad slab.
-  ctx.fillStyle="#172536";
-  for (const xx of [.38,1.08,1.82,2.42]) {
-    ctx.beginPath();
-    ctx.roundRect(x+tile*xx,y+tile*1.48,tile*.12,tile*.28,tile*.025);
-    ctx.fill();
-  }
-  ctx.fillStyle="#94a3b8";
-  ctx.fillRect(x+tile*.4,y+tile*1.52,tile*.08,tile*.035);
-  ctx.fillRect(x+tile*2.44,y+tile*1.52,tile*.08,tile*.035);
-  // Základný trup je prítomný od začiatku.
-  ctx.fillStyle="#475569";ctx.fillRect(x+tile*.92,y+tile*.88,tile*1.16,tile*.64);
-  ctx.strokeStyle="#c4b5fd";ctx.lineWidth=Math.max(2,tile*.045);ctx.strokeRect(x+tile*.92,y+tile*.88,tile*1.16,tile*.64);
-  ctx.fillStyle="#94a3b8";ctx.fillRect(x+tile*.78,y+tile*1.42,tile*1.44,tile*.12);
-  if(stage>=1){
-    // Po fáze 1 pribudnú nosné rámy a bočné servisné ramená.
-    ctx.fillStyle="#64748b";ctx.fillRect(x+tile*.72,y+tile*.7,tile*.13,tile*.84);ctx.fillRect(x+tile*2.15,y+tile*.7,tile*.13,tile*.84);
-    ctx.strokeStyle="#e9d5ff";ctx.beginPath();ctx.moveTo(x+tile*.78,y+tile*.76);ctx.lineTo(x+tile*2.22,y+tile*.76);ctx.stroke();
-    ctx.fillStyle="#a78bfa";ctx.fillRect(x+tile*.85,y+tile*.66,tile*1.3,tile*.09);
-  }
-  if(stage>=2){
-    // Po fáze 2 sa rozsvieti energetické jadro a rozvody.
-    const pulse=.6+.4*Math.sin(time*3.5);
-    ctx.fillStyle="#0e7490";ctx.fillRect(x+tile*1.28,y+tile*.96,tile*.44,tile*.42);
-    ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(2,tile*.04);ctx.globalAlpha=pulse;ctx.strokeRect(x+tile*1.28,y+tile*.96,tile*.44,tile*.42);
-    ctx.beginPath();ctx.arc(x+tile*1.5,y+tile*1.17,tile*.13,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
-    ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(1.5,tile*.025);
-    for(const xx of [1.02,1.98]){ctx.beginPath();ctx.moveTo(x+tile*xx,y+tile*1.18);ctx.lineTo(x+tile*1.28,y+tile*1.18);ctx.stroke();}
-  }
-  if(stage>=3){
-    // Štartovacie svorky, stabilizačné krídla a servisné panely.
-    ctx.fillStyle="#94a3b8";ctx.fillRect(x+tile*.38,y+tile*.62,tile*.2,tile*.96);ctx.fillRect(x+tile*2.42,y+tile*.62,tile*.2,tile*.96);
-    ctx.fillStyle="#cbd5e1";ctx.fillRect(x+tile*.28,y+tile*.58,tile*.4,tile*.1);ctx.fillRect(x+tile*2.32,y+tile*.58,tile*.4,tile*.1);
-    ctx.strokeStyle="#ddd6fe";ctx.lineWidth=Math.max(2,tile*.04);ctx.beginPath();ctx.moveTo(x+tile*.48,y+tile*.62);ctx.lineTo(x+tile*1.5,y+tile*.35);ctx.lineTo(x+tile*2.52,y+tile*.62);ctx.stroke();
-    ctx.fillStyle="#312e81";ctx.fillRect(x+tile*.88,y+tile*1.53,tile*.34,tile*.1);ctx.fillRect(x+tile*1.78,y+tile*1.53,tile*.34,tile*.1);
-    ctx.strokeStyle="#c4b5fd";ctx.lineWidth=Math.max(1,tile*.025);ctx.strokeRect(x+tile*.88,y+tile*1.53,tile*.34,tile*.1);ctx.strokeRect(x+tile*1.78,y+tile*1.53,tile*.34,tile*.1);
-    const beacon=.55+.45*Math.sin(time*2.8);
-    ctx.fillStyle=completed?"#86efac":"#a78bfa";ctx.globalAlpha=beacon;
-    ctx.beginPath();ctx.arc(x+tile*1.5,y+tile*.43,tile*(completed?.22:.12),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-    if(completed){
-      ctx.strokeStyle="#86efac";ctx.globalAlpha=.35+.25*beacon;ctx.lineWidth=Math.max(2,tile*.035);
-      ctx.beginPath();ctx.ellipse(x+tile*1.5,y+tile*.98,tile*.88,tile*.62,0,Math.PI,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
-    }
-  }
-  const spriteBounds = getSpecialStructureRenderBounds("launchPad", tile, module);
-  drawSpecialStructureSprite(ctx, `launch_module_${stage}`, spriteBounds.x, spriteBounds.y, spriteBounds.width, spriteBounds.height);
-  drawStructureStatusLight(ctx, x + tile * 2.66, y + tile * .86, tile, completed ? "#86efac" : stage >= 2 ? "#67e8f9" : "#c4b5fd", time, 1.1);
-  ctx.restore();
+  const titles = ["ZÁKLADNÝ TRUP", "KONŠTRUKCIA MODULU", "ENERGETICKÉ JADRO", "ŠTARTOVACIE ZOSTAVY", "MODUL PRIPRAVENÝ"];
+  drawWorldStructure(ctx, tile, module, "rgba(20, 24, 48, .18)", completed ? "#86efac" : "#c4b5fd", titles[stage], [phaseText],
+    { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
+  const bounds = getSpecialStructureRenderBounds("launchPad", tile, module);
+  if (bounds) drawSpecialStructureSprite(ctx, `launch_module_${stage}`, bounds.x, bounds.y, bounds.width, bounds.height);
+  drawStructureStatusLight(ctx, module.x * tile + tile * 2.66, module.y * tile + tile * .86, tile,
+    completed ? "#86efac" : stage >= 2 ? "#67e8f9" : "#c4b5fd", time, 1.1);
 }
 
-export function drawExpeditionCenter(ctx,tile,rect,mission,time){
-  const active=mission.status==="active",ready=mission.status==="ready";
-  drawWorldStructure(ctx,tile,rect,active?"rgba(120,53,15,.38)":ready?"rgba(21,128,61,.38)":"rgba(8,91,105,.34)",active?"#fbbf24":ready?"#86efac":"#67e8f9",ready?"NÁVRAT TÍMU":active?"V TERÉNE":"EXPEDÍCIE",[active?`NÁVRAT ${Math.ceil(mission.remaining||0)} s`:ready?"VYZDVIHNI ZÁSIELKU":"VÝPRAVY A PRIESKUM"], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
-  const x=rect.x*tile,y=rect.y*tile;
-  ctx.save();
-  // Expedition building: a raised command cabin with roof shell and side service pods.
-  ctx.fillStyle="rgba(2,8,16,.34)";
-  ctx.beginPath();ctx.ellipse(x+tile,y+tile*1.58,tile*.86,tile*.13,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#0e3b50";
-  ctx.beginPath();ctx.roundRect(x+tile*.28,y+tile*.91,tile*1.44,tile*.58,tile*.09);ctx.fill();
-  ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(2,tile*.04);ctx.stroke();
-  ctx.fillStyle="#155e75";
-  ctx.beginPath();ctx.moveTo(x+tile*.22,y+tile*.93);ctx.lineTo(x+tile*.5,y+tile*.69);ctx.lineTo(x+tile*1.5,y+tile*.69);ctx.lineTo(x+tile*1.78,y+tile*.93);ctx.closePath();ctx.fill();
-  ctx.strokeStyle="#a5f3fc";ctx.lineWidth=Math.max(1.2,tile*.025);ctx.stroke();
-  for (const xx of [.42,1.42]) {
-    ctx.fillStyle="#082f49";ctx.beginPath();ctx.roundRect(x+tile*xx,y+tile*1.04,tile*.16,tile*.26,tile*.025);ctx.fill();
-    ctx.strokeStyle="#67e8f9";ctx.stroke();
-  }
-  ctx.fillStyle="#164e63";ctx.fillRect(x+tile*.88,y+tile*1.32,tile*.24,tile*.18);
-  ctx.fillStyle="#22d3ee";ctx.globalAlpha=.55+.35*Math.sin(time*2.5);
-  ctx.fillRect(x+tile*.94,y+tile*1.35,tile*.12,tile*.1);ctx.globalAlpha=1;
-  // Otočná radarová anténa odlišuje centrum od obchodnej budovy.
-  ctx.strokeStyle="#cbd5e1";ctx.lineWidth=Math.max(2,tile*.05);ctx.beginPath();ctx.moveTo(x+tile*1.08,y+tile*.9);ctx.lineTo(x+tile*1.08,y+tile*.35);ctx.stroke();
-  ctx.save();ctx.translate(x+tile*1.08,y+tile*.38);ctx.rotate(time*.65);ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(2,tile*.055);ctx.beginPath();ctx.ellipse(0,0,tile*.42,tile*.18,-.25,Math.PI,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(-tile*.42,0);ctx.lineTo(tile*.42,0);ctx.stroke();ctx.restore();
-  ctx.fillStyle=active?"#fbbf24":ready?"#86efac":"#67e8f9";ctx.globalAlpha=.65+.35*Math.sin(time*3);ctx.beginPath();ctx.arc(x+tile*.48,y+tile*1.05,tile*.07,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  // Skenovací lúč radaru sa pohybuje nezávisle od pevnej antény.
-  const sweep=(time*.65)%(Math.PI*2);
-  ctx.strokeStyle=ready?"rgba(134,239,172,.52)":"rgba(103,232,249,.42)";
-  ctx.lineWidth=Math.max(1,tile*.018);ctx.beginPath();
-  ctx.moveTo(x+tile*1.08,y+tile*.38);
-  ctx.lineTo(x+tile*(1.08+Math.cos(sweep)*.48),y+tile*(.38+Math.sin(sweep)*.2));ctx.stroke();
-  // Dve servisné nohy a svetelné vodiace značky pri vstupe.
-  ctx.fillStyle="#334155";ctx.fillRect(x+tile*.3,y+tile*1.48,tile*.16,tile*.18);ctx.fillRect(x+tile*1.55,y+tile*1.48,tile*.16,tile*.18);
-  ctx.fillStyle=ready?"#86efac":"#22d3ee";
-  for(let i=0;i<4;i++){ctx.globalAlpha=.45+.45*Math.sin(time*3-i*.65);ctx.fillRect(x+tile*(.62+i*.22),y+tile*1.65,tile*.1,tile*.035);}
-  ctx.globalAlpha=1;
-  // Predný panel zobrazuje živý radarový sweep; centrum je tak jasne prieskumné.
-  ctx.fillStyle="#082f49";ctx.fillRect(x+tile*.72,y+tile*1.22,tile*.72,tile*.28);
-  ctx.strokeStyle="#67e8f9";ctx.lineWidth=Math.max(1.5,tile*.025);ctx.strokeRect(x+tile*.72,y+tile*1.22,tile*.72,tile*.28);
-  ctx.save();ctx.beginPath();ctx.rect(x+tile*.74,y+tile*1.24,tile*.68,tile*.24);ctx.clip();
-  ctx.strokeStyle="rgba(103,232,249,.5)";ctx.lineWidth=Math.max(1,tile*.018);
-  ctx.beginPath();ctx.moveTo(x+tile*.82,y+tile*1.36);ctx.lineTo(x+tile*1.34,y+tile*1.36);ctx.moveTo(x+tile*1.08,y+tile*1.25);ctx.lineTo(x+tile*1.08,y+tile*1.46);ctx.stroke();
-  ctx.strokeStyle="#a5f3fc";ctx.beginPath();ctx.moveTo(x+tile*1.08,y+tile*1.36);ctx.lineTo(x+tile*(1.08+Math.cos(sweep)*.28),y+tile*(1.36+Math.sin(sweep)*.1));ctx.stroke();
-  ctx.fillStyle="#cffafe";ctx.beginPath();ctx.arc(x+tile*(1.08+Math.cos(sweep)*.2),y+tile*(1.36+Math.sin(sweep)*.07),Math.max(1.5,tile*.025),0,Math.PI*2);ctx.fill();
-  ctx.restore();
-  const spriteBounds = getSpecialStructureRenderBounds("expeditionPad", tile, rect);
-  drawSpecialStructureSprite(ctx, "expedition_center", spriteBounds.x, spriteBounds.y, spriteBounds.width, spriteBounds.height);
-  drawStructureStatusLight(ctx, x + tile * 1.72, y + tile * .88, tile, ready ? "#86efac" : active ? "#fbbf24" : "#67e8f9", time, 2.1);
-  ctx.restore();
+export function drawExpeditionCenter(ctx, tile, rect, mission, time) {
+  if (!rect) return;
+  const active = mission.status === "active";
+  const ready = mission.status === "ready";
+  const title = ready ? "NÁVRAT TÍMU" : active ? "V TERÉNE" : "EXPEDÍCIE";
+  const subtitle = active ? `NÁVRAT ${Math.ceil(mission.remaining || 0)} s` : ready ? "VYZDVIHNI ZÁSIELKU" : "VÝPRAVY A PRIESKUM";
+  const color = active ? "#fbbf24" : ready ? "#86efac" : "#67e8f9";
+  drawWorldStructure(ctx, tile, rect, "rgba(8, 24, 34, .18)", color, title, [subtitle],
+    { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
+  const bounds = getSpecialStructureRenderBounds("expeditionPad", tile, rect);
+  if (bounds) drawSpecialStructureSprite(ctx, "expedition_center", bounds.x, bounds.y, bounds.width, bounds.height);
+  drawStructureStatusLight(ctx, rect.x * tile + tile * 1.72, rect.y * tile + tile * .88, tile, color, time, 2.1);
 }
 
-export function drawMarketPost(ctx,tile,rect,time){
-  drawWorldStructure(ctx,tile,rect,"rgba(120,53,15,.34)","#fbbf24","VÝKUPŇA",["SUROVINY • CR","PREDAJ MATERIÁLU"], { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
-  const x=rect.x*tile,y=rect.y*tile;
+export function drawMarketPost(ctx, tile, rect, time) {
+  if (!rect) return;
+  drawWorldStructure(ctx, tile, rect, "rgba(42, 23, 8, .16)", "#fbbf24", "VÝKUPŇA", ["SUROVINY • CR", "PREDAJ MATERIÁLU"],
+    { shadowProfile: { y: 1.96, rx: 0.40, ry: 0.12 } });
+  const bounds = getSpecialStructureRenderBounds("marketPost", tile, rect);
+  if (bounds) drawSpecialStructureSprite(ctx, "market_post", bounds.x, bounds.y, bounds.width, bounds.height);
+  const blink = 0.72 + 0.28 * Math.sin(time * 2.4);
+  drawStructureStatusLight(ctx, rect.x * tile + tile * 1.72, rect.y * tile + tile * .84, tile, "#fbbf24", time, 3.1);
   ctx.save();
-  // Samostatný obchodný pavilón: markíza, váha a prepravné debny.
-  ctx.fillStyle="#78350f";ctx.fillRect(x+tile*.2,y+tile*.92,tile*1.6,tile*.62);
-  ctx.strokeStyle="#fbbf24";ctx.lineWidth=Math.max(2,tile*.04);ctx.strokeRect(x+tile*.2,y+tile*.92,tile*1.6,tile*.62);
-  ctx.fillStyle="#d97706";ctx.beginPath();ctx.moveTo(x+tile*.12,y+tile*.9);ctx.lineTo(x+tile*.42,y+tile*.62);ctx.lineTo(x+tile*1.58,y+tile*.62);ctx.lineTo(x+tile*1.88,y+tile*.9);ctx.closePath();ctx.fill();
-  ctx.strokeStyle="#fde68a";ctx.lineWidth=Math.max(1.5,tile*.025);ctx.stroke();
-  // Veľká cenová tabuľa je z diaľky čitateľným znakom miesta na predaj.
-  ctx.fillStyle="#451a03";ctx.fillRect(x+tile*.72,y+tile*1.08,tile*.58,tile*.42);
-  ctx.strokeStyle="#fcd34d";ctx.lineWidth=Math.max(1.5,tile*.025);ctx.strokeRect(x+tile*.72,y+tile*1.08,tile*.58,tile*.42);
-  ctx.fillStyle="#fef3c7";ctx.font=`900 ${Math.max(10,tile*.32)}px system-ui`;ctx.textAlign="center";ctx.fillText("CR",x+tile*1.01,y+tile*1.38);
-  ctx.fillStyle="#92400e";ctx.fillRect(x+tile*1.38,y+tile*1.12,tile*.28,tile*.32);
-  ctx.strokeStyle="#fcd34d";ctx.strokeRect(x+tile*1.28,y+tile*1.12,tile*.38,tile*.32);
-  ctx.fillStyle="#d6d3d1";ctx.fillRect(x+tile*.3,y+tile*1.55,tile*.42,tile*.14);
-  ctx.fillStyle="#a8a29e";ctx.fillRect(x+tile*.34,y+tile*1.49,tile*.34,tile*.07);
-  // Predajný pult má čitateľnú pásovú markízu a váhovú plošinu.
-  for(let i=0;i<5;i++){
-    ctx.fillStyle=i%2===0?"#fef3c7":"#b45309";
-    ctx.fillRect(x+tile*(.4+i*.24),y+tile*.64,tile*.12,tile*.23);
-  }
-  ctx.fillStyle="#292524";ctx.fillRect(x+tile*.28,y+tile*1.57,tile*.5,tile*.09);
-  ctx.fillStyle="#fcd34d";ctx.fillRect(x+tile*.34,y+tile*1.55,tile*.38,tile*.035);
-  ctx.strokeStyle="#fef3c7";ctx.lineWidth=Math.max(1,tile*.02);
-  ctx.beginPath();ctx.moveTo(x+tile*.52,y+tile*1.48);ctx.lineTo(x+tile*.52,y+tile*1.58);ctx.stroke();
-  const blink=.5+.5*Math.sin(time*3);ctx.fillStyle="#fde68a";ctx.globalAlpha=blink;ctx.beginPath();ctx.arc(x+tile*1.62,y+tile*.76,tile*.045,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  const spriteBounds = getSpecialStructureRenderBounds("marketPost", tile, rect);
-  drawSpecialStructureSprite(ctx, "market_post", spriteBounds.x, spriteBounds.y, spriteBounds.width, spriteBounds.height);
-  drawStructureStatusLight(ctx, x + tile * 1.72, y + tile * .84, tile, "#fbbf24", time, 3.1);
+  ctx.globalAlpha = blink;
+  ctx.fillStyle = "#fde68a";
+  ctx.beginPath();
+  ctx.arc(rect.x * tile + tile * 1.62, rect.y * tile + tile * .76, tile * .035, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 
