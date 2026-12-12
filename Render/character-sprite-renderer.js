@@ -41,17 +41,32 @@ export function drawSvgCharacter(ctx, x, y, tile, time, options = {}) {
   ctx.ellipse(cx, groundY, size * 0.36, tile * 0.105, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.translate(cx, groundY + bob);
-  if (walking) ctx.rotate(Math.sin(time * 14) * 0.035);
-  ctx.drawImage(characterImage, cell.x, cell.y, cell.width, cell.height, -size * 0.5, -size * 1.22, size, size * 1.22);
-  if (walking) {
-    const stride = Math.sin(time * 14) * size * 0.075;
-    ctx.strokeStyle = "#263746"; ctx.lineWidth = size * 0.075; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(-size * .13, -size * .22); ctx.lineTo(-size * .14 + stride, -size * .035);
-    ctx.moveTo(size * .13, -size * .22); ctx.lineTo(size * .14 - stride, -size * .035); ctx.stroke();
-    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = size * .045;
-    ctx.beginPath(); ctx.moveTo(-size * .14 + stride, -size * .035); ctx.lineTo(-size * .22 + stride, -size * .02);
-    ctx.moveTo(size * .14 - stride, -size * .035); ctx.lineTo(size * .06 - stride, -size * .02); ctx.stroke();
-  }
+  // Keep the authored sprite intact: the old renderer painted extra stick legs
+  // over the SVG feet, making every walk cycle look doubled and disconnected.
+  // Split only the existing lower-leg pixels from the same atlas cell and swing
+  // them around their hips; no substitute geometry or white outlines are added.
+  const sourceScale = size / cell.width;
+  const legTop = 108;
+  const legHeight = Math.max(1, cell.height - legTop);
+  const gait = walking ? Math.sin(time * 9.5) : 0;
+  const drawLeg = (sx, sw, pivotX, direction) => {
+    ctx.save();
+    ctx.translate((pivotX - 64) * sourceScale, -(cell.height * sourceScale) * 0.13);
+    ctx.rotate(gait * direction * 0.19);
+    ctx.drawImage(
+      characterImage,
+      cell.x + sx, cell.y + legTop, sw, legHeight,
+      (sx - 64) * sourceScale, (legTop - cell.height) * sourceScale,
+      sw * sourceScale, legHeight * sourceScale
+    );
+    ctx.restore();
+  };
+  ctx.drawImage(
+    characterImage, cell.x, cell.y, cell.width, legTop,
+    -size * 0.5, -size * 1.22, size, legTop * sourceScale
+  );
+  drawLeg(40, 24, 52, 1);
+  drawLeg(64, 24, 76, -1);
   if (working) {
     const pulse = 0.5 + 0.5 * Math.sin(time * 18);
     ctx.strokeStyle = options.workProfile?.color || options.robotProfile?.accent || "#fbbf24";
