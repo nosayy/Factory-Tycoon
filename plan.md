@@ -562,3 +562,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - Obnovujeme overenie novým CI behom bez zásahu do herného kódu. Povrchové materiály sa nemenia, kým nebudú k dispozícii reálne screenshoty.
 - Ďalší krok: skontrolovať nový beh, stiahnuť screenshotový artefakt a vizuálne vyhodnotiť všetkých päť biómov na desktope aj mobile.
 - Stav: [~] Unit/syntax/build v pôvodnom behu prešli; Chromium a vizuálna QA čakajú na nový beh.
+
+### Vizuálna kontrola povrchov a oprava E2E cesty — 12. 12. 2026
+- Screenshoty z CI artefaktu [16571074542](https://github.com/nosayy/Factory-Tycoon/actions/runs/48878447397/artifacts/16571074542) boli otvorené a skontrolované: Rustlands malo príliš pravidelné malé kosoštvorcové úlomky; Silicon Highlands malo opakujúce sa rovnako orientované trojuholníky; Copper Dunes je čitateľné ako piesok, Carbon Basin má rozpoznateľné tmavé vlákna a Volcanic Rift má výraznú lávovú žilu, no jemný čadič ešte treba overiť po úprave.
+- Render/world-surface-renderer.js: povrchové vzorky majú širší jitter, variabilnejšiu veľkosť a deterministickú rotáciu; tvary štrku/čadiča sú nepravidelnejšie a všetky motívy dostali náhodnú orientáciu a mierku. Znížená hustota Rustlands obmedzuje bodkovaný vzhľad.
+- tests/world-detail-renderer.test.js: nové regresné kontroly deterministickej rotácie a rozsahu veľkostí vzoriek.
+- E2E run 48878447397: unit suite, syntax a build prešli; Chromium malo 24 úspešných testov, 2 zlyhania v jednom dlhom scenári novej hry. Desktop narazil na časový limit pri prechádzaní manažmentu; mobil sa dostal až k obrazovke pokračovania pred limitom. Zistenie ukazuje na príliš krátky 30-sekundový limit pre tento komplexný scenár, nie na potvrdený výpadok všetkých sekcií.
+- Ui/management.js: kliknutia v navigácii manažmentu sú teraz delegované z koreňa panela, aby zostali spoľahlivé aj po prekreslení hlavičky.
+- tests/e2e/factory.spec.js: dlhý scenár novej hry má 90-sekundový limit; všetky pôvodné funkčné kontroly ostávajú zachované.
+- Commity: dfa2095b61644cba62bb08ba32cc33266a8386bc, 5f4e23d368a9d7c3941e41c572c8e889e855a555, eee838562bb72fea163076ffd1d41a183cf21f83, e6fbb320f2410ffc11c806549f226a64e5fdada3.
+- Ďalší krok: overiť novú úpravu v CI, skontrolovať screenshoty všetkých biómov a potvrdiť kompletný desktop/mobile E2E. Zatiaľ sa vizuál povrchov nepovažuje za finálny.
