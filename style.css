@@ -3508,3 +3508,9 @@ body.build-mode #build-submenu .build-btn {flex:0 0 auto;min-width:104px;min-hei
 #build-preview-cost.out-of-range {color:#f87171;}
 
 body.build-mode #btn-place:disabled {opacity:.3 !important;filter:grayscale(1);box-shadow:none !important;cursor:not-allowed;}
+
+#hud-controls #btn-management-open {order:2;}
+#hud-controls #btn-mira-bot {order:3;}
+#hud-controls #btn-guide {order:4;}
+#hud-controls #btn-menu-toggle {order:5;}
+body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls #btn-mira-bot {display:none !important;}

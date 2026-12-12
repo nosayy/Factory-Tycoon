@@ -248,6 +248,8 @@ let minimapApi = null;
 
 try {
   managementApi = setupManagementUi(state);
+  document.getElementById("btn-management-open")?.addEventListener("click", () => managementApi?.openDrawer?.());
+  document.getElementById("btn-mira-bot")?.addEventListener("click", () => managementApi?.openDrawer?.());
 } catch (err) {
   fatalError = `Management: ${err?.message || err}`;
   debugConsole.add("error", fatalError, "management-setup");

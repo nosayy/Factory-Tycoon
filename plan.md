@@ -1,6 +1,7 @@
 ## AETHEL-4 — prémiový HUD a Build Mode — 12. 12. 2026
 
 - [x] Horný HUD zjednotený do jedného horizontálneho sci-fi pásu: AETHEL-4, kredity, energia, ruda a ingoty s monochromatickými SVG ikonami.
+- [x] Pravý herný dock obsahuje rýchle vstupy do Manažmentu, batohu, sprievodcu, menu a Mira BOT.
 - [x] Úloha má kompaktný rozbaľovací riadok a samostatný detail.
 - [x] Hlavné ovládanie presunuté do úzkeho pravého doku; joystick ostáva v ľavej palcovej zóne a Build Mode má samostatné rozloženie.
 - [x] Pridaná plávajúca karta stavebného plánu a prémiové skosené kovové panely, farebné akcenty a hmatová odozva.
