@@ -76,6 +76,7 @@ if (window.__factoryDebugMode === true) {
     environmentElapsed: Number(state.environment?.elapsed) || 0,
     furnaceCompleted: Boolean(state.furnaceSite?.completed),
     colonistCount: Array.isArray(state.colony?.colonists) ? state.colony.colonists.length : 0,
+    droneCount: Array.isArray(state.drones?.units) ? state.drones.units.length : 0,
     placedBuildings: Array.isArray(state.placedBuildings) ? state.placedBuildings.length : 0,
     floatingButtons: floatingActionButtons.map(({ id, x, y, r }) => ({ id, x, y, r })),
     unlockedZones: Array.isArray(state.zones) ? state.zones.filter(zone => zone.unlocked).length : 0
@@ -99,6 +100,17 @@ if (window.__factoryDebugMode === true) {
   window.__factoryDebugClearQaBots = () => {
     state._qaBotPositions = [];
     return true;
+  };
+  window.__factoryDebugPopulateDronesNearCamera = () => {
+    const center = state.camera || { x: state.player?.x || 40, y: state.player?.y || 40 };
+    state.drones ||= { units: [], nextId: 1 };
+    state.drones.units = [
+      { id: "qa-drone-repair", name: "ISKRA", mode: "repair", battery: 96, visualTier: 1 },
+      { id: "qa-drone-supply", name: "BLIK", mode: "supply", battery: 88, itemId: "iron_plate", visualTier: 2 },
+      { id: "qa-drone-logistics", name: "VOLT", mode: "logistics", battery: 74, itemId: "copper_plate", visualTier: 3 }
+    ];
+    state._qaDroneAnchor = { x: center.x, y: center.y };
+    return state.drones.units.length;
   };
   // Visual-tour seam: unlocks and frames one authored biome only for QA.
   // It is exposed solely under ?debug and never changes ordinary player saves.
