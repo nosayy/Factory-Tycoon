@@ -1,3 +1,11 @@
+## Obnovenie pôvodnej mapy AETHEL-4 — 12. 12. 2026
+
+- [x] Vrátený overený mapový základ z commitu `8bbe3d1`: AETHEL-4 má 80 × 80 polí (6 400) a pôvodných 13 obdĺžnikových regiónov rozdelených medzi päť biomov.
+- [x] Obnovené pôvodné dlaždicové vykresľovanie terénu; odstránené prekrytie, ktoré menilo mapu na súvislé organické polia.
+- [x] Zachované rozšírené generovanie ložísk a kompatibilná funkcia biomového lookupu pre novšie systémy.
+- [x] Zachované nové SVG štruktúry HUB-u a centrálnej pece vrátane všetkých jej fáz; ich assety a aktuálne napojenie rendererov sa nemenia.
+- [ ] Overiť celý testovací a Chromium screenshot beh po obnove mapy.
+
 ## Redizajn hráča a kolonistov — 12. 12. 2026
 
 - [x] Hráč má samostatnú siluetu astronauta: uzavretá prilba s tmavým priezorom, skafander, hrudný panel, rukavice a batoh podpory života.
