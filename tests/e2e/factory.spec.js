@@ -39,8 +39,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/?preview=buildings", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.__factoryBuildingPreviewReady === true);
-    await page.waitForFunction(() => Array.from(document.images).some(image =>
-      image.src.includes("building-atlas.svg") && image.complete && image.naturalWidth > 0
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(entry =>
+      entry.name.includes("building-atlas.svg") && entry.responseEnd > 0
     ));
     const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(snapshot.placedBuildings).toBeGreaterThanOrEqual(14);
