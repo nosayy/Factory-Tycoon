@@ -6,9 +6,10 @@ export default defineConfig({
   fullyParallel: true,
   // Two workers match the standard GitHub-hosted runner without overloading Chromium.
   // Keep the entire browser suite bounded so CI always reaches artifact upload.
-  globalTimeout: process.env.CI ? 12 * 60 * 1000 : 0,
+  globalTimeout: process.env.CI ? 8 * 60 * 1000 : 0,
   forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
+  retries: 0,
+  timeout: process.env.CI ? 25_000 : 30_000,
   workers: process.env.CI ? 2 : undefined,
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   outputDir: "test-results",

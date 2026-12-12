@@ -1021,3 +1021,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Meranie bezpečných okrajov HUD sa obnovuje každých 250 ms namiesto každej snímky.
 - [x] DOM HUD sa synchronizuje 10× za sekundu a minimapa 5× za sekundu; samotné vykresľovanie a simulácia zostávajú v plnej frekvencii.
 - [ ] Overiť Chromium gameplay testy a zmerať FPS/čas snímky na tablete; zníženie práce DOM je optimalizácia, nie zatiaľ potvrdené číslo FPS.
+
+
+## 12. 12. 2026 — Skrátenie a spriehľadnenie Chromium regresie
+- [x] Chromium E2E konfigurácia už neskúša automaticky opakovať zlyhané testy; prvé zlyhanie sa zobrazí priamo namiesto zdvojenia času testu.
+- [x] Nastavený limit 25 s na jeden test a 8 min na celú browser sadu, aby CI nečakalo neprimerane dlho.
+- [x] Zachované dva paralelné workery aj existujúce testovacie scenáre; test coverage sa tým neodstraňuje.
+- [ ] Po dokončení aktuálneho CI skontrolovať konkrétny prvý zlyhaný scenár a opraviť jeho príčinu.
