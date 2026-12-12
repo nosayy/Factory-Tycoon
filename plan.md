@@ -964,3 +964,9 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Zachované pôvodné názvy, adresárová štruktúra kategórií a transparentné PNG; žiadne automatické prefarbenie ani rozmazávanie.
 - [ ] Pokračovať v prenose 1x výrobných a základňových assetov (pec, rafinéria, ťažobná veža, dopravník, sklad a výskumná budova).
 - [ ] Po importovaní prvej ucelenej sady vytvoriť izometrický testovací náhľad a vyhodnotiť mierku/pivoty pred runtime výmenou.
+
+
+## Pixel Worlds — pokračovanie importu — 12. 12. 2026
+- [x] Importovaný originálny 1x izometrický segment dopravníka do `Assets/PixelWorlds/Planet_Base/conveyor_belt_section_1x.png`.
+- [x] Opravený katalóg `Assets/PixelWorlds/ASSET-SELECTION.md`: rozlišuje skutočne importované súbory od kandidátov a výslovne uvádza, že zatiaľ nejde o runtime výmenu grafiky.
+- [ ] Zostáva importovať vybrané priemyselné budovy a stroje a následne ich otestovať v samostatnej izometrickej náhľadovej scéne pred použitím v hre.
