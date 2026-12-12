@@ -639,6 +639,11 @@ test.beforeEach(async ({ page, isMobile }) => {
   page.on("console", message => {
     if (message.type() === "error") page.__factoryBrowserErrors.push({ type: "console", message: message.text() });
   });
+  page.on("requestfailed", request => page.__factoryBrowserErrors.push({
+    type: "requestfailed",
+    url: request.url(),
+    error: request.failure()?.errorText || "request failed"
+  }));
   await page.addInitScript(() => {
     // Clear one time per isolated test context, not on reload: persistence is
     // itself part of the scenario and must survive a document navigation.
