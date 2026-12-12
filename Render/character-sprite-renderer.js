@@ -104,14 +104,14 @@ export function drawSvgDrone(ctx, x, y, tile, time, name, mode, phase, statusLab
   const groundY = (y + altitude) * tile + tile * 0.18;
   const hover = Math.sin(time * 5 + phase) * tile * 0.045;
   const size = tile * (0.98 + tier * 0.055);
-  const tilt = Math.max(-0.16, Math.min(0.16, (Number(flight.dirX) || 0) * 0.09));
+  const heading = Number.isFinite(Number(flight.heading)) ? Number(flight.heading) : Math.atan2(Number(flight.dirY) || 0, Number(flight.dirX) || 0);\n  const tilt = Math.max(-0.13, Math.min(0.13, Math.sin(heading) * 0.13));
   ctx.save();
   ctx.fillStyle = "rgba(2,8,15,.3)";
   ctx.beginPath(); ctx.ellipse(cx, groundY, size * 0.37 * (1 - Math.min(.35, altitude * .025)), tile * .09, 0, 0, Math.PI * 2); ctx.fill();
   ctx.translate(cx, y * tile + hover - tile * 0.35);
   ctx.rotate(tilt);
   ctx.drawImage(droneImage, cell.x, cell.y, cell.width, cell.height, -size * .5, -size * .5, size, size);
-  const rotorAngle = time * (22 + tier * 4) + phase;
+  const rotorAngle = time * (Number(flight.rotorSpeed) || (22 + tier * 4)) + phase;
   ctx.strokeStyle = "#dce8ee"; ctx.lineWidth = Math.max(1.2, tile * .025);
   for (const side of [-1, 1]) {
     const rx = side * size * .39, ry = -size * .23;
