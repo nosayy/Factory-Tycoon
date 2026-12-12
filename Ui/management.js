@@ -360,13 +360,9 @@ export function setupManagementUi(state) {
   function renderColonyTab() {
     const colony = state.colony || { housing: 0, morale: 0, rations: 0, colonists: [] };
     const people = Array.isArray(colony.colonists) ? colony.colonists : [];
-    const roleCounts = Object.fromEntries(Object.keys(COLONIST_PROFESSIONS).map((id) => [id, people.filter((p) => p.profession === id).length]));
     const morale = Math.max(0, Math.min(100, Number(colony.morale) || 0));
     const moraleLabel = morale >= 75 ? "STABILNÁ" : morale >= 45 ? "NAPÄTÁ" : "KRITICKÁ";
     const housingCapacity = getColonyHousingCapacity(state);
-    const occupancy = housingCapacity > 0 ? people.length / housingCapacity : 0;
-    const housingComfort = getColonyHousingComfort(state);
-    const housingLabel = housingComfort < 0 ? "PREPLNENÉ" : housingComfort > 0 ? "PRIESTRANNÉ" : "VYVÁŽENÉ";
     const client = window.coopManager?.role === "client";
     const rows = people.map((person) => `
       <article style="display:grid;grid-template-columns:minmax(90px,1fr) minmax(130px,1.2fr);gap:10px;align-items:center;padding:10px;background:#172554;border:1px solid #334155;border-radius:9px;margin-bottom:8px;">
@@ -388,15 +384,8 @@ export function setupManagementUi(state) {
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;">
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">OBYVATELIA</small><strong style="display:block;font-size:22px;">${people.length} / ${getColonyHousingCapacity(state)}</strong></div>
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">MORÁLKA • ${moraleLabel}</small><strong style="display:block;font-size:22px;">${Math.round(morale)} %</strong></div>
-          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">DÁVKY POTRAVÍN</small><strong style="display:block;font-size:22px;">${Math.floor(Number(colony.rations) || 0)}</strong></div>
-          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">VOĽNÉ MIESTA</small><strong style="display:block;font-size:22px;">${Math.max(0, getColonyHousingCapacity(state) - people.length)}</strong></div>
-          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">KOMFORT BÝVANIA • ${housingLabel}</small><strong style="display:block;font-size:22px;">${Math.round(occupancy * 100)} %</strong></div>
+          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">POTRAVINY</small><strong style="display:block;font-size:22px;">${Math.floor(Number(colony.rations) || 0)}</strong></div>
           <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">CHORÍ KOLONISTI</small><strong style="display:block;font-size:22px;">${people.filter((p) => p.sick).length}</strong></div>
-          <div style="padding:12px;background:#172554;border-radius:9px;"><small style="color:#94a3b8;">ANIMÁTORI V SLUŽBE</small><strong style="display:block;font-size:22px;">${people.filter((p) => p.profession === "entertainer" && !p.sick && (state.placedBuildings || []).some((b) => b.id === p.workBuildingId && b.type === "recreation_hub" && b.enabled !== false)).length} / 2</strong></div>
-        </div>
-        <div style="padding:12px;background:#0f172a;border:1px solid #334155;border-radius:10px;margin-bottom:12px;">
-          <strong style="display:block;margin-bottom:8px;color:#7dd3fc;">PRACOVNÉ PROFESIE</strong>
-          ${Object.entries(COLONIST_PROFESSIONS).map(([id, role]) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #263449;font-size:12px;"><span>${role.name}</span><strong>${roleCounts[id] || 0}</strong></div>`).join("")}
         </div>
         <strong style="display:block;margin:10px 0;color:#7dd3fc;">POSÁDKA A ZARADENIE</strong>
         ${rows || '<p style="color:#94a3b8;">Zatiaľ nemáš žiadnych kolonistov.</p>'}
