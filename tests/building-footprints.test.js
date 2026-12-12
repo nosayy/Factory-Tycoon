@@ -33,7 +33,12 @@ test("large buildings cannot cover deposits, ruins, locked tiles or leave map bo
   assert.equal(canPlaceBuilding(state, "smelter", 79, 79), false, "must fit inside the map");
 });
 
-test("miners remain single-tile and can be placed directly on an ore deposit", () => {
+test("miners remain single-tile and can be placed directly on an ore deposit", async () => {
+  const { BUILDINGS } = await import("../Data/buildings.js");
+  const { getBuildingFootprint } = await import("../Core/simulation.js");
+  assert.equal(BUILDINGS.miner.footprintW, 1);
+  assert.equal(BUILDINGS.miner.footprintH, 1);
+  assert.deepEqual(getBuildingFootprint("miner"), { w: 1, h: 1 });
   const state = unlockedState();
   assert.equal(canPlaceBuilding(state, "miner", 10, 30), true);
   state.placedBuildings.push({ id: "miner-a", type: "miner", x: 10, y: 30, w: 1, h: 1 });

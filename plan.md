@@ -1071,3 +1071,10 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Tri SVG sprite-y napojené na atlas indexy 10–12; mapovania 1–9 zachované.
 - [ ] Po CI vizuálne skontrolovať screenshoty a načítanie nových budov v hre; táto kontrola zatiaľ nie je potvrdená.
 - [ ] Nasledujúci balík: rozdeľovač, zlučovač a ďalšia zostávajúca samostatná budova podľa katalógu.
+
+
+## Oprava rozmeru vrtáka — 12. 12. 2026
+
+- [x] Vrták má správne rozmery 1 × 1 namiesto chybného 2 × 2; môže sa umiestniť priamo na jedno ložisko.
+- [x] Test rozmerov overuje dátovú definíciu aj výsledný footprint zo simulačného jadra.
+- [ ] Po commite potvrdiť výsledok v CI; vizuálna kontrola v mobilnom prehliadači ešte neprebehla.
