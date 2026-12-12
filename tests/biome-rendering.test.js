@@ -355,11 +355,11 @@ test("building atlas sprites fill their complete rotated footprint bounds", asyn
 
 
 test("ore deposits remain readable without overpowering a tile", () => {
-  assert.equal(getDepositVisualRadius(32, 1), 32 * 0.34 * 0.84);
-  assert.equal(getDepositVisualRadius(32, 2), 32 * 0.34);
-  assert.equal(getDepositVisualRadius(32, 3), 32 * 0.34 * 1.16);
+  assert.equal(getDepositVisualRadius(32, 1), 32 * 0.235 * 0.84);
+  assert.equal(getDepositVisualRadius(32, 2), 32 * 0.235);
+  assert.equal(getDepositVisualRadius(32, 3), 32 * 0.235 * 1.16);
   assert.ok(getDepositVisualRadius(32, 3) < 32 * 0.42);
-  assert.equal(getDepositVisualRadius(0, 0), 0.34 * 0.84);
+  assert.equal(getDepositVisualRadius(0, 0), 0.235 * 0.84);
 });
 
 test("ruin landmark silhouette is slightly larger than its ground tile", () => {
