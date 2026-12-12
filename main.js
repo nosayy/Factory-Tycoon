@@ -26,6 +26,7 @@ import { getDaylight } from "./Core/environment.js";
 import {
   drawBuildingAtlasSprite,
   drawBiomeDecorationAtlas,
+  drawIndustrialDecorationAtlas,
   drawBiomeTerrainAtlas,
   isBuildingAtlasReady,
   drawSpecialStructureSprite,
@@ -737,6 +738,18 @@ function drawBiomePreviewGallery(context, vw, vh) {
       context.beginPath(); context.ellipse(nx, ny, 8, 4, -.2, 0, Math.PI * 2); context.fill();
     }
     context.restore();
+    // Industrial SVG props are shown as a compact inspection row as well as
+    // being scattered around the HUB in the live world renderer.
+    const industrialTypes = ["lamp", "fence", "pipe", "crates", "sign"];
+    const industrialY = groundY + groundH - 122;
+    industrialTypes.forEach((type, slot) => {
+      const px = x + panelW * (0.17 + slot * 0.165);
+      drawIndustrialDecorationAtlas(context, type, px, industrialY, Math.min(34, panelW * 0.15), 0.98);
+    });
+    context.fillStyle = "#b8cbd3";
+    context.font = "600 7px system-ui,sans-serif";
+    context.textAlign = "center";
+    context.fillText("LAMP • PLOT • POTRUBIE • DEBNY • ZNAČKA", x + panelW / 2, industrialY + 18);
     // Two 2.5D buildings per biome sit on the same terrain stage as the props.
     const buildingY = groundY + groundH - 64;
     const buildingSize = Math.min(70, panelW * .34);
