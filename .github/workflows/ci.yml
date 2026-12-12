@@ -25,8 +25,6 @@ jobs:
           package-manager-cache: false
       - name: Install dependencies
         run: npm install
-      - name: Run complete game test suite
-        run: npm test
       - name: Detect installed Playwright version
         id: playwright_version
         run: |
@@ -46,12 +44,45 @@ jobs:
         id: install_chromium
         if: steps.playwright_cache.outputs.cache-hit != 'true'
         run: npx playwright install chromium
+      - name: Reset visual screenshot output
+        run: |
+          rm -rf screenshots
+          mkdir -p screenshots
+      - name: Capture requested building and mobile screenshots before regression tests
+        if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
+        run: npx playwright test --grep "building preview|mobile gameplay evidence" --retries=0
+      - name: Upload requested visual evidence immediately
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: factory-tycoon-visual-evidence
+          path: screenshots/*.png
+          if-no-files-found: ignore
+          compression-level: 9
+          retention-days: 7
+      - name: Commit visual evidence independently of regression tests
+        if: always()
+        run: |
+          if [ -s screenshots/01-buildings-preview.png ] && [ -s screenshots/02-gameplay-mobile.png ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add screenshots/01-buildings-preview.png screenshots/02-gameplay-mobile.png
+            if ! git diff --cached --quiet; then
+              git commit -m "Update building preview and mobile gameplay screenshots"
+              git push
+            fi
+          else
+            echo "Visual evidence incomplete; screenshots were not committed."
+          fi
       - name: Check JavaScript syntax
         if: always()
         run: npm run lint
       - name: Build static game
         if: always()
         run: npm run build
+      - name: Run complete game test suite
+        if: always()
+        run: npm test
       - name: Capture five-biome screenshot tour first
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
         run: npx playwright test --project=desktop-chromium --grep "visual tour" --retries=0
@@ -65,34 +96,9 @@ jobs:
           if-no-files-found: ignore
           compression-level: 9
           retention-days: 3
-      - name: Reset visual screenshot output
-        run: |
-          rm -rf screenshots
-          mkdir -p screenshots
       - name: Run remaining real Chromium gameplay tests
         if: steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success'
-        run: npx playwright test --grep-invert "visual tour"
-      - name: Commit clean visual QA screenshots
-        if: success()
-        run: |
-          test -s screenshots/01-buildings-preview.png
-          test -s screenshots/02-gameplay-mobile.png
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add screenshots/01-buildings-preview.png screenshots/02-gameplay-mobile.png
-          if ! git diff --cached --quiet; then
-            git commit -m "Update building preview and mobile gameplay screenshots"
-            git push
-          fi
-      - name: Upload visual QA screenshots
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: factory-tycoon-visual-evidence
-          path: screenshots/*.png
-          if-no-files-found: ignore
-          compression-level: 9
-          retention-days: 7
+        run: npx playwright test --grep-invert "visual tour|building preview|mobile gameplay evidence"
       - name: Upload remaining browser failure screenshots
         if: always()
         uses: actions/upload-artifact@v6
