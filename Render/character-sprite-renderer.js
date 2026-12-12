@@ -43,7 +43,6 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
   const bob = moving ? (1 + Math.cos(phase * 2)) * tile * 0.026 : Math.sin(time * 2.2) * tile * 0.006;
   const step = scale * 0.25 * gait;
   const strideDepth = scale * 0.075 * gait * fy;
-  const footLift = moving ? scale * 0.075 * Math.max(0, Math.sin(phase)) : 0;
   const armSwing = scale * 0.23 * gait;
   const work = options.animState === "work" || options.animState === "mine";
   const workPulse = 0.5 + 0.5 * Math.sin(time * 13);
@@ -79,29 +78,66 @@ export function drawPlayerCharacter(ctx, x, y, tile, time, options = {}) {
     ctx.fillStyle = "#f59e0b";
     ctx.fillRect(side ? backpackSide * scale * 0.22 - scale * 0.055 : -scale * 0.045, -scale * 0.46, scale * 0.09, scale * 0.12);
   }
-  // Individually animated legs and boots, drawn before the torso.
-  const leg = (sign, z) => {
-    const strideX = side ? sign * step * 0.34 : sign * step * 0.82;
-    const strideY = side ? sign * step * 0.48 : sign * strideDepth;
-    const lifting = moving ? scale * 0.075 * Math.max(0, sign * Math.sin(phase)) : 0;
+  // Separate thigh, shin and boot shapes give each step a visible knee bend.
+  // The rear leg is drawn first so the two legs retain clear depth ordering.
+  const leg = (sign, rear) => {
+    const strideX = side ? sign * step * 0.42 : sign * step * 0.68;
+    const strideY = side ? sign * step * 0.34 : sign * strideDepth;
+    const lift = moving ? scale * 0.10 * Math.max(0, sign * Math.sin(phase)) : 0;
+    const hipX = sign * scale * 0.105;
+    const hipY = scale * 0.245;
+    const kneeX = hipX + strideX * 0.48 + (side ? sign * scale * 0.012 : 0);
+    const kneeY = scale * 0.49 + strideY * 0.48 - lift * 0.42;
+    const ankleX = hipX + strideX;
+    const ankleY = scale * 0.68 + strideY - lift;
     ctx.save();
-    ctx.translate(sign * scale * 0.105, scale * 0.27);
-    // Rotate from the hip so the boot follows a clear pendulum arc instead
-    // of sliding sideways as a detached rectangle.
-    ctx.rotate((moving ? gait * sign : 0) * 0.43);
-    ctx.fillStyle = z ? "#334b5b" : "#1c303d";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#142633";
+    ctx.lineWidth = scale * 0.145;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(kneeX, kneeY);
+    ctx.stroke();
+    ctx.strokeStyle = rear ? "#263d4b" : "#405969";
+    ctx.lineWidth = scale * 0.105;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(kneeX, kneeY);
+    ctx.stroke();
+    ctx.strokeStyle = "#142633";
+    ctx.lineWidth = scale * 0.135;
+    ctx.beginPath();
+    ctx.moveTo(kneeX, kneeY);
+    ctx.lineTo(ankleX, ankleY);
+    ctx.stroke();
+    ctx.strokeStyle = rear ? "#334b5b" : "#526b79";
+    ctx.lineWidth = scale * 0.095;
+    ctx.beginPath();
+    ctx.moveTo(kneeX, kneeY);
+    ctx.lineTo(ankleX, ankleY);
+    ctx.stroke();
+    ctx.fillStyle = rear ? "#263b49" : "#718795";
+    ctx.beginPath();
+    ctx.arc(kneeX, kneeY, scale * 0.064, 0, Math.PI * 2);
+    ctx.fill();
+    // Boot points along the travel direction and rises with the swinging foot.
+    const toeX = ankleX + (side ? fx * scale * 0.105 : fx * scale * 0.055);
+    const toeY = ankleY + scale * 0.055 + (moving ? -lift * 0.12 : 0);
+    ctx.fillStyle = "#172a36";
     ctx.strokeStyle = "#142633";
     ctx.lineWidth = Math.max(1, tile * 0.018);
     ctx.beginPath();
-    ctx.roundRect(-scale * 0.075 + strideX * 0.12, -scale * 0.01 + strideY - lifting, scale * 0.15, scale * 0.43, scale * 0.045);
-    ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#172a36";
-    ctx.beginPath();
-    ctx.roundRect(-scale * 0.09 + strideX, scale * 0.32 + strideY - lifting, scale * 0.19, scale * 0.12, scale * 0.04);
+    ctx.moveTo(ankleX - scale * 0.075, ankleY - scale * 0.045);
+    ctx.lineTo(toeX + scale * 0.075, toeY - scale * 0.045);
+    ctx.quadraticCurveTo(toeX + scale * 0.12, toeY + scale * 0.035, toeX + scale * 0.055, toeY + scale * 0.065);
+    ctx.lineTo(ankleX - scale * 0.085, ankleY + scale * 0.055);
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
     ctx.restore();
   };
-  leg(-1, 0); leg(1, 1);
+  leg(1, true); leg(-1, false);
   // Torso, shoulder armor and chest controls.
   ctx.fillStyle = "#b9c9d2";
   ctx.strokeStyle = "#344b59";
