@@ -122,6 +122,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await mkdir("screenshots", { recursive: true });
     await page.screenshot({ path: "screenshots/02-gameplay-mobile.png", animations: "disabled" });
     expect(page.__factoryBrowserErrors).toEqual([]);
+    const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
+    expect(snapshot?.loopError || "").toBe("");
   });
 
   test("building animation evidence: captures animated production and service buildings", async ({ page, isMobile }) => {
