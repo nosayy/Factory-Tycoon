@@ -1146,3 +1146,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Rozšírený atlasový test overuje mapovanie aj prítomnosť všetkých piatich SVG súborov.
 - [ ] Vizuálne porovnať fázy s referenčnou tabuľou v screenshots a potvrdiť v Chromium náhľade.
 - [ ] Ďalší blok: samostatne skontrolovať a doladiť HUB a všetky štyri stavy centrálnej pece podľa referenčných fotografií.
+
+
+## 12. 12. 2026 — HUB podľa originálnej referencie
+
+- [x] Herný HUB nahradený čistou transparentnou SVG kresbou odvodenou z referenčného náhľadu v `screenshots/` a zodpovedajúcou fotografii koloniálnej infraštruktúry.
+- [x] Zachované charakteristické solárne krídla, centrálna presklená kupola, široké nízke veliteľské teleso, bočné svetelné pásy a izometrická platforma.
+- [x] Odstránené iba prezentačné pozadie, mriežka a nadpis náhľadu; samotná kresba a proporcie zostávajú zachované.
+- [x] Zachované existujúce ID SVG, renderovací hook, atlasové mapovanie a herná logika.
+- [ ] Vizuálne potvrdiť HUB priamo v hernej scéne na mobile/Chromium.
+- [ ] Ďalej skontrolovať štyri stavy centrálnej pece a ich zhodu s referenčnou mapou; expedícia a výkupňa zostávajú samostatné objekty.
