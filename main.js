@@ -94,7 +94,7 @@ if (window.__factoryDebugMode === true) {
   // Player-only visual QA seam: frame the astronaut on an open, revealed tile.
   // This is available only in disposable ?debug browser runs and never touches saves.
   window.__factoryDebugFramePlayer = () => {
-    const x = Math.min(state.mapSize - 3, 16.5);
+    const x = Math.min(state.mapSize - 3, 12.5);
     const y = Math.min(state.mapSize - 3, 17.5);
     state.player.x = x; state.player.y = y;
     state.player.dirX = 1; state.player.dirY = 0; state.player.animState = "idle";
@@ -1192,7 +1192,7 @@ function drawPlayerPreviewGallery(context, vw, vh, time) {
     context.fillStyle = i % 2 ? "rgba(255,255,255,.025)" : "rgba(255,255,255,.055)";
     context.fillRect(i * cellW + 2, top, cellW - 4, vh * .68);
     drawPlayerCharacter(context, centerX / 46, (top + vh * .42) / 46, 46, time, {
-      facingKey: playerPreviewActors[i], dirX: d.x, dirY: d.y, animState: "walk", forceWalk: true
+      facingKey: playerPreviewActors[i], dirX: d.x, dirY: d.y, animState: "walk", forceWalk: true, sizeMultiplier: 1.3
     });
     context.fillStyle = "#d8e6ee"; context.font = "800 16px system-ui,sans-serif";
     context.fillText(d.label, centerX, vh * .86);
