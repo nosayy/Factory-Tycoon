@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<title>Automated industrial warehouse — 2.5D isometric</title>
+<defs>
+ <linearGradient id="roof" x2=".8" y2="1"><stop stop-color="#c6d1d6"/><stop offset=".48" stop-color="#7d929d"/><stop offset="1" stop-color="#344b59"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#617987"/><stop offset="1" stop-color="#1b303e"/></linearGradient>
+ <linearGradient id="door" x2="0" y2="1"><stop stop-color="#263e4d"/><stop offset="1" stop-color="#0e202b"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="13"/></filter><filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<ellipse cx="256" cy="426" rx="196" ry="43" fill="#07131c" opacity=".42" filter="url(#shadow)"/>
+<path d="M256 348 451 420 256 491 61 420Z" fill="#172a36" stroke="#091721" stroke-width="9"/><path d="M61 420v22l195 71v-22Z" fill="#2a4352" stroke="#111f2a" stroke-width="5"/><path d="M451 420v22l-195 71v-22Z" fill="#405a69" stroke="#111f2a" stroke-width="5"/>
+<path d="m88 419 168-62 168 62-168 63Z" fill="#718590" stroke="#bdcbd0" stroke-width="5"/><path d="m119 419 137-51 137 51-137 52Z" fill="#293f4d" stroke="#172a35" stroke-width="4"/>
+<!-- warehouse shell -->
+<path d="M125 204 256 143 387 204v166l-131 59-131-59Z" fill="url(#wall)" stroke="#0c1d28" stroke-width="9"/>
+<path d="M125 204 256 265v164l-131-59Z" fill="#536d7b" stroke="#152b37" stroke-width="5"/><path d="M256 265 387 204v166l-131 59Z" fill="#263e4c" stroke="#101f2a" stroke-width="5"/>
+<!-- roof -->
+<path d="m125 204 131-61 131 61-131 61Z" fill="url(#roof)" stroke="#142733" stroke-width="7"/>
+<path d="m145 203 111-51 111 51-111 51Z" fill="#8fa3ad" stroke="#d0dade" stroke-width="3"/>
+<path d="m165 203 91-42 91 42-91 42Z" fill="#526c7a" stroke="#253d4a" stroke-width="3"/>
+<!-- loading bay on front-facing right plane -->
+<path d="m277 286 86-40v104l-86 40Z" fill="url(#door)" stroke="#0b1b25" stroke-width="7"/>
+<path d="m289 294 62-29v74l-62 29Z" fill="#132a38" stroke="#7f9aa7" stroke-width="4"/>
+<path d="m297 301 46-22v57l-46 22Z" fill="#1d3b4b" stroke="#496575" stroke-width="3"/>
+<path d="M303 309v43m12-49v43m12-49v43m12-49v43" stroke="#8ba1ac" stroke-width="4"/>
+<path d="m277 286 86-40" stroke="#e6b35a" stroke-width="8"/>
+<path d="M291 374h60" stroke="#e6b35a" stroke-width="5" filter="url(#glow)"/>
+<!-- left side service shutter -->
+<path d="m145 254 87 41v91l-87-41Z" fill="#243d4b" stroke="#132632" stroke-width="5"/>
+<path d="m157 268 63 30v70l-63-30Z" fill="#172d3a" stroke="#8ea4af" stroke-width="4"/>
+<path d="m163 278 51 24m-51-9 51 24m-51-9 51 24m-51-9 51 24" stroke="#758d99" stroke-width="4"/>
+<!-- roof vents and solar/utility panel -->
+<path d="m202 176 25-12 25 12v30l-25 12-25-12Z" fill="#354d5b" stroke="#172c38" stroke-width="4"/>
+<path d="m210 178 17-8 17 8v17l-17 8-17-8Z" fill="#182f3d" stroke="#8da2ac" stroke-width="3"/>
+<path d="M227 170v28" stroke="#e8b45b" stroke-width="3"/>
+<path d="m285 190 42-20 42 20-42 20Z" fill="#1c4051" stroke="#a9bdc6" stroke-width="4"/>
+<path d="m297 190 30-14 30 14-30 14Z" fill="#2d7086" stroke="#5ac4df" stroke-width="3"/>
+<path d="m313 182 0 16m14-23v21m14-14v14" stroke="#9deeff" stroke-width="2"/>
+<!-- inventory status panels -->
+<path d="m151 222 47 22v24l-47-22Z" fill="#1b3341" stroke="#142733" stroke-width="4"/>
+<g fill="#63e5d2" filter="url(#glow)"><circle cx="163" cy="236" r="4"/><circle cx="176" cy="242" r="4"/><circle cx="189" cy="248" r="4"/></g>
+<path d="m301 224 54-25" stroke="#e9b65f" stroke-width="6"/>
+<path d="M110 420 256 477 402 420" fill="none" stroke="#58d8d0" stroke-width="5" opacity=".75"/>
+<g fill="#eaf7f9" stroke="#142631" stroke-width="3"><circle cx="139" cy="211" r="5"/><circle cx="373" cy="211" r="5"/><circle cx="139" cy="361" r="5"/><circle cx="373" cy="361" r="5"/></g>
+</svg>

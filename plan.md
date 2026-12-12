@@ -1051,3 +1051,13 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Tri nové SVG sprite-y napojené na existujúce indexy 4–6; pôvodné indexy 1–3 ostávajú zachované.
 - [ ] Overiť načítanie a zarovnanie v hre cez Chromium screenshot; zatiaľ nejde o vizuálne potvrdenú kontrolu.
 - [ ] Nasledujúci balík: skleník, sklad a rekreačné centrum.
+
+
+## Kompletný redizajn budov — tretí balík (12. 12. 2026)
+
+- [x] Skleník: nová izometrická presklená pestovateľská hala s viditeľnými záhonmi, zavlažovaním, nosnou konštrukciou a servisnou jednotkou.
+- [x] Sklad: nový automatizovaný sklad s výraznou nakladacou bránou, bočnou roletou, strešnou technológiou a stavovými svetlami.
+- [x] Rekreačné centrum: samostatná kolónna spoločenská budova s presklenou strechou, širokým vstupom a terasou.
+- [x] Tri SVG sprite-y napojené na building atlas indexy 7–9; existujúce mapovania 1–6 zachované.
+- [ ] Po CI vizuálne overiť mierku, zarovnanie a načítanie všetkých troch stavieb v Chromium; zatiaľ bez potvrdeného screenshot QA.
+- [ ] Nasledujúci balík: klinika, logistická kancelária a jadrový reaktor.
