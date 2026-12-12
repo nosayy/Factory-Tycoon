@@ -1028,3 +1028,5 @@ Používať tento formát a pridávať nový záznam chronologicky; staršie zá
 - [x] Nastavený limit 25 s na jeden test a 8 min na celú browser sadu, aby CI nečakalo neprimerane dlho.
 - [x] Zachované dva paralelné workery aj existujúce testovacie scenáre; test coverage sa tým neodstraňuje.
 - [ ] Po dokončení aktuálneho CI skontrolovať konkrétny prvý zlyhaný scenár a opraviť jeho príčinu.
+
+- [x] Hot-path doplnené o cache viditeľných HUD obdĺžnikov; DOM merania a computed-style čítania už neprebiehajú pri každom vykreslenom frame, ale spolu s HUD synchronizáciou 10× za sekundu.

@@ -456,6 +456,7 @@ let uiSyncTimer = 0;
 let layoutSyncTimer = 0;
 let hudSyncTimer = 0;
 let minimapSyncTimer = 0;
+let cachedHudRects = [];
 const machineAudioLevels = new Map();
 const beltAudioLevels = new Map();
 let machineAudioPrimed = false;
@@ -559,12 +560,13 @@ function loop(now) {
         layoutSyncTimer = 0;
         updateDisplayLayout(vw, vh);
       }
-      renderGame(ctx, state, vw, vh, { ...getGraphicsSettings(), hudRects: collectVisibleHudRects() });
+      renderGame(ctx, state, vw, vh, { ...getGraphicsSettings(), hudRects: cachedHudRects });
     }
     // DOM-heavy HUD and minimap work is intentionally decoupled from the render FPS.
     if (hudSyncTimer >= 0.1) {
       hudSyncTimer = 0;
       updateHud();
+      cachedHudRects = collectVisibleHudRects();
     }
     if (minimapSyncTimer >= 0.2) {
       minimapSyncTimer = 0;
@@ -654,5 +656,6 @@ function loop(now) {
 }
 
 updateHud();
+cachedHudRects = collectVisibleHudRects();
 menuApi?.openMenu?.();
 requestAnimationFrame(loop);
