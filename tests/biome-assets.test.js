@@ -22,10 +22,10 @@ test("terrain SVG atlas contains five complete, separate biome material cells", 
 
 test("vegetation SVG atlas contains five distinct biome-specific silhouettes", async () => {
   const svg = await readAtlas("../Assets/biome-decoration-atlas.svg");
-  assert.match(svg, /<svg[^>]*width="640"[^>]*height="128"/);
+  assert.match(svg, /<svg[^>]*width="1920"[^>]*height="128"/);
   assert.equal((svg.match(/<g transform="translate\(/g) || []).length, 5);
   for (let index = 0; index < motifs.length; index++) {
-    assert.ok(svg.includes(`translate(${index * 128})`), `${motifs[index]} needs a dedicated vegetation cell`);
+    assert.ok(svg.includes(`translate(${index * 384} 0)`), `${motifs[index]} needs three dedicated vegetation variants`);
   }
   assert.ok((svg.match(/<path/g) || []).length >= 10);
 });
