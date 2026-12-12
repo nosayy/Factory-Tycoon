@@ -632,6 +632,9 @@ test("basic automation materials can be prepared before production machines are 
   const { canUnlockResearch, craftManualRecipe } = await import("../Core/simulation.js");
   const state = createInitialState();
 
+  assert.equal(canUnlockResearch(state, "basic_automation"), false);
+  assert.equal(unlockResearch(state, "basic_automation"), false);
+  state.furnaceSite.completed = true;
   assert.equal(canUnlockResearch(state, "basic_automation"), true);
   assert.deepEqual(RESEARCH_NODES.basic_automation.cost, {
     iron_plate: 40,
