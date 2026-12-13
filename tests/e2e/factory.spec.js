@@ -769,7 +769,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     }
     await expect(page.locator('.cat-btn[data-cat="belts"]')).toHaveClass(/active/);
     await expect(page.locator("#build-submenu")).toBeHidden();
-    await page.locator("#btn-place").click();
+    await expect(page.locator("#btn-place")).toBeDisabled();
     await expect(page.locator("#gameCanvas")).toBeVisible();
   });
 
@@ -921,6 +921,9 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator("#build-submenu")).toBeHidden();
 
     // Recruiting is an actual economy action, not merely a rendered control.
+    await expect(page.locator("#btn-build-exit")).toBeVisible();
+    await activate(page.locator("#btn-build-exit"), isMobile);
+    await expect(page.locator("body")).not.toHaveClass(/build-mode/);
     await page.locator("#btn-management-open").click();
     const colonyTab = page.locator('#management-drawer [data-mgmt-tab="colony"]');
     await colonyTab.click();
