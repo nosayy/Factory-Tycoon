@@ -56,10 +56,17 @@ test.describe("Player astronaut visual validation", () => {
       ["a"], ["a", "w"], ["w"], ["d", "w"]
     ];
     for (const keys of directions) {
+      const before = await page.evaluate(() => window.__GAME_DEBUG__.snapshot().player);
       for (const key of keys) await page.keyboard.down(key);
-      await page.waitForTimeout(520);
+      await page.waitForFunction(({ x, y }) => {
+        const player = window.__GAME_DEBUG__?.snapshot?.()?.player;
+        return player && Math.hypot(player.x - x, player.y - y) > 0.05;
+      }, { x: before.x, y: before.y });
       for (const key of keys) await page.keyboard.up(key);
-      await page.waitForTimeout(100);
+      await page.waitForFunction(() => {
+        const player = window.__GAME_DEBUG__?.snapshot?.()?.player;
+        return player && (player.animState === "idle" || !player.moving);
+      });
     }
     await waitForRenderFrame(page);
     const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
@@ -367,7 +374,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await waitForRenderFrame(page);
     const firstFrame = await page.evaluate(() => document.querySelector("#gameCanvas")?.toDataURL("image/png"));
     await page.screenshot({ path: "/tmp/work-fix.png", animations: "disabled" });
-    await page.waitForTimeout(1500);
+    await page.waitForFunction((frame) => document.querySelector("#gameCanvas")?.toDataURL("image/png") !== frame, firstFrame);
     const laterFrame = await page.evaluate(() => document.querySelector("#gameCanvas")?.toDataURL("image/png"));
     expect(laterFrame).not.toBe(firstFrame);
     await mkdir("screenshots", { recursive: true });
@@ -695,7 +702,6 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#factory-debug-close").click();
     await expect(page.locator("#factory-debug-panel")).toBeHidden();
 
-    await page.waitForTimeout(1200);
     await page.locator("#btn-menu-toggle").click();
     await page.locator('[data-menu-go="continue"]').click();
     await expect(page.locator('#continue-save-slots [data-save-slot="1"]')).toBeEnabled();
@@ -715,7 +721,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(before?.player).toBeTruthy();
 
     await page.keyboard.down("d");
-    await page.waitForTimeout(650);
+    await page.waitForFunction((x) => {
+      const player = window.__GAME_DEBUG__?.snapshot?.()?.player;
+      return player && player.x > x + 0.05;
+    }, before.player.x);
     await page.keyboard.up("d");
     const moved = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(moved.player.x > before.player.x || moved.player.y !== before.player.y).toBeTruthy();
@@ -850,10 +859,8 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await actionButton.click();
     const firstMineProgress = await page.evaluate(() => window.__factoryDebugSnapshot?.().player.mineProgress);
     expect(firstMineProgress).toBeGreaterThan(0);
-    await page.waitForTimeout(120);
     for (let tap = 1; tap < 8; tap++) {
       await actionButton.click();
-      await page.waitForTimeout(120);
     }
     await expect.poll(async () => {
       const current = await page.evaluate(() => window.__factoryDebugSnapshot?.());
@@ -938,7 +945,10 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(initial.credits).toBe(150);
 
     await page.keyboard.down("d");
-    await page.waitForTimeout(180);
+    await page.waitForFunction((x) => {
+      const player = window.__GAME_DEBUG__?.snapshot?.()?.player;
+      return player && player.x > x + 0.1;
+    }, initial.player.x);
     await page.keyboard.up("d");
     const moved = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(moved.player.x).toBeGreaterThan(initial.player.x + 0.1);
@@ -974,7 +984,11 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await page.locator("#btn-menu-toggle").click();
     await expect(page.locator("#main-menu")).toBeVisible();
     const pausedAt = await page.evaluate(() => window.__factoryDebugSnapshot?.().environmentElapsed);
-    await page.waitForTimeout(800);
+    const tickAtPause = await page.evaluate(() => window.__GAME_DEBUG__.snapshot().tick);
+    await page.waitForFunction(({ tick, elapsed }) => {
+      const snapshot = window.__GAME_DEBUG__?.snapshot?.();
+      return snapshot && snapshot.tick > tick + 5 && snapshot.state.environmentElapsed === elapsed;
+    }, { tick: tickAtPause, elapsed: pausedAt });
     const pausedAfter = await page.evaluate(() => window.__factoryDebugSnapshot?.().environmentElapsed);
     expect(pausedAfter).toBe(pausedAt);
     await page.keyboard.press("Escape");
