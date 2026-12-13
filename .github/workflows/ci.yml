@@ -124,7 +124,8 @@ jobs:
         run: npm run build
       - name: Run complete game test suite
         if: always()
-        run: npm test      - name: Capture five-biome screenshot tour first
+        run: npm test
+      - name: Capture five-biome screenshot tour first
         continue-on-error: true
         if: always() && (steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success')
         run: npx playwright test --project=desktop-chromium --grep "visual tour" --retries=0
