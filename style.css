@@ -3486,7 +3486,7 @@ html.debug-mode #factory-debug-panel #factory-debug-copy-fallback.hidden {
 #hud-bottom .cat-btn.active,#build-submenu .build-btn.active {border-color:#67e8f9 !important;box-shadow:0 0 13px rgba(56,189,248,.32),inset 0 0 14px rgba(56,189,248,.12);}
 body.build-mode #joystick-zone,body.build-mode #btn-action,body.build-mode #tutorial-box,body.build-mode #task-collapse,body.build-mode #hud-controls #btn-backpack,body.build-mode #hud-controls #btn-guide,body.build-mode #hud-controls #btn-menu-toggle,body.build-mode #btn-build-mode {display:none !important;}
 body.build-mode #hud-controls {top:50% !important;right:calc(10px + var(--safe-right)) !important;bottom:auto !important;transform:translateY(-50%);width:62px !important;background:rgba(4,13,24,.82);}
-body.build-mode #hud-controls #btn-rotate,body.build-mode #hud-controls #btn-place,body.build-mode #hud-controls #btn-cancel-move,body.build-mode #hud-controls #btn-zoom-in,body.build-mode #hud-controls #btn-zoom-out {display:flex !important;}
+body.build-mode #hud-controls #btn-rotate,body.build-mode #hud-controls #btn-place,body.build-mode #hud-controls #btn-cancel-move,body.build-mode:not([data-layout^="phone-"]) #hud-controls #btn-zoom-in,body.build-mode:not([data-layout^="phone-"]) #hud-controls #btn-zoom-out {display:flex !important;}
 body.build-mode #btn-rotate {order:1;}
 body.build-mode #btn-place {order:2;border-color:rgba(16,185,129,.8) !important;color:#6ee7b7 !important;}
 body.build-mode #btn-cancel-move {order:3;background:rgba(65,13,19,.95) !important;border-color:rgba(239,68,68,.75) !important;}
