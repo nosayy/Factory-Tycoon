@@ -27,3 +27,13 @@ If Playwright CLI/MCP or a runnable browser is unavailable in the current enviro
 - Providers are registered by `main.js`; do not expose mutable game objects, credentials, or room secrets.
 - Clear bridge-captured errors only when a test explicitly starts a new diagnostic phase.
 - Keep the bridge lightweight and avoid per-frame DOM scans; overlap checks run only when requested.
+
+
+## Screenshot-free AI test surface
+
+- The bridge exposes live JSON providers for game state, player, entities, economy, network, modal state, UI bounds/clipping, world ASCII map, and invariant violations.
+- Use `window.__GAME_DEBUG__.snapshot()` as the first diagnostic artifact; use `window.__GAME_DEBUG__.asciiMap()` for spatial context. Do not require screenshots for logical, map, layout-boundary, or multiplayer-state checks.
+- QA actions are explicit and bounded: `act.addMoney(amount)`, `act.teleport(x,y)`, `act.fastForward(seconds)` (maximum 30 seconds), and `act.openModal(name)`. They are intended only for automated development tests. Mutating actions reject multiplayer clients to avoid desynchronizing host-authoritative state.
+- Test multiplayer through the live network provider and dedicated host/client browser contexts; never fabricate peer IDs, connection state, or room credentials through the bridge.
+- Assert `snapshot.brokenRules` is empty, `snapshot.errors` is empty, and `snapshot.uiOverlaps` is empty for each tested screen. Also assert `snapshot.uiLayout.clipped` is empty where the active screen is expected to fit the viewport.
+- Screenshots are optional final review evidence only, not a prerequisite or substitute for state, map, layout, and interaction assertions.
