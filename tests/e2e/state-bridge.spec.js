@@ -36,8 +36,36 @@ test("State Bridge exposes live JSON diagnostics without screenshots", async ({ 
   expect(Array.isArray(snapshot.modals)).toBe(true);
   expect(Array.isArray(snapshot.uiOverlaps)).toBe(true);
   expect(Array.isArray(snapshot.errors)).toBe(true);
+  expect(snapshot.brokenRules).toEqual([]);
+  expect(snapshot.ok).toBe(true);
+  expect(typeof snapshot.uiLayout).toBe("object");
+  expect(typeof snapshot.uiLayout.viewport.width).toBe("number");
+  expect(typeof snapshot.asciiMap).toBe("undefined"); // map is exposed through the dedicated bridge method
+  const map = await page.evaluate(() => window.__GAME_DEBUG__.asciiMap());
+  expect(map).toContain("P");
+  expect(map).toContain("Legend:");
+  expect(snapshot.player.x).toBeGreaterThanOrEqual(0);
+  expect(snapshot.player.y).toBeGreaterThanOrEqual(0);
 
   const overlaps = await page.evaluate(() => window.__GAME_DEBUG__.checkUiOverlaps());
   expect(Array.isArray(overlaps)).toBe(true);
+  const before = await page.evaluate(() => window.__GAME_DEBUG__.snapshot());
+  const actionResult = await page.evaluate(() => {
+    const beforeCredits = window.__GAME_DEBUG__.snapshot().state.credits;
+    const ok = window.__GAME_DEBUG__.act.addMoney(7);
+    return { ok, beforeCredits, afterCredits: window.__GAME_DEBUG__.snapshot().state.credits };
+  });
+  expect(actionResult.ok).toBe(true);
+  expect(actionResult.afterCredits).toBe(actionResult.beforeCredits + 7);
+  const teleportResult = await page.evaluate(() => window.__GAME_DEBUG__.act.teleport(20, 20));
+  expect(teleportResult).toBe(true);
+  const moved = await page.evaluate(() => window.__GAME_DEBUG__.snapshot().player);
+  expect(moved.x).toBe(20);
+  expect(moved.y).toBe(20);
+  const modalOpened = await page.evaluate(() => window.__GAME_DEBUG__.act.openModal("management"));
+  expect(modalOpened).toBe(true);
+  const modalSnapshot = await page.evaluate(() => window.__GAME_DEBUG__.snapshot());
+  expect(modalSnapshot.modals).toContain("management-drawer");
+  await page.evaluate(() => window.__GAME_DEBUG__.act.openModal("menu"));
   expect(consoleErrors).toEqual([]);
 });
