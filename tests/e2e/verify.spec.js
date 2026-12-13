@@ -63,6 +63,60 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   // Research must retain a real scroll viewport in portrait and short landscape.
   await page.locator("#btn-management-open").click();
   await page.locator('#management-drawer [data-mgmt-tab="research"]').click();
+
+  const inspectManagementHeader = async (expectHorizontalScroll) => {
+    const header = await page.evaluate(() => {
+      const root = document.querySelector("#management-drawer");
+      const headerEl = document.querySelector("#mgmt-header");
+      const topLine = headerEl?.querySelector(".mgmt-header__topline");
+      const brand = topLine?.querySelector(".mgmt-header__brand");
+      const title = brand?.querySelector(".mgmt-brand-copy strong");
+      const close = topLine?.querySelector("#btn-close-mgmt");
+      const nav = headerEl?.querySelector(".mgmt-nav");
+      const tabs = [...(nav?.querySelectorAll(".mgmt-nav__tab") || [])];
+      const rect = (el) => {
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+      };
+      return {
+        titleText: title?.textContent?.trim() || "",
+        titleClipped: Boolean(title && title.scrollWidth > title.clientWidth + 1),
+        brand: rect(brand),
+        title: rect(title),
+        close: rect(close),
+        topLine: rect(topLine),
+        header: rect(headerEl),
+        nav: rect(nav),
+        navClientWidth: nav?.clientWidth || 0,
+        navScrollWidth: nav?.scrollWidth || 0,
+        tabs: tabs.map(rect)
+      };
+    });
+    expect(header.titleText).toBe("MANAŽMENT");
+    expect(header.titleClipped, JSON.stringify(header)).toBe(false);
+    expect(header.close.left).toBeGreaterThanOrEqual(header.brand.right - 1);
+    expect(header.close.right).toBeLessThanOrEqual(header.topLine.right + 1);
+    expect(header.close.top).toBeGreaterThanOrEqual(header.topLine.top - 1);
+    expect(header.close.bottom).toBeLessThanOrEqual(header.topLine.bottom + 1);
+    expect(header.tabs.length).toBeGreaterThan(0);
+    for (const tab of header.tabs) {
+      expect(tab.height, JSON.stringify(header)).toBeGreaterThan(0);
+      expect(tab.top).toBeGreaterThanOrEqual(header.nav.top - 1);
+      expect(tab.bottom).toBeLessThanOrEqual(header.nav.bottom + 1);
+    }
+    if (expectHorizontalScroll) {
+      expect(header.navScrollWidth).toBeGreaterThan(header.navClientWidth);
+    }
+  };
+
+  for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 412, height: 915 }]) {
+    await page.setViewportSize(viewport);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect.poll(() => page.evaluate(() => document.body.dataset.layout)).toBe("phone-portrait");
+    await inspectManagementHeader(true);
+  }
+
   const researchList = page.locator("#mgmt-scroll-body .research-list");
   await expect(researchList).toBeVisible();
   await expect(researchList.locator(".research-node").first()).toBeVisible();
@@ -72,6 +126,7 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   await page.setViewportSize({ width: 844, height: 390 });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await expect.poll(() => page.evaluate(() => document.body.dataset.layout)).toBe("phone-landscape");
+  await inspectManagementHeader(false);
   const landscapeResearch = await researchList.evaluate((el) => {
     const drawer = document.querySelector("#management-drawer");
     const body = document.querySelector("#mgmt-scroll-body");
