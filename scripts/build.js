@@ -8,6 +8,7 @@ const entries = [
   "index.html",
   "style.css",
   "main.js",
+  "sfx.js",
   "Core",
   "Data",
   "Render",
@@ -83,6 +84,7 @@ for (const requiredAsset of ["style.css", "lib/peerjs.min.js", "main.js"]) {
 
 const jsFiles = [
   path.join(output, "main.js"),
+  path.join(output, "sfx.js"),
   ...await collectJavaScript(path.join(output, "Core")),
   ...await collectJavaScript(path.join(output, "Data")),
   ...await collectJavaScript(path.join(output, "Render")),
