@@ -5,8 +5,7 @@ Date: 2026-12-13 | Branch: main
 - Debug bridge exposes live network state; no-op providers and fake QA cheats removed.
 - `npm run verify`: real boot/state/UI/movement; `npm run verify:coop`: two-player relay E2E.
 - Removed Playwright fixed waits; tests use real UI actions and state conditions.
-- Fixed mobile dock overlap, host `player_move` relay allowlist and missing root `sfx.js` build inclusion.
-- Phone zoom +/- hidden; pinch remains; tablet/PC controls retained (CI passed).
+- Fixed mobile dock overlap, host `player_move` relay allowlist, missing root `sfx.js`; phone zoom +/- hidden (pinch remains; tablet/PC retained).
 - Research default is full directory (`all`); no filter selected on entry.
 - CI on 9047a23: Pages deploy PASS; static/build/unit PASS; Co-op E2E PASS; main verify FAIL.
 - CI previously measured research viewport at 30px (scrollHeight 695px); scroll itself worked.
