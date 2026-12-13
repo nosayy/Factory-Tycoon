@@ -168,6 +168,7 @@ window.__GAME_DEBUG__?.register({
       selectedBuildingId: state.selectedBuildingId || null, movingBuildingId: state.movingBuildingId || null,
       zoom: Number(state.zoom) || 1, layout: document.body.dataset.layout || null,
       debugBalance: { ...(state.debugBalance || { furnaceProductionMultiplier: 1, incomeMultiplier: 1 }) },
+      activeOrderId: state.orders?.activeId || null, completedOrders: Number(state.orders?.completed) || 0,
       statusMessage: state.statusMessage || "",
       environmentElapsed: Number(state.environment?.elapsed) || 0,
       weather: state.environment?.weather || "unknown",
@@ -196,6 +197,7 @@ window.__GAME_DEBUG__?.register({
         deposits: Array.isArray(state.deposits) ? state.deposits.length : 0,
         ruins: Array.isArray(state.ruins) ? state.ruins.length : 0,
         remotePlayerActive: Boolean(state.remotePlayer?.active),
+        remotePlayer: state.remotePlayer?.active ? { x: Number(state.remotePlayer.x), y: Number(state.remotePlayer.y), targetX: Number(state.remotePlayer.targetX), targetY: Number(state.remotePlayer.targetY), animState: state.remotePlayer.animState || "idle" } : null,
         structures: ["hub", "furnaceSite", "marketPost", "expeditionPad", "launchPad"]
           .filter((key) => state[key]).map((key) => ({ id: key, x: state[key].x, y: state[key].y, w: state[key].w, h: state[key].h }))
       };
@@ -207,14 +209,29 @@ window.__GAME_DEBUG__?.register({
       playerInventory: { ...(state.player?.inventory || {}) },
       colony: { morale: Number(state.colony?.morale) || 0, rations: Number(state.colony?.rations) || 0, housing: Number(state.colony?.housing) || 0 }
     }),
-    network: () => ({
-      role: coopManager?.role || "none", transport: coopManager?.transport || "none",
-      status: state.coopStatus || "Singleplayer",
-      connections: Array.isArray(coopManager?.connections) ? coopManager.connections.length : 0,
-      peerOpen: Boolean(coopManager?.peer?.open), peerDisconnected: Boolean(coopManager?.peer?.disconnected),
-      dataConnectionOpen: Boolean(coopManager?.conn?.open),
-      remotePlayerActive: Boolean(state.remotePlayer?.active)
-    }),
+    network: () => {
+      const role = coopManager?.role || "none";
+      const hostPeers = Array.isArray(coopManager?.connections)
+        ? coopManager.connections.filter((connection) => Boolean(connection?.open)).length
+        : 0;
+      const clientConnected = role === "client" && Boolean(coopManager?.conn?.open);
+      const peerCount = role === "host" ? hostPeers : (clientConnected ? 1 : 0);
+      return {
+        role,
+        roomId: role === "host" ? (coopManager?.myId || "") : (role === "client" ? (coopManager?._roomCode || "") : ""),
+        transport: coopManager?.transport || "none",
+        connected: peerCount > 0,
+        peerCount,
+        lastPacketTick: Number(coopManager?.lastPacketTick) || 0,
+        lastPacketAt: Number(coopManager?.lastPacketAt) || 0,
+        status: state.coopStatus || "Singleplayer",
+        connections: peerCount,
+        peerOpen: Boolean(coopManager?.peer?.open),
+        peerDisconnected: Boolean(coopManager?.peer?.disconnected),
+        dataConnectionOpen: Boolean(coopManager?.conn?.open),
+        remotePlayerActive: Boolean(state.remotePlayer?.active)
+      };
+    },
     modals: () => ["main-menu", "colony-guide", "management-drawer", "satisfactory-drawer", "transfer-modal", "minimap-panel", "factory-debug-panel"]
       .filter((id) => {
         const element = document.getElementById(id);
@@ -280,20 +297,6 @@ window.__GAME_DEBUG__?.register({
     }
   },
   act: {
-    addMoney: (amount) => {
-      const value=Number(amount);
-      if (!window.__GAME_DEBUG__?.qaEnabled || (coopManager?.role && coopManager.role !== "none") || !Number.isFinite(value) || value === 0 || Math.abs(value)>1000000) return false;
-      const next=Number(state.credits)+value;
-      if (!Number.isFinite(next) || next<0) return false;
-      state.credits=next; updateHud(); return true;
-    },
-    teleport: (x,y) => {
-      const nx=Number(x), ny=Number(y), size=Number(state.mapSize)||80;
-      if (!window.__GAME_DEBUG__?.qaEnabled || (coopManager?.role && coopManager.role !== "none") || !Number.isFinite(nx) || !Number.isFinite(ny) || nx<0 || ny<0 || nx>=size || ny>=size || !state.player) return false;
-      state.player.x=nx; state.player.y=ny; state.playerMoveTarget=null; state.playerPath=[];
-      state.camera={x:nx,y:ny}; state.cameraFocus=null; state.player.animState="idle";
-      state.statusMessage="QA teleport"; updateHud(); return true;
-    },
     fastForward: (seconds) => {
       const total=Number(seconds);
       if (!window.__GAME_DEBUG__?.qaEnabled || (coopManager?.role && coopManager.role !== "none") || !Number.isFinite(total) || total<=0 || total>30) return false;
@@ -323,15 +326,6 @@ window.__GAME_DEBUG__?.register({
       state.debugBalance = { ...(state.debugBalance || {}), incomeMultiplier: multiplier };
       return true;
     },
-    openModal: (name) => {
-      switch(String(name||"").toLowerCase()) {
-        case "menu": menuApi?.openMenu?.(); return Boolean(menuApi?.isMenuOpen?.());
-        case "management": managementApi?.openDrawer?.(); return Boolean(managementApi?.isOpen?.());
-        case "guide": guideApi?.open?.(); return Boolean(guideApi?.isOpen?.());
-        case "inventory": inventoryApi?.openDrawer?.(); return Boolean(inventoryApi?.isOpen?.());
-        default: return false;
-      }
-    }
   }
 });
 
