@@ -496,6 +496,7 @@ html, body {
 
 .hidden,
 #management-drawer.hidden,
+#management-drawer.management-drawer--research.hidden,
 #satisfactory-drawer.hidden,
 #transfer-modal.hidden,
 #hud-order.hidden {
