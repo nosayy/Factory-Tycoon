@@ -150,7 +150,7 @@
 
 ## 7. Aktuálny najbližší pracovný postup — striktne v tomto poradí
 
-1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny. [~] CI opakovane nameralo len 80 px. Skrytie sekundárneho textu nepomohlo, pretože príčinou bolo nesprávne vnorené flex/grid výškové rozdelenie: body bol block/grid item a research list nedostal voľnú výšku. Commit `5005a749` obnovuje súvislý flex stĺpec drawer → body → console → list; čaká na nové CI. Potom skontrolovať orezaný nadpis MANAŽMENT a navigáciu.
+1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny. [~] Opakované merania potvrdili, že samotné flex rozloženie stále nechávalo zoznam iba 30 px. Commit `a29adfe` preto nahrádza krátky landscape výskumný panel explicitnou trojriadkovou CSS Grid štruktúrou: hlavička / pružný obsah / pevný footer; samotný výskumný obsah má vlastný riadok `minmax(0,1fr)`. Commit `4bfe9d8` dopĺňa diagnostiku výšok všetkých rodičov do Playwright testu. Čaká na CI; po úspechu skontrolovať orezaný nadpis MANAŽMENT a navigáciu.
 2. **Inventár v portrait:** opraviť vrstvenie/umiestnenie modalu; `#hud-top` prekrýva `#btn-close-inv` a blokuje klik.
 3. **Build Mode:** rozlíšiť testovacie chyby od herných. Test používa `#btn-build-mode` aj pri aktívnom Build Mode, hoci UI má samostatné `#btn-build-exit`; preveriť návrat do hry, floating rotate pointerup a stav podmenu. Neoslabovať test bez potvrdenia správania.
 4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
@@ -188,3 +188,10 @@ Teraz nepridávať nové kampane, ďalšie budovy, potrubia/kvapaliny, ďalšie 
 - CI na `a06c241924ce0a23f958eeb0a4c948e66d9e91e5`: statické/build/unit PASS (562), Co-op E2E PASS; `verify` FAIL, research list ostal 80 px. CSS skrytie textu nebolo dostatočné.
 - Root cause podľa CSS cascade: posledný override zmenil research body na `display:block` a drawer na grid, čím sa rozbilo očakávané flex výškové prideľovanie medzi body a research list.
 - [~] `5005a749ecedc5de0755e3c2e1fd6d4db9a237a0`: v krátkom landscape obnovený flex stĺpec pre drawer/body/console/list; list má `height:0; flex:1` aby dostal zvyšnú výšku bez min-content tlaku. Čaká na Playwright CI.
+
+
+### Aktuálny záznam — research landscape grid oprava (13. 12. 2026)
+- CI log z runu `49098030537` potvrdil presnú príčinu predchádzajúceho zlyhania: research list mal `height=30px`, `scrollHeight=695px`, `overflowY=auto`; teda scroll existoval, ale viewport bol stlačený.
+- [~] Commit `a29adfeb771aa72b2a2b42c92e70988bd9f6a9d9`: krátky landscape research drawer má explicitný CSS Grid s tromi riadkami (header / obsah / footer); research console má samostatný pružný riadok pre zoznam. Starý flex override bol nahradený, nie doplnený ďalším override-om.
+- [~] Commit `4bfe9d8306a0bbe4204561e63de72db248dc4980`: Playwright zaznamená výšku a computed layout drawer/header/body/console/hero/footer, aby ďalšie zlyhanie ukázalo konkrétny článok reťazca.
+- Ďalší krok: vyhodnotiť nové CI; neoznačiť výskum za opravený, kým landscape viewport nebude nad 100 px a scroll test neprejde.
