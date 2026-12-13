@@ -163,7 +163,7 @@
 
 /* Phone landscape: compact top rail, left task card, right command rail,
    player movement on the left and contextual action in a separate safe zone. */
-@media (max-width: 900px) and (orientation: landscape) {
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 559px) {
   #hud-top {
     top: calc(6px + var(--safe-top)) !important;
     left: calc(8px + var(--safe-left)) !important;

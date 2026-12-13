@@ -189,6 +189,19 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
     await expect(inventory).toBeHidden();
   }
 
+
+  // A 900x600 tablet landscape must not inherit the compact phone landscape HUD.
+  await page.setViewportSize({ width: 900, height: 600 });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const tabletLandscape = await page.evaluate(() => ({
+    layout: document.body.dataset.layout,
+    controlsWidth: getComputedStyle(document.getElementById("hud-controls")).width,
+    controlsDisplay: getComputedStyle(document.getElementById("hud-controls")).display
+  }));
+  expect(tabletLandscape.layout).toBe("tablet-landscape");
+  expect(tabletLandscape.controlsWidth).toBe("176px");
+  expect(tabletLandscape.controlsDisplay).toBe("grid");
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
