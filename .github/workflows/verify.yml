@@ -45,6 +45,11 @@ jobs:
         run: npx playwright install chromium
       - name: Run fast real-game verification
         run: npm run verify
+      - name: Run Build Mode interaction regressions
+        run: >
+          npx playwright test tests/e2e/factory.spec.js
+          --grep "build mode separates construction from player gameplay|plávajúce tlačidlo otočenia reaguje|klávesnica, rotácia, zoom a kategórie ovládania menia herný stav|zámok výstavby a skutočná akcia verbovania kolonistu"
+          --workers=1 --reporter=line
       - name: Run real two-player multiplayer verification
         if: always()
         run: npm run verify:coop
