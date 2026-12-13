@@ -4145,14 +4145,13 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
 }
 
 
-/* Phone UX: pinch gestures replace dedicated zoom buttons on small touch screens. */
-@media (max-width: 600px) {
-  body[data-layout="phone-portrait"] #btn-zoom-in,
-  body[data-layout="phone-portrait"] #btn-zoom-out,
-  body[data-layout="phone-landscape"] #btn-zoom-in,
-  body[data-layout="phone-landscape"] #btn-zoom-out {
-    display: none !important;
-  }
+/* Phone UX: pinch gestures replace dedicated zoom buttons in both phone orientations,
+   regardless of the landscape viewport width. Tablets and desktop retain the buttons. */
+body[data-layout="phone-portrait"] #btn-zoom-in,
+body[data-layout="phone-portrait"] #btn-zoom-out,
+body[data-layout="phone-landscape"] #btn-zoom-in,
+body[data-layout="phone-landscape"] #btn-zoom-out {
+  display: none !important;
 }
 
 
