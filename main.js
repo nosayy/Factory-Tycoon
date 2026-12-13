@@ -307,7 +307,7 @@ window.__GAME_DEBUG__?.register({
       }
     }
   }
-});;
+});
 
 let fatalError = "";
 try {
