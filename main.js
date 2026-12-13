@@ -167,6 +167,8 @@ window.__GAME_DEBUG__?.register({
       selectedBuildingId: state.selectedBuildingId || null, movingBuildingId: state.movingBuildingId || null,
       zoom: Number(state.zoom) || 1, layout: document.body.dataset.layout || null,
       statusMessage: state.statusMessage || "",
+      environmentElapsed: Number(state.environment?.elapsed) || 0,
+      weather: state.environment?.weather || "unknown",
       pausedByUi: Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.())
     }),
     player: () => state.player ? ({
