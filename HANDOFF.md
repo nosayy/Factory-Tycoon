@@ -8,7 +8,7 @@ Date: 2026-12-13 | Branch: main
 - Fixed mobile dock overlap, host `player_move` relay allowlist and missing root `sfx.js` build inclusion.
 - Phone zoom +/- hidden; pinch remains; tablet/PC controls retained (CI passed).
 - Research default is full directory (`all`); no filter selected on entry.
-- CI on 8a3e399: static/build/unit PASS (562); co-op E2E PASS; main verify FAIL: landscape research viewport was 80px.
-- CSS commit 4c0ae6a hides secondary research hero text/stats in short landscape; main heading remains.
-- Playwright commit bdc1ebe requires >100px research viewport and actual scrolling; fresh CI pending.
+- CI on a06c241: static/build/unit PASS (562); co-op E2E PASS; main verify FAIL: research list stayed 80px.
+- Hiding research hero text did not help; root cause is broken flex/grid height allocation in short-landscape CSS.
+- Commit 5005a74 restores a continuous flex column from drawer to scroll list; fresh CI pending.
 - After green CI: inspect management title/nav clipping, then portrait inventory close-button layering.
