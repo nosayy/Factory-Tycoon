@@ -99,6 +99,13 @@
       return true;
     },
     snapshot() {
+      const state = safeRead(providers.gameState, {});
+      const player = safeRead(providers.player, null);
+      const entitiesSummary = safeRead(providers.entities, {});
+      const economy = safeRead(providers.economy, null);
+      const network = safeRead(providers.network, null);
+      const modals = safeRead(providers.modals, []);
+      const uiLayout = safeRead(providers.uiLayout, {});
       const brokenRules = safeRead(providers.invariants, ["invariants provider unavailable"]);
       const errors = runtimeErrors.map((entry) => ({ ...entry }));
       return {
@@ -106,13 +113,7 @@
         tick: tickCount, fps,
         viewport: { w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1 },
         canvas: (() => { const c = document.querySelector("#gameCanvas, canvas"); return c ? { w: c.width, h: c.height } : null; })(),
-        state: safeRead(providers.gameState, {}),
-        player: safeRead(providers.player, null),
-        entitiesSummary: safeRead(providers.entities, {}),
-        economy: safeRead(providers.economy, null),
-        network: safeRead(providers.network, null),
-        modals: safeRead(providers.modals, []),
-        uiLayout: safeRead(providers.uiLayout, {}),
+        state, player, entitiesSummary, economy, network, modals, uiLayout,
         uiOverlaps: checkUiOverlaps(),
         brokenRules: Array.isArray(brokenRules) ? brokenRules : ["invariants provider must return an array"],
         errors
