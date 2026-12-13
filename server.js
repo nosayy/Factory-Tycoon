@@ -254,7 +254,7 @@ app.post('/api/coop/send', (req, res) => {
     res.status(429).json({ ok: false, error: 'host_rate_limited' });
     return;
   }
-  if (!['state_sync', 'client_action_ack', 'room_full'].includes(payload.type)) {
+  if (!['state_sync', 'client_action_ack', 'room_full', 'player_move'].includes(payload.type)) {
     res.status(400).json({ ok: false, error: 'host_message_type_denied' });
     return;
   }
