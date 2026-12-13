@@ -44,6 +44,9 @@ If Playwright CLI/MCP or a runnable browser is unavailable in the current enviro
 - Test multiplayer through the live network provider and dedicated host/client browser contexts; never fabricate peer IDs, connection state, or room credentials through the bridge.
 - Assert `snapshot.brokenRules` is empty, `snapshot.errors` is empty, and `snapshot.uiOverlaps` is empty for each tested screen. Also assert `snapshot.uiLayout.clipped` is empty where the active screen is expected to fit the viewport.
 - Screenshots are optional final review evidence only, not a prerequisite or substitute for state, map, layout, and interaction assertions.
+- The dedicated `.github/workflows/verify.yml` workflow runs `npm run verify` on every push and pull request targeting `main`; keep it independent of optional visual-evidence steps.
+- `sfx.js` is the game-facing procedural SFX API. Reuse the existing Web Audio engine and the existing audio settings Mute control; do not add external audio assets.
+- The live debug tuner is available only under `?debug=1`. Its speed, zoom, furnace-timing and selling-income controls must remain bounded, single-player only where they mutate simulation/economy, and must target real state variables.
 
 
 ## HANDOFF protocol
