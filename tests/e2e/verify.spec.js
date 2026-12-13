@@ -63,7 +63,7 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   // Capture real gameplay HUD baselines on supported portrait phone widths.
   // These are uploaded by CI so geometry and actual pixels can be reviewed together.
   const { mkdir } = await import("node:fs/promises");
-  await mkdir("test-results/hud-baseline", { recursive: true });
+  await mkdir("artifacts/hud-baseline/desktop", { recursive: true });
   for (const viewport of [
     { width: 360, height: 800 },
     { width: 390, height: 844 },
@@ -86,7 +86,7 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
         nodes: Object.fromEntries(ids.map((id) => [id, rect(id)])) };
     });
     console.log("PORTRAIT_HUD_BASELINE " + JSON.stringify(geometry));
-    await page.screenshot({ path: `test-results/hud-baseline/portrait-${viewport.width}x${viewport.height}.png` });
+    await page.screenshot({ path: `artifacts/hud-baseline/desktop/portrait-${viewport.width}x${viewport.height}.png` });
   }
 
   // Capture expanded minimap separately, then restore the compact live preview.
@@ -94,7 +94,7 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.locator("#minimap-canvas").click({ position: { x: 70, y: 70 } });
   await expect(page.locator("#minimap-panel")).toHaveClass(/expanded/);
-  await page.screenshot({ path: "test-results/hud-baseline/portrait-minimap-expanded-390x844.png" });
+  await page.screenshot({ path: "artifacts/hud-baseline/desktop/portrait-minimap-expanded-390x844.png" });
   await page.locator("#btn-minimap-close").click();
   await expect(page.locator("#minimap-panel")).not.toHaveClass(/expanded/);
   const hiddenDisplay = await page.locator("#minimap-panel").evaluate((el) => {
