@@ -152,7 +152,7 @@
 
 1. **Manažment/Výskum:** [x] Kompletný zoznam sa otvára bez aktívneho filtra. [x] Krátky landscape research panel má použiteľný scroll viewport (98 px, scrollHeight 668 px), skutočný scroll a správne zatváranie. Opravené skrytie draweru: grid režim už neprebíja stav `.hidden`. [x] Hlavička a navigácia automaticky kontrolované na 360×800, 390×844, 412×915 a 844×390; názov, zatváracie tlačidlo a vertikálne hranice navigácie sa neorezávajú.
 2. **Inventár v portrait:** [x] Potvrdená príčina: `#satisfactory-drawer` mal z-index 32, kým `#hud-top` mal z-index 60, preto horný HUD prekrýval zatváracie tlačidlo. Drawer má teraz z-index 85. Playwright overil skutočný hit-test aj zatvorenie na 360×800, 390×844 a 412×915.
-3. **Build Mode / Player Mode:** [~] Zjednotený reset vstupov pri oboch prechodoch; Player Mode čistí stavebný nástroj, výber, náhľad a podmenu. [~] Drag-presun budov aj ťahanie pásov/demolácie sú výslovne blokované mimo Build Mode. [ ] Rozšírený Playwright test musí potvrdiť návrat pohybu hráča a nulové stavanie po prepnutí; potom overiť dotykové a klávesnicové cesty.
+3. **Build Mode / Player Mode:** [~] Zjednotený reset vstupov pri oboch prechodoch; Player Mode čistí stavebný nástroj, výber, náhľad a podmenu. [~] Drag-presun budov aj ťahanie pásov/demolácie sú výslovne blokované mimo Build Mode. [ ] Rozšírený Playwright test musí potvrdiť návrat pohybu hráča a nulové stavanie po prepnutí; potom overiť dotykové a klávesnicové cesty. **Práca pozastavená na žiadosť používateľa do opravy/zosúladenia agentov; zatiaľ nerobiť ďalšie herné ani testovacie úpravy.**
 4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
 5. **Portrait bežné hranie + Build Mode:** opraviť konkrétne prekrytia a dotykové hitboxy, potom screenshoty.
 6. **Portrait Manažment/Výskum/Inventár/Menu:** každú obrazovku overiť samostatne na 360×800, 390×844 a 412×915.
@@ -227,3 +227,12 @@ Teraz nepridávať nové kampane, ďalšie budovy, potrubia/kvapaliny, ďalšie 
 - Všetky stavebné drag gestá, výber kategórie a potvrdenie stavby majú explicitnú podmienku aktívneho Build Mode.
 - CI pred poslednou opravou: 8/8 cielených desktop+mobile Build Mode testov, 1/1 co-op test, static/unit, build a Pages deploy PASS. Commit `5daa7ad` čaká na nové cielené aj plné overenie.
 - Ďalší krok: test po prepnutí do Player Mode musí potvrdiť nulovú zmenu počtu budov, skryté stavebné ovládanie a obnovený pohyb hráča; potom vykonať plnú regresiu.
+
+
+### Pozastavenie vývoja — oprava agentov (13. 12. 2026)
+- Používateľ výslovne požiadal zapísať aktuálny stav do plánu a nepokračovať v úpravách hry, pretože potrebuje najskôr opraviť/zosúladiť agentov.
+- **STOP: žiadne ďalšie zmeny herného kódu, testov, CSS, assetov ani ďalšie vývojové úlohy**, kým používateľ nepotvrdí, že agenti sú opravení a práca môže pokračovať.
+- Posledný herný kód: commit `5daa7ad38bb3e7468ab795b96efb65e775038620`; rozšírený test a dokumentácia sú v commite `c1d4b5dfa3dfe091f2db69b33318182c4d278217`.
+- Build Mode / Player Mode oprava a rozšírená regresia zostávajú **neoverené**; neoznačovať ich za hotové. Predchádzajúce 8/8 testov sa týkali staršej verzie a nepotvrdzujú túto opravu.
+- Po obnovení práce najskôr zistiť výsledok CI pre commit `c1d4b5d`, potom pokračovať výhradne po výslovnom pokyne používateľa.
+- Toto pozastavenie nemení priority projektu: hrateľnosť a funkčnosť majú prednosť pred vizuálnym redizajnom a novými funkciami.
