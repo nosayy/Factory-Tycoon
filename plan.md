@@ -150,7 +150,7 @@
 
 ## 7. Aktuálny najbližší pracovný postup — striktne v tomto poradí
 
-1. **Manažment/Výskum:** opraviť mobilnú výšku zoznamu technológií (v CI mal `research-list` iba 14 px pri obsahu 1 014 px); rozhodnúť, či má byť predvolený filter „DOSTUPNÉ“ alebo „VŠETKY“, a zosúladiť UI aj test podľa zamýšľaného správania. Skontrolovať orezaný nadpis MANAŽMENT a navigáciu na desktop/mobile.
+1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny, pretože hráč má hneď vidieť celý katalóg. [~] Opravené prideľovanie výšky a scroll viewportu v krátkom landscape; čaká na Playwright CI. Skontrolovať orezaný nadpis MANAŽMENT a navigáciu na desktop/mobile.
 2. **Inventár v portrait:** opraviť vrstvenie/umiestnenie modalu; `#hud-top` prekrýva `#btn-close-inv` a blokuje klik.
 3. **Build Mode:** rozlíšiť testovacie chyby od herných. Test používa `#btn-build-mode` aj pri aktívnom Build Mode, hoci UI má samostatné `#btn-build-exit`; preveriť návrat do hry, floating rotate pointerup a stav podmenu. Neoslabovať test bez potvrdenia správania.
 4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
