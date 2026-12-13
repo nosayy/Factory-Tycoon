@@ -60,6 +60,34 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   const mobileOverlaps = await page.evaluate(() => window.__GAME_DEBUG__.checkUiOverlaps());
   expect(mobileOverlaps, JSON.stringify(mobileDiagnostics)).toEqual([]);
 
+  // Research must retain a real scroll viewport in portrait and short landscape.
+  await page.locator("#btn-management-open").click();
+  await page.locator('#management-drawer [data-mgmt-tab="research"]').click();
+  const researchList = page.locator("#mgmt-scroll-body .research-list");
+  await expect(researchList).toBeVisible();
+  await expect(researchList.locator(".research-node").first()).toBeVisible();
+  await expect(page.locator("#mgmt-footer [data-research-filter].is-active")).toHaveCount(0);
+  await expect.poll(() => researchList.evaluate((el) => el.clientHeight)).toBeGreaterThan(80);
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(() => document.body.dataset.layout).toBe("phone-landscape");
+  const landscapeResearch = await researchList.evaluate((el) => ({
+    height: el.clientHeight,
+    scrollHeight: el.scrollHeight,
+    overflowY: getComputedStyle(el).overflowY
+  }));
+  expect(landscapeResearch.height, JSON.stringify(landscapeResearch)).toBeGreaterThan(80);
+  expect(landscapeResearch.scrollHeight).toBeGreaterThan(landscapeResearch.height);
+  expect(landscapeResearch.overflowY).toBe("auto");
+  await researchList.hover();
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => researchList.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await page.locator("#btn-close-mgmt").click();
+  await expect(page.locator("#management-drawer")).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
   const beforeMove = initial.player;
   await page.keyboard.down("d");
   await page.waitForFunction((x) => {
