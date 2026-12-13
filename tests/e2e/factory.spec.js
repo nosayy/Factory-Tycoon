@@ -607,6 +607,11 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const prepared = await page.evaluate(() => window.__factoryDebugPrepareBuildPreview(12, 12));
     expect(prepared).toBe(true);
     await expect.poll(async () => (await page.evaluate(() => window.__factoryDebugSnapshot())).floatingButtons.length).toBeGreaterThanOrEqual(2);
+    await expect.poll(async () => page.evaluate(() => {
+      const card = document.querySelector(".build-preview-card.active");
+      const rotate = window.__factoryDebugSnapshot().floatingButtons.find(button => button.id === "rotate");
+      return card && rotate ? rotate.y - rotate.r - card.getBoundingClientRect().bottom : -1;
+    })).toBeGreaterThan(0);
 
     const before = await page.evaluate(() => window.__factoryDebugSnapshot());
     const rotate = before.floatingButtons.find(button => button.id === "rotate");
