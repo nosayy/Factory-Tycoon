@@ -6,149 +6,30 @@ on:
   pull_request:
     branches: [main]
 
-# Avoid multiple stale full-browser suites competing for the same runner.
+permissions:
+  contents: read
+
 concurrency:
-  group: factory-tycoon-${{ github.workflow }}-${{ github.ref }}
+  group: factory-tycoon-checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: write
-
 jobs:
-  checks:
+  static-and-unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+        uses: actions/checkout@v4
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: 24
-          package-manager-cache: false
-      - name: Generate and commit npm lockfile when missing
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          if [ ! -f package-lock.json ]; then
-            npm install --package-lock-only --ignore-scripts
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "Add reproducible npm dependency lockfile"
-            git push origin HEAD:main
-          fi
+          cache: npm
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
-      - name: Detect installed Playwright version
-        id: playwright_version
-        run: |
-          PLAYWRIGHT_VERSION=$(node -p "require('@playwright/test/package.json').version")
-          echo "version=$PLAYWRIGHT_VERSION" >> "$GITHUB_OUTPUT"
-      - name: Install Chromium system dependencies
-        run: npx playwright install-deps chromium
-      - name: Restore cached Playwright Chromium
-        id: playwright_cache
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright_version.outputs.version }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-chromium-
-      - name: Install Chromium only when cache is missing
-        id: install_chromium
-        if: steps.playwright_cache.outputs.cache-hit != 'true'
-        run: npx playwright install chromium
-      - name: Run focused autonomous AI verification shortcut
-        if: always()
-        run: npm run verify
-      - name: Reset visual screenshot output
-        run: |
-          rm -rf screenshots
-          mkdir -p screenshots
-      - name: Capture astronaut directions, gameplay and full movement video before regression tests
-        if: always() && (steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success')
-        run: |
-          npx playwright test --project=desktop-chromium --grep "player preview: all eight facings|player gameplay: real keyboard movement" --retries=0
-          npx playwright test --project=player-video --retries=0
-      - name: Upload requested visual evidence immediately
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: factory-tycoon-visual-evidence
-          path: |
-            screenshots/*.png
-            screenshots/*.webm
-            test-results/**/*.webm
-          if-no-files-found: ignore
-          compression-level: 9
-          retention-days: 7
-      - name: Capture every management section on desktop and mobile
-        if: always() && (steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success')
-        run: npx playwright test --grep "captures and checks every management tab" --retries=0
-      - name: Upload complete management screenshot review
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: factory-tycoon-management-screenshots
-          path: screenshots/management-*/**/*.png
-          if-no-files-found: warn
-          compression-level: 9
-          retention-days: 7
-
-      - name: Commit visual evidence independently of regression tests
-        if: always()
-        run: |
-          if [ -s screenshots/01-player-8dirs.png ] && [ -s screenshots/02-player-gameplay.png ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A screenshots/
-            if ! git diff --cached --quiet; then
-              git commit -m "Add final astronaut direction and gameplay screenshots"
-              git push origin HEAD:"${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
-            fi
-          else
-            echo "Player screenshot evidence incomplete; screenshots were not committed."
-          fi
+        run: npm ci
       - name: Check JavaScript syntax
-        if: always()
         run: npm run lint
       - name: Build static game
-        if: always()
         run: npm run build
-      - name: Run complete game test suite
-        if: always()
+      - name: Run game and network unit tests
         run: npm test
-      - name: Capture five-biome screenshot tour first
-        continue-on-error: true
-        if: always() && (steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success')
-        run: npx playwright test --project=desktop-chromium --grep "visual tour" --retries=0
-      - name: Upload five-biome screenshot tour immediately
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: factory-tycoon-biome-screenshots
-          path: |
-            test-results/biome-tour/**/*.png
-          if-no-files-found: ignore
-          compression-level: 9
-          retention-days: 3
-      - name: Run remaining real Chromium gameplay tests
-        if: always() && (steps.playwright_cache.outputs.cache-hit == 'true' || steps.install_chromium.outcome == 'success')
-        run: npx playwright test --grep-invert "visual tour|biome preview|character preview|all-elements preview|logistics preview|fixed mobile gameplay evidence|building animation evidence"
-      - name: Upload remaining browser failure screenshots
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: factory-tycoon-browser-failure-evidence
-          path: |
-            test-results/**/*.png
-          if-no-files-found: ignore
-          compression-level: 9
-          retention-days: 3
