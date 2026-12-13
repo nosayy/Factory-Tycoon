@@ -152,7 +152,7 @@
 
 1. **Manažment/Výskum:** [x] Kompletný zoznam sa otvára bez aktívneho filtra. [x] Krátky landscape research panel má použiteľný scroll viewport (98 px, scrollHeight 668 px), skutočný scroll a správne zatváranie. Opravené skrytie draweru: grid režim už neprebíja stav `.hidden`. [x] Hlavička a navigácia automaticky kontrolované na 360×800, 390×844, 412×915 a 844×390; názov, zatváracie tlačidlo a vertikálne hranice navigácie sa neorezávajú.
 2. **Inventár v portrait:** [x] Potvrdená príčina: `#satisfactory-drawer` mal z-index 32, kým `#hud-top` mal z-index 60, preto horný HUD prekrýval zatváracie tlačidlo. Drawer má teraz z-index 85. Playwright overil skutočný hit-test aj zatvorenie na 360×800, 390×844 a 412×915.
-3. **Build Mode / Player Mode:** [~] Drag-presun budov aj ťahanie pásov/demolácie sú výslovne blokované mimo Build Mode. [~] CI run 49103233011 potvrdil rovnakú chybu na desktope aj mobile: po vypnutí režimu zostáva `selectedTool="belt"`. Root cause: výstupná vetva nastavila `"move"`, ale následné `renderSubmenu("belts")` prepísalo nástroj na `"belt"`. Oprava odstraňuje renderovanie stavebného podmenu z Player Mode a resetuje vstupy/gestá pri oboch prechodoch. [ ] Overiť cielené Build Mode testy a plný CI; potvrdiť návrat pohybu hráča a nulové stavanie po prepnutí.
+3. **Build Mode / Player Mode:** [x] Oprava resetu držaných vstupov, pointer gest a izolácie Player Mode. [x] CI run `49113460259`: `npm run verify` 1/1 PASS, cielené desktop + mobile Build Mode regresie 8/8 PASS, `npm run verify:coop` 1/1 PASS. [x] Statické kontroly, build, unit testy a GitHub Pages deploy PASS v runoch `49113460348` a `49113458729`. Zmena je nasadená na `main`. Ďalšia úloha: audit portrait layoutu, nie ďalšie zásahy do Build Mode bez nového nálezu.
 4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
 5. **Portrait bežné hranie + Build Mode:** opraviť konkrétne prekrytia a dotykové hitboxy, potom screenshoty.
 6. **Portrait Manažment/Výskum/Inventár/Menu:** každú obrazovku overiť samostatne na 360×800, 390×844 a 412×915.
@@ -237,3 +237,12 @@ Teraz nepridávať nové kampane, ďalšie budovy, potrubia/kvapaliny, ďalšie 
 - Oprava: reset vstupov a gestí pri oboch prechodoch; v Player Mode stavebné podmenu vyčistiť a skryť bez jeho renderovania.
 - Ďalší krok: počkať na CI po oprave; neoznačiť Build Mode za hotový, kým cielené testy aj celý workflow neprejdú.
 - Browser testy v lokálnom prostredí nie sú dostupné; GitHub Actions je vykonávacie prostredie.
+
+
+### Potvrdenie Build Mode / Player Mode — 13. 12. 2026
+- Commit: `06a8d4adb23e9ea7fa55abd843e6e21b026725c2` — `Fix Player Mode tool reset and gesture cleanup`.
+- `npm run verify`: PASS (1/1), Playwright real-game verification.
+- Cielené Build Mode regresie: PASS (8/8) na desktop Chromium aj mobile Chromium.
+- `npm run verify:coop`: PASS (1/1), reálny Host/Client relay test.
+- Statické kontroly, build a unit testy: PASS; GitHub Pages build/deploy: PASS.
+- Ďalší krok: dokončiť portrait layout audit podľa fázy 2.1; zatiaľ bez nových CSS override-ov.
