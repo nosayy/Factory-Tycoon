@@ -1,3 +1,22 @@
+## Priorita HUD — portrait-first, 13. 12. 2026
+
+- [x] Zmenené poradie práce: primárny cieľ je mobil na výšku, pretože v tomto režime používateľ hrá a testuje najčastejšie.
+- [~] Portrait HUD dostal prvú cielenú úpravu: opravená špecificita selektorov podľa skutočného `body[data-layout="phone-portrait"]`, aby nová vrstva neprehrávala so starými pravidlami `style.css`; top resource strip a pravý ovládací dock majú samostatné portrait pravidlá. Vizuálne overenie ešte neprebehlo.
+- [ ] Portrait musí mať samostatnú kompozíciu, nie zmenšený landscape: maximálna plocha mapy, horný kompaktný stavový pás, úloha ako rozbaľovací prvok a spodné ovládanie v dosahu palcov.
+- [ ] Overiť, že žiadne tlačidlo, panel, joystick ani akcia nezakrývajú hráča alebo dôležité časti mapy; Build Mode musí mať vlastnú portrait kompozíciu.
+- [ ] Najprv skontrolovať skutočné HTML/JS selektory a režimové triedy; nepoužívať neoverené selektory ani predpokladať názov triedy Build Mode.
+- [ ] Portrait schváliť až po reálnom screenshote z mobilu a kontrole dotykových zón. Až potom preniesť overený dizajnový systém do landscape.
+
+## AETHEL-4 — Orbital Command HUD refactor — 13. 12. 2026
+
+- [x] Vytvorená samostatná vrstva `Ui/orbital-command-hud.css`; pôvodné herné ID, HTML prvky a JavaScript event bindingy zostávajú nedotknuté.
+- [x] Nový vizuálny systém: grafitové/kovové panely, tlmené cyan systémové akcenty, jantárové stavebné a akčné prvky, čitateľná technická typografia a jemná hĺbka.
+- [x] Nová vrstva sa načítava až po pôvodnom `style.css`, takže staré pravidlá nie je potrebné naraz riskantne prepisovať. Všetky nové HUD úpravy patria do jedného súboru.
+- [x] Pripravené samostatné rozloženia pre landscape telefón/tablet, portrait telefón a širšie obrazovky; Build Mode má vlastné kontextové rozloženie.
+- [ ] Overiť v Chromium na reálnych viewportoch a skontrolovať prekrytia, dotykové hitboxy, viditeľnosť tlačidiel a Build Mode.
+- [ ] Podľa screenshotov upraviť konkrétne kolízie; až po overení odstrániť staré duplicitné HUD pravidlá zo `style.css`.
+- **Bezpečnostná hranica:** zatiaľ ide o izolovanú prezentačnú vrstvu. Nepresúvať DOM prvky ani meniť ich ID/JS väzby bez samostatnej kontroly závislostí.
+
 
 ## Stabilizácia HUD, výskumu a vizuálneho QA — 13. 12. 2026
 
