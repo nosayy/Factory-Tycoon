@@ -27,7 +27,7 @@
 - [x] Aktívny plán bol skrátený na vykonateľné fázy a kontrolné brány.
 - [x] Potvrdený hlavný vstup hry: `main.js`; aktívne menu je `Ui/menu-v2.js`.
 - [x] Posledný commit na `main` pri audite: `0561708bdf3cbc92fa72ee79c27c2934ec24441f` (Orbital Command HUD).
-- [~] CI run `49089327209` pre tento commit stále beží. Syntax, statický build a kompletná unit sada skončili úspešne; päťbiomový screenshot tour skončil úspešne. Manažment screenshot capture zlyhal a zostávajúce Chromium gameplay testy ešte bežia. Pred ďalšou zmenou treba vyhodnotiť konečný výsledok a príčinu zlyhania manažment screenshotov.
+- [x] CI run `49089557654` na commite `d394ff99925e3128c969e8ab0e4449563de111a7` sa dokončil: syntax, statický build, kompletná testovacia sada a päťbiomový screenshot tour prešli; manažment screenshot capture zlyhal; následné Chromium testy skončili 19 pass / 13 fail / 7 skipped. Zlyhania sú rozdelené nižšie; CI ako celok je **FAIL**.
 - [~] Vetva `ui/orbital-command-hud` je historická a diverguje od `main`; nové zmeny sa na nej nesmú robiť. Jej relevantný HUD obsah je už súčasťou aktuálneho `main`.
 - [~] V pláne boli protichodné tvrdenia o dokončení súvislého povrchu biomov a ďalších vizuálnych úlohách. Stav sa musí odteraz určovať podľa aktuálneho kódu, testov a otvorených screenshotov, nie podľa starých poznámok.
 - [~] Pokusy načítať päť špecializovaných Factory Tycoon skillov (development, project management, project memory, architecture guardian, QA engineer) zlyhali internou chybou nástroja. Tieto pomocné roly sa preto nepovažujú za vykonané audity. GitHub CI a repo audit boli použité ako dostupné technické kontroly.
@@ -141,24 +141,27 @@
 
 ## 7. Aktuálny najbližší pracovný postup — striktne v tomto poradí
 
-1. **Vyhodnotiť CI run 49089327209:** počkať na dokončenie Chromium gameplay testov, otvoriť zlyhanie manažment screenshot capture a určiť, či ide o chybu hry, testu alebo screenshot fixture.
-2. **Portrait audit kódu:** zmapovať layout detector, všetky reálne DOM prvky a konfliktné CSS pravidlá. Zatiaľ nepridávať ďalšie náhodné CSS override-y.
-3. **Portrait bežné hranie:** upraviť len potrebné selektory a geometriu; spustiť portrait screenshoty a opraviť konkrétne prekrytia.
-4. **Portrait Build Mode:** dokončiť dotykové stavanie a jeho ovládacie zóny.
-5. **Portrait Manažment/Výskum/Inventár/Menu:** každú obrazovku overiť samostatne.
-6. **Portrait QA brána:** screenshoty + automatické testy + používateľova kontrola na telefóne.
-7. **Landscape QA:** až po schválení portrait.
-8. **Mapa 1:** pokračovať podľa sekcie 4, iba na základe potvrdených nálezov.
-9. **Balans, Co-op, vydanie:** podľa sekcií 5–6.
+1. **Manažment/Výskum:** opraviť mobilnú výšku zoznamu technológií (v CI mal `research-list` iba 14 px pri obsahu 1 014 px); rozhodnúť, či má byť predvolený filter „DOSTUPNÉ“ alebo „VŠETKY“, a zosúladiť UI aj test podľa zamýšľaného správania. Skontrolovať orezaný nadpis MANAŽMENT a navigáciu na desktop/mobile.
+2. **Inventár v portrait:** opraviť vrstvenie/umiestnenie modalu; `#hud-top` prekrýva `#btn-close-inv` a blokuje klik.
+3. **Build Mode:** rozlíšiť testovacie chyby od herných. Test používa `#btn-build-mode` aj pri aktívnom Build Mode, hoci UI má samostatné `#btn-build-exit`; preveriť návrat do hry, floating rotate pointerup a stav podmenu. Neoslabovať test bez potvrdenia správania.
+4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
+5. **Portrait bežné hranie + Build Mode:** opraviť konkrétne prekrytia a dotykové hitboxy, potom screenshoty.
+6. **Portrait Manažment/Výskum/Inventár/Menu:** každú obrazovku overiť samostatne na 360×800, 390×844 a 412×915.
+7. **Portrait QA brána:** screenshoty + automatické testy + používateľova kontrola na telefóne.
+8. **Landscape QA:** až po schválení portrait.
+9. **Mapa 1, balans, Co-op a vydanie:** podľa sekcií 4–6.
 
 ## 8. Záznam posledného CI — neprepisovať na úspech bez dôkazu
 
-- Commit: `0561708bdf3cbc92fa72ee79c27c2934ec24441f`
-- Run: `49089327209` — pri audite `in_progress`.
-- Úspešné kroky: inštalácia závislostí, cache Chromium, screenshoty hráča/pohybu, syntax, statický build, kompletná unit sada, päťbiomový screenshot tour.
-- Zlyhanie: `Capture every management section on desktop and mobile`.
-- Ešte bežalo: `Run remaining real Chromium gameplay tests`.
-- Ďalší krok: otvoriť job logy a príslušné screenshot artefakty; zlyhanie neopravovať naslepo a neskrývať oslabením testu.
+- Commit: `d394ff99925e3128c969e8ab0e4449563de111a7`
+- Run: `49089557654` — **failure**; 19 passed, 13 failed, 7 skipped.
+- Úspešné kroky: závislosti, Chromium cache, hráč/pohyb screenshoty, JS syntax, statický build, kompletná testovacia sada, päťbiomový screenshot tour.
+- Manažment screenshot test (desktop aj mobile-landscape): zlyhá na `data-research-filter="available"`, ktorému chýba `is-active`; aktuálny kód štartuje s `researchFilter = "all"`. Mobilný landscape má navyše research list s výškou 14 px pri scrollHeight 1 014 px.
+- Portrait test: `#hud-top` interceptuje klik na `#btn-close-inv`.
+- Build Mode testy: návratový test čaká na `#btn-build-mode`, ktorý je pri aktívnom Build Mode skrytý; repo má samostatné `#btn-build-exit`. Ďalšie zlyhania: floating rotate nemení `buildDir`; dva testy očakávajú skryté `#build-submenu`, ale zostáva viditeľné.
+- Ďalšie zlyhanie: mobilný landscape research scroll test nameria len 14 px výšky zoznamu.
+- Screenshot artefakty boli otvorené. Manažment hlavička má viditeľne orezaný názov a research obsah sa na mobile-landscape nezmestí medzi hlavičku a footer.
+- Ďalší krok: opraviť potvrdené UI problémy a zosúladiť neaktuálne testovacie predpoklady s reálnymi ovládacími prvkami; potom zopakovať cielené testy a plný CI.
 
 ## 9. Rozsah mimo aktuálnej práce
 
