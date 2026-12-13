@@ -3460,7 +3460,7 @@ html.debug-mode #factory-debug-panel #factory-debug-copy-fallback.hidden {
 #btn-guide {order:2;}
 #btn-menu-toggle {order:3;}
 #btn-rotate,#btn-place,#btn-cancel-move {display:none !important;}
-#btn-build-mode {position:fixed;right:calc(14px + var(--safe-right));bottom:calc(20px + var(--safe-bottom));z-index:70;width:84px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:50% !important;clip-path:none !important;background:radial-gradient(circle,rgba(10,48,69,.98),rgba(5,17,31,.98)) !important;border:3px double #67e8f9 !important;box-shadow:0 0 0 4px rgba(56,189,248,.15),0 0 24px rgba(56,189,248,.34),inset 0 0 18px rgba(56,189,248,.18);color:#baf4ff;font-size:10px;font-weight:900;letter-spacing:.08em;animation:buildAura 3s ease-in-out infinite;}
+#btn-build-mode {position:fixed;right:calc(14px + var(--safe-right));bottom:calc(20px + var(--safe-bottom));cursor:pointer;touch-action:none;pointer-events:auto;z-index:70;width:84px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:50% !important;clip-path:none !important;background:radial-gradient(circle,rgba(10,48,69,.98),rgba(5,17,31,.98)) !important;border:3px double #67e8f9 !important;box-shadow:0 0 0 4px rgba(56,189,248,.15),0 0 24px rgba(56,189,248,.34),inset 0 0 18px rgba(56,189,248,.18);color:#baf4ff;font-size:10px;font-weight:900;letter-spacing:.08em;animation:buildAura 3s ease-in-out infinite;}
 #btn-build-mode svg {width:29px;height:29px;}
 @keyframes buildAura {50%{box-shadow:0 0 0 6px rgba(56,189,248,.12),0 0 30px rgba(56,189,248,.48),inset 0 0 22px rgba(56,189,248,.25)}}
 #joystick-zone {bottom:calc(18px + var(--safe-bottom)) !important;width:112px;height:112px;}
@@ -4102,8 +4102,7 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
   }
 }
 
-/* Mobile HUD interaction fix: the floating Build Mode button is fixed inside
-   this dock. A clip-path on the parent clipped its hit area outside the dock. */
+/* Keep the floating Build Mode button outside the blurred controls dock so its fixed position is relative to the viewport. */
 #hud-controls {
   clip-path: none !important;
   overflow: visible !important;
