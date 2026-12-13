@@ -77,6 +77,48 @@
     }
   }
 
+
+  // Golden Replay records input intent relative to the game's frame counter.
+  let recordingSession = null;
+  let lastRecording = null;
+  function inputTarget(target) {
+    if (target === window || target === document) return { target: "document" };
+    if (target?.id) return { target: "id", value: target.id };
+    const testId = target?.getAttribute?.("data-testid");
+    if (testId) return { target: "testid", value: testId };
+    return { target: "tag", value: target?.tagName?.toLowerCase() || "canvas" };
+  }
+  function recordInput(event) {
+    if (!recordingSession) return;
+    const entry = { tick: tickCount, type: event.type, ...inputTarget(event.target) };
+    if (event.type === "click") {
+      entry.button = Number(event.button) || 0;
+      entry.clientX = Number(event.clientX) || 0;
+      entry.clientY = Number(event.clientY) || 0;
+    } else {
+      entry.key = String(event.key || "");
+      entry.code = String(event.code || "");
+      entry.repeat = Boolean(event.repeat);
+    }
+    recordingSession.events.push(entry);
+  }
+  window.addEventListener("keydown", recordInput, true);
+  window.addEventListener("keyup", recordInput, true);
+  window.addEventListener("click", recordInput, true);
+  function resolveInputTarget(event) {
+    if (event.target === "id") return document.getElementById(event.value);
+    if (event.target === "testid") return document.querySelector('[data-testid="' + CSS.escape(event.value) + '"]');
+    if (event.target === "tag") return document.querySelector(event.value);
+    return document;
+  }
+  function seededRandom(seed) {
+    let value = (Number(seed) >>> 0) || 0x6d2b79f5;
+    return () => {
+      value = (value * 1664525 + 1013904223) >>> 0;
+      return value / 4294967296;
+    };
+  }
+
   const providers = {
     gameState: () => ({}), player: () => null, entities: () => ({}),
     economy: () => null, network: () => null, modals: () => [],
@@ -121,6 +163,54 @@
       };
     },
     asciiMap() { return safeRead(providers.asciiMap, ""); },
+    startRecording() {
+      if (recordingSession) return false;
+      const gameState = safeRead(providers.gameState, {});
+      recordingSession = { seed: gameState?.seed ?? gameState?.randomSeed ?? 1, events: [] };
+      return true;
+    },
+    stopRecording() {
+      if (!recordingSession) return lastRecording ? JSON.parse(JSON.stringify(lastRecording)) : { seed: 1, events: [] };
+      lastRecording = JSON.parse(JSON.stringify(recordingSession));
+      recordingSession = null;
+      return lastRecording;
+    },
+    async replay(recording) {
+      if (!recording || !Array.isArray(recording.events)) throw new TypeError("Invalid Golden Replay recording");
+      const originalRandom = Math.random;
+      const ordered = recording.events.map((event, index) => ({ ...event, _index: index }))
+        .sort((a, b) => (Number(a.tick) || 0) - (Number(b.tick) || 0) || a._index - b._index);
+      let currentTick = 0;
+      Math.random = seededRandom(recording.seed);
+      try {
+        for (const event of ordered) {
+          const targetTick = Math.max(currentTick, Number(event.tick) || 0);
+          const elapsedTicks = targetTick - currentTick;
+          if (elapsedTicks > 0 && typeof act.fastForward === "function") {
+            let remaining = elapsedTicks / 60;
+            while (remaining > 0) {
+              const step = Math.min(30, remaining);
+              if (act.fastForward(step) === false) break;
+              remaining -= step;
+            }
+          }
+          currentTick = targetTick;
+          const target = resolveInputTarget(event);
+          if (!target) throw new Error("Golden Replay target not found: " + event.target + ":" + event.value);
+          if (event.type === "click") {
+            target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: event.button || 0, clientX: event.clientX || 0, clientY: event.clientY || 0 }));
+          } else if (event.type === "keydown" || event.type === "keyup") {
+            target.dispatchEvent(new KeyboardEvent(event.type, { bubbles: true, cancelable: true, key: event.key || "", code: event.code || "", repeat: Boolean(event.repeat) }));
+          } else {
+            throw new Error("Unsupported Golden Replay event: " + event.type);
+          }
+          await Promise.resolve();
+        }
+      } finally {
+        Math.random = originalRandom;
+      }
+      return this.snapshot();
+    },
     checkUiOverlaps,
     clearErrors() { runtimeErrors.length = 0; }
   };
