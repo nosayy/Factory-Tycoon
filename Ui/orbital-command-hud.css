@@ -1,0 +1,377 @@
+/* AETHEL-4 / ORBITAL COMMAND — single final HUD layer.
+   Keep gameplay DOM IDs and event bindings unchanged. */
+:root {
+  --oc-ink: #071019;
+  --oc-panel: rgba(8, 17, 26, .92);
+  --oc-panel-soft: rgba(12, 25, 36, .86);
+  --oc-metal: #263744;
+  --oc-line: rgba(119, 160, 181, .28);
+  --oc-line-hot: rgba(95, 220, 244, .68);
+  --oc-cyan: #7cecff;
+  --oc-cyan-dim: #3a9db7;
+  --oc-amber: #ffbd62;
+  --oc-text: #e4f2f7;
+  --oc-muted: #8da7b5;
+  --oc-radius: 4px;
+  --oc-shadow: 0 12px 32px rgba(0,0,0,.42), inset 0 1px 0 rgba(220,245,255,.07);
+}
+#hud-top, #task-collapse, #tutorial-box, #build-preview-card,
+#hud-controls, #hud-bottom, #build-submenu, #btn-action, #joystick-zone {
+  font-family: "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  color: var(--oc-text);
+}
+#hud-top {
+  background:
+    linear-gradient(110deg, rgba(20,39,51,.96), rgba(6,15,24,.94) 45%, rgba(12,27,38,.96)),
+    repeating-linear-gradient(90deg, transparent 0 23px, rgba(125,220,240,.025) 24px);
+  border: 1px solid var(--oc-line);
+  border-top: 2px solid rgba(124,236,255,.65);
+  border-radius: var(--oc-radius);
+  box-shadow: var(--oc-shadow);
+  backdrop-filter: blur(14px) saturate(1.2);
+  scrollbar-width: none;
+}
+#hud-top::after {
+  content: "COLONY SYSTEMS  /  LIVE";
+  position: absolute;
+  right: 12px;
+  top: -9px;
+  padding: 1px 7px;
+  color: var(--oc-cyan);
+  background: #0a1721;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+#hud-top .hud-pill {
+  min-height: 34px;
+  border-right: 1px solid rgba(135,178,195,.14);
+  color: #d9eaf0;
+  font-variant-numeric: tabular-nums;
+}
+#hud-top .hud-pill svg {
+  color: var(--oc-cyan);
+  filter: drop-shadow(0 0 4px rgba(80,210,239,.36));
+}
+#hud-top .hud-planet {
+  color: #b7f4ff;
+  letter-spacing: .13em;
+  font-weight: 950;
+}
+#task-collapse, #tutorial-box, #build-preview-card {
+  background: linear-gradient(145deg, rgba(15,31,43,.96), rgba(5,13,21,.94));
+  border: 1px solid var(--oc-line);
+  border-left: 2px solid var(--oc-cyan-dim);
+  border-radius: 2px 6px 6px 2px;
+  box-shadow: var(--oc-shadow);
+  backdrop-filter: blur(12px);
+}
+#task-collapse {
+  color: #d9edf4;
+  letter-spacing: .08em;
+}
+#task-collapse .task-kicker, #build-preview-card .build-preview-kicker {
+  color: var(--oc-cyan);
+  letter-spacing: .16em;
+}
+#tutorial-box { color: #bfd0d9; line-height: 1.45; }
+#build-preview-card { border-left-color: var(--oc-amber); }
+#build-preview-card .build-preview-kicker { color: var(--oc-amber); }
+#hud-controls {
+  background: linear-gradient(160deg, rgba(21,38,49,.92), rgba(5,13,21,.96));
+  border: 1px solid rgba(118,164,183,.36);
+  border-top: 2px solid rgba(124,236,255,.55);
+  border-radius: 3px;
+  box-shadow: var(--oc-shadow);
+  backdrop-filter: blur(14px);
+}
+#hud-controls button, #hud-bottom .cat-btn, #build-submenu .build-btn {
+  position: relative;
+  min-width: 0;
+  color: #dcebf1;
+  background: linear-gradient(180deg, rgba(36,57,70,.94), rgba(10,22,32,.98));
+  border: 1px solid rgba(123,165,184,.32);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 3px 8px rgba(0,0,0,.24);
+  text-shadow: 0 1px 2px #000;
+  letter-spacing: .055em;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .12s ease;
+}
+#hud-controls button svg {
+  color: var(--oc-cyan);
+  filter: drop-shadow(0 0 4px rgba(89,214,241,.35));
+}
+#hud-controls button:hover, #hud-bottom .cat-btn:hover, #build-submenu .build-btn:hover {
+  border-color: var(--oc-line-hot);
+  background: linear-gradient(180deg, rgba(35,81,98,.96), rgba(10,32,44,.98));
+}
+#hud-controls button:focus-visible, #hud-bottom .cat-btn:focus-visible,
+#build-submenu .build-btn:focus-visible, #btn-action:focus-visible {
+  outline: 2px solid var(--oc-cyan);
+  outline-offset: 2px;
+}
+#hud-controls button:active, #hud-bottom .cat-btn:active,
+#build-submenu .build-btn:active { transform: translateY(1px); }
+#hud-controls #btn-management-open { border-left: 2px solid var(--oc-cyan-dim); }
+#hud-controls #btn-mira-bot { border-left: 2px solid #8e9be8; }
+#btn-build-mode {
+  border: 1px solid rgba(255,189,98,.72) !important;
+  background: linear-gradient(155deg, rgba(100,67,30,.98), rgba(26,21,15,.98)) !important;
+  color: #ffe2b7 !important;
+  box-shadow: 0 0 18px rgba(255,166,65,.14), inset 0 1px 0 rgba(255,255,255,.1) !important;
+}
+#btn-build-mode svg { color: var(--oc-amber) !important; }
+#btn-action {
+  border: 1px solid rgba(255,189,98,.76) !important;
+  border-radius: 3px !important;
+  background: linear-gradient(180deg, rgba(106,72,31,.97), rgba(31,23,14,.98)) !important;
+  color: #ffe4bd !important;
+  box-shadow: 0 0 18px rgba(255,174,76,.18), inset 0 1px 0 rgba(255,255,255,.09);
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+#joystick-base {
+  border: 1px solid rgba(124,209,231,.42) !important;
+  background: radial-gradient(circle, rgba(39,81,99,.48), rgba(5,15,24,.76)) !important;
+  box-shadow: inset 0 0 18px rgba(70,190,218,.12), 0 6px 18px rgba(0,0,0,.3);
+}
+#joystick-stick {
+  border: 1px solid rgba(166,235,248,.72) !important;
+  background: linear-gradient(145deg, rgba(78,141,161,.92), rgba(19,47,61,.96)) !important;
+  box-shadow: 0 0 12px rgba(88,212,239,.24);
+}
+#hud-bottom, #build-submenu {
+  background: linear-gradient(180deg, rgba(18,34,45,.97), rgba(5,13,21,.98));
+  border: 1px solid rgba(120,169,189,.4);
+  border-top: 2px solid rgba(124,236,255,.58);
+  border-radius: 3px;
+  box-shadow: var(--oc-shadow);
+  backdrop-filter: blur(14px);
+}
+#hud-bottom .cat-btn.active, #build-submenu .build-btn.active {
+  border-color: var(--oc-cyan) !important;
+  color: #dffaff !important;
+  background: linear-gradient(180deg, rgba(21,91,111,.96), rgba(8,36,49,.98)) !important;
+  box-shadow: inset 0 0 14px rgba(74,208,235,.16), 0 0 12px rgba(74,208,235,.12);
+}
+#build-submenu .build-btn { min-height: 42px; }
+#minimap-panel {
+  border: 1px solid rgba(124,185,204,.42);
+  box-shadow: 0 8px 24px rgba(0,0,0,.34);
+}
+#factory-debug { z-index: 1000; }
+
+/* Phone landscape: compact top rail, left task card, right command rail,
+   player movement on the left and contextual action in a separate safe zone. */
+@media (max-width: 900px) and (orientation: landscape) {
+  #hud-top {
+    top: calc(6px + var(--safe-top)) !important;
+    left: calc(8px + var(--safe-left)) !important;
+    right: calc(76px + var(--safe-right)) !important;
+    width: auto !important;
+    min-height: 38px;
+    height: 38px;
+    padding: 2px 6px;
+    gap: 3px;
+    overflow-x: auto;
+  }
+  #hud-top .hud-pill { min-height: 29px; padding: 3px 7px; font-size: 10px; }
+  #hud-top::after { display: none; }
+  #task-collapse {
+    top: calc(52px + var(--safe-top)) !important;
+    left: calc(9px + var(--safe-left)) !important;
+    right: auto !important;
+    width: min(230px, 34vw);
+    min-height: 31px;
+    padding: 6px 9px;
+    font-size: 9px;
+  }
+  #tutorial-box {
+    top: calc(88px + var(--safe-top)) !important;
+    left: calc(9px + var(--safe-left)) !important;
+    right: auto !important;
+    max-width: min(250px, 36vw);
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+  #build-preview-card {
+    top: calc(52px + var(--safe-top)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+    width: min(270px, 34vw);
+    padding: 8px 10px;
+  }
+  #hud-controls {
+    top: calc(53px + var(--safe-top)) !important;
+    right: calc(7px + var(--safe-right)) !important;
+    bottom: auto !important;
+    width: 58px !important;
+    padding: 4px !important;
+    gap: 4px !important;
+  }
+  #hud-controls button:not(#btn-build-mode) {
+    width: 48px !important;
+    min-height: 42px !important;
+    height: auto !important;
+    padding: 4px 2px !important;
+    font-size: 7px !important;
+    line-height: 1.05 !important;
+  }
+  #hud-controls button svg { width: 17px; height: 17px; }
+  #btn-build-mode {
+    position: fixed !important;
+    right: calc(8px + var(--safe-right)) !important;
+    bottom: calc(7px + var(--safe-bottom)) !important;
+    width: 58px !important;
+    height: 54px !important;
+    min-height: 54px !important;
+    z-index: 70;
+    font-size: 8px !important;
+  }
+  #joystick-zone {
+    left: calc(10px + var(--safe-left)) !important;
+    bottom: calc(8px + var(--safe-bottom)) !important;
+    width: 88px !important;
+    height: 88px !important;
+  }
+  #btn-action {
+    right: calc(76px + var(--safe-right)) !important;
+    bottom: calc(15px + var(--safe-bottom)) !important;
+    width: 76px !important;
+    height: 38px !important;
+    z-index: 69;
+    font-size: 9px !important;
+  }
+  #hud-bottom {
+    left: calc(108px + var(--safe-left)) !important;
+    right: calc(75px + var(--safe-right)) !important;
+    bottom: calc(7px + var(--safe-bottom)) !important;
+    width: auto !important;
+    height: 43px;
+    transform: none !important;
+    padding: 3px;
+    gap: 4px;
+  }
+  #hud-bottom .cat-btn { min-width: 64px; min-height: 34px; padding: 5px 7px; font-size: 8px; }
+  #build-submenu {
+    left: calc(108px + var(--safe-left)) !important;
+    right: calc(75px + var(--safe-right)) !important;
+    bottom: calc(56px + var(--safe-bottom)) !important;
+    max-height: 36vh;
+    overflow: auto;
+  }
+  body.build-mode #hud-controls {
+    top: 50% !important;
+    transform: translateY(-50%);
+  }
+  body.build-mode #joystick-zone, body.build-mode #btn-action,
+  body.build-mode #task-collapse, body.build-mode #tutorial-box { display: none !important; }
+  body.build-mode #hud-bottom { display: flex !important; }
+  body:not(.build-mode) #hud-bottom, body:not(.build-mode) #build-submenu { display: none !important; }
+}
+
+/* Portrait: retain the map as the dominant surface; use a top resource strip
+   and a compact bottom command shelf. Never reserve a permanent side column. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #hud-top {
+    top: calc(6px + var(--safe-top)) !important;
+    left: calc(6px + var(--safe-left)) !important;
+    right: calc(6px + var(--safe-right)) !important;
+    height: 40px;
+    min-height: 40px;
+    padding: 2px 4px;
+    gap: 2px;
+    overflow-x: auto;
+  }
+  #hud-top::after { display: none; }
+  #hud-top .hud-pill { min-height: 30px; padding: 3px 6px; font-size: 9px; }
+  #task-collapse {
+    top: calc(52px + var(--safe-top)) !important;
+    left: calc(7px + var(--safe-left)) !important;
+    right: auto !important;
+    width: min(230px, calc(100vw - 92px));
+    min-height: 34px;
+    padding: 7px 9px;
+    font-size: 9px;
+  }
+  #tutorial-box {
+    top: calc(91px + var(--safe-top)) !important;
+    left: calc(7px + var(--safe-left)) !important;
+    max-width: min(260px, calc(100vw - 95px));
+    padding: 8px;
+    font-size: 10px;
+  }
+  #hud-controls {
+    top: calc(54px + var(--safe-top)) !important;
+    right: calc(6px + var(--safe-right)) !important;
+    bottom: auto !important;
+    width: 54px !important;
+    padding: 3px !important;
+    gap: 4px !important;
+  }
+  #hud-controls button:not(#btn-build-mode) {
+    width: 44px !important;
+    min-height: 43px !important;
+    padding: 3px 1px !important;
+    font-size: 7px !important;
+  }
+  #hud-controls button svg { width: 17px; height: 17px; }
+  #btn-build-mode {
+    position: fixed !important;
+    right: calc(8px + var(--safe-right)) !important;
+    bottom: calc(12px + var(--safe-bottom)) !important;
+    width: 62px !important;
+    height: 58px !important;
+    z-index: 70;
+    font-size: 8px !important;
+  }
+  #joystick-zone {
+    left: calc(8px + var(--safe-left)) !important;
+    bottom: calc(12px + var(--safe-bottom)) !important;
+    width: 94px !important;
+    height: 94px !important;
+  }
+  #btn-action {
+    right: calc(78px + var(--safe-right)) !important;
+    bottom: calc(22px + var(--safe-bottom)) !important;
+    width: 76px !important;
+    height: 38px !important;
+    z-index: 69;
+    font-size: 9px !important;
+  }
+  #hud-bottom {
+    left: calc(8px + var(--safe-left)) !important;
+    right: calc(8px + var(--safe-right)) !important;
+    bottom: calc(8px + var(--safe-bottom)) !important;
+    width: auto !important;
+    height: 46px;
+    transform: none !important;
+    padding: 3px;
+    gap: 3px;
+  }
+  #hud-bottom .cat-btn { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 4px 2px; font-size: 8px; }
+  #build-submenu {
+    left: calc(8px + var(--safe-left)) !important;
+    right: calc(8px + var(--safe-right)) !important;
+    bottom: calc(60px + var(--safe-bottom)) !important;
+    max-height: 38vh;
+    overflow: auto;
+  }
+  body.build-mode #hud-controls { top: auto !important; bottom: calc(64px + var(--safe-bottom)) !important; right: 8px !important; }
+  body.build-mode #joystick-zone, body.build-mode #btn-action,
+  body.build-mode #task-collapse, body.build-mode #tutorial-box { display: none !important; }
+  body.build-mode #hud-bottom { display: flex !important; }
+  body:not(.build-mode) #hud-bottom, body:not(.build-mode) #build-submenu { display: none !important; }
+}
+
+/* Larger tablets and desktop: spacious command rail, same visual language. */
+@media (min-width: 901px) {
+  #hud-top { min-height: 46px; padding: 5px 10px; }
+  #hud-controls { gap: 7px; padding: 7px; }
+  #hud-controls button { min-height: 44px; }
+  #hud-bottom .cat-btn { min-height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hud-controls button, #hud-bottom .cat-btn, #build-submenu .build-btn { transition: none; }
+}
