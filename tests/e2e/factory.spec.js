@@ -32,6 +32,7 @@ async function openFreshGame(page, isMobile = false) {
   const guideClose = page.locator("#btn-guide-close");
   if (await guideClose.isVisible().catch(() => false)) await activate(guideClose, isMobile);
   await expect(page.locator("#gameCanvas")).toBeVisible();
+  if (isMobile) await expect(page.locator("#game-debug-tuner")).toBeHidden();
 }
 
 test.describe("Player astronaut visual validation", () => {
@@ -765,7 +766,12 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const rotated = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(rotated.buildDir).not.toEqual(moved.buildDir);
 
-    await page.locator("#btn-zoom-in").click();
+    if (isMobile) {
+      await expect(page.locator("#btn-zoom-in")).toBeHidden();
+      await page.keyboard.press("=");
+    } else {
+      await page.locator("#btn-zoom-in").click();
+    }
     const zoomed = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(zoomed.zoom).toBeGreaterThan(rotated.zoom);
 
