@@ -9,7 +9,8 @@
     "build": "node scripts/build.js",
     "lint": "find . -maxdepth 3 -name '*.js' -not -path './node_modules/*' -not -path './lib/*' -exec node --check {} +",
     "test": "node --test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "verify": "playwright test tests/ai-verify.spec.js"
   },
   "dependencies": {
     "express": "^4.21.2"
