@@ -86,8 +86,9 @@
     addMoney: () => false, teleport: () => false, fastForward: () => false, openModal: () => false
   };
 
+  const qaEnabled = new URLSearchParams(location.search).get("debug") === "1" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
   window.__GAME_DEBUG__ = {
-    providers, act,
+    providers, act, qaEnabled,
     register({ providers: nextProviders = {}, act: nextActions = {} } = {}) {
       if (!nextProviders || typeof nextProviders !== "object" || !nextActions || typeof nextActions !== "object") return false;
       for (const [key, provider] of Object.entries(nextProviders)) {
