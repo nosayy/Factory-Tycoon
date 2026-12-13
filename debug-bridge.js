@@ -176,7 +176,7 @@
       button.textContent = "📋 Bug";
       button.setAttribute("aria-label", "Skopírovať diagnostický bug report");
       Object.assign(button.style, {
-        position: "fixed", right: "12px", top: "12px", zIndex: "2147483000",
+        position: "fixed", right: "12px", top: "12px", zIndex: "9999",
         padding: "6px 9px", border: "1px solid rgba(130,155,175,.45)",
         borderRadius: "7px", background: "rgba(25,34,43,.88)", color: "#e5edf3",
         font: "12px/1.2 system-ui,sans-serif", opacity: ".78", cursor: "pointer",
@@ -187,7 +187,7 @@
       status.setAttribute("role", "status");
       status.setAttribute("aria-live", "polite");
       Object.assign(status.style, {
-        position: "fixed", right: "12px", top: "48px", zIndex: "2147483000",
+        position: "fixed", right: "12px", top: "48px", zIndex: "9999",
         padding: "4px 7px", borderRadius: "5px", background: "rgba(20,28,36,.9)",
         color: "#9de8c1", font: "11px system-ui,sans-serif", display: "none"
       });
