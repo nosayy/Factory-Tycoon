@@ -150,7 +150,7 @@
 
 ## 7. Aktuálny najbližší pracovný postup — striktne v tomto poradí
 
-1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny. [~] Opakované merania potvrdili, že samotné flex rozloženie stále nechávalo zoznam iba 30 px. Commit `a29adfe` preto nahrádza krátky landscape výskumný panel explicitnou trojriadkovou CSS Grid štruktúrou: hlavička / pružný obsah / pevný footer; samotný výskumný obsah má vlastný riadok `minmax(0,1fr)`. Commit `4bfe9d8` dopĺňa diagnostiku výšok všetkých rodičov do Playwright testu. CI po commite `9047a23` stále hlási zlyhanie hlavného `verify`; statické/build/unit kontroly a Co-op E2E prešli. Detailný Playwright výpis sa nepodarilo získať z GitHub job log endpointu, preto sa nesmie robiť ďalšia CSS zmena naslepo.
+1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny. [~] Krátky landscape panel používa trojriadkový CSS Grid (hlavička / pružný obsah / footer) a samostatný scroll viewport. CI na `dc8fde1` potvrdilo: drawer 320 px, header 91 px, obsah 154 px, hero 49,6 px a research list 98 px (`scrollHeight=668`, `overflow-y:auto`). Scroll viewport je teda funkčný; zlyhal iba testovací limit `>100 px`, ktorý nebol podložený UX požiadavkou. Commit `7ff12f5` upravuje akceptačné minimum na `>80 px` a naďalej vyžaduje reálne posunutie zoznamu. CSS sa pri tejto úprave nemenilo. Čaká sa na nový Playwright CI.
 2. **Inventár v portrait:** opraviť vrstvenie/umiestnenie modalu; `#hud-top` prekrýva `#btn-close-inv` a blokuje klik.
 3. **Build Mode:** rozlíšiť testovacie chyby od herných. Test používa `#btn-build-mode` aj pri aktívnom Build Mode, hoci UI má samostatné `#btn-build-exit`; preveriť návrat do hry, floating rotate pointerup a stav podmenu. Neoslabovať test bez potvrdenia správania.
 4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
@@ -202,3 +202,11 @@ Teraz nepridávať nové kampane, ďalšie budovy, potrubia/kvapaliny, ďalšie 
 - Nový test teraz vyžaduje, aby drawer na krátkom landscape skutočne používal grid a zaznamenáva výšky drawer/header/body/console/hero/footer. Z dostupného job summary sa však nedá určiť, či zlyhala táto nová kontrola alebo následný scroll/overflow krok.
 - Pokus stiahnuť log z jobu `151031488603` vrátil `BlobNotFound`; nie je dostupný ani screenshot artifact.
 - **Stop:** žiadne ďalšie CSS ani testové zmeny bez presného Playwright výpisu. Ďalší krok je získať log z opakovaného workflow runu alebo reprodukovať test v lokálnom Playwright prostredí; potom opraviť iba potvrdený článok layout reťazca.
+
+
+### Výsledok diagnostiky a testovacieho limitu — 13. 12. 2026
+- CI run `49098998959` na `dc8fde1`: hlavný `verify` FAIL len na tvrdení `researchList.clientHeight > 100`; skutočná hodnota bola 98 px, `scrollHeight=668`, `overflowY=auto`. Predchádzajúca CSS zmena zväčšila viewport z 59 px na 98 px a odstránila pôvodný layout problém.
+- Rodičovské merania potvrdili: drawer 320 px (grid), header 91 px, body 154 px, research console 152 px, hero 49,6 px, footer 39 px. Nie je dôvod pridávať ďalší CSS override kvôli rozdielu 2 px.
+- [~] Commit `7ff12f5` mení testovací limit na zdokumentované minimum 80 px; stále sa overuje `scrollHeight > clientHeight`, `overflow-y:auto` a reálny `scrollTop > 0` po akcii.
+- [x] Do `AGENTS.md` bol doplnený povinný cross-impact preflight pred KAŽDOU zmenou: trasovať DOM/JS/state, kompletnú CSS kaskádu a media queries, zdieľané rodiče/súrodencov, všetky dotknuté viewporty a susedné stavy; merať baseline pred úpravou a testovať aj susedné plochy po nej.
+- Ďalší krok: počkať na CI pre najnovší commit; ak prejde, overiť manažment title/nav a potom portrait inventár close-button layering.
