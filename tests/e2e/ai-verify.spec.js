@@ -142,10 +142,10 @@ test("debug tuner is gated by ?debug=1 and applies live balance values", async (
   await expect(panel).toBeVisible();
   await panel.locator("button").first().click();
   const speed = panel.locator('input[type="range"]').nth(0);
-  await speed.fill("6.5");
+  await speed.evaluate((el) => { el.value = "6.5"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await expect.poll(async () => page.evaluate(() => window.__GAME_DEBUG__.snapshot().player.speed)).toBe(6.5);
   const zoom = panel.locator('input[type="range"]').nth(1);
-  await zoom.fill("1.25");
+  await zoom.evaluate((el) => { el.value = "1.25"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await expect.poll(async () => page.evaluate(() => window.__GAME_DEBUG__.snapshot().state.zoom)).toBe(1.25);
   await expect(panel.locator('input[type="range"]')).toHaveCount(4);
 });
