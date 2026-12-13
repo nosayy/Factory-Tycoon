@@ -4,13 +4,14 @@
 
 Do not ask the user to test a change that can be tested autonomously. Before reporting a code change as complete:
 
-1. Start the local game server if one is not already running, then open the game in Playwright (CLI or an available browser MCP).
+1. Start the local game server if one is not already running, then run `npm run verify` for every ordinary code change.
 2. Attach listeners for `console` errors, `pageerror`, and failed requests before interacting with the page. The browser console must contain zero errors.
 3. Wait until the game is active and at least one animation frame has run. Call `window.__GAME_DEBUG__.snapshot()` and retain the JSON result.
 4. Verify that `tick` increases between two snapshots, `fps > 30` while the page is foregrounded and the game is running, `snapshot.ok === true`, `snapshot.errors` is empty, and `snapshot.uiOverlaps` is empty. Do not silently waive a failed assertion. If a browser throttles a background tab, bring it to the foreground and repeat the measurement.
 5. Exercise the affected feature with a realistic user action (click/tap, keyboard input, or touch where supported). Take another snapshot and assert the expected state change, not merely that the action was dispatched.
 6. If any check fails, inspect the JSON and console output, fix the cause, and repeat the complete cycle until it passes.
-7. Only after logical checks, interaction checks, and overlap checks pass, take screenshots as the final visual review step. Screenshots do not replace state assertions.
+7. After any network-layer, state-synchronization, or shared-player-action change, also run `npm run verify:coop`. This must use two isolated browser contexts and the real game relay/PeerJS transport; never stub connection state or packet delivery.
+8. Take screenshots only for visual/CSS work, and only after logical and interaction tests pass. Do not generate screenshot tours on ordinary code commits.
 
 ## Stop-Loss rule for autonomous AI testing
 
@@ -27,6 +28,13 @@ If Playwright CLI/MCP or a runnable browser is unavailable in the current enviro
 - Fix unintended overlap or narrow the checker selector to exclude only elements that are intentionally outside the interactive UI being tested. Document any deliberate exclusion and test the relevant hit targets separately.
 - Do not whitelist an overlap merely to make a test green. Verify that controls remain visible, clickable, and unobstructed.
 
+## Fast and multiplayer verification contract
+
+- `npm run verify` is the required fast smoke test: one browser page, real new-game flow, live state, mobile 390×844 and desktop 1280×720 overlap checks, a real player movement input, zero browser errors, and network-module initialization.
+- `npm run verify:coop` is mandatory after network, sync, or shared-action changes. It creates two isolated browser contexts, connects Host and Client through the production relay, verifies movement replication and a host-authoritative shared action, and checks packet counters.
+- Do not use `waitForTimeout(...)` in tests. Wait for state changes with `page.waitForFunction`, Playwright expectations, or a render-frame boundary when only presentation is needed.
+- `npm run test:e2e` is the extended browser suite; visual screenshot tests are not part of the fast verification path.
+
 ## State Bridge contract
 
 - `window.__GAME_DEBUG__.snapshot()` is read-only and returns JSON-safe summaries.
@@ -38,10 +46,10 @@ If Playwright CLI/MCP or a runnable browser is unavailable in the current enviro
 
 ## Screenshot-free AI test surface
 
-- The bridge exposes live JSON providers for game state, player, entities, economy, network, modal state, UI bounds/clipping, world ASCII map, and invariant violations.
+- The bridge exposes live JSON providers for game state, player, entities, economy, network, modal state, UI bounds/clipping, tile-map ASCII view, and invariant violations. The world is an isometric 2.5D tile map with continuous player coordinates; keep the ASCII view because it represents the actual tile grid.
 - Use `window.__GAME_DEBUG__.snapshot()` as the first diagnostic artifact; use `window.__GAME_DEBUG__.asciiMap()` for spatial context. Do not require screenshots for logical, map, layout-boundary, or multiplayer-state checks.
-- Mutating QA actions are enabled only on localhost/127.0.0.1 or when the URL explicitly includes `?debug=1`; normal public sessions expose read-only diagnostics. QA actions are explicit and bounded: `act.addMoney(amount)`, `act.teleport(x,y)`, `act.fastForward(seconds)` (maximum 30 seconds), and `act.openModal(name)`. They are intended only for automated development tests. Mutating actions reject multiplayer clients to avoid desynchronizing host-authoritative state.
-- Test multiplayer through the live network provider and dedicated host/client browser contexts; never fabricate peer IDs, connection state, or room credentials through the bridge.
+- Mutating QA actions are enabled only on localhost/127.0.0.1 or when the URL explicitly includes `?debug=1`; normal public sessions expose read-only diagnostics. The bridge exposes only registered live providers and bounded actions that call real game systems: `act.fastForward(seconds)` (maximum 30 seconds) for deterministic replay and the four live tuner setters. Do not add fake money/teleport shortcuts or no-op placeholders.
+- Test multiplayer through the live network provider and dedicated host/client browser contexts. `network` must report real `role`, `roomId`, `connected`, `peerCount`, `transport`, and `lastPacketTick` from `CoopManager`; never fabricate peer IDs, connection state, or room credentials.
 - Assert `snapshot.brokenRules` is empty, `snapshot.errors` is empty, and `snapshot.uiOverlaps` is empty for each tested screen. Also assert `snapshot.uiLayout.clipped` is empty where the active screen is expected to fit the viewport.
 - Screenshots are optional final review evidence only, not a prerequisite or substitute for state, map, layout, and interaction assertions.
 - The dedicated `.github/workflows/verify.yml` workflow runs `npm run verify` on every push and pull request targeting `main`; keep it independent of optional visual-evidence steps.
