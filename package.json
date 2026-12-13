@@ -10,7 +10,8 @@
     "lint": "find . -maxdepth 3 -name '*.js' -not -path './node_modules/*' -not -path './lib/*' -exec node --check {} +",
     "test": "node --test",
     "test:e2e": "playwright test",
-    "verify": "playwright test tests/e2e/ai-verify.spec.js"
+    "verify": "playwright test tests/e2e/verify.spec.js --project=desktop-chromium --workers=1 --reporter=line",
+    "verify:coop": "playwright test tests/e2e/coop.spec.js --project=desktop-chromium --workers=1 --reporter=line"
   },
   "dependencies": {
     "express": "^4.21.2"
