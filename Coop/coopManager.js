@@ -4,17 +4,36 @@ function validateNetworkPacket(packet) {
   if (!packet || typeof packet !== "object" || Array.isArray(packet)) {
     issues.push("packet must be an object");
   } else {
-    if (typeof packet.type !== "string" || !packet.type.trim()) issues.push("type must be a non-empty string");
+    const type = packet.type;
+    if (typeof type !== "string" || !type.trim()) issues.push("type must be a non-empty string");
+    const requireValue = (object, key, predicate, label = key) => {
+      if (!object || object[key] === undefined || !predicate(object[key])) issues.push(label + " is missing or invalid");
+    };
+    if (type === "player_move") {
+      requireValue(packet, "x", Number.isFinite);
+      requireValue(packet, "y", Number.isFinite);
+    } else if (type === "client_action") {
+      requireValue(packet, "reqId", Number.isSafeInteger);
+      requireValue(packet, "payload", (value) => Boolean(value && typeof value === "object" && !Array.isArray(value)));
+      requireValue(packet.payload, "kind", (value) => typeof value === "string" && value.trim().length > 0, "payload.kind");
+    } else if (type === "client_action_ack") {
+      requireValue(packet, "reqId", Number.isSafeInteger);
+      requireValue(packet, "ok", (value) => typeof value === "boolean");
+    } else if (type === "state_sync") {
+      requireValue(packet, "snapshot", (value) => Boolean(value && typeof value === "object" && !Array.isArray(value)));
+      requireValue(packet.snapshot, "credits", Number.isFinite, "snapshot.credits");
+    }
     const seen = new WeakSet();
-    const inspect = (value, path) => {
-      if (value === undefined) { issues.push(path + " is undefined"); return; }
-      if (typeof value === "number" && Number.isNaN(value)) { issues.push(path + " is NaN"); return; }
-      if (!value || typeof value !== "object") return;
+    const inspectNumbers = (value, path) => {
+      if (!value || typeof value !== "object") {
+        if (typeof value === "number" && Number.isNaN(value)) issues.push(path + " is NaN");
+        return;
+      }
       if (seen.has(value)) return;
       seen.add(value);
-      for (const key of Object.keys(value)) inspect(value[key], path + "." + key);
+      for (const key of Object.keys(value)) inspectNumbers(value[key], path + "." + key);
     };
-    inspect(packet, "packet");
+    inspectNumbers(packet, "packet");
   }
   if (issues.length) {
     try { console.error("[NET_SCHEMA_ERROR]", { issues, packet }); } catch (_) {}
