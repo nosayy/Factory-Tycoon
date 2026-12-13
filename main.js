@@ -174,7 +174,7 @@ window.__GAME_DEBUG__?.register({
       pausedByUi: Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.())
     }),
     player: () => state.player ? ({
-      x: Number(state.player.x), y: Number(state.player.y),
+      x: Number(state.player.x), y: Number(state.player.y), speed: Number(state.player.speed) || 4.5,
       dirX: Number(state.player.dirX) || 0, dirY: Number(state.player.dirY) || 0,
       animState: state.player.animState || "unknown",
       inventory: { ...(state.player.inventory || {}) },
