@@ -1,18 +1,14 @@
 # Factory Tycoon — handoff
-Date: 2026-12-13
-Branch: main
-- Audited real game: isometric 2.5D tile map, continuous player coords, keyboard/joystick/canvas/HTML controls, economy/buildings/modals.
-- Confirmed PeerJS P2P + host-authoritative packets and HTTP relay fallback; removed bridge no-op providers and fake QA cheats.
-- Network diagnostics now expose role, roomId, connected, peerCount, transport and validated lastPacketTick.
-- Added one-page npm run verify and two-context real-relay npm run verify:coop; removed duplicate/stale bridge tests.
-- Removed every Playwright waitForTimeout; replay now tests the real Build Mode button.
-- Fixed real mobile overlap by moving Build Mode outside the blurred dock; allowed authenticated host player_move through relay.
-- Updated relay/security tests to use schema-valid packets; build now includes root sfx.js.
-- Verification on 87acbf3: verify PASS (1 test, 3.9s); verify:coop PASS (1 test, 7.0s).
-- CI on 87acbf3: lint PASS, build PASS, npm test PASS (562 tests, 0 failures); Chromium cache hit.
-- Phone Build Mode: hide redundant +/− zoom buttons; pinch zoom remains, tablet/PC controls stay available; CI passed.
-- Research default remains full directory (`all`, no active filter). CI on 8a3e399 found short-landscape list only 80px tall (scroll worked, but viewport was too small).
-- Fixed short-landscape hero by hiding secondary paragraph/stats; title remains. Commit 4c0ae6a.
-- Strengthened Playwright to require >100px list height plus real scrolling. Commit bdc1ebe; fresh CI pending.
-- Latest prior CI: static/build/unit PASS (562 tests); co-op E2E PASS; main verify FAIL only at research height assertion.
-- Next after green CI: inspect management title/nav clipping, then portrait inventory close-button layering.
+Date: 2026-12-13 | Branch: main
+- Game: isometric 2.5D, continuous player movement, mobile-first; Dropbox art is authoritative.
+- Confirmed PeerJS P2P, host-authoritative packets and HTTP relay fallback.
+- Debug bridge exposes live network state; no-op providers and fake QA cheats removed.
+- `npm run verify`: real boot/state/UI/movement; `npm run verify:coop`: two-player relay E2E.
+- Removed Playwright fixed waits; tests use real UI actions and state conditions.
+- Fixed mobile dock overlap, host `player_move` relay allowlist and missing root `sfx.js` build inclusion.
+- Phone zoom +/- hidden; pinch remains; tablet/PC controls retained (CI passed).
+- Research default is full directory (`all`); no filter selected on entry.
+- CI on 8a3e399: static/build/unit PASS (562); co-op E2E PASS; main verify FAIL: landscape research viewport was 80px.
+- CSS commit 4c0ae6a hides secondary research hero text/stats in short landscape; main heading remains.
+- Playwright commit bdc1ebe requires >100px research viewport and actual scrolling; fresh CI pending.
+- After green CI: inspect management title/nav clipping, then portrait inventory close-button layering.
