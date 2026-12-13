@@ -25,8 +25,12 @@ test("minimap is permanently pinned in the upper-right without a quick-access to
   const minimap = await readFile(new URL("../Ui/minimap.js", import.meta.url), "utf8");
   assert.doesNotMatch(html, /id="btn-minimap"/);
   assert.match(html, /id="btn-minimap-close"/);
-  assert.match(css, /#minimap-panel\s*\{[^}]*top:\s*calc\(var\(--hud-safe-top\)\s*\+\s*8px\)/s);
-  assert.match(css, /#minimap-panel\s*\{[^}]*right:\s*calc\(10px\s*\+\s*var\(--safe-right\)\)/s);
+  assert.match(css, /#minimap-panel\s*\{[^}]*top:\s*calc\(8px\s*\+\s*var\(--safe-top\)\)/s);
+  assert.match(css, /#minimap-panel\s*\{[^}]*right:\s*calc\(8px\s*\+\s*var\(--safe-right\)\)/s);
+  assert.match(css, /#minimap-panel\.hidden\s*\{\s*display:\s*none\s*!important;/);
+  assert.doesNotMatch(css, /#minimap-panel\.hidden\s*\{\s*display:\s*flex\s*!important;/);
+  assert.match(orbital, /body\[data-layout="phone-portrait"\] #minimap-panel\s*\{[^}]*top:\s*calc\(92px\s*\+\s*var\(--safe-top\)\)[^}]*width:\s*112px/s);
+  assert.match(orbital, /body\[data-layout="phone-portrait"\] #hud-controls\s*\{[^}]*top:\s*calc\(214px\s*\+\s*var\(--safe-top\)\)/s);
   assert.match(minimap, /if\(!open\)\s*\{setOpen\(true\);return;/);
   assert.match(minimap, /visibleTiles = open \? mapSize \/ mapZoom : Math\.min\(mapSize, 18\)/);
   assert.match(minimap, /setOpen\(false\)/);
