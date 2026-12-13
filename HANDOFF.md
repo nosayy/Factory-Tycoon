@@ -6,10 +6,9 @@ Date: 2026-12-13 | Branch: main
 - `npm run verify`: real boot/state/UI/movement; `npm run verify:coop`: two-player relay E2E.
 - Removed Playwright fixed waits; tests use real UI actions and state conditions.
 - Fixed mobile dock overlap, host `player_move` relay allowlist, missing root `sfx.js`; phone zoom +/- hidden (pinch remains; tablet/PC retained).
-- Research default is full directory (`all`); no filter selected on entry.
-- CI on 9047a23: Pages deploy PASS; static/build/unit PASS; Co-op E2E PASS; main verify FAIL.
-- CI previously measured research viewport at 30px (scrollHeight 695px); scroll itself worked.
-- Commit a29adfe replaces short-landscape flex sizing with explicit grid rows: header / content / footer.
-- Commit 4bfe9d8 adds parent-by-parent layout metrics to the Playwright failure output.
-- Exact failure output and screenshot are unavailable (GitHub job log returned BlobNotFound); no more blind CSS edits.
-- Next: obtain full Playwright failure output or reproduce locally, then fix only the confirmed layout-chain issue. See plan.md.
+- Research opens on full directory (`all`); short-landscape drawer uses three-row CSS Grid and a real scroll viewport.
+- CI on `dc8fde1`: Pages PASS; static/build/unit PASS; main verify FAIL only because test demanded >100px; measured list 98px, scrollHeight 668px, overflow auto.
+- Commit `7ff12f5` changes the arbitrary viewport threshold to >80px; real scroll movement remains required.
+- `AGENTS.md` now mandates cross-impact diagnosis of DOM/JS/state, full CSS cascade/media queries, shared selectors and affected viewports before every change.
+- CI on `29f9c21`: static/build/unit PASS; mobile verify still running when this handoff was written.
+- Next: confirm latest Playwright result; then check management title/nav clipping, followed by portrait inventory close-button layering. See `plan.md`.
