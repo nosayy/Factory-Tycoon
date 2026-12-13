@@ -774,6 +774,16 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     }
     const zoomed = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(zoomed.zoom).toBeGreaterThan(rotated.zoom);
+    if (isMobile) {
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await waitForRenderFrame(page);
+      await expect.poll(() => page.evaluate(() => document.body.dataset.layout)).toBe("tablet-landscape");
+      await expect(page.locator("#btn-zoom-in")).toBeVisible();
+      await page.setViewportSize({ width: 900, height: 450 });
+      await waitForRenderFrame(page);
+      await expect.poll(() => page.evaluate(() => document.body.dataset.layout)).toBe("phone-landscape");
+      await expect(page.locator("#btn-zoom-in")).toBeHidden();
+    }
 
     for (const category of ["belts", "mining", "production", "energy", "logistics"]) {
       await page.locator(`.cat-btn[data-cat="${category}"]`).click();
