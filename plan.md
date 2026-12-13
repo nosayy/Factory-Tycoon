@@ -150,7 +150,7 @@
 
 ## 7. Aktuálny najbližší pracovný postup — striktne v tomto poradí
 
-1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny. [~] CI odhalilo, že krátky landscape mal len 80 px pre zoznam; skrátili sme hero skrytím vysvetľujúceho textu a štatistík, aby zostalo viac priestoru technológiám. Nový test vyžaduje viac než 100 px a skutočný scroll; čaká na CI. Potom skontrolovať orezaný nadpis MANAŽMENT a navigáciu.
+1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny. [~] CI opakovane nameralo len 80 px. Skrytie sekundárneho textu nepomohlo, pretože príčinou bolo nesprávne vnorené flex/grid výškové rozdelenie: body bol block/grid item a research list nedostal voľnú výšku. Commit `5005a749` obnovuje súvislý flex stĺpec drawer → body → console → list; čaká na nové CI. Potom skontrolovať orezaný nadpis MANAŽMENT a navigáciu.
 2. **Inventár v portrait:** opraviť vrstvenie/umiestnenie modalu; `#hud-top` prekrýva `#btn-close-inv` a blokuje klik.
 3. **Build Mode:** rozlíšiť testovacie chyby od herných. Test používa `#btn-build-mode` aj pri aktívnom Build Mode, hoci UI má samostatné `#btn-build-exit`; preveriť návrat do hry, floating rotate pointerup a stav podmenu. Neoslabovať test bez potvrdenia správania.
 4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
@@ -183,3 +183,8 @@ Teraz nepridávať nové kampane, ďalšie budovy, potrubia/kvapaliny, ďalšie 
 - [~] Commit `4c0ae6a8ec6d81d9f6089d2e4c44737ea54dce4b`: v krátkom landscape sa skryje len sekundárny popis a štatistiky výskumného hero, aby zoznam dostal viac priestoru; názov divízie a technologického stromu zostávajú.
 - [~] Commit `bdc1ebed1002a64111cc62ff93e6f484fa659618`: Playwright teraz vyžaduje research viewport nad 100 px, scrollHeight väčší než viewport a funkčné posunutie zoznamu.
 - Ďalší krok: počkať na oba CI workflowy pre najnovší commit. Neoznačiť výskum za hotový, kým `verify` neprejde.
+
+
+- CI na `a06c241924ce0a23f958eeb0a4c948e66d9e91e5`: statické/build/unit PASS (562), Co-op E2E PASS; `verify` FAIL, research list ostal 80 px. CSS skrytie textu nebolo dostatočné.
+- Root cause podľa CSS cascade: posledný override zmenil research body na `display:block` a drawer na grid, čím sa rozbilo očakávané flex výškové prideľovanie medzi body a research list.
+- [~] `5005a749ecedc5de0755e3c2e1fd6d4db9a237a0`: v krátkom landscape obnovený flex stĺpec pre drawer/body/console/list; list má `height:0; flex:1` aby dostal zvyšnú výšku bez min-content tlaku. Čaká na Playwright CI.
