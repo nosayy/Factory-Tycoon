@@ -94,10 +94,14 @@
   let lastRecording = null;
   function inputTarget(target) {
     if (target === window || target === document) return { target: "document" };
-    if (target?.id) return { target: "id", value: target.id };
-    const testId = target?.getAttribute?.("data-testid");
+    const actionable = target?.closest?.("[id], [data-testid], button, [role='button']") || target;
+    if (actionable?.id) return { target: "id", value: actionable.id };
+    const testId = actionable?.getAttribute?.("data-testid");
     if (testId) return { target: "testid", value: testId };
-    return { target: "tag", value: target?.tagName?.toLowerCase() || "canvas" };
+    if (actionable?.matches?.("button, [role='button']")) {
+      return { target: "button-text", value: String(actionable.getAttribute("aria-label") || actionable.textContent || "").trim() };
+    }
+    return { target: "tag", value: actionable?.tagName?.toLowerCase() || "canvas" };
   }
   function recordInput(event) {
     if (!recordingSession) return;
@@ -119,6 +123,10 @@
   function resolveInputTarget(event) {
     if (event.target === "id") return document.getElementById(event.value);
     if (event.target === "testid") return document.querySelector('[data-testid="' + CSS.escape(event.value) + '"]');
+    if (event.target === "button-text") {
+      return Array.from(document.querySelectorAll("button, [role='button']"))
+        .find((element) => String(element.getAttribute("aria-label") || element.textContent || "").trim() === event.value) || null;
+    }
     if (event.target === "tag") return document.querySelector(event.value);
     return document;
   }
