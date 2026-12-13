@@ -292,7 +292,7 @@ Táto sekcia spresňuje fázy 2 a 3. Ak staršia poznámka odporuje tejto sekcii
 
 ### 10.4 Poradie implementácie — bez preskakovania
 1. [x] Portrait HUD preflight: DOM/JS/CSS, layout detector, vrstvy a duplicitné pravidlá; baseline screenshoty z reálneho touch Chromium boli vytvorené a otvorené.
-2. [~] Portrait minimapa: konfliktné CSS pravidlá boli zlúčené, minimapa presunutá do vyhradenej zóny a `.hidden` opravené; čaká sa na CI a screenshot review po zmene.
+2. [x] Portrait minimapa: konfliktné CSS pravidlá zlúčené, compact mapa presunutá do vyhradenej zóny, `.hidden` opravené, expanded režim centrovaný a landscape dock chránený pred prekrytím.
 3. [ ] Portrait minimapa sci-fi vizuál: rám, kontrast, mriežka/okraje, značky a typografia; zachovať herné dáta a ovládanie.
 4. [ ] Portrait základný HUD: horný pás, task/tutorial, pravý dock, joystick, akcia a build-mode vstupy; riešiť potvrdené prekrytia.
 5. [ ] Portrait živé stavy: napojiť skutočné alarmy a otestovať ich celý životný cyklus.
@@ -352,4 +352,7 @@ Po každom implementačnom bloku pridať záznam a aktualizovať checkboxy v sek
 - [x] CI run `49117186869` na `9c041678`: 562/562 unit PASS. CI run `49117186694`: fast real-game PASS, touch baseline PASS vrátane kompaktných 3 viewportov, joystick visible, no-overlap, expanded bounds/close PASS, Co-op PASS. Build Mode 7/8 PASS; jediný FAIL bol mobile-landscape `#btn-rotate` click timeout v `tests/e2e/factory.spec.js:791`.
 - [x] Príčina landscape regresie: spoločný minimap base z-index bol zvýšený z pôvodných 14 na 61 pre portrait. V landscape tak radar prekrýval pravý Build Mode dock a zachytával klik na rotate. Portrait potrebuje z-index 61, ale landscape musí zostať pod dockom.
 - [x] Commit `9e280656baf67cd7093efb5236a7d70a4feb9266`: základný `#minimap-panel` z-index vrátený na 14; phone-portrait override ponecháva 61; expanded ostáva 80. Contract test teraz výslovne kontroluje base z-index 14.
-- [ ] Najbližšie: spustiť CI na aktuálnom `main` a overiť všetkých 8 Build Mode regresií vrátane mobile landscape rotate; potom stiahnuť nový screenshot artifact a potvrdiť compact + expanded minimapu.
+- [x] Finálny CI na hernom commite `9e280656baf67cd7093efb5236a7d70a4feb9266` (obsah následne prenesený bez zmien hry do plan-only commitu `5e72de9149587227954524045a89953d098905ed`): checks run `49117577707` PASS, 562/562 unit tests PASS; mobile/cloud run `49117577692` PASS: fast verify PASS, touch baseline PASS, Build Mode regressions 8/8 PASS (desktop + mobile vrátane landscape rotate), real two-player Co-op PASS; Pages deploy `49117576386` PASS.
+- [x] Finálny artifact `portrait-hud-baseline-49117577692` ID `16677138728` bol stiahnutý a všetky štyri PNG boli otvorené: `mobile/portrait-360x800.png`, `mobile/portrait-390x844.png`, `mobile/portrait-412x915.png`, `mobile/portrait-minimap-expanded-390x844.png`. Compact minimapa je vpravo pod task barom, mimo tutorial/dock/joystick/action/build button; joystick viditeľný; expanded okno centrované, celé vnútri viewportu a close tlačidlo dostupné.
+- [x] Layering contract: base minimap z-index 14 pre landscape (pod command dockom), phone-portrait compact 61, expanded 80. Landscape Build Mode rotate regresia odstránená; všetkých 8 Build Mode testov PASS.
+- [ ] Najbližšie: krok 3 sekcie 10.4 — vizuálne doladiť compact minimapu do plnohodnotného sci-fi radaru (jemné technické rohy/rám, čitateľná identifikácia radaru a jemný stavový akcent), bez zmeny map rendereru, značiek, zoom/pan/pinch alebo expanded ovládania. Najprv 3 portrait screenshoty, potom až ďalšie HUD prvky.
