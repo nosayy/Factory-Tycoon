@@ -152,7 +152,7 @@
 
 1. **Manažment/Výskum:** [x] Kompletný zoznam sa otvára bez aktívneho filtra. [x] Krátky landscape research panel má použiteľný scroll viewport (98 px, scrollHeight 668 px), skutočný scroll a správne zatváranie. Opravené skrytie draweru: grid režim už neprebíja stav `.hidden`. [x] Hlavička a navigácia automaticky kontrolované na 360×800, 390×844, 412×915 a 844×390; názov, zatváracie tlačidlo a vertikálne hranice navigácie sa neorezávajú.
 2. **Inventár v portrait:** [x] Potvrdená príčina: `#satisfactory-drawer` mal z-index 32, kým `#hud-top` mal z-index 60, preto horný HUD prekrýval zatváracie tlačidlo. Drawer má teraz z-index 85. Playwright overil skutočný hit-test aj zatvorenie na 360×800, 390×844 a 412×915.
-3. **Build Mode:** rozlíšiť testovacie chyby od herných. Test používa `#btn-build-mode` aj pri aktívnom Build Mode, hoci UI má samostatné `#btn-build-exit`; preveriť návrat do hry, floating rotate pointerup a stav podmenu. Neoslabovať test bez potvrdenia správania.
+3. **Build Mode / Player Mode:** [~] Zjednotený reset vstupov pri oboch prechodoch; Player Mode čistí stavebný nástroj, výber, náhľad a podmenu. [~] Drag-presun budov aj ťahanie pásov/demolácie sú výslovne blokované mimo Build Mode. [ ] Rozšírený Playwright test musí potvrdiť návrat pohybu hráča a nulové stavanie po prepnutí; potom overiť dotykové a klávesnicové cesty.
 4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
 5. **Portrait bežné hranie + Build Mode:** opraviť konkrétne prekrytia a dotykové hitboxy, potom screenshoty.
 6. **Portrait Manažment/Výskum/Inventár/Menu:** každú obrazovku overiť samostatne na 360×800, 390×844 a 412×915.
@@ -218,3 +218,12 @@ Teraz nepridávať nové kampane, ďalšie budovy, potrubia/kvapaliny, ďalšie 
 - Commit `64afc31`: `#satisfactory-drawer` z-index 85 nad `#hud-top` z-index 60; test hit-targetu a zatvorenia inventára PASS na 360×800, 390×844, 412×915.
 - CI runy pre `64afc31`: GitHub Pages PASS; syntax/build/unit PASS; `npm run verify` PASS; `npm run verify:coop` PASS.
 - Ďalší pracovný blok: Build Mode — najprv trasovať DOM, event handlery, stav a testovacie predpoklady; potom opraviť skutočné rozdiely.
+
+
+### Build Mode / Player Mode — stabilizácia (13. 12. 2026)
+
+- Potvrdená medzera: drag handler mohol začať presun budovy alebo ťahať pás/demoláciu bez explicitnej kontroly Build Mode; spoliehal sa na to, že selectedTool bude vždy `move`.
+- Oprava v `5daa7ad`: oba prechody rušia joystick, klávesy, podržané akcie, canvas pointer a multi-touch stav. Pri návrate do Player Mode sa vynuluje selected/moving building, hover tile, selectedTool sa nastaví na `move` a stavebné podmenu sa vyčistí a skryje.
+- Všetky stavebné drag gestá, výber kategórie a potvrdenie stavby majú explicitnú podmienku aktívneho Build Mode.
+- CI pred poslednou opravou: 8/8 cielených desktop+mobile Build Mode testov, 1/1 co-op test, static/unit, build a Pages deploy PASS. Commit `5daa7ad` čaká na nové cielené aj plné overenie.
+- Ďalší krok: test po prepnutí do Player Mode musí potvrdiť nulovú zmenu počtu budov, skryté stavebné ovládanie a obnovený pohyb hráča; potom vykonať plnú regresiu.

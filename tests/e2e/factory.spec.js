@@ -593,6 +593,32 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     if (isMobile) await expect(page.locator("#joystick-zone")).toBeVisible();
     else await expect(page.locator("#joystick-zone")).toBeHidden();
     await expect(page.locator("#btn-action")).toBeVisible();
+    await expect(page.locator("#btn-rotate")).toBeHidden();
+    await expect(page.locator("#btn-place")).toBeHidden();
+    await expect(page.locator("#hud-bottom")).toBeHidden();
+    await expect(page.locator("#build-submenu")).toBeHidden();
+    const afterExit = await page.evaluate(() => window.__factoryDebugSnapshot());
+    expect(afterExit.buildMode).toBe(false);
+    expect(afterExit.selectedTool).toBe("move");
+    expect(afterExit.movingBuildingId).toBeFalsy();
+    expect(afterExit.input.joyX).toBe(0);
+    expect(afterExit.input.joyY).toBe(0);
+    expect(afterExit.input.actionHeld).toBe(false);
+
+    // Player Mode must reject stale construction actions and restore movement.
+    await page.keyboard.press("Enter");
+    await canvas.click({ position: { x: bounds.width * 0.72, y: bounds.height * 0.72 } });
+    const afterPlayerTap = await page.evaluate(() => window.__factoryDebugSnapshot());
+    expect(afterPlayerTap.buildMode).toBe(false);
+    expect(afterPlayerTap.selectedTool).toBe("move");
+    expect(afterPlayerTap.movingBuildingId).toBeFalsy();
+    expect(afterPlayerTap.placedBuildings).toBe(afterExit.placedBuildings);
+    await page.keyboard.down("w");
+    await expect.poll(async () => {
+      const current = await page.evaluate(() => window.__factoryDebugSnapshot());
+      return Math.hypot(current.player.x - afterPlayerTap.player.x, current.player.y - afterPlayerTap.player.y);
+    }).toBeGreaterThan(0.01);
+    await page.keyboard.up("w");
 
     await page.keyboard.press("1");
     await expect(toggle).toHaveAttribute("aria-pressed", "true");

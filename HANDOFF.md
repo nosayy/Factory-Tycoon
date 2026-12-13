@@ -1,14 +1,14 @@
 # Factory Tycoon — handoff
 Date: 2026-12-13 | Branch: main
-- Game: isometric 2.5D, continuous player movement, mobile-first; Dropbox art is authoritative.
-- Confirmed PeerJS P2P, host-authoritative packets and HTTP relay fallback.
-- Debug bridge exposes live network state; no-op providers and fake QA cheats removed.
-- `npm run verify`: real boot/state/UI/movement; `npm run verify:coop`: two-player relay E2E.
-- Removed Playwright fixed waits; tests use real UI actions and state conditions.
-- Fixed mobile dock overlap, host `player_move` relay allowlist, missing root `sfx.js`; phone zoom +/- hidden (pinch remains; tablet/PC retained).
-- Research directory defaults to `all`; landscape scroll viewport, scroll action and close behavior PASS.
-- Management title/nav geometry PASS at 360×800, 390×844, 412×915 and 844×390.
-- Inventory drawer z-index raised to 85 above HUD top 60; real close-button hit-test/close PASS on three portrait sizes.
-- `AGENTS.md` requires cross-impact diagnosis of DOM/JS/state, CSS cascade/media queries, shared selectors and affected viewports before every change.
-- CI on `64afc31`: Pages PASS; syntax/build/unit PASS; `npm run verify` PASS; `npm run verify:coop` PASS.
-- Next: Build Mode — inspect real exit control, rotate pointer lifecycle and submenu state before changing code. See `plan.md`.
+- Priority: playable Map 1; gameplay correctness before visuals/features.
+- Mobile/tablet-first; Dropbox building artwork is authoritative.
+- Build Mode and Player Mode are separate states; never allow construction or building drag in Player Mode.
+- Latest code 5daa7ad: reset held input/pointer state on both transitions; force Player Mode tool to move; clear/hide build submenu.
+- Explicit Build Mode guards added to category selection, placement, rotation and drag-construction paths.
+- Regression must verify: exit Build Mode, no building count change on Enter/canvas tap, no movingBuildingId, player movement restored.
+- Latest pre-change CI: 8/8 targeted desktop+mobile Build Mode tests, co-op E2E, static/unit, build and Pages deploy PASS.
+- Current change awaits CI; do not report it as verified yet.
+- Use one coherent commit for code/tests/docs; avoid serial micro-commits and redundant CI runs.
+- Browser execution is unavailable in the assistant's local container (network DNS blocked); GitHub Actions is currently the executable browser environment.
+- Next: finish Build Mode/Player Mode regressions, then continue portrait touch gameplay and other priority tasks.
+- See plan.md for full checklist and current verification evidence.
