@@ -44,3 +44,12 @@ If Playwright CLI/MCP or a runnable browser is unavailable in the current enviro
 - Test multiplayer through the live network provider and dedicated host/client browser contexts; never fabricate peer IDs, connection state, or room credentials through the bridge.
 - Assert `snapshot.brokenRules` is empty, `snapshot.errors` is empty, and `snapshot.uiOverlaps` is empty for each tested screen. Also assert `snapshot.uiLayout.clipped` is empty where the active screen is expected to fit the viewport.
 - Screenshots are optional final review evidence only, not a prerequisite or substitute for state, map, layout, and interaction assertions.
+
+
+## HANDOFF protocol
+
+- At the end of every completed task, create or update the root `HANDOFF.md`.
+- Keep `HANDOFF.md` to **15 lines maximum**.
+- Include: completed code changes, the exact `npm run verify` result (pass/fail/not run with reason), and the nearest unresolved next item from `plan.md`.
+- Never claim verification passed unless the command actually completed successfully; preserve the real failure or blocker.
+- Keep the handoff concise and factual so another AI tool can continue without reconstructing the entire conversation.
