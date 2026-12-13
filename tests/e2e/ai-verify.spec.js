@@ -102,3 +102,34 @@ test("Golden Replay captures and replays clicks against their original UI target
   expect(result.afterRecord).toBe(1);
   expect(result.afterReplay).toBe(2);
 });
+
+
+test("debug=1 exposes one-click bug report and canvas render fingerprint", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (value) => { window.__copiedBugReport = value; } }
+    });
+  });
+  await page.goto("/?debug=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => Boolean(window.__GAME_DEBUG__?.snapshot?.()?.tick > 0));
+  const snapshot = await page.evaluate(() => window.__GAME_DEBUG__.snapshot());
+  expect(snapshot).toHaveProperty("renderHash");
+  expect(snapshot).toHaveProperty("isBlank");
+  await page.locator("#game-bug-report").click();
+  await expect(page.getByRole("status")).toHaveText("Skopírované");
+  const report = await page.evaluate(() => JSON.parse(window.__copiedBugReport));
+  expect(report).toHaveProperty("snapshot.tick");
+  expect(report).toHaveProperty("map");
+});
+
+test("Chaos Monkey fuzzes bounded inputs without producing bridge errors", async ({ page }) => {
+  await page.goto("/?debug=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => Boolean(window.__GAME_DEBUG__?.snapshot?.()?.tick > 0));
+  const result = await page.evaluate(() => window.__GAME_DEBUG__.fuzz(40));
+  expect(result.ok).toBe(true);
+  expect(result.errors).toEqual([]);
+  expect(result.brokenRules).toEqual([]);
+  expect(result.tick).toBeGreaterThan(0);
+});
