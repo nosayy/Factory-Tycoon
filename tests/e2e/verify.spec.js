@@ -71,7 +71,7 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
 
   await page.setViewportSize({ width: 844, height: 390 });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await expect.poll(() => document.body.dataset.layout).toBe("phone-landscape");
+  await expect.poll(() => page.evaluate(() => document.body.dataset.layout)).toBe("phone-landscape");
   const landscapeResearch = await researchList.evaluate((el) => ({
     height: el.clientHeight,
     scrollHeight: el.scrollHeight,
