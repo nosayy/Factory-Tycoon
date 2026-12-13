@@ -4293,4 +4293,33 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
     padding: 3px 4px !important;
     font-size: 7px !important;
   }
+
+  /* Match the older two-ID navigation selectors so their 68px touch target cannot override this compact rail. */
+  #management-drawer #mgmt-header .mgmt-nav {
+    gap: 3px !important;
+    padding: 0 1px 2px !important;
+  }
+  #management-drawer #mgmt-header .mgmt-nav__tab {
+    flex: 0 0 60px !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 2px !important;
+    gap: 1px !important;
+  }
+  #management-drawer #mgmt-header .mgmt-nav__glyph {
+    width: 18px !important;
+    height: 18px !important;
+    flex-basis: 18px !important;
+  }
+  #management-drawer #mgmt-header .mgmt-nav__glyph svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  #management-drawer #mgmt-header .mgmt-nav__label {
+    font-size: 7px !important;
+    line-height: 1 !important;
+  }
 }
