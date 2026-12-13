@@ -316,11 +316,24 @@
     padding: 8px;
     font-size: 10px;
   }
+  /* Reserve a dedicated upper-right radar slot; move the command dock below it. */
+  body[data-layout="phone-portrait"] #minimap-panel {
+    top: calc(92px + var(--safe-top)) !important;
+    right: calc(8px + var(--safe-right)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 112px !important;
+    max-width: 112px !important;
+    z-index: 61 !important;
+  }
+  body[data-layout="phone-portrait"] #tutorial-box {
+    right: calc(128px + var(--safe-right)) !important;
+  }
   body[data-layout="phone-portrait"] #hud-controls {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
-    top: calc(52px + var(--safe-top)) !important;
+    top: calc(214px + var(--safe-top)) !important;
     right: calc(6px + var(--safe-right)) !important;
     left: auto !important;
     bottom: auto !important;

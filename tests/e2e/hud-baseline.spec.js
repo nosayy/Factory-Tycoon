@@ -14,12 +14,18 @@ test("touch-device portrait HUD and minimap baseline screenshots", async ({ page
     const snapshot = window.__GAME_DEBUG__?.snapshot?.();
     return Boolean(snapshot && snapshot.tick > 5 && snapshot.player && window.coopManager);
   });
+  const tap = async (selector) => {
+    const target = page.locator(selector);
+    const bounds = await target.boundingBox();
+    if (!bounds) throw new Error(`Touch target not visible: ${selector}`);
+    await page.touchscreen.tap(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  };
   await expect(page.locator("#main-menu")).toBeVisible();
-  await page.locator('[data-menu-go="new"]').click();
-  await page.locator('#new-save-slots [data-save-slot="1"]').click();
+  await tap('[data-menu-go="new"]');
+  await tap('#new-save-slots [data-save-slot="1"]');
   await expect(page.locator("#main-menu")).toBeHidden();
   const guideClose = page.locator("#btn-guide-close");
-  if (await guideClose.isVisible().catch(() => false)) await guideClose.click();
+  if (await guideClose.isVisible().catch(() => false)) await tap("#btn-guide-close");
   await page.waitForFunction(() => window.__GAME_DEBUG__?.snapshot?.()?.state?.pausedByUi === false);
 
   for (const viewport of [
@@ -41,7 +47,7 @@ test("touch-device portrait HUD and minimap baseline screenshots", async ({ page
           position: s.position, hiddenClass: el.classList.contains("hidden"), expanded: el.classList.contains("expanded") };
       };
       return { viewport: { width: innerWidth, height: innerHeight }, layout: document.body.dataset.layout,
-        touch: matchMedia("(pointer: coarse)").matches, nodes: Object.fromEntries(ids.map((id) => [id, rect(id)])) };
+        touch: matchMedia("(pointer: coarse)").matches, mouseMode: document.body.classList.contains("mouse-mode"), nodes: Object.fromEntries(ids.map((id) => [id, rect(id)])) };
     });
     console.log("TOUCH_PORTRAIT_HUD_BASELINE " + JSON.stringify(geometry));
     await page.screenshot({ path: `artifacts/hud-baseline/mobile/portrait-${viewport.width}x${viewport.height}.png` });
@@ -49,10 +55,10 @@ test("touch-device portrait HUD and minimap baseline screenshots", async ({ page
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await page.locator("#minimap-canvas").click({ position: { x: 70, y: 70 } });
+  await tap("#minimap-canvas");
   await expect(page.locator("#minimap-panel")).toHaveClass(/expanded/);
   await page.screenshot({ path: "artifacts/hud-baseline/mobile/portrait-minimap-expanded-390x844.png" });
-  await page.locator("#btn-minimap-close").click();
+  await tap("#btn-minimap-close");
   await expect(page.locator("#minimap-panel")).not.toHaveClass(/expanded/);
 
   const hiddenDisplay = await page.locator("#minimap-panel").evaluate((el) => {
@@ -62,5 +68,21 @@ test("touch-device portrait HUD and minimap baseline screenshots", async ({ page
     return display;
   });
   console.log("TOUCH_MINIMAP_HIDDEN_DISPLAY " + hiddenDisplay);
+  expect(hiddenDisplay).toBe("none");
+  const finalLayout = await page.evaluate(() => {
+    const panel = document.getElementById("minimap-panel").getBoundingClientRect();
+    const ids = ["hud-top", "task-collapse", "tutorial-box", "hud-controls", "joystick-zone", "btn-action", "btn-build-mode"];
+    const overlaps = ids.filter((id) => {
+      const el = document.getElementById(id);
+      if (!el || getComputedStyle(el).display === "none") return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && panel.left < r.right && panel.right > r.left && panel.top < r.bottom && panel.bottom > r.top;
+    });
+    return { mouseMode: document.body.classList.contains("mouse-mode"), joystickDisplay: getComputedStyle(document.getElementById("joystick-zone")).display, overlaps };
+  });
+  console.log("TOUCH_MINIMAP_LAYOUT_ASSERTION " + JSON.stringify(finalLayout));
+  expect(finalLayout.mouseMode).toBe(false);
+  expect(finalLayout.joystickDisplay).not.toBe("none");
+  expect(finalLayout.overlaps).toEqual([]);
   expect(browserErrors).toEqual([]);
 });
