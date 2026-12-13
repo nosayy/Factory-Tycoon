@@ -218,7 +218,7 @@
       const root = document.createElement("section");
       root.id = "game-debug-tuner";
       Object.assign(root.style, {
-        position: "fixed", right: "10px", bottom: "12px", zIndex: "2147482999",
+        position: "fixed", right: "10px", bottom: "12px", zIndex: "9998", display: window.matchMedia("(pointer: coarse)").matches ? "none" : "block",
         width: "min(290px, calc(100vw - 20px))", color: "#e5edf3",
         font: "12px/1.35 system-ui,sans-serif", background: "rgba(19,28,37,.94)",
         border: "1px solid rgba(130,155,175,.5)", borderRadius: "9px",
