@@ -1,7 +1,7 @@
 ## Priorita HUD — portrait-first, 13. 12. 2026
 
 - [x] Zmenené poradie práce: primárny cieľ je mobil na výšku, pretože v tomto režime používateľ hrá a testuje najčastejšie.
-- [ ] Najprv dokončiť a vizuálne/ovládaco overiť portrait HUD na úzkych telefónoch; landscape sa bude dolaďovať až po uzavretí portrait rozloženia.
+- [~] Portrait HUD dostal prvú cielenú úpravu: opravená špecificita selektorov podľa skutočného `body[data-layout="phone-portrait"]`, aby nová vrstva neprehrávala so starými pravidlami `style.css`; top resource strip a pravý ovládací dock majú samostatné portrait pravidlá. Vizuálne overenie ešte neprebehlo.
 - [ ] Portrait musí mať samostatnú kompozíciu, nie zmenšený landscape: maximálna plocha mapy, horný kompaktný stavový pás, úloha ako rozbaľovací prvok a spodné ovládanie v dosahu palcov.
 - [ ] Overiť, že žiadne tlačidlo, panel, joystick ani akcia nezakrývajú hráča alebo dôležité časti mapy; Build Mode musí mať vlastnú portrait kompozíciu.
 - [ ] Najprv skontrolovať skutočné HTML/JS selektory a režimové triedy; nepoužívať neoverené selektory ani predpokladať názov triedy Build Mode.
