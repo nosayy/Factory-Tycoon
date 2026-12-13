@@ -23,6 +23,7 @@ test("HUD has explicit phone portrait and landscape geometry", () => {
 test("minimap is permanently pinned in the upper-right without a quick-access toggle", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const minimap = await readFile(new URL("../Ui/minimap.js", import.meta.url), "utf8");
+  const orbital = await readFile(new URL("../Ui/orbital-command-hud.css", import.meta.url), "utf8");
   assert.doesNotMatch(html, /id="btn-minimap"/);
   assert.match(html, /id="btn-minimap-close"/);
   assert.match(css, /#minimap-panel\s*\{[^}]*top:\s*calc\(8px\s*\+\s*var\(--safe-top\)\)/s);
