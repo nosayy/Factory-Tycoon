@@ -210,13 +210,90 @@
     else document.addEventListener("DOMContentLoaded", install, { once: true });
   }
 
+
+  function installDebugTuner() {
+    if (new URLSearchParams(location.search).get("debug") !== "1" || document.getElementById("game-debug-tuner")) return;
+    const install = () => {
+      if (!document.body || document.getElementById("game-debug-tuner")) return;
+      const root = document.createElement("section");
+      root.id = "game-debug-tuner";
+      Object.assign(root.style, {
+        position: "fixed", right: "10px", bottom: "12px", zIndex: "2147482999",
+        width: "min(290px, calc(100vw - 20px))", color: "#e5edf3",
+        font: "12px/1.35 system-ui,sans-serif", background: "rgba(19,28,37,.94)",
+        border: "1px solid rgba(130,155,175,.5)", borderRadius: "9px",
+        boxShadow: "0 5px 24px rgba(0,0,0,.35)", backdropFilter: "blur(8px)"
+      });
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.textContent = "⚙ Ladiaci panel";
+      Object.assign(toggle.style, {
+        width: "100%", padding: "8px 10px", border: "0", borderRadius: "8px",
+        background: "transparent", color: "inherit", textAlign: "left",
+        font: "700 12px system-ui", touchAction: "manipulation"
+      });
+      const body = document.createElement("div");
+      Object.assign(body.style, { display: "none", padding: "0 10px 10px", maxHeight: "55vh", overflowY: "auto" });
+      const readState = () => {
+        const snap = window.__GAME_DEBUG__?.snapshot?.() || {};
+        return { speed: Number(snap.player?.speed) || 4.5, zoom: Number(snap.state?.zoom) || 1,
+          furnace: Number(snap.state?.debugBalance?.furnaceProductionMultiplier) || 1,
+          income: Number(snap.state?.debugBalance?.incomeMultiplier) || 1 };
+      };
+      const addSlider = (label, key, min, max, step, action, getter) => {
+        const wrap = document.createElement("label");
+        Object.assign(wrap.style, { display: "block", margin: "9px 0 5px" });
+        const heading = document.createElement("div");
+        Object.assign(heading.style, { display: "flex", justifyContent: "space-between", gap: "8px", marginBottom: "4px" });
+        const name = document.createElement("span"); name.textContent = label;
+        const value = document.createElement("output"); value.textContent = String(getter());
+        heading.append(name, value);
+        const input = document.createElement("input");
+        input.type = "range"; input.min = String(min); input.max = String(max); input.step = String(step); input.value = String(getter());
+        Object.assign(input.style, { width: "100%", accentColor: "#63c6e8", minHeight: "24px", touchAction: "pan-y" });
+        input.addEventListener("input", () => {
+          const number = Number(input.value);
+          const ok = window.__GAME_DEBUG__?.act?.[action]?.(number);
+          if (ok) value.textContent = number.toFixed(step < 1 ? 2 : 1);
+          else value.textContent = "zamietnuté";
+        });
+        wrap.append(heading, input); body.append(wrap);
+      };
+      const initial = readState();
+      addSlider("Rýchlosť hráča", "speed", 1, 12, 0.1, "setPlayerSpeed", () => initial.speed);
+      addSlider("Zoom kamery", "zoom", 0.6, 1.8, 0.05, "setZoom", () => initial.zoom);
+      addSlider("Rýchlosť tavenia", "furnace", 0.5, 2, 0.05, "setFurnaceProductionMultiplier", () => initial.furnace);
+      addSlider("Výkupný príjem", "income", 0.5, 2, 0.05, "setIncomeMultiplier", () => initial.income);
+      const copy = document.createElement("button");
+      copy.type = "button"; copy.textContent = "Kopírovať hodnoty";
+      Object.assign(copy.style, { width: "100%", marginTop: "8px", padding: "8px", border: "1px solid #53697a", borderRadius: "6px", background: "#263746", color: "#fff", font: "600 12px system-ui", touchAction: "manipulation" });
+      const status = document.createElement("div");
+      status.setAttribute("role", "status"); status.style.cssText = "min-height:16px;margin-top:5px;color:#9de8c1";
+      copy.addEventListener("click", async () => {
+        const snap = window.__GAME_DEBUG__?.snapshot?.() || {};
+        const values = { playerSpeed: snap.player?.speed, cameraZoom: snap.state?.zoom,
+          furnaceProductionMultiplier: snap.state?.debugBalance?.furnaceProductionMultiplier || 1,
+          incomeMultiplier: snap.state?.debugBalance?.incomeMultiplier || 1 };
+        try { await navigator.clipboard.writeText(JSON.stringify(values, null, 2)); status.textContent = "Skopírované"; }
+        catch (_) { status.textContent = "Kopírovanie zlyhalo"; }
+      });
+      body.append(copy, status);
+      toggle.addEventListener("click", () => { body.style.display = body.style.display === "none" ? "block" : "none"; });
+      root.append(toggle, body); document.body.append(root);
+    };
+    if (document.body) install();
+    else document.addEventListener("DOMContentLoaded", install, { once: true });
+  }
+
   const providers = {
     gameState: () => ({}), player: () => null, entities: () => ({}),
     economy: () => null, network: () => null, modals: () => [],
     asciiMap: () => "", invariants: () => [], uiLayout: () => ({})
   };
   const act = {
-    addMoney: () => false, teleport: () => false, fastForward: () => false, openModal: () => false
+    addMoney: () => false, teleport: () => false, fastForward: () => false, openModal: () => false,
+    setPlayerSpeed: () => false, setZoom: () => false,
+    setFurnaceProductionMultiplier: () => false, setIncomeMultiplier: () => false
   };
 
   const qaEnabled = new URLSearchParams(location.search).get("debug") === "1" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
@@ -333,4 +410,5 @@
     clearErrors() { runtimeErrors.length = 0; }
   };
   installBugReportButton();
+  installDebugTuner();
 })();
