@@ -291,7 +291,7 @@ Táto sekcia spresňuje fázy 2 a 3. Ak staršia poznámka odporuje tejto sekcii
 - Testovať normálny stav, aktiváciu, pretrvanie, zmenu severity, odstránenie poruchy a reduced-motion.
 
 ### 10.4 Poradie implementácie — bez preskakovania
-1. [ ] Portrait HUD preflight: DOM/JS/CSS, layout detector, vrstvy a duplicitné pravidlá; uložiť baseline screenshoty.
+1. [~] Portrait HUD preflight: DOM/JS/CSS, layout detector, vrstvy a duplicitné pravidlá; automatický baseline capture doplnený, čaká sa na CI screenshoty a ich vizuálnu kontrolu.
 2. [ ] Portrait minimapa: odstrániť konfliktné CSS pravidlá, opraviť prekrývanie a overiť .hidden/.expanded; bez zbytočných zásahov do ostatného HUDu.
 3. [ ] Portrait minimapa sci-fi vizuál: rám, kontrast, mriežka/okraje, značky a typografia; zachovať herné dáta a ovládanie.
 4. [ ] Portrait základný HUD: horný pás, task/tutorial, pravý dock, joystick, akcia a build-mode vstupy; riešiť potvrdené prekrytia.
@@ -325,4 +325,8 @@ Po každom implementačnom bloku pridať záznam a aktualizovať checkboxy v sek
 - [~] Vizuálny screenshot tohto layout fixu nebol v úspešnom CI vytvorený ani otvorený; ide o opravu layoutovej regresie, nie o potvrdený vizuálny redizajn.
 - [x] Minimapa audit: `Ui/minimap.js` používa trvalý kompaktný náhľad; ťuknutie na canvas otvorí rozšírenú mapu, tlačidlo zavrie rozšírený režim späť na náhľad. `setOpen(false)` explicitne odstráni `.hidden`.
 - [x] V `style.css` sú opakované bloky minimapy v oblastiach približne 2368–2453, 2926–2975, 3002–3049, 3053–3123 a 3170–3228. Tri neskoršie pravidlá `#minimap-panel.hidden { display:flex !important; }` prebijú pôvodné `display:none`; ide o konflikt, ktorý treba zjednotiť bez zmeny správania kompaktného/rozšíreného režimu.
-- [ ] Najbližšie: krok 1 v sekcii 10.4 — vytvoriť portrait baseline screenshoty a dokončiť audit DOM/JS/CSS, víťazných pravidiel, z-indexov a skutočných kolízií minimapy s ostatnými prvkami. Žiadny landscape redesign pred dokončením portrait.
+- [~] Commit `cbadf37bc7d95d149fc2958f45fb27f17ab2ad71`: do `tests/e2e/verify.spec.js` pridaný automatický portrait baseline capture pre 360×800, 390×844, 412×915 a samostatný expanded minimap screenshot. Výpis zaznamená geometriu HUD vrstiev a computed display pri `.hidden`. `.github/workflows/verify.yml` teraz po teste nahráva screenshoty ako artifact `portrait-hud-baseline-<run_id>` (7 dní). Čaká na CI.
+- [x] Potvrdená kaskáda minimapy: `index.html` načítava `style.css` pred `Ui/orbital-command-hud.css`; neskoršie pravidlá v `style.css` opakovane prepisujú minimap pozíciu/rozmery a tri `#minimap-panel.hidden { display:flex !important; }` rušia skrytie.
+- [x] Potvrdený reálny UI konflikt: základná minimapa je fixed v pravom hornom rohu a prekrýva zónu horného HUD pásu; staré pravidlo z riadkov 2965–2975 ju umiestňovalo pod pás vľavo, ale neskoršie `!important` pravidlá ho prepisujú.
+- [x] JS minimapy: `setupMinimap()` pri inicializácii zámerne volá `setOpen(false)`, čo znamená kompaktný náhľad, nie skrytý panel; ťuknutie otvorí `.expanded`, tlačidlo zavrie. `.hidden` nie je správny mechanizmus pre kompaktný režim.
+- [ ] Najbližšie: vyhodnotiť CI run pre `cbadf37bc7d95d149fc2958f45fb27f17ab2ad71`, stiahnuť a otvoriť portrait baseline screenshoty, zmerať kolízie a až potom zlúčiť duplicitné minimap CSS do jednej autoritatívnej sady. Žiadny landscape redesign pred dokončením portrait.
