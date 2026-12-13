@@ -3315,6 +3315,8 @@ html.debug-mode #factory-debug-toggle { display: flex; }
 /* Keep all interactive HUD layers above map labels and canvas effects. */
 #hud-top { z-index: 60; }
 #hud-controls { z-index: 65; }
+/* Inventory must sit above the resource strip so its header close target remains clickable. */
+#satisfactory-drawer { z-index: 85; }
 #tutorial-box { z-index: 55; }
 #btn-management { white-space: nowrap !important; padding-inline: 2px !important; letter-spacing: 0 !important; }
 @media (max-width: 699px) {
