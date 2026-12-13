@@ -199,7 +199,7 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
     controlsDisplay: getComputedStyle(document.getElementById("hud-controls")).display
   }));
   expect(tabletLandscape.layout).toBe("tablet-landscape");
-  expect(tabletLandscape.controlsWidth).toBe("176px");
+  expect(tabletLandscape.controlsWidth).toBe("204px");
   expect(tabletLandscape.controlsDisplay).toBe("grid");
 
   await page.setViewportSize({ width: 390, height: 844 });
