@@ -167,6 +167,7 @@ window.__GAME_DEBUG__?.register({
       buildMode: Boolean(state.buildMode), selectedTool: state.selectedTool || null,
       selectedBuildingId: state.selectedBuildingId || null, movingBuildingId: state.movingBuildingId || null,
       zoom: Number(state.zoom) || 1, layout: document.body.dataset.layout || null,
+      debugBalance: { ...(state.debugBalance || { furnaceProductionMultiplier: 1, incomeMultiplier: 1 }) },
       statusMessage: state.statusMessage || "",
       environmentElapsed: Number(state.environment?.elapsed) || 0,
       weather: state.environment?.weather || "unknown",
@@ -299,6 +300,28 @@ window.__GAME_DEBUG__?.register({
       const steps=Math.ceil(total/0.05), dt=total/steps;
       for(let i=0;i<steps;i++) updateSimulation(state,dt);
       updateHud(); return true;
+    },
+    setPlayerSpeed: (value) => {
+      const speed = Number(value);
+      if (!window.__GAME_DEBUG__?.qaEnabled || (coopManager?.role && coopManager.role !== "none") || !Number.isFinite(speed) || speed < 1 || speed > 12) return false;
+      state.player.speed = speed; updateHud(); return true;
+    },
+    setZoom: (value) => {
+      const zoom = Number(value);
+      if (!window.__GAME_DEBUG__?.qaEnabled || !Number.isFinite(zoom) || zoom < 0.6 || zoom > 1.8) return false;
+      state.zoom = zoom; updateHud(); return true;
+    },
+    setFurnaceProductionMultiplier: (value) => {
+      const multiplier = Number(value);
+      if (!window.__GAME_DEBUG__?.qaEnabled || (coopManager?.role && coopManager.role !== "none") || !Number.isFinite(multiplier) || multiplier < 0.5 || multiplier > 2) return false;
+      state.debugBalance = { ...(state.debugBalance || {}), furnaceProductionMultiplier: multiplier };
+      return true;
+    },
+    setIncomeMultiplier: (value) => {
+      const multiplier = Number(value);
+      if (!window.__GAME_DEBUG__?.qaEnabled || (coopManager?.role && coopManager.role !== "none") || !Number.isFinite(multiplier) || multiplier < 0.5 || multiplier > 2) return false;
+      state.debugBalance = { ...(state.debugBalance || {}), incomeMultiplier: multiplier };
+      return true;
     },
     openModal: (name) => {
       switch(String(name||"").toLowerCase()) {
