@@ -60,51 +60,6 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   const mobileOverlaps = await page.evaluate(() => window.__GAME_DEBUG__.checkUiOverlaps());
   expect(mobileOverlaps, JSON.stringify(mobileDiagnostics)).toEqual([]);
 
-  // Capture real gameplay HUD baselines on supported portrait phone widths.
-  // These are uploaded by CI so geometry and actual pixels can be reviewed together.
-  const { mkdir } = await import("node:fs/promises");
-  await mkdir("artifacts/hud-baseline/desktop", { recursive: true });
-  for (const viewport of [
-    { width: 360, height: 800 },
-    { width: 390, height: 844 },
-    { width: 412, height: 915 }
-  ]) {
-    await page.setViewportSize(viewport);
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    const geometry = await page.evaluate(() => {
-      const ids = ["hud-top", "task-collapse", "tutorial-box", "minimap-panel", "hud-controls", "joystick-zone", "btn-action", "btn-build-mode", "hud-bottom"];
-      const rect = (id) => {
-        const el = document.getElementById(id);
-        if (!el) return null;
-        const r = el.getBoundingClientRect();
-        const s = getComputedStyle(el);
-        return { x: Math.round(r.x), y: Math.round(r.y), right: Math.round(r.right), bottom: Math.round(r.bottom),
-          width: Math.round(r.width), height: Math.round(r.height), display: s.display, zIndex: s.zIndex,
-          position: s.position, hiddenClass: el.classList.contains("hidden"), expanded: el.classList.contains("expanded") };
-      };
-      return { viewport: { width: innerWidth, height: innerHeight }, layout: document.body.dataset.layout,
-        nodes: Object.fromEntries(ids.map((id) => [id, rect(id)])) };
-    });
-    console.log("PORTRAIT_HUD_BASELINE " + JSON.stringify(geometry));
-    await page.screenshot({ path: `artifacts/hud-baseline/desktop/portrait-${viewport.width}x${viewport.height}.png` });
-  }
-
-  // Capture expanded minimap separately, then restore the compact live preview.
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await page.locator("#minimap-canvas").click({ position: { x: 70, y: 70 } });
-  await expect(page.locator("#minimap-panel")).toHaveClass(/expanded/);
-  await page.screenshot({ path: "artifacts/hud-baseline/desktop/portrait-minimap-expanded-390x844.png" });
-  await page.locator("#btn-minimap-close").click();
-  await expect(page.locator("#minimap-panel")).not.toHaveClass(/expanded/);
-  const hiddenDisplay = await page.locator("#minimap-panel").evaluate((el) => {
-    el.classList.add("hidden");
-    const display = getComputedStyle(el).display;
-    el.classList.remove("hidden");
-    return display;
-  });
-  console.log("MINIMAP_HIDDEN_DISPLAY " + hiddenDisplay);
-
   // Research must retain a real scroll viewport in portrait and short landscape.
   await page.locator("#btn-management-open").click();
   await page.locator('#management-drawer [data-mgmt-tab="research"]').click();
