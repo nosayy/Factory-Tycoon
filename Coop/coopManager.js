@@ -128,6 +128,8 @@ export class CoopManager {
     this.myId = "";
     this.role = "none"; // "host" | "client" | "none"
     this.transport = "none"; // "p2p" | "relay" | "none"
+    this.lastPacketTick = 0;
+    this.lastPacketAt = 0;
     this.syncTimer = 0;
     this.snapshotTimer = 0;
     this.idleHeartbeat = 0;
@@ -693,6 +695,8 @@ export class CoopManager {
 
   _handleMessage(msg, senderConn) {
     if (!validateNetworkPacket(msg)) return;
+    this.lastPacketTick += 1;
+    this.lastPacketAt = Date.now();
 
     if (msg.type === "room_full" && this.role === "client") {
       this.disconnect();
