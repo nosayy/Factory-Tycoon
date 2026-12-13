@@ -1,153 +1,125 @@
-// Read-only runtime bridge for Playwright and automated QA.
+// Read-only diagnostics plus explicit, bounded QA actions for Factory Tycoon.
 (function initGameDebugBridge() {
   const MAX_ERRORS = 25;
-  const MAX_OVERLAPS = 150;
+  const MAX_OVERLAPS = 250;
   const runtimeErrors = [];
   let tickCount = 0;
   let fps = 0;
-  let frameAccumulator = 0;
-  let frameCounter = 0;
-  let lastFrameTime = performance.now();
+  let frameAcc = 0;
+  let frameCnt = 0;
+  let lastTime = performance.now();
 
   function pushError(entry) {
     runtimeErrors.push(entry);
     if (runtimeErrors.length > MAX_ERRORS) runtimeErrors.shift();
   }
 
-  window.addEventListener("error", (event) => {
-    pushError({
-      type: "error",
-      message: event.message || ("Resource failed: " + (event.target?.src || event.target?.href || event.target?.tagName || "unknown")),
-      source: event.filename ? event.filename + ":" + (event.lineno || 0) : "inline",
-      time: Math.round(performance.now())
-    });
-  });
-
-  window.addEventListener("unhandledrejection", (event) => {
-    pushError({
-      type: "promise",
-      message: String(event.reason?.message || event.reason || "Unhandled rejection"),
-      time: Math.round(performance.now())
-    });
-  });
+  window.addEventListener("error", (event) => pushError({
+    type: "error", msg: event.message || "Resource or script error",
+    source: event.filename || "", line: event.lineno || 0,
+    time: Math.round(performance.now())
+  }));
+  window.addEventListener("unhandledrejection", (event) => pushError({
+    type: "promise", msg: String(event.reason?.message || event.reason || "Unhandled rejection"),
+    time: Math.round(performance.now())
+  }));
 
   window.__GAME_DEBUG_TICK__ = function gameDebugTick(dt) {
     tickCount += 1;
     const now = performance.now();
-    const measuredDelta = now - lastFrameTime;
-    lastFrameTime = now;
-    const delta = Number.isFinite(measuredDelta) && measuredDelta > 0
-      ? measuredDelta
-      : Math.max(0, Number(dt) || 0) * 1000;
-    frameAccumulator += delta;
-    frameCounter += 1;
-    if (frameAccumulator >= 500) {
-      fps = Math.round((frameCounter * 1000) / frameAccumulator);
-      frameAccumulator = 0;
-      frameCounter = 0;
+    const delta = Math.max(0, now - lastTime) || Math.max(0, Number(dt) || 0) * 1000;
+    frameAcc += delta;
+    lastTime = now;
+    frameCnt += 1;
+    if (frameAcc >= 500) {
+      fps = Math.round(frameCnt * 1000 / frameAcc);
+      frameAcc = 0;
+      frameCnt = 0;
     }
   };
 
   function visible(element) {
-    if (!element || !element.isConnected) return false;
-    const style = window.getComputedStyle(element);
+    if (!element?.isConnected) return false;
+    const style = getComputedStyle(element);
     const rect = element.getBoundingClientRect();
-    return style.display !== "none" &&
-      style.visibility !== "hidden" &&
-      Number.parseFloat(style.opacity || "1") > 0 &&
-      rect.width > 0 && rect.height > 0;
+    return style.display !== "none" && style.visibility !== "hidden" &&
+      Number.parseFloat(style.opacity || "1") > 0 && rect.width > 0 && rect.height > 0;
   }
-
   function elementName(element) {
-    return element.id || (typeof element.className === "string" ? element.className.trim().split(/\s+/).slice(0, 2).join(".") : "") || element.tagName.toLowerCase();
+    return element.id || (typeof element.className === "string"
+      ? element.className.trim().split(/\s+/).slice(0, 2).join(".")
+      : element.tagName.toLowerCase());
   }
-
   function checkUiOverlaps(selector = '[data-ui], button, .hud-panel, .modal') {
     const elements = Array.from(document.querySelectorAll(selector)).filter(visible);
     const overlaps = [];
     for (let i = 0; i < elements.length; i += 1) {
-      const a = elements[i];
-      const ra = a.getBoundingClientRect();
+      const a = elements[i], ra = a.getBoundingClientRect();
       for (let j = i + 1; j < elements.length; j += 1) {
         const b = elements[j];
         if (a.contains(b) || b.contains(a)) continue;
         const rb = b.getBoundingClientRect();
-        const left = Math.max(ra.left, rb.left);
-        const top = Math.max(ra.top, rb.top);
-        const right = Math.min(ra.right, rb.right);
-        const bottom = Math.min(ra.bottom, rb.bottom);
+        const left = Math.max(ra.left, rb.left), top = Math.max(ra.top, rb.top);
+        const right = Math.min(ra.right, rb.right), bottom = Math.min(ra.bottom, rb.bottom);
         if (right - left <= 1 || bottom - top <= 1) continue;
-        overlaps.push({
-          a: elementName(a),
-          b: elementName(b),
-          intersection: {
-            x: Math.round(left),
-            y: Math.round(top),
-            w: Math.round(right - left),
-            h: Math.round(bottom - top)
-          }
-        });
+        overlaps.push({ a: elementName(a), b: elementName(b),
+          intersection: { x: Math.round(left), y: Math.round(top), w: Math.round(right-left), h: Math.round(bottom-top) } });
         if (overlaps.length >= MAX_OVERLAPS) return overlaps;
       }
     }
     return overlaps;
   }
-
   function safeRead(provider, fallback) {
-    try {
-      const value = provider();
-      return value === undefined ? fallback : value;
-    } catch (error) {
-      pushError({
-        type: "provider",
-        message: String(error?.message || error || "Debug provider failed"),
-        time: Math.round(performance.now())
-      });
+    try { const value = provider(); return value === undefined ? fallback : value; }
+    catch (error) {
+      pushError({ type: "provider", msg: String(error?.message || error), time: Math.round(performance.now()) });
       return fallback;
     }
   }
 
   const providers = {
-    gameState: () => ({}),
-    player: () => null,
-    entities: () => [],
-    economy: () => null,
-    network: () => null,
-    modals: () => []
+    gameState: () => ({}), player: () => null, entities: () => ({}),
+    economy: () => null, network: () => null, modals: () => [],
+    asciiMap: () => "", invariants: () => [], uiLayout: () => ({})
+  };
+  const act = {
+    addMoney: () => false, teleport: () => false, fastForward: () => false, openModal: () => false
   };
 
   window.__GAME_DEBUG__ = {
-    providers,
-    register(nextProviders = {}) {
-      if (!nextProviders || typeof nextProviders !== "object") return false;
+    providers, act,
+    register({ providers: nextProviders = {}, act: nextActions = {} } = {}) {
+      if (!nextProviders || typeof nextProviders !== "object" || !nextActions || typeof nextActions !== "object") return false;
       for (const [key, provider] of Object.entries(nextProviders)) {
-        if (Object.prototype.hasOwnProperty.call(providers, key) && typeof provider === "function") {
-          providers[key] = provider;
-        }
+        if (Object.hasOwn(providers, key) && typeof provider === "function") providers[key] = provider;
+      }
+      for (const [key, action] of Object.entries(nextActions)) {
+        if (Object.hasOwn(act, key) && typeof action === "function") act[key] = action;
       }
       return true;
     },
     snapshot() {
-      const canvas = document.querySelector("#gameCanvas, canvas");
+      const brokenRules = safeRead(providers.invariants, ["invariants provider unavailable"]);
+      const errors = runtimeErrors.map((entry) => ({ ...entry }));
       return {
-        ok: runtimeErrors.length === 0,
-        tick: tickCount,
-        fps,
-        viewport: { w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio || 1 },
-        canvas: canvas ? { w: canvas.width, h: canvas.height } : null,
+        ok: errors.length === 0 && Array.isArray(brokenRules) && brokenRules.length === 0,
+        tick: tickCount, fps,
+        viewport: { w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1 },
+        canvas: (() => { const c = document.querySelector("#gameCanvas, canvas"); return c ? { w: c.width, h: c.height } : null; })(),
         state: safeRead(providers.gameState, {}),
         player: safeRead(providers.player, null),
-        entitiesSummary: safeRead(providers.entities, []),
+        entitiesSummary: safeRead(providers.entities, {}),
         economy: safeRead(providers.economy, null),
         network: safeRead(providers.network, null),
         modals: safeRead(providers.modals, []),
+        uiLayout: safeRead(providers.uiLayout, {}),
         uiOverlaps: checkUiOverlaps(),
-        errors: runtimeErrors.map((entry) => ({ ...entry }))
+        brokenRules: Array.isArray(brokenRules) ? brokenRules : ["invariants provider must return an array"],
+        errors
       };
     },
+    asciiMap() { return safeRead(providers.asciiMap, ""); },
     checkUiOverlaps,
-    clearErrors() {
-      runtimeErrors.length = 0;
-    }
+    clearErrors() { runtimeErrors.length = 0; }
   };
 })();
