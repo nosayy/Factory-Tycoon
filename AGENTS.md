@@ -37,3 +37,11 @@ If Playwright CLI/MCP or a runnable browser is unavailable in the current enviro
 - Test multiplayer through the live network provider and dedicated host/client browser contexts; never fabricate peer IDs, connection state, or room credentials through the bridge.
 - Assert `snapshot.brokenRules` is empty, `snapshot.errors` is empty, and `snapshot.uiOverlaps` is empty for each tested screen. Also assert `snapshot.uiLayout.clipped` is empty where the active screen is expected to fit the viewport.
 - Screenshots are optional final review evidence only, not a prerequisite or substitute for state, map, layout, and interaction assertions.
+
+
+## Stop-Loss rule for autonomous AI testing
+
+- **Stop-Loss after 3 attempts:** If `npx playwright test` or verification through `window.__GAME_DEBUG__` fails three consecutive times for the same underlying error, stop all further code edits immediately.
+- Before proposing another code change, print and preserve the current `window.__GAME_DEBUG__.snapshot()` JSON and `window.__GAME_DEBUG__.asciiMap()` output (when the bridge is available).
+- State the suspected root cause, cite the failing assertion/log and the relevant snapshot/map evidence, then present exactly two concrete repair approaches with their trade-offs.
+- Do not continue trying variants, changing unrelated files, or resetting the failure counter without evidence that the underlying error changed. Resume edits only after the user chooses an approach or explicitly authorizes one.
