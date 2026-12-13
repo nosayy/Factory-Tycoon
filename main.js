@@ -158,67 +158,156 @@ if (window.__factoryDebugMode === true) {
 }
 
 window.__GAME_DEBUG__?.register({
-  gameState: () => ({
-    planetId: state.planetId, planetName: state.planetName, mapSize: state.mapSize,
-    credits: Number(state.credits) || 0,
-    powerGenerated: Number(state.powerGenerated) || 0, powerUsed: Number(state.powerUsed) || 0,
-    powerEfficiency: Number(state.powerEfficiency) || 0,
-    buildMode: Boolean(state.buildMode), selectedTool: state.selectedTool || null,
-    selectedBuildingId: state.selectedBuildingId || null, movingBuildingId: state.movingBuildingId || null,
-    zoom: Number(state.zoom) || 1, layout: document.body.dataset.layout || null,
-    statusMessage: state.statusMessage || "",
-    pausedByUi: Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.())
-  }),
-  player: () => state.player ? ({
-    x: Number(state.player.x) || 0, y: Number(state.player.y) || 0,
-    dirX: Number(state.player.dirX) || 0, dirY: Number(state.player.dirY) || 0,
-    animState: state.player.animState || "unknown",
-    inventory: { ...(state.player.inventory || {}) },
-    carryCount: Number(state.player.carryCount) || 0, carryMax: Number(state.player.carryMax) || 0,
-    activeItem: state.player.activeItem || null, mineProgress: Number(state.player.mineProgress) || 0,
-    moving: Boolean(state.playerMoveTarget || state.playerPath?.length)
-  }) : null,
-  entities: () => {
-    const buildings = Array.isArray(state.placedBuildings) ? state.placedBuildings : [];
-    const byType = {};
-    for (const building of buildings) {
-      const type = building?.type || "unknown";
-      byType[type] = (byType[type] || 0) + 1;
-    }
-    return {
-      totalBuildings: buildings.length, buildingsByType: byType,
-      colonists: Array.isArray(state.colony?.colonists) ? state.colony.colonists.length : 0,
-      drones: Array.isArray(state.drones?.units) ? state.drones.units.length : 0,
-      deposits: Array.isArray(state.deposits) ? state.deposits.length : 0,
-      ruins: Array.isArray(state.ruins) ? state.ruins.length : 0,
+  providers: {
+    gameState: () => ({
+      planetId: state.planetId, planetName: state.planetName, mapSize: state.mapSize,
+      credits: Number(state.credits), powerGenerated: Number(state.powerGenerated) || 0,
+      powerUsed: Number(state.powerUsed) || 0, powerEfficiency: Number(state.powerEfficiency) || 0,
+      buildMode: Boolean(state.buildMode), selectedTool: state.selectedTool || null,
+      selectedBuildingId: state.selectedBuildingId || null, movingBuildingId: state.movingBuildingId || null,
+      zoom: Number(state.zoom) || 1, layout: document.body.dataset.layout || null,
+      statusMessage: state.statusMessage || "",
+      pausedByUi: Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.())
+    }),
+    player: () => state.player ? ({
+      x: Number(state.player.x), y: Number(state.player.y),
+      dirX: Number(state.player.dirX) || 0, dirY: Number(state.player.dirY) || 0,
+      animState: state.player.animState || "unknown",
+      inventory: { ...(state.player.inventory || {}) },
+      carryCount: Number(state.player.carryCount) || 0, carryMax: Number(state.player.carryMax) || 0,
+      activeItem: state.player.activeItem || null, mineProgress: Number(state.player.mineProgress) || 0,
+      moving: Boolean(state.playerMoveTarget || state.playerPath?.length)
+    }) : null,
+    entities: () => {
+      const buildings = Array.isArray(state.placedBuildings) ? state.placedBuildings : [];
+      const byType = {};
+      for (const building of buildings) {
+        const type = building?.type || "unknown";
+        byType[type] = (byType[type] || 0) + 1;
+      }
+      return {
+        totalBuildings: buildings.length, buildingsByType: byType,
+        colonists: Array.isArray(state.colony?.colonists) ? state.colony.colonists.length : 0,
+        drones: Array.isArray(state.drones?.units) ? state.drones.units.length : 0,
+        deposits: Array.isArray(state.deposits) ? state.deposits.length : 0,
+        ruins: Array.isArray(state.ruins) ? state.ruins.length : 0,
+        remotePlayerActive: Boolean(state.remotePlayer?.active),
+        structures: ["hub", "furnaceSite", "marketPost", "expeditionPad", "launchPad"]
+          .filter((key) => state[key]).map((key) => ({ id: key, x: state[key].x, y: state[key].y, w: state[key].w, h: state[key].h }))
+      };
+    },
+    economy: () => ({
+      credits: Number(state.credits),
+      power: { generated: Number(state.powerGenerated) || 0, used: Number(state.powerUsed) || 0, efficiency: Number(state.powerEfficiency) || 0 },
+      hubStorage: { ...(state.hub?.storage || {}) },
+      playerInventory: { ...(state.player?.inventory || {}) },
+      colony: { morale: Number(state.colony?.morale) || 0, rations: Number(state.colony?.rations) || 0, housing: Number(state.colony?.housing) || 0 }
+    }),
+    network: () => ({
+      role: coopManager?.role || "none", transport: coopManager?.transport || "none",
+      status: state.coopStatus || "Singleplayer",
+      connections: Array.isArray(coopManager?.connections) ? coopManager.connections.length : 0,
+      peerOpen: Boolean(coopManager?.peer?.open), peerDisconnected: Boolean(coopManager?.peer?.disconnected),
+      dataConnectionOpen: Boolean(coopManager?.conn?.open),
       remotePlayerActive: Boolean(state.remotePlayer?.active)
-    };
+    }),
+    modals: () => ["main-menu", "colony-guide", "management-drawer", "satisfactory-drawer", "transfer-modal", "minimap-panel", "factory-debug-panel"]
+      .filter((id) => {
+        const element = document.getElementById(id);
+        if (!element || element.classList.contains("hidden")) return false;
+        const style = getComputedStyle(element);
+        return style.display !== "none" && style.visibility !== "hidden" && Number.parseFloat(style.opacity || "1") > 0;
+      }),
+    asciiMap: () => {
+      const size = Math.max(1, Number(state.mapSize) || 80);
+      const px = Number(state.player?.x) || 0, py = Number(state.player?.y) || 0;
+      const radius = 12;
+      const left = Math.max(0, Math.floor(px) - radius), top = Math.max(0, Math.floor(py) - radius);
+      const right = Math.min(size - 1, Math.floor(px) + radius), bottom = Math.min(size - 1, Math.floor(py) + radius);
+      const grid = Array.from({ length: bottom-top+1 }, () => Array(right-left+1).fill("."));
+      const biomeChars = { rustlands:"r", crystal:"c", volcanic:"v", fungal:"f", glacial:"g", verdant:"v", desert:"d", ocean:"o" };
+      for (let y=top;y<=bottom;y++) for (let x=left;x<=right;x++) {
+        const biome = getBiomeRegionAt(state.planetId,x,y)?.biome;
+        if (biome) grid[y-top][x-left] = biomeChars[biome] || String(biome).slice(0,1).toLowerCase();
+      }
+      const mark = (x,y,ch,w=1,h=1) => {
+        const sx=Math.floor(Number(x)), sy=Math.floor(Number(y));
+        for(let yy=sy;yy<sy+h;yy++) for(let xx=sx;xx<sx+w;xx++)
+          if(xx>=left&&xx<=right&&yy>=top&&yy<=bottom) grid[yy-top][xx-left]=ch;
+      };
+      for (const d of state.deposits || []) mark(d.x,d.y,"D");
+      for (const ruin of state.ruins || []) if (!ruin.discovered) mark(ruin.x,ruin.y,"R");
+      mark(state.hub?.x,state.hub?.y,"H",state.hub?.w||1,state.hub?.h||1);
+      mark(state.furnaceSite?.x,state.furnaceSite?.y,"F",state.furnaceSite?.w||1,state.furnaceSite?.h||1);
+      mark(state.marketPost?.x,state.marketPost?.y,"S",state.marketPost?.w||1,state.marketPost?.h||1);
+      mark(state.expeditionPad?.x,state.expeditionPad?.y,"E",state.expeditionPad?.w||1,state.expeditionPad?.h||1);
+      mark(state.launchPad?.x,state.launchPad?.y,"L",state.launchPad?.w||1,state.launchPad?.h||1);
+      for (const b of state.placedBuildings || []) mark(b.x,b.y,"B",b.w||1,b.h||1);
+      mark(px,py,"P");
+      return `ASCII MAP x=${left}.. ${right}, y=${top}..${bottom} (center=player)\n${grid.map(row=>row.join("")).join("\n")}\nLegend: P player, H hub, F furnace, S shop, E expedition, L launch, B building, D deposit, R ruin, . biome terrain`;
+    },
+    invariants: () => {
+      const issues = [], size = Number(state.mapSize) || 80;
+      const finite = (value) => Number.isFinite(Number(value));
+      const inBounds = (value) => finite(value) && Number(value) >= 0 && Number(value) < size;
+      if (!finite(state.credits) || Number(state.credits) < 0) issues.push("credits must be finite and >= 0");
+      if (!state.player || !inBounds(state.player.x) || !inBounds(state.player.y)) issues.push("player coordinates must be finite and inside map bounds");
+      for (const [item, amount] of Object.entries(state.player?.inventory || {}))
+        if (!finite(amount) || Number(amount) < 0) issues.push(`player inventory ${item} must be finite and >= 0`);
+      for (const [item, amount] of Object.entries(state.hub?.storage || {}))
+        if (!finite(amount) || Number(amount) < 0) issues.push(`hub storage ${item} must be finite and >= 0`);
+      for (const building of state.placedBuildings || [])
+        if (!inBounds(building.x) || !inBounds(building.y)) issues.push(`building ${building.id || building.type || "unknown"} is outside map bounds`);
+      if (!Array.isArray(state.deposits) || !Array.isArray(state.ruins) || !Array.isArray(state.placedBuildings))
+        issues.push("world entity collections must be arrays");
+      return issues;
+    },
+    uiLayout: () => {
+      const nodes = Array.from(document.querySelectorAll('[data-ui], #hud-top, #tutorial-box, #hud-controls, #minimap-panel, #hud-bottom, #build-submenu, #joystick-zone, #btn-action, .modal, .drawer'))
+        .filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && getComputedStyle(el).display !== "none")
+        .map((el) => {
+          const r=el.getBoundingClientRect();
+          return { id:el.id||el.className?.baseVal||el.className||el.tagName.toLowerCase(),
+            x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),height:Math.round(r.height),
+            right:Math.round(r.right),bottom:Math.round(r.bottom),
+            clipped: r.left < -1 || r.top < -1 || r.right > innerWidth+1 || r.bottom > innerHeight+1 };
+        });
+      return { viewport:{width:innerWidth,height:innerHeight}, nodes, clipped:nodes.filter(n=>n.clipped).map(n=>n.id) };
+    }
   },
-  economy: () => ({
-    credits: Number(state.credits) || 0,
-    power: { generated: Number(state.powerGenerated) || 0, used: Number(state.powerUsed) || 0, efficiency: Number(state.powerEfficiency) || 0 },
-    hubStorage: { ...(state.hub?.storage || {}) },
-    playerInventory: { ...(state.player?.inventory || {}) },
-    colony: { morale: Number(state.colony?.morale) || 0, rations: Number(state.colony?.rations) || 0, housing: Number(state.colony?.housing) || 0 }
-  }),
-  network: () => ({
-    role: coopManager?.role || "none", transport: coopManager?.transport || "none",
-    status: state.coopStatus || "Singleplayer",
-    connections: Array.isArray(coopManager?.connections) ? coopManager.connections.length : 0,
-    peerOpen: Boolean(coopManager?.peer?.open), peerDisconnected: Boolean(coopManager?.peer?.disconnected),
-    dataConnectionOpen: Boolean(coopManager?.conn?.open),
-    remotePlayerActive: Boolean(state.remotePlayer?.active)
-  }),
-  modals: () => {
-    const ids = ["main-menu", "colony-guide", "management-drawer", "satisfactory-drawer", "transfer-modal", "minimap-panel", "factory-debug-panel"];
-    return ids.filter((id) => {
-      const element = document.getElementById(id);
-      if (!element || element.classList.contains("hidden")) return false;
-      const style = getComputedStyle(element);
-      return style.display !== "none" && style.visibility !== "hidden" && Number.parseFloat(style.opacity || "1") > 0;
-    });
+  act: {
+    addMoney: (amount) => {
+      const value=Number(amount);
+      if (coopManager?.role === "client" || !Number.isFinite(value) || value === 0 || Math.abs(value)>1000000) return false;
+      const next=Number(state.credits)+value;
+      if (!Number.isFinite(next) || next<0) return false;
+      state.credits=next; updateHud(); return true;
+    },
+    teleport: (x,y) => {
+      const nx=Number(x), ny=Number(y), size=Number(state.mapSize)||80;
+      if (coopManager?.role === "client" || !Number.isFinite(nx) || !Number.isFinite(ny) || nx<0 || ny<0 || nx>=size || ny>=size || !state.player) return false;
+      state.player.x=nx; state.player.y=ny; state.playerMoveTarget=null; state.playerPath=[];
+      state.camera={x:nx,y:ny}; state.cameraFocus=null; state.player.animState="idle";
+      state.statusMessage="QA teleport"; updateHud(); return true;
+    },
+    fastForward: (seconds) => {
+      const total=Number(seconds);
+      if (coopManager?.role === "client" || !Number.isFinite(total) || total<=0 || total>30) return false;
+      const steps=Math.ceil(total/0.05), dt=total/steps;
+      for(let i=0;i<steps;i++) updateSimulation(state,dt);
+      updateHud(); return true;
+    },
+    openModal: (name) => {
+      switch(String(name||"").toLowerCase()) {
+        case "menu": menuApi?.openMenu?.(); return Boolean(menuApi?.isMenuOpen?.());
+        case "management": managementApi?.openDrawer?.(); return Boolean(managementApi?.isOpen?.());
+        case "guide": guideApi?.open?.(); return Boolean(guideApi?.isOpen?.());
+        case "inventory": inventoryApi?.openDrawer?.(); return Boolean(inventoryApi?.isOpen?.());
+        default: return false;
+      }
+    }
   }
-});
+});;
 
 let fatalError = "";
 try {
