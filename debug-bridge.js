@@ -183,6 +183,7 @@
         backdropFilter: "blur(5px)"
       });
       const status = document.createElement("span");
+      status.id = "game-bug-report-status";
       status.setAttribute("role", "status");
       status.setAttribute("aria-live", "polite");
       Object.assign(status.style, {
