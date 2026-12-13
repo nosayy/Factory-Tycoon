@@ -20,6 +20,13 @@
 8. Dropbox artwork je autoritatívny zdroj budov: zachovať tvar, proporcie a identitu; iba primerané vylepšenia, efekty a animácie.
 9. Používateľ testuje hlavne na Android telefóne/tablete. Automatické Chromium testy nenahrádzajú skutočný dotykový test.
 10. Nikdy neoznačiť vizuálnu kontrolu za hotovú bez otvorenia a skontrolovania skutočného screenshotu.
+11. Plán je povinný pracovný denník aj zdroj pravdy. Pred každým blokom načítať aktuálny plán; po každom bloku zapísať výsledok do tohto súboru v tom istom pracovnom cykle ako commit kódu.
+12. Každý záznam musí obsahovať dátum, cieľ, dotknuté súbory/systémy, zmenu, dôvod/root cause, plný commit SHA, testy a výsledky, CI run ID/link, presné cesty screenshotov a stav nasadenia.
+13. Pri FAIL zapísať presnú chybu a nameranú hodnotu, ponechať úlohu otvorenú a uviesť ďalší diagnostický krok. Nikdy neupravovať očakávania testu bez dôkazu, že test je chybný.
+14. [x] znamená implementované, otestované a vizuálne skontrolované; pri potrebnom Android teste ponechať [~], kým ho používateľ nepotvrdí.
+15. Po každom bloku aktualizovať aj aktuálny postup: hotové kroky, aktuálny krok, blokery a jediný nasledujúci krok. Odstrániť zastarané alebo protichodné pokyny.
+16. Pred každou UI zmenou urobiť cross-impact preflight: DOM/JS/state, kompletná CSS kaskáda a media queries, z-index/pointer-events, susedné prvky a režimy, všetky dotknuté viewporty. Zaznamenať baseline a po zmene porovnať.
+17. Používateľovi oznamovať iba overené fakty: zmeny, testy PASS/FAIL, commit, deploy a ďalší konkrétny krok. Nežiadať ho opakovane o už známe požiadavky.
 
 ## 1. Auditný nález — stav pri obnovení plánu
 
@@ -44,7 +51,10 @@
 
 ### Fáza 2.1 — zistiť skutočné správanie portrait HUD
 - [ ] Skontrolovať aktuálne `index.html`, `Ui/orbital-command-hud.css`, relevantné časti `style.css` a JS, ktorý nastavuje `body[data-layout]` a `body.build-mode`.
-- [ ] Zostaviť mapu skutočných prvkov: horný zdrojový pás, úloha/tutoriál, minimapa, pravý dock, joystick, akcia, tlačidlo STAVAŤ, spodná stavebná lišta a podmenu.
+- [ ] Zostaviť mapu skutočných prvkov a vrstiev: horný zdrojový pás, úloha/tutoriál, existujúca minimapa, pravý dock, joystick, akcia, tlačidlo STAVAŤ, spodná stavebná lišta a podmenu.
+- [ ] Minimapu považovať za existujúcu funkciu: zmapovať jej DOM, canvas renderer, ovládanie, expand/collapse, aktualizáciu hráča a vrstvy.
+- [ ] Nájsť všetky definície #minimap-panel, #minimap-canvas a stavy .hidden/.expanded; odstrániť konfliktnú duplicitu namiesto pridávania ďalších override pravidiel.
+- [ ] Zaznamenať kolízie minimapy s horným pásom, pravým dockom, safe-area, úlohou/tutoriálom a ovládacími prvkami v portrait aj landscape.
 - [ ] Nájsť všetky duplicitné/konfliktné portrait media queries a určiť, ktoré pravidlá sa reálne aplikujú. Nepridávať ďalšie náhodné override-y.
 - [ ] Zaznamenať rozmery a safe-area správanie pre úzke aj väčšie telefóny.
 
@@ -57,7 +67,14 @@
 - [ ] Úloha/tutoriál musí byť zbaliteľný a nesmie trvalo zaberať veľkú časť hernej plochy.
 - [ ] Rýchle akcie usporiadať podľa frekvencie a dosahu palca; texty nesmú byť odrezané.
 - [ ] Joystick a akčné tlačidlo umiestniť do oddelených pohodlných dotykových zón.
+- [ ] Minimapa — sci-fi redizajn bez zmeny funkcie: zachovať existujúci obsah a interakcie; upraviť rám, pozadie, mriežku/obrys, značky a typografiu do jednotného priemyselného sci-fi HUD štýlu.
+- [ ] Minimapu umiestniť do stabilnej vyhradenej zóny podľa veľkosti/orientácie zariadenia; nesmie sa prekrývať s horným pásom, dockom, Build Mode nástrojmi, úlohou, joystickom ani akčným tlačidlom. Pri nedostatku priestoru upraviť rozmery alebo použiť existujúci zbalený režim.
+- [ ] Overiť minimapu v stave zbalená/rozbalená, hidden/visible a v Player Mode/Build Mode; .hidden musí skutočne skryť panel.
 - [ ] Minimalizovať prekrývanie minimapy, hráča, budov a dôležitých interakčných bodov.
+- [ ] Živý HUD: indikátory reagujú iba na skutočné herné udalosti a stavy (napr. porucha stroja, plný výstup/zablokovaný pás, nedostatok energie, environmentálne varovanie — len ak ich hra poskytuje).
+- [ ] Pri warning/critical stave použiť stavový akcent a primerané pulzovanie/prebliknutie konkrétneho prvku; po odstránení problému animácia aj upozornenie zaniknú. Žiadne náhodné ani trvalé blikanie.
+- [ ] Zachovať čitateľnosť, podporiť prefers-reduced-motion a nepoužívať farbu ako jediný signál závažnosti.
+- [ ] Pridať testy životného cyklu: normál → warning → critical → vyriešenie → normál.
 - [ ] Skontrolovať safe-area, zmenu viewportu pri otvorení/zatvorení systémových panelov a rôzne pomery strán.
 
 **Akceptácia:** žiadne prekrývanie ovládacích prvkov, žiadny odrezaný text, hráč a cieľ interakcie zostávajú viditeľní; dotykové ciele sú pohodlne trafiteľné.
@@ -82,7 +99,7 @@
 
 ### Fáza 2.5 — portrait QA a používateľské potvrdenie
 - [ ] Automatické Chromium screenshoty aspoň pre 360×800, 390×844 a 412×915 (alebo najbližšie podporované viewporty).
-- [ ] Testovať bežné hranie, Build Mode, Manažment, Výskum a menu.
+- [ ] Testovať bežné hranie, minimapu (zbalená/rozbalená), živé upozornenia, Build Mode, Manažment, Výskum a menu.
 - [ ] Kontrolovať console/page errors, overflow, prekrytia a dotykové hitboxy.
 - [ ] Screenshoty skutočne otvoriť a vizuálne skontrolovať; opraviť každý nález.
 - [ ] Po nasadení požiadať používateľa o krátku kontrolu na jeho telefóne; zaznamenať konkrétne chyby, nie všeobecné „vyzerá dobre“.
@@ -246,3 +263,61 @@ Teraz nepridávať nové kampane, ďalšie budovy, potrubia/kvapaliny, ďalšie 
 - `npm run verify:coop`: PASS (1/1), reálny Host/Client relay test.
 - Statické kontroly, build a unit testy: PASS; GitHub Pages build/deploy: PASS.
 - Ďalší krok: dokončiť portrait layout audit podľa fázy 2.1; zatiaľ bez nových CSS override-ov.
+
+## 10. ZÁVÄZNÝ HUD REALIZAČNÝ POSTUP — nadradený starším nepresným poznámkam
+
+Táto sekcia spresňuje fázy 2 a 3. Ak staršia poznámka odporuje tejto sekcii alebo aktuálnemu CI, platí táto sekcia a aktuálne dôkazy z repozitára.
+
+### 10.1 Cieľový vzhľad a správanie HUD
+- HUD je živé palubné rozhranie priemyselnej sci-fi továrne, nie súbor statických kariet.
+- Vizuálny jazyk: tmavé priesvitné panely s jemným blur, tenké kovové/technické okraje, decentné cyan/teal a zelené akcenty; warning/critical používajú amber/červenú podľa závažnosti.
+- Zachovať čitateľnosť a veľkú viditeľnú hernú plochu. Nepridávať fiktívne ukazovatele ani systémy, ktoré hra reálne nemá.
+- Všetky živé údaje a varovania napojiť na existujúci herný stav/eventy. Žiadne simulované alarmy ani náhodné blikanie.
+- Animácia upozornenia je stavová: začne pri vzniku problému, primerane pulzuje počas jeho trvania a skončí po vyriešení. Podporiť reduced motion.
+
+### 10.2 Minimapa — existujúca funkcia, povinná súčasť HUD
+- Minimapa už v hre existuje. Úlohou je prerobiť jej vizuálny štýl na sci-fi a opraviť rozloženie; nevytvárať druhú minimapu ani meniť jej herný význam.
+- Zachovať vykresľovanie mapy, pozíciu hráča, značky a existujúce ovládanie/rozbalenie, pokiaľ audit nepreukáže konkrétny bug.
+- Pred zmenou zmapovať všetky CSS definície a JS prepínanie .hidden/.expanded. Zjednotiť pravidlá do jednej zrozumiteľnej sady.
+- Určiť pre každé rozloženie vyhradenú minimap zónu. Skontrolovať horný zdrojový pás, pravý dock, task/tutorial, Build Mode ovládanie, joystick, akčné tlačidlo a safe-area.
+- Minimapa sa nesmie prekrývať s inými ovládacími prvkami. Ak pri úzkom displeji nie je priestor, zmenšiť ju alebo použiť existujúci zbalený režim; neumiestňovať ju cez interaktívne tlačidlá.
+- Overiť portrait phone, landscape phone, portrait tablet, landscape tablet a desktop/BlueStacks. Landscape sa implementuje až po uzavretí portrait.
+
+### 10.3 Stavové animácie a alarmy
+- Najprv inventarizovať reálne dostupné stavy a eventy: porucha stroja, plný výstup, zablokovaná logistika/pás, nedostatok energie a environmentálne varovania — iba tie, ktoré hra skutočne poskytuje.
+- Pre každý stav určiť zdroj dát, podmienku aktivácie, závažnosť, UI cieľ a podmienku zániku.
+- Vizuál: jemná pulzácia pre warning, výraznejšie ale nie agresívne prebliknutie pre critical; text/ikona musia zostať čitateľné.
+- Alarm sa musí aktualizovať bez otvorenia menu. Pri odstránení príčiny sa vyčistí.
+- Testovať normálny stav, aktiváciu, pretrvanie, zmenu severity, odstránenie poruchy a reduced-motion.
+
+### 10.4 Poradie implementácie — bez preskakovania
+1. [ ] Portrait HUD preflight: DOM/JS/CSS, layout detector, vrstvy a duplicitné pravidlá; uložiť baseline screenshoty.
+2. [ ] Portrait minimapa: odstrániť konfliktné CSS pravidlá, opraviť prekrývanie a overiť .hidden/.expanded; bez zbytočných zásahov do ostatného HUDu.
+3. [ ] Portrait minimapa sci-fi vizuál: rám, kontrast, mriežka/okraje, značky a typografia; zachovať herné dáta a ovládanie.
+4. [ ] Portrait základný HUD: horný pás, task/tutorial, pravý dock, joystick, akcia a build-mode vstupy; riešiť potvrdené prekrytia.
+5. [ ] Portrait živé stavy: napojiť skutočné alarmy a otestovať ich celý životný cyklus.
+6. [ ] Portrait Build Mode a jeho samostatné rozloženie.
+7. [ ] Portrait Manažment, Výskum, Inventár a Menu.
+8. [ ] Portrait úplná QA brána a Android kontrola.
+9. [ ] Až potom samostatný landscape HUD a minimapa pre telefón/tablet na šírku.
+10. [ ] Potom Map 1 vizuál, balans, Co-op a vydanie podľa sekcií 4–6.
+
+### 10.5 Povinný záznam každej úlohy v pláne
+Po každom implementačnom bloku pridať záznam a aktualizovať checkboxy v sekciách 2–7:
+- Dátum a konkrétna fáza/úloha.
+- Pozorovaný problém a potvrdená príčina (alebo hypotéza jasne označená ako hypotéza).
+- Dotknuté súbory a stručný opis zmien.
+- Plný commit SHA a správa commitu.
+- Testovací príkaz/scenár, viewport/zariadenie a výsledok PASS/FAIL.
+- Presné cesty screenshotov pred/po a potvrdenie, že boli otvorené; ak chýbajú, zapísať nevytvorené/neoverené.
+- CI run ID, výsledok workflow a stav Pages deploy.
+- Čo zostáva neoverené, blocker a jediný nasledujúci krok.
+- Záznam sa robí po každom bloku, nie na konci celej fázy. Plán musí vždy hovoriť, čo sa práve robí a čo bude nasledovať.
+
+### 10.6 Aktuálny stav a najbližší krok — 13. 12. 2026
+- [x] Potvrdené, že minimapa je už súčasťou hry; treba ju prerobiť, nie pridať nanovo.
+- [x] V style.css nájdené početné opakované definície #minimap-panel a súvisiacich prvkov približne v oblastiach riadkov 2368–2450, 2926–3123 a 3170–3228; niektoré pravidlá vynucujú zobrazenie aj pri .hidden. Je to potvrdený zdroj konfliktnej kaskády; presnú príčinu prekrývania treba zmerať.
+- [x] V Ui/orbital-command-hud.css existuje samostatná sada HUD štýlov; súčasne sú rozsiahle HUD override-y v style.css. Pred vizuálnou úpravou zmapovať poradie načítania a víťazné pravidlá.
+- [~] Commit 8e3edb4d8c1cee00e10c14557e5f5dd98708f2f5 upravil breakpoint landscape HUD; hlavný verify CI run 49114043103 FAIL: test pri viewport 900×600 očakával šírku #hud-controls 176 px, reálne bolo 64 px. Co-op test v tom istom workflow PASS (1/1). Commit nie je plne overený.
+- [ ] Najbližšie: diagnostikovať očakávanie 176 px oproti skutočným 64 px a určiť, či ide o CSS regresiu alebo chybný test; opraviť podľa skutočného zámeru layoutu a znovu spustiť CI.
+- [ ] Potom krok 1 v sekcii 10.4: portrait baseline + audit minimapy a HUD vrstiev. Žiadny landscape redesign pred dokončením portrait.
