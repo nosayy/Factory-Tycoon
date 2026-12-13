@@ -100,6 +100,14 @@ test("relay sessions authenticate host and client identities", async () => {
   const goodHostToken = await postMessage({ ...baseHostMessage, token: host.data.token });
   assert.equal(goodHostToken.status, 200);
 
+  // The host's own avatar is replicated to clients over the same authenticated relay.
+  const hostMovement = await postMessage({
+    ...baseHostMessage,
+    token: host.data.token,
+    payload: { type: "player_move", x: 12.5, y: 12, dirX: 1, dirY: 0, animState: "walk" }
+  });
+  assert.equal(hostMovement.status, 200);
+
   const hostHijack = await openStream(`room=${room}&role=host&peerId=intruder`);
   assert.equal(hostHijack.event, "relay_error");
   assert.equal(hostHijack.data.error, "host_auth_failed");
