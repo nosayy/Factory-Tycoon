@@ -150,7 +150,7 @@
 
 ## 7. Aktuálny najbližší pracovný postup — striktne v tomto poradí
 
-1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny. [~] Opakované merania potvrdili, že samotné flex rozloženie stále nechávalo zoznam iba 30 px. Commit `a29adfe` preto nahrádza krátky landscape výskumný panel explicitnou trojriadkovou CSS Grid štruktúrou: hlavička / pružný obsah / pevný footer; samotný výskumný obsah má vlastný riadok `minmax(0,1fr)`. Commit `4bfe9d8` dopĺňa diagnostiku výšok všetkých rodičov do Playwright testu. Čaká na CI; po úspechu skontrolovať orezaný nadpis MANAŽMENT a navigáciu.
+1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny. [~] Opakované merania potvrdili, že samotné flex rozloženie stále nechávalo zoznam iba 30 px. Commit `a29adfe` preto nahrádza krátky landscape výskumný panel explicitnou trojriadkovou CSS Grid štruktúrou: hlavička / pružný obsah / pevný footer; samotný výskumný obsah má vlastný riadok `minmax(0,1fr)`. Commit `4bfe9d8` dopĺňa diagnostiku výšok všetkých rodičov do Playwright testu. CI po commite `9047a23` stále hlási zlyhanie hlavného `verify`; statické/build/unit kontroly a Co-op E2E prešli. Detailný Playwright výpis sa nepodarilo získať z GitHub job log endpointu, preto sa nesmie robiť ďalšia CSS zmena naslepo.
 2. **Inventár v portrait:** opraviť vrstvenie/umiestnenie modalu; `#hud-top` prekrýva `#btn-close-inv` a blokuje klik.
 3. **Build Mode:** rozlíšiť testovacie chyby od herných. Test používa `#btn-build-mode` aj pri aktívnom Build Mode, hoci UI má samostatné `#btn-build-exit`; preveriť návrat do hry, floating rotate pointerup a stav podmenu. Neoslabovať test bez potvrdenia správania.
 4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
@@ -195,3 +195,10 @@ Teraz nepridávať nové kampane, ďalšie budovy, potrubia/kvapaliny, ďalšie 
 - [~] Commit `a29adfeb771aa72b2a2b42c92e70988bd9f6a9d9`: krátky landscape research drawer má explicitný CSS Grid s tromi riadkami (header / obsah / footer); research console má samostatný pružný riadok pre zoznam. Starý flex override bol nahradený, nie doplnený ďalším override-om.
 - [~] Commit `4bfe9d8306a0bbe4204561e63de72db248dc4980`: Playwright zaznamená výšku a computed layout drawer/header/body/console/hero/footer, aby ďalšie zlyhanie ukázalo konkrétny článok reťazca.
 - Ďalší krok: vyhodnotiť nové CI; neoznačiť výskum za opravený, kým landscape viewport nebude nad 100 px a scroll test neprejde.
+
+
+### Výsledok grid pokusu — 13. 12. 2026
+- Commit `9047a23ec5bba32e7be277495ecd2cd951e0f495`: GitHub Pages deploy PASS; statické kontroly, build a unit testy PASS; Co-op E2E PASS; hlavný `verify` FAIL.
+- Nový test teraz vyžaduje, aby drawer na krátkom landscape skutočne používal grid a zaznamenáva výšky drawer/header/body/console/hero/footer. Z dostupného job summary sa však nedá určiť, či zlyhala táto nová kontrola alebo následný scroll/overflow krok.
+- Pokus stiahnuť log z jobu `151031488603` vrátil `BlobNotFound`; nie je dostupný ani screenshot artifact.
+- **Stop:** žiadne ďalšie CSS ani testové zmeny bez presného Playwright výpisu. Ďalší krok je získať log z opakovaného workflow runu alebo reprodukovať test v lokálnom Playwright prostredí; potom opraviť iba potvrdený článok layout reťazca.
