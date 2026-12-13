@@ -59,6 +59,26 @@ export function setupControls(canvas, state, options = {}) {
   function setBuildMode(enabled) {
     buildMode = Boolean(enabled);
     state.buildMode = buildMode;
+
+    // Cancel held input and pointer gestures on both mode transitions.
+    state.input.joyX = 0;
+    state.input.joyY = 0;
+    if (state.input.keys) state.input.keys.clear();
+    state.input.actionHeld = false;
+    state.playerPath = [];
+    state.playerMoveTarget = null;
+    state.hoverTile = null;
+    joyActive = false;
+    joyId = null;
+    if (joyStick) joyStick.style.transform = "translate(0px, 0px)";
+    pointerActionHeld = false;
+    keyActionHeld = false;
+    syncActionHeld();
+    activeCanvasPointers.clear();
+    resetPointerState();
+    hadMultiTouch = false;
+    lastPinchDist = null;
+
     if (buildMode) {
       activeCategory = "belts";
       const beltsUnlocked = isBuildingUnlocked(state, "belt");
@@ -71,27 +91,20 @@ export function setupControls(canvas, state, options = {}) {
         submenuEl.innerHTML = "";
       }
       document.querySelectorAll(".cat-btn").forEach((el) => el.classList.toggle("active", el.dataset.cat === "belts"));
-      state.input.joyX = 0; state.input.joyY = 0;
-      if (state.input.keys) state.input.keys.clear();
-      state.input.actionHeld = false;
-      state.playerPath = []; state.playerMoveTarget = null; state.hoverTile = null;
-      // Cancel any input that began before the mode switch (touch/keyboard/mouse).
-      joyActive = false;
-      joyId = null;
-      if (joyStick) joyStick.style.transform = "translate(0px, 0px)";
-      pointerActionHeld = false;
-      keyActionHeld = false;
-      syncActionHeld();
-      activeCanvasPointers.clear();
-      resetPointerState();
-      hadMultiTouch = false;
-      lastPinchDist = null;
     } else {
-      state.movingBuildingId = null; state.selectedTool = "move";
-      state.selectedBuildingId = null; state._explicitBuildingSelect = false;
+      state.movingBuildingId = null;
+      state.selectedTool = "move";
+      state.selectedBuildingId = null;
+      state._explicitBuildingSelect = false;
+      activeCategory = "move";
       document.querySelectorAll(".cat-btn").forEach((el) => el.classList.remove("active"));
-      document.querySelector('.cat-btn[data-cat="belts"]')?.classList.add("active");
-      activeCategory = "belts"; renderSubmenu("belts"); syncMoveControls();
+      // Player Mode must not render a construction submenu: renderSubmenu()
+      // can replace the "move" tool with the first tool in its category.
+      if (submenuEl) {
+        submenuEl.classList.add("hidden");
+        submenuEl.innerHTML = "";
+      }
+      syncMoveControls();
     }
     document.body.classList.toggle("build-mode", buildMode);
     if (btnBuildMode) {
