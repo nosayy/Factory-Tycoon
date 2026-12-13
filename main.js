@@ -156,6 +156,70 @@ if (window.__factoryDebugMode === true) {
     return count > 0 && setDebugCamera(xTotal / count, yTotal / count, 1.0);
   };
 }
+
+window.__GAME_DEBUG__?.register({
+  gameState: () => ({
+    planetId: state.planetId, planetName: state.planetName, mapSize: state.mapSize,
+    credits: Number(state.credits) || 0,
+    powerGenerated: Number(state.powerGenerated) || 0, powerUsed: Number(state.powerUsed) || 0,
+    powerEfficiency: Number(state.powerEfficiency) || 0,
+    buildMode: Boolean(state.buildMode), selectedTool: state.selectedTool || null,
+    selectedBuildingId: state.selectedBuildingId || null, movingBuildingId: state.movingBuildingId || null,
+    zoom: Number(state.zoom) || 1, layout: document.body.dataset.layout || null,
+    statusMessage: state.statusMessage || "",
+    pausedByUi: Boolean(menuApi?.isMenuOpen?.() || guideApi?.isOpen?.() || managementApi?.isOpen?.() || transferApi?.isOpen?.())
+  }),
+  player: () => state.player ? ({
+    x: Number(state.player.x) || 0, y: Number(state.player.y) || 0,
+    dirX: Number(state.player.dirX) || 0, dirY: Number(state.player.dirY) || 0,
+    animState: state.player.animState || "unknown",
+    inventory: { ...(state.player.inventory || {}) },
+    carryCount: Number(state.player.carryCount) || 0, carryMax: Number(state.player.carryMax) || 0,
+    activeItem: state.player.activeItem || null, mineProgress: Number(state.player.mineProgress) || 0,
+    moving: Boolean(state.playerMoveTarget || state.playerPath?.length)
+  }) : null,
+  entities: () => {
+    const buildings = Array.isArray(state.placedBuildings) ? state.placedBuildings : [];
+    const byType = {};
+    for (const building of buildings) {
+      const type = building?.type || "unknown";
+      byType[type] = (byType[type] || 0) + 1;
+    }
+    return {
+      totalBuildings: buildings.length, buildingsByType: byType,
+      colonists: Array.isArray(state.colony?.colonists) ? state.colony.colonists.length : 0,
+      drones: Array.isArray(state.drones?.units) ? state.drones.units.length : 0,
+      deposits: Array.isArray(state.deposits) ? state.deposits.length : 0,
+      ruins: Array.isArray(state.ruins) ? state.ruins.length : 0,
+      remotePlayerActive: Boolean(state.remotePlayer?.active)
+    };
+  },
+  economy: () => ({
+    credits: Number(state.credits) || 0,
+    power: { generated: Number(state.powerGenerated) || 0, used: Number(state.powerUsed) || 0, efficiency: Number(state.powerEfficiency) || 0 },
+    hubStorage: { ...(state.hub?.storage || {}) },
+    playerInventory: { ...(state.player?.inventory || {}) },
+    colony: { morale: Number(state.colony?.morale) || 0, rations: Number(state.colony?.rations) || 0, housing: Number(state.colony?.housing) || 0 }
+  }),
+  network: () => ({
+    role: coopManager?.role || "none", transport: coopManager?.transport || "none",
+    status: state.coopStatus || "Singleplayer",
+    connections: Array.isArray(coopManager?.connections) ? coopManager.connections.length : 0,
+    peerOpen: Boolean(coopManager?.peer?.open), peerDisconnected: Boolean(coopManager?.peer?.disconnected),
+    dataConnectionOpen: Boolean(coopManager?.conn?.open),
+    remotePlayerActive: Boolean(state.remotePlayer?.active)
+  }),
+  modals: () => {
+    const ids = ["main-menu", "colony-guide", "management-drawer", "satisfactory-drawer", "transfer-modal", "minimap-panel", "factory-debug-panel"];
+    return ids.filter((id) => {
+      const element = document.getElementById(id);
+      if (!element || element.classList.contains("hidden")) return false;
+      const style = getComputedStyle(element);
+      return style.display !== "none" && style.visibility !== "hidden" && Number.parseFloat(style.opacity || "1") > 0;
+    });
+  }
+});
+
 let fatalError = "";
 try {
   setupMobile(state, () => activeSaveSlot);
@@ -639,6 +703,7 @@ function loop(now) {
   }
   const rawFrameDelta = Math.max(0.001, (now - lastTime) / 1000);
   const dt = Math.min(0.05, rawFrameDelta);
+  window.__GAME_DEBUG_TICK__?.(dt);
   lastTime = now;
   layoutSyncTimer += dt;
   hudSyncTimer += dt;
