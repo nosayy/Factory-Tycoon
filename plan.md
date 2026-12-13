@@ -63,6 +63,7 @@
 **Akceptácia:** žiadne prekrývanie ovládacích prvkov, žiadny odrezaný text, hráč a cieľ interakcie zostávajú viditeľní; dotykové ciele sú pohodlne trafiteľné.
 
 ### Fáza 2.3 — portrait Build Mode
+- [x] Na telefónoch skryť samostatné zoom tlačidlá; používať gesto priblíženia/oddialenia dvoma prstami. Tablet a PC ovládanie ponechať.
 - [ ] Samostatné rozloženie Build Mode na výšku.
 - [ ] Kategórie a zoznam budov musia byť dostupné bez zakrytia celej mapy.
 - [ ] Rotácia, potvrdenie, zrušenie, presun, demolácia a zoom musia mať jednoznačné polohy.
