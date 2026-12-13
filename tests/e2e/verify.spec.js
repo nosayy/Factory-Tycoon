@@ -23,6 +23,7 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   if (await guideClose.isVisible().catch(() => false)) await guideClose.click();
   await page.waitForFunction(() => window.__GAME_DEBUG__?.snapshot?.()?.state?.pausedByUi === false);
 
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.snapshot?.()?.fps > 30);
   const initial = await page.evaluate(() => window.__GAME_DEBUG__.snapshot());
   expect(initial.ok).toBe(true);
   expect(initial.errors).toEqual([]);
@@ -35,8 +36,26 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   expect(initial.entitiesSummary.totalBuildings).toBeGreaterThanOrEqual(0);
   expect(initial.uiLayout.viewport).toEqual({ width: 390, height: 844 });
 
+  const mobileDiagnostics = await page.evaluate(() => {
+    const rect = (id) => {
+      const element = document.getElementById(id);
+      if (!element) return null;
+      const r = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return { x: r.x, y: r.y, w: r.width, h: r.height, position: style.position, bottom: style.bottom };
+    };
+    const controls = getComputedStyle(document.getElementById("hud-controls"));
+    return {
+      viewport: { width: innerWidth, height: innerHeight },
+      layout: document.body.dataset.layout,
+      buildMode: rect("btn-build-mode"),
+      zoomIn: rect("btn-zoom-in"),
+      zoomOut: rect("btn-zoom-out"),
+      controls: { transform: controls.transform, filter: controls.filter, backdropFilter: controls.backdropFilter, contain: controls.contain, clipPath: controls.clipPath }
+    };
+  });
   const mobileOverlaps = await page.evaluate(() => window.__GAME_DEBUG__.checkUiOverlaps());
-  expect(mobileOverlaps).toEqual([]);
+  expect(mobileOverlaps, JSON.stringify(mobileDiagnostics)).toEqual([]);
 
   const beforeMove = initial.player;
   await page.keyboard.down("d");
@@ -51,7 +70,8 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   const desktop = await page.evaluate(() => window.__GAME_DEBUG__.snapshot());
   expect(desktop.viewport).toMatchObject({ w: 1280, h: 720 });
   expect(desktop.ok).toBe(true);
-  expect(await page.evaluate(() => window.__GAME_DEBUG__.checkUiOverlaps())).toEqual([]);
+  const desktopOverlaps = await page.evaluate(() => window.__GAME_DEBUG__.checkUiOverlaps());
+  expect(desktopOverlaps).toEqual([]);
   expect(desktop.player.x).toBeGreaterThan(beforeMove.x + 0.05);
   expect(browserErrors).toEqual([]);
   await page.close();
