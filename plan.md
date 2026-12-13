@@ -150,8 +150,8 @@
 
 ## 7. Aktuálny najbližší pracovný postup — striktne v tomto poradí
 
-1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny. [~] Krátky landscape panel používa trojriadkový CSS Grid (hlavička / pružný obsah / footer) a samostatný scroll viewport. CI na `dc8fde1` potvrdilo: drawer 320 px, header 91 px, obsah 154 px, hero 49,6 px a research list 98 px (`scrollHeight=668`, `overflow-y:auto`). Scroll viewport je teda funkčný; zlyhal iba testovací limit `>100 px`, ktorý nebol podložený UX požiadavkou. Commit `7ff12f5` upravuje akceptačné minimum na `>80 px` a naďalej vyžaduje reálne posunutie zoznamu. CSS sa pri tejto úprave nemenilo. Čaká sa na nový Playwright CI.
-2. **Inventár v portrait:** opraviť vrstvenie/umiestnenie modalu; `#hud-top` prekrýva `#btn-close-inv` a blokuje klik.
+1. **Manažment/Výskum:** [x] Kompletný zoznam sa otvára bez aktívneho filtra. [x] Krátky landscape research panel má použiteľný scroll viewport (98 px, scrollHeight 668 px), skutočný scroll a správne zatváranie. Opravené skrytie draweru: grid režim už neprebíja stav `.hidden`. [x] Hlavička a navigácia automaticky kontrolované na 360×800, 390×844, 412×915 a 844×390; názov, zatváracie tlačidlo a vertikálne hranice navigácie sa neorezávajú.
+2. **Inventár v portrait:** [x] Potvrdená príčina: `#satisfactory-drawer` mal z-index 32, kým `#hud-top` mal z-index 60, preto horný HUD prekrýval zatváracie tlačidlo. Drawer má teraz z-index 85. Playwright overil skutočný hit-test aj zatvorenie na 360×800, 390×844 a 412×915.
 3. **Build Mode:** rozlíšiť testovacie chyby od herných. Test používa `#btn-build-mode` aj pri aktívnom Build Mode, hoci UI má samostatné `#btn-build-exit`; preveriť návrat do hry, floating rotate pointerup a stav podmenu. Neoslabovať test bez potvrdenia správania.
 4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
 5. **Portrait bežné hranie + Build Mode:** opraviť konkrétne prekrytia a dotykové hitboxy, potom screenshoty.
@@ -210,3 +210,11 @@ Teraz nepridávať nové kampane, ďalšie budovy, potrubia/kvapaliny, ďalšie 
 - [~] Commit `7ff12f5` mení testovací limit na zdokumentované minimum 80 px; stále sa overuje `scrollHeight > clientHeight`, `overflow-y:auto` a reálny `scrollTop > 0` po akcii.
 - [x] Do `AGENTS.md` bol doplnený povinný cross-impact preflight pred KAŽDOU zmenou: trasovať DOM/JS/state, kompletnú CSS kaskádu a media queries, zdieľané rodiče/súrodencov, všetky dotknuté viewporty a susedné stavy; merať baseline pred úpravou a testovať aj susedné plochy po nej.
 - Ďalší krok: počkať na CI pre najnovší commit; ak prejde, overiť manažment title/nav a potom portrait inventár close-button layering.
+
+
+### Potvrdené opravy a CI — 13. 12. 2026
+- Commit `4c4f75c`: oprava specificity skrytého research draweru. Predchádzajúci grid s `display:grid !important` prebil `.hidden`; hlavný verify po oprave PASS.
+- Commit `34e79a4`: test hlavičky manažmentu na troch portrait veľkostiach a krátkom landscape; title/nav bounds a scroll rail PASS.
+- Commit `64afc31`: `#satisfactory-drawer` z-index 85 nad `#hud-top` z-index 60; test hit-targetu a zatvorenia inventára PASS na 360×800, 390×844, 412×915.
+- CI runy pre `64afc31`: GitHub Pages PASS; syntax/build/unit PASS; `npm run verify` PASS; `npm run verify:coop` PASS.
+- Ďalší pracovný blok: Build Mode — najprv trasovať DOM, event handlery, stav a testovacie predpoklady; potom opraviť skutočné rozdiely.
