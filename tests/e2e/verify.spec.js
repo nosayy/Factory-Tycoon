@@ -72,11 +72,33 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   await page.setViewportSize({ width: 844, height: 390 });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await expect.poll(() => page.evaluate(() => document.body.dataset.layout)).toBe("phone-landscape");
-  const landscapeResearch = await researchList.evaluate((el) => ({
-    height: el.clientHeight,
-    scrollHeight: el.scrollHeight,
-    overflowY: getComputedStyle(el).overflowY
-  }));
+  const landscapeResearch = await researchList.evaluate((el) => {
+    const drawer = document.querySelector("#management-drawer");
+    const body = document.querySelector("#mgmt-scroll-body");
+    const consolePanel = body?.querySelector(".research-console");
+    const hero = consolePanel?.querySelector(".research-console__hero");
+    const footer = document.querySelector("#mgmt-footer");
+    const metrics = (node) => node ? {
+      height: node.getBoundingClientRect().height,
+      clientHeight: node.clientHeight,
+      display: getComputedStyle(node).display,
+      minHeight: getComputedStyle(node).minHeight,
+      flex: getComputedStyle(node).flex,
+      gridRows: getComputedStyle(node).gridTemplateRows
+    } : null;
+    return {
+      height: el.clientHeight,
+      scrollHeight: el.scrollHeight,
+      overflowY: getComputedStyle(el).overflowY,
+      drawer: metrics(drawer),
+      header: metrics(document.querySelector("#mgmt-header")),
+      body: metrics(body),
+      console: metrics(consolePanel),
+      hero: metrics(hero),
+      footer: metrics(footer)
+    };
+  });
+  expect(landscapeResearch.drawer.display).toBe("grid");
   expect(landscapeResearch.height, JSON.stringify(landscapeResearch)).toBeGreaterThan(100);
   expect(landscapeResearch.scrollHeight).toBeGreaterThan(landscapeResearch.height);
   expect(landscapeResearch.overflowY).toBe("auto");
