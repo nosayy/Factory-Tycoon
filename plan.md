@@ -150,7 +150,7 @@
 
 ## 7. Aktuálny najbližší pracovný postup — striktne v tomto poradí
 
-1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny, pretože hráč má hneď vidieť celý katalóg. [~] Opravené prideľovanie výšky a scroll viewportu v krátkom landscape; čaká na Playwright CI. Skontrolovať orezaný nadpis MANAŽMENT a navigáciu na desktop/mobile.
+1. **Manažment/Výskum:** [x] Výskum sa otvára s kompletným zoznamom (`researchFilter = all`); žiadny filter nie je predvolene aktívny. [~] CI odhalilo, že krátky landscape mal len 80 px pre zoznam; skrátili sme hero skrytím vysvetľujúceho textu a štatistík, aby zostalo viac priestoru technológiám. Nový test vyžaduje viac než 100 px a skutočný scroll; čaká na CI. Potom skontrolovať orezaný nadpis MANAŽMENT a navigáciu.
 2. **Inventár v portrait:** opraviť vrstvenie/umiestnenie modalu; `#hud-top` prekrýva `#btn-close-inv` a blokuje klik.
 3. **Build Mode:** rozlíšiť testovacie chyby od herných. Test používa `#btn-build-mode` aj pri aktívnom Build Mode, hoci UI má samostatné `#btn-build-exit`; preveriť návrat do hry, floating rotate pointerup a stav podmenu. Neoslabovať test bez potvrdenia správania.
 4. **Portrait audit kódu:** zmapovať layout detector, DOM prvky a konfliktné CSS pravidlá; odstrániť zdroj konfliktov, nie pridávať náhodné override-y.
@@ -175,3 +175,11 @@
 ## 9. Rozsah mimo aktuálnej práce
 
 Teraz nepridávať nové kampane, ďalšie budovy, potrubia/kvapaliny, ďalšie profesie ani rozšírenia kolónie. Najprv dokončiť a overiť existujúcu Mapu 1.
+
+
+### Aktuálny záznam — research landscape oprava (13. 12. 2026)
+- CI commit `8a3e39982d6ec32d5d52821a40d488da14d535ec`: statické kontroly/build/unit testy PASS; Co-op E2E PASS; hlavný `verify` FAIL na research viewport, nameral `height=80`, `scrollHeight=695`, `overflowY=auto`.
+- Zlyhanie bolo v reálnom rozložení krátkeho landscape, nie v scroll mechanizme: viewport bol síce scrollovateľný, ale príliš nízky.
+- [~] Commit `4c0ae6a8ec6d81d9f6089d2e4c44737ea54dce4b`: v krátkom landscape sa skryje len sekundárny popis a štatistiky výskumného hero, aby zoznam dostal viac priestoru; názov divízie a technologického stromu zostávajú.
+- [~] Commit `bdc1ebed1002a64111cc62ff93e6f484fa659618`: Playwright teraz vyžaduje research viewport nad 100 px, scrollHeight väčší než viewport a funkčné posunutie zoznamu.
+- Ďalší krok: počkať na oba CI workflowy pre najnovší commit. Neoznačiť výskum za hotový, kým `verify` neprejde.
