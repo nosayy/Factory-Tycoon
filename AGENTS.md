@@ -1,18 +1,29 @@
 # Factory Tycoon — agent and Playwright instructions
 
-## Browser QA order
+## Mandatory autonomous QA after every code change
 
-1. Attach Playwright console, pageerror, and failed-request listeners before interacting with the page.
-2. Wait for at least one animation frame, check the browser console, then call `window.__GAME_DEBUG__.snapshot()`. Save the returned JSON with the test result.
-3. Validate logical state before visual review: `ok`, `errors`, player coordinates, game state, entity/economy summaries, network state, modal state, and `tick`/FPS.
-4. Run `window.__GAME_DEBUG__.checkUiOverlaps()` and inspect each reported pair. Treat intentional overlays as expected only when their containment and interaction are designed; investigate unexpected overlaps and hit-target interception.
-5. Exercise affected controls and verify their state transitions through the bridge.
-6. Take screenshots only as the final step, after console checks, state assertions, interaction checks, and UI-overlap review pass. Screenshots remain necessary for visual quality; the bridge does not replace visual inspection.
+Do not ask the user to test a change that can be tested autonomously. Before reporting a code change as complete:
+
+1. Start the local game server if one is not already running, then open the game in Playwright (CLI or an available browser MCP).
+2. Attach listeners for `console` errors, `pageerror`, and failed requests before interacting with the page. The browser console must contain zero errors.
+3. Wait until the game is active and at least one animation frame has run. Call `window.__GAME_DEBUG__.snapshot()` and retain the JSON result.
+4. Verify that `tick` increases between two snapshots, `fps > 30` while the page is foregrounded and the game is running, `snapshot.ok === true`, `snapshot.errors` is empty, and `snapshot.uiOverlaps` is empty. Do not silently waive a failed assertion. If a browser throttles a background tab, bring it to the foreground and repeat the measurement.
+5. Exercise the affected feature with a realistic user action (click/tap, keyboard input, or touch where supported). Take another snapshot and assert the expected state change, not merely that the action was dispatched.
+6. If any check fails, inspect the JSON and console output, fix the cause, and repeat the complete cycle until it passes.
+7. Only after logical checks, interaction checks, and overlap checks pass, take screenshots as the final visual review step. Screenshots do not replace state assertions.
+
+If Playwright CLI/MCP or a runnable browser is unavailable in the current environment, do not claim the change is autonomously tested or verified. Use the repository's CI Playwright workflow if it provides equivalent browser execution; otherwise report the exact blocker and leave verification explicitly pending. Never substitute a GitHub commit or a successful static check for a real browser test.
+
+## UI overlap policy
+
+- `window.__GAME_DEBUG__.checkUiOverlaps()` must return an empty array for the tested screen/state.
+- Fix unintended overlap or narrow the checker selector to exclude only elements that are intentionally outside the interactive UI being tested. Document any deliberate exclusion and test the relevant hit targets separately.
+- Do not whitelist an overlap merely to make a test green. Verify that controls remain visible, clickable, and unobstructed.
 
 ## State Bridge contract
 
 - `window.__GAME_DEBUG__.snapshot()` is read-only and returns JSON-safe summaries.
-- `window.__GAME_DEBUG_TICK__(dt)` is called once per visible game-loop frame.
+- `window.__GAME_DEBUG_TICK__(dt)` is called once per game-loop frame.
 - Providers are registered by `main.js`; do not expose mutable game objects, credentials, or room secrets.
 - Clear bridge-captured errors only when a test explicitly starts a new diagnostic phase.
 - Keep the bridge lightweight and avoid per-frame DOM scans; overlap checks run only when requested.
