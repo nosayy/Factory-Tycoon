@@ -32,6 +32,14 @@
 - [~] V pláne boli protichodné tvrdenia o dokončení súvislého povrchu biomov a ďalších vizuálnych úlohách. Stav sa musí odteraz určovať podľa aktuálneho kódu, testov a otvorených screenshotov, nie podľa starých poznámok.
 - [~] Pokusy načítať päť špecializovaných Factory Tycoon skillov (development, project management, project memory, architecture guardian, QA engineer) zlyhali internou chybou nástroja. Tieto pomocné roly sa preto nepovažujú za vykonané audity. GitHub CI a repo audit boli použité ako dostupné technické kontroly.
 
+
+
+## 1.1 Autonómny AI testovací systém — implementácia
+- [~] Rozšíriť State Bridge o ASCII mapu, herné invarianty, bezpečné QA akcie a štruktúrované UI bounds/clipping bez závislosti od screenshotov.
+- [~] Napojiť diagnostiku na živý stav hráča, budov, ekonomiky, modalov a PeerJS/Co-op; mutačné akcie blokovať na multiplayer klientovi.
+- [ ] Overiť v Playwrighte snapshot, tick/FPS, invarianty, ASCII mapu, addMoney, teleport, otvorenie modalu a UI clipping/overlaps.
+- [ ] Doplniť samostatné host/client E2E scenáre a test synchronizácie reálneho Co-op stavu; nefalšovať sieťové premenné.
+
 ## 2. PORTRAIT FIRST — hlavná priorita
 
 ### Fáza 2.1 — zistiť skutočné správanie portrait HUD
