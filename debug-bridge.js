@@ -24,6 +24,17 @@
     time: Math.round(performance.now())
   }));
 
+  // Console schema failures are promoted into the bridge error stream so snapshot().ok fails.
+  const nativeConsoleError = console.error.bind(console);
+  console.error = (...args) => {
+    if (args[0] === "[NET_SCHEMA_ERROR]") {
+      let detail = "";
+      try { detail = JSON.stringify(args.slice(1)); } catch (_) { detail = String(args[1] || ""); }
+      pushError({ type: "network-schema", msg: "[NET_SCHEMA_ERROR] " + detail, time: Math.round(performance.now()) });
+    }
+    nativeConsoleError(...args);
+  };
+
   window.__GAME_DEBUG_TICK__ = function gameDebugTick(dt) {
     tickCount += 1;
     const now = performance.now();
