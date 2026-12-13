@@ -2362,7 +2362,7 @@ html.debug-mode .debug-menu-entry { display: flex !important; }
 /* MINIMAP — one authoritative compact/expanded layout and visibility contract. */
 #minimap-panel {
   position: fixed;
-  z-index: 61;
+  z-index: 14;
   top: calc(8px + var(--safe-top));
   right: calc(8px + var(--safe-right));
   left: auto;
