@@ -17,6 +17,10 @@ test("State Bridge exposes live JSON diagnostics without screenshots", async ({ 
   expect(snapshot.viewport.w).toBeGreaterThan(0);
   expect(snapshot.viewport.h).toBeGreaterThan(0);
   expect(snapshot.tick).toBeGreaterThan(0);
+  await page.waitForTimeout(700);
+  const laterSnapshot = await page.evaluate(() => window.__GAME_DEBUG__.snapshot());
+  expect(laterSnapshot.tick).toBeGreaterThan(snapshot.tick);
+  expect(laterSnapshot.fps).toBeGreaterThan(30);
   expect(snapshot.player).toEqual(expect.objectContaining({
     x: expect.any(Number),
     y: expect.any(Number)
@@ -56,6 +60,11 @@ test("State Bridge exposes live JSON diagnostics without screenshots", async ({ 
   });
   expect(actionResult.ok).toBe(true);
   expect(actionResult.afterCredits).toBe(actionResult.beforeCredits + 7);
+  const timeBefore = await page.evaluate(() => window.__GAME_DEBUG__.snapshot().state.environmentElapsed);
+  const advanced = await page.evaluate(() => window.__GAME_DEBUG__.act.fastForward(0.5));
+  expect(advanced).toBe(true);
+  const timeAfter = await page.evaluate(() => window.__GAME_DEBUG__.snapshot().state.environmentElapsed);
+  expect(timeAfter).toBeGreaterThan(timeBefore);
   const teleportResult = await page.evaluate(() => window.__GAME_DEBUG__.act.teleport(20, 20));
   expect(teleportResult).toBe(true);
   const moved = await page.evaluate(() => window.__GAME_DEBUG__.snapshot().player);
