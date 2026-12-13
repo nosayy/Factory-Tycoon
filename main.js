@@ -23,6 +23,7 @@ import { getBiomeRegionAt } from "./Data/planets.js";
 import { ORDERS } from "./Data/orders.js";
 import { ITEMS, STARTER_CONFIG } from "./Data/items.js";
 import { playGameCue, playMachineCue, playEnvironmentCue, updateAmbientAudio, stopAmbientAudio } from "./Core/audio.js";
+import { playBuild, playCoin, playUpgrade, playError } from "./sfx.js";
 import { getDaylight } from "./Core/environment.js";
 import { getGraphicsSettings, getGraphicsDprLimit } from "./Core/graphics-settings.js";
 import { installDebugConsole, collectGameDiagnostics } from "./Ui/debug-console.js?v=debug-input-copy-fix-20261212";
@@ -687,8 +688,10 @@ function updateHud() {
     lastStatusAt = performance.now();
     if (/^Vyťažené:/.test(lastStatusMsg)) playGameCue("mining");
     else if (/^Objavené:/.test(lastStatusMsg)) playGameCue("discovery");
-    else if (/^Postavené:/.test(lastStatusMsg)) playGameCue("construction");
-    else if (/výskum dokončený|technológia odomknutá/i.test(lastStatusMsg)) playGameCue("research");
+    else if (/^Postavené:/.test(lastStatusMsg)) playBuild();
+    else if (/výskum dokončený|technológia odomknutá|vylepšen/i.test(lastStatusMsg)) { playUpgrade(); playGameCue("research"); }
+    else if (/predané .* za \+|\+\d+ CR/i.test(lastStatusMsg)) playCoin();
+    else if (/CHYBA|NEDOSTATOK|NEDÁ SA|NIE JE MOŽNÉ/i.test(lastStatusMsg)) playError();
     else if (/misia dokončená|planéta.*obnovená|aethel-4.*dokončen/i.test(lastStatusMsg)) playGameCue("campaign_complete");
   } else if (lastStatusMsg && performance.now() - lastStatusAt > 4000) {
     state.statusMessage = "";
