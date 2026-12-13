@@ -434,7 +434,14 @@ function updateDisplayLayout(vw, vh) {
 
   const hudTopEl = document.getElementById("hud-top");
   const topRect = hudTopEl ? hudTopEl.getBoundingClientRect() : null;
-  const safeTop = topRect && topRect.bottom > 0 ? Math.ceil(topRect.bottom) + 6 : 68;
+  const hudSafeTop = topRect && topRect.bottom > 0 ? Math.ceil(topRect.bottom) + 6 : 68;
+  const previewCard = document.querySelector(".build-preview-card.active");
+  const previewRect = previewCard ? previewCard.getBoundingClientRect() : null;
+  // Floating canvas actions must sit fully below the visual build card. Keep this
+  // separate from the shared CSS safe area so the minimap and management UI do not move.
+  const actionSafeTop = previewRect && previewRect.height > 0
+    ? Math.max(hudSafeTop, Math.ceil(previewRect.bottom) + 22)
+    : hudSafeTop;
 
   const subEl = document.getElementById("build-submenu");
   const botEl = document.getElementById("hud-bottom");
@@ -443,13 +450,13 @@ function updateDisplayLayout(vw, vh) {
   const botRect = topEdgeEl ? topEdgeEl.getBoundingClientRect() : null;
   const safeBottom = botRect && botRect.height > 0 ? Math.ceil(vh - botRect.top) + 8 : 88;
 
-  state._hudSafeTop = safeTop;
+  state._hudSafeTop = actionSafeTop;
   state._hudSafeBottom = safeBottom;
 
-  const sig = `${layout}:${safeTop}`;
+  const sig = `${layout}:${hudSafeTop}`;
   if (sig !== lastLayoutSig) {
     lastLayoutSig = sig;
-    document.documentElement.style.setProperty("--hud-safe-top", `${safeTop}px`);
+    document.documentElement.style.setProperty("--hud-safe-top", `${hudSafeTop}px`);
   }
 }
 
