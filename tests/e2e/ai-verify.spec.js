@@ -133,3 +133,19 @@ test("Chaos Monkey fuzzes bounded inputs without producing bridge errors", async
   expect(result.brokenRules).toEqual([]);
   expect(result.tick).toBeGreaterThan(0);
 });
+
+
+test("debug tuner is gated by ?debug=1 and applies live balance values", async ({ page }) => {
+  await page.goto("/?debug=1", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => Boolean(window.__GAME_DEBUG__?.snapshot?.()?.tick > 0));
+  const panel = page.locator("#game-debug-tuner");
+  await expect(panel).toBeVisible();
+  await panel.locator("button").first().click();
+  const speed = panel.locator('input[type="range"]').nth(0);
+  await speed.fill("6.5");
+  await expect.poll(async () => page.evaluate(() => window.__GAME_DEBUG__.snapshot().player.speed)).toBe(6.5);
+  const zoom = panel.locator('input[type="range"]').nth(1);
+  await zoom.fill("1.25");
+  await expect.poll(async () => page.evaluate(() => window.__GAME_DEBUG__.snapshot().state.zoom)).toBe(1.25);
+  await expect(panel.locator('input[type="range"]')).toHaveCount(4);
+});
