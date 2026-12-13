@@ -1,11 +1,11 @@
 # Factory Tycoon — handoff
 Date: 2026-12-13
 Branch: main
-- Added debug-only 📋 Bug report button for ?debug=1; copies snapshot + ASCII map.
-- Added bounded Chaos Monkey: keyboard and canvas clicks; optional [data-fuzz-safe] UI targets.
-- Added canvas renderHash/isBlank fingerprint to debug snapshots.
-- Added `npm run verify` for tests/e2e/ai-verify.spec.js and an explicit CI step.
-- Added Playwright coverage for Bug Report, fingerprint and fuzz; existing Golden Replay and PeerJS guard retained.
-- Verification: `npm run verify` PASS in GitHub Actions run 49093311517.
-- Broader `npm test` and management screenshot capture failed in that run; these are separate existing-suite failures, not a passing full CI.
-- Next: resolve the nearest unfinished portrait HUD task in plan.md (section 2.1).
+- Added dedicated GitHub Actions verify.yml for push/PR to main.
+- Added sfx.js API backed by the existing procedural Web Audio engine; wired build, coin, upgrade and error cues.
+- Reused existing Settings Mute control and first-interaction AudioContext unlock.
+- Added ?debug=1 live tuner for player speed, camera zoom, furnace speed and selling income.
+- Added bounded QA-only tuning actions and applied multipliers to real simulation paths.
+- Added Playwright coverage for tuner controls.
+- Verification: npm run verify — waiting for new verify.yml Actions run; not yet confirmed.
+- Next: complete nearest open portrait HUD task in plan.md (section 2.1).
