@@ -44,6 +44,14 @@ If Playwright CLI/MCP or a runnable browser is unavailable in the current enviro
 - Keep the bridge lightweight and avoid per-frame DOM scans; overlap checks run only when requested.
 
 
+## Fast verification commands
+
+- npm run verify must stay a single-page smoke test: start the real game, verify the live debug snapshot and zero browser errors, check overlap at 390×844 and 1280×720, execute real player movement, and confirm the multiplayer manager is initialized.
+- npm run verify:coop must open two isolated browser contexts and exercise the real Host/Client connection, room code, movement replication, a host-authoritative action, and incoming packet counters. The test may select the production HTTP relay fallback to avoid external PeerJS signaling delays, but it must use the real local relay server and real CoopManager.
+- Do not use fixed waitForTimeout(...) calls. Wait on state predicates with page.waitForFunction, Playwright expectations, or a render-frame boundary.
+- Keep screenshot/visual suites out of ordinary verification and CI. Run them only for visual/CSS changes and only after functional checks pass.
+- npm run test:e2e is the optional extended browser suite; npm test covers real game/network unit and relay-server tests.
+
 ## Screenshot-free AI test surface
 
 - The bridge exposes live JSON providers for game state, player, entities, economy, network, modal state, UI bounds/clipping, tile-map ASCII view, and invariant violations. The world is an isometric 2.5D tile map with continuous player coordinates; keep the ASCII view because it represents the actual tile grid.
