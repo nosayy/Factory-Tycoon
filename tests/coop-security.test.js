@@ -673,10 +673,10 @@ test("relay movement keeps only the newest packet while a request is in flight",
     else resolve({ ok: true });
   });
   try {
-    const first = manager._postRelay("client", "AE4-ABCDE", "", { type: "player_move", x: 1 });
+    const first = manager._postRelay("client", "AE4-ABCDE", "", { type: "player_move", x: 1, y: 12 });
     await Promise.resolve();
-    await manager._postRelay("client", "AE4-ABCDE", "", { type: "player_move", x: 2 });
-    await manager._postRelay("client", "AE4-ABCDE", "", { type: "player_move", x: 3 });
+    await manager._postRelay("client", "AE4-ABCDE", "", { type: "player_move", x: 2, y: 12 });
+    await manager._postRelay("client", "AE4-ABCDE", "", { type: "player_move", x: 3, y: 12 });
     assert.equal(requests.length, 1);
     releaseFirst();
     await first;
