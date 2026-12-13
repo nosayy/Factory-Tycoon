@@ -584,7 +584,9 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     const cameraAfter = await page.evaluate(() => window.__factoryDebugSnapshot().camera);
     expect(Math.abs(cameraAfter.x - cameraBefore.x) + Math.abs(cameraAfter.y - cameraBefore.y)).toBeGreaterThan(0.01);
 
-    await activate(toggle, isMobile);
+    const exitBuildMode = page.locator("#btn-build-exit");
+    await expect(exitBuildMode).toBeVisible();
+    await activate(exitBuildMode, isMobile);
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("body")).not.toHaveClass(/build-mode/);
     if (isMobile) await expect(page.locator("#joystick-zone")).toBeVisible();
@@ -611,8 +613,31 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     expect(rotate).toBeTruthy();
     const canvas = page.locator("#gameCanvas");
     const bounds = await canvas.boundingBox();
+    await page.evaluate(() => {
+      window.__buildPointerAudit = [];
+      const canvasEl = document.querySelector("#gameCanvas");
+      const record = (type) => (event) => {
+        if (event.target !== canvasEl) return;
+        const rect = canvasEl.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const buttons = window.__factoryDebugSnapshot().floatingButtons;
+        const hit = buttons.map(button => ({ id: button.id, distance: Math.hypot(x - button.x, y - button.y), radius: button.r + 6 }))
+          .filter(button => button.distance <= button.radius)
+          .sort((a, b) => a.distance - b.distance)[0]?.id || null;
+        window.__buildPointerAudit.push({ type, pointerType: event.pointerType, x, y, hit });
+      };
+      window.addEventListener("pointerdown", record("down"), true);
+      window.addEventListener("pointerup", record("up"), true);
+      window.addEventListener("pointercancel", record("cancel"), true);
+    });
     if (isMobile) await canvas.tap({ position: { x: rotate.x, y: rotate.y } });
     else await page.mouse.click(bounds.x + rotate.x, bounds.y + rotate.y);
+    const pointerAudit = await page.evaluate(() => window.__buildPointerAudit);
+    expect(pointerAudit, JSON.stringify({ rotate, bounds, pointerAudit })).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: "down", hit: "rotate" }),
+      expect.objectContaining({ type: "up", hit: "rotate" })
+    ]));
     await expect.poll(async () => (await page.evaluate(() => window.__factoryDebugSnapshot())).buildDir).not.toEqual(before.buildDir);
   });
 
