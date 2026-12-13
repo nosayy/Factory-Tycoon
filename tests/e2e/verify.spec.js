@@ -163,6 +163,32 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
   await expect.poll(() => researchList.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   await page.locator("#btn-close-mgmt").click();
   await expect(page.locator("#management-drawer")).toBeHidden();
+  for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 412, height: 915 }]) {
+    await page.setViewportSize(viewport);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect.poll(() => page.evaluate(() => document.body.dataset.layout)).toBe("phone-portrait");
+    await page.locator("#btn-backpack").click();
+    const inventory = page.locator("#satisfactory-drawer");
+    await expect(inventory).toBeVisible();
+    const closeHitTest = await page.evaluate(() => {
+      const close = document.querySelector("#btn-close-inv");
+      const hudTop = document.querySelector("#hud-top");
+      if (!close || !hudTop) return null;
+      const r = close.getBoundingClientRect();
+      const target = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return {
+        closeZ: Number(getComputedStyle(document.querySelector("#satisfactory-drawer")).zIndex),
+        hudTopZ: Number(getComputedStyle(hudTop).zIndex),
+        closeIsTopHitTarget: target === close || close.contains(target)
+      };
+    });
+    expect(closeHitTest, JSON.stringify({ viewport, closeHitTest })).not.toBeNull();
+    expect(closeHitTest.closeZ).toBeGreaterThan(closeHitTest.hudTopZ);
+    expect(closeHitTest.closeIsTopHitTarget).toBe(true);
+    await page.locator("#btn-close-inv").click();
+    await expect(inventory).toBeHidden();
+  }
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
