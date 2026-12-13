@@ -58,3 +58,22 @@ test("Golden Replay reproduces the saved input sequence without invariant regres
   }
   expect(consoleErrors).toEqual([]);
 });
+
+
+test("Golden Replay recorder captures keyboard input with deterministic tick offsets", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => Boolean(window.__GAME_DEBUG__?.snapshot?.()?.tick > 0));
+  const result = await page.evaluate(() => {
+    const started = window.__GAME_DEBUG__.startRecording();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", code: "ShiftLeft", bubbles: true }));
+    window.dispatchEvent(new KeyboardEvent("keyup", { key: "Shift", code: "ShiftLeft", bubbles: true }));
+    return { started, recording: window.__GAME_DEBUG__.stopRecording() };
+  });
+  expect(result.started).toBe(true);
+  expect(result.recording.seed).toBeDefined();
+  expect(result.recording.events.map((event) => event.type)).toEqual(["keydown", "keyup"]);
+  expect(result.recording.events.every((event) => Number.isInteger(event.tick))).toBe(true);
+  const replayed = await page.evaluate(async (data) => window.__GAME_DEBUG__.replay(data), result.recording);
+  expect(replayed.ok).toBe(true);
+  expect(replayed.errors).toEqual([]);
+});
