@@ -317,7 +317,7 @@
     font-size: 10px;
   }
   /* Reserve a dedicated upper-right radar slot; move the command dock below it. */
-  body[data-layout="phone-portrait"] #minimap-panel {
+  body[data-layout="phone-portrait"] #minimap-panel:not(.expanded) {
     top: calc(92px + var(--safe-top)) !important;
     right: calc(8px + var(--safe-right)) !important;
     left: auto !important;

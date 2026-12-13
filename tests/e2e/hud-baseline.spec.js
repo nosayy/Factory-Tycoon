@@ -57,6 +57,22 @@ test("touch-device portrait HUD and minimap baseline screenshots", async ({ page
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await tap("#minimap-canvas");
   await expect(page.locator("#minimap-panel")).toHaveClass(/expanded/);
+  const expandedBounds = await page.locator("#minimap-panel").evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const close = document.getElementById("btn-minimap-close");
+    const c = close.getBoundingClientRect();
+    const hit = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom,
+      closeVisible: c.width > 0 && c.height > 0, closeHitTarget: hit === close || close.contains(hit),
+      viewport: { width: innerWidth, height: innerHeight } };
+  });
+  console.log("TOUCH_MINIMAP_EXPANDED_BOUNDS " + JSON.stringify(expandedBounds));
+  expect(expandedBounds.left).toBeGreaterThanOrEqual(0);
+  expect(expandedBounds.top).toBeGreaterThanOrEqual(0);
+  expect(expandedBounds.right).toBeLessThanOrEqual(expandedBounds.viewport.width);
+  expect(expandedBounds.bottom).toBeLessThanOrEqual(expandedBounds.viewport.height);
+  expect(expandedBounds.closeVisible).toBe(true);
+  expect(expandedBounds.closeHitTarget).toBe(true);
   await page.screenshot({ path: "artifacts/hud-baseline/mobile/portrait-minimap-expanded-390x844.png" });
   await tap("#btn-minimap-close");
   await expect(page.locator("#minimap-panel")).not.toHaveClass(/expanded/);
