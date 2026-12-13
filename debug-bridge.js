@@ -138,6 +138,77 @@
     };
   }
 
+
+  function canvasFingerprint() {
+    const canvas = document.querySelector("#gameCanvas, canvas");
+    if (!canvas || !canvas.width || !canvas.height) return { renderHash: 0, isBlank: true };
+    try {
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      if (!context) return { renderHash: 0, isBlank: true };
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let hash = 2166136261;
+      let first = null;
+      let uniform = true;
+      let sampled = 0;
+      for (let i = 0; i < pixels.length; i += 4 * 25) {
+        const rgba = [pixels[i], pixels[i + 1], pixels[i + 2], pixels[i + 3]];
+        if (first === null) first = rgba;
+        else if (rgba.some((channel, index) => channel !== first[index])) uniform = false;
+        for (const channel of rgba) {
+          hash ^= channel;
+          hash = Math.imul(hash, 16777619);
+        }
+        sampled += 1;
+      }
+      return { renderHash: hash >>> 0, isBlank: sampled === 0 || uniform };
+    } catch (error) {
+      return { renderHash: null, isBlank: null, error: "Canvas pixel read unavailable: " + String(error?.message || error) };
+    }
+  }
+
+  function installBugReportButton() {
+    if (new URLSearchParams(location.search).get("debug") !== "1" || document.getElementById("game-bug-report")) return;
+    const install = () => {
+      if (!document.body || document.getElementById("game-bug-report")) return;
+      const button = document.createElement("button");
+      button.id = "game-bug-report";
+      button.type = "button";
+      button.textContent = "📋 Bug";
+      button.setAttribute("aria-label", "Skopírovať diagnostický bug report");
+      Object.assign(button.style, {
+        position: "fixed", right: "12px", top: "12px", zIndex: "2147483000",
+        padding: "6px 9px", border: "1px solid rgba(130,155,175,.45)",
+        borderRadius: "7px", background: "rgba(25,34,43,.88)", color: "#e5edf3",
+        font: "12px/1.2 system-ui,sans-serif", opacity: ".78", cursor: "pointer",
+        backdropFilter: "blur(5px)"
+      });
+      const status = document.createElement("span");
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      Object.assign(status.style, {
+        position: "fixed", right: "12px", top: "48px", zIndex: "2147483000",
+        padding: "4px 7px", borderRadius: "5px", background: "rgba(20,28,36,.9)",
+        color: "#9de8c1", font: "11px system-ui,sans-serif", display: "none"
+      });
+      button.addEventListener("click", async () => {
+        const report = JSON.stringify({ snapshot: window.__GAME_DEBUG__.snapshot(), map: window.__GAME_DEBUG__.asciiMap() });
+        try {
+          await navigator.clipboard.writeText(report);
+          status.textContent = "Skopírované";
+          status.style.color = "#9de8c1";
+        } catch (error) {
+          status.textContent = "Kopírovanie zlyhalo";
+          status.style.color = "#ffaaaa";
+        }
+        status.style.display = "block";
+        window.setTimeout(() => { status.style.display = "none"; }, 1800);
+      });
+      document.body.append(button, status);
+    };
+    if (document.body) install();
+    else document.addEventListener("DOMContentLoaded", install, { once: true });
+  }
+
   const providers = {
     gameState: () => ({}), player: () => null, entities: () => ({}),
     economy: () => null, network: () => null, modals: () => [],
@@ -175,6 +246,7 @@
         tick: tickCount, fps,
         viewport: { w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1 },
         canvas: (() => { const c = document.querySelector("#gameCanvas, canvas"); return c ? { w: c.width, h: c.height } : null; })(),
+        ...canvasFingerprint(),
         state, player, entitiesSummary, economy, network, modals, uiLayout,
         uiOverlaps: checkUiOverlaps(),
         brokenRules: Array.isArray(brokenRules) ? brokenRules : ["invariants provider must return an array"],
@@ -182,6 +254,32 @@
       };
     },
     asciiMap() { return safeRead(providers.asciiMap, ""); },
+    async fuzz(steps = 100) {
+      if (!qaEnabled) throw new Error("Chaos Monkey is available only in a local or ?debug=1 QA session");
+      const count = Math.max(0, Math.min(1000, Math.floor(Number(steps) || 0)));
+      const random = seededRandom((Date.now() ^ tickCount) >>> 0);
+      const canvas = document.querySelector("#gameCanvas, canvas");
+      const safeUi = Array.from(document.querySelectorAll("[data-fuzz-safe]")).filter((element) => visible(element) && !element.disabled);
+      const keys = ["w", "a", "s", "d", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+      for (let index = 0; index < count; index += 1) {
+        const choice = Math.floor(random() * 3);
+        if (choice === 0) {
+          const key = keys[Math.floor(random() * keys.length)];
+          document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+          document.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true, cancelable: true }));
+        } else {
+          const target = choice === 2 && safeUi.length ? safeUi[Math.floor(random() * safeUi.length)] : canvas;
+          if (!target) continue;
+          const rect = target.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) continue;
+          const clientX = rect.left + random() * rect.width;
+          const clientY = rect.top + random() * rect.height;
+          target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX, clientY, button: 0 }));
+        }
+        if (index % 25 === 0) await Promise.resolve();
+      }
+      return this.snapshot();
+    },
     startRecording() {
       if (recordingSession) return false;
       const gameState = safeRead(providers.gameState, {});
@@ -233,4 +331,5 @@
     checkUiOverlaps,
     clearErrors() { runtimeErrors.length = 0; }
   };
+  installBugReportButton();
 })();
