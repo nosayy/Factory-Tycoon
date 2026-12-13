@@ -50,7 +50,7 @@ test.describe("Player astronaut visual validation", () => {
       #factory-debug-toggle, #menu-diagnostic, #colony-guide, #main-menu,
       #satisfactory-drawer, #transfer-modal { display:none !important; }
     ` });
-    await page.waitForTimeout(250);
+    await waitForRenderFrame(page);
     const directions = [
       ["d"], ["d", "s"], ["s"], ["a", "s"],
       ["a"], ["a", "w"], ["w"], ["d", "w"]
@@ -61,7 +61,7 @@ test.describe("Player astronaut visual validation", () => {
       for (const key of keys) await page.keyboard.up(key);
       await page.waitForTimeout(100);
     }
-    await page.waitForTimeout(250);
+    await waitForRenderFrame(page);
     const snapshot = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(snapshot?.loopError || "").toBe("");
     expect(page.__factoryBrowserErrors).toEqual([]);
@@ -83,7 +83,10 @@ test.describe("Player astronaut visual validation", () => {
     ` });
     const before = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     await page.keyboard.down("d");
-    await page.waitForTimeout(700);
+    await page.waitForFunction((x) => {
+      const player = window.__GAME_DEBUG__?.snapshot?.()?.player;
+      return player && player.x > x + 0.05;
+    }, before.player.x);
     const moved = await page.evaluate(() => window.__factoryDebugSnapshot?.());
     expect(moved.player.x).toBeGreaterThan(before.player.x + 0.05);
     await waitForRenderFrame(page);
@@ -551,7 +554,7 @@ test.describe("Factory Tycoon – skutočný prehliadač", () => {
     await expect(page.locator("#hud-bottom")).toBeVisible();
 
     await page.keyboard.down("w");
-    await page.waitForTimeout(250);
+    await waitForRenderFrame(page);
     await page.keyboard.up("w");
     const afterKey = await page.evaluate(() => window.__factoryDebugSnapshot());
     expect(afterKey.player.x).toBeCloseTo(before.player.x, 3);
