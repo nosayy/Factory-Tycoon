@@ -278,21 +278,21 @@ window.__GAME_DEBUG__?.register({
   act: {
     addMoney: (amount) => {
       const value=Number(amount);
-      if (coopManager?.role === "client" || !Number.isFinite(value) || value === 0 || Math.abs(value)>1000000) return false;
+      if (coopManager?.role && coopManager.role !== "none" || !Number.isFinite(value) || value === 0 || Math.abs(value)>1000000) return false;
       const next=Number(state.credits)+value;
       if (!Number.isFinite(next) || next<0) return false;
       state.credits=next; updateHud(); return true;
     },
     teleport: (x,y) => {
       const nx=Number(x), ny=Number(y), size=Number(state.mapSize)||80;
-      if (coopManager?.role === "client" || !Number.isFinite(nx) || !Number.isFinite(ny) || nx<0 || ny<0 || nx>=size || ny>=size || !state.player) return false;
+      if (coopManager?.role && coopManager.role !== "none" || !Number.isFinite(nx) || !Number.isFinite(ny) || nx<0 || ny<0 || nx>=size || ny>=size || !state.player) return false;
       state.player.x=nx; state.player.y=ny; state.playerMoveTarget=null; state.playerPath=[];
       state.camera={x:nx,y:ny}; state.cameraFocus=null; state.player.animState="idle";
       state.statusMessage="QA teleport"; updateHud(); return true;
     },
     fastForward: (seconds) => {
       const total=Number(seconds);
-      if (coopManager?.role === "client" || !Number.isFinite(total) || total<=0 || total>30) return false;
+      if (coopManager?.role && coopManager.role !== "none" || !Number.isFinite(total) || total<=0 || total>30) return false;
       const steps=Math.ceil(total/0.05), dt=total/steps;
       for(let i=0;i<steps;i++) updateSimulation(state,dt);
       updateHud(); return true;
