@@ -1448,7 +1448,7 @@ export function triggerPlayerAction(state, dt = 0.016) {
       }
       const qty = removeFromInventory(p, sellKey, have);
       const unitPrice = ITEMS[sellKey]?.sellPrice || 10;
-      const earned = qty * unitPrice;
+      const earned = qty * unitPrice * Math.max(0.5, Math.min(2, Number(state.debugBalance?.incomeMultiplier) || 1));
       state.credits += earned;
       state.statusMessage = `Výkupňa: predané ${qty}× ${ITEMS[sellKey]?.name} za +${earned} CR. V menu môžeš zvoliť aj iný materiál.`;
     }
@@ -2373,7 +2373,7 @@ export function updateSimulation(state, dt) {
 
     const recipe = activeRecipe ? SMELTER_RECIPES[activeRecipe.ore] : null;
     if (recipe) {
-      f.smeltTimer = (Number(f.smeltTimer) || 0) + dt * eff;
+      f.smeltTimer = (Number(f.smeltTimer) || 0) + dt * eff * Math.max(0.5, Math.min(2, Number(state.debugBalance?.furnaceProductionMultiplier) || 1));
       if (f.smeltTimer >= recipe.time) {
         f.smeltTimer = 0;
         f[activeRecipe.input] = Math.max(0, (Number(f[activeRecipe.input]) || 0) - 1);
