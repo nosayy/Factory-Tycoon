@@ -8,8 +8,9 @@ Date: 2026-12-13 | Branch: main
 - Fixed mobile dock overlap, host `player_move` relay allowlist and missing root `sfx.js` build inclusion.
 - Phone zoom +/- hidden; pinch remains; tablet/PC controls retained (CI passed).
 - Research default is full directory (`all`); no filter selected on entry.
-- CI run 49098030537 exposed research viewport at 30px (scrollHeight 695px); scrolling itself worked.
-- Commit a29adfe replaces short-landscape flex sizing with explicit drawer grid rows: header / flexible content / footer.
+- CI on 9047a23: Pages deploy PASS; static/build/unit PASS; Co-op E2E PASS; main verify FAIL.
+- CI previously measured research viewport at 30px (scrollHeight 695px); scroll itself worked.
+- Commit a29adfe replaces short-landscape flex sizing with explicit grid rows: header / content / footer.
 - Commit 4bfe9d8 adds parent-by-parent layout metrics to the Playwright failure output.
-- plan.md records the current diagnosis and next checks; latest CI is pending.
-- After green CI: inspect management title/nav clipping, then portrait inventory close-button layering.
+- Exact failure output and screenshot are unavailable (GitHub job log returned BlobNotFound); no more blind CSS edits.
+- Next: obtain full Playwright failure output or reproduce locally, then fix only the confirmed layout-chain issue. See plan.md.
