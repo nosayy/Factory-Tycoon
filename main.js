@@ -712,7 +712,8 @@ function updateHud() {
     if (/^Vyťažené:/.test(lastStatusMsg)) playGameCue("mining");
     else if (/^Objavené:/.test(lastStatusMsg)) playGameCue("discovery");
     else if (/^Postavené:/.test(lastStatusMsg)) playBuild();
-    else if (/výskum dokončený|technológia odomknutá|vylepšen/i.test(lastStatusMsg)) { playUpgrade(); playGameCue("research"); }
+    else if (/výskum dokončený|technológia odomknutá/i.test(lastStatusMsg)) playGameCue("research");
+    else if (/vylepšen/i.test(lastStatusMsg)) playUpgrade();
     else if (/predané .* za \+|\+\d+ CR/i.test(lastStatusMsg)) playCoin();
     else if (/CHYBA|NEDOSTATOK|NEDÁ SA|NIE JE MOŽNÉ/i.test(lastStatusMsg)) playError();
     else if (/misia dokončená|planéta.*obnovená|aethel-4.*dokončen/i.test(lastStatusMsg)) playGameCue("campaign_complete");
