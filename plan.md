@@ -1,3 +1,13 @@
+## AETHEL-4 — Orbital Command HUD refactor — 13. 12. 2026
+
+- [x] Vytvorená samostatná vrstva `Ui/orbital-command-hud.css`; pôvodné herné ID, HTML prvky a JavaScript event bindingy zostávajú nedotknuté.
+- [x] Nový vizuálny systém: grafitové/kovové panely, tlmené cyan systémové akcenty, jantárové stavebné a akčné prvky, čitateľná technická typografia a jemná hĺbka.
+- [x] Nová vrstva sa načítava až po pôvodnom `style.css`, takže staré pravidlá nie je potrebné naraz riskantne prepisovať. Všetky nové HUD úpravy patria do jedného súboru.
+- [x] Pripravené samostatné rozloženia pre landscape telefón/tablet, portrait telefón a širšie obrazovky; Build Mode má vlastné kontextové rozloženie.
+- [ ] Overiť v Chromium na reálnych viewportoch a skontrolovať prekrytia, dotykové hitboxy, viditeľnosť tlačidiel a Build Mode.
+- [ ] Podľa screenshotov upraviť konkrétne kolízie; až po overení odstrániť staré duplicitné HUD pravidlá zo `style.css`.
+- **Bezpečnostná hranica:** zatiaľ ide o izolovanú prezentačnú vrstvu. Nepresúvať DOM prvky ani meniť ich ID/JS väzby bez samostatnej kontroly závislostí.
+
 
 ## Stabilizácia HUD, výskumu a vizuálneho QA — 13. 12. 2026
 
