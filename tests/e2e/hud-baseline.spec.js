@@ -28,6 +28,11 @@ test("touch-device portrait HUD and minimap baseline screenshots", async ({ page
   if (await guideClose.isVisible().catch(() => false)) await tap("#btn-guide-close");
   await page.waitForFunction(() => window.__GAME_DEBUG__?.snapshot?.()?.state?.pausedByUi === false);
 
+  const compactHeaderDisplay = await page.locator("#minimap-panel .minimap-header").evaluate((el) => getComputedStyle(el).display);
+  const compactCloseDisplay = await page.locator("#btn-minimap-close").evaluate((el) => getComputedStyle(el).display);
+  expect(compactHeaderDisplay).toBe("flex");
+  expect(compactCloseDisplay).toBe("none");
+
   for (const viewport of [
     { width: 360, height: 800 },
     { width: 390, height: 844 },

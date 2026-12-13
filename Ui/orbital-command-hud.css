@@ -333,7 +333,7 @@
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
-    top: calc(214px + var(--safe-top)) !important;
+    top: calc(226px + var(--safe-top)) !important;
     right: calc(6px + var(--safe-right)) !important;
     left: auto !important;
     bottom: auto !important;

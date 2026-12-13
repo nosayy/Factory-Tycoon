@@ -2391,6 +2391,41 @@ html.debug-mode .debug-menu-entry { display: flex !important; }
 #minimap-panel .minimap-header,
 #minimap-panel .minimap-legend,
 #minimap-panel .minimap-footer { display: none; }
+/* Compact satellite-radar label: visible in play mode, full controls only when expanded. */
+#minimap-panel:not(.expanded) .minimap-header {
+  display: flex;
+  justify-content: flex-start;
+  min-height: 12px;
+  padding: 1px 2px 4px;
+}
+#minimap-panel:not(.expanded) .minimap-header > div {
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+}
+#minimap-panel:not(.expanded) .minimap-kicker {
+  color: #8cecff;
+  font-size: 7px;
+  line-height: 1;
+  letter-spacing: .13em;
+}
+#minimap-panel:not(.expanded) .minimap-kicker::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #64e7ff;
+  box-shadow: 0 0 7px rgba(100,231,255,.8);
+  vertical-align: 1px;
+}
+#minimap-panel:not(.expanded) .minimap-header strong,
+#minimap-panel:not(.expanded) #btn-minimap-close { display: none; }
+#minimap-panel:not(.expanded) #minimap-canvas {
+  border-color: rgba(124,236,255,.5);
+  border-radius: 3px;
+}
 .minimap-header,
 .minimap-footer {
   display: flex;
