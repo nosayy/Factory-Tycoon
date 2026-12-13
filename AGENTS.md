@@ -1,5 +1,14 @@
 # Factory Tycoon — agent and Playwright instructions
 
+## Cross-impact diagnosis before every change
+
+Before editing any feature, component, or style:
+1. Trace the complete implementation path: DOM/template, owning JavaScript/state, all relevant CSS selectors, specificity, source order, inherited layout, and every matching media query. Include shared parent/child/sibling rules, not only the selector being edited.
+2. Identify every screen, viewport class, input mode, and game state that shares those rules or components. Check whether the change can affect portrait, landscape, tablet, desktop, Build Mode, menus, or other modals.
+3. Record the measured baseline and the expected behavior before editing. For layout work, measure the full parent-to-child sizing chain and clipping/overflow; for behavior work, trace the real state transition and callers.
+4. Prefer fixing or consolidating the authoritative rule over stacking another override. Do not change a test threshold merely to hide a real defect; thresholds must represent a documented usable behavior.
+5. After the change, verify the target behavior and the identified neighboring surfaces. A passing build or one viewport is not evidence that shared CSS/logic is safe.
+
 ## Mandatory autonomous QA after every code change
 
 Do not ask the user to test a change that can be tested autonomously. Before reporting a code change as complete:
