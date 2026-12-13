@@ -77,7 +77,7 @@ test("fast real-game verification: boot, live state, responsive UI and player mo
     scrollHeight: el.scrollHeight,
     overflowY: getComputedStyle(el).overflowY
   }));
-  expect(landscapeResearch.height, JSON.stringify(landscapeResearch)).toBeGreaterThan(80);
+  expect(landscapeResearch.height, JSON.stringify(landscapeResearch)).toBeGreaterThan(100);
   expect(landscapeResearch.scrollHeight).toBeGreaterThan(landscapeResearch.height);
   expect(landscapeResearch.overflowY).toBe("auto");
   await researchList.hover();
