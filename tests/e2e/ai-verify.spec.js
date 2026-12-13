@@ -77,3 +77,28 @@ test("Golden Replay recorder captures keyboard input with deterministic tick off
   expect(replayed.ok).toBe(true);
   expect(replayed.errors).toEqual([]);
 });
+
+
+test("Golden Replay captures and replays clicks against their original UI target", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => Boolean(window.__GAME_DEBUG__?.snapshot?.()?.tick > 0));
+  const result = await page.evaluate(async () => {
+    const button = document.createElement("button");
+    button.id = "golden-replay-click-target";
+    button.textContent = "Replay target";
+    document.body.append(button);
+    let activations = 0;
+    button.addEventListener("click", () => { activations += 1; });
+    window.__GAME_DEBUG__.startRecording();
+    button.click();
+    const recording = window.__GAME_DEBUG__.stopRecording();
+    const afterRecord = activations;
+    await window.__GAME_DEBUG__.replay(recording);
+    return { recording, afterRecord, afterReplay: activations };
+  });
+  expect(result.recording.events).toEqual([
+    expect.objectContaining({ type: "click", target: "id", value: "golden-replay-click-target" })
+  ]);
+  expect(result.afterRecord).toBe(1);
+  expect(result.afterReplay).toBe(2);
+});
