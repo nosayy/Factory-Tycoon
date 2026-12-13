@@ -10,6 +10,7 @@ Branch: main
 - Updated relay/security tests to use schema-valid packets; build now includes root sfx.js.
 - Verification on 87acbf3: verify PASS (1 test, 3.9s); verify:coop PASS (1 test, 7.0s).
 - CI on 87acbf3: lint PASS, build PASS, npm test PASS (562 tests, 0 failures); Chromium cache hit.
-- Phone Build Mode: hide redundant +/− zoom buttons; pinch zoom remains, tablet/PC controls stay available.
-- Verification: pending CI for phone-hidden/desktop-visible regression assertions.
-- Next: plan.md section 7.1 — mobile research-list height and filter/UI-test alignment.
+- Phone Build Mode: hide redundant +/− zoom buttons; pinch zoom remains, tablet/PC controls stay available; CI passed.
+- Research: preserve full-directory default (`all`, no active filter); allocate short-landscape panel with grid rows and a real scroll viewport.
+- Added `verify` assertions for research list height, scroll and default filter on 390×844 / 844×390; CI pending.
+- Next: verify management title/nav clipping, then portrait inventory close-button layering.
