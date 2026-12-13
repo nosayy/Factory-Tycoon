@@ -8,7 +8,7 @@ import {
   applyClientCoopAck,
   isBuildingUnlocked
 } from "./Core/simulation.js";
-import { renderGame, floatingActionButtons } from "./Render/renderer.js?v=atlas-debug-fix-20261212";
+import { renderGame, floatingActionButtons } from "./Render/renderer.js";
 import { setupControls } from "./Ui/controls.js";
 import { setupMainMenu } from "./Ui/menu-v2.js";
 import { setupInventoryUi } from "./Ui/inventory.js";
