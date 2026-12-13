@@ -285,16 +285,18 @@
     else document.addEventListener("DOMContentLoaded", install, { once: true });
   }
 
-  const providers = {
-    gameState: () => ({}), player: () => null, entities: () => ({}),
-    economy: () => null, network: () => null, modals: () => [],
-    asciiMap: () => "", invariants: () => [], uiLayout: () => ({})
-  };
-  const act = {
-    addMoney: () => false, teleport: () => false, fastForward: () => false, openModal: () => false,
-    setPlayerSpeed: () => false, setZoom: () => false,
-    setFurnaceProductionMultiplier: () => false, setIncomeMultiplier: () => false
-  };
+  // Explicit contracts only: main.js must register every live provider/action.
+  // Empty registries avoid silently reporting placeholder values as real game state.
+  const PROVIDER_KEYS = new Set([
+    "gameState", "player", "entities", "economy", "network",
+    "modals", "asciiMap", "invariants", "uiLayout"
+  ]);
+  const ACTION_KEYS = new Set([
+    "fastForward", "setPlayerSpeed", "setZoom",
+    "setFurnaceProductionMultiplier", "setIncomeMultiplier"
+  ]);
+  const providers = Object.create(null);
+  const act = Object.create(null);
 
   const qaEnabled = new URLSearchParams(location.search).get("debug") === "1" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
   window.__GAME_DEBUG__ = {
@@ -302,10 +304,10 @@
     register({ providers: nextProviders = {}, act: nextActions = {} } = {}) {
       if (!nextProviders || typeof nextProviders !== "object" || !nextActions || typeof nextActions !== "object") return false;
       for (const [key, provider] of Object.entries(nextProviders)) {
-        if (Object.hasOwn(providers, key) && typeof provider === "function") providers[key] = provider;
+        if (PROVIDER_KEYS.has(key) && typeof provider === "function") providers[key] = provider;
       }
       for (const [key, action] of Object.entries(nextActions)) {
-        if (Object.hasOwn(act, key) && typeof action === "function") act[key] = action;
+        if (ACTION_KEYS.has(key) && typeof action === "function") act[key] = action;
       }
       return true;
     },
