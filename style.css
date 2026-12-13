@@ -4062,14 +4062,10 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
     margin: 0 0 2px;
     font-size: 11px !important;
   }
-  #management-drawer.management-drawer--research .research-console__intro p {
-    font-size: 8px !important;
-    line-height: 1.2;
-  }
+  /* In short landscape, keep the heading but reclaim space for the technology list. */
+  #management-drawer.management-drawer--research .research-console__intro p,
   #management-drawer.management-drawer--research .research-console__stats {
-    margin-top: 3px;
-    padding: 3px 5px;
-    font-size: 8px;
+    display: none !important;
   }
   #management-drawer.management-drawer--research .research-list {
     flex: 1 1 0;
