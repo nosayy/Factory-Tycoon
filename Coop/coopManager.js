@@ -1,3 +1,37 @@
+
+function validateNetworkPacket(packet) {
+  const issues = [];
+  if (!packet || typeof packet !== "object" || Array.isArray(packet)) {
+    issues.push("packet must be an object");
+  } else {
+    if (typeof packet.type !== "string" || !packet.type.trim()) issues.push("type must be a non-empty string");
+    const seen = new WeakSet();
+    const inspect = (value, path) => {
+      if (value === undefined) { issues.push(path + " is undefined"); return; }
+      if (typeof value === "number" && Number.isNaN(value)) { issues.push(path + " is NaN"); return; }
+      if (!value || typeof value !== "object") return;
+      if (seen.has(value)) return;
+      seen.add(value);
+      for (const key of Object.keys(value)) inspect(value[key], path + "." + key);
+    };
+    inspect(packet, "packet");
+  }
+  if (issues.length) {
+    try { console.error("[NET_SCHEMA_ERROR]", { issues, packet }); } catch (_) {}
+    return false;
+  }
+  return true;
+}
+
+function sendValidatedPacket(connection, packet) {
+  if (!validateNetworkPacket(packet)) return false;
+  try { connection?.send?.(packet); return true; }
+  catch (error) {
+    try { console.error("[NET_SCHEMA_ERROR]", { issues: ["send failed: " + (error?.message || error)], packet }); } catch (_) {}
+    return false;
+  }
+}
+
 import { isPlayerPathAllowed } from "../Core/simulation.js";
 import { getExpectedCarryMax, getTotalCarried } from "../Core/state.js";
 
@@ -287,6 +321,7 @@ export class CoopManager {
   }
 
   async _postRelay(fromRole, room, targetPeerId, payload) {
+    if (!validateNetworkPacket(payload)) return;
     const kind = payload?.type || "";
     if (kind === "player_move") {
       if (this._relayMoveBusy) {
@@ -576,7 +611,7 @@ export class CoopManager {
       if (this.role === "host") {
         if (!this.connections.includes(conn) && this.connections.some((existing) => existing.open)) {
           try {
-            conn.send({ type: "room_full" });
+            sendValidatedPacket(conn, { type: "room_full" });
             conn.close();
           } catch (_) {}
           return;
@@ -638,7 +673,7 @@ export class CoopManager {
   }
 
   _handleMessage(msg, senderConn) {
-    if (!msg || typeof msg !== "object") return;
+    if (!validateNetworkPacket(msg)) return;
 
     if (msg.type === "room_full" && this.role === "client") {
       this.disconnect();
@@ -890,7 +925,7 @@ export class CoopManager {
       }
       if (seen.has(msg.reqId)) {
         try {
-          senderConn.send(seen.get(msg.reqId));
+          sendValidatedPacket(senderConn, seen.get(msg.reqId));
         } catch (_) {}
         return;
       }
@@ -919,7 +954,7 @@ export class CoopManager {
       seen.set(msg.reqId, ack);
       if (seen.size > 256) seen.delete(seen.keys().next().value);
       try {
-        senderConn.send(ack);
+        sendValidatedPacket(senderConn, ack);
       } catch (_) {}
 
       this._relaySyncBusy = false;
@@ -949,13 +984,13 @@ export class CoopManager {
       for (const c of this.connections) {
         if (c && c.open) {
           try {
-            c.send(data);
+            sendValidatedPacket(c, data);
           } catch (_) {}
         }
       }
     } else if (this.role === "client" && this.conn && this.conn.open) {
       try {
-        this.conn.send(data);
+        sendValidatedPacket(this.conn, data);
       } catch (_) {}
     }
   }
@@ -991,8 +1026,8 @@ export class CoopManager {
         : payload;
       try {
         this._relayMoveBusy = false;
-        this.conn.send(this._buildMovePacket());
-        this.conn.send({
+        sendValidatedPacket(this.conn, this._buildMovePacket());
+        sendValidatedPacket(this.conn, {
           type: "client_action",
           reqId,
           payload: enrichedPayload
