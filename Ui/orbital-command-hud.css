@@ -271,98 +271,149 @@
   body:not(.build-mode) #hud-bottom, body:not(.build-mode) #build-submenu { display: none !important; }
 }
 
-/* Portrait: retain the map as the dominant surface; use a top resource strip
-   and a compact bottom command shelf. Never reserve a permanent side column. */
-@media (max-width: 600px) and (orientation: portrait) {
-  #hud-top {
+/* Portrait-first phone layout. Use the game's actual data-layout selector so
+   these rules win over legacy portrait declarations in style.css. */
+@media (max-width: 699px) and (orientation: portrait) {
+  body[data-layout="phone-portrait"] #hud-top {
     top: calc(6px + var(--safe-top)) !important;
     left: calc(6px + var(--safe-left)) !important;
     right: calc(6px + var(--safe-right)) !important;
-    height: 40px;
-    min-height: 40px;
-    padding: 2px 4px;
-    gap: 2px;
-    overflow-x: auto;
+    width: auto !important;
+    max-width: none !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 2px 4px !important;
+    gap: 3px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x proximity;
   }
-  #hud-top::after { display: none; }
-  #hud-top .hud-pill { min-height: 30px; padding: 3px 6px; font-size: 9px; }
-  #task-collapse {
+  body[data-layout="phone-portrait"] #hud-top::after { display: none; }
+  body[data-layout="phone-portrait"] #hud-top .hud-pill {
+    flex: 0 0 auto;
+    min-height: 29px !important;
+    padding: 3px 6px !important;
+    font-size: 9px !important;
+  }
+  body[data-layout="phone-portrait"] #task-collapse {
     top: calc(52px + var(--safe-top)) !important;
     left: calc(7px + var(--safe-left)) !important;
-    right: auto !important;
-    width: min(230px, calc(100vw - 92px));
+    right: calc(70px + var(--safe-right)) !important;
+    width: auto !important;
+    max-width: none !important;
     min-height: 34px;
     padding: 7px 9px;
     font-size: 9px;
   }
-  #tutorial-box {
+  body[data-layout="phone-portrait"] #tutorial-box {
     top: calc(91px + var(--safe-top)) !important;
     left: calc(7px + var(--safe-left)) !important;
-    max-width: min(260px, calc(100vw - 95px));
+    right: calc(70px + var(--safe-right)) !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0;
     padding: 8px;
     font-size: 10px;
   }
-  #hud-controls {
-    top: calc(54px + var(--safe-top)) !important;
+  body[data-layout="phone-portrait"] #hud-controls {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    top: calc(52px + var(--safe-top)) !important;
     right: calc(6px + var(--safe-right)) !important;
+    left: auto !important;
     bottom: auto !important;
     width: 54px !important;
-    padding: 3px !important;
+    grid-template-columns: none !important;
     gap: 4px !important;
+    padding: 3px !important;
   }
-  #hud-controls button:not(#btn-build-mode) {
+  body[data-layout="phone-portrait"] #hud-controls button:not(#btn-build-mode) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     width: 44px !important;
+    min-width: 0 !important;
     min-height: 43px !important;
+    height: auto !important;
     padding: 3px 1px !important;
     font-size: 7px !important;
+    line-height: 1.05 !important;
+    white-space: normal;
+    overflow-wrap: normal;
   }
-  #hud-controls button svg { width: 17px; height: 17px; }
-  #btn-build-mode {
+  body[data-layout="phone-portrait"] #hud-controls button svg {
+    width: 17px;
+    height: 17px;
+  }
+  body[data-layout="phone-portrait"] #btn-build-mode {
     position: fixed !important;
     right: calc(8px + var(--safe-right)) !important;
     bottom: calc(12px + var(--safe-bottom)) !important;
+    left: auto !important;
     width: 62px !important;
     height: 58px !important;
+    min-height: 58px !important;
     z-index: 70;
     font-size: 8px !important;
   }
-  #joystick-zone {
+  body[data-layout="phone-portrait"] #joystick-zone {
     left: calc(8px + var(--safe-left)) !important;
+    right: auto !important;
     bottom: calc(12px + var(--safe-bottom)) !important;
     width: 94px !important;
     height: 94px !important;
   }
-  #btn-action {
+  body[data-layout="phone-portrait"] #btn-action {
     right: calc(78px + var(--safe-right)) !important;
+    left: auto !important;
     bottom: calc(22px + var(--safe-bottom)) !important;
     width: 76px !important;
     height: 38px !important;
     z-index: 69;
     font-size: 9px !important;
   }
-  #hud-bottom {
+  body[data-layout="phone-portrait"] #hud-bottom {
     left: calc(8px + var(--safe-left)) !important;
     right: calc(8px + var(--safe-right)) !important;
     bottom: calc(8px + var(--safe-bottom)) !important;
     width: auto !important;
-    height: 46px;
+    height: 46px !important;
+    min-height: 46px !important;
     transform: none !important;
-    padding: 3px;
-    gap: 3px;
+    padding: 3px !important;
+    gap: 3px !important;
   }
-  #hud-bottom .cat-btn { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 4px 2px; font-size: 8px; }
-  #build-submenu {
+  body[data-layout="phone-portrait"] #hud-bottom .cat-btn {
+    flex: 1 1 0;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    padding: 4px 2px !important;
+    font-size: 8px !important;
+  }
+  body[data-layout="phone-portrait"] #build-submenu {
     left: calc(8px + var(--safe-left)) !important;
     right: calc(8px + var(--safe-right)) !important;
     bottom: calc(60px + var(--safe-bottom)) !important;
-    max-height: 38vh;
-    overflow: auto;
+    width: auto !important;
+    max-height: 38vh !important;
+    overflow: auto !important;
   }
-  body.build-mode #hud-controls { top: auto !important; bottom: calc(64px + var(--safe-bottom)) !important; right: 8px !important; }
-  body.build-mode #joystick-zone, body.build-mode #btn-action,
-  body.build-mode #task-collapse, body.build-mode #tutorial-box { display: none !important; }
-  body.build-mode #hud-bottom { display: flex !important; }
-  body:not(.build-mode) #hud-bottom, body:not(.build-mode) #build-submenu { display: none !important; }
+  body.build-mode[data-layout="phone-portrait"] #hud-controls {
+    top: auto !important;
+    bottom: calc(64px + var(--safe-bottom)) !important;
+    right: calc(8px + var(--safe-right)) !important;
+    transform: none !important;
+  }
+  body.build-mode[data-layout="phone-portrait"] #joystick-zone,
+  body.build-mode[data-layout="phone-portrait"] #btn-action,
+  body.build-mode[data-layout="phone-portrait"] #task-collapse,
+  body.build-mode[data-layout="phone-portrait"] #tutorial-box { display: none !important; }
+  body.build-mode[data-layout="phone-portrait"] #hud-bottom { display: flex !important; }
+  body:not(.build-mode)[data-layout="phone-portrait"] #hud-bottom,
+  body:not(.build-mode)[data-layout="phone-portrait"] #build-submenu { display: none !important; }
 }
 
 /* Larger tablets and desktop: spacious command rail, same visual language. */
