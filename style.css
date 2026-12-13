@@ -4155,3 +4155,46 @@ body.build-mode #hud-controls #btn-management-open,body.build-mode #hud-controls
     display: none !important;
   }
 }
+
+
+/* Short landscape research panel: allocate the center row before sizing its scroll list. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #management-drawer.management-drawer--research {
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-content: stretch;
+  }
+  #management-drawer.management-drawer--research #mgmt-header {
+    min-height: 0;
+  }
+  #management-drawer.management-drawer--research #mgmt-scroll-body {
+    display: block;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+  }
+  #management-drawer.management-drawer--research .research-console {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    gap: 5px;
+  }
+  #management-drawer.management-drawer--research .research-console__hero {
+    flex: 0 0 auto;
+    max-height: none;
+  }
+  #management-drawer.management-drawer--research .research-list {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 80px;
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #management-drawer.management-drawer--research #mgmt-footer {
+    min-height: 0;
+  }
+}
