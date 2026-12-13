@@ -100,7 +100,10 @@ export function playGameCue(kind) {
     discovery: [520, 700, 940],
     construction: [440, 620],
     research: [660, 880, 1100],
-    campaign_complete: [523, 659, 784, 1047, 1318]
+    campaign_complete: [523, 659, 784, 1047, 1318],
+    coin: [880, 1175, 1568],
+    upgrade: [440, 554, 659, 880],
+    error: [260, 190]
   };
   const notes = patterns[kind];
   if (!notes) return false;
