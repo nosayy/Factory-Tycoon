@@ -118,7 +118,7 @@ test("debug=1 exposes one-click bug report and canvas render fingerprint", async
   expect(snapshot).toHaveProperty("renderHash");
   expect(snapshot).toHaveProperty("isBlank");
   await page.locator("#game-bug-report").click();
-  await expect(page.getByRole("status")).toHaveText("Skopírované");
+  await expect(page.locator("#game-bug-report-status")).toHaveText("Skopírované");
   const report = await page.evaluate(() => JSON.parse(window.__copiedBugReport));
   expect(report).toHaveProperty("snapshot.tick");
   expect(report).toHaveProperty("map");
