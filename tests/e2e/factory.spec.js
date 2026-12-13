@@ -187,8 +187,11 @@ test.describe("Manažment kolónie – kompletná vizuálna kontrola", () => {
         if (id === "research") {
           await expect(drawer.getByText("TECHNOLOGICKÝ STROM", { exact: true })).toBeVisible();
           await expect(drawer.locator(".research-legend [data-research-filter]")).toHaveCount(3);
-          await expect(drawer.locator('.research-legend [data-research-filter="available"]')).toHaveClass(/is-active/);
+          // The research screen opens with the complete technology directory visible.
+          // No category filter is active until the player chooses one.
+          await expect(drawer.locator(".research-legend [data-research-filter].is-active")).toHaveCount(0);
           await expect(drawer.locator(".research-list")).toBeVisible();
+          await expect(drawer.locator(".research-list .research-node")).toHaveCount(Object.keys(RESEARCH_NODES).length);
         }
         if (id === "expeditions") {
           await expect(drawer.locator("#mgmt-scroll-body")).not.toContainText(/Volcanic Rift|Rustlands|Copper Dunes|Silicon Highlands|Carbon Basin|storm|rain/);
