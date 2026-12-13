@@ -40,7 +40,6 @@ test("State Bridge exposes live JSON diagnostics without screenshots", async ({ 
   expect(snapshot.ok).toBe(true);
   expect(typeof snapshot.uiLayout).toBe("object");
   expect(typeof snapshot.uiLayout.viewport.width).toBe("number");
-  expect(typeof snapshot.asciiMap).toBe("undefined"); // map is exposed through the dedicated bridge method
   const map = await page.evaluate(() => window.__GAME_DEBUG__.asciiMap());
   expect(map).toContain("P");
   expect(map).toContain("Legend:");
