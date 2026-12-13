@@ -572,7 +572,7 @@ export function setupControls(canvas, state, options = {}) {
     downHitButtonId = hitFloatingButton(e.clientX, e.clientY);
     downTilePos = screenToTile(e.clientX, e.clientY);
 
-    dragMoveCandidate = !downHitButtonId && state.selectedTool === "move"
+    dragMoveCandidate = buildMode && state.buildMode && !downHitButtonId && state.selectedTool === "move"
       ? findPlacedBuildingAt(e.clientX, e.clientY, downTilePos)
       : null;
     if (buildMode && state.movingBuildingId) {
@@ -646,7 +646,7 @@ export function setupControls(canvas, state, options = {}) {
       if (Math.hypot(e.clientX - downClientX, e.clientY - downClientY) > 12) {
         hadMoved = true;
       }
-      if (hadMoved && !hadMultiTouch && !downHitButtonId && dragMoveCandidate && !state.movingBuildingId) {
+      if (buildMode && state.buildMode && hadMoved && !hadMultiTouch && !downHitButtonId && dragMoveCandidate && !state.movingBuildingId) {
         state.selectedBuildingId = dragMoveCandidate.id;
         state._explicitBuildingSelect = true;
         beginSelectedBuildingMove();
@@ -660,6 +660,8 @@ export function setupControls(canvas, state, options = {}) {
         state.hoverTile = { x: tilePos.x - dragMoveOffset.x, y: tilePos.y - dragMoveOffset.y };
       }
       if (
+        buildMode &&
+        state.buildMode &&
         hadMoved &&
         !hadMultiTouch &&
         !downHitButtonId &&
